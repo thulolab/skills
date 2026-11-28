@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+die() { printf 'git pr: %s\n' "$*" >&2; exit 1; }
+say() { printf 'git pr: %s\n' "$*"; }
+
+usage() {
+  cat >&2 <<'EOF'
+usage: git pr merge|sync <number>... [--dry]
+EOF
+  exit 2
+}
+
+worktree_of() {
+  git worktree list --porcelain | awk -v b="refs/heads/$1" '
+    /^worktree /{p=substr($0,10)}
+    $0=="branch " b {print p; exit}'
+}
+
+[ $# -ge 1 ] || usage
+cmd=$1; shift
+case $cmd in merge|sync) ;; *) usage ;; esac
+
+nums=() dry=0
+for a in "$@"; do
+  case $a in
+    --dry) dry=1 ;;
+    -*) usage ;;
+    *) [[ $a =~ ^[0-9]+$ ]] || usage; nums+=("$a") ;;
+  esac
+done
+[ ${#nums[@]} -ge 1 ] || usage
+
+if [ ${#nums[@]} -gt 1 ]; then
+  flags=(); [ "$dry" = 1 ] && flags+=(--dry)
+  done_list=()
+  for n in "${nums[@]}"; do
+    say "--- #$n ---"
+    "$0" "$cmd" "$n" ${flags[@]+"${flags[@]}"} ||
+      die "stopped at #$n; done: ${done_list[*]:-none}; not run: ${nums[*]:${#done_list[@]}+1}"
+    done_list+=("$n")
+  done
+  say "all done: ${nums[*]}"
+  exit 0
+fi
+num=${nums[0]}
+
+command -v gh >/dev/null || die "gh is not installed"
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 || die "not inside a git repository"
+
+info=$(gh pr view "$num" --json state,headRefName,baseRefName,headRepositoryOwner,isCrossRepository \
+  --jq '[.state, .headRefName, .baseRefName, (.isCrossRepository|tostring)] | @tsv') ||
+  die "could not read PR #$num"
+IFS=$'\t' read -r state head base cross <<<"$info"
+
+[ "$state" = OPEN ] || die "PR #$num is $state, not OPEN"
+[ "$cross" = false ] || die "PR #$num comes from a fork; push access to its branch is not assumed"
+
+say "PR #$num: $head -> $base"
+
+if [ "$dry" = 1 ]; then
+  cat <<EOF
+git fetch origin
+git rebase origin/$base $head
+git push --force-with-lease origin $head
+EOF
+  [ "$cmd" = sync ] && exit 0
+  cat <<EOF
+git push origin $head:$base
+(update local $base to origin/$base)
+EOF
+  exit 0
+fi
+
+orig_branch=$(git symbolic-ref -q --short HEAD || true)
+
+git fetch origin
+
+if ! git show-ref --verify --quiet "refs/heads/$head"; then
+  git branch --track "$head" "origin/$head"
+fi
+
+if ! git merge-base --is-ancestor "origin/$head" "$head"; then
+  if git merge-base --is-ancestor "$head" "origin/$head"; then
+    wt=$(worktree_of "$head")
+    if [ -n "$wt" ]; then
+      git -C "$wt" pull --ff-only origin "$head"
+    else
+      git branch -f "$head" "origin/$head"
+    fi
+  else
+    die "local $head and origin/$head have diverged; reconcile them first"
+  fi
+fi
+
+wt=$(worktree_of "$head")
+if [ -n "$wt" ]; then
+  git -C "$wt" rebase "origin/$base" "$head"
+else
+  git rebase "origin/$base" "$head"
+  wt=$(pwd)
+fi
+
+git push --force-with-lease origin "$head"
+
+if [ "$cmd" = sync ]; then
+  if [ -n "$orig_branch" ] && [ "$orig_branch" != "$head" ] && [ "$wt" = "$(pwd)" ]; then
+    git switch "$orig_branch" >/dev/null 2>&1 || true
+  fi
+  say "synced #$num: $head rebased onto origin/$base and pushed"
+  exit 0
+fi
+git push origin "$head:$base"
+
+git fetch origin
+base_wt=$(worktree_of "$base")
+if [ -n "$base_wt" ]; then
+  git -C "$base_wt" merge --ff-only "origin/$base" >/dev/null
+elif git show-ref --verify --quiet "refs/heads/$base"; then
+  git branch -f "$base" "origin/$base"
+fi
+
+if [ "$orig_branch" = "$head" ] && [ -z "$base_wt" ] && git show-ref --verify --quiet "refs/heads/$base"; then
+  git switch "$base" >/dev/null 2>&1 || true
+fi
+
+say "merged #$num: $head fast-forwarded into $base and pushed"
+say "the remote branch and local worktree/branch are left alone; clean up with gwrm / git branch -d"

@@ -51,6 +51,24 @@ Run the commands in [UPSTREAM.md](UPSTREAM.md): Matt's skills, pstack, Apple's e
 
 Done when `skills-lock.json` lists every skill from the first two commands, `.agents/skills/.xcode-build` holds the `xcodebuild -version` output, and every link in `.claude/skills` resolves to a `SKILL.md`.
 
+## 4b. Install the git merge tools
+
+`git pr`, `git stack` and `gwrm` hand a PR back to the owner (reference in the `thulolab-verify` skill, GIT-TOOLS.md). Another machine may lack them, so the pack carries copies.
+
+```bash
+sh "$SKILL_DIR/scripts/install-git-tools.sh" --dry-run
+```
+
+Read the plan back to the owner and ask once for a yes. A tool that `command -v` already finds is skipped. `gwrm` is a zsh function on the owner's machine and `command -v` cannot see it from a script, so the plan offers it: the owner says no there. On yes:
+
+```bash
+sh "$SKILL_DIR/scripts/install-git-tools.sh" --yes
+```
+
+It copies into `~/.local/bin` (created if missing) and keeps `git-stack` with its three `git-stack-*.sh` files. It warns when `~/.local/bin` is not on `PATH`. A different file already in `~/.local/bin` is never replaced unless the owner agrees separately and you pass `--overwrite`. A rerun prints `up to date`.
+
+Done when each of `git-pr`, `git-stack`, `gwrm` is either printed by `command -v` or the owner declined it, and a second run installs nothing.
+
 ## 5. Argent
 
 ```bash
@@ -153,4 +171,4 @@ git add .thulolab .githooks .github/workflows/thulolab-check.yml .claude/setting
 git status --short
 ```
 
-Drop paths that do not exist, and add `eslint.config.mjs`, `package.json` and `package-lock.json` for a TypeScript repo, and `node_modules/` to `.gitignore`. Open a plain PR with `gh pr create`. Report: the answers, what each step changed, the verify output, the `.thulolab/VERSION` line, and the merge command to hand the owner, `git pr merge <N>`. Never merge.
+Drop paths that do not exist, and add `eslint.config.mjs`, `package.json` and `package-lock.json` for a TypeScript repo, and `node_modules/` to `.gitignore`. Open a plain PR with `gh pr create`. Report: the answers, what each step changed, the verify output, the `.thulolab/VERSION` line, and the hand-back lines from `thulolab-verify` HANDBACK.md (`git pr merge <N>`, then `gwrm` and `git branch -d`). Never merge.

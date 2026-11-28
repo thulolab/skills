@@ -1,0 +1,204 @@
+#!/usr/bin/env bash
+
+GWRM_USAGE='usage: gwrm [-f] [--stale] [<branch>]'
+
+main_worktree() {
+  git worktree list --porcelain | awk '/^worktree /{print substr($0,10); exit}'
+}
+
+inside_worktree() {
+  local wt_path="$1" here
+  for here in "$PWD" "$(pwd -P)"; do
+    if [[ "$here" == "$wt_path" || "$here" == "$wt_path"/* ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+refuse_inside() {
+  local wt_path="$1" main_wt
+  main_wt=$(main_worktree)
+  printf 'gwrm: you are inside %q, the worktree to remove. Run this first, then run gwrm again:\n  cd %q\n' "$wt_path" "$main_wt" >&2
+}
+
+gwrm_has_merged_pr() {
+  local branch_name="$1"
+  command -v gh >/dev/null 2>&1 || return 1
+  gh pr list --head "$branch_name" --state merged --json number -q '.[].number' 2>/dev/null | grep -q .
+}
+
+gwrm_default_branch() {
+  local ref
+  ref=$(git ls-remote --symref origin HEAD 2>/dev/null | awk '/^ref:/ { sub("refs/heads/", "", $2); print $2; exit }')
+  [[ -n "$ref" ]] && {
+    echo "$ref"
+    return 0
+  }
+  ref=$(git symbolic-ref refs/remotes/origin/HEAD --short 2>/dev/null) && {
+    echo "${ref#origin/}"
+    return 0
+  }
+  for b in main master; do
+    git rev-parse --verify --quiet "refs/heads/$b" &>/dev/null && { echo "$b"; return 0; }
+  done
+  echo "gwrm: could not determine default branch (main/master)" >&2
+  return 1
+}
+
+gwrm_purge_stale() {
+  local wt_path="$1" branch_ref="$2" default_branch="$3" force="$4"
+
+  [[ -z "$branch_ref" ]] && return 1
+
+  local branch_name="${branch_ref#refs/heads/}"
+
+  if [[ -d "$wt_path/.git" ]]; then
+    echo "gwrm: skipping '$branch_name': main worktree"
+    return 1
+  fi
+
+  if [[ -n "$(git -C "$wt_path" status --porcelain 2>/dev/null)" ]]; then
+    echo "gwrm: skipping '$branch_name': has uncommitted changes"
+    return 1
+  fi
+
+  if git -C "$wt_path" merge-base --is-ancestor "$branch_ref" "refs/heads/$default_branch" 2>/dev/null; then
+    :
+  elif gwrm_has_merged_pr "$branch_name"; then
+    :
+  else
+    echo "gwrm: skipping '$branch_name': not merged into $default_branch"
+    return 1
+  fi
+
+  if inside_worktree "$wt_path"; then
+    echo "gwrm: skipping '$branch_name': you are inside it"
+    refuse_inside "$wt_path"
+    return 1
+  fi
+
+  if [[ ! -d "$wt_path" ]]; then
+    echo "gwrm: skipping '$branch_name': directory no longer exists"
+    return 1
+  fi
+
+  if [[ "$force" == true ]]; then
+    git worktree remove --force -- "$wt_path"
+  else
+    git worktree remove -- "$wt_path"
+  fi
+}
+
+gwrm_remove_stale() {
+  local force="$1"
+  local default_branch
+  default_branch=$(gwrm_default_branch) || return 1
+
+  local line wt_path="" branch_ref="" removed=0 skipped=0
+
+  while IFS= read -r line; do
+    case "$line" in
+      "worktree "*)
+        if [[ -n "$wt_path" ]]; then
+          if gwrm_purge_stale "$wt_path" "$branch_ref" "$default_branch" "$force"; then
+            removed=$((removed + 1))
+          else
+            skipped=$((skipped + 1))
+          fi
+        fi
+        wt_path="${line#worktree }"
+        branch_ref=""
+        ;;
+      "branch "*)
+        branch_ref="${line#branch }"
+        ;;
+    esac
+  done < <(git worktree list --porcelain)
+
+  if [[ -n "$wt_path" ]]; then
+    if gwrm_purge_stale "$wt_path" "$branch_ref" "$default_branch" "$force"; then
+      removed=$((removed + 1))
+    else
+      skipped=$((skipped + 1))
+    fi
+  fi
+
+  echo "gwrm --stale: removed $removed, skipped $skipped"
+}
+
+gwrm() {
+  local force=false stale=false
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      -f|--force)
+        force=true
+        shift
+        ;;
+      --stale)
+        stale=true
+        shift
+        ;;
+      --)
+        shift
+        break
+        ;;
+      -*)
+        echo "$GWRM_USAGE" >&2
+        return 1
+        ;;
+      *)
+        break
+        ;;
+    esac
+  done
+
+  if ! git rev-parse --is-inside-work-tree &>/dev/null; then
+    echo "gwrm: not inside a git repository" >&2
+    return 1
+  fi
+
+  if [[ "$stale" == true ]]; then
+    if [[ -n "$1" ]]; then
+      echo "gwrm: --stale does not take a branch argument" >&2
+      return 1
+    fi
+    gwrm_remove_stale "$force"
+    return $?
+  fi
+
+  if [[ -z "$1" ]]; then
+    echo "$GWRM_USAGE" >&2
+    return 1
+  fi
+
+  local branch="$1" wt_path
+  wt_path=$(git worktree list --porcelain | awk -v b="refs/heads/$branch" '
+    /^worktree / { path = substr($0, 10) }
+    /^branch /   { if ($2 == b) print path }
+  ')
+
+  if [[ -z "$wt_path" ]]; then
+    echo "gwrm: no worktree found for branch '$branch'" >&2
+    return 1
+  fi
+
+  if inside_worktree "$wt_path"; then
+    refuse_inside "$wt_path"
+    return 1
+  fi
+
+  if [[ "$force" != true ]]; then
+    printf "gwrm: remove worktree for '%s' at %s? [y/N] " "$branch" "$wt_path"
+    read -r reply
+    [[ "$reply" == [yY] ]] || { echo "gwrm: aborted"; return 1; }
+  fi
+
+  if [[ "$force" == true ]]; then
+    git worktree remove --force -- "$wt_path"
+  else
+    git worktree remove -- "$wt_path"
+  fi
+}
+
+gwrm "$@"
