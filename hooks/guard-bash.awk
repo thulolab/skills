@@ -158,6 +158,15 @@ function git_segment(d, first, last,    i, w, verb) {
   if (verb == "commit" || verb == "c" || verb == "ci" || verb == "amend") commit_args(d, i, last)
   else if (verb == "push") push_args(d, i, last)
   else if (verb == "add") add_args(d, i, last)
+  else if (verb == "pr" && i <= last && word[d, i] == "merge" && !quote[d, i]) owner_merge(d, i + 1, last)
+  else if (verb == "stack" && i <= last && (word[d, i] == "merge" || word[d, i] == "land") && !quote[d, i]) owner_merge(d, i + 1, last)
+}
+
+function owner_merge(d, i, last) {
+  for (; i <= last; i++) {
+    if (!quote[d, i] && word[d, i] == "--dry") return
+  }
+  block(OWNER_MERGE)
 }
 
 function commit_args(d, i, last,    w, k, letter) {
@@ -212,6 +221,7 @@ BEGIN {
   for (k in shell_list) shell[shell_list[k]] = 1
   NO_VERIFY = "Blocked: --no-verify skips the thulolab hooks. Commit and push normally. When a check fails, fix the rows it prints (call the Skill tool with thulolab-guardrails)."
   STAGE_PATHS = "Blocked: stage explicit paths. Run git add path/a path/b, check git status --short, then git commit with no -a."
+  OWNER_MERGE = "Blocked: git pr merge and git stack merge are the owner's commands. Print the exact command for the owner and stop; --dry previews are fine. See HANDBACK.md in thulolab-verify."
   NO_MERGE = "Blocked: merging is the owner's action. Hand the owner git pr merge <N> for a single PR, or git stack merge <top-branch> -y for a stack."
 }
 

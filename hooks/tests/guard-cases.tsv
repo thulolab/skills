@@ -60,8 +60,15 @@ pass	git commit -mn
 pass	git commit -uno -m x
 pass	git commit -uall -m x
 pass	git commit -m x -- src/a.swift
-pass	git pr merge 12
-pass	git stack merge feat/top -y
+block	git pr merge 12
+block	git pr merge 12 13
+pass	git pr merge 12 --dry
+pass	git pr sync 12
+block	git stack merge feat/top -y
+block	git stack land feat/top main --yes
+pass	git stack merge feat/top --dry
+pass	git stack sync
+pass	echo 'git pr merge 12'
 pass	git status --short
 pass	git log --oneline | head -3
 pass	git diff --name-only

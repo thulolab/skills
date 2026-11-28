@@ -42,7 +42,7 @@ Hooks found in `.git/hooks` (or in an earlier `core.hooksPath`) are copied once 
 | `.githooks` | every agent and human, until `--no-verify` | staged comments, bans, file budget, AI attribution |
 | Xcode pre-build phase | every build | the same checks, as build errors ([XCODEGEN.md](XCODEGEN.md)) |
 | CI workflow | everyone | the same checks over the whole tree, including `--no-verify` commits |
-| `thulolab` Claude plugin | Claude Code only | the check on each edited file, media metadata cleaning, and blocks on `--no-verify`, `gh pr merge`, `git add -A`, `git add .` and `git commit -a` |
+| `thulolab` Claude plugin | Claude Code only | the check on each edited file, media metadata cleaning, and blocks on `--no-verify`, `gh pr merge`, `git pr merge`, `git stack merge`, `git add -A`, `git add .` and `git commit -a` |
 | Global `~/.claude/hooks/block-dangerous-git.sh` | the owner's Claude Code | stash, reset, `checkout --`, `branch -D`, merge, force push, commits on main |
 
 The last row is the owner's personal hook and lives in the dotfiles. The plugin does not repeat it.
