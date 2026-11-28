@@ -1,0 +1,38 @@
+# thulolab/skills
+
+The studio's private skill pack for native Apple apps, with shared guardrails for TypeScript repos.
+
+## Install in a project
+
+```sh
+npx skills add thulolab/skills -y
+```
+
+Then type `/thulolab-setup` in the project. It installs the upstream skills (Matt Pocock's, pstack, Apple's Xcode 27 skills, Argent), the git hooks, the Xcode build check, CI, and the Claude plugin. `skills-lock.json` pins every source; `npx skills update` refreshes them.
+
+Claude plugin, once per machine:
+
+```
+/plugin marketplace add thulolab/skills
+/plugin install thulolab@thulolab
+```
+
+## Skills
+
+| Skill | Invoked by | For |
+|---|---|---|
+| thulolab | you | Router: which skill fits |
+| thulolab-setup | you | Bring a new or existing repo onto the studio rules |
+| thulolab-guardrails | model | Every blocked rule, its replacement, and the checks |
+| thulolab-state-machines | model | Explicit, exhaustive state machines, proven by BFS and TLA+ |
+| thulolab-verify | model | What "done" means: tests, argent e2e, Duo, profiling |
+| thulolab-swiftui | model | SwiftUI house style and the framework catalog |
+| thulolab-apple-ecosystem | model | Targets, sync, Keychain, purchases, telemetry, AI |
+| thulolab-ship | model | Release, review, screenshots, icon |
+| thulolab-sound | model | Sound and haptics, measured and signed off by ear |
+| thulolab-aso | model | The growth pipeline, phase by phase |
+| thulolab-ai-marks | model | Metadata cleaning for generated media |
+
+## Working on the pack
+
+Read `CLAUDE.md` and `PLAN.md`. Run `node scripts/check-skills.mjs` before every commit.
