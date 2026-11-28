@@ -1,0 +1,4 @@
+.logs/
+.scratch/
+.argent/recordings/
+.argent/e2e-artifacts/

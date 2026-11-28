@@ -1,0 +1,20 @@
+#!/bin/sh
+thulolab_hook=1
+set -u
+root=$(git rev-parse --show-toplevel) || exit 2
+cd "$root" || exit 2
+input=$(mktemp)
+trap 'rm -f "$input"' EXIT
+cat > "$input"
+if grep -qs 'filter=lfs' .gitattributes || git grep -q 'filter=lfs' -- '*.gitattributes' 2>/dev/null; then
+  if ! command -v git-lfs >/dev/null 2>&1; then
+    printf 'pre-push: this repository uses Git LFS and git-lfs is not installed. Run: brew install git-lfs && git lfs install\n' >&2
+    exit 2
+  fi
+  git lfs pre-push "$@" < "$input" || exit $?
+fi
+for hook in .githooks/pre-push.d/*; do
+  [ -f "$hook" ] && [ -x "$hook" ] || continue
+  "$hook" "$@" < "$input" || exit $?
+done
+exit 0

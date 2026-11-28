@@ -1,0 +1,22 @@
+name: thulolab-check
+on:
+  pull_request:
+  push:
+    branches: [main, master, dev]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ast-grep and jq
+        run: |
+          npm install --global @ast-grep/cli
+          sudo apt-get install --yes jq
+      - name: Install TypeScript dependencies
+        if: ${{ hashFiles('package-lock.json') != '' }}
+        run: npm ci
+      - name: Run thulolab-check
+        run: sh .thulolab/bin/thulolab-check --all
