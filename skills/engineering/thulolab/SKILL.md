@@ -49,4 +49,4 @@ The main flow is Matt's: `/grill-with-docs`, then `/to-spec` and `/to-tickets` f
 | A session went sideways | `/retro` before clearing; turn mechanical misses into a check in `thulolab-guardrails` |
 | Spare time for codebase health | `/improve-codebase-architecture` |
 
-Merging is always the owner's step: hand back `git pr merge <N>` or `git stack merge <top-branch> -y`.
+Merging is always the owner's step. Hand back `git pr merge <N>` for a PR or `git stack merge <top-branch> -y` for a stack, then `gwrm <branch>` and `git branch -d <branch>` to clean up. The commands are in `thulolab-verify` (HANDBACK.md).

@@ -142,7 +142,7 @@ File one issue listing every item left over: lower-value machines, suspected rac
 
 ## Hand-off
 
-Run `gh stack sync` (after `gh stack checkout <stack>` if needed) and confirm every layer matches its remote. Give the user `git stack merge <top-branch> -y` to run, with `--dry` available to preview the order. For plain PRs give `git pr merge <N> [<M> ...]`. Never merge.
+Run `gh stack sync` (after `gh stack checkout <stack>` if needed) and confirm every layer matches its remote. Then hand back the commands in `thulolab-verify` HANDBACK.md (`git stack merge <top-branch> -y`, or `git pr merge <N> [<M> ...]` for plain PRs, then `gwrm`). Never merge.
 
 ## Lessons
 

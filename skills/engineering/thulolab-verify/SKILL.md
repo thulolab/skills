@@ -74,6 +74,7 @@ Copy the after screenshots into `.logs/evidence/<slug>/after/` and open the `evi
 - baseline PNG paths waiting for review
 - the simulator name and UDID, plus any simulator you created
 - every check-at-use item you could not settle
+- the hand-back lines from [HANDBACK.md](HANDBACK.md): the merge command that fits, then `gwrm` and `git branch -d` for each worktree and branch you created, none of them run
 
 Done when each line above is filled or marked "not applicable" with the reason.
 
@@ -84,3 +85,4 @@ Done when each line above is filled or marked "not applicable" with the reason.
 - [E2E.md](E2E.md): YAML location, launch args, baselines and LFS, smoke suite, headless run, pitfalls.
 - [DUO.md](DUO.md): posture matrix, inner-panel capture and fold-continuity test.
 - [XCSLOT.md](XCSLOT.md): install, usage, limits.
+- [HANDBACK.md](HANDBACK.md): `git pr merge`, `git stack merge` and `gwrm`, handed to the owner.
