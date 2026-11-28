@@ -1,0 +1,231 @@
+function trim(text) {
+  sub(/^[ \t]+/, "", text)
+  sub(/[ \t]+$/, "", text)
+  return text
+}
+
+function heredoc_name(line,    rest) {
+  if (!match(line, /<<-?[ \t]*['"]?[A-Za-z_][A-Za-z0-9_]*/)) return ""
+  if (RSTART > 1 && substr(line, RSTART - 1, 1) == "<") return ""
+  rest = substr(line, RSTART, RLENGTH)
+  sub(/^<<-?[ \t]*['"]?/, "", rest)
+  return rest
+}
+
+function block(message) {
+  print message > "/dev/stderr"
+  exit 3
+}
+
+function basename(path) {
+  sub(/.*\//, "", path)
+  return path
+}
+
+function push_token(d, text, quoted) {
+  count[d]++
+  word[d, count[d]] = text
+  quote[d, count[d]] = quoted
+  separator[d, count[d]] = 0
+}
+
+function push_separator(d) {
+  count[d]++
+  word[d, count[d]] = ""
+  quote[d, count[d]] = 0
+  separator[d, count[d]] = 1
+}
+
+function flush_word(d) {
+  if (pending) push_token(d, buffer, quoted)
+  buffer = ""
+  pending = 0
+  quoted = 0
+}
+
+function tokenize(text, d,    length_, i, c, next_char, state) {
+  count[d] = 0
+  state = 0
+  buffer = ""
+  pending = 0
+  quoted = 0
+  length_ = length(text)
+  for (i = 1; i <= length_; i++) {
+    c = substr(text, i, 1)
+    if (state == 1) {
+      if (c == "'") state = 0
+      else buffer = buffer c
+      continue
+    }
+    if (state == 2) {
+      if (c == "\\") {
+        next_char = substr(text, i + 1, 1)
+        if (next_char == "\"" || next_char == "\\" || next_char == "$" || next_char == "`") {
+          buffer = buffer next_char
+          i++
+        } else buffer = buffer c
+        continue
+      }
+      if (c == "\"") { state = 0; continue }
+      buffer = buffer c
+      continue
+    }
+    if (c == " " || c == "\t") { flush_word(d); continue }
+    if (c == "\n" || c == ";" || c == "&" || c == "|" || c == "(" || c == ")" || c == "`") {
+      flush_word(d)
+      push_separator(d)
+      continue
+    }
+    if (c == "#" && !pending) {
+      while (i < length_ && substr(text, i + 1, 1) != "\n") i++
+      continue
+    }
+    if (c == "\\") {
+      next_char = substr(text, i + 1, 1)
+      i++
+      if (next_char == "\n") continue
+      buffer = buffer next_char
+      pending = 1
+      continue
+    }
+    if (c == "'") { state = 1; pending = 1; quoted = 1; continue }
+    if (c == "\"") { state = 2; pending = 1; quoted = 1; continue }
+    buffer = buffer c
+    pending = 1
+  }
+  flush_word(d)
+}
+
+function scan(text, d,    i, start) {
+  if (d > 5) return
+  tokenize(text, d)
+  start = 1
+  for (i = 1; i <= count[d] + 1; i++) {
+    if (i > count[d] || separator[d, i]) {
+      if (i - 1 >= start) segment(d, start, i - 1)
+      start = i + 1
+    }
+  }
+}
+
+function segment(d, first, last,    i, w, name, j, inner) {
+  i = first
+  while (i <= last) {
+    w = word[d, i]
+    if (quote[d, i]) break
+    if (w ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || (w in skipword)) { i++; continue }
+    if (w in wrapper) {
+      i++
+      while (i <= last && !quote[d, i] && substr(word[d, i], 1, 1) == "-") i++
+      continue
+    }
+    break
+  }
+  if (i > last) return
+  name = basename(word[d, i])
+  if (name == "git") { git_segment(d, i + 1, last); return }
+  if (name == "gh") { gh_segment(d, i + 1, last); return }
+  if (name in shell) { shell_segment(d, i + 1, last); return }
+  if (name == "eval") {
+    inner = ""
+    for (j = i + 1; j <= last; j++) inner = inner " " word[d, j]
+    scan(inner, d + 1)
+  }
+}
+
+function shell_segment(d, first, last,    j, w) {
+  for (j = first; j <= last; j++) {
+    w = word[d, j]
+    if (!quote[d, j] && w ~ /^-[a-zA-Z]*c[a-zA-Z]*$/) {
+      if (j + 1 <= last) scan(word[d, j + 1], d + 1)
+      return
+    }
+    if (!quote[d, j] && substr(w, 1, 1) != "-") return
+  }
+}
+
+function git_segment(d, first, last,    i, w, verb) {
+  i = first
+  while (i <= last) {
+    w = word[d, i]
+    if (quote[d, i] || substr(w, 1, 1) != "-") break
+    if (w == "-C" || w == "-c" || w == "--git-dir" || w == "--work-tree" || w == "--namespace" || w == "--config-env") i += 2
+    else i++
+  }
+  if (i > last) return
+  verb = word[d, i]
+  i++
+  if (verb == "commit" || verb == "c" || verb == "ci" || verb == "amend") commit_args(d, i, last)
+  else if (verb == "push") push_args(d, i, last)
+  else if (verb == "add") add_args(d, i, last)
+}
+
+function commit_args(d, i, last,    w, k, letter) {
+  for (; i <= last; i++) {
+    if (quote[d, i]) continue
+    w = word[d, i]
+    if (w == "--") return
+    if (w == "--no-verify") block(NO_VERIFY)
+    if (w == "--all") block(STAGE_PATHS)
+    if (w ~ /^-[a-zA-Z]+$/) {
+      for (k = 2; k <= length(w); k++) {
+        letter = substr(w, k, 1)
+        if (index("mFCcStu", letter) > 0) break
+        if (letter == "n") block(NO_VERIFY)
+        if (letter == "a") block(STAGE_PATHS)
+      }
+    }
+  }
+}
+
+function push_args(d, i, last) {
+  for (; i <= last; i++) {
+    if (quote[d, i]) continue
+    if (word[d, i] == "--no-verify") block(NO_VERIFY)
+  }
+}
+
+function add_args(d, i, last,    w, flags_done) {
+  flags_done = 0
+  for (; i <= last; i++) {
+    w = word[d, i]
+    if (w == "." || w == "./") block(STAGE_PATHS)
+    if (quote[d, i] || flags_done) continue
+    if (w == "--") { flags_done = 1; continue }
+    if (w == "--all") block(STAGE_PATHS)
+    if (w ~ /^-[a-zA-Z]+$/ && w ~ /A/) block(STAGE_PATHS)
+  }
+}
+
+function gh_segment(d, first, last,    i) {
+  for (i = first; i < last; i++) {
+    if (!quote[d, i] && !quote[d, i + 1] && word[d, i] == "pr" && word[d, i + 1] == "merge") block(NO_MERGE)
+  }
+}
+
+BEGIN {
+  split("then else elif do if while until ! { } function", skip_list, " ")
+  for (k in skip_list) skipword[skip_list[k]] = 1
+  split("env command builtin exec nohup nice sudo time", wrapper_list, " ")
+  for (k in wrapper_list) wrapper[wrapper_list[k]] = 1
+  split("sh bash zsh dash ksh", shell_list, " ")
+  for (k in shell_list) shell[shell_list[k]] = 1
+  NO_VERIFY = "Blocked: --no-verify skips the thulolab hooks. Commit and push normally. When a check fails, fix the rows it prints (call the Skill tool with thulolab-guardrails)."
+  STAGE_PATHS = "Blocked: stage explicit paths. Run git add path/a path/b, check git status --short, then git commit with no -a."
+  NO_MERGE = "Blocked: merging is the owner's action. Hand the owner git pr merge <N> for a single PR, or git stack merge <top-branch> -y for a stack."
+}
+
+{
+  if (waiting != "") {
+    if (trim($0) == waiting) waiting = ""
+    next
+  }
+  name = heredoc_name($0)
+  if (name != "") waiting = name
+  whole = whole $0 "\n"
+}
+
+END {
+  scan(whole, 1)
+  exit 0
+}

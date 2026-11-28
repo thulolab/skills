@@ -1,0 +1,6 @@
+git commit -m "$(cat <<'EOF'
+Fix the loop
+
+Do not run git add -A or git commit --no-verify here.
+EOF
+)"

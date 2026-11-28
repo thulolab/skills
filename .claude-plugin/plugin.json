@@ -1,0 +1,14 @@
+{
+  "name": "thulolab",
+  "description": "thulolab studio hooks for Claude Code: check each edited file against the guardrails, clean generated-media metadata, block --no-verify, gh pr merge and blanket staging.",
+  "author": {
+    "name": "thulolab"
+  },
+  "repository": "https://github.com/thulolab/skills",
+  "keywords": [
+    "guardrails",
+    "hooks",
+    "ios",
+    "swift"
+  ]
+}

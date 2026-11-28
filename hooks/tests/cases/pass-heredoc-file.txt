@@ -1,0 +1,5 @@
+cat <<EOF > notes.md
+git add -A
+gh pr merge 3
+EOF
+git status

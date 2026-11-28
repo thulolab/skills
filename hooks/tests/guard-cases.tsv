@@ -1,0 +1,87 @@
+block	git commit --no-verify -m x
+block	git commit -n -m x
+block	git commit -nm x
+block	git commit -m x --no-verify
+block	git commit -m "x" -n
+block	git push --no-verify
+block	git push origin feat/x --no-verify
+block	git -C /tmp/x commit --no-verify -m y
+block	git -c core.hooksPath=/dev/null commit -n -m y
+block	git add -A
+block	git add --all
+block	git add .
+block	git add -Av
+block	git add ./
+block	git add -- .
+block	git add src/a.swift .
+block	git commit -a -m x
+block	git commit -am x
+block	git commit --all -m x
+block	git commit -a
+block	gh pr merge 12
+block	gh pr merge 12 --squash --delete-branch
+block	gh --repo thulolab/olivet pr merge 12
+block	sh -c "git commit --no-verify -m x"
+block	bash -lc 'git add -A'
+block	zsh -c "cd app && git add ."
+block	cd foo && git add .
+block	true; git add -A
+block	git status | git add -A
+block	FOO=1 git commit --no-verify
+block	env GIT_AUTHOR_NAME=x git commit -n
+block	eval "git add -A"
+block	if true; then git add .; fi
+block	(git add -A)
+block	x=$(git add -A)
+block	git c --no-verify
+block	git amend -n
+block	sudo git push --no-verify
+block	/usr/bin/git add -A
+block	sh -c "sh -c \"git add -A\""
+pass	git commit -m "Fix: mention --no-verify in docs"
+pass	echo "git add -A"
+pass	echo git commit --no-verify
+pass	echo 'gh pr merge 12'
+pass	git add .gitignore
+pass	git add ./src/App.swift
+pass	git add src/a.swift src/b.swift
+pass	git add -- -A
+pass	git add "my file.swift"
+pass	git add -p
+pass	git add -u
+pass	git push -n origin feat/x
+pass	git push origin feat/x
+pass	git push --force-with-lease origin feat/x
+pass	git push --dry-run
+pass	git commit --amend --no-edit
+pass	git commit -m x
+pass	git commit -S -m x
+pass	git commit -mn
+pass	git commit -uno -m x
+pass	git commit -uall -m x
+pass	git commit -m x -- src/a.swift
+pass	git pr merge 12
+pass	git stack merge feat/top -y
+pass	git status --short
+pass	git log --oneline | head -3
+pass	git diff --name-only
+pass	grep -n "add -A" README.md
+pass	rg -n "no-verify" .
+pass	printf "git commit -n" > note.txt
+pass	cat NOTES.md # git add -A
+pass	gh pr view 12
+pass	gh pr create --title "Merge docs" --body "run gh pr merge later"
+pass	gh issue comment 5 --body "pr merge"
+pass	gh pr checks 12
+pass	sh script.sh
+pass	bash -c "echo hello"
+pass	sh -c "git status"
+pass	eval "echo hi"
+pass	npm run build
+pass	echo x | xargs ls
+pass	git add file.swift && git commit -m "Add file"
+pass	git commit -m "no -a here, -n either"
+pass	git log --grep="git add -A"
+pass	echo "sh -c \"git add -A\""
+pass	git checkout -b feat/x
+pass	git rebase --onto main old feat/x

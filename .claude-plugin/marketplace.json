@@ -1,0 +1,14 @@
+{
+  "name": "thulolab",
+  "description": "thulolab studio plugin: Claude Code hooks that back the thulolab guardrails",
+  "owner": {
+    "name": "thulolab"
+  },
+  "plugins": [
+    {
+      "name": "thulolab",
+      "source": "./",
+      "description": "Hooks for the thulolab skill pack: per-edit guardrail checks, media metadata cleaning and git command guards"
+    }
+  ]
+}
