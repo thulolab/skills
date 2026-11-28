@@ -1,0 +1,93 @@
+{
+  "assign": [
+    [
+      "tick*",
+      "tick"
+    ],
+    [
+      "hint*",
+      "hint"
+    ],
+    [
+      "word*",
+      "chime"
+    ],
+    [
+      "*found*",
+      "chime"
+    ],
+    [
+      "*complete*",
+      "finish"
+    ],
+    [
+      "*finish*",
+      "finish"
+    ]
+  ],
+  "pad_seconds": 1,
+  "common": {
+    "peak_dbfs_max": -6,
+    "true_peak_dbtp_max": -6,
+    "above_8k_db_max": -50,
+    "edge_abs_max": 0.001,
+    "hi_body_db_max": -25.5,
+    "roughness_max": 0.075,
+    "centroid_hz": [
+      500,
+      1400
+    ]
+  },
+  "roles": {
+    "tick": {
+      "momentary_max_lufs": [
+        -38.5,
+        -35.5
+      ],
+      "seconds_max": 0.12,
+      "attack_ms": [
+        7,
+        14
+      ]
+    },
+    "hint": {
+      "momentary_max_lufs": [
+        -27.2,
+        -24.2
+      ],
+      "seconds_max": 1.6,
+      "attack_ms": [
+        18,
+        32
+      ]
+    },
+    "chime": {
+      "momentary_max_lufs": [
+        -24.2,
+        -21.2
+      ],
+      "seconds_max": 1.6,
+      "attack_ms": [
+        18,
+        32
+      ]
+    },
+    "finish": {
+      "momentary_max_lufs": [
+        -22.2,
+        -19.2
+      ],
+      "seconds_max": 1.6,
+      "attack_ms": [
+        18,
+        32
+      ]
+    }
+  },
+  "order": [
+    "tick",
+    "hint",
+    "chime",
+    "finish"
+  ]
+}
