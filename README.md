@@ -8,6 +8,8 @@ The studio's private skill pack for native Apple apps, with shared guardrails fo
 npx skills add thulolab/skills -y
 ```
 
+Add `#<branch>` after `thulolab/skills` to install from a branch under review.
+
 Then type `/thulolab-setup` in the project. It installs the upstream skills (Matt Pocock's, pstack, Apple's Xcode 27 skills, Argent), the git hooks, the Xcode build check, CI, and the Claude plugin. `skills-lock.json` pins every source; `npx skills update` refreshes them.
 
 Claude plugin, once per machine:
@@ -16,6 +18,8 @@ Claude plugin, once per machine:
 /plugin marketplace add thulolab/skills
 /plugin install thulolab@thulolab
 ```
+
+The plugin carries hooks only. Its manifest sets `"skills": []`, so the skills never load twice: they come from `npx skills add`.
 
 ## Skills
 
@@ -35,4 +39,4 @@ Claude plugin, once per machine:
 
 ## Working on the pack
 
-Read `CLAUDE.md` and `PLAN.md`. Run `node scripts/check-skills.mjs` before every commit.
+Read `AGENTS.md` and `PLAN.md`. Run `node scripts/check-skills.mjs` before every commit.

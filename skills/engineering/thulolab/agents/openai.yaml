@@ -1,0 +1,5 @@
+interface:
+  display_name: "thulolab"
+  short_description: "Find the right studio skill or flow"
+policy:
+  allow_implicit_invocation: false

@@ -8,9 +8,9 @@ This repo becomes `thulolab/skills`, private on GitHub, laid out like `mattpococ
 
 - `skills/<bucket>/<name>/SKILL.md`, buckets `engineering`, `apple`, `growth`, `in-progress`.
 - Each skill keeps its reference in sibling UPPERCASE `.md` files, scripts in `scripts/`, templates in `assets/`.
-- `CLAUDE.md` (with an `AGENTS.md` symlink) holds only the repo's own rules: promotion checklist, naming, how to add a skill.
+- `AGENTS.md` (a plain file, no `CLAUDE.md`) holds only the repo's own rules: promotion checklist, naming, how to add a skill.
 - `scripts/check-skills.mjs` in CI: strict frontmatter, name equals folder, description length, every link resolves, no em or en dashes, every file under 20,000 bytes, router covers every promoted skill, zero comments in the pack's own scripts.
-- Changesets, tags and a `CHANGELOG.md`.
+- A `CHANGELOG.md` section and a `vX.Y.Z` tag for each release. No changesets.
 - Projects install with `npx skills add thulolab/skills`, pinned in `skills-lock.json`.
 - Every skill name starts with `thulolab-` so nothing collides with harness or upstream names.
 

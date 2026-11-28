@@ -75,7 +75,16 @@ for (const file of skillFiles) {
   const userInvoked = meta["disable-model-invocation"] === "true";
   if (!userInvoked && meta.description && meta.description.length > descriptionLimit + 2) fail(file, `description is ${meta.description.length - 2} chars, the limit is ${descriptionLimit}`);
   if (!userInvoked && meta.description && !/Use when/.test(meta.description)) fail(file, "model-invoked description needs a 'Use when' trigger list");
-  names.push(folder);
+  const openaiFile = join(dirname(file), "agents", "openai.yaml");
+  if (!existsSync(openaiFile)) {
+    fail(file, "missing agents/openai.yaml for Codex");
+  } else {
+    const openai = readFileSync(openaiFile, "utf8");
+    if (!/display_name:\s*".+"/.test(openai) || !/short_description:\s*".+"/.test(openai)) fail(openaiFile, "needs interface.display_name and interface.short_description");
+    const implicitOff = /allow_implicit_invocation:\s*false/.test(openai);
+    if (userInvoked !== implicitOff) fail(openaiFile, userInvoked ? "user-invoked skill needs policy.allow_implicit_invocation: false" : "model-invoked skill must not turn off implicit invocation");
+  }
+  if (!file.includes("/skills/in-progress/")) names.push(folder);
 }
 
 for (const file of files.filter((file) => file.endsWith(".md"))) {

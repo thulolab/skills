@@ -1,0 +1,5 @@
+interface:
+  display_name: "thulolab Setup"
+  short_description: "Bring a repo onto the studio rules"
+policy:
+  allow_implicit_invocation: false

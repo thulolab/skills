@@ -1,0 +1,3 @@
+interface:
+  display_name: "thulolab Guardrails"
+  short_description: "Blocked rules, replacements and checks"

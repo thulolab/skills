@@ -1,0 +1,3 @@
+interface:
+  display_name: "thulolab State Machines"
+  short_description: "Explicit, exhaustive, proven state machines"
