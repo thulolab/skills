@@ -10,4 +10,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y jq dash libimage-exiftool-perl
+      - run: npm i -g @ast-grep/cli@0.51.3
       - run: node scripts/check-skills.mjs
+      - run: sh skills/engineering/thulolab-guardrails/tests/run.sh
+      - run: sh hooks/tests/run.sh

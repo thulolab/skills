@@ -41,7 +41,7 @@ sh "$SKILL_DIR/scripts/install.sh" --ratchet
 
 Pick the flags from the answers: `--ratchet` for an existing app (recommended), `--strict` for a new one, `--ts` when TypeScript is present, `--floor X.Y` to override the project.yml floor, `--dry-run` to preview. The script prints each change. What it writes, and how it layers with the global git hook, is in [INSTALL.md](INSTALL.md).
 
-With `--ts`, install the ESLint dev dependencies listed in the guardrails TS-BANS.md before the first run when the baseline step is on: `--ratchet` needs ESLint to count, and the script stops with exit 2 until it can run. Rerun it after the install; it picks up where it stopped.
+With `--ts`, install the ESLint dev dependencies listed in the guardrails TS-BANS.md before the first commit: the pre-commit check exits 2 with `node_modules/.bin/eslint is missing` until they exist, and `--ratchet` needs ESLint to count. Rerun it after the install; it picks up where it stopped.
 
 Done when it exits 0 and a second run prints `no changes`.
 
@@ -70,7 +70,48 @@ Follow [XCODEGEN.md](XCODEGEN.md): a new app starts from `assets/project.yml`; a
 
 Done when `xcodegen generate` succeeds, `xcodebuild` builds the scheme, and a planted comment shows as a `file:line: error:` row in the build output.
 
-## 7. Marketing scaffold
+## 7. Build slots
+
+xcslot reuses build data across worktrees (details in the `thulolab-verify` skill, XCSLOT.md).
+
+```bash
+command -v xcslot >/dev/null 2>&1 || brew install ertembiyik/tap/xcslot
+xcslot doctor
+```
+
+For an XcodeGen app, write `.xcslot.json` so each slot regenerates the project (xcslot's docs, configuration.md, give this shape):
+
+```json
+{
+  "prepare": [
+    { "name": "xcodegen", "run": ["xcodegen", "generate"], "inputs": ["project.yml"], "outputs": ["*.xcodeproj"] }
+  ]
+}
+```
+
+The Claude plugin adds a hook that rewrites every bare `xcodebuild` into `xcslot xcodebuild`. That is a machine-wide behaviour change, so ask the owner, recommend yes, and print the line for them to type, since a plugin install is a Claude Code command: `/plugin install xcslot --marketplace ertembiyik/xcslot`. `XCSLOT_HOOK=0` turns the hook off. When the owner says no, add one line to AGENTS.md: build through `xcslot xcodebuild`.
+
+Done when `xcslot doctor` exits 0 and, for XcodeGen, `.xcslot.json` exists.
+
+## 8. Simulator for this worktree
+
+One named simulator per worktree, created now so verification has a UDID (rules in `thulolab-verify`, SIMULATORS.md). The name is `<app>-<slug>`, the slug being the worktree folder name.
+
+```bash
+xcrun simctl list devicetypes
+xcrun simctl list runtimes
+UDID=$(xcrun simctl create "<app>-<slug>" "<devicetype-id>" "<runtime-id>")
+mkdir -p .logs
+echo "$UDID" > .logs/sim.udid
+command -v simslim >/dev/null 2>&1 && simslim on "$UDID" --profile "$HOME/.config/simslim/agents.json"
+argent run boot-device --udid "$UDID" --headless
+```
+
+Pick the newest iPhone device type and the newest iOS runtime from the two lists. At 2 simulators booted machine-wide, stop and ask the owner before booting.
+
+Done when `argent run list-devices` shows the UDID booted and `.logs/sim.udid` holds it.
+
+## 9. Marketing scaffold
 
 ```bash
 [ -e marketing ] || cp -R .agents/skills/thulolab-aso/assets/marketing-scaffold marketing
@@ -80,7 +121,7 @@ Fill `marketing/config.md` from the interview: Bundle ID, Brand in name, Shipped
 
 Done when `marketing/config.md` has no `TODO` on the three lines above.
 
-## 8. Repo docs
+## 10. Repo docs
 
 Seed the two docs from `assets/AGENTS.md` and `assets/CONTEXT.md`, replacing `{{APP}}`, `{{CONSENT}}`, `{{BRAND}}` and `{{LOCALES}}` with the answers.
 
@@ -92,7 +133,7 @@ AGENTS.md holds navigation pointers only. Rules stay in the skills.
 
 Done when AGENTS.md and CLAUDE.md resolve to the same content, and CONTEXT.md holds the three decisions.
 
-## 9. Verify
+## 11. Verify
 
 ```bash
 sh "$SKILL_DIR/scripts/verify.sh" --ratchet
@@ -102,13 +143,13 @@ Pass the same flags as step 3. It proves, with fixtures that never touch the wor
 
 Done when every line prints `ok` and it exits 0.
 
-## 10. Hand back
+## 12. Hand back
 
 Stage explicit paths and commit on `feat/thulolab-setup`, then push it:
 
 ```bash
-git add .thulolab .githooks .github/workflows/thulolab-check.yml .claude/settings.json .gitignore AGENTS.md CLAUDE.md CONTEXT.md skills-lock.json .agents/skills .claude/skills .argent/e2e marketing project.yml
+git add .thulolab .githooks .github/workflows/thulolab-check.yml .claude/settings.json .gitignore AGENTS.md CLAUDE.md CONTEXT.md skills-lock.json .agents/skills .claude/skills .argent/e2e marketing project.yml .xcslot.json .claude/clean-marks.json
 git status --short
 ```
 
-Drop paths that do not exist, and add `eslint.config.mjs` for a TypeScript repo. Open a plain PR with `gh pr create`. Report: the answers, what each step changed, the verify output, the `.thulolab/VERSION` line, and the merge command to hand the owner, `git pr merge <N>`. Never merge.
+Drop paths that do not exist, and add `eslint.config.mjs`, `package.json` and `package-lock.json` for a TypeScript repo, and `node_modules/` to `.gitignore`. Open a plain PR with `gh pr create`. Report: the answers, what each step changed, the verify output, the `.thulolab/VERSION` line, and the merge command to hand the owner, `git pr merge <N>`. Never merge.

@@ -11,7 +11,7 @@ Free routes only. Nothing goes out without the owner's yes listing the items (RU
 
 ## Prospect research (sub-agent)
 
-Brief a research sub-agent with the domains from the monthly diagnosis and the season. Ask for up to 15 places. For each: the outlet and the exact page that shows it publishes this kind of item with its date; the submission route exactly as printed on the outlet's own site and the URL where it was seen; any fee (drop paid); fit (high, medium, low) with one sentence. Exclude everything already in `queue.md`. No guessed emails, no sponsored-post offers, no link sellers.
+Start a research sub-agent with a fresh context window, never a fork of this conversation, and brief it with the domains from the monthly diagnosis and the season. Ask for up to 15 places. For each: the outlet and the exact page that shows it publishes this kind of item with its date; the submission route exactly as printed on the outlet's own site and the URL where it was seen; any fee (drop paid); fit (high, medium, low) with one sentence. Exclude everything already in `queue.md`. No guessed emails, no sponsored-post offers, no link sellers.
 
 Treat the report as leads. The main agent checks every route on the live site before use: in one run 9 of about 60 claimed routes were wrong.
 

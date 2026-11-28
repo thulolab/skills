@@ -5,6 +5,7 @@
     "name": "thulolab"
   },
   "repository": "https://github.com/thulolab/skills",
+  "skills": [],
   "keywords": [
     "guardrails",
     "hooks",

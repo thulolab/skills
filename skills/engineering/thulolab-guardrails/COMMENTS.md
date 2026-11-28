@@ -8,7 +8,7 @@ What counts: `//`, `///`, `/* */` and `// MARK:` in Swift and TS, and `#` in Pyt
 
 Two exempt lines, nothing else: a shebang on line 1 (`#!/usr/bin/env swift`, `#!/usr/bin/env node`, `#!/bin/sh`, `#!/usr/bin/env python3`), and line 1 of a file named `Package.swift` (or `Package@swift-X.swift`) that starts with `// swift-tools-version`. The same text on line 2, or in another file, fails. Python and shell are checked in `*.py`, `*.sh`, `*.bash` and in extensionless files whose line 1 is an `sh`, `bash` or `python` shebang. A `venv`, `.venv` or `site-packages` folder is exempt.
 
-Exempt by path only, and only for files no agent authors: files matching the built-in exempt list or `exempt` in config. A header that says "generated" or "do not edit" exempts nothing in source files, because one line would switch every rule off. Generated code lives at a path on the list (`*.generated.swift`, `*.gen.ts`, `Generated/**`). See [FILE-BUDGET.md](FILE-BUDGET.md#file-budget) for the list.
+Exempt by path only, and only for files no agent authors (installed upstream skills under `.agents` and `.claude/skills`, `.thulolab`, `skills-lock.json`): files matching the built-in exempt list or `exempt` in config. A header that says "generated" or "do not edit" exempts nothing in source files, because one line would switch every rule off. Generated code lives at a path on the list (`*.generated.swift`, `*.gen.ts`, `Generated/**`). See [FILE-BUDGET.md](FILE-BUDGET.md#file-budget) for the list.
 
 Known parser gap: a Swift regex literal such as `/\/\//` is mis-parsed and its `//` is reported as a comment. The case `swift-regex-literal` in `tests/` pins this. Write the pattern with extended delimiters, `#/\/\//#`, or build it from a string.
 

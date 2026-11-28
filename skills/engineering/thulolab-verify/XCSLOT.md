@@ -1,6 +1,6 @@
 # xcslot
 
-Reuses build data across git worktrees. As of 2026-11-28. Source: github.com/ertembiyik/xcslot (MIT), README and docs/installation.md. Not installed on the machine that wrote this skill, so every command here is check-at-use.
+Reuses build data across git worktrees. As of 2026-11-28. Source: github.com/ertembiyik/xcslot (MIT), README and docs/installation.md. Not installed on the machine that wrote this skill, so every command here is check-at-use. `thulolab-setup` installs it and writes `.xcslot.json` for XcodeGen apps.
 
 ## Why
 
@@ -45,7 +45,7 @@ xcslot status
 
 Three seams the research never ran. Settle each once per app and note the result in the verify report:
 
-1. XcodeGen: Tuist projects are handled automatically, XcodeGen is not mentioned. If `.xcodeproj` is git-ignored, confirm the generated project reaches the slot. Read `docs/configuration.md` for `.xcslot.json` generator support.
+1. XcodeGen: Tuist projects are handled automatically. For XcodeGen, `docs/configuration.md` documents a `prepare` step in `.xcslot.json` that runs `xcodegen generate` in the slot (setup writes it). Confirm the first build in a new slot finds the generated `.xcodeproj`.
 2. Whether `test-without-building` finds the `.xctestrun` in the slot after `build-for-testing`, or needs `--products-to`.
 3. Whether `-only-testing` and `-enumerate-tests` pass through unchanged. Compare one run against plain xcodebuild.
 

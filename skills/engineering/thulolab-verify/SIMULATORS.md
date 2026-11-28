@@ -59,6 +59,8 @@ Read `stopped` and `unmatched` in the result. An unscoped call tears down every 
 
 ## Brief every subagent
 
+Start every subagent with a fresh context window, never a fork of this conversation.
+
 - Give the UDID, the name, and the rule: use this simulator only, foreground verification only.
 - Tell them never to run `git stash`, `git reset` or `git checkout --` in a shared checkout.
 - Ask the owner to pre-approve `mcp__argent__*` for subagents: denied calls stalled a session in the logs.

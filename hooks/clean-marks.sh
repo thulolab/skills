@@ -8,5 +8,5 @@ repo=$(git -C "$directory" rev-parse --show-toplevel 2>/dev/null) || exit 0
 script="$repo/.agents/skills/thulolab-ai-marks/scripts/clean-marks.py"
 [ -f "$script" ] || exit 0
 command -v python3 >/dev/null 2>&1 || exit 0
-printf '%s' "$payload" | CLAUDE_PROJECT_DIR="$repo" python3 "$script" --hook || true
+printf '%s' "$payload" | CLAUDE_PROJECT_DIR="$repo" python3 -I "$script" --hook || true
 exit 0

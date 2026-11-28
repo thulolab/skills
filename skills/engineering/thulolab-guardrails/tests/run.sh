@@ -379,5 +379,7 @@ printf '{"exempt":["gen/**"]}\n' > "$tmp/pysh-exempt/cfg.json"
 run_in "$tmp/pysh-exempt" --all --config "$tmp/pysh-exempt/cfg.json" > /dev/null; code=$?
 expect_equal "py/sh exempt: a virtualenv and a configured generated path pass" "0" "$code"
 
+. "$here/installed.sh"
+
 printf '\n%s passed, %s failed\n' "$passes" "$failures"
 [ "$failures" -eq 0 ]

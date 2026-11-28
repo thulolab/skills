@@ -1,0 +1,19 @@
+# Changelog
+
+Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
+
+## 0.1.0 (2026-11-28)
+
+First release of the pack. Install with `npx skills add thulolab/skills#feat/skill-pack -y` until the repo has a `main`, then the plain `npx skills add thulolab/skills -y`. The `thulolab` Claude plugin ships alongside the skills and carries only hooks.
+
+- **thulolab**: the router. One place to ask which thulolab skill or upstream flow (Matt Pocock's skills, pstack, Apple's Xcode skills, argent) fits the situation.
+- **thulolab-setup**: the interview and an idempotent install into a new or existing repo: guard scripts and git hooks, upstream skills, CI workflow, plugin settings, argent folders, the XcodeGen template with its pre-build check, xcslot with its `.xcslot.json`, one named simulator per worktree, the marketing scaffold, and the repo docs.
+- **thulolab-guardrails**: every blocked rule with its reason, its positive replacement and the split recipe for big files, plus `thulolab-check` and `thulolab-ratchet`, the ast-grep and ESLint rules, and a fixture suite that runs under dash.
+- **thulolab-state-machines**: explicit exhaustive state machines for Swift and TypeScript, an audit mode for old repos, table tests, breadth-first proof over reachable states, and TLA+ for money and sync.
+- **thulolab-swiftui**: house style on top of Apple's swiftui-specialist: native components first, brand by tint and type, Liquid Glass, size-driven layout and iPhone Duo, 120 Hz lists, haptics, accessibility, localization and the framework catalog.
+- **thulolab-apple-ecosystem**: checklists per area for targets, App Groups, Siri and Intents, widgets, Watch, CarPlay, sync, Keychain, purchases, crash reporting, consent-first analytics, privacy manifest and on-device and cloud AI.
+- **thulolab-verify**: what done means: one build-for-testing, tests on the worktree's own simulator, argent e2e per acceptance criterion, Duo postures, reviewed baselines, two green passes, with the xcslot and simulator rules.
+- **thulolab-sound**: sound and haptics studied from rival apps, gated by measurement (loudness, peak, band energy, attack) and signed off by ear in a ledger.
+- **thulolab-ship**: App Review traps, screenshot specs including Duo and iPad, Icon Composer icons, privacy labels and the release upload with dSYMs.
+- **thulolab-aso**: the growth pipeline as explicit phases with cadences, owner rules, scripts and a `marketing/` scaffold copied into each app.
+- **thulolab-ai-marks**: metadata cleaning for generated images, video, audio and PDFs, with the cleaner service pinned to v0.7.0 and a write hook the plugin runs on every edit.

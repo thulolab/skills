@@ -41,7 +41,24 @@ A run with an unchanged build prints `exported skills already match` and only re
 npx skills add thulolab/skills -y
 ```
 
-This installs every `thulolab-*` skill into `.agents/skills` and links them for Claude Code. The repo is private: the command needs GitHub access through `gh auth login` or an SSH key. It was not run against the published repo; the pack layout was proven with a local path source (`npx skills add /path/to/skills --skill thulolab-guardrails -y`), which found the skill under its bucket folder.
+This installs every `thulolab-*` skill into `.agents/skills`, links them into `.claude/skills` for Claude Code and records the source, ref and commit in `skills-lock.json`. The repo is private: the command needs GitHub access through `gh auth login` or an SSH key. Add `#<branch>` after `thulolab/skills` to install from a branch under review; the lock then records that ref. Run on 2026-11-28 in a scratch repo: 11 skills installed and scripts kept their executable bits.
+
+## xcslot
+
+Setup installs the CLI and configures it ([SKILL.md](SKILL.md) step 7):
+
+```bash
+command -v xcslot >/dev/null 2>&1 || brew install ertembiyik/tap/xcslot
+xcslot doctor
+```
+
+The Claude plugin is a command the owner types in Claude Code, so setup prints it and does not run it:
+
+```
+/plugin install xcslot --marketplace ertembiyik/xcslot
+```
+
+It adds a skill and a hook that rewrites a bare `xcodebuild` into `xcslot xcodebuild`. Set `XCSLOT_HOOK=0` in the environment to turn the hook off. It needs Claude Code 2.1.275 or later; on an older one the commands are `claude plugin marketplace add ertembiyik/xcslot` and `claude plugin install xcslot@xcslot`. Both forms come from xcslot's `docs/installation.md`, read on 2026-11-28.
 
 ## Optional, if installed
 
@@ -56,7 +73,7 @@ These globally installed skills are called by name when present. Setup never cop
 
 Apple skills that live in the Xcode plugin and not in the plain export are called when the skill list shows them: `app-resizability` (thulolab-swiftui LAYOUT-AND-DUO.md), `audit-xcode-security-settings` (FRAMEWORKS-AI-SYSTEM.md) and the three accessibility audit skills (ACCESSIBILITY-L10N.md).
 
-Machine tools the pack mentions and setup does not install: `simslim` (the owner's machine setup, see thulolab-verify SIMULATORS.md), `xcslot` (thulolab-verify XCSLOT.md) and `asc` (thulolab-ship).
+Machine tools the pack mentions and setup does not install: `simslim` (the owner's machine setup, see thulolab-verify SIMULATORS.md) and `asc` (thulolab-ship).
 
 Pinned third party: the ai-marks service is guillaumemeyer/watermarks-remover tag v0.7.0, commit 321d93d2efd6a8b26915c5eb5193d9d1701e2c4b, image ghcr.io/guillaumemeyer/watermarks-remover:v0.7.0. Details are in thulolab-ai-marks INSTALL.md.
 

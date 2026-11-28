@@ -116,7 +116,7 @@ Per layer, in its own worktree:
 4. Run the layer's tests only. Run the full UI suite and argent flows once, at the top of the stack. Call the Skill tool with `thulolab-verify` for the build-for-testing recipe and the simulator rules.
 5. Declare every behaviour change in the PR body: name the old behaviour, the new one and why. In olivet two small changes were declared (a stray touch-end no longer selects the top-left letter; a VoiceOver tap mid-drag cancels the drag).
 
-Worker brief, always: never run `git stash`, `git reset` or `git checkout --`; run verification in the foreground; the machine is exhaustive with no `default:`; no task kept beside the state; use the named simulator and its UDID.
+Worker brief, always: start each worker with a fresh context window, never a fork of this conversation; never run `git stash`, `git reset` or `git checkout --`; run verification in the foreground; the machine is exhaustive with no `default:`; no task kept beside the state; use the named simulator and its UDID.
 
 ## Review
 
