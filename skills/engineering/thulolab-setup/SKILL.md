@@ -125,13 +125,14 @@ Done when `marketing/config.md` has no `TODO` on the three lines above.
 
 Seed the two docs from `assets/AGENTS.md` and `assets/CONTEXT.md`, replacing `{{APP}}`, `{{CONSENT}}`, `{{BRAND}}` and `{{LOCALES}}` with the answers.
 
-- Neither AGENTS.md nor CLAUDE.md exists: write AGENTS.md, then `ln -s AGENTS.md CLAUDE.md`.
-- One exists: add the pointer list as a `## thulolab skills` section at the end of it. Edit in place on a rerun. Never create the second file.
+- No AGENTS.md: write it as a plain file. The studio keeps no CLAUDE.md.
+- AGENTS.md exists: add the pointer list as a `## thulolab skills` section at the end. Edit in place on a rerun.
+- A CLAUDE.md exists (file or symlink): recommend moving its content into AGENTS.md and deleting CLAUDE.md. Show the exact path and wait for the owner's yes before deleting. If they decline, add the section to AGENTS.md anyway and leave CLAUDE.md as it is.
 - CONTEXT.md exists: leave it, and add only the three decisions.
 
 AGENTS.md holds navigation pointers only. Rules stay in the skills.
 
-Done when AGENTS.md and CLAUDE.md resolve to the same content, and CONTEXT.md holds the three decisions.
+Done when AGENTS.md is a plain file (`test -f AGENTS.md && test ! -L AGENTS.md`) holding the `## thulolab skills` section, CLAUDE.md is gone or the owner chose to keep it, and CONTEXT.md holds the three decisions.
 
 ## 11. Verify
 
@@ -148,7 +149,7 @@ Done when every line prints `ok` and it exits 0.
 Stage explicit paths and commit on `feat/thulolab-setup`, then push it:
 
 ```bash
-git add .thulolab .githooks .github/workflows/thulolab-check.yml .claude/settings.json .gitignore AGENTS.md CLAUDE.md CONTEXT.md skills-lock.json .agents/skills .claude/skills .argent/e2e marketing project.yml .xcslot.json .claude/clean-marks.json
+git add .thulolab .githooks .github/workflows/thulolab-check.yml .claude/settings.json .gitignore AGENTS.md CONTEXT.md skills-lock.json .agents/skills .claude/skills .argent/e2e marketing project.yml .xcslot.json .claude/clean-marks.json
 git status --short
 ```
 
