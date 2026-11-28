@@ -1,0 +1,19 @@
+id: no-geometry-reader
+language: swift
+severity: warning
+message: 'GeometryReader is banned. Use containerRelativeFrame, onGeometryChange, visualEffect or Layout. See SWIFT-BANS.md#no-geometry-reader.'
+rule:
+  kind: simple_identifier
+  regex: '^GeometryReader$'
+---
+id: no-bool-state-phase
+language: swift
+severity: warning
+message: 'A second Bool @State in one view usually encodes a phase. Use one enum @State or reducer state. See SWIFT-BANS.md#no-bool-state-phase.'
+rule:
+  kind: property_declaration
+  regex: '^@State\s+(private\s+)?var\s+\w+\s*(:\s*Bool\b\s*(=\s*(true|false))?|=\s*(true|false))\s*$'
+  follows:
+    kind: property_declaration
+    regex: '^@State\s+(private\s+)?var\s+\w+\s*(:\s*Bool\b\s*(=\s*(true|false))?|=\s*(true|false))\s*$'
+    stopBy: end

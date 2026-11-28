@@ -1,0 +1,93 @@
+#!/bin/sh
+set -eu
+
+PATH="${THULOLAB_EXTRA_PATH-/opt/homebrew/bin:/usr/local/bin}:$PATH"
+export PATH
+
+script_dir=$(cd "$(dirname "$0")" && pwd)
+init=0
+repo=""
+config=""
+
+die() {
+  printf 'thulolab-ratchet: %s\n' "$*" >&2
+  exit 2
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --init) init=1 ;;
+    --repo) shift; [ $# -gt 0 ] || die "--repo needs a directory"; repo=$1 ;;
+    --config) shift; [ $# -gt 0 ] || die "--config needs a file"; config=$1 ;;
+    *) die "usage: thulolab-ratchet [--init] [--repo DIR] [--config FILE]" ;;
+  esac
+  shift
+done
+
+command -v jq >/dev/null 2>&1 || die "missing tool: jq"
+
+if [ -z "$repo" ]; then
+  repo=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+fi
+repo=$(cd "$repo" && pwd -P)
+[ -n "$config" ] || config="$repo/.thulolab/config.json"
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+trap 'exit 2' INT TERM HUP
+
+baseline_rel=".thulolab/baseline.json"
+if [ -f "$config" ]; then
+  configured=$(jq -er '.ratchet // empty' "$config" 2>/dev/null || true)
+  if [ -n "$configured" ]; then baseline_rel=$configured; fi
+fi
+case "$baseline_rel" in
+  /*) baseline_path=$baseline_rel ;;
+  *) baseline_path="$repo/$baseline_rel" ;;
+esac
+
+sh "$script_dir/thulolab-check" --all --counts --repo "$repo" --config "$config" > "$work/counts.tsv" || die "thulolab-check could not count findings"
+
+jq -R -s '
+  split("\n") | map(select(length > 0) | split("\t"))
+  | reduce .[] as $row ({}; .[$row[0]][$row[1]] = ($row[2] | tonumber))
+' "$work/counts.tsv" > "$work/current.json"
+
+if [ -f "$baseline_path" ]; then
+  [ "$init" -eq 0 ] || die "baseline already exists at $baseline_path; --init only creates one"
+  jq -e 'type == "object"' "$baseline_path" >/dev/null || die "baseline is not a JSON object: $baseline_path"
+  cp "$baseline_path" "$work/old.json"
+else
+  [ "$init" -eq 1 ] || die "no baseline at $baseline_path; run with --init to create it"
+  printf '{}\n' > "$work/old.json"
+fi
+
+if [ "$init" -eq 1 ]; then
+  cp "$work/current.json" "$work/new.json"
+else
+  jq -n -S --slurpfile old "$work/old.json" --slurpfile cur "$work/current.json" '
+    ($old[0]) as $old | ($cur[0]) as $cur
+    | reduce ($old | to_entries[]) as $file ({};
+        reduce ($file.value | to_entries[]) as $rule (.;
+          (($cur[$file.key] // {})[$rule.key] // 0) as $now
+          | ([$rule.value, $now] | min) as $kept
+          | if $kept > 0 then .[$file.key][$rule.key] = $kept else . end))
+  ' > "$work/new.json"
+  jq -r -n --slurpfile old "$work/old.json" --slurpfile cur "$work/current.json" '
+    ($old[0]) as $old | ($cur[0]) as $cur
+    | $cur | to_entries[] | .key as $file | .value | to_entries[]
+    | select(.value > (($old[$file] // {})[.key] // 0))
+    | "\($file): \(.key) is \(.value), baseline allows \(($old[$file] // {})[.key] // 0)"
+  ' > "$work/violations.txt"
+  if [ -s "$work/violations.txt" ]; then
+    cat "$work/violations.txt" >&2
+    printf 'thulolab-ratchet: the ratchet only moves down. Fix these before tightening the baseline.\n' >&2
+    exit 1
+  fi
+fi
+
+mkdir -p "$(dirname "$baseline_path")"
+jq -S . "$work/new.json" > "$baseline_path"
+files=$(jq 'length' "$baseline_path")
+entries=$(jq '[.[] | length] | add // 0' "$baseline_path")
+printf 'thulolab-ratchet: %s: %s files, %s entries\n' "$baseline_path" "$files" "$entries"

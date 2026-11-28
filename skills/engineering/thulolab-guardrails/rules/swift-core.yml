@@ -1,0 +1,272 @@
+id: no-dispatch-queue
+language: swift
+severity: error
+message: 'DispatchQueue.main/global async, asyncAfter and sync are banned. Use async/await, @MainActor, .task, an animation completion or a reducer effect. See SWIFT-BANS.md#no-dispatch-queue.'
+rule:
+  kind: navigation_expression
+  regex: '^DispatchQueue\.(main|global\([^)]*\))\.(async|asyncAfter|sync|asyncAndWait)$'
+---
+id: no-timer-ui
+language: swift
+severity: error
+message: 'Timer.scheduledTimer and Timer.publish are banned. Use TimelineView, phaseAnimator, keyframeAnimator, or a clock inside a service. See SWIFT-BANS.md#no-timer-ui.'
+rule:
+  kind: navigation_expression
+  regex: '^Timer\.(scheduledTimer|publish)$'
+---
+id: no-task-sleep-in-ui
+language: swift
+severity: error
+message: 'Task.sleep and clock.sleep in view or reducer code sequence the UI by wall time. Drive the next phase from an event. See SWIFT-BANS.md#no-task-sleep-in-ui.'
+files:
+  - '**/Features/**'
+  - '**/Views/**'
+  - '**/DesignSystem/**'
+ignores:
+  - '**/*Tests/**'
+rule:
+  kind: navigation_expression
+  regex: '^(Task|[A-Za-z_.]*[cC]lock)\.sleep$'
+---
+id: no-observable-object
+language: swift
+severity: error
+message: 'ObservableObject, @Published, @StateObject, @ObservedObject and @EnvironmentObject are banned. Use @Observable with @State, @Bindable and @Environment. See SWIFT-BANS.md#no-observable-object.'
+rule:
+  any:
+    - kind: type_identifier
+      regex: '^(Published|StateObject|ObservedObject|EnvironmentObject)$'
+      inside:
+        kind: attribute
+        stopBy: end
+    - kind: type_identifier
+      regex: '^ObservableObject$'
+---
+id: no-navigation-view
+language: swift
+severity: error
+message: 'NavigationView is soft-deprecated. Use NavigationStack or NavigationSplitView. See SWIFT-BANS.md#no-navigation-view.'
+rule:
+  any:
+    - kind: simple_identifier
+      regex: '^NavigationView$'
+    - kind: navigation_suffix
+      regex: '^\.navigationViewStyle$'
+---
+id: no-any-view
+language: swift
+severity: error
+message: 'AnyView erases structural identity. Use @ViewBuilder, generics, or an enum with a switch in body. See SWIFT-BANS.md#no-any-view.'
+rule:
+  any:
+    - kind: simple_identifier
+      regex: '^AnyView$'
+    - kind: type_identifier
+      regex: '^AnyView$'
+---
+id: no-force-unwrap
+language: swift
+severity: error
+message: 'Force unwrap is banned. Use guard let, if let, ?? or model the absence. See SWIFT-BANS.md#no-force-unwrap.'
+rule:
+  kind: postfix_expression
+  has:
+    kind: bang
+    stopBy: neighbor
+---
+id: no-try-bang
+language: swift
+severity: error
+message: 'try! is banned. Use do/catch or try?. See SWIFT-BANS.md#no-try-bang.'
+rule:
+  pattern: try! $E
+---
+id: no-as-bang
+language: swift
+severity: error
+message: 'as! is banned. Use as? with guard. See SWIFT-BANS.md#no-as-bang.'
+rule:
+  pattern: $E as! $T
+---
+id: no-print
+language: swift
+severity: error
+message: 'print, debugPrint, dump and NSLog are banned. Use Logger from os. See SWIFT-BANS.md#no-print.'
+rule:
+  kind: call_expression
+  regex: '^(print|debugPrint|dump|NSLog)\('
+---
+id: no-uiscreen-main
+language: swift
+severity: error
+message: 'UIScreen.main is deprecated and wrong with multiple windows. Use containerRelativeFrame, onGeometryChange or the environment. See SWIFT-BANS.md#no-uiscreen-main.'
+rule:
+  pattern: UIScreen.main
+---
+id: no-notification-center-post
+language: swift
+severity: error
+message: 'NotificationCenter for app events is banned. Route the event through the reducer or an @Observable store. See SWIFT-BANS.md#no-notification-center-post.'
+rule:
+  any:
+    - kind: navigation_expression
+      regex: '^NotificationCenter\.default\.post$'
+    - kind: class_declaration
+      regex: '^extension\s+Notification\.Name\b'
+---
+id: no-unchecked-sendable
+language: swift
+severity: error
+message: '@unchecked Sendable is banned. Make the type an actor, a value type, or @MainActor. See SWIFT-BANS.md#no-unchecked-sendable.'
+rule:
+  kind: type_identifier
+  regex: '^unchecked$'
+  inside:
+    kind: attribute
+    stopBy: end
+---
+id: no-nonisolated-unsafe
+language: swift
+severity: error
+message: 'nonisolated(unsafe) is banned. Isolate the state to an actor or @MainActor. See SWIFT-BANS.md#no-nonisolated-unsafe.'
+rule:
+  kind: member_modifier
+  regex: '^nonisolated\s*\(\s*unsafe\s*\)$'
+---
+id: no-onchange-legacy
+language: swift
+severity: error
+message: 'onChange with a one-parameter closure is deprecated. Use the zero-parameter or two-parameter form. See SWIFT-BANS.md#no-onchange-legacy.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.onChange$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+      has:
+        kind: call_suffix
+        stopBy: neighbor
+        has:
+          kind: lambda_literal
+          stopBy: neighbor
+          has:
+            kind: lambda_function_type_parameters
+            stopBy: end
+            all:
+              - has:
+                  kind: lambda_parameter
+                  stopBy: neighbor
+              - not:
+                  has:
+                    kind: lambda_parameter
+                    nthChild: 2
+                    stopBy: neighbor
+---
+id: no-implicitly-unwrapped
+language: swift
+severity: error
+message: 'Implicitly unwrapped optionals (T!) are banned. Use a plain optional or initialise it. See SWIFT-BANS.md#no-implicitly-unwrapped.'
+rule:
+  kind: type_annotation
+  regex: '!\s*$'
+---
+id: no-onappear-task
+language: swift
+severity: error
+message: '.onAppear { Task { ... } } is banned. Use .task { } or .task(id:), which cancels with the view. See SWIFT-BANS.md#no-onappear-task.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.onAppear$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+      has:
+        kind: call_suffix
+        stopBy: neighbor
+        has:
+          kind: lambda_literal
+          stopBy: neighbor
+          has:
+            stopBy:
+              kind: lambda_literal
+            kind: call_expression
+            all:
+              - has:
+                  kind: simple_identifier
+                  regex: '^Task$'
+                  stopBy: neighbor
+              - has:
+                  kind: call_suffix
+                  stopBy: neighbor
+                  has:
+                    kind: lambda_literal
+                    stopBy: neighbor
+---
+id: no-onchange-state-sync
+language: swift
+severity: error
+message: '.onChange whose only job is one assignment is derived state. Compute it in body or in the model. See SWIFT-BANS.md#no-onchange-state-sync.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.onChange$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+      has:
+        kind: call_suffix
+        stopBy: neighbor
+        has:
+          kind: lambda_literal
+          stopBy: neighbor
+          has:
+            kind: statements
+            stopBy: neighbor
+            all:
+              - has:
+                  kind: assignment
+                  stopBy: neighbor
+                  has:
+                    kind: directly_assignable_expression
+                    stopBy: neighbor
+                    has:
+                      kind: simple_identifier
+                      stopBy: neighbor
+              - not:
+                  has:
+                    nthChild: 2
+                    stopBy: neighbor
+---
+id: no-mutable-singleton
+language: swift
+severity: error
+message: 'Singletons and mutable statics are banned. Inject the dependency through the environment or an initializer. See SWIFT-BANS.md#no-mutable-singleton.'
+rule:
+  kind: property_declaration
+  all:
+    - has:
+        kind: modifiers
+        regex: '\bstatic\b'
+        stopBy: neighbor
+    - any:
+        - all:
+            - has:
+                kind: value_binding_pattern
+                regex: '^var'
+                stopBy: neighbor
+            - not:
+                has:
+                  kind: computed_property
+                  stopBy: neighbor
+        - has:
+            kind: pattern
+            regex: '^(shared|instance|sharedInstance|singleton)$'
+            stopBy: neighbor

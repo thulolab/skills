@@ -1,0 +1,2 @@
+exit=1
+error no-availability-below-floor 7

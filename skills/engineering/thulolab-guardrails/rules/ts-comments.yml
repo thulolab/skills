@@ -1,0 +1,13 @@
+id: no-comments-ts
+language: typescript
+severity: error
+message: 'Comments are banned. Name things so the code explains itself. See COMMENTS.md#no-comments.'
+rule:
+  kind: comment
+---
+id: no-comments-tsx
+language: tsx
+severity: error
+message: 'Comments are banned. Name things so the code explains itself. See COMMENTS.md#no-comments.'
+rule:
+  kind: comment

@@ -1,0 +1,16 @@
+id: no-comments
+language: swift
+severity: error
+message: 'Comments are banned. Name things so the code explains itself. See COMMENTS.md#no-comments.'
+rule:
+  any:
+    - kind: comment
+    - kind: multiline_comment
+  not:
+    inside:
+      any:
+        - kind: line_string_literal
+        - kind: multi_line_string_literal
+        - kind: raw_string_literal
+        - kind: regex_literal
+      stopBy: end

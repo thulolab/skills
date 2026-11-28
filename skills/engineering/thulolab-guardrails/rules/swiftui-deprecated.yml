@@ -1,0 +1,277 @@
+id: no-deprecated-foreground-color
+language: swift
+severity: error
+message: 'foregroundColor is soft-deprecated. Use foregroundStyle(_:). See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.foregroundColor$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+---
+id: no-deprecated-corner-radius
+language: swift
+severity: error
+message: 'cornerRadius is soft-deprecated. Use clipShape(.rect(cornerRadius:)) or background(_:in:). See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.cornerRadius$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+---
+id: no-deprecated-accent-color
+language: swift
+severity: error
+message: 'accentColor is soft-deprecated. Use tint(_:) or asset catalog AccentColor. See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.accentColor$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+---
+id: no-deprecated-edges-ignoring-safe-area
+language: swift
+severity: error
+message: 'edgesIgnoringSafeArea is soft-deprecated. Use ignoresSafeArea(_:edges:). See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.edgesIgnoringSafeArea$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+---
+id: no-deprecated-navigation-bar-title
+language: swift
+severity: error
+message: 'navigationBarTitle is soft-deprecated. Use navigationTitle(_:) with navigationBarTitleDisplayMode. See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.navigationBarTitle$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+---
+id: no-deprecated-navigation-bar-hidden
+language: swift
+severity: error
+message: 'navigationBarHidden is soft-deprecated. Use toolbarVisibility(.hidden, for: .navigationBar). See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.navigationBarHidden$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+---
+id: no-deprecated-navigation-bar-items
+language: swift
+severity: error
+message: 'navigationBarItems is soft-deprecated. Use toolbar { ToolbarItem(placement: .topBarLeading/.topBarTrailing) }. See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.navigationBarItems$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+---
+id: no-deprecated-tab-item
+language: swift
+severity: error
+message: 'tabItem is soft-deprecated. Use Tab(_:systemImage:value:content:) inside TabView. See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.tabItem$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+---
+id: no-deprecated-disable-autocorrection
+language: swift
+severity: error
+message: 'disableAutocorrection is soft-deprecated. Use autocorrectionDisabled(_:). See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.disableAutocorrection$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+---
+id: no-deprecated-autocapitalization
+language: swift
+severity: error
+message: 'autocapitalization is soft-deprecated. Use textInputAutocapitalization(_:). See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.autocapitalization$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+---
+id: no-deprecated-color-scheme
+language: swift
+severity: error
+message: 'colorScheme is soft-deprecated. Use preferredColorScheme(_:). See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.colorScheme$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+---
+id: no-deprecated-status-bar-hidden
+language: swift
+severity: error
+message: 'statusBarHidden is soft-deprecated. Use toolbarVisibility(_:for: .statusBar). See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.statusBarHidden$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+---
+id: no-deprecated-menu-button-style
+language: swift
+severity: error
+message: 'menuButtonStyle is soft-deprecated. Use menuStyle(_:). See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.menuButtonStyle$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+---
+id: no-deprecated-action-sheet
+language: swift
+severity: error
+message: 'actionSheet is soft-deprecated. Use confirmationDialog. See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.actionSheet$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+---
+id: no-deprecated-accessibility
+language: swift
+severity: error
+message: 'accessibility is soft-deprecated. Use accessibilityLabel/Value/Hint/Identifier/and AddTraits. See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.accessibility$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+---
+id: no-deprecated-toolbar-placement
+language: swift
+severity: error
+message: 'navigationBarLeading and navigationBarTrailing are soft-deprecated. Use topBarLeading and topBarTrailing. See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: simple_identifier
+  regex: '^(navigationBarLeading|navigationBarTrailing)$'
+---
+id: no-deprecated-types
+language: swift
+severity: error
+message: 'Soft-deprecated type. ActionSheet->confirmationDialog, Alert->alert(_:isPresented:actions:), MagnificationGesture->MagnifyGesture, RotationGesture->RotateGesture, ContentSizeCategory->DynamicTypeSize, MenuButton->Menu, AnimatableModifier->Animatable. See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: simple_identifier
+  regex: '^(ActionSheet|MagnificationGesture|RotationGesture|ContentSizeCategory|MenuButton|AnimatableModifier|PresentationMode)$'
+---
+id: no-deprecated-navigationlink-destination
+language: swift
+severity: error
+message: 'NavigationLink(destination:) is soft-deprecated. Use NavigationLink(value:) with navigationDestination(for:). See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: call_expression
+  all:
+    - has:
+        kind: simple_identifier
+        regex: '^NavigationLink$'
+        stopBy: neighbor
+    - has:
+        kind: call_suffix
+        stopBy: neighbor
+        has:
+          kind: value_argument_label
+          regex: '^destination$'
+          stopBy: end
+---
+id: no-deprecated-animation-no-value
+language: swift
+severity: error
+message: '.animation(_:) without a value is deprecated. Use .animation(_:value:) or withAnimation. See SWIFT-BANS.md#swiftui-deprecated.'
+rule:
+  kind: navigation_suffix
+  regex: '^\.animation$'
+  inside:
+    kind: navigation_expression
+    stopBy: neighbor
+    inside:
+      kind: call_expression
+      stopBy: neighbor
+      has:
+        kind: call_suffix
+        stopBy: neighbor
+        has:
+          kind: value_arguments
+          stopBy: neighbor
+          all:
+            - has:
+                kind: value_argument
+                stopBy: neighbor
+            - not:
+                has:
+                  kind: value_argument
+                  nthChild: 2
+                  stopBy: neighbor
+            - not:
+                has:
+                  kind: value_argument_label
+                  stopBy: end

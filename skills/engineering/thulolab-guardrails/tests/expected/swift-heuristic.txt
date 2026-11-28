@@ -1,0 +1,6 @@
+exit=1
+error no-mutable-singleton 2
+error no-onappear-task 1
+error no-onchange-state-sync 1
+warning no-bool-state-phase 2
+warning no-geometry-reader 1

@@ -1,0 +1,423 @@
+#!/bin/sh
+set -eu
+
+PATH="${THULOLAB_EXTRA_PATH-/opt/homebrew/bin:/usr/local/bin}:$PATH"
+export PATH
+
+script_dir=$(cd "$(dirname "$0")" && pwd)
+skill_dir=$(dirname "$script_dir")
+sg_config="$skill_dir/sgconfig.yml"
+limit_bytes=20000
+tab=$(printf '\t')
+
+mode=all
+repo=""
+config=""
+counts=0
+file_args=""
+origin_dir=$(pwd -P)
+
+die() {
+  printf 'thulolab-check: %s\n' "$*" >&2
+  exit 2
+}
+
+usage() {
+  printf 'usage: thulolab-check [--staged | --all | --build | --files PATH...] [--repo DIR] [--config FILE] [--counts]\n' >&2
+  exit 2
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --staged) mode=staged ;;
+    --all) mode=all ;;
+    --build) mode=build ;;
+    --files) mode=files ;;
+    --counts) counts=1 ;;
+    --repo) shift; [ $# -gt 0 ] || usage; repo=$1 ;;
+    --config) shift; [ $# -gt 0 ] || usage; config=$1 ;;
+    -*) usage ;;
+    *) [ "$mode" = files ] || usage; file_args="$file_args$1
+" ;;
+  esac
+  shift
+done
+
+if [ "$mode" = files ] && [ -z "$file_args" ]; then usage; fi
+
+for tool in ast-grep jq git awk; do
+  command -v "$tool" >/dev/null 2>&1 || die "missing tool: $tool (brew install ast-grep jq)"
+done
+
+if [ -z "$repo" ] && [ "$mode" = build ]; then
+  repo=${SRCROOT:-}
+fi
+if [ -z "$repo" ]; then
+  repo=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+fi
+repo=$(cd "$repo" && pwd -P)
+cd "$repo"
+
+in_git=0
+if git rev-parse --git-dir >/dev/null 2>&1; then in_git=1; fi
+if [ "$mode" = staged ] && [ "$in_git" -eq 0 ]; then die "--staged needs a git repository"; fi
+
+work=$(cd "$(mktemp -d)" && pwd -P)
+cleanup() { rm -rf "$work"; }
+trap cleanup EXIT
+trap 'exit 2' INT TERM HUP
+
+[ -n "$config" ] || config="$repo/.thulolab/config.json"
+if [ -f "$config" ]; then
+  cfg="$config"
+else
+  cfg="$work/config.json"
+  printf '{}\n' > "$cfg"
+fi
+
+floor=$(jq -er '.iosFloor // "27.0"' "$cfg") || die "unreadable config: $config"
+case "$floor" in
+  ''|*[!0-9.]*) die "iosFloor must look like 27.0, got: $floor" ;;
+esac
+languages=$(jq -er '(.languages // ["swift","ts","python","shell"]) | join(" ")' "$cfg") || die "unreadable languages in $config"
+jq -er '(.exempt // [])[]' "$cfg" > "$work/user-exempt.pat" 2>/dev/null || : > "$work/user-exempt.pat"
+ratchet_rel=$(jq -er '.ratchet // empty' "$cfg" 2>/dev/null || true)
+
+baseline="$work/baseline.json"
+printf '{}\n' > "$baseline"
+if [ -n "$ratchet_rel" ] && [ "$counts" -eq 0 ]; then
+  case "$ratchet_rel" in
+    /*) ratchet_path=$ratchet_rel ;;
+    *) ratchet_path="$repo/$ratchet_rel" ;;
+  esac
+  [ -f "$ratchet_path" ] || die "ratchet baseline not found: $ratchet_path"
+  jq -e 'type == "object"' "$ratchet_path" >/dev/null || die "baseline is not a JSON object: $ratchet_path"
+  cp "$ratchet_path" "$baseline"
+fi
+
+wants() {
+  case " $languages " in
+    *" $1 "*) return 0 ;;
+  esac
+  return 1
+}
+
+cat > "$work/builtin-exempt.pat" <<'PATTERNS'
+**/*.lock
+**/*.lockb
+**/*-lock.json
+**/*-lock.yaml
+**/Package.resolved
+**/*.generated.swift
+**/*.gen.ts
+**/*.gen.tsx
+**/*.snap
+**/__snapshots__/**
+**/*.min.js
+**/*.map
+**/*.pbxproj
+**/*.xcstrings
+**/*.xcassets/**
+**/*.xcframework/**
+**/*.xcodeproj/**
+**/*.xcworkspace/**
+**/*.icon/**
+**/*.svg
+**/*.lottie
+**/*.riv
+**/node_modules/**
+**/Pods/**
+**/.build/**
+**/.venv/**
+**/venv/**
+**/site-packages/**
+**/__pycache__/**
+**/build/**
+**/DerivedData/**
+**/vendor/**
+**/Frameworks/**
+.agents/**
+.claude/skills/**
+.cursor/**
+.codex/**
+.thulolab/**
+.git/**
+PATTERNS
+cat "$work/builtin-exempt.pat" "$work/user-exempt.pat" > "$work/exempt.pat"
+
+if [ "$mode" = files ]; then
+  : > "$work/candidates.lst"
+  printf '%s' "$file_args" | while IFS= read -r given; do
+    [ -n "$given" ] || continue
+    case "$given" in
+      /*) absolute=$given ;;
+      *) absolute="$origin_dir/$given" ;;
+    esac
+    parent=$(cd "$(dirname "$absolute")" 2>/dev/null && pwd -P) || continue
+    resolved="$parent/$(basename "$absolute")"
+    [ -f "$resolved" ] || continue
+    case "$resolved" in
+      "$repo"/*) relative=${resolved#"$repo"/} ;;
+      *) continue ;;
+    esac
+    if [ "$in_git" -eq 1 ] && git check-ignore -q -- "$relative" 2>/dev/null; then continue; fi
+    printf '%s\n' "$relative" >> "$work/candidates.lst"
+  done
+elif [ "$mode" = staged ]; then
+  git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR --relative > "$work/candidates.lst"
+elif [ "$in_git" -eq 1 ]; then
+  git -c core.quotePath=false ls-files -c -o --exclude-standard > "$work/candidates.lst"
+else
+  find . -type f | sed 's|^\./||' > "$work/candidates.lst"
+fi
+
+cat > "$work/exempt.awk" <<'AWK'
+function glob_to_regex(g,    i, c, r, n, anywhere) {
+  anywhere = (index(g, "/") == 0)
+  r = ""
+  n = length(g)
+  i = 1
+  while (i <= n) {
+    c = substr(g, i, 1)
+    if (c == "*") {
+      if (substr(g, i + 1, 1) == "*") {
+        if (substr(g, i + 2, 1) == "/") { r = r "(.*/)?"; i += 3 }
+        else { r = r ".*"; i += 2 }
+      } else { r = r "[^/]*"; i++ }
+    } else if (c == "?") { r = r "[^/]"; i++ }
+    else if (index("^$.[]|()+{}\\", c) > 0) { r = r "\\" c; i++ }
+    else { r = r c; i++ }
+  }
+  if (anywhere) return "(^|/)" r "$"
+  return "^" r "$"
+}
+NR == FNR { if (length($0) > 0) { count++; pattern[count] = glob_to_regex($0) } ; next }
+{
+  for (k = 1; k <= count; k++) if ($0 ~ pattern[k]) next
+  print
+}
+AWK
+awk -f "$work/exempt.awk" "$work/exempt.pat" "$work/candidates.lst" > "$work/files.lst"
+
+: > "$work/src.lst"
+: > "$work/shebang.lst"
+while IFS= read -r path; do
+  case "$path" in
+    *.swift) wants swift && printf '%s\n' "$path" >> "$work/src.lst" ;;
+    *.ts|*.tsx|*.mts|*.cts) wants ts && printf '%s\n' "$path" >> "$work/src.lst" ;;
+    *.py) wants python && printf '%s\n' "$path" >> "$work/src.lst" ;;
+    *.sh|*.bash) wants shell && printf '%s\n' "$path" >> "$work/src.lst" ;;
+    *)
+      case "${path##*/}" in
+        *.*) ;;
+        *)
+          if wants python || wants shell; then
+            if [ "$mode" = staged ]; then first_line=$(git show ":./$path" 2>/dev/null | head -n 1 | head -c 200 || true)
+            else first_line=$(head -n 1 "$path" 2>/dev/null | head -c 200 || true); fi
+            shebang_kind=$(printf '%s\n' "$first_line" | LC_ALL=C sed -E -n 's~^#![[:space:]]*(/usr/bin/env[[:space:]]+(-S[[:space:]]+)?)?([^[:space:]]*/)?(sh|bash|python[0-9.]*)([[:space:]].*)?$~\4~p')
+            case "$shebang_kind" in
+              sh|bash) if wants shell; then printf '%s\tsh\n' "$path" >> "$work/shebang.lst"; fi ;;
+              python*) if wants python; then printf '%s\tpy\n' "$path" >> "$work/shebang.lst"; fi ;;
+            esac
+          fi
+          ;;
+      esac
+      ;;
+  esac
+done < "$work/files.lst" || true
+
+cut -f 1 "$work/shebang.lst" > "$work/shebang-paths.lst"
+
+root="$repo"
+if [ "$mode" = staged ]; then
+  root="$work/stage"
+  mkdir -p "$root"
+  cat "$work/src.lst" "$work/shebang-paths.lst" | while IFS= read -r path; do
+    mkdir -p "$root/$(dirname "$path")"
+    git show ":./$path" > "$root/$path"
+  done
+fi
+
+cat "$work/src.lst" "$work/shebang-paths.lst" | jq -R -s 'split("\n") | map(select(length > 0)) | map({key: ., value: true}) | from_entries' > "$work/src.json"
+jq -R -s 'split("\n") | map(select(length > 0)) | map({key: ., value: true}) | from_entries' "$work/files.lst" > "$work/files.json"
+
+: > "$work/rows.jsonl"
+
+cat > "$work/rows.jq" <<'JQ'
+
+    def pad: (. + [0, 0, 0])[0:3];
+    def version: capture("iOS\\s+(?<v>[0-9]+(\\.[0-9]+)*)").v | split(".") | map(tonumber) | pad;
+    (.file | ltrimstr("./") | if $shadow == "1" then sub("\\.(sh|py)$"; "") else . end) as $file
+    | (.range.start.line + 1) as $line
+    | .ruleId as $rule
+    | select($keep[0][$file])
+    | if $rule == "unused-suppression" then empty
+      elif $rule == "availability-probe" then
+        ((.text | version) // null) as $v
+        | ($floor | split(".") | map(tonumber) | pad) as $f
+        | if $v != null and $v < $f then
+            {file: $file, line: $line, rule: "no-availability-below-floor", sev: "error", w: 1,
+             msg: ("iOS " + ($v | map(tostring) | join(".")) + " is below the iosFloor " + $floor + ", so this check is always true. Delete the branch. See SWIFT-BANS.md#no-availability-below-floor.")}
+          else empty end
+      elif ($rule | test("^no-comments")) then
+        if ($file | test("(^|/)Package(@swift-[0-9.]+)?\\.swift$")) and .range.start.line == 0 and (.text | test("^//[ \\t]*swift-tools-version"))
+        then empty
+        elif .range.start.line == 0 and (.text | test("^#!"))
+        then empty
+        else {file: $file, line: $line, rule: "no-comments", sev: "error", w: 1, msg: .message} end
+      elif .severity == "error" or .severity == "warning" then
+        {file: $file, line: $line, rule: $rule, sev: .severity, w: 1, msg: .message}
+      else empty end
+  
+JQ
+
+scan_tree() {
+  scan_root=$1
+  scan_targets=$2
+  scan_shadow=$3
+  sg_rc=0
+  (cd "$scan_root" && tr '\n' '\0' < "$scan_targets" | xargs -0 ast-grep scan -c "$sg_config" --json=stream \
+    --globs '!**/.build/**' --globs '!**/build/**' --globs '!**/DerivedData/**' --globs '!**/node_modules/**' \
+    --globs '!**/.venv/**' --globs '!**/venv/**' --globs '!**/site-packages/**') \
+    > "$work/sg.jsonl" 2> "$work/sg.err" || sg_rc=$?
+  if [ "$sg_rc" -ne 0 ] && ! grep -q 'Scan succeeded' "$work/sg.err"; then
+    cat "$work/sg.err" >&2
+    die "ast-grep failed (exit $sg_rc); refusing to report a clean result"
+  fi
+  jq -c --slurpfile keep "$work/src.json" --arg floor "$floor" --arg shadow "$scan_shadow" -f "$work/rows.jq" "$work/sg.jsonl" >> "$work/rows.jsonl"
+}
+
+if [ -s "$work/src.lst" ]; then
+  if [ "$mode" = files ]; then sg_targets="$work/src.lst"; else printf '.\n' > "$work/sg-targets.lst"; sg_targets="$work/sg-targets.lst"; fi
+  scan_tree "$root" "$sg_targets" 0
+
+  tr '\n' '\0' < "$work/src.lst" | (cd "$root" && xargs -0 grep -Hn 'ast-grep-ignore' /dev/null) > "$work/suppress.txt" 2>/dev/null || true
+  jq -R -c 'capture("^(?<file>[^:]+):(?<line>[0-9]+):") | {file: .file, line: (.line | tonumber), rule: "no-suppression", sev: "error", w: 1,
+    msg: "Suppression directives are banned: they hide the finding they sit on. Fix the code. See COMMENTS.md#no-suppression."}' \
+    "$work/suppress.txt" >> "$work/rows.jsonl"
+fi
+
+if [ -s "$work/shebang.lst" ]; then
+  mkdir -p "$work/shadow"
+  : > "$work/shadow.lst"
+  while IFS="$tab" read -r path ext; do
+    mkdir -p "$work/shadow/$(dirname "$path")"
+    cp "$root/$path" "$work/shadow/$path.$ext"
+    printf '%s.%s\n' "$path" "$ext" >> "$work/shadow.lst"
+  done < "$work/shebang.lst"
+  scan_tree "$work/shadow" "$work/shadow.lst" 1
+fi
+
+limit_msg_tail="Split by concern, never trim content to fit: Swift Type+Concern.swift, TS one module per concern. See FILE-BUDGET.md#file-budget."
+
+: > "$work/sizes.txt"
+if [ -s "$work/files.lst" ]; then
+  if [ "$mode" = staged ]; then
+    sed 's|^|:./|' "$work/files.lst" | git cat-file --batch-check='%(objectsize)' > "$work/sizes.raw"
+    paste -d "$tab" "$work/sizes.raw" "$work/files.lst" > "$work/sizes.txt"
+  else
+    tr '\n' '\0' < "$work/files.lst" | xargs -0 wc -c 2>/dev/null \
+      | awk '{ size = $1; $1 = ""; path = substr($0, 2); if (path != "total") printf "%s\t%s\n", size, path }' > "$work/sizes.txt" || true
+  fi
+fi
+
+awk -F "$tab" -v limit="$limit_bytes" '$1 ~ /^[0-9]+$/ && $1 + 0 > limit { print }' "$work/sizes.txt" > "$work/oversize.txt"
+while IFS="$tab" read -r size path; do
+  [ -n "$path" ] || continue
+  probe="$path"
+  if [ "$mode" = staged ]; then probe="$work/probe.bin"; git show ":./$path" > "$probe"; fi
+  LC_ALL=C grep -qI '' "$probe" || continue
+  if awk 'NR <= 5 && tolower($0) ~ /(@generated|auto-?generated|generated by|do not edit)/ { found = 1 } END { exit !found }' "$probe"; then continue; fi
+  jq -n -c --arg file "$path" --argjson size "$size" --arg tail "$limit_msg_tail" '
+    {file: $file, line: 1, rule: "file-budget", sev: "error", w: $size,
+     msg: ("\($size) bytes, about \($size / 4 | floor) tokens, over the 5000 token limit (20000 bytes). " + $tail)}' >> "$work/rows.jsonl"
+done < "$work/oversize.txt"
+
+eslint_config=""
+for candidate in eslint.config.js eslint.config.mjs eslint.config.cjs eslint.config.ts eslint.config.mts eslint.config.cts; do
+  if [ -f "$repo/$candidate" ]; then eslint_config="$repo/$candidate"; break; fi
+done
+ts_count=$(grep -cE '\.(ts|tsx|mts|cts)$' "$work/src.lst" || true)
+if wants ts && [ -n "$eslint_config" ] && [ "$ts_count" -gt 0 ]; then
+  if [ -x "$repo/node_modules/.bin/eslint" ]; then
+    eslint_bin="$repo/node_modules/.bin/eslint"
+  else
+    die "eslint config found but node_modules/.bin/eslint is missing; install the dev dependencies listed in TS-BANS.md"
+  fi
+  es_rc=0
+  set --
+  if [ "$mode" = files ]; then
+    while IFS= read -r ts_path; do
+      case "$ts_path" in *.ts|*.tsx|*.mts|*.cts) set -- "$@" "$ts_path" ;; esac
+    done < "$work/src.lst"
+  else
+    set -- .
+  fi
+  (cd "$root" && "$eslint_bin" -c "$eslint_config" --no-warn-ignored -f json "$@") > "$work/eslint.json" 2> "$work/eslint.err" || es_rc=$?
+  if [ "$es_rc" -gt 1 ] || ! jq -e 'type == "array"' "$work/eslint.json" >/dev/null 2>&1; then
+    cat "$work/eslint.err" >&2
+    die "eslint failed (exit $es_rc); refusing to report a clean result"
+  fi
+  jq -r --arg root "$root/" '.[].filePath | ltrimstr($root)' "$work/eslint.json" | sort > "$work/linted.lst"
+  grep -E '\.(ts|tsx|mts|cts)$' "$work/src.lst" | sort | comm -13 "$work/linted.lst" - | grep -vE '(^|/)(dist|\.expo|ios|android|build|node_modules)/' > "$work/unlinted.lst" || true
+  if [ -s "$work/unlinted.lst" ]; then
+    head -5 "$work/unlinted.lst" >&2
+    die "eslint produced no result for the files above; refusing to report a clean result"
+  fi
+  jq -c --slurpfile keep "$work/src.json" --arg root "$root/" '
+    def anchor_of($rule):
+      if $rule == "@typescript-eslint/no-explicit-any" then "no-explicit-any"
+      elif $rule == "@typescript-eslint/consistent-type-assertions" then "no-type-assertions"
+      elif $rule == "@typescript-eslint/no-non-null-assertion" then "no-non-null-assertion"
+      elif $rule == "no-console" then "no-console"
+      elif ($rule | startswith("react-you-might-not-need-an-effect/")) then "you-might-not-need-an-effect"
+      elif ($rule | startswith("react-hooks/")) then "react-hooks"
+      elif $rule == "local/no-bool-use-state" then "no-bool-use-state"
+      else "" end;
+    .[] | (.filePath | ltrimstr($root)) as $file | select($keep[0][$file]) | .messages[]
+    | (.ruleId // "eslint-fatal") as $id
+    | select($id != "local/no-comments")
+    | (if $id == "no-restricted-syntax" then (.message | capture("TS-BANS\\.md#(?<a>[a-z-]+)").a // "no-restricted-syntax") else $id end) as $rule
+    | anchor_of($id) as $anchor
+    | {file: $file, line: .line, rule: $rule, sev: (if .severity == 2 then "error" else "warning" end), w: 1,
+       msg: (if $anchor == "" then .message else (.message + " See TS-BANS.md#" + $anchor + ".") end)}
+  ' "$work/eslint.json" >> "$work/rows.jsonl"
+fi
+
+if [ "$counts" -eq 1 ]; then
+  jq -r -s 'map(select(.sev == "error")) | group_by([.file, .rule])[] | [.[0].file, .[0].rule, (map(.w) | add)] | @tsv' "$work/rows.jsonl"
+  exit 0
+fi
+
+prefix=""
+if [ "$mode" = build ]; then prefix="$repo/"; fi
+
+ratcheted=false
+if [ -n "$ratchet_rel" ]; then ratcheted=true; fi
+
+jq -r -s --slurpfile baseline "$baseline" --slurpfile scanned "$work/files.json" --arg prefix "$prefix" --argjson ratcheted "$ratcheted" '
+  ($baseline[0]) as $base
+  | (map(select(.sev == "error")) | group_by([.file, .rule])
+      | map({file: .[0].file, rule: .[0].rule, total: (map(.w) | add), rows: .})) as $groups
+  | ($groups | map(select(.total > (($base[.file] // {})[.rule] // 0)))
+      | map(.rows | map(if $ratcheted then .msg = (.msg + " (baseline allows " + ((($base[.file] // {})[.rule] // 0) | tostring) + ")") else . end))
+      | [.[][]]) as $failing
+  | (map(select(.sev == "warning"))) as $warnings
+  | ([$base | to_entries[] | .key as $file | select($scanned[0][$file]) | .value | to_entries[]
+      | {file: $file, rule: .key, allowed: .value}
+      | . as $entry
+      | (($groups | map(select(.file == $entry.file and .rule == $entry.rule) | .total) | add) // 0) as $now
+      | select($now < .allowed)
+      | {file: $file, line: 1, rule: "ratchet-loose", sev: "warning", w: 1,
+         msg: ("baseline allows " + (.allowed | tostring) + " for " + .rule + ", found " + ($now | tostring) + ". Run scripts/thulolab-ratchet to tighten it.")}]) as $loose
+  | ($failing + $warnings + $loose) | sort_by(.file, .line)[]
+  | "\($prefix)\(.file):\(.line): \(.sev): [\(.rule)] \(.msg)"
+' "$work/rows.jsonl" > "$work/report.txt"
+
+cat "$work/report.txt"
+errors=$(grep -c ': error: \[' "$work/report.txt" || true)
+if [ "$errors" -gt 0 ]; then
+  printf 'thulolab-check: %s error(s). Rules and replacements: %s (call the Skill tool with thulolab-guardrails).\n' "$errors" "$skill_dir" >&2
+  exit 1
+fi
+exit 0

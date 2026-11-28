@@ -1,0 +1,10 @@
+id: availability-probe
+language: swift
+severity: hint
+message: availability check
+rule:
+  any:
+    - kind: availability_condition
+      regex: 'iOS\s+[0-9]'
+    - kind: attribute
+      regex: '^@available\(\s*iOS\s+[0-9]'

@@ -1,0 +1,19 @@
+id: no-comments-python
+language: python
+severity: error
+message: 'Comments are banned. Name things so the code explains itself. See COMMENTS.md#no-comments.'
+rule:
+  kind: comment
+---
+id: no-comments-python-docstring
+language: python
+severity: error
+message: 'A bare string statement is a comment in disguise. Name things so the code explains itself. See COMMENTS.md#no-comments.'
+rule:
+  kind: expression_statement
+  has:
+    kind: string
+    nthChild: 1
+  not:
+    has:
+      nthChild: 2

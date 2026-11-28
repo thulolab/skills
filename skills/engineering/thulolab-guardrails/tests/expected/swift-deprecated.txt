@@ -1,0 +1,20 @@
+exit=1
+error no-deprecated-accent-color 1
+error no-deprecated-accessibility 1
+error no-deprecated-action-sheet 1
+error no-deprecated-animation-no-value 1
+error no-deprecated-autocapitalization 1
+error no-deprecated-color-scheme 1
+error no-deprecated-corner-radius 1
+error no-deprecated-disable-autocorrection 1
+error no-deprecated-edges-ignoring-safe-area 1
+error no-deprecated-foreground-color 1
+error no-deprecated-menu-button-style 1
+error no-deprecated-navigation-bar-hidden 1
+error no-deprecated-navigation-bar-items 1
+error no-deprecated-navigation-bar-title 1
+error no-deprecated-navigationlink-destination 1
+error no-deprecated-status-bar-hidden 1
+error no-deprecated-tab-item 1
+error no-deprecated-toolbar-placement 1
+error no-deprecated-types 3

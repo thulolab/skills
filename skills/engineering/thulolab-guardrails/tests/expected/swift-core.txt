@@ -1,0 +1,17 @@
+exit=1
+error no-any-view 1
+error no-as-bang 1
+error no-dispatch-queue 3
+error no-force-unwrap 1
+error no-implicitly-unwrapped 1
+error no-navigation-view 2
+error no-nonisolated-unsafe 1
+error no-notification-center-post 1
+error no-observable-object 5
+error no-onchange-legacy 1
+error no-print 2
+error no-task-sleep-in-ui 1
+error no-timer-ui 1
+error no-try-bang 1
+error no-uiscreen-main 1
+error no-unchecked-sendable 1

@@ -1,0 +1,6 @@
+id: no-comments-bash
+language: bash
+severity: error
+message: 'Comments are banned. Name things so the code explains itself. See COMMENTS.md#no-comments.'
+rule:
+  kind: comment

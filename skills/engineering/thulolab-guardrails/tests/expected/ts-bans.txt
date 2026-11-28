@@ -1,0 +1,12 @@
+exit=1
+error @typescript-eslint/consistent-type-assertions 3
+error @typescript-eslint/no-explicit-any 1
+error @typescript-eslint/no-non-null-assertion 1
+error no-barrel-files 2
+error no-comments 2
+error no-console 1
+error no-timers 5
+error no-use-effect 1
+error react-you-might-not-need-an-effect/no-derived-state 1
+error react-you-might-not-need-an-effect/no-pass-data-to-parent 1
+warning local/no-bool-use-state 1
