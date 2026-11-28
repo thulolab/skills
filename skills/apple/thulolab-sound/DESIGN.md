@@ -20,7 +20,7 @@ Olivet's five beds sit in F, A minor, E flat, A flat and E. It chose C major pen
 - Order: ticks quietest, then hint, chime, finish. The finish sits 2 dB over the chime.
 - A wrong action stays silent.
 - A single 105 ms tick reads about 16 dB under the chime on the momentary measure, because it fills a fraction of the 400 ms window. A run of two or three ticks adds about 4 dB. Olivet kept the balance; judge it by ear in step 5.
-- Peaks stay under -6 dBFS. Olivet's loudest, the finish, peaks at -8.4.
+- Peaks stay at most -6 dBFS. Olivet's loudest, the finish, peaks at -8.4.
 
 ## Recipe (house defaults)
 
@@ -48,6 +48,6 @@ Olivet's five beds sit in F, A minor, E flat, A flat and E. It chose C major pen
 ## Music beds and video
 
 - Gate candidate beds per 20 second window before using one: loudness swing under 3.2 LU, drift under 2 LU, sharp onsets under 1 per second, centroid under 2 kHz, share above 6 kHz under 1 percent, window loudness range under 3.5 LU. `measure` reports sharp onsets, centroid, share above 6 kHz and LRA; cut windows with `ffmpeg -ss <start> -t 20`. Read swing and drift from `ffmpeg -i <file> -af ebur128=framelog=info -f null -`.
-- Video mix: music scaled to -24 LUFS integrated on its own (an -18 first mix read about 6 dB too loud), app cues on top at file level, true peak under -1.5 dBTP, AAC 192 kbps stereo 48 kHz, 0.7 s fade in, 1.2 s fade out, video stream copied untouched.
+- Video mix: music scaled to -24 LUFS integrated on its own (an -18 first mix read about 6 dB too loud), app cues on top at file level, true peak at most -1.5 dBTP (video mix ceiling, not the cue gate), AAC 192 kbps stereo 48 kHz, 0.7 s fade in, 1.2 s fade out, video stream copied untouched.
 - Store product page videos stay silent.
 - Keep a CREDITS.md with each track's source and licence. A royalty-free track can still draw a false copyright claim on video platforms.

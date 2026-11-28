@@ -72,7 +72,7 @@ Apple's guide says: never profile with the iOS simulator; always use real device
 Call the Skill tool with `xctrace` for the command surface. The house delta:
 
 1. Find the phone by name: `xcrun xctrace list devices`. `--device` takes the name or the UDID.
-2. Pick the template from `xcrun xctrace list templates`. Verified on 2026-11-28 in Xcode 27: SwiftUI (body updates), Animation Hitches (frame drops), Time Profiler (hot code), Swift Concurrency (pool starvation).
+2. Pick the template from `xcrun xctrace list templates`. Verified on 2026-11-28 in Xcode 27.2 (27B52): SwiftUI (body updates), Animation Hitches (frame drops), Time Profiler (hot code), Swift Concurrency (pool starvation).
 3. Record while you scroll the main surface by hand: `xcrun xctrace record --template 'SwiftUI' --device '<device name>' --attach '<app name>' --time-limit 30s --output .logs/scroll.trace`.
 4. Write the numbers into the PR body or a tracked doc. Log directories are git-ignored, so numbers left only in a log are lost.
 

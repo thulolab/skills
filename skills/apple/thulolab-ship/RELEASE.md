@@ -1,6 +1,6 @@
 # Release: listing, archive, symbols, upload
 
-As of 2026-11-28, Xcode 27 (27B52). Steps 7 and 8 of [SKILL.md](SKILL.md). Placeholders in angle brackets come from `project.yml`, never from this page.
+As of 2026-11-28, Xcode 27.2 (27B52). Steps 7 and 8 of [SKILL.md](SKILL.md). Placeholders in angle brackets come from `project.yml`, never from this page.
 
 ## asc profile
 
@@ -30,7 +30,7 @@ Draft in `marketing/drafts/<version>/`; promote to `store/` after the user appro
 - Lead with the differentiator the data supports, in the first line of the description. Lead price talk with the billed price.
 - Claim only what the app does today: no feature it lacks, no language it does not ship. Ship a store locale only when the app ships that language.
 - Name analytics vendors in the privacy policy, never in the description.
-- Plain words, short sentences, no em or en dashes, no stock AI phrasing (delve, tapestry, journey, elevate, seamless). No health, memory or medical claims.
+- Plain words, short sentences, no em or en dashes, no stock AI phrasing (delve, tapestry, journey, elevate, seamless). No claim the app cannot support (health, memory, medical).
 - Seasonal words go in the keyword field and In-App Events, never in a name.
 - Promotional text carries no review and no indexing weight, so it can change any day.
 - Keep `en-US`, `en-GB`, `en-AU` and `en-CA` keyword fields separate. Check English phrases in stores that read the English listing, and foreign listings that add keyword space in other stores.
@@ -59,7 +59,7 @@ grep -E "error:" build/release/archive.log | head
 
 Run `xcodegen generate` first. Redirect to a log and read the log; a pipe into `tail` shows nothing until the end. Release builds run their gate scripts (required keys not placeholders, content verification), so a failure here names a gate.
 
-For iPhone Duo, confirm the archive links the iOS 27.1 SDK or later:
+The Duo screenshot requirement is in [SCREENSHOTS.md](SCREENSHOTS.md). To read the SDK the archive links:
 
 ```
 /usr/libexec/PlistBuddy -c 'Print :DTSDKName' build/release/<App>.xcarchive/Products/Applications/<App>.app/Info.plist
@@ -107,7 +107,7 @@ Wrap archive, symbols, export and the version echo in one `make release-upload` 
 Done when:
 
 - `symbols.log` reports a successful upload.
-- `upload.log` has no `error:` lines.
+- `upload.log` has no `error:` lines and ends with the success line the tool prints. Check at use: read the tail of the first upload log and record that line in the project's release notes.
 - The version and build echoed from `project.yml` match the build that appears in App Store Connect.
 
 Then get the user's yes before choosing the build for the version and submitting. The user submits.

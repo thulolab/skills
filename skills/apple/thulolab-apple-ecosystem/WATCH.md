@@ -1,6 +1,6 @@
 # Watch
 
-Snippet validated with XcodeGen 2.48.0, as of 2026-11-28, Xcode 27 (27B52). Olivet's audit (1.1) supplies the sync lessons. CHECK marks a fact to read at use time.
+Snippet validated with XcodeGen 2.48.0, as of 2026-11-28, Xcode 27.2 (27B52). Olivet's audit (1.1) supplies the sync lessons. CHECK marks a fact to read at use time.
 
 ## Every Watch app must
 
@@ -86,6 +86,8 @@ struct WatchPayloadTests {
 
 The test uses the heaviest payload the app can produce. Rebuild `WatchToday`'s worst case whenever a field is added.
 
+Done when each need in the table names its channel and the payload budget test covers the channel that carries data.
+
 ## project.yml
 
 The Watch app and its widgets, added next to the targets in [TARGETS.md](TARGETS.md). The iOS app lists `StudioWatch` under `dependencies` so it embeds.
@@ -142,6 +144,8 @@ The Watch app and its widgets, added next to the targets in [TARGETS.md](TARGETS
 - Share one `AppIcon.icon` file between the app and Watch targets (`ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon`).
 - Watch background audio needs `UIBackgroundModes` with `audio`.
 
+Done when `xcodegen generate` succeeds, the watch scheme builds for `generic/platform=watchOS Simulator`, and the phone app embeds the watch app.
+
 ## Complications and widgets
 
 Watch widgets are WidgetKit extensions: circular, rectangular, inline and corner families. Corner is watch only. Read [INTENTS-WIDGETS.md](INTENTS-WIDGETS.md) for the rendering modes.
@@ -154,7 +158,7 @@ Use SwiftUI `.sensoryFeedback` on the Watch. Prefer the watchOS set (Notificatio
 
 The Watch slot is `APP_WATCH_ULTRA` at 422x514. Simulators do not link reliably, so capture from a seeded launch. Call the Skill tool with `thulolab-ship` for the store set.
 
-## Rules from Olivet
+## Lessons
 
 - A Watch Listen button and CarPlay both need the phone's app model, which Olivet built only when a window opened. Build the model without a window, or the cold start fails.
 - Clock text white on a cream light page and a passage under the play button were found only on a watch-size render. Review every watch page in light and dark.

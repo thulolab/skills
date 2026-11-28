@@ -1,6 +1,6 @@
 # Screenshots and previews
 
-As of 2026-11-28, Xcode 27 (27B52). Sizes are from App Store Connect's screenshot specifications page as fetched that day; re-read it at use time, since device lists change each fall.
+As of 2026-11-28, Xcode 27.2 (27B52). Sizes are from App Store Connect's screenshot specifications page as fetched that day; re-read it at use time, since device lists change each fall.
 
 ## Rules for every set
 
@@ -32,8 +32,8 @@ iMessage screenshot sizes were not in the fetched table. Check at use time: `asc
 ## iPhone Duo
 
 - One IPHONE_DUO slot holds up to ten images; upload the inner set then the outer set into it.
-- The inner panel is physically landscape. Capture it as it lies and turn it with `sips -r 90`, then confirm 2007x2853 or 2853x2007.
-- Capture postures through argent, not simctl: `argent run fold --udid <udid> --posture open|closed`, `argent run rotate --udid <udid> --orientation Portrait`, `argent run screenshot --udid <udid> --scale 1 --includeImageInContext false`. Fold between postures goes by way of open, and repeating each fold once avoids a stale panel (olivet's note). Call the Skill tool with `argent-device-interact` first.
+- Capture the inner panel and orient it as the verify skill's DUO.md says (baselines raw, store assets rotated once with `sips -r 90`). The slot accepts 2007x2853 or 2853x2007; confirm with `sips -g pixelWidth -g pixelHeight`.
+- Capture postures through argent, not simctl: `argent run screenshot --udid <udid> --scale 1 --includeImageInContext false` after the folds and rotations DUO.md lists. Call the Skill tool with `argent-device-interact` first.
 - Build on the iOS 27.1 SDK or later. An archive on the 27.0 SDK keeps the narrow layout on newer systems. Read `DTSDKName` from the archive's app Info.plist (see [RELEASE.md](RELEASE.md)).
 - Call the Skill tool with `thulolab-swiftui` for the layouts and `thulolab-verify` for the posture matrix.
 
@@ -41,7 +41,7 @@ iMessage screenshot sizes were not in the fetched table. Check at use time: `asc
 
 1. One named simulator per slot, its UDID on every call.
 2. Status bar to 9:41: `xcrun simctl status_bar <udid> override --time 9:41 --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularMode active --cellularBars 4`. This tool has no argent equivalent.
-3. Launch with deterministic seeds so reruns match: a reset flag, a fixed date, hidden drafts, and seeded progress, route and preferences. Olivet's arguments are `-resetState -uiTesting -fixedDate <iso> -seedRoute <route> -seedPreferences textSize=extraLarge,appearance=dark,language=de`. Keep one slide with large text and dark mode.
+3. Launch with the deterministic contract in the verify skill (E2E.md, Deterministic launch), adding `-seedPreferences textSize=extraLarge,appearance=dark,language=de` for the slide that shows large text and dark mode.
 4. Capture at the slot's native size, frame in a deck, export at the exact size.
 5. Validate and upload:
 

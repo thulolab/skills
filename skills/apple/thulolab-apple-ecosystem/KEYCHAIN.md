@@ -1,6 +1,6 @@
 # Keychain
 
-Verified from Apple's Keychain Services pages and the iPhoneOS 27.2 SDK, as of 2026-11-28, Xcode 27 (27B52). CHECK marks a fact to read at use time. Olivet has no Keychain precedent: it has no account and keeps its entitlement cache in a state file.
+Verified from Apple's Keychain Services pages and the iPhoneOS 27.2 SDK, as of 2026-11-28, Xcode 27.2 (27B52). CHECK marks a fact to read at use time. Olivet has no Keychain precedent: it has no account and keeps its entitlement cache in a state file.
 
 ## Every app must
 
@@ -103,6 +103,6 @@ Use only for items that are safe on every device the person owns.
 - Prefer passkeys through AuthenticationServices (needs the `webcredentials:` associated domain). With Sign in with Apple, store the user identifier in the Keychain and handle revoked access.
 - Biometric lock uses LocalAuthentication `.deviceOwnerAuthentication` (passcode fallback), needs `NSFaceIDUsageDescription`, and answers only "is this the owner". The data it guards stays in the Keychain.
 
-## Rules from Olivet
+## Lessons
 
-- Entitlement caches stay local and are rebuilt from StoreKit at launch, so a lost Keychain item never costs a purchase. Olivet itself has no Keychain code.
+- Entitlement caches stay local and are rebuilt from StoreKit at launch, so a lost Keychain item never costs a purchase.

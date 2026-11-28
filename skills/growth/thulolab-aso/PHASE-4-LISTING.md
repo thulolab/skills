@@ -39,7 +39,7 @@ Mechanics are generic; the words come from Phase 3. Every store write needs the 
    - Product Page Optimization: read after one week. At about 4 product page views a day no significant result is expected; stop at the planned date.
 10. In-App Events: 31 days maximum, promote up to 14 days before, 10 published and 15 approved at once, own name, short and long description per locale, card and details art, an explicit territory list (175 territories needs the raw API for multi-country dates), deep links through the app's custom scheme so they work before the link-file cache refreshes. An event joins a submission as item type `appEvents`. Plan the calendar from the seasons each storefront observes (events/*.json, events/created-ids.json).
 11. Featuring nominations (`asc nominations ...`) go in up to three months ahead. Attached events must be approved first; Apple refused unapproved ones.
-12. Per version: listing drafts, read-back, whatsNew in every locale, an App Clip default experience for the new version, review notes under 4,000 characters (attachments do not carry to a new version).
+12. Per version: listing drafts, read-back, whatsNew in every locale, an App Clip default experience for the new version, review notes within the limit in `thulolab-ship` (REVIEW.md, Review notes; attachments do not carry to a new version).
 
 ## Done when
 

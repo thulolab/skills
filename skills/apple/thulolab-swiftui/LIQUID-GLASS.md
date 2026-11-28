@@ -17,7 +17,7 @@ Facts from Apple's Human Interface Guidelines on materials, plus house rules fro
 
 ## One file, one fallback
 
-Keep every glass modifier in a single design system file. Features call a named modifier and never call `glassEffect` themselves. A floor of iOS 27 needs no `#available` gate. A repo whose floor is lower gates with `#available(iOS 26, *)` and falls back to an opaque theme surface that looks acceptable alone. Never raise the deployment target for one API.
+Keep every glass modifier in a single design system file. Features call a named modifier and never call `glassEffect` themselves. The floor is `iosFloor` in `.thulolab/config.json`. A floor of iOS 27 needs no `#available` gate. A repo whose floor is lower gates with `#available(iOS 26, *)` and falls back to an opaque theme surface that looks acceptable alone. Never raise the deployment target for one API.
 
 ```swift
 struct FloatingControlSurface: ViewModifier {

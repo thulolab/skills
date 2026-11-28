@@ -1,10 +1,11 @@
 # Duo posture matrix
 
-Step 4 of [SKILL.md](SKILL.md). As of 2026-11-28, argent 0.35.0, Xcode 27 (27B52). Facts come from the olivet flows and logs; items marked check-at-use were not confirmed.
+Step 4 of [SKILL.md](SKILL.md). This file owns the posture matrix and the inner-panel capture facts. As of 2026-11-28, argent 0.35.0, Xcode 27.2 (27B52). Facts come from the olivet flows and logs; items marked check-at-use were not confirmed.
 
 ## Facts
 
-- Closed posture shows the cover panel, 1398x2034. Open and half-open show the inner panel, 2007x2853 (stored raw; the image looks sideways, so make review copies with `sips -r 90`, never baselines).
+- Closed posture shows the cover panel, 1398x2034. Open and half-open show the inner panel, captured raw at 2007x2853, where the landscape UI lies sideways.
+- Orientation rule for the inner panel: baselines stay raw. Review copies and store assets are rotated once with `sips -r 90` and must report 2853x2007 from `sips -g pixelWidth -g pixelHeight`. Check at use that the rotated file reads upright; when it reads upside down, rotate with `-r 270`. Store slot sizes are in `thulolab-ship` (SCREENSHOTS.md).
 - `fold` takes `--posture closed|half-open|open` or `--angle 0..180` and returns once the device accepts input.
 - `rotate` on an unfolded Duo sets device orientation: Portrait gives a landscape UI, LandscapeLeft gives a portrait UI. There is no YAML directive for it, so it records as a `tool: rotate` step.
 - A fold between postures can keep the old panel while the step still passes. The report names the panel: read it.
@@ -23,7 +24,7 @@ Closed-landscape came up in feedback once and is not confirmed as a fifth postur
 
 ## Which postures
 
-- Layout-affecting UI, sheets, modals: all four.
+- Layout-affecting UI, sheets, modals: all four. What each posture asks of the layout is in `thulolab-swiftui` (LAYOUT-AND-DUO.md); the half-open row covers book and tabletop splits, which the simulator reaches as one posture.
 - Logic-only change: skip step 4 and say so.
 
 ## Flow

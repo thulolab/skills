@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 One skill to remember. Find the situation, then run what its row names. Before describing a skill to the user, read its `SKILL.md`: this page only points.
 
-Upstream skills come in two kinds. Model-invoked ones (Matt's `tdd`, `code-review`, `diagnosing-bugs`, `grilling`, `pr`, Apple's `swiftui-specialist` and the other Xcode skills, `argent-*`) are called with the Skill tool. User-invoked ones (Matt's `grill-with-docs`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `triage`, `retro`, `wayfinder`, `handoff`, and every pstack skill) are typed by the user, or read from `.agents/skills/<name>/SKILL.md` when another skill needs their method.
+Upstream skills come in two kinds. Model-invoked ones (Matt's `tdd`, `code-review`, `diagnosing-bugs`, `grilling`, `pr`, `domain-modeling`, `codebase-design`, `research`, `prototype`, `writing-for-agents`, Apple's `swiftui-specialist` and the other Xcode skills, `argent-*`) are called with the Skill tool. User-invoked ones (Matt's `grill-with-docs`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `triage`, `retro`, `wayfinder`, `handoff`, and every pstack skill) are typed by the user, or read from `.agents/skills/<name>/SKILL.md` when another skill needs their method.
 
 ## Start a project
 
@@ -27,7 +27,8 @@ The main flow is Matt's: `/grill-with-docs`, then `/to-spec` and `/to-tickets` f
 | add state, an async flow, or a second Bool | `thulolab-state-machines` |
 | build a screen, component or layout, or pick a framework | `thulolab-swiftui` |
 | add a target, sync, Keychain, purchases, telemetry or AI | `thulolab-apple-ecosystem` |
-| add sound effects, music or haptics | `thulolab-sound` |
+| add sound effects or music | `thulolab-sound` |
+| add haptics | `thulolab-swiftui` (HAPTICS.md) |
 | are about to say "done" | `thulolab-verify` |
 | write the PR | Matt's `pr`, then `code-review` |
 

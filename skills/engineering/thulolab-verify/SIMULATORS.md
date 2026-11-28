@@ -1,14 +1,14 @@
 # Simulators
 
-Rules for choosing, creating, sharing and cleaning simulators. As of 2026-11-28, Xcode 27 (27B52), argent 0.35.0. Several agents and the owner share one machine and one argent tool-server, so a wrong pick breaks someone else's run.
+Rules for choosing, creating, sharing and cleaning simulators. As of 2026-11-28, Xcode 27.2 (27B52), argent 0.35.0. Several agents and the owner share one machine and one argent tool-server, so a wrong pick breaks someone else's run.
 
 ## One named simulator per worktree
 
 - Name: `<app>-<slug>`, where slug is the worktree slug (example `olivet-ipad-pass`).
 - Own it: create it yourself, record the UDID in `.logs/sim.udid` (git-ignored), and put the UDID in every subagent brief.
 - Pass the UDID explicitly on every argent call, every `argent e2e run --device`, and every xcodebuild `-destination id=<udid>`. Auto-detect picks the wrong device when several are booted, and a name picks the wrong one when two share it.
-- Resolve by name through `argent run list-devices` at the start of each session. Simulators get deleted and recreated between sessions, so a UDID written in a shared doc goes stale.
-- Use only simulators you created or were assigned. The owner's daily simulators and any simulator booted by another session stay untouched. Argent's own "prefer a running device" default does not apply here. Ask before using a device you did not create.
+- Resolve by name through the CLI call `argent run list-devices` (the MCP tool of the same name does the same) at the start of each session. Simulators get deleted and recreated between sessions, so a UDID written in a shared doc goes stale.
+- Use only simulators you created or were assigned, so the owner's daily simulators and any simulator booted by another session are never touched. Argent's own "prefer a running device" default does not apply here. Ask before using a device you did not create.
 - A physical iPhone is used only when the owner names it.
 
 ## Create, slim, boot
@@ -24,7 +24,7 @@ argent run boot-device --udid "$UDID" --headless
 ```
 
 - `--headless` keeps Simulator.app and Device Hub closed. Check at use that `argent e2e run` works against a headless boot: the research never ran it.
-- `simslim` cuts a simulator from about 4 GB to about 1 GB on the 16 GB development machine. Check at use: `simslim --help` for the profile flag, and that the profile keeps the StoreKit services when the app has purchases.
+- `simslim` is part of the owner's machine setup, not installed by `thulolab-setup`: skip its line in the block above when `command -v simslim` prints nothing. It cuts a simulator from about 4 GB to about 1 GB on the owner's 16 GB machine. Check at use: `simslim --help` for the profile flag, and that the profile keeps the StoreKit services when the app has purchases.
 - Done when `argent run list-devices` shows the UDID booted.
 
 ## Cap of 2 booted
@@ -32,7 +32,7 @@ argent run boot-device --udid "$UDID" --headless
 - At most 2 simulators booted machine-wide, set for a 16 GB machine as of 2026-11-28. Raise it only when the owner says so.
 - Before booting, run `xcrun simctl list devices booted` and `ps aux | grep xcodebuild`. At 2 booted, wait, or shut down your own idle one. Shut down only simulators you created.
 - Run xcodebuild tests and argent e2e on one simulator one after the other.
-- One agent holds one simulator, plus the Duo when the change is a layout change.
+- One agent holds one simulator, plus the Duo when the change is a layout change. Run `-only-testing` lists one after the other.
 
 ## Duo lock
 

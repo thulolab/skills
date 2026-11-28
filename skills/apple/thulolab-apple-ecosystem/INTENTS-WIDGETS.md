@@ -1,6 +1,6 @@
 # Intents, widgets, controls, Live Activities
 
-Verified against the iPhoneOS 27.2 SDK interfaces and Olivet, as of 2026-11-28, Xcode 27 (27B52). CHECK marks a fact to read at use time.
+Verified against the iPhoneOS 27.2 SDK interfaces and Olivet, as of 2026-11-28, Xcode 27.2 (27B52). CHECK marks a fact to read at use time.
 
 Call the Skill tool with `app-intents-specialist` for the evergreen rules and `app-intents-whats-new-27` for the new APIs. Call the Skill tool with `swiftui-specialist` before writing widget views. This file holds only the studio's delta.
 
@@ -114,8 +114,7 @@ For real alarms use AlarmKit (`NSAlarmKitUsageDescription`, iOS 26). A notificat
 
 Skip legacy SiriKit domain intents in new code. App Intents cover the same ground without the Siri capability.
 
-## Rules from Olivet
+## Lessons
 
-- Widgets, intents and notifications showed the app's chosen language, which can differ from the phone's, so each carried that language by hand. Following the system language removes the work.
 - A locked destination reached from an intent must show the paywall, not a dead end.
 - Keep `AppDestination` in one file so a new surface costs one case.

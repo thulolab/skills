@@ -1,6 +1,6 @@
 # App config
 
-This app's own identity and per-app decisions. Static: bump `**Version**` by hand when a new version starts, at the same moment `MARKETING_VERSION` is bumped in the Xcode project. A line still reading `TODO` is an open decision. The ios-aso-copilot skill refuses to guess an App ID or Version that reads `TODO`.
+This app's own identity and per-app decisions. Static: bump `**Version**` by hand when a new version starts, at the same moment `MARKETING_VERSION` is bumped in the Xcode project. A line still reading `TODO` is an open decision. The ios-aso-copilot skill (if installed) refuses to guess an App ID or Version that reads `TODO`.
 
 **App ID**: TODO the App Store Connect app id (`asc apps list` shows it)
 **Version**: TODO the version being worked on, for example 1.0.0
@@ -11,7 +11,10 @@ This app's own identity and per-app decisions. Static: bump `**Version**` by han
 **Positioning**: TODO one line saying what the app is first and what comes later
 **Paid acquisition**: none unless the owner writes otherwise here, with the date
 **Studio contact**: TODO email and contact name used on every account and form
-**Team voice**: TODO the wording used in posts and pitches, matched to the website
+**Team voice**: TODO the wording used in posts and pitches, matched to the website, for example a small team of two saying "we" and never "solo developer"
+**Rating prompt**: TODO the moment the app asks for a rating, owned by the owner
+**Quote sources**: TODO verified sources for any quoted text, or `none`
+**Posting windows**: TODO local posting times per audience, from Buffer's studies
 
 **ASC release profile**: TODO the asc profile name for releases and metadata
 **ASC analytics profile**: TODO the asc profile with the Admin key for analytics reports (names are case sensitive; check `asc auth status`)

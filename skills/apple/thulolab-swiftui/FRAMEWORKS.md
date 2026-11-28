@@ -1,6 +1,6 @@
 # Apple frameworks catalog: how to pick
 
-As of 2026-11-28, Xcode 27 (27B52). Recommendations are the studio's; facts come from Apple's documentation JSON and pages unless marked.
+As of 2026-11-28, Xcode 27.2 (27B52). Recommendations are the studio's; facts come from Apple's documentation JSON and pages unless marked.
 
 ## Files
 
@@ -10,9 +10,9 @@ As of 2026-11-28, Xcode 27 (27B52). Recommendations are the studio's; facts come
 
 ## How to use it
 
-1. Declare the minimum iOS for the app. Default to the newest release the product can afford.
+1. Read `iosFloor` from `.thulolab/config.json` (27.0 for a new repo) as the minimum iOS. Raise it only on the owner's say.
 2. Find the capability in the files above. Take the modern pick and avoid the legacy one.
-3. Check the symbol in the installed SDK. If you are not sure an API exists, say so instead of guessing.
+3. Check the symbol in the installed SDK.
 4. Gate any API above the floor with `#available` and keep a hand-written fallback that looks acceptable. Never raise the floor for one API.
 5. Add the keys and capabilities in the table and write the usage-description string in plain words.
 
@@ -36,7 +36,7 @@ The first returns availability and deprecation. The other two answer 404 when no
 
 | Topic | Pick | Avoid |
 |---|---|---|
-| UI state | Observation `@Observable` with `@State`, `@Bindable`, `@Environment` (iOS 17) | `ObservableObject`, `@Published`, `@StateObject`, `@EnvironmentObject`. No Apple deprecation marker, so legacy and not deprecated |
+| UI state | Observation `@Observable` with `@State`, `@Bindable`, `@Environment` (iOS 17) | `ObservableObject`, `@Published`, `@StateObject`, `@EnvironmentObject`. No Apple deprecation marker, so legacy and not deprecated. Blocked by `no-observable-object`: use `@Observable` |
 | Async | async/await, `AsyncSequence`, actors | Combine pipelines in new code |
 | Persistence | SwiftData (iOS 17) | Core Data in new code |
 | Sync | SwiftData with CloudKit, or `CKSyncEngine` (~17) | hand-rolled `CKDatabase` operations |

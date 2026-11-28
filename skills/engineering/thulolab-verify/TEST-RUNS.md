@@ -1,6 +1,6 @@
 # Test runs
 
-Exact commands for steps 1 and 2. As of 2026-11-28, Xcode 27 (27B52). Replace `<App>` with the scheme and project name, and read `UDID` from `.logs/sim.udid`.
+Exact commands for steps 1 and 2. As of 2026-11-28, Xcode 27.2 (27B52). Replace `<App>` with the scheme and project name, and read `UDID` from `.logs/sim.udid`.
 
 ## Log, then read
 
@@ -57,7 +57,7 @@ A typo in `-only-testing` can leave zero tests that still exit 0. Treat a count 
 
 ## Choosing tests
 
-- Swift Testing is the framework for new tests. Call the Skill tool with `modernize-tests` to move XCTest code over, and `write-swift` for the style.
+- Swift Testing is the framework for new tests. Call the Skill tool with `modernize-tests` to move XCTest code over, and `write-swift` (if installed) for the style.
 - UI tests are XCTest (XCUITest). Keep them few and posture-agnostic: find tabs and back buttons by accessibility name, never by position.
 - Select with `-only-testing:<Target>/<Suite>/<test>`. The identifier form for a Swift Testing function (with or without `()`) is check-at-use: read it from the `-enumerate-tests` output.
 - Long lists go in a response file: `-only-testing @.logs/only.txt`, one identifier per line (listed in `xcodebuild -help`).
@@ -65,9 +65,9 @@ A typo in `-only-testing` can leave zero tests that still exit 0. Treat a count 
 - Test plans: `xcodebuild -showTestPlans` lists them, `-testPlan <name>` selects one. Olivet has none, so the pack states no plan layout. Check at use whether XcodeGen's scheme config supports `testPlans` for your version.
 - Environment into the UI test runner: prefix with `TEST_RUNNER_` (example `TEST_RUNNER_STORE_TAKES=1`).
 
-## Parallel halves
+## One simulator at a time
 
-Two simulators can run two `-only-testing` lists from one build. Do it only when no other session holds a simulator (`xcrun simctl list devices booted` shows none besides yours) and the 2-booted cap allows. Default is serial.
+One agent runs one simulator at a time ([SIMULATORS.md](SIMULATORS.md), Cap of 2 booted). Run `-only-testing` lists one after the other.
 
 ## Timings, olivet, as of 2026-11-28
 

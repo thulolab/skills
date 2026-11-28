@@ -19,9 +19,8 @@ Write all four down, dated, in the draft's RECOMMENDATIONS.md and the baseline s
 
 - Name (30): the search with real demand and 0 to 2 name rivals first, then the next best search.
 - Subtitle (30): the next searches, and words that pair with the name words into scored phrases.
-- Keyword field (100): single words that complete scored phrases with the name and subtitle. No word repeated across the three fields. No plural of a word already present unless the plural is what people type.
-- Seasonal words go in the keyword field and In-App Events, never in a name.
-- When no tested word fits the spare characters, leave them empty and say so.
+- Keyword field (100): single words that complete scored phrases with the name and subtitle.
+- Placement and copy rules (no repeated words, seasonal words, spare characters) are in `thulolab-ship` (RELEASE.md, Store copy rules).
 
 ## After a change ships
 

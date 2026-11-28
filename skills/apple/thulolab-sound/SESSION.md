@@ -1,6 +1,6 @@
-# Playback, session and haptics
+# Playback and session
 
-Step 6 of [SKILL.md](SKILL.md). HIG statements are quoted from "Playing audio" and "Playing haptics" as fetched 2026-11-28. Re-read both pages when the task changes the audio session.
+Step 6 of [SKILL.md](SKILL.md). HIG statements are quoted from "Playing audio" as fetched 2026-11-28. Re-read the page when the task changes the audio session.
 
 ## Audio session
 
@@ -14,21 +14,14 @@ Step 6 of [SKILL.md](SKILL.md). HIG statements are quoted from "Playing audio" a
 
 ## Switches
 
-- Sounds have their own settings switch. Haptics have another.
+- Sounds have their own settings switch. Haptics have another, owned by `thulolab-swiftui`.
 - New players start with sound on once the ledger is complete. A saved state with no key decodes as off, so existing players see no change.
 - When the app offers a Focus filter, the filter mutes cues.
 - Keep the app fully playable with both off.
 
 ## Haptic pairing
 
-- Use system patterns by their documented meanings: selection, impact (light, medium, heavy, rigid, soft), notification (success, warning, error). Use Core Haptics only for authored transient or continuous patterns.
-- One `Haptics` type with an enabled flag bound to the settings switch. Call `prepare()` when the screen opens and again after each fire.
-- Fire the haptic on the same frame as the cue attack. Match its intensity to the cue's level: a soft tick pairs with a selection tick, a finish with a success.
-- Scale intensity with progress when the app has a streak or a run: olivet's found-word haptic is a soft impact at 0.55 + 0.45 times the progress fraction.
-- A wrong action gets no buzz of blame. Olivet uses two rigid knocks (0.45 then 0.3, 0.09 s apart) or silence. Judge by ear.
-- Reduce Motion: skip staggered sequences and play one success.
-- Never haptics for scroll, background work or progress bars.
-- Watch uses the SwiftUI sensory feedback modifier and watchOS semantic haptics.
+Haptic vocabulary, the off switch and the never-fire list live in `thulolab-swiftui` (HAPTICS.md). Pair a cue with its haptic on the same frame as the cue attack, and match the haptic's intensity to the cue's level: a soft tick with a selection tick, a finish with a success.
 
 ## What stays unverified in a simulator
 

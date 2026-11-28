@@ -4,7 +4,7 @@ Size-driven layout for every device that folds, resizes or rotates. iPhone Duo i
 
 ## Rules
 
-- Take size from available space: `onGeometryChange`, `GeometryReader`, `ViewThatFits`, size classes.
+- Take size from available space with `onGeometryChange`, `ViewThatFits`, `containerRelativeFrame`, a custom `Layout`, or size classes. A container that must place children by its own size becomes a `Layout`, never a `GeometryReader` (`thulolab-guardrails`, SWIFT-BANS.md, no-geometry-reader).
 - Never read `UIScreen.main`, `UIApplication.shared` window bounds, `interfaceOrientation` or `userInterfaceIdiom` for layout. Read the nearest consumer: the view's own size or trait collection.
 - Never replace a dynamic value with a literal. Never hard-code a hinge width. Never use a hinge angle as a breakpoint.
 - Prefer system navigation, toolbars, sheets and `NavigationSplitView`. They adapt to the fold on their own, move bars to a side rail and keep sheets off the fold.
@@ -12,19 +12,22 @@ Size-driven layout for every device that folds, resizes or rotates. iPhone Duo i
 - A form factor gets one layout primitive and a per-screen table of what sits in each pane.
 - Preserve scroll position, selection, form input and active work across a resize or a fold.
 
-## Posture matrix
+## What each posture asks of the layout
+
+The postures to run and how to reach them are in the verify skill's DUO.md (closed-portrait, half-open, open-landscape, open-portrait). This table says what the layout owes each one.
 
 | Posture | What the app sees | Layout | Check |
 |---|---|---|---|
-| Closed (cover screen) | portrait, compact width, an empty side column of system controls with a side tab bar | one column | secondary content runs under the empty column, sheets start below it |
-| Open, flat | landscape, regular width, wider than tall, a fold strip down the middle | two panes | the primary content keeps one size from flat to folded |
-| Half open, book | book-like split at the fold | two panes, content clear of the fold | nothing sits under the hinge |
-| Half open, tabletop | split above and below the fold | content clear of the fold | nothing sits under the hinge, controls stay reachable |
-| Open, portrait | inner panel rotated to portrait | one or two panes by width | rotation keeps state |
+| closed-portrait | cover screen, portrait, compact width, an empty side column of system controls with a side tab bar | one column | secondary content runs under the empty column, sheets start below it |
+| half-open | the inner panel split at the fold, as a book (side by side) or a tabletop (above and below) | two panes, content clear of the fold | nothing sits under the hinge, controls stay reachable |
+| open-landscape | landscape, regular width, wider than tall, a fold strip down the middle | two panes | the primary content keeps one size from flat to folded |
+| open-portrait | inner panel rotated to portrait | one or two panes by width | rotation keeps state |
 
-Read sizes from the simulator at run time. Screenshot pixel sizes for store slots (cover 1398 by 2034 and inner 2853 by 2007 pixels, as seen in one project) belong to the screenshot spec in `thulolab-ship`; they are not layout points, so never lay out to them.
+The simulator reaches one half-open posture, so book and tabletop share a snapshot. Judge the second split by reading the layout against the fold clearance rules below.
 
-Also run: an ordinary iPhone, the lowest supported iOS, both Split View positions, keyboard up, the largest Dynamic Type size. Duo screenshots are required from April 2027 for apps built with the iOS 27.1 SDK or later, and an iOS 27.0 SDK archive keeps the narrow restricted layout on newer systems. Check both claims at https://developer.apple.com/iphone-duo/prepare/ before relying on them.
+Read sizes from the simulator at run time. Screenshot pixel sizes for store slots belong to the screenshot spec in `thulolab-ship` (SCREENSHOTS.md); they are not layout points, so lay out to the live size and never to them.
+
+Also run: an ordinary iPhone, the lowest supported iOS, both Split View positions, keyboard up, the largest Dynamic Type size. Screenshot requirements are in `thulolab-ship` (SCREENSHOTS.md). An archive built with the iOS 27.0 SDK keeps the narrow layout on newer systems.
 
 ## The pane primitive
 
@@ -78,24 +81,36 @@ struct EvenSplitPanes<Primary: View, Secondary: View>: View {
     let secondary: Secondary
 
     var body: some View {
-        GeometryReader { proxy in
-            if proxy.size.width > proxy.size.height {
-                HStack(spacing: 0) {
-                    primary.frame(width: proxy.size.width / 2)
-                    secondary.frame(width: proxy.size.width / 2)
-                }
-            } else {
-                VStack(spacing: 0) {
-                    primary
-                    secondary
-                }
-            }
+        EvenSplitLayout {
+            primary
+            secondary
+        }
+    }
+}
+
+struct EvenSplitLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let sideBySide = bounds.width > bounds.height
+        let share = CGFloat(max(subviews.count, 1))
+        let slot = sideBySide
+            ? CGSize(width: bounds.width / share, height: bounds.height)
+            : CGSize(width: bounds.width, height: bounds.height / share)
+        for (index, subview) in subviews.enumerated() {
+            let step = CGFloat(index)
+            let origin = sideBySide
+                ? CGPoint(x: bounds.minX + slot.width * step, y: bounds.minY)
+                : CGPoint(x: bounds.minX, y: bounds.minY + slot.height * step)
+            subview.place(at: origin, anchor: .topLeading, proposal: ProposedViewSize(slot))
         }
     }
 }
 ```
 
-This sample type-checks against the iOS 27.2 SDK in Swift 6 mode. Verify every signature in the installed SDK before shipping, and keep the fallback working.
+The sample type-checks with `swiftc -typecheck -swift-version 6 -target arm64-apple-ios27.0` against the iPhoneOS SDK (`xcrun --sdk iphoneos --show-sdk-path`), as of 2026-11-28, Xcode 27.2 (27B52). Verify every signature in the installed SDK before shipping, and keep the fallback working.
 
 ## Fold clearance
 
@@ -122,15 +137,14 @@ A paywall fits one screen without scrolling in every posture.
 
 - Find tabs by accessibility name and back buttons by OS version. A bar down the side is not reported as a tab bar, and tests that count bars by position fail on Duo.
 - Scroll each form on its own when two panes show forms side by side.
-- Drive folds with the argent CLI: `argent run fold --udid <UDID> --posture open` and `--posture closed`, `argent run rotate --udid <UDID> --orientation Portrait`. A fold between postures can keep the old panel, so close by way of open and repeat each fold once. Pass the UDID every time.
-- The inner panel is physically landscape, so rotate its screenshots with `sips -r 90`.
+- Drive folds, rotation and the inner-panel capture as the verify skill's DUO.md says.
 - Seed launch arguments make captures reproducible: reset state, fixed date, seeded route, hidden nags.
 
 Call the Skill tool with `thulolab-verify` for the full proof flow.
 
 ## UIKit and project prerequisites
 
-For UIKit surfaces, call the Skill tool with `app-resizability`. Report, never edit automatically:
+For UIKit surfaces, call the Skill tool with `app-resizability` when the skill list shows it. Report, never edit automatically:
 
 - A launch screen key is required, or an iOS 27 upload fails with ITMS-90870 (Apple TN3208).
 - iPad lists all four orientations.

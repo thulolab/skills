@@ -1,6 +1,6 @@
 # App Review traps for small apps
 
-As of 2026-11-28, Xcode 27 (27B52). Guideline text is quoted from developer.apple.com/app-store/review/guidelines as fetched that day. Re-read the page at use time; guidelines change between releases. Step 3 of [SKILL.md](SKILL.md): answer every row.
+As of 2026-11-28, Xcode 27.2 (27B52). Guideline text is quoted from developer.apple.com/app-store/review/guidelines as fetched that day. Re-read the page at use time; guidelines change between releases. Step 3 of [SKILL.md](SKILL.md): answer every row.
 
 ## Traps
 
@@ -29,11 +29,11 @@ Also from 5.1.1: the app may not require enabling system features such as push n
 
 ## Consent
 
-Rule: analytics, session replay and any identifier-bearing crash reporting stay off until the user agrees, in every region, and an in-app switch withdraws consent. The reason is 5.1.1(ii): consent applies "even if such data is considered to be anonymous". Collection SDKs ship disabled in Info.plist, and one switch enables them all. Debug and simulator traffic never counts. Olivet's region-only prompt, with collection on by default outside the EU, UK and Switzerland, is the counter-example to avoid.
+The consent rules are owned by `thulolab-apple-ecosystem` (TELEMETRY.md); call the Skill tool with it. What review checks: analytics and session replay stay off until the user agrees, in every region, and an in-app switch withdraws consent (5.1.1(ii): consent applies "even if such data is considered to be anonymous"). Crash reports are on from first launch, so the label and the manifest declare crash and diagnostic data, and the review notes say so.
 
 ## Privacy declaration
 
-Keep the App Privacy declaration file in the repo (olivet: `store/privacy.json`) and `PrivacyInfo.xcprivacy` in step. Olivet drifted: its declaration listed crash, performance and diagnostic data its manifest lacked. Add a test that compares the two lists. Applying the declaration through `asc web privacy` needs a fresh Apple web session and a code from a trusted device, so the user runs it. EU trader status is set by hand in App Store Connect. A policy page that describes integrations that do not exist is a defect; describe what ships.
+Keep the App Privacy declaration file in the repo (olivet: `store/privacy.json`) and `PrivacyInfo.xcprivacy` in step. Olivet drifted: its declaration listed crash, performance and diagnostic data its manifest lacked, and both must list them. Add a test that compares the two lists. Applying the declaration through `asc web privacy` needs a fresh Apple web session and a code from a trusted device, so the user runs it. EU trader status is set by hand in App Store Connect. A policy page that describes integrations that do not exist is a defect; describe what ships.
 
 ## Accessibility Nutrition Labels
 
@@ -52,14 +52,14 @@ Declare support only for what was verified on the app's common tasks. Re-evaluat
 
 ## Review notes
 
-Limit 4,000 characters in olivet's experience; confirm with `asc metadata validate`. Cover, in this order:
+Limit 4,000 characters, as seen in olivet's use; confirm with `asc metadata validate`. This file owns the limit. Cover, in this order:
 
 1. Sign-in: none, or the demo account.
 2. What to try, in two sentences.
 3. Every purchase: products, prices, trial, Family Sharing, and the exact taps to the offer. Attach a screen recording (flat captures, no device frames).
 4. Each surface beyond the main app: Watch, Messages, App Clip, CarPlay, widgets, Siri.
 5. Each language and how to switch it.
-6. What data leaves the device and when consent is asked.
+6. What data leaves the device: crash reports from first launch, and analytics only after consent.
 7. Seasonal or date-gated behaviour with its dates.
 8. Downloads at first launch with size.
 9. Privacy policy and support URLs; ads and accounts if none.

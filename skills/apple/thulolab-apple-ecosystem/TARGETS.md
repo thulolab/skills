@@ -1,6 +1,6 @@
 # Targets
 
-As of 2026-11-28, Xcode 27 (27B52). Snippets generate cleanly with XcodeGen 2.48.0, and the extension, clip and Background Assets keys follow Olivet's working `project.yml`. Nothing here was built or run on a device. Replace `Studio` and `com.thulolab.studio` with the app. Facts marked CHECK are not backed by a fetched Apple page: read the named source at use time before stating them.
+As of 2026-11-28, Xcode 27.2 (27B52). Snippets generate cleanly with XcodeGen 2.48.0, and the extension, clip and Background Assets keys follow Olivet's working `project.yml`. Nothing here was built or run on a device. Replace `Studio` and `com.thulolab.studio` with the app. Facts marked CHECK are not backed by a fetched Apple page: read the named source at use time before stating them.
 
 ## Every app must
 
@@ -23,7 +23,7 @@ Done when `xcodegen generate` succeeds and `xcodebuild -scheme <each> build` pas
 - Types that cross to extensions (`WidgetSnapshot`, `WatchToday`, `AppDestination`, intents used by controls) live in `Shared/`.
 
 ```swift
-// swift-tools-version: 6.0
+// swift-tools-version: 6.2
 import PackageDescription
 
 let package = Package(
@@ -222,6 +222,8 @@ The watch widget target is in the Watch snippet in [WATCH.md](WATCH.md). Widget 
 - A card is an `MSMessage` carrying a universal link that reads without the app.
 - Screenshots use the `IMESSAGE_APP_IPHONE_69` slot (call the Skill tool with `thulolab-ship`).
 
+Done when each extension builds under its own scheme and a device run shows its surface (the widget in the gallery, the notification expanded, the Messages card).
+
 ### Background Assets
 
 ```yaml
@@ -256,6 +258,8 @@ Info keys Olivet set on the host app: `BAManifestURL`, `BAInitialDownloadRestric
 - Check a SHA-256 against the manifest, then unpack into the App Group (Olivet linked `libAppleArchive`).
 - Guideline 4.2.3(ii): when the app needs a download to work at first launch, disclose the size and prompt first. Keep a fallback so the app works without the pack.
 - Olivet's extension uses the point id in the snippet. CHECK it against the template Xcode generates when you add the target.
+
+Done when the extension builds, a first launch without the pack uses the fallback, and a first launch with the pack passes the SHA-256 check.
 
 ## App Clip
 
@@ -301,12 +305,13 @@ Info keys Olivet set on the host app: `BAManifestURL`, `BAInitialDownloadRestric
 5. CHECK the size limit (Olivet cited 100 MB for iOS 17 and later, about 22 MB for its release clip) in App Store Connect help, and test the experience through TestFlight and App Store Connect's "Test an App Clip experience".
 6. Give the clip a no-op telemetry type (`#if APP_CLIP`) so nothing is collected.
 
+Done when the clip builds, its printed source list names only reviewed files, and the TestFlight App Clip experience launches.
+
 ## Ads and extensions
 
 Display ads belong in the main binary only. Guideline text lists extensions, App Clips, widgets, notifications, keyboards and watchOS apps as places they must not appear.
 
-## Rules from Olivet
+## Lessons
 
 - A target that mirrors state reads a snapshot the app writes to the App Group only when something shown changed, then reloads timelines. Keep one writer.
 - New files in a shared folder reach every target that lists it. Review the target list when a file moves into `Shared/`.
-- Generate checklists from `project.yml` or delete them.

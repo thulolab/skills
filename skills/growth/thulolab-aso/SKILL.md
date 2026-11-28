@@ -1,6 +1,6 @@
 ---
 name: thulolab-aso
-description: "Growth pipeline for iOS apps, run against each app's own marketing/ state. Use when doing keyword research, writing or localizing an App Store listing, running the monthly growth pass, starting marketing for a new app, or working social, video and sticker channels."
+description: "Growth pipeline for iOS apps, run against each app's own marketing/ state. Use when doing keyword research, choosing the words for a listing or its localizations, running the monthly growth pass, starting marketing for a new app, or working social, video and sticker channels."
 ---
 
 # Thulolab growth pipeline
@@ -9,14 +9,14 @@ Eight phases, each in its own file, run against the app's `marketing/` folder. T
 
 Set two variables once per session:
 - `SKILL_DIR`: the folder holding this file.
-- `COPILOT_DIR`: the folder of the `ios-aso-copilot` skill (for example `.agents/skills/ios-aso-copilot`). Call the Skill tool with `ios-aso-copilot` for collect, export, due, ledger and judge; this skill adds only what that one lacks.
+- `COPILOT_DIR`: the folder of the `ios-aso-copilot` skill (for example `.agents/skills/ios-aso-copilot`). Call the Skill tool with `ios-aso-copilot` (if installed) for collect, export, due, ledger and judge; this skill adds only what that one lacks. When it is not installed, tell the owner and skip the steps that need its scripts.
 
 Tools are MCP servers named `mcp__<server>__<tool>` (respectaso, chrome-devtools, firecrawl, clarity, gsc, zernio, producthunt, plus openseo and a Pinterest worker when installed). Confirm a server is connected with a tool search before its first call.
 
 ## Resume
 
-1. Read `marketing/STATE.md`, `marketing/config.md`, the last five entries of `marketing/decisions.md` and `marketing/queue.md`. When `marketing/` does not exist, copy the scaffold (Phase 1 step 1) and start at Phase 1.
-2. A `TODO` in `App ID` or `Version` stops everything until the owner fills it. Never guess either.
+1. Read `marketing/STATE.md`, `marketing/config.md`, the last five entries of `marketing/decisions.md` and `marketing/queue.md`. When `marketing/` does not exist, copy the scaffold (Phase 1 step 1) and start at Phase 1. Done when you can quote the App ID and Version lines of `config.md`.
+2. A `TODO` in `App ID` or `Version` stops everything until the owner fills it; the owner supplies both. Done when both lines hold a value.
 3. State the phase the app is in and the single next action, then follow the matching row below. Done when the next action is one sentence and names its file.
 
 ## Phases
@@ -42,7 +42,7 @@ Routing by request:
 ## Always in force
 
 Read [RULES.md](RULES.md) before any outward action. The ones that bite first:
-- Nothing goes outward (send, post, submit, store write, merge) without the owner's yes in chat listing the items, batched in one message.
+- Outward actions (send, post, submit, store write, merge) wait for the owner's yes in chat, as RULES.md rule 20 describes.
 - Act on a data-backed recommendation and report it; ask only for outward actions.
 - Brand in the store name is a per-app decision recorded in `config.md`.
 - Every generated image and PDF goes through `thulolab-ai-marks` first.

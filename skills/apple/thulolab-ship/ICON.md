@@ -1,6 +1,6 @@
 # App icon with Icon Composer
 
-As of 2026-11-28, Xcode 27 (27B52). Layout facts are from Apple's HIG "App icons" and "Icon Composer" pages as fetched that day. Olivet's `Olivet/Resources/AppIcon.icon` is the working example.
+As of 2026-11-28, Xcode 27.2 (27B52). Layout facts are from Apple's HIG "App icons" and "Icon Composer" pages as fetched that day. Olivet's `Olivet/Resources/AppIcon.icon` is the working example.
 
 ## Format
 

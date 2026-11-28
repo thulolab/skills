@@ -144,13 +144,11 @@ File one issue listing every item left over: lower-value machines, suspected rac
 
 Run `gh stack sync` (after `gh stack checkout <stack>` if needed) and confirm every layer matches its remote. Give the user `git stack merge <top-branch> -y` to run, with `--dry` available to preview the order. For plain PRs give `git pr merge <N> [<M> ...]`. Never merge.
 
-## Lessons from the olivet run
+## Lessons
 
-- **No catch-all defaults.** The first pass was explicit but not exhaustive. Say "exhaustive" in the first prompt and in every worker brief.
 - **No tasks kept beside the state.** The first pass left the handover task and the gesture anchor on the owner. They moved inside the phase enums in the second pass, and a token in the waiting state now tells a stale reply from a live one.
 - **Stale builds cause false failures.** Twelve UI failures looked like a drag regression and were a stale build. Use build-for-testing into the worker's own DerivedData, never a shared one.
 - **One simulator per worker.** Two agents collided on one simulator. Name the simulator and its UDID in each brief, and do not use the owner's own device.
 - **Measure the suite first.** A 22 minute UI suite times nine layers is about 3.3 hours. Run only the layer's UI tests per layer and the full suite once at the top.
 - **Argent flows go at the top of the stack only.**
-- **Keep persisted shapes.** Add a computed state view over stored fields, so no migration is needed.
 - **Existing failures on the base branch** get listed before layer one, so nobody blames a layer for them.

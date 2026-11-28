@@ -1,6 +1,6 @@
 # Frameworks: Apple Intelligence, system, security, health, location, tooling
 
-As of 2026-11-28, Xcode 27 (27B52). Legend and check commands: [FRAMEWORKS.md](FRAMEWORKS.md).
+As of 2026-11-28, Xcode 27.2 (27B52). Legend and check commands: [FRAMEWORKS.md](FRAMEWORKS.md).
 
 ## Apple Intelligence stack
 
@@ -53,7 +53,7 @@ AI feature rules:
 | App Tracking Transparency | IDFA | 14.0 | `NSUserTrackingUsageDescription`. No tracking, no prompt | when |
 | DeviceCheck, App Attest | backend integrity | 11.0 | `com.apple.developer.devicecheck.appattest-environment` | when |
 | Privacy manifest | required-reason APIs, tracking domains | ~17 | `PrivacyInfo.xcprivacy` in the bundle. Review rejects missing declarations (check the current wording) | yes |
-| Xcode security settings | hardening, Enhanced Security | Xcode 27 | call `audit-xcode-security-settings` | when |
+| Xcode security settings | hardening, Enhanced Security | Xcode 27 | call `audit-xcode-security-settings` when the skill list shows it | when |
 
 ## Health and fitness
 

@@ -1,13 +1,13 @@
 # AI: on device, Private Cloud Compute, Core AI
 
-Verified from the iPhoneOS 27.2 SDK interfaces, Apple's Private Cloud Compute page and WWDC26 sessions 241 and 319 (fetched 2026-11-28), as of 2026-11-28, Xcode 27 (27B52). CHECK marks a fact to read at use time. Code samples typecheck against the 27.2 SDK in Swift 6 mode.
+Verified from the iPhoneOS 27.2 SDK interfaces, Apple's Private Cloud Compute page and WWDC26 sessions 241 and 319 (fetched 2026-11-28), as of 2026-11-28, Xcode 27.2 (27B52). CHECK marks a fact to read at use time. Code samples typecheck against the 27.2 SDK in Swift 6 mode.
 
 ## Every AI feature must
 
 1. **Start on device.** `SystemLanguageModel` (Foundation Models, iOS 26) is free, offline and private, and needs an Apple Intelligence device. In the SDK it is unavailable on watchOS. Apple's advice: evaluate on device first and move to Private Cloud Compute only when quality needs it.
 2. **Read availability every time and hide or explain the feature** when it is not `.available`. The unavailable reasons are `.deviceNotEligible`, `.appleIntelligenceNotEnabled` and `.modelNotReady` (the model may still be downloading).
 3. **Ship a non-AI path.** The feature still works, or is hidden, when no model answers.
-4. **Read the context size at runtime** (`contextSize`, `tokenCount(for:)`). WWDC26 gave 4096 tokens on iOS 26.0 and 8192 on newer devices on 27.0, and 32768 on Private Cloud Compute. Hard-coded numbers go stale.
+4. **Read the context size at runtime** (`contextSize`, `tokenCount(for:)`). WWDC26 gave 4096 tokens on iOS 26.0 and 8192 on newer devices on 27.0, and 32768 on Private Cloud Compute. Hard-coded numbers go stale. CHECK: read `contextSize` at runtime and do not cache these numbers.
 5. **Expect the model to change under you.** You cannot choose the on-device variant, and an OS update changes behavior. Keep prompts versioned and re-run the evaluation set after every OS update.
 6. **Handle failure as data.** `LanguageModelError` carries cases such as context exceeded, rate limited, guardrail violation, refusal and unsupported language. The enum is non-exhaustive, so match the cases you handle with `if case` and treat the rest as "show the fallback".
 7. **Evaluate before shipping.** Xcode 27 ships `Evaluations.framework` (test side only, under the platform's developer frameworks) with `EvaluationTrait`, `ModelJudgeEvaluator` and `ToolCallEvaluator` for Swift Testing. CHECK the current API: `grep -rhoE "(struct|protocol) [A-Za-z]*(Trait|Evaluator)[A-Za-z]*" <Evaluations.framework swiftinterface>` (path in SKILL.md).

@@ -1,6 +1,6 @@
 # Phase 5: Measure weekly, judge at window close
 
-Use the Skill tool with `ios-aso-copilot` for collect, export, due and ledger. This phase adds what the copilot does not know. Set `COPILOT_DIR` (see SKILL.md) first.
+Use the Skill tool with `ios-aso-copilot` (if installed) for collect, export, due and ledger. This phase adds what the copilot does not know. Set `COPILOT_DIR` (see SKILL.md) first.
 
 ## Weekly record
 

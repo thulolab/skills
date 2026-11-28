@@ -302,7 +302,7 @@ Concrete case: a local edit at t0, a push at t1, the app backgrounded at t2 and 
 
 How to run it:
 
-1. Read every result with `statechart`, by name. It is a user-invoked slash command: ask the user to run it when the Skill tool refuses. Never copy its commands, options or paths into another file.
+1. Read `.agents/skills/statechart/SKILL.md` (pstack, user-invoked, so read it rather than call it) for the model-checking workflow, or ask the user to type `/statechart`. Never copy its commands, options or paths into another file.
 2. Tell the user to run `create-formal-verification-skill` for the first model and `maintain-formal-verification-skill` after code changes. Both are user-invoked slash commands, so name them and wait.
 3. Map the Swift onto the spec: stored properties are VARIABLES; `initial` is Init; each `Event` case is one action in Next; switch arms are guards; an invariant function is an INVARIANT; a cap on retries or queue length is a CONSTRAINT; the BFS parent chain is the counterexample.
 4. Keep the sync commit. The verification skill records the commit at which the model was last confirmed to match the code. Move it forward only after rechecking the model against the code at the new commit.

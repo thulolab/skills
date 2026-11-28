@@ -1,8 +1,8 @@
 # Commerce
 
-Verified from App Review guideline text, Apple's StoreKit pages, the iPhoneOS 27.2 SDK and Olivet's code, as of 2026-11-28, Xcode 27 (27B52). CHECK marks a fact to read at use time. For apps that sell anything; an app that sells nothing skips this file.
+Verified from App Review guideline text, Apple's StoreKit pages, the iPhoneOS 27.2 SDK and Olivet's code, as of 2026-11-28, Xcode 27.2 (27B52). CHECK marks a fact to read at use time. For apps that sell anything; an app that sells nothing skips this file.
 
-Call the Skill tool with `superwall-framework` for the paywall framework's mechanics (surfaces, placements, products) and `superwall` for its CLI and dashboard.
+Call the Skill tool with `superwall-framework` (if installed) for building surfaces, placements and products, and `superwall` (if installed) for account and CLI tasks.
 
 ## Every selling app must
 
@@ -195,16 +195,10 @@ Done when the table test passes, a reinstall on a device restores access from `T
 ## When relevant
 
 - **Native paywall:** `SubscriptionStoreView` and `StoreView` come from StoreKit for SwiftUI. Apple's page lists iOS 17.0 for the subscription view (CHECK the page, the SDK grep did not surface it). Use them when no vendor is wanted.
-- **Products:** an auto-renewable group with an intro trial, and a non-consumable for a lifetime option (Olivet: yearly at 4.99 with 7 days, lifetime at 11.99). Family Sharing is irreversible once on, so decide before creating the product. Turn on Billing Grace Period (Olivet: 16 days, access kept in grace).
+- **Products (example numbers):** an auto-renewable group with an intro trial, and a non-consumable for a lifetime option (Olivet: yearly at 4.99 with 7 days, lifetime at 11.99). Family Sharing is irreversible once on, so decide before creating the product. Turn on Billing Grace Period (Olivet: 16 days, access kept in grace).
 - **Subscription terms:** at least seven days, ongoing value, available on all the person's devices, and no extra tasks such as posting on social media (3.1.2(a)).
 - **Trial reminders:** opt-in, and ask for notification permission only when the switch is turned on.
 - **Review prompt:** `@Environment(\.requestReview)`, asked after a good moment, never at launch.
 - **Server side:** with an own backend, verify with the App Store Server API and Server Notifications V2. Local receipt parsing and `SKPaymentQueue` are deprecated.
 - **App Clip:** sells nothing. A locked item shows Apple's Get overlay.
 - **Apple Pay (`PassKit`):** for physical goods and services, never for digital goods.
-
-## Rules from Olivet
-
-- Docs claimed "no purchases" long after StoreKit shipped. Read `project.yml` and the product list, not the prose.
-- A Release build with no vendor key sold through the fallback while the vendor saw nothing: gate the build.
-- The monetization audit caught a "free" headline as a review risk: lead with the billed price.

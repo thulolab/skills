@@ -11,13 +11,13 @@ Fire for:
 - a decision the user made: delete confirmed, toggle committed
 - a warning the user must notice
 
-Never fire for navigation, scrolling, idle taps, playback progress or background work. If everything buzzes, nothing means anything.
+Never-fire list: navigation, scrolling, idle taps, progress ticks, background work. If everything buzzes, nothing means anything. A sound cue pairs with its haptic as `thulolab-sound` (SESSION.md) describes.
 
 Rules that hold across surfaces:
 
 - A user setting turns haptics off, and the app still works without them.
 - Reduce Motion collapses a staggered sequence to one success.
-- A wrong answer is two soft, firm knocks, never the error buzz. It must be firm enough to notice and never a buzz of blame.
+- A wrong answer is two soft rigid knocks (the `missed` case), firm enough to notice.
 - Intensity grows with progress when the feature has progress: 0.55 plus 0.45 times the fraction done.
 - Navigation nudges are softer than action feedback: soft impact at 0.35.
 - Do not disturb features that use the camera, gyroscope or microphone.
@@ -140,5 +140,5 @@ On watchOS use `.sensoryFeedback` with the semantic set: success, start, stop, c
 
 - Every call site maps to a case of the enum and to a state transition.
 - A settings switch turns haptics off, and the feature still works.
-- No haptic on scroll, navigation, background work or progress ticks.
+- No call site sits on the never-fire list above.
 - Judge feel on a device. Mark any haptic claim you did not feel on hardware as unverified.

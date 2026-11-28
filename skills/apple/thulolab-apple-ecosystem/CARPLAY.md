@@ -1,6 +1,6 @@
 # CarPlay
 
-Verified from Apple's CarPlay pages and Olivet, as of 2026-11-28, Xcode 27 (27B52). CHECK marks a fact to read at use time. Offer CarPlay only when the app fits an eligible category. Apple's CarPlay preparation page says CarPlay does not support games or apps that might distract a driver.
+Verified from Apple's CarPlay pages and Olivet, as of 2026-11-28, Xcode 27.2 (27B52). CHECK marks a fact to read at use time. Offer CarPlay only when the app fits an eligible category. Apple's CarPlay preparation page says CarPlay does not support games or apps that might distract a driver.
 
 ## Every CarPlay app must
 
@@ -97,7 +97,7 @@ struct AudioSessionSwitcher {
 
 A small widget or a Live Activity appears in CarPlay with no change. Read each once at CarPlay sizes (800x480, 960x540, 1280x720, 1920x720 are the layout sizes Apple lists).
 
-## Rules from Olivet
+## Lessons
 
 - Plan the model build before the scene: the cold-start gap was found late and is open in its audit.
 - A build log is not a test. Olivet had only a CarPlay build log, so state "verified in the simulator" or "verified in a car" in the PR and nothing stronger.

@@ -21,7 +21,7 @@ The shape every Swift machine takes. The sample below is a purchase flow. It com
 5. **A new case breaks the build.** Add `case refunded` to `Event` and every per-state function stops compiling until it names the case.
 6. **Start by effect.** `launch(restoring:)` returns the state to start from and the effects to run: `[.loadProducts]`, or none for a restored `entitled`. The view calls `start()` from a `.task` modifier, never from `onAppear { Task { } }`.
 
-## Variants the olivet run used
+## Older machine variants
 
 Older machines use `mutating func handle(_ event: Event) -> [Effect]` (PurchaseActivity, ReminderFlow) or `static func reduce(_ state:, _ event:, now: Date)` (WatchReaderPhase takes the clock as a parameter). New machines use the pure `reduce` above. Convert a `handle` machine when it is touched, and keep its behaviour pinned by the table test first.
 

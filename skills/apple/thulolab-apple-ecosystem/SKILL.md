@@ -1,11 +1,11 @@
 ---
 name: thulolab-apple-ecosystem
-description: "Apple ecosystem checklists for studio apps: targets, App Group, Siri and App Intents, widgets, Watch, CarPlay, sync, Keychain, purchases, crash reporting, analytics, on-device and cloud AI. Use when adding a target or extension, wiring cross-device sync or Keychain, adding purchases, crash reporting or analytics, or adding on-device or cloud AI."
+description: "Apple ecosystem checklists for the app: targets, App Group, Siri and App Intents, widgets, Watch, CarPlay, sync, Keychain, purchases, crash reporting, analytics, on-device and cloud AI. Use when adding a target or extension, wiring cross-device sync or Keychain, adding purchases, crash reporting or analytics, or adding on-device or cloud AI."
 ---
 
 # Apple ecosystem
 
-Each area has two lists in its file: **every app must** and **when relevant**, with exact keys and entitlements. Cached facts are stamped as of 2026-11-28, Xcode 27 (27B52). A fact marked CHECK is read at use time (commands at the end).
+Each area has two lists in its file: **every app must** and **when relevant**, with exact keys and entitlements. Cached facts are stamped as of 2026-11-28, Xcode 27.2 (27B52). A fact marked CHECK is read at use time with the commands in [CHECK.md](CHECK.md).
 
 ## 1. Read what exists
 
@@ -43,7 +43,8 @@ One question each, recommendation first.
 - AI: on device only, or Private Cloud Compute too ([AI.md](AI.md)).
 - Watch: companion or standalone ([WATCH.md](WATCH.md)).
 - Accounts or secrets: any token or credential means Keychain ([KEYCHAIN.md](KEYCHAIN.md)).
-- Crash reports: same consent switch as analytics, or on by default ([TELEMETRY.md](TELEMETRY.md)).
+
+Done when each question has a recorded answer in docs or the PR body.
 
 ## 4. Apply the every-app-must lists
 
@@ -52,14 +53,16 @@ One question each, recommendation first.
 | Targets | One App Group on the app and every extension (the clip stays out), repeated version keys, one shared-code layout, a Release key gate | [TARGETS.md](TARGETS.md) |
 | Navigation | One destination door for widgets, intents, Spotlight and links | [INTENTS-WIDGETS.md](INTENTS-WIDGETS.md) |
 | Secrets | Keychain with an explicit access group | [KEYCHAIN.md](KEYCHAIN.md) |
-| Crash reports | Wired, with dSYM upload on both paths, before the first TestFlight | [TELEMETRY.md](TELEMETRY.md) |
+| Crash reports | On by default from first launch, disclosed as crash and diagnostic data, dSYM upload on both paths, before the first TestFlight | [TELEMETRY.md](TELEMETRY.md) |
 | Analytics | Off until the person agrees, in every region; debug and simulator excluded | [TELEMETRY.md](TELEMETRY.md) |
 | Privacy | A manifest that matches the store label | [TELEMETRY.md](TELEMETRY.md) |
 | Sync | Whole or deleted, never a stub | [SYNC.md](SYNC.md) |
 | Purchases | StoreKit 2 owns the entitlement; a free feature never becomes paid | [COMMERCE.md](COMMERCE.md) |
 | AI | Availability check and a non-AI path | [AI.md](AI.md) |
 
-Open the file for each area the app touches and work its list top to bottom. Each file ends with a Done line.
+Open the file for each area the app touches and work its list top to bottom. Each area file carries Done lines per section; a section with none is reference.
+
+Done when every list of every touched area is checked off in the PR body.
 
 ## 5. Verify
 
@@ -77,20 +80,9 @@ Done when all of these hold:
 - Call the Skill tool with `thulolab-guardrails` when a check blocks a pattern, and `thulolab-state-machines` for the purchase, entitlement, consent and sync machines.
 - Call the Skill tool with `thulolab-ship` for privacy labels, screenshots and release upload, and `thulolab-sound` for audio.
 - Call the Skill tool with `argent-device-interact` for simulator and device checks.
-- Call the Skill tool with `superwall-framework` for Superwall mechanics ([COMMERCE.md](COMMERCE.md)).
+- Call the Skill tool with `superwall-framework` (if installed) for building Superwall surfaces and `superwall` (if installed) for account and CLI tasks ([COMMERCE.md](COMMERCE.md)).
 
-## Rules from Olivet that cross areas
+## Lessons
 
 - **Ship it or delete it.** Dead iCloud code with a "ready to enable" checklist rotted. A feature lands with its capability, entitlement and test, or stays out.
 - **Budget what crosses a wire, with a test.** A 101 KB watch payload failed silently against the context limit until a budget test existed.
-- **Wire observability before the first TestFlight.** Crash reporting arrived after 1.0 and 1.1 had shipped.
-- **Gate every network sink.** Debug and simulator runs leaked into GA4 and Crashlytics for a day.
-- **One source of truth per fact.** The privacy manifest and the store label drifted apart.
-
-## Check at use time
-
-- A named symbol or key: `SDK=$(xcrun --sdk iphoneos --show-sdk-path)`, then `grep -rhoE "<symbol>" "$SDK/System/Library/Frameworks/<Framework>.framework/Modules"`. Test-side frameworks (Testing, Evaluations, AppIntentsTesting, StoreKitTest) sit under `$(xcode-select -p)/Platforms/iPhoneOS.platform/Developer/Library/Frameworks`.
-- An Apple page: the normal page is a script shell, so read its data file: `curl -s https://developer.apple.com/tutorials/data/documentation/<slug>.json`, for example `bundleresources/entitlements/<key>`.
-- An entitlement key: add the capability in Xcode once and read the generated `.entitlements`.
-- App Store Connect help pages are script shells too. Read them in a browser, and say so when you could not.
-- Apple's own skills refresh with Xcode: `xcrun agent skills export --output-dir .agents/skills --replace-existing` (the setup skill runs it).

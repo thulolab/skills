@@ -5,7 +5,7 @@ description: "House style on top of Apple's swiftui-specialist: native component
 
 # thulolab SwiftUI
 
-Apple's guidance comes first. This skill adds only the house rules on top. Each step ends on a check you can read or run.
+This skill adds the house rules on top of Apple's guidance. Each step ends on a check you can read or run.
 
 ## 1. Load Apple's guidance
 
@@ -29,20 +29,20 @@ Order of choice for every piece of UI:
 2. A system control: `Button`, `Menu`, `Picker`, `Toggle`, `ShareLink`, `PhotosPicker`, `ProgressView`, `Label`.
 3. A custom view built from those.
 
-Brand reaches the screen only through the tint, the `AccentColor` asset, typography, SF Symbols and the app icon. Do not repaint system chrome. Navigation bars, tab bars, sheets and alerts keep their system look, so Liquid Glass and iPhone Duo adaptation arrive for free.
+Brand reaches the screen only through the tint, the `AccentColor` asset, typography, SF Symbols and the app icon. System chrome keeps its system look: navigation bars, tab bars, sheets and alerts. That way Liquid Glass and iPhone Duo adaptation arrive for free.
 
 Done when every custom container has a one-line reason in the PR body: which system container was tried and what it could not do.
 
 ## 4. Size the layout from the space it has
 
-- Read the space with `onGeometryChange`, `GeometryReader`, `ViewThatFits`, `containerRelativeFrame` and size classes.
-- Wide means size class `.regular` and width greater than height. Compact is always one column.
+- Read the space with `onGeometryChange`, `ViewThatFits`, `containerRelativeFrame`, a custom `Layout` and size classes.
+- Wide, compact and the pane primitive are defined in [LAYOUT-AND-DUO.md](LAYOUT-AND-DUO.md#the-pane-primitive).
 - Scale metrics with `@ScaledMetric` and type with text styles.
 - Read an environment value that a child pane writes inside `body`. `onAppear` sees nil.
 
-Detail and the posture matrix: [LAYOUT-AND-DUO.md](LAYOUT-AND-DUO.md).
+Detail and what each posture asks of the layout: [LAYOUT-AND-DUO.md](LAYOUT-AND-DUO.md).
 
-Done when the screen has been laid out at every row of the posture matrix and at the largest accessibility text size.
+Done when the screen has been laid out for each row of the LAYOUT-AND-DUO.md posture table, the four postures in the verify skill's DUO.md pass, and the screen holds at the largest accessibility text size.
 
 ## 5. Use Liquid Glass for controls and navigation only
 
@@ -50,7 +50,7 @@ Glass is the control layer. Content uses standard materials. Put glass modifiers
 
 Detail: [LIQUID-GLASS.md](LIQUID-GLASS.md).
 
-Done when the screen has been viewed with Reduce Transparency and Increase Contrast on, and every label stays readable.
+Done when the screen has been viewed with Reduce Transparency and Increase Contrast on, and every label meets 4.5:1 contrast in the Accessibility Inspector.
 
 ## 6. Keep lists cheap and recycling
 
@@ -71,7 +71,7 @@ Done when the Instruments numbers from a real phone are recorded in the PR body.
 
 ## 8. Fire haptics on state changes only
 
-A haptic confirms a state change or a decision. It never fires for navigation, scrolling, idle taps, playback progress or background work. One semantic enum names every haptic. Users can turn haptics off.
+A haptic fires on a state change or a decision. One semantic enum names every haptic, and users can turn haptics off. The never-fire list is in HAPTICS.md.
 
 Vocabulary and code: [HAPTICS.md](HAPTICS.md).
 
@@ -87,10 +87,12 @@ Done when the screen is exercised at the AX5 text size and with VoiceOver on, an
 
 ## 10. Choose frameworks from the catalog
 
-Before adding any Apple framework, open [FRAMEWORKS.md](FRAMEWORKS.md). Declare the minimum iOS first. Prefer the modern pick over the legacy one. Check that each symbol exists in the installed SDK, and say so when unsure instead of guessing.
+Before adding any Apple framework, open [FRAMEWORKS.md](FRAMEWORKS.md). Declare the minimum iOS first. Prefer the modern pick over the legacy one. Check that each symbol exists in the installed SDK.
 
-Done when each framework you added appears in the catalog with its studio default, or you have written down why it does not.
+Done when each framework you added appears in the catalog with its studio default, or the PR body names the framework and the reason.
 
 ## 11. Hand off
 
 Call the Skill tool with `thulolab-guardrails` for banned patterns and their replacements. Call the Skill tool with `thulolab-verify` for proof that the screen works. Do both before you call the work finished.
+
+Done when the guardrails check exits 0 for the files you touched and the verify skill's report is attached.

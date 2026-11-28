@@ -1,6 +1,6 @@
 # Frameworks: app, services, communication, commerce
 
-As of 2026-11-28, Xcode 27 (27B52). Legend and check commands: [FRAMEWORKS.md](FRAMEWORKS.md).
+As of 2026-11-28, Xcode 27.2 (27B52). Legend and check commands: [FRAMEWORKS.md](FRAMEWORKS.md).
 
 ## UI and app frameworks
 
@@ -75,7 +75,7 @@ As of 2026-11-28, Xcode 27 (27B52). Legend and check commands: [FRAMEWORKS.md](F
 |---|---|---|---|---|
 | StoreKit 2 | subscriptions and purchases | 15.0 (`SubscriptionStoreView` 17.0) | read `Transaction.currentEntitlements` at every launch and after every purchase. Restore always visible. A StoreKit configuration file in the scheme and the test bundle | yes when monetizing |
 | StoreKit Test | automate IAP tests | 14.0 | none | when |
-| RevenueCat, Superwall | paywall experiments over StoreKit | n/a | not Apple. Call the Skill tool with `superwall` | when |
+| RevenueCat, Superwall | paywall experiments over StoreKit | n/a | not Apple. Call the Skill tool with `superwall-framework` (if installed) for building surfaces and `superwall` (if installed) for account and CLI tasks | when |
 | App Store Server API and Notifications | server-side entitlements | n/a | replaces local receipt validation | when |
 | PassKit Apple Pay | physical goods and services, not digital goods | 6.0 (`PayWithApplePayButton` ~16) | `com.apple.developer.in-app-payments`, merchant ID | when |
 | AdAttributionKit, AdServices | ad attribution | 17.4, 14.3 | AdServices token needs no prompt | when |

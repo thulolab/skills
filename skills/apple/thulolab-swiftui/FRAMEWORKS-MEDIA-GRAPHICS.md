@@ -1,6 +1,6 @@
 # Frameworks: graphics, games, media
 
-As of 2026-11-28, Xcode 27 (27B52). Legend and check commands: [FRAMEWORKS.md](FRAMEWORKS.md).
+As of 2026-11-28, Xcode 27.2 (27B52). Legend and check commands: [FRAMEWORKS.md](FRAMEWORKS.md).
 
 ## Graphics and games
 

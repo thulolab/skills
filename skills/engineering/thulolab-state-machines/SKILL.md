@@ -1,6 +1,6 @@
 ---
 name: thulolab-state-machines
-description: "Model every flow as an explicit, exhaustive state machine and prove it. Use when adding state or an async flow to a feature, when a view gains a second Bool or optional that must stay in sync, or when auditing a repo for implicit machines to convert."
+description: "Model every flow as an explicit, exhaustive state machine and prove it. Use when adding an async flow or a multi-step flow, when a view gains a second Bool or optional that must stay in sync, or when auditing a repo for implicit machines to convert."
 ---
 
 # State machines
@@ -9,16 +9,14 @@ A thing with modes is a machine: one `enum State` with data in its cases, one `e
 
 ## Terms
 
-- **Machine**: the enum, its events and its reduce, with nothing else holding state.
+- **Machine**: the enum, its events and its reduce, with nothing else holding state. One stored enum per machine; the Booleans a view needs are computed from it with exhaustive switches.
 - **State**: a noun a reader would say aloud ("awaiting approval"). Data that exists only in that state lives in that case.
 - **Event**: something that happened (a tap, a reply, a timeout), never a command.
-- **Effect**: something to do, returned as data. Reduce never performs it.
+- **Effect**: something to do, returned as data. Reduce is pure: no await, no StoreKit, AVFoundation or WatchConnectivity call, no clock read; time enters as an event or a parameter. The owner runs effects and sends each result back as an event. Cancellation is an effect.
 - **Token**: an id minted per async wait, stored in the waiting state, carried by the reply. A reply with an old token is stale and changes nothing.
-- **Exhaustive**: every state meets every event in a named case. No `default:`, no `_`, no catch-all.
+- **Exhaustive**: every case is named, so a new state or event breaks the build until each switch names it.
 - **Refusal**: an event a state does not take. The state stays, an effect says so, and a way out exists.
 - **Drift**: code that grew back an implicit machine or a catch-all after the conversion.
-
-UX, DX and AX each get something: the screen cannot show a moment that cannot happen (UX); one table and one compiler check replace review by eye, and pure machines test on the Mac in seconds (DX); an agent reads one enum and one table to learn every mode, and refusals log under stable names (AX).
 
 ## What counts
 
@@ -41,21 +39,16 @@ Run these steps for a new machine. Call the Skill tool with `tdd` to drive the t
 
 ## Audit
 
-Use this branch on an existing repo: find every implicit machine, convert it, raise UX, DX and AX, break nothing. Follow [AUDIT.md](AUDIT.md). It runs inventory, stacked PRs by machine, a re-audit until zero drift, and an umbrella issue for leftovers.
+Use this branch on an existing repo: find every implicit machine, convert it, raise UX, DX and AX, break nothing. Follow [AUDIT.md](AUDIT.md). It runs inventory, stacked PRs by machine, a re-audit until zero drift, and an umbrella issue for leftovers. Done when AUDIT.md's re-audit pass finds zero drift and the umbrella issue lists every leftover.
 
 ## Rules for both branches
 
-1. One stored enum per machine. Booleans the view needs are computed from it with exhaustive switches.
-2. Reduce is pure: no await, no StoreKit, AVFoundation or WatchConnectivity call, no clock read. Time enters as an event or a parameter.
-3. The owner runs effects and sends each result back as an event. Cancellation is an effect.
-4. A waiting state holds a token. A late reply for an old token is dropped, so no Task handle is stored beside the state.
-5. Resume each continuation exactly once, on the transition that ends the wait.
-6. Persisted data keeps its shape. Expose the state as a computed view over the stored fields (a `PassageStatus` over `inProgress` and `completions`), so no schema changes.
-7. Every refusal has a way back. Failed tries count inside the state, and the count's limit leads to a help state that offers "Try again".
-8. Name every pair. A new state or event case must break the build until each switch names it.
-9. Say "exhaustive" in every brief to a worker. A first pass without it keeps catch-alls and tasks beside the state.
-10. Time and ordering belong to events: a countdown is an effect that later sends `.timedOut(token)`. Call the Skill tool with `thulolab-guardrails` for the blocked timing patterns and their replacements.
-11. Keep the standing rule in three places: the architecture doc, the memory or AGENTS.md note, and the "not worth converting" list.
+1. A waiting state holds a token. A late reply for an old token is dropped, so no Task handle is stored beside the state.
+2. Resume each continuation exactly once, on the transition that ends the wait.
+3. Persisted data keeps its shape. Expose the state as a computed view over the stored fields (a `PassageStatus` over `inProgress` and `completions`), so no schema changes.
+4. Every refusal has a way back. Failed tries count inside the state, and the count's limit leads to a help state that offers "Try again".
+5. Say "exhaustive" in every brief to a worker. A first pass without it keeps catch-alls and tasks beside the state.
+6. Time and ordering belong to events: a countdown is an effect that later sends `.timedOut(token)`. Call the Skill tool with `thulolab-guardrails` for the blocked timing patterns and their replacements.
 
 ## Reference
 

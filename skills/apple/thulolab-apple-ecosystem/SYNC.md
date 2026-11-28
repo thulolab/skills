@@ -1,6 +1,6 @@
 # Sync
 
-Verified from Apple's SwiftData, CloudKit and Core Data pages, the iPhoneOS 27.2 SDK and Olivet, as of 2026-11-28, Xcode 27 (27B52). CHECK marks a fact to read at use time. Olivet never shipped CloudKit or SwiftData: those parts come from Apple's pages.
+Verified from Apple's SwiftData, CloudKit and Core Data pages, the iPhoneOS 27.2 SDK and Olivet, as of 2026-11-28, Xcode 27.2 (27B52). CHECK marks a fact to read at use time. Olivet never shipped CloudKit or SwiftData: those parts come from Apple's pages.
 
 ## Every app must
 
@@ -120,8 +120,6 @@ WatchConnectivity mirrors phone state to the Watch without the cloud. Its limits
 
 The activation rules, the budget test and the debug seeding path are in [WATCH.md](WATCH.md). Move to SwiftData with CloudKit only when the Watch must work without the phone or the data must also reach iPad and Mac.
 
-## Rules from Olivet
+## Lessons
 
-- A half-wired sync stub plus a checklist is worse than no sync. Delete or finish.
-- Retrofitting unique constraints out of a CloudKit schema is expensive because the schema only grows. Check every model against the rules above before the first promotion.
 - Keep one source of truth per datum. A player state file merged by hand is fine until a second writer appears; at that point model the merge as a machine.

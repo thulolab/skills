@@ -55,7 +55,7 @@ Dropped on purpose: pstack poteto-mode, setup-pstack, never-block-on-the-human (
 - **Old repos**: ratchet first (counts may only fall, new files must be clean), then a sweep in stacked PRs by area.
 - **Sync**: SwiftData with CloudKit only when the app needs it, chosen in setup. The rules (optional or defaulted properties, no unique constraints, additive schema) live in the ecosystem skill.
 - **Targets**: setup recommends as many as fit the app (Siri, Intents, Shortcuts, widgets, controls, Watch, Live Activities, Clip, iMessage, CarPlay where a category applies) and asks.
-- **Analytics**: off until the user agrees, in every region. Debug and simulator traffic never counts.
+- **Analytics**: off until the user agrees, in every region. Crash reports (Crashlytics) are on from first launch, disclosed as crash and diagnostic data in the privacy label and manifest, and not behind the analytics switch. Debug and simulator traffic never counts.
 - **Argent**: e2e YAML committed always; baselines committed after you review them, through LFS.
 - **Builds**: xcslot slots plus one named simulator per worktree, UDID passed on every call.
 - **AI marks**: metadata cleaning only, with olivet's broken hook rewritten on the real payload keys. The Pinterest label guard is not carried over.
