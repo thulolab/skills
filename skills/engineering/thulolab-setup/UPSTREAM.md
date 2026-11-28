@@ -41,7 +41,7 @@ A run with an unchanged build prints `exported skills already match` and only re
 npx skills add thulolab/skills -y
 ```
 
-This installs every `thulolab-*` skill into `.agents/skills`, links them into `.claude/skills` for Claude Code and records the source, ref and commit in `skills-lock.json`. The repo is private: the command needs GitHub access through `gh auth login` or an SSH key. Add `#<branch>` after `thulolab/skills` to install from a branch under review; the lock then records that ref. Run on 2026-11-28 in a scratch repo: 11 skills installed and scripts kept their executable bits.
+This installs every `thulolab-*` skill into `.agents/skills`, links them into `.claude/skills` for Claude Code and records the source, ref and commit in `skills-lock.json`. The repo is public, so no GitHub sign-in is needed. Add `#<branch>` after `thulolab/skills` to install from a branch under review; the lock then records that ref. Run on 2026-11-28 in a scratch repo: 11 skills installed and scripts kept their executable bits.
 
 ## xcslot
 

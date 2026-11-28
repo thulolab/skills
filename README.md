@@ -1,6 +1,6 @@
 # thulolab/skills
 
-The studio's private skill pack for native Apple apps, with shared guardrails for TypeScript repos.
+The studio's skill pack for native Apple apps, with shared guardrails for TypeScript repos.
 
 ## Install in a project
 

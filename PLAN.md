@@ -4,7 +4,7 @@ Agreed in the grilling session on 2026-11-28. Nothing here is built yet. Researc
 
 ## Shape
 
-This repo becomes `thulolab/skills`, private on GitHub, laid out like `mattpocock/skills`:
+This repo becomes `thulolab/skills`, public on GitHub (private until 2026-11-28), laid out like `mattpocock/skills`:
 
 - `skills/<bucket>/<name>/SKILL.md`, buckets `engineering`, `apple`, `growth`, `in-progress`.
 - Each skill keeps its reference in sibling UPPERCASE `.md` files, scripts in `scripts/`, templates in `assets/`.

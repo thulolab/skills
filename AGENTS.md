@@ -1,6 +1,6 @@
 # thulolab/skills
 
-The studio's private skill pack. `PLAN.md` is the agreed design; read it before adding or moving a skill.
+The studio's public skill pack. `PLAN.md` is the agreed design; read it before adding or moving a skill.
 
 - **Layout**: `skills/<bucket>/<name>/SKILL.md`, buckets `engineering`, `apple`, `growth`. Reference sits beside it in UPPERCASE `.md` files; code in `scripts/`, `rules/`, `assets/`, `tests/`.
 - **Names**: every skill is `thulolab-<topic>`, the folder name equals `name:`.
