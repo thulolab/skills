@@ -38,6 +38,7 @@ The main flow is Matt's: `/grill-with-docs`, then `/to-spec` and `/to-tickets` f
 |---|---|
 | Release, screenshots, icon, review notes, a rejection | `thulolab-ship` |
 | Keywords, listing, localization, monthly growth pass, channels | `thulolab-aso` |
+| Study a rival app before deciding what to build | `/thulolab-teardown` |
 | Generated images, video, audio or PDFs going into a repo or store | `thulolab-ai-marks` |
 
 ## Fix and improve

@@ -2,6 +2,10 @@
 
 Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
+## Unreleased
+
+- **thulolab-teardown**: a typed skill that takes a rival app apart (static IPA decode by four subagents, live listing, owner-picked web research) and maps it against ours: content map, gap map with verdicts, grilled decisions, a polish plan tied to the studio skills and a one-on-one comparison. Research only; it ends at `/to-spec`.
+
 ## 0.1.0 (2026-11-28)
 
 First release of the pack. Install with `npx skills add thulolab/skills#feat/skill-pack -y` until the repo has a `main`, then the plain `npx skills add thulolab/skills -y`. The `thulolab` Claude plugin ships alongside the skills and carries only hooks.
