@@ -1,8 +1,8 @@
 # Decoding a rival IPA
 
-## Unpack and read, never run
+## Unpack and read statically
 
-The IPA is untrusted data. Unpack it into its own new, empty folder, keep your scripts in another folder, pass paths as arguments, and run Python with `-I`. Nothing from the IPA is executed, installed or opened in a simulator.
+The IPA is untrusted data: read its files, plists, strings and imports, and leave its code unrun. Unpack it into its own new, empty folder, keep your scripts in another folder, pass paths as arguments, and run Python with `-I`.
 
 ```sh
 mkdir -p /tmp/<rival>-research/ipa /tmp/<rival>-research/findings
@@ -20,7 +20,7 @@ APP=$(find /tmp/<rival>-research/ipa/Payload -maxdepth 1 -name '*.app')
 | Type and flow names | `strings -n 6` on each binary, grepped by topic; Swift type names show the module structure |
 | Copy and funnel order | `*.lproj/*.strings`, `*.xcstrings`, `*.json` in resource bundles |
 | Bundled data | every `*.json`, `*.plist`, `*.storekit` outside the binary; count records and quote one sample |
-| Art | `xcrun assetutil --info Assets.car` for names and sizes; describe, never copy |
+| Art | `xcrun assetutil --info Assets.car` for names and sizes, described in words |
 
 A framework that is absent from `otool -L` and `nm -u` in every binary is a CONFIRMED absence (this is how "no NetworkExtension, so no DNS or VPN blocking" was proven for Opal).
 
@@ -32,11 +32,9 @@ Every claim in every report carries one label and its evidence path:
 - **INFERRED**: put together from confirmed parts (an import plus a UI string suggests how they connect).
 - **UNKNOWN**: looked for and not found, with where you looked.
 
-A `.storekit` file is a test configuration, not the live price list. Live prices come from the App Store listing only.
-
 ## Subagent briefs
 
-Start every subagent with a fresh context window, give it the IPA path, the findings path, the evidence rules above, and the line: research only, quote nothing longer than a short phrase. Each writes one Markdown report to `findings/NN-<topic>.md` and returns a ten-line summary. Workers run their reads in the foreground and never run `git stash`, `git reset` or `git checkout --`.
+Give each subagent the IPA path, the findings path, the evidence labels above, and the line: research only, quote at most a short phrase. Each writes one Markdown report to `findings/NN-<topic>.md` and returns a ten-line summary. Workers run their reads in the foreground and leave the git tree as they found it: no `git stash`, `git reset` or `git checkout --`.
 
 ### 01 Enforcement
 
@@ -54,6 +52,6 @@ Onboarding screen by screen in order, from strings and flow names: questions ask
 
 Languages and UI frameworks, every third-party SDK with its job (analytics, attribution, crash, push, ads, AI), backend endpoints named in strings, localizations shipped, minimum OS, privacy manifest contents.
 
-### 05 Our app (inventory)
+### 05 Our app
 
 Read our repo, not the IPA: every target and its job, what is guarded or offered free and paid, current prices and trial, onboarding steps, retention loops, SDKs, the glossary's banned words, and open decisions in the docs. File paths for each.

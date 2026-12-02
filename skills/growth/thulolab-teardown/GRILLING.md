@@ -7,9 +7,9 @@ One fork per question, asked the moment the work meets it. Every question:
 - puts the recommendation first, with its reason in one plain sentence;
 - explains the choice with a named person and real numbers ("Maya guards Instagram; instagram.com stays open in Safari"), and two examples pulling opposite ways when the call is close;
 - states the platform limit behind it, if one shapes the options;
-- carries no jargon the owner has not used. If the owner answers "I don't know what you mean", rewrite the question around an example before asking again.
+- uses only words the owner has used. When the owner answers "I don't know what you mean", rewrite the question around an example and ask again.
 
-Record each answer with the date in the place step 7 names. The owner makes design calls; follow the pick without relitigating it.
+Record each answer with the date in the place step 6 names. The owner makes design calls; follow the pick without relitigating it.
 
 ## Intake (step 1)
 
@@ -21,9 +21,9 @@ Record each answer with the date in the place step 7 names. The owner makes desi
 
 ## Scout (step 2)
 
-For each proposed research item: what it answers, what it costs, recommendation. Ask once, as a multi-select. Never start one the owner did not pick.
+For each proposed research item: what it answers, what it costs, recommendation. Ask once, as a multi-select.
 
-## Mid-run (steps 4 and 5)
+## Mid-run (steps 3 and 4)
 
 Ask the owner when:
 
@@ -32,7 +32,7 @@ Ask the owner when:
 - the owner's brief and the app's glossary disagree (the brief says guilt, `CONTEXT.md` says grace);
 - a source turns out weaker than assumed (the `.storekit` prices are a test superset, not the live list).
 
-## Decisions (step 7)
+## Decisions (step 6)
 
 Ask each that the gap map touches, recommendation first:
 
@@ -44,7 +44,7 @@ Ask each that the gap map touches, recommendation first:
 - **Platform scope**: which devices at launch, which later, which never, each with the API limit that decides it.
 - **Linking and data**: any choice where the platform hides data the feature needs (a picker that returns sealed tokens, not names).
 
-## After (step 10)
+## After (step 9)
 
 - Which open device tests should run first?
 - Which P0 item goes to `/to-spec` first?

@@ -1,77 +1,77 @@
 ---
 name: thulolab-teardown
-description: "Take a rival app apart and map it against ours: decode, content map, gap map, grilled decisions, polish plan. Research only."
+description: "Take a rival app apart and plan against it: decode, content map, gap map, grilled decisions, polish plan. Research only."
 disable-model-invocation: true
 ---
 
 # Rival teardown
 
-A teardown turns one rival app into four files the owner decides from: a content map (what the rival does), a gap map (what we lack, with a verdict), a polish plan (what to build, tied to the studio skills) and a one-on-one comparison. It builds nothing. The next step after a teardown is a spec (`/to-spec`), never code.
+A teardown turns one rival app into the files the owner decides from: a content map (what the rival does), a gap map (what we lack, each row with a verdict and ending in a one-on-one comparison) and a polish plan (what to build, each item tied to a studio skill). It ends at the plan; the build starts later from `/to-spec`.
 
-Accuracy is the product. Every claim carries an evidence label, and a decision may rest only on a claim the owner has seen confirmed. **Grill** whenever a step meets a fork the owner owns, a claim a decision would rest on, or a word that clashes with the app's glossary: before, during and after, as often as the work needs. Every question goes through the Grilling rule in [GRILLING.md](GRILLING.md).
+Accuracy is the product. Every claim carries an **evidence label** (CONFIRMED, INFERRED, UNKNOWN, defined in [DECODE.md](DECODE.md)). A **load-bearing** claim is one a decision would rest on, and it must reach CONFIRMED before the owner decides on it.
 
-## The line
+**Grill** the owner whenever the work meets a fork they own, a load-bearing claim they may have seen for themselves, a platform limit that changes what they asked for, or a word that clashes with the app's glossary. That happens before, during and after the research, as often as the work needs. Every question follows the grilling rule in [GRILLING.md](GRILLING.md).
 
-Research only. Read the rival's binary, listing and site to learn what it does; write every screen, string, asset and price of our app from scratch. Quote nothing longer than a short phrase, ship none of its assets, and say so at the top of the README. Read [LESSONS.md](LESSONS.md) once before step 1: it holds what the first teardown (Opal, 2026-12-02) got wrong.
+**The line**: research only. Learn what the rival does from its binary, listing and site, then write every screen, string, asset and price of our app from scratch. Quote at most a short phrase, describe its art in words, and put this line at the top of the README.
 
 ## Steps
 
 ### 1. Intake
 
-Grill the intake questions in GRILLING.md: the rival, our app, the decision this feeds, the sources the owner holds, the output folder (default `docs/research/<rival>/` on a `cc/` or `research/` branch).
+Grill the intake questions in GRILLING.md.
 
-Done when the README stub names the rival with its App Store id, our app and version, the decision, each source with its path or URL, and the research-only line.
+Done when a README stub in the output folder (default `docs/research/<rival>/` on a `research/` branch) names the rival with its App Store id, our app and version, the decision this feeds, each source with its path or URL, and the line.
 
 ### 2. Scout, then ask
 
-Run a small web search (five to ten queries, no scraping at depth) for sources the owner did not list: the rival's website and pricing page, help center, web checkout or quiz funnel, changelog, press and funding, job posts that name the stack, review and Reddit complaint themes, SDK trackers. Then present each find as a proposed research item with what it would answer, its cost (queries, credits, time) and a recommendation.
+Run a small web search, five to ten queries, for sources the owner did not list: the rival's website and pricing page, help center, web checkout or quiz funnel, changelog, press and funding, job posts that name the stack, review and Reddit complaint themes, SDK trackers. Offer each find to the owner as a research item with what it would answer, its cost (queries, credits, time) and a recommendation. Run only the items the owner picks.
 
-Run none of them until the owner picks. Done when the owner's pick list is recorded in the README.
+Done when the owner's picks are recorded in the README.
 
-### 3. Know our own app first
+### 3. Decode
 
-Dispatch one subagent with a fresh context window (the inventory brief in [DECODE.md](DECODE.md)) to list what our app does today, read from its code, glossary and docs. Run it in parallel with step 4.
+Unpack the IPA and read it statically with the recipe in DECODE.md. Dispatch the five subagents in DECODE.md in parallel, each started with a fresh context window and given its brief: enforcement, money, funnel and retention, stack, and the inventory of our own app. Meanwhile read the live App Store listing yourself for prices and the in-app purchase list, and run the owner's picks from step 2.
 
-Done when the inventory names every target, guard or feature, price, onboarding step, retention loop and SDK, each with a file path.
+Done when each report answers every question in its brief, every claim carries an evidence label with its path, and the live listing prices, with the date read, sit beside any price found in the binary. The binary's `.storekit` file is a test superset: Opal's showed yearly prices from $69.99 to $129.99 while the live listing sold $99.99.
 
-### 4. Decode
+### 4. Test the load-bearing claims
 
-Unpack the IPA into its own empty folder and read it statically, never run it (recipe in DECODE.md). Dispatch the four decoder subagents in parallel, each with a fresh context window and its brief from DECODE.md: enforcement, money, funnel and retention, stack. Read the live App Store listing yourself for prices and the in-app purchase list. Run the owner's picks from step 2 alongside.
+List every load-bearing claim. Bring each INFERRED one to CONFIRMED by the cheapest route that works:
 
-Done when each report answers every question in its brief, every claim carries CONFIRMED, INFERRED or UNKNOWN with its evidence path, and live listing prices sit beside any price found in the binary.
+1. The platform's own documentation: fetch the page and read availability and limits.
+2. The owner's own use of the rival: ask what they saw on their device.
+3. A device test: write the exact steps and leave it open.
 
-### 5. Test the load-bearing claims
+The owner's device use is evidence the binary cannot give. Opal's "one toggle blocks the app and its website" stayed INFERRED from the binary until the owner said Instagram was blocked in the app, in Safari, in Chrome and in its notifications.
 
-List every claim a likely decision would rest on. For each INFERRED one, in order: check it against the platform's own documentation (fetch the Apple page, read availability and limits); ask the owner what they saw using the rival on a device; or mark it as a device test with the exact steps. Grill here: the owner's own use is evidence the binary cannot give.
+Done when every load-bearing claim is CONFIRMED with its source, demoted, or listed as a device test, and every platform limit that shapes scope is written down with its doc link. For example, `requestAuthorization(for: .individual)` is iOS and iPadOS only, so blocking on a Mac means a separate product.
 
-Done when every load-bearing claim is CONFIRMED (with its source: doc, owner device, binary), demoted, or listed as a device test, and every platform limit that shapes scope (which OS, which device, which API) is written down.
+### 5. Write the content map and gap map
 
-### 6. Write the content map and gap map
+Use the templates in [OUTPUTS.md](OUTPUTS.md). Each gap row gets a verdict: **Close** (build our own version), **Reframe** (meet the same need in our voice) or **Skip** (with the reason).
 
-Templates in [OUTPUTS.md](OUTPUTS.md). The gap map gives each row a verdict: **Close** (build our own version), **Reframe** (meet the same need in our voice) or **Skip** (with the reason). It ends with the one-on-one comparison.
+Done when every content map section is filled or marked not found, every gap row has a verdict and a reason, and the one-on-one comparison closes the gap map.
 
-Done when every content map section from OUTPUTS.md is filled or marked not found, and every gap row has a verdict and a reason.
+### 6. Grill the decisions
 
-### 7. Grill the decisions
+Walk the decision questions in GRILLING.md, plus every fork steps 4 and 5 raised. Record each answer where the app keeps decisions: glossary terms in `CONTEXT.md`, setup decisions under its decisions heading, scope in the plan.
 
-Walk the decision questions in GRILLING.md (voice and framing, price, offer placement, paywall vendor, strictness, platform scope) plus any fork steps 5 and 6 raised. Record each answer where the app keeps decisions: glossary terms in `CONTEXT.md`, setup decisions under its decisions heading, scope in the plan.
+Done when every decision carries the owner's answer and the date, and every glossary clash is settled in `CONTEXT.md`. Opal's case: the owner's brief said guilt and repentance, the glossary said grace, and the decision was grace with an honest count.
 
-Done when every decision has the owner's answer with a date, and every glossary clash is settled in `CONTEXT.md` before any copy is written.
+### 7. Write the plan
 
-### 8. Write the plan
-
-P0 (before 1.0), P1 (first month), P2 (later). Each item cites its gap row, the rival evidence, build notes and the thulolab skill that governs the build. End with a do-not-copy list (dark patterns, invented social proof, trackers, anything that clashes with the glossary).
+Sort the work into P0 (before 1.0), P1 (first month) and P2 (later). Each item cites its gap row, the rival evidence, build notes and the thulolab skill that governs the build. End with a do-not-copy list: dark patterns, invented social proof, trackers, and anything that clashes with the glossary.
 
 Done when every Close and Reframe verdict maps to a plan item or a stated deferral, and every item names its skill.
 
-### 9. Store words (if the owner wants it)
+### 8. Store words
 
-Hand the rival to `thulolab-aso`: add it as a rival in Wow Keywords and RespectASO across the app's tracked markets, and run the keyword check. The ASO skill's own gates apply.
+Offer the ASO hand-off. If the owner takes it, give the rival to `thulolab-aso`: track it as a rival in Wow Keywords and RespectASO across the app's tracked markets, then run the keyword check under that skill's gates. Write job counts as the job reports them (phrases × markets), and record any server that failed to connect as an open gap.
 
-Done when the rival is tracked and the README links the first read, or the owner said skip.
+Done when the rival is tracked and the README links the first read, the owner said skip, or the gap is recorded.
 
-### 10. Hand back
+### 9. Hand back
 
-Commit the folder on the research branch, push, and summarise: the answers in five lines, the open device tests, the decisions taken and the ones still open. Offer `/to-spec` for the first P0 item.
+Rewrite the README's five-line answer so it matches the files. Commit the folder on the research branch and push. Summarise for the owner: the five lines, the open device tests, the decisions taken and the ones still open. Then offer `/to-spec` for the first P0 item.
 
-Done when the branch is pushed and the README's five-line answer matches the files.
+Done when the branch is pushed and each new miss from this run is a dated line in [LESSONS.md](LESSONS.md), with the step it changed.

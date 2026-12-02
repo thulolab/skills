@@ -18,7 +18,7 @@ Each row: what the rival does, how (API, data, screen), evidence label.
 3. **Funnel**: onboarding screen by screen in order, with where the offer appears.
 4. **Retention**: every loop with its trigger and cadence.
 5. **Stack**: frameworks, SDKs with their jobs, backend surface, localizations.
-6. **Assets and algorithms**: bundled data (record counts, one sample), on-device logic, art described not copied.
+6. **Assets and algorithms**: bundled data (record counts, one sample), on-device logic, art described in words.
 
 ## gap-map.md
 
