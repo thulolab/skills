@@ -9,7 +9,7 @@ Rules for choosing, creating, sharing and cleaning simulators. As of 2026-11-28,
 - Pass the UDID explicitly on every argent call, every `argent e2e run --device`, and every xcodebuild `-destination id=<udid>`. Auto-detect picks the wrong device when several are booted, and a name picks the wrong one when two share it.
 - Resolve by name through the CLI call `argent run list-devices` (the MCP tool of the same name does the same) at the start of each session. Simulators get deleted and recreated between sessions, so a UDID written in a shared doc goes stale.
 - Use only simulators you created or were assigned, so the owner's daily simulators and any simulator booted by another session are never touched. Argent's own "prefer a running device" default does not apply here. Ask before using a device you did not create.
-- A physical iPhone is used only when the owner names it.
+- A physical iPhone is used only when the owner names it. On it, test a first-run flow (onboarding, consent, permission primers) from a clean install every time: `xcrun devicectl device uninstall app --device <udid> <bundle id>`, then `xcrun devicectl device install app --device <udid> <path to .app>`, then `xcrun devicectl device process launch --device <udid> --terminate-existing <bundle id>`. An install over the old build keeps the finished-onboarding state, so the owner cannot see the flow.
 
 ## Create, slim, boot
 

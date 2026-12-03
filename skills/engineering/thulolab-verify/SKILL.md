@@ -7,6 +7,7 @@ Done means evidence. Read `.agents/skills/principle-prove-it-works/SKILL.md` (ps
 
 ## Gate before step 1
 
+0. **Hooks.** `git config --get core.hooksPath` prints `.githooks` in this worktree. When it does not, run `git config core.hooksPath .githooks`, so a banned pattern fails at commit instead of in the Xcode build phase. Done when the command prints `.githooks`.
 1. **Simulator.** Read `.logs/sim.udid`. Absent: follow [SIMULATORS.md](SIMULATORS.md) to create and boot `<app>-<slug>`. Done when `xcrun simctl list devices booted` shows your UDID and at most 2 simulators are booted machine-wide.
 2. **Before shots (UI work).** Before the first UI edit, capture one screenshot per affected screen into `.logs/evidence/<slug>/before/` through the Skill tool with `argent-screenshot-diff`. Done when every affected screen has a file there.
 3. **Before trace (speed work).** Before the first edit to a list, animation, image path, launch or hot loop, record a device trace into `.logs/trace-before-<slug>.trace` with its hitch count beside it. Done when both files exist.

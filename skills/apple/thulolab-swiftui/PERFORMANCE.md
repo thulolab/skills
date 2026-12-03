@@ -65,6 +65,10 @@ final class ImageDecoder: Sendable {
 
 The sample type-checks against the iOS 27.2 SDK in Swift 6 mode (needs `import ImageIO`). Keep one `CIContext` for the app when Core Image is involved.
 
+## Blur on moving content
+
+Content that moves every frame (a marquee, a drifting field, a looping loader) animates opacity, offset and scale. A live `.blur` on it renders offscreen each frame: Wait Upon's noise marquee froze the simulator with blur and ran smooth with fades. Blur belongs to one-shot reveals that settle, such as a word clearing as it arrives.
+
 ## Measure on a device
 
 Apple's guide says: never profile with the iOS simulator; always use real devices. A fast Mac says little about an old phone. A trace from the simulator is not evidence.
@@ -84,3 +88,4 @@ Test on the oldest supported phone, not only the newest. Add MetricKit for field
 - Row images are thumbnails from a bounded queue.
 - No sort, filter or map inside any `ForEach` argument.
 - The 120 Hz key is present only with a recorded reason.
+- Continuously moving content carries no live blur.

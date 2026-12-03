@@ -4,6 +4,10 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
+- **thulolab-sound**: physical events (match, fire, paper) come from CC0 recordings with A/B/C takes sent together, per-role gate overrides with the owner's yes, and a provenance file (new RECORDED.md). Targets come from the role table, never a rival recording's absolute LUFS. Generators carry zero comments.
+- **thulolab-swiftui**: measure the safe-area inset at the container that survives a transition; animate fades, not live blur, on content that moves every frame.
+- **thulolab-ship**: guideline 5.2.1 row: stand-in marks instead of real app icons.
+- **thulolab-verify**: a hooks gate before step 1, and clean reinstalls on a physical iPhone for first-run flows.
 - **thulolab-teardown**: a typed skill that takes a rival app apart (static IPA decode by four subagents, live listing, owner-picked web research) and maps it against ours: content map, gap map with verdicts, grilled decisions, a polish plan tied to the studio skills and a one-on-one comparison. Research only; it ends at `/to-spec`.
 
 ## 0.1.0 (2026-11-28)

@@ -24,6 +24,7 @@ As of 2026-11-28, Xcode 27.2 (27B52). Guideline text is quoted from developer.ap
 | 5.1.1(ii) | Consent before collecting usage data, even if anonymous; an easy way to withdraw | see Consent below |
 | 5.1.1(v) | Without significant account features, work with no login; with account creation, offer in-app account deletion | no account, nothing to do; else test deletion |
 | 5.1.2(i) | Disclose where data goes, including third-party AI; App Tracking Transparency to track | privacy policy names each recipient |
+| 5.2.1 | No third-party trademarks, logos or app icons without permission | stand-in tiles use made-up marks and colours; real apps appear only through Apple's `Label(token)` after Screen Time authorization |
 
 Also from 5.1.1: the app may not require enabling system features such as push notifications to reach its functionality.
 

@@ -9,6 +9,7 @@ Size-driven layout for every device that folds, resizes or rotates. iPhone Duo i
 - Never replace a dynamic value with a literal. Never hard-code a hinge width. Never use a hinge angle as a breakpoint.
 - Prefer system navigation, toolbars, sheets and `NavigationSplitView`. They adapt to the fold on their own, move bars to a side rail and keep sheets off the fold.
 - Keep tappable controls and text clear of the safe area on every edge. Backgrounds may extend. Never assume which side holds the system rail.
+- Measure the safe-area inset once at the container that stays mounted through a transition, and pass it down. A view inserted mid-transition reads a zero inset for its first frames, then the real one, and its padding jumps (Wait Upon's onboarding button jumped until the stage passed its measured bottom inset to every step).
 - A form factor gets one layout primitive and a per-screen table of what sits in each pane.
 - Preserve scroll position, selection, form input and active work across a resize or a fold.
 

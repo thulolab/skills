@@ -17,6 +17,7 @@ Olivet's five beds sit in F, A minor, E flat, A flat and E. It chose C major pen
 | chime | word found | 0.95 s | bells G4 C5 E5, last note rings | -22.7 LUFS |
 | finish | puzzle complete | 1.5 s | C5 E5 G5 A5 C6, then a C major chord | -20.7 LUFS |
 
+- Targets come from this table. A rival's Mmax measured from a screen recording sits on that recording's own level scale, so a rival row sets only spacing and shape between cues (Wait Upon's first lamp set copied Opal's absolute numbers and the owner heard nothing).
 - Order: ticks quietest, then hint, chime, finish. The finish sits 2 dB over the chime.
 - A wrong action stays silent.
 - A single 105 ms tick reads about 16 dB under the chime on the momentary measure, because it fills a fraction of the 400 ms window. A run of two or three ticks adds about 4 dB. Olivet kept the balance; judge it by ear in step 5.
@@ -37,6 +38,7 @@ Olivet's five beds sit in F, A minor, E flat, A flat and E. It chose C major pen
 ## Generator rules
 
 - One script, numpy only, no randomness without a fixed seed. Constants for each cue's peak at the top.
+- Names carry the meaning and the file holds zero comments and docstrings: the repo check bans comments in every language, Python included, and fails the Xcode build phase.
 - Write 16-bit mono WAV at 44.1 kHz.
 - Render, then run the gate (step 4), then adjust the peak constants from the measured Mmax.
 
