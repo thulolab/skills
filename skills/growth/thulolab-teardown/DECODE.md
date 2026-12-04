@@ -14,7 +14,7 @@ Gate 1 runs at intake (step 1); gates 2 and 3 open step 3. A gate that fails sto
 
    Any line starting `1` fails the gate: ask the owner for a decrypted IPA of the same version. The owner supplies it; the teardown reads it.
 2. **REA connected.** `binary_session` answers. If the REA tools are absent, ask the owner whether to install REA now. On a yes, install it with the `reverse-engineer-anything` skill's own setup guide, then ask the owner to restart the client.
-3. **Ghidra bound.** `binary_session` lists the `ghidra` candidate as available. If it says `not_configured`, ask the owner whether to install Ghidra. On a yes: `brew install ghidra` (12.2 or later, with a JDK 21 or later), set `GHIDRA_INSTALL_DIR` to `$(brew --prefix)/opt/ghidra/libexec` in the `rea` MCP server's env, and ask the owner to restart the client. Ghidra is the studio's engine because it is free; Hopper and IDA need licenses.
+3. **Ghidra bound.** `binary_session` lists the `ghidra` candidate as available. If it says `not_configured`, ask the owner whether to install Ghidra. On a yes: `brew install ghidra` (12.2 or later), set `GHIDRA_INSTALL_DIR` to `$(brew --prefix)/opt/ghidra/libexec` and `JAVA_HOME` to a full JDK 25 or later (`/usr/libexec/java_home -v 25+`) in the `rea` MCP server's env, and ask the owner to restart the client. Ghidra is the studio's engine because it is free; Hopper and IDA need licenses.
 
 Done when all three gates pass, with the `cryptid` lines saved to `findings/00-preflight.md`.
 
