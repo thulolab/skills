@@ -26,9 +26,9 @@ Read the `reverse-engineer-anything` skill's SKILL.md and follow it; this sectio
 
 - **Ghidra, named.** Open every executable with `open_binary` and `provider_id: "ghidra"`, so auto routing never lands on another engine.
 - **Static only.** Read files, metadata and pseudocode. The runtime tools (`observe_native_calls`, `observe_native_ui`, `capture_native_ui_scenario`) launch the target, so they stay out.
-- **Raise the import deadline first.** Ghidra's import of a mid-sized app executable passes the 330 second default (observed). Before the first query, call `update_analysis_settings` with `changes: [{setting: "ghidra.startup_timeout_ms", action: "set", value: 3600000}]`. After a `provider_timeout`, raise it again, `close_binary`, then `open_binary`: later calls repeat the failure until then. A long call can also outlive the client's own tool deadline and move to the background: wait for its result, and never send it a second time.
+- **Raise the import deadline first.** Ghidra's import of a 26 MB app executable took about 15 minutes against a 330 second default (observed). Before the first query, call `update_analysis_settings` with `changes: [{setting: "ghidra.startup_timeout_ms", action: "set", value: 3600000}]`. After a `provider_timeout`, raise it again, `close_binary`, then `open_binary`: later calls repeat the failure until then. A long call can also outlive the client's own tool deadline and move to the background: wait for its result, and never send it a second time.
 - **Summary first.** Ask inventories with `detail: "summary"` and page the retained Evidence. Cite each claim's REA Evidence ID beside its label.
-- **Other code.** A JavaScript bundle, a Flutter snapshot or managed code is the app's own code too. Follow the REA skill's reference for that format, and count its functions or modules in the function map.
+- **Other code.** A JavaScript bundle, a Flutter snapshot or managed code is the app's own code too, and in such an app the native executable holds mostly framework code (observed). Follow the REA skill's reference for that format, and count its functions or modules in the function map.
 - **One target at a time.** REA holds one active target per server, shared by every subagent. The lead owns `open_binary` and `close_binary`.
 
 ## Inventory (step 2)
@@ -42,8 +42,8 @@ The lead opens each executable in turn, runs every row on it and saves the resul
 | `entitlements/` | `inspect_signature` on each executable | capabilities, App Groups, associated domains |
 | `macho/` | `inspect_macho` summary with its `dependencies` and `imports` facets | linked frameworks, imported API |
 | `sdks.txt` | `Frameworks/`, the `dependencies` facet and third-party module names in `strings` | the anchors of the sites denominators |
-| `procedures-<exe>.csv` | `list_procedures` summary, every page, saved as CSV with the header `address,name` | the function map |
-| `types-<exe>.txt` | `analyze_swift_types`, `get_objc_classes` | view types, state enums |
+| `procedures-<exe>.csv` | `list_procedures` with `detail: "summary"`, then every page of its retained Evidence through `inspect_analysis_view` with `view: {kind: "native-inventory", offset, limit: 4000, fields: ["address", "value", "symbol"]}` until `coverage.exhausted`. Save as CSV with the header `address,name` | the function map |
+| `types-<exe>.txt` | `analyze_swift_types`, `get_objc_classes`. These list only types whose names survive stripping; add the type, case and field names found in `strings` and say in the count table which source gave the figure | view types, state enums |
 | `strings-<exe>.txt` | `list_strings` summary, every page; `strings -a -n 4` beside it | event names, endpoints, keys |
 | `resources.txt` | `extract_artifact`: every `.strings`, `.xcstrings`, `.json`, `.plist`, `.storekit`, `.momd`, `.sqlite`, model, font, sound, animation and `PrivacyInfo.xcprivacy` file | copy, products, data, design system, privacy |
 | `assets.txt` | `inspect_asset_catalog` | colours, images |

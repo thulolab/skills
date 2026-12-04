@@ -39,7 +39,7 @@ Columns: `executable,address,name,bucket,flow,label`.
   - `system`: thunks, externals, compiler and runtime support.
   - `unassigned`: not yet placed.
 - **Assign in bulk, with a script kept in `<store>/tools/`, in this order**: Ghidra's thunk and external metadata to `system`; demangled module names to `own` or `sdk`; the source path string a function references to its module; then address ranges between placed neighbours, labelled INFERRED.
-- A stripped binary names few functions, so most `own` rows come from the last two routes. Say in `functions.csv` which route placed each row, through its label: CONFIRMED for a name or a referenced path, INFERRED for a range.
+- A stripped binary names few functions: in one measured executable of 94,011 procedures, 15 percent carried a name, 4 percent were external and 80 percent were auto-named `FUN_`. So most `own` rows come from the last two routes. Say in `functions.csv` which route placed each row, through its label: CONFIRMED for a name or a referenced path, INFERRED for a range.
 - Every `own` function behind a decision row, a machine transition or a TRACED claim is read with `analyze_function`. The rest of `own` is placed by module, without a line-by-line read.
 
 Count it:
