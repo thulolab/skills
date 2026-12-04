@@ -20,9 +20,9 @@ A **load-bearing** claim is a teardown row a decision would rest on. It must be 
 
 ### 1. Gate
 
-Ask for the teardown folder. Read its README count table.
+Ask for the teardown folder, which may sit in another repo. Read its README count table.
 
-Done when every row shows 100 percent or a stated reason under 100, and the output folder (default `docs/research/<rival>/plan/` on the teardown's branch) holds a README stub naming the teardown version read, our app and version, the decision this feeds, and the line. A row under 100 with no reason sends the owner back to the teardown.
+Done when every row shows 100 percent or a stated reason under 100, and the output folder (default `docs/research/<rival>/plan/` in this repo, on a `plan/<rival>` branch) holds a README stub naming the teardown version read, our app and version, the decision this feeds, and the line. A row under 100 with no reason sends the owner back to the teardown.
 
 ### 2. Inventory our app
 
