@@ -6,7 +6,7 @@ Step 5 of [SKILL.md](SKILL.md). The lead builds these after the area files exist
 
 One file per **flow**. A flow is any sequence where what the user sees next depends on what happened before.
 
-- **Denominator**: every enum in the app's own code whose cases name states, phases, steps or statuses (`types` inventory), plus every multi-screen sequence in the area files. Each enum is mapped into a machine file or listed in `machines/README.md` as "not a machine" with the reason.
+- **Denominator** (candidates): every enum in the app's own code whose cases name states, phases, steps or statuses (`types` inventory), plus every multi-screen sequence in the area files. Each enum is mapped into a machine file or listed in `machines/README.md` as "not a machine" with the reason.
 - **Each file**: a states table (state, the screen or surface, the data it carries), a transitions table (from, event, to, guard, effects, analytics event fired), and a Mermaid `stateDiagram-v2` of the same rows.
 - **Labels**: a transition read from a decompiled switch is TRACED. One read from string order or naming is INFERRED and says so.
 - Onboarding, sign-in, each permission, paywall and purchase, restore, cancel and win-back, and the core loop each have a file, even when the binary gives only part of it.
@@ -25,14 +25,14 @@ One row per **decision**: a branch that changes what a user sees, is charged, is
 | Where | Function address and the area row it belongs to |
 | Label | TRACED when the condition was read from code |
 
-- **Denominator**: every row of `experiments.md`, `entitlements.md`, `paywall.md`, `notifications.md` and `churn.md`, and every guard in `machines/`, has at least one decision row. The count is those rows covered over those rows total.
+- **Denominator** (candidates): every row of `experiments.md`, `entitlements.md`, `paywall.md`, `notifications.md` and `churn.md`, and every guard in `machines/`, has at least one decision row. The count is those rows covered over those rows total.
 - A decision made on a server is one row with the inputs the client sends and an open device check.
 
 ## Function map: `functions.csv`
 
 Columns: `executable,address,name,bucket,flow,label`.
 
-- **Denominator**: every procedure in `<store>/inventory/procedures-<exe>.csv`, for every executable. For a JavaScript bundle or other non-native code, the function or module inventory REA reports for that format.
+- **Denominator** (file): every procedure in `<store>/inventory/procedures-<exe>.csv`, for every executable. For a JavaScript bundle or other non-native code, the function or module inventory REA reports for that format.
 - **Bucket** is one of:
   - `own`: the rival's own code. `flow` names the area file or machine it serves.
   - `sdk`: third-party code. `flow` names the SDK from `stack.md`.

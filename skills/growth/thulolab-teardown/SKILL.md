@@ -66,6 +66,6 @@ Done when every UNKNOWN row lists each rung tried, and every open device check n
 
 ### 8. Hand back
 
-Fill the README from OUTPUTS.md: the count table, the open device checks, and one dated line per **miss**: a wrong turn in this run that a clearer step would have prevented, with the step it would change. Export the REA evidence bundle to the evidence store and close the binary. Commit the research folder on its branch and push. Summarise for the owner: the count table, the areas under 100 percent and why, and the open device checks. Offer `/thulolab-gap-plan`.
+Fill the README from OUTPUTS.md: the count table, the open device checks, and one dated line per **miss**: a wrong turn in this run that a clearer step would have prevented, with the step it would change. Export the REA evidence bundle to the evidence store and close the binary. Commit the research folder on its branch and push. Summarise for the owner: the count table, the areas under 100 percent and why, the areas that are covered and shallow, and the open device checks. Offer `/thulolab-gap-plan`.
 
 Done when the README carries the Misses lines, the bundle is in the evidence store and the branch is pushed.

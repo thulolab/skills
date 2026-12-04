@@ -6,7 +6,7 @@ Six workers, one section each. A worker gets its whole section plus the shared r
 
 - One file per area in the research folder, named as in the table, holding one table.
 - **Unit** is what one row is. **Denominator** is the count of units, fixed before any row is written. There are three kinds:
-  - **file**: counted from the named inventory file of DECODE.md. The lead records it in step 2.
+  - **file**: counted from the named inventory file of DECODE.md. The lead records it in step 2. A table cell with no kind named is this kind.
   - **sites**: the call sites of an **anchor**, the API whose use marks one unit. Find the anchor in `sdks.txt` or the Apple framework imports, list its call sites with `xrefs`, and save them to `inventory/sites-<area>.csv` with the anchor's name in the first line. That file is the denominator.
   - **candidates**: a named list from the inventory or from earlier area files, each entry checked and either given a row or marked "not one". The denominator is the entries checked.
 - Write the count at the top of the file as rows over denominator. A unit left without a row gets a row labelled UNKNOWN with each rung tried ([EVIDENCE.md](EVIDENCE.md)).

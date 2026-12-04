@@ -9,14 +9,14 @@ Gate 1 runs at intake; gates 2 and 3 open step 2. A gate that fails stops the ru
 1. **Decrypted.** An App Store binary is FairPlay encrypted and decompiles to noise. Every executable in the IPA (the app, each `.appex`, each framework) must show `cryptid 0`, or no `LC_ENCRYPTION_INFO` command at all:
 
    ```sh
-   mkdir -p <store>/ipa <store>/inventory <store>/dumps <store>/pseudocode <store>/ghidra
+   mkdir -p <store>/ipa <store>/inventory <store>/dumps <store>/pseudocode <store>/tools
    unzip -q <path>.ipa -d <store>/ipa
    find <store>/ipa/Payload -type f -perm +111 -exec sh -c 'otool -l "$1" 2>/dev/null | grep -q LC_ENCRYPTION_INFO && printf "%s %s\n" "$(otool -l "$1" | awk "/cryptid/{print \$2; exit}")" "$1"' _ {} \;
    ```
 
    Any line starting `1` fails the gate: ask the owner for a decrypted IPA of the same version. The owner supplies it; the teardown reads it.
 2. **REA connected.** `binary_session` answers. If the REA tools are absent, ask the owner whether to install REA now. On a yes, install it with the `reverse-engineer-anything` skill's own setup guide, then ask the owner to restart the client.
-3. **Ghidra bound, with checkpoints.** `binary_session` lists the `ghidra` candidate as available. If it says `not_configured`, ask the owner whether to install Ghidra. On a yes: `brew install ghidra` (12.2 or later), then in the `rea` MCP server's env set `GHIDRA_INSTALL_DIR` to `$(brew --prefix)/opt/ghidra/libexec`, `JAVA_HOME` to a full JDK 25 or later (`/usr/libexec/java_home -v 25+`) and `REA_GHIDRA_CHECKPOINT_DIR` to a private absolute folder, and ask the owner to restart the client. The checkpoint folder saves finished analysis, so a resumed run skips the import. Ghidra is the studio's engine because it is free.
+3. **Ghidra bound, with checkpoints.** `binary_session` lists the `ghidra` candidate as available. If it says `not_configured`, ask the owner whether to install Ghidra. On a yes: `brew install ghidra` (12.2 or later), then in the `rea` MCP server's env set `GHIDRA_INSTALL_DIR` to `$(brew --prefix)/opt/ghidra/libexec`, `JAVA_HOME` to a full JDK 25 or later (`/usr/libexec/java_home -v 25+`) and `REA_GHIDRA_CHECKPOINT_DIR` to `~/thulolab-research/.ghidra-checkpoints`, and ask the owner to restart the client. REA reads that folder once at start, so it is one folder for every rival; it saves finished analysis, and a resumed run skips the import. Ghidra is the studio's engine because it is free.
 
 Done when all three gates pass, with the `cryptid` lines saved to `<store>/inventory/00-preflight.txt`.
 
@@ -55,8 +55,8 @@ How a feature works: `search_strings` for a UI phrase or API name, `xrefs` to it
 
 1. The lead runs the gates and the inventory, then opens the main app executable.
 2. **Round one.** Workers 1 to 5 of AREAS.md run in parallel against the open target. They query it and leave `open_binary` and `close_binary` to the lead. Each returns the questions only an extension can answer.
-3. **Extension round.** The lead opens each `.appex` executable in turn and dispatches one worker per extension with the questions collected for it. That worker adds its rows to the area files that own them.
-4. **Round three.** The lead reopens the main executable and dispatches worker 6.
+3. **Extension round.** The lead opens each `.appex` executable in turn and dispatches one worker per extension, started with a fresh context window and given the same hand-off as round one plus the questions collected for it. That worker adds its rows to the area files that own them.
+4. **Round three.** The lead reopens the main executable and dispatches worker 6, started with a fresh context window.
 5. The lead builds the maps of [MAPS.md](MAPS.md) on the same open target. The binary stays open until step 8 of SKILL.md.
 
 Workers run their reads in the foreground and leave the git tree as they found it: no `git stash`, `git reset` or `git checkout --`.

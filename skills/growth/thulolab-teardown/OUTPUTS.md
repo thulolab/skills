@@ -22,8 +22,10 @@ Two folders. The **research folder** is in the repo where the teardown was invok
 2. The evidence store path.
 3. **Count table**, one row per area and per map:
 
-   | Area | File | Rows | Denominator | Kind | From | Percent | Under 100 because |
-   |---|---|---|---|---|---|---|---|
+   | Area | File | Rows | Denominator | Kind | From | Percent | Labels | Under 100 because |
+   |---|---|---|---|---|---|---|---|---|
+
+   Labels is the row count per label in that file, such as `TRACED 12, CONFIRMED 30, INFERRED 9, UNKNOWN 4`. Percent says how much was covered; Labels says how deeply. An area at 100 percent whose rows are mostly INFERRED or UNKNOWN is covered and shallow, and the summary in step 8 says so.
 
    This table is the run's state. Update a row the moment its area file is written.
 4. **Label mix**: the count of each label across all files.
@@ -33,4 +35,4 @@ Two folders. The **research folder** is in the repo where the teardown was invok
 
 ## Every area file
 
-A first line with the count as rows over denominator and the inventory file it came from, then the table, then a Gaps section listing each UNKNOWN row with the rungs tried.
+A first line with the count as rows over denominator, the inventory file it came from and the row count per label, then the table, then a Gaps section listing each UNKNOWN row with the rungs tried.
