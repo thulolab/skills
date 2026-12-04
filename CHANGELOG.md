@@ -4,12 +4,12 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
-- **All skills**: app-neutral wording. Facts learned in one app are stated as rules marked house default or observed, with placeholders where a name stood. **thulolab-teardown** now fits any rival category: brief 01 is the core mechanism, with its questions written at intake, and a run's misses stay in its own README.
+- **All skills**: app-neutral wording. Facts learned in one app are stated as rules marked house default or observed, with placeholders where a name stood.
 - **thulolab-sound**: physical events (match, fire, paper) come from CC0 recordings with A/B/C takes sent together, per-role gate overrides with the owner's yes, and a provenance file (new RECORDED.md). Targets come from the role table, never a rival recording's absolute LUFS. Generators carry zero comments.
 - **thulolab-swiftui**: measure the safe-area inset at the container that survives a transition; animate fades, not live blur, on content that moves every frame.
 - **thulolab-ship**: guideline 5.2.1 row: stand-in marks instead of real app icons.
 - **thulolab-verify**: a hooks gate before step 1, and clean reinstalls on a physical iPhone for first-run flows.
-- **thulolab-teardown**: a typed skill that takes a rival app apart (a decrypted IPA, gated on `cryptid 0`, decoded statically with REA on Ghidra by five subagents, live listing, owner-picked web research) and maps it against ours: content map, gap map with verdicts, grilled decisions, a polish plan tied to the studio skills and a one-on-one comparison. Research only; it ends at `/to-spec`.
+- **thulolab-teardown**: a typed skill that maps everything one rival app decides for its user, from a decrypted IPA gated on `cryptid 0` and read statically with REA on Ghidra. Five workers fill 29 area files, each ending on a count over a denominator taken from the binary. Three maps sit on top: a state machine per flow, a decision map and a function map checked by `count_functions.py`. Six evidence labels, with UNKNOWN as the last resort. Web research runs on its own inside a credit budget, and reviews are pinned to the screens they are about. The rival's code stays in `~/thulolab-research`, outside git. Research only; planning moves to `thulolab-gap-plan`.
 
 ## 0.1.0 (2026-11-28)
 

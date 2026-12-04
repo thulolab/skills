@@ -1,5 +1,5 @@
 interface:
   display_name: "thulolab Teardown"
-  short_description: "Take a rival app apart and plan against it"
+  short_description: "Map everything one rival app decides for its user"
 policy:
   allow_implicit_invocation: false

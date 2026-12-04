@@ -70,7 +70,7 @@ These globally installed skills are called by name when present. Setup never cop
 | `superwall-framework` | thulolab-apple-ecosystem (SKILL.md, COMMERCE.md), thulolab-swiftui FRAMEWORKS-APP.md | building Superwall surfaces: paywalls, onboarding, offers, as React code | read Superwall's docs link instead |
 | `superwall` | the same files | account and CLI tasks: apps, products, entitlements, campaigns, analytics | use the `superwall` CLI help |
 | `ios-aso-copilot` | thulolab-aso (SKILL.md, PHASE-3, PHASE-5, scaffold config.md) | rank ledger, collect, export, due and judge scripts | tell the owner and skip the steps that need its scripts |
-| `reverse-engineer-anything` (REA) with Ghidra 12.2+ | thulolab-teardown (SKILL.md, DECODE.md) | static decode of a decrypted rival IPA | the teardown asks the owner and installs on a yes; setup leaves it out |
+| `reverse-engineer-anything` (REA) with Ghidra 12.2+ | thulolab-teardown (SKILL.md, DECODE.md, MAPS.md) | static decode of a decrypted rival IPA, with Ghidra checkpoints | the teardown asks the owner and installs on a yes; setup leaves it out |
 
 Apple skills that live in the Xcode plugin and not in the plain export are called when the skill list shows them: `app-resizability` (thulolab-swiftui LAYOUT-AND-DUO.md), `audit-xcode-security-settings` (FRAMEWORKS-AI-SYSTEM.md) and the three accessibility audit skills (ACCESSIBILITY-L10N.md).
 

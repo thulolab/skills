@@ -1,37 +1,36 @@
 # Teardown outputs
 
-All files live in the folder chosen at intake. Plain words, no em or en dashes, a date on every file. The raw subagent reports are copied into `raw/` so every claim can be traced; REA Evidence IDs point into the bundle in `/tmp`, which stays out of the repo with the pseudocode.
+Two folders. The **research folder** is in the repo where the teardown was invoked, default `docs/research/<rival>/<version>/` on a `research/<rival>` branch. The **evidence store** is outside git, `~/thulolab-research/<rival>/<version>/` ([EVIDENCE.md](EVIDENCE.md)).
+
+Plain words, no em or en dashes, a date on every file.
+
+## Research folder
+
+| Path | Holds |
+|---|---|
+| `README.md` | The index and the state of the run |
+| one file per area | The tables of [AREAS.md](AREAS.md) |
+| `machines/` | One file per flow, and `README.md` listing every state enum and where it went |
+| `decisions.md` | The decision map |
+| `functions.csv` | The function map |
+| `web.md`, `reviews.md` | The web research of [WEB.md](WEB.md) |
+| `scripts/count_functions.py` | Copied from this skill's `scripts/` |
 
 ## README.md
 
-- One line: what the rival is, which version was read, the date, and the research-only line.
-- A table of the files and what each holds.
-- **The answers in five lines**: core mechanism, money, funnel, retention, our biggest gaps. Rewrite these last, so they match the files.
-- Open device tests and open decisions.
-- **Misses**: one dated line per miss in this run, each naming the step it would change.
+1. One line: the rival, its App Store id, the version read, the date, and the research-only line.
+2. The evidence store path.
+3. **Count table**, one row per area and per map:
 
-## content-map.md
+   | Area | File | Rows | Denominator | From | Percent | Under 100 because |
+   |---|---|---|---|---|---|---|
 
-Each row: what the rival does, how (API, data, screen), evidence label.
+   This table is the run's state. Update a row the moment its area file is written.
+4. **Label mix**: the count of each label across all files.
+5. **Open device checks**: each with the screen to reach, what to look at, and the row it would settle.
+6. **Gaps**: servers that did not connect, sources marked absent.
+7. **Misses**: one dated line per miss in this run, naming the step it would change.
 
-1. **Core mechanism**: how the rival does what it is bought for, per surface and platform; the modes and limits a user can set; what its main screens show.
-2. **Money**: live listing prices with the date read; product ladder from the binary; paywall vendor; placements; offers and plans.
-3. **Funnel**: onboarding screen by screen in order, with where the offer appears.
-4. **Retention**: every loop with its trigger and cadence.
-5. **Stack**: frameworks, SDKs with their jobs, backend surface, localizations.
-6. **Assets and algorithms**: bundled data (record counts, one sample), on-device logic, art described in words.
+## Every area file
 
-## gap-map.md
-
-1. **Framing**: how the rival speaks versus our glossary, with two concrete examples pulling opposite ways.
-2. One table per content map section: Rival, Us today, Verdict (Close, Reframe, Skip), Why.
-3. **One-on-one comparison** as the last section: a row per dimension (core mechanism, price, funnel, retention, privacy, voice, platforms), the rival, us, and who leads.
-
-## plan.md
-
-1. **Decisions**: each with the options, recommendation first, and the owner's answer and date once given.
-2. **Scope**: per platform, launch, next or later, with the limit that decides it.
-3. **P0, P1, P2** tables: item, why (gap row and rival evidence), build notes, skill.
-4. **Glossary clashes** and how each was settled.
-5. **Do not copy**.
-6. **Verification**: per `thulolab-verify`, plus the device tests from step 4.
+A first line with the count as rows over denominator and the inventory file it came from, then the table, then a Gaps section listing each UNKNOWN row with the rungs tried.

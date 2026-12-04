@@ -1,84 +1,60 @@
 # Decoding a rival IPA
 
-## Preflight
+`<store>` below is the evidence store, `~/thulolab-research/<rival>/<version>` ([EVIDENCE.md](EVIDENCE.md)).
 
-Gate 1 runs at intake (step 1); gates 2 and 3 open step 3. A gate that fails stops the decode and goes to the owner as a question, recommendation first.
+## Gates
+
+Gate 1 runs at intake; gates 2 and 3 open step 2. A gate that fails stops the run and goes to the owner as a question, recommendation first.
 
 1. **Decrypted.** An App Store binary is FairPlay encrypted and decompiles to noise. Every executable in the IPA (the app, each `.appex`, each framework) must show `cryptid 0`, or no `LC_ENCRYPTION_INFO` command at all:
 
    ```sh
-   mkdir -p /tmp/<rival>-research/ipa /tmp/<rival>-research/findings
-   unzip -q <path>.ipa -d /tmp/<rival>-research/ipa
-   find /tmp/<rival>-research/ipa/Payload -type f -perm +111 -exec sh -c 'otool -l "$1" 2>/dev/null | grep -q LC_ENCRYPTION_INFO && printf "%s %s\n" "$(otool -l "$1" | awk "/cryptid/{print \$2; exit}")" "$1"' _ {} \;
+   mkdir -p <store>/ipa <store>/inventory <store>/dumps <store>/pseudocode <store>/ghidra
+   unzip -q <path>.ipa -d <store>/ipa
+   find <store>/ipa/Payload -type f -perm +111 -exec sh -c 'otool -l "$1" 2>/dev/null | grep -q LC_ENCRYPTION_INFO && printf "%s %s\n" "$(otool -l "$1" | awk "/cryptid/{print \$2; exit}")" "$1"' _ {} \;
    ```
 
    Any line starting `1` fails the gate: ask the owner for a decrypted IPA of the same version. The owner supplies it; the teardown reads it.
 2. **REA connected.** `binary_session` answers. If the REA tools are absent, ask the owner whether to install REA now. On a yes, install it with the `reverse-engineer-anything` skill's own setup guide, then ask the owner to restart the client.
-3. **Ghidra bound.** `binary_session` lists the `ghidra` candidate as available. If it says `not_configured`, ask the owner whether to install Ghidra. On a yes: `brew install ghidra` (12.2 or later), set `GHIDRA_INSTALL_DIR` to `$(brew --prefix)/opt/ghidra/libexec` and `JAVA_HOME` to a full JDK 25 or later (`/usr/libexec/java_home -v 25+`) in the `rea` MCP server's env, and ask the owner to restart the client. Ghidra is the studio's engine because it is free; Hopper and IDA need licenses.
+3. **Ghidra bound, with checkpoints.** `binary_session` lists the `ghidra` candidate as available. If it says `not_configured`, ask the owner whether to install Ghidra. On a yes: `brew install ghidra` (12.2 or later), then in the `rea` MCP server's env set `GHIDRA_INSTALL_DIR` to `$(brew --prefix)/opt/ghidra/libexec`, `JAVA_HOME` to a full JDK 25 or later (`/usr/libexec/java_home -v 25+`) and `REA_GHIDRA_CHECKPOINT_DIR` to a private absolute folder, and ask the owner to restart the client. The checkpoint folder saves finished analysis, so a resumed run skips the import. Ghidra is the studio's engine because it is free.
 
-Done when all three gates pass, with the `cryptid` lines saved to `findings/00-preflight.md`.
+Done when all three gates pass, with the `cryptid` lines saved to `<store>/inventory/00-preflight.txt`.
 
 ## Read with REA
 
 Read the `reverse-engineer-anything` skill's SKILL.md and follow it; this section holds only the teardown's delta.
 
 - **Ghidra, named.** Open every executable with `open_binary` and `provider_id: "ghidra"`, so auto routing never lands on another engine.
-- **Static only.** Read files, metadata and pseudocode. The runtime tools (`observe_native_calls`, `observe_native_ui`, `capture_native_ui_scenario`) launch the rival, so they stay out of a teardown.
-- **Cold import.** Ghidra's first query on a large app binary (tens of MB) runs import and auto-analysis and can pass the 330 second default. Follow the skill's Ghidra startup deadline recovery instead of reopening.
-- **Retained evidence.** Work summary-first and cite each claim's REA Evidence ID beside its label. Export the bundle with `export_evidence_bundle` to `/tmp/<rival>-research/rea-evidence.bundle` before `close_binary`.
+- **Static only.** Read files, metadata and pseudocode. The runtime tools (`observe_native_calls`, `observe_native_ui`, `capture_native_ui_scenario`) launch the target, so they stay out.
+- **Raise the import deadline first.** Ghidra's import of a 26 MB executable was observed to pass the 330 second default. Before the first query, call `update_analysis_settings` with `changes: [{setting: "ghidra.startup_timeout_ms", action: "set", value: 3600000}]`. After a `provider_timeout`, raise it again, `close_binary`, then `open_binary`: later calls repeat the failure until then.
+- **Summary first.** Ask inventories with `detail: "summary"` and page the retained Evidence. Cite each claim's REA Evidence ID beside its label.
+- **Other code.** A JavaScript bundle, a Flutter snapshot or managed code is the app's own code too. Follow the REA skill's reference for that format, and count its functions or modules in the function map.
+- **One target at a time.** REA holds one active target per server, shared by every subagent. The lead owns `open_binary` and `close_binary`.
 
-| Want | REA route |
-|---|---|
-| Targets and extensions | `open_binary` on the IPA, `inspect_artifact` with `detail: "summary"`, then `project_apple_application_graph` |
-| Keys, URL schemes, permissions | `open_bundle_resources` on the `.app`, then `inspect_plist` on each `Info.plist` |
-| Entitlements | `inspect_signature` on each executable (App Group, push, and each capability the core mechanism needs) |
-| Linked frameworks and imported API | `inspect_macho` summary, then its `dependencies` and `imports` facets per executable |
-| Type and flow names | `analyze_swift_types`, `get_objc_classes`, `demangle_swift` |
-| How a feature works | `search_strings` for a UI phrase or API name, `xrefs` to its users, `analyze_function` on each |
-| Screens | `decode_interface_builder` on nibs and storyboards |
-| Copy, funnel order, bundled data | `.strings`, `.xcstrings`, `.json`, `.plist`, `.storekit` from `extract_artifact`; count records, quote one sample |
-| Art | `inspect_asset_catalog`, described in words |
+## Inventory (step 2)
 
-**One target at a time.** REA holds one active target per server, shared by every subagent. The lead owns `open_binary` and `close_binary`; the order is in the briefs below.
+The lead runs every row once per executable and saves the result under `<store>/inventory/`. These files are the denominators.
 
-**Pseudocode is the rival's code.** Describe its logic in plain words in the reports. It stays in `/tmp` with the evidence bundle, out of the research folder and out of every commit.
+| File | Route | Denominator for |
+|---|---|---|
+| `targets.txt` | `open_binary` on the IPA, `inspect_artifact` summary, `project_apple_application_graph` | executables, extensions |
+| `plists/` | `open_bundle_resources`, then `inspect_plist` on each `Info.plist` | permission keys, URL schemes, background modes, extension points |
+| `entitlements/` | `inspect_signature` on each executable | capabilities, App Groups, associated domains |
+| `macho/` | `inspect_macho` summary with its `dependencies` and `imports` facets | linked frameworks, imported API |
+| `procedures-<exe>.csv` | `list_procedures` summary, every page | the function map |
+| `types-<exe>.txt` | `analyze_swift_types`, `get_objc_classes` | view types, state enums |
+| `strings-<exe>.txt` | `list_strings` summary, every page; `strings -a -n 4` beside it | event names, endpoints, keys |
+| `resources.txt` | `extract_artifact`: every `.strings`, `.xcstrings`, `.json`, `.plist`, `.storekit`, `.momd`, `.sqlite`, model, font, sound, animation and `PrivacyInfo.xcprivacy` file | copy, products, data, design system, privacy |
+| `assets.txt` | `inspect_asset_catalog` | colours, images |
+| `screens.txt` | `decode_interface_builder` on nibs and storyboards | screens built in Interface Builder |
 
-## Evidence labels
+How a feature works: `search_strings` for a UI phrase or API name, `xrefs` to its users, `analyze_function` on each, `get_call_graph` outward until the effect is reached. That chain is what TRACED means.
 
-Every claim in every report carries one label, its evidence path and its REA Evidence ID when REA produced it:
+## Worker order
 
-- **CONFIRMED**: seen directly (an import, a string, a data file, a decompiled call, a live listing, the owner's device use, a platform doc).
-- **INFERRED**: put together from confirmed parts (an import plus a UI string suggests how they connect).
-- **UNKNOWN**: looked for and not found, with where you looked.
+1. The lead runs the gates and the inventory, then opens the main app executable.
+2. The workers of [AREAS.md](AREAS.md) run in parallel against the open target. They query it and leave `open_binary` and `close_binary` to the lead. Each lists the questions only an extension can answer.
+3. The lead opens each `.appex` executable in turn. The worker that owns each question answers it there.
+4. The lead builds the maps of [MAPS.md](MAPS.md), exports the bundle with `export_evidence_bundle` to `<store>/rea-evidence.bundle` and closes.
 
-An absence is CONFIRMED only when the framework is missing from the `dependencies` and `imports` of every executable and REA reports that coverage as complete. With partial coverage it stays UNKNOWN.
-
-## Subagent briefs
-
-Give each subagent the IPA path, the findings path, the evidence labels above, the REA rules above, and the line: research only, quote at most a short phrase. Each writes one Markdown report to `findings/NN-<topic>.md` and returns a ten-line summary. Workers run their reads in the foreground and leave the git tree as they found it: no `git stash`, `git reset` or `git checkout --`.
-
-Order, so REA's single target holds still:
-
-1. The lead runs the preflight, the inventory rows of the table, and opens the main app executable.
-2. Workers 02, 03, 04 and 05 run in parallel. They query the open target and leave `open_binary` and `close_binary` to the lead. Each ends its report with the questions only an extension can answer.
-3. Worker 01 runs alone after them. It owns the session: it opens each `.appex` executable in turn, answers its own brief and the extension questions the others left, then the lead exports the evidence bundle and closes.
-
-### 01 Core mechanism
-
-How does the rival do the thing it is bought for? Give this worker the core mechanism questions the lead wrote at intake. Every run also answers: which APIs, frameworks and entitlements carry the mechanism; each surface it reaches (in the app, in other apps, system UI, other devices); what its main screens show and what each control does; the modes, limits and schedules a user can set; what lives on a server versus on device. List every extension and its job.
-
-### 02 Money
-
-Paywall vendor and entitlement layer; every product id with period, trial and price from the binary; the live listing's in-app purchase list; paywall placements and their triggers; offer codes, win-back, referral, gift, family and school plans; feature flags and experiment keys; which features are paid.
-
-### 03 Funnel and retention
-
-Onboarding screen by screen in order, from strings and flow names: questions asked, permission priming, projections, commitment steps, where the offer appears. Retention: notifications (count the kinds), streaks, scores, collectibles, reports, widgets, Live Activities, Focus filters. Mark any lookalike system alert or invented statistic.
-
-### 04 Stack
-
-Languages and UI frameworks, every third-party SDK with its job (analytics, attribution, crash, push, ads, AI), backend endpoints named in strings, localizations shipped, minimum OS, privacy manifest contents.
-
-### 05 Our app
-
-Read the repo in the working directory, and only that repo: every target and its job, what is offered free and paid, current prices and trial, onboarding steps, retention loops, SDKs, the glossary's banned words, and open decisions in the docs. File paths for each. This worker needs no REA.
+Workers run their reads in the foreground and leave the git tree as they found it: no `git stash`, `git reset` or `git checkout --`.

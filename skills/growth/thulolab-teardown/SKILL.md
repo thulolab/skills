@@ -1,81 +1,71 @@
 ---
 name: thulolab-teardown
-description: "Take a rival app apart from its decrypted IPA and plan against it: REA decode, content map, gap map, grilled decisions, polish plan. Research only."
+description: "Take one rival app apart from its decrypted IPA into a counted map of everything it decides for its user. Research only."
 disable-model-invocation: true
 ---
 
 # Rival teardown
 
-A teardown turns one rival app into the files the owner decides from: a content map (what the rival does), a gap map (what we lack, each row with a verdict and ending in a one-on-one comparison) and a polish plan (what to build, each item tied to a studio skill). It ends at the plan; the build starts later from `/to-spec`.
+A teardown maps **everything** one rival app decides for its user: what it asks, shows, charges, tracks, sends and remembers, and the logic behind each. It reads one version of one rival and ends at the map. Planning against the rival is `/thulolab-gap-plan`, run later on the finished folder.
 
-Accuracy is the product. Every name, number and example in the questions and the files comes from this run: the rival's IPA and listing, the repo in the working directory, and the owner's answers. Every claim carries an **evidence label** (CONFIRMED, INFERRED, UNKNOWN, defined in [DECODE.md](DECODE.md)). A **load-bearing** claim is one a decision would rest on, and it must reach CONFIRMED before the owner decides on it.
+**Counted.** Every area ends on a count: rows written over a **denominator** taken from the binary by a route that does not depend on the rows. An area is done at 100 percent, or when each missing unit is a row saying what was tried. [AREAS.md](AREAS.md) names each area's unit and denominator.
 
-**Grill** the owner whenever the work meets a fork they own, a load-bearing claim they may have seen for themselves, a platform limit that changes what they asked for, or a word that clashes with the app's glossary. That happens before, during and after the research, as often as the work needs. Every question follows the grilling rule in [GRILLING.md](GRILLING.md).
+**Sources.** Every name, number and example comes from this run: the rival's IPA, its live listing, the web research of step 3 and the owner's answers. The teardown reads no studio app.
 
-**The line**: research only. Learn what the rival does from its binary, listing and site, then write every screen, string, asset and price of our app from scratch. Quote at most a short phrase, describe its art and its decompiled logic in words, and put this line at the top of the README.
+**Labels.** Every claim carries one evidence label from [EVIDENCE.md](EVIDENCE.md). UNKNOWN is the last resort.
 
-**The source** is a decrypted IPA of the rival, read statically with REA (`reverse-engineer-anything`) on Ghidra. A teardown without one stops at intake.
+**The line**: research only. Learn what the rival does, then write every screen, string, asset and price of our own apps from scratch. Quote at most a short phrase, describe art and decompiled logic in words, and put this line at the top of the README.
+
+**Static.** This skill reads; it never launches the rival. What only a running app can show goes on the README's open device checks list.
+
+**Resumable.** The README's count table is the state of the run. A resumed run reads it and starts at the first area under 100 percent.
 
 ## Steps
 
 ### 1. Intake
 
-Grill the intake questions in GRILLING.md, then run the Decrypted gate in [DECODE.md](DECODE.md) on the IPA the owner gives.
+Ask the intake questions in [ASKING.md](ASKING.md). Run the Decrypted gate in [DECODE.md](DECODE.md) on the IPA the owner gives, then create the two folders in [OUTPUTS.md](OUTPUTS.md).
 
-Then write the **core mechanism** questions into the README stub: what this rival is bought for, turned into the questions brief 01 of DECODE.md must answer.
+Done when every executable reads `cryptid 0`, both folders exist, and the README stub names the rival with its App Store id and version, each source with its path or URL, the credit budget, the evidence store path, and the line.
 
-Done when every executable in the IPA reads `cryptid 0` and a README stub in the output folder (default `docs/research/<rival>/` on a `research/` branch) names the rival with its App Store id, our app and version, the decision this feeds, each source with its path or URL, the core mechanism questions, and the line.
+### 2. Inventory
 
-### 2. Scout, then ask
+Pass the REA and Ghidra gates in DECODE.md, asking the owner to install whichever is missing. The lead then takes the denominators: every row of the inventory table in DECODE.md, written to `inventory/` in the evidence store, one file per route.
 
-Run a small web search, five to ten queries, for sources the owner did not list: the rival's website and pricing page, help center, web checkout or quiz funnel, changelog, press and funding, job posts that name the stack, review and Reddit complaint themes, SDK trackers. Offer each find to the owner as a research item with what it would answer, its cost (queries, credits, time) and a recommendation. Run only the items the owner picks.
+Done when each area in AREAS.md has its denominator recorded in the README count table with the file it came from, or the words "no mechanical denominator" where AREAS.md says so.
 
-Done when the owner's picks are recorded in the README.
+### 3. Web research
 
-### 3. Decode
+Run the fixed set in [WEB.md](WEB.md) without asking. Stop for the owner only when the next query would pass the credit budget.
 
-Pass the REA and Ghidra gates in DECODE.md, asking the owner to install whichever is missing. Then read the IPA with REA as DECODE.md describes and dispatch its five subagents in the order it gives, each started with a fresh context window and given its brief: core mechanism, money, funnel and retention, stack, and the inventory of our own app. Meanwhile read the live App Store listing yourself for prices and the in-app purchase list, and run the owner's picks from step 2.
+Done when every source in WEB.md is read or marked absent with the queries tried, each figure carries ESTIMATE with its source and date, and `reviews.md` holds every theme with its count.
 
-Done when each report answers every question in its brief, every claim carries an evidence label with its path and REA Evidence ID, the REA session is exported to `/tmp` and closed, and the live listing prices, with the date read, sit beside any price found in the binary. The binary's `.storekit` file is a test superset of the prices the live listing sells.
+### 4. Areas
 
-### 4. Test the load-bearing claims
+Dispatch one subagent per worker in AREAS.md, each started with a fresh context window and given: its worker section, EVIDENCE.md, the REA rules in DECODE.md, the evidence store path, its denominators and the line. Follow the worker order in DECODE.md so REA's single target holds still. Each worker writes one file per area and returns its counts.
 
-List every load-bearing claim. Bring each INFERRED one to CONFIRMED by the cheapest route that works:
+Done when every area file exists, each row carries a label and its evidence, and the README count table shows rows over denominator for every area.
 
-1. The platform's own documentation: fetch the page and read availability and limits.
-2. The owner's own use of the rival: ask what they saw on their device.
-3. A device test: write the exact steps and leave it open.
+### 5. Maps
 
-The owner's device use is evidence the binary cannot give: ask what they saw, surface by surface, before a claim stays INFERRED.
+Build the three maps in [MAPS.md](MAPS.md) from the area files and the binary: the state machines, the decision map and the function map. Run `python3 -I scripts/count_functions.py` as MAPS.md describes.
 
-Done when every load-bearing claim is CONFIRMED with its source, demoted, or listed as a device test, and every platform limit that shapes scope is written down as the API, the platforms it runs on, what that rules out, and its doc link.
+Done when every flow has a machine, every decision source in MAPS.md has its rows, and the script prints 100 percent or lists each unassigned range with what was tried.
 
-### 5. Write the content map and gap map
+### 6. Pin the reviews
 
-Use the templates in [OUTPUTS.md](OUTPUTS.md). Each gap row gets a verdict: **Close** (build our own version), **Reframe** (meet the same need in our voice) or **Skip** (with the reason).
+Pin every praise and complaint theme in `reviews.md` to the screen, decision or machine it is about, by file and row.
 
-Done when every content map section is filled or marked not found, every gap row has a verdict and a reason, and the one-on-one comparison closes the gap map.
+Done when every theme is pinned or marked "about nothing in the map", with the count of each.
 
-### 6. Grill the decisions
+### 7. Close the unknowns
 
-Walk the decision questions in GRILLING.md, plus every fork steps 4 and 5 raised. Record each answer where the app keeps decisions: glossary terms in `CONTEXT.md`, setup decisions under its decisions heading, scope in the plan.
+Walk every UNKNOWN and INFERRED row. Raise each by the ladder in EVIDENCE.md: more code, the live listing, the web, then the owner. A row that only a running app can settle moves to the open device checks, with the exact steps to run.
 
-Done when every decision carries the owner's answer and the date, and every glossary clash is settled in `CONTEXT.md`.
+Done when every UNKNOWN row lists each rung tried, and every open device check names the screen to reach, what to look at and the row it would settle.
 
-### 7. Write the plan
+### 8. Hand back
 
-Sort the work into P0 (before 1.0), P1 (first month) and P2 (later). Each item cites its gap row, the rival evidence, build notes and the thulolab skill that governs the build. End with a do-not-copy list: dark patterns, invented social proof, trackers, and anything that clashes with the glossary.
+Fill the README from OUTPUTS.md: the count table, the open device checks, and one dated line per miss in this run naming the step it would change. Export the REA evidence bundle to the evidence store and close the binary. Commit the research folder on its branch and push. Summarise for the owner: the count table, the areas under 100 percent and why, and the open device checks. Offer `/thulolab-gap-plan`.
 
-Done when every Close and Reframe verdict maps to a plan item or a stated deferral, and every item names its skill.
-
-### 8. Store words
-
-Offer the ASO hand-off. If the owner takes it, give the rival to `thulolab-aso`: track it as a rival in Wow Keywords and RespectASO across the app's tracked markets, then run the keyword check under that skill's gates. Write job counts as the job reports them (phrases × markets), and record any server that failed to connect as an open gap.
-
-Done when the rival is tracked and the README links the first read, the owner said skip, or the gap is recorded.
-
-### 9. Hand back
-
-Rewrite the README's five-line answer so it matches the files, and add each miss from this run as a dated line under Misses, naming the step it would change. Commit the folder on the research branch and push. Summarise for the owner: the five lines, the open device tests, the decisions taken and the ones still open. Then offer `/to-spec` for the first P0 item.
-
-Done when the README carries the Misses lines and the branch is pushed.
+Done when the README carries the Misses lines, the bundle is in the evidence store and the branch is pushed.
