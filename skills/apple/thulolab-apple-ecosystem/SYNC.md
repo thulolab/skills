@@ -1,11 +1,11 @@
 # Sync
 
-Verified from Apple's SwiftData, CloudKit and Core Data pages, the iPhoneOS 27.2 SDK and Olivet, as of 2026-11-28, Xcode 27.2 (27B52). CHECK marks a fact to read at use time. Olivet never shipped CloudKit or SwiftData: those parts come from Apple's pages.
+Verified from Apple's SwiftData, CloudKit and Core Data pages, the iPhoneOS 27.2 SDK and house practice, as of 2026-11-28, Xcode 27.2 (27B52). CHECK marks a fact to read at use time. CloudKit and SwiftData have no studio precedent: those parts come from Apple's pages.
 
 ## Every app must
 
 1. **Start local.** Keep user data in the app's own store (`Codable` file or SwiftData), with an App Group copy for extensions. Add cross-device sync only when a feature needs it, chosen in setup.
-2. **Ship sync whole or delete it.** Olivet kept a `CloudSync` wrapper around iCloud key-value storage that nothing instantiated, with no iCloud entitlement anywhere, plus a "ready to enable" checklist. It rotted. Sync code lands in the same PR as its capability, its entitlement and its two-device test, or it stays out of the tree.
+2. **Ship sync whole or delete it.** A sync wrapper that nothing instantiates, with no entitlement behind it and a "ready to enable" checklist, rots. Sync code lands in the same PR as its capability, its entitlement and its two-device test, or it stays out of the tree.
 3. **Claim nothing the test has not shown.** Store copy never says progress survives reinstall until a two-device test passed on real devices.
 4. **Keep entitlements local.** The purchase cache is never taken from iCloud. StoreKit is the source of truth (see [COMMERCE.md](COMMERCE.md)).
 5. **Model sync as an explicit machine.** Call the Skill tool with `thulolab-state-machines` for the sync machine and its TLA+ model.
@@ -26,7 +26,7 @@ Ask when the choice is not obvious, recommending the smallest channel that meets
 ## iCloud key-value storage (small settings)
 
 - Add the iCloud capability with Key-value storage. CHECK the entitlement key by reading the `.entitlements` Xcode writes. The SDK has `NSUbiquitousKeyValueStore` and the notification `NSUbiquitousKeyValueStoreDidChangeExternallyNotification` with reasons for server change, initial sync, quota violation and account change.
-- CHECK the total size and per-key limits on the `NSUbiquitousKeyValueStore` page. Olivet's checklist called for a 1 MB limit test.
+- CHECK the total size and per-key limits on the `NSUbiquitousKeyValueStore` page, and test at the limit.
 - Handle each change reason, including account change and quota violation, in one place.
 - Test on two devices signed into one iCloud account.
 
@@ -114,9 +114,9 @@ Done when two real devices on one iCloud account show an insert, an edit and a d
 WatchConnectivity mirrors phone state to the Watch without the cloud. Its limits matter more than its API:
 
 - Application context replaces the previous dictionary and carries state, not history.
-- Olivet's payload grew to about 101 KB and every update failed silently until it was cut to about 54 KB per language. CHECK Apple's current size limit (Olivet's team used 64 KB, and no fetched Apple page confirmed it), and keep a budget test.
+- A payload over the limit fails every update silently. CHECK Apple's current size limit (64 KB is the house working number, and no fetched Apple page confirmed it), and keep a budget test.
 - With only one session active, transfers happen opportunistically in the background.
-- Paired simulators did not activate the session in Olivet, so real sync needs a physical watch.
+- Paired simulators were observed not to activate the session, so real sync needs a physical watch.
 
 The activation rules, the budget test and the debug seeding path are in [WATCH.md](WATCH.md). Move to SwiftData with CloudKit only when the Watch must work without the phone or the data must also reach iPad and Mac.
 

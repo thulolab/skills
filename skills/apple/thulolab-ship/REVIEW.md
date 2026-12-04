@@ -34,7 +34,7 @@ The consent rules are owned by `thulolab-apple-ecosystem` (TELEMETRY.md); call t
 
 ## Privacy declaration
 
-Keep the App Privacy declaration file in the repo (olivet: `store/privacy.json`) and `PrivacyInfo.xcprivacy` in step. Olivet drifted: its declaration listed crash, performance and diagnostic data its manifest lacked, and both must list them. Add a test that compares the two lists. Applying the declaration through `asc web privacy` needs a fresh Apple web session and a code from a trusted device, so the user runs it. EU trader status is set by hand in App Store Connect. A policy page that describes integrations that do not exist is a defect; describe what ships.
+Keep the App Privacy declaration file in the repo (`store/privacy.json` in the studio layout) and `PrivacyInfo.xcprivacy` in step. Both list the same data types, crash, performance and diagnostic data included. Add a test that compares the two lists. Applying the declaration through `asc web privacy` needs a fresh Apple web session and a code from a trusted device, so the user runs it. EU trader status is set by hand in App Store Connect. A policy page that describes integrations that do not exist is a defect; describe what ships.
 
 ## Accessibility Nutrition Labels
 
@@ -43,17 +43,17 @@ Declare support only for what was verified on the app's common tasks. Re-evaluat
 ## Paywall and purchases
 
 - Walk four questions on each paywall: where it appears, what the user knows at that point, what action is available, how they recover a purchase.
-- Show the billed price most prominently and the trial secondarily. This is olivet's rule from its monetization audit; Apple's wording is not confirmed here. Check at use time in Apple's auto-renewable subscription guidance (developer.apple.com, App Store Connect Help) and quote the page in the PR.
+- Show the billed price most prominently and the trial secondarily. This is a house rule; Apple's wording is not confirmed here. Check at use time in Apple's auto-renewable subscription guidance (developer.apple.com, App Store Connect Help) and quote the page in the PR.
 - Terms of Use (Apple's standard EULA or your own) and the privacy policy link from the offer and the description. Restore Purchases and Manage Subscription live in Settings.
 - StoreKit 2 owns entitlements: check `Transaction.currentEntitlements` at every launch and after each purchase. Wrap `AppStore.sync()` in a timeout, since it has been seen to hang.
 - Test in sandbox: success, cancellation, missing products, restore after reinstall, expiry, refund. A production bug once blocked every paying customer on launch day; the fix waited two days for review.
 - Settle the free and paid split before 1.0 and never move a free feature behind the wall. Content a user already paid for keeps working after expiry or refund.
-- Changing an existing app to a subscription model: existing users keep what they had. Olivet's answer was an early-walker rule that reads the first-install record from the App Store; a sandbox install reports version 1.0, so say so in the notes.
+- Changing an existing app to a subscription model: existing users keep what they had. Find them by reading the first-install record from the App Store; a sandbox install reports version 1.0, so say so in the notes.
 - Leading with "free" in copy is a review risk; lead with the billed price.
 
 ## Review notes
 
-Limit 4,000 characters, as seen in olivet's use; confirm with `asc metadata validate`. This file owns the limit. Cover, in this order:
+Limit 4,000 characters, as observed; confirm with `asc metadata validate`. This file owns the limit. Cover, in this order:
 
 1. Sign-in: none, or the demo account.
 2. What to try, in two sentences.

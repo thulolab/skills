@@ -7,9 +7,9 @@ Step 6 of [SKILL.md](SKILL.md). HIG statements are quoted from "Playing audio" a
 - In silent mode a device plays only audio people explicitly start, such as media playback and alarms. People want to silence nonessential sounds: keyboard clicks, sound effects, game soundtracks, audible feedback.
 - Effects use the ambient category with mix-with-others. It follows the silent switch and mixes with other apps.
 - Reading, spoken audio and media use the playback category with the spoken-audio mode. It ignores the silent switch and keeps playing in the background.
-- After reading ends, return to ambient with mix-with-others. Olivet does this in SoundPlayer and ReadingContent.
+- After reading ends, return to ambient with mix-with-others.
 - Start a session when ready to play, since starting one silences other sources such as a car radio.
-- Adjust levels in the files, never the overall volume. Olivet plays every cue at volume 1.0.
+- Adjust levels in the files, never the overall volume. Play every cue at volume 1.0.
 - Permit rerouting to headphones, AirPods and the car.
 
 ## Switches

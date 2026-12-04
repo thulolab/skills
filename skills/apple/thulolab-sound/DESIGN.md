@@ -1,32 +1,32 @@
 # Design and generate
 
-Steps 2 and 3 of [SKILL.md](SKILL.md). The numbers are olivet's shipped set (Tools/sounds in the olivet repo), kept as starting defaults. Where a number comes from olivet's own README rather than Apple, it says house default.
+Steps 2 and 3 of [SKILL.md](SKILL.md). The numbers are house defaults measured on one shipped set, kept as starting values. A number that is the studio's rather than Apple's says house default.
 
 ## Choose the scale
 
-Estimate the key of every music bed the app plays (a chromagram per track; olivet's `Tools/sounds/estimate_key.py` is the precedent). Choose the scale whose notes fit inside the most beds.
+Estimate the key of every music bed the app plays (a chromagram per track). Choose the scale whose notes fit inside the most beds.
 
-Olivet's five beds sit in F, A minor, E flat, A flat and E. It chose C major pentatonic (C D E G A, the same notes as A minor pentatonic). All five notes sit inside F major, so no order of notes clashes with itself, and over the other three beds a quiet pentatonic bell passes as colour. Listen once over every bed before accepting the choice.
+A pentatonic scale is the safe pick: no order of its notes clashes with itself, and over a bed in another key a quiet pentatonic bell passes as colour. The starting values below use C major pentatonic (C D E G A, the same notes as A minor pentatonic); transpose them to the scale chosen here. Listen once over every bed before accepting the choice.
 
 ## Cue roles and starting values
 
-| Role | Olivet cue | Length | Content | Target momentary max |
+| Role | Use | Length | Content | Target momentary max |
 | --- | --- | --- | --- | --- |
 | tick | one marimba note per gesture step | 105 ms | C5 (523 Hz) up to E6, eight notes, wraps after the eighth | -37.0 LUFS, every tick matched |
-| hint | soft glow | 1.1 s | bell on G5, then D6 0.14 s later | -25.7 LUFS |
-| chime | word found | 0.95 s | bells G4 C5 E5, last note rings | -22.7 LUFS |
-| finish | puzzle complete | 1.5 s | C5 E5 G5 A5 C6, then a C major chord | -20.7 LUFS |
+| hint | a hint appears | 1.1 s | bell on G5, then D6 0.14 s later | -25.7 LUFS |
+| chime | a small success | 0.95 s | bells G4 C5 E5, last note rings | -22.7 LUFS |
+| finish | the task completes | 1.5 s | C5 E5 G5 A5 C6, then a C major chord | -20.7 LUFS |
 
-- Targets come from this table. A rival's Mmax measured from a screen recording sits on that recording's own level scale, so a rival row sets only spacing and shape between cues (Wait Upon's first lamp set copied Opal's absolute numbers and the owner heard nothing).
+- Targets come from this table. A rival's Mmax measured from a screen recording sits on that recording's own level scale, so a rival row sets only spacing and shape between cues (a set built on a rival's absolute numbers came out too quiet to hear).
 - Order: ticks quietest, then hint, chime, finish. The finish sits 2 dB over the chime.
 - A wrong action stays silent.
-- A single 105 ms tick reads about 16 dB under the chime on the momentary measure, because it fills a fraction of the 400 ms window. A run of two or three ticks adds about 4 dB. Olivet kept the balance; judge it by ear in step 5.
-- Peaks stay at most -6 dBFS. Olivet's loudest, the finish, peaks at -8.4.
+- A single 105 ms tick reads about 16 dB under the chime on the momentary measure, because it fills a fraction of the 400 ms window. A run of two or three ticks adds about 4 dB. Judge the balance by ear in step 5.
+- Peaks stay at most -6 dBFS.
 
 ## Recipe (house defaults)
 
 - Ticks: a sine at the note plus one quiet partial an octave up at 0.10 of the amplitude, fast exponential decay.
-- Bells: sines at exactly 1x, 2x and 3x the note, the upper two dying faster. Exact harmonics sound smooth; olivet's first bell used 2.76x and 5.4x partials and rated rough.
+- Bells: sines at exactly 1x, 2x and 3x the note, the upper two dying faster. Exact harmonics sound smooth; inharmonic partials such as 2.76x and 5.4x rate rough.
 - Slow attacks. Measured 10 to 90 percent rise: ticks 9 to 10 ms, chimes 21 to 29 ms. The first ticks rose in 3 ms and read as clicks.
 - Keep the main energy between 400 Hz and 2 kHz. Phone speakers cut below about 300 Hz and ageing ears lose highs.
 - Keep the 2.5 to 5 kHz band at least 26 dB under the body. The ear is most sensitive and tires fastest around 2 to 5 kHz.

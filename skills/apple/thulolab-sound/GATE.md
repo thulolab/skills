@@ -27,8 +27,8 @@ Every role also meets these:
 
 | Check | Limit |
 | --- | --- |
-| Sample peak | at most -6 dBFS (olivet's gate) |
-| True peak | at most -6 dBTP (starting default of this skill, olivet gated sample peak only) |
+| Sample peak | at most -6 dBFS (house default) |
+| True peak | at most -6 dBTP (starting default of this skill) |
 | Energy above 8 kHz | at most -50 dB under the whole file |
 | First and last sample | within 0.001 of zero |
 | 2.5 to 5 kHz band against the louder of the 250 to 1000 Hz and 1 to 2.5 kHz bands | at most -25.5 dB |
@@ -36,9 +36,9 @@ Every role also meets these:
 | Spectral centroid | 500 to 1400 Hz |
 | Role order | mean Mmax rises tick, hint, chime, finish |
 
-Where the numbers come from. Olivet's point values are -37.0, -25.7, -22.7 and -20.7 LUFS; the profile's plus or minus 1.5 LU range around each is a tolerance this skill chose. The band limit is olivet's 26 dB with 0.5 dB of measurement slack, because olivet's tick-8 measures -26.0. The roughness limit is olivet's 0.07 with slack, because its finish measures 0.068. The true-peak ceiling and the centroid range are the skill's choices from olivet's measured spread (525 to 1322 Hz).
+Where the numbers come from. The point values -37.0, -25.7, -22.7 and -20.7 LUFS are house defaults measured on one shipped set; the profile's plus or minus 1.5 LU range around each is a tolerance this skill chose. The band limit is the house 26 dB with 0.5 dB of measurement slack. The roughness limit is the house 0.07 with slack. The true-peak ceiling and the centroid range are the skill's choices from that set's measured spread (525 to 1322 Hz).
 
-Checked on olivet's shipped set, read only: all eleven files pass, and the measured Mmax, centroid and band numbers match olivet's own README to 0.1.
+The gate was checked on that shipped set: all eleven files pass.
 
 ## When a check fails
 

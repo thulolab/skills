@@ -22,14 +22,14 @@ echo $?
 grep -E "error:|\*\* TEST BUILD" .logs/build.log
 ```
 
-- Build signed whenever UI tests run. An unsigned UI test runner was blocked on a fresh simulator install in the olivet logs ("blocked to protect your Mac"). Add `CODE_SIGNING_ALLOWED=NO` only for builds that run no UI tests.
+- Build signed whenever UI tests run. An unsigned UI test runner was blocked on a fresh simulator install ("blocked to protect your Mac"). Add `CODE_SIGNING_ALLOWED=NO` only for builds that run no UI tests.
 - Without xcslot installed: drop `xcslot` and add `-derivedDataPath .build/dd-<slug>`, one directory per worktree so parallel agents never share the default DerivedData lock.
 - Fresh DerivedData builds hung on "Resolve Package Graph" when several ran at once. Reuse the packages: `-clonedSourcePackagesDirPath <dd>/SourcePackages -skipPackageUpdates -disableAutomaticPackageResolution`.
 - Watch targets: `-destination "generic/platform=watchOS Simulator"` with the watch scheme, build only.
 
 ## Step 2: unit tests
 
-Package first. Domain rules live in a Swift package so this run takes under a second in olivet:
+Package first. Domain rules live in a Swift package so this run takes under a second:
 
 ```
 xcslot run -- swift test --package-path Packages/<Core> > .logs/package-tests.log 2>&1
@@ -62,16 +62,16 @@ A typo in `-only-testing` can leave zero tests that still exit 0. Treat a count 
 - Select with `-only-testing:<Target>/<Suite>/<test>`. The identifier form for a Swift Testing function (with or without `()`) is check-at-use: read it from the `-enumerate-tests` output.
 - Long lists go in a response file: `-only-testing @.logs/only.txt`, one identifier per line (listed in `xcodebuild -help`).
 - UI tests that need the simulator to themselves run serially: add `-parallel-testing-enabled NO` when they flake.
-- Test plans: `xcodebuild -showTestPlans` lists them, `-testPlan <name>` selects one. Olivet has none, so the pack states no plan layout. Check at use whether XcodeGen's scheme config supports `testPlans` for your version.
+- Test plans: `xcodebuild -showTestPlans` lists them, `-testPlan <name>` selects one. The pack states no plan layout. Check at use whether XcodeGen's scheme config supports `testPlans` for your version.
 - Environment into the UI test runner: prefix with `TEST_RUNNER_` (example `TEST_RUNNER_STORE_TAKES=1`).
 
 ## One simulator at a time
 
 One agent runs one simulator at a time ([SIMULATORS.md](SIMULATORS.md), Cap of 2 booted). Run `-only-testing` lists one after the other.
 
-## Timings, olivet, as of 2026-11-28
+## Timings, as of 2026-11-28
 
-Use as budgets: a run far above these is a signal to look, not to retry.
+Observed on one app. Use as budgets: a run far above these is a signal to look, not to retry.
 
 | Run | Size | Time |
 |---|---|---|
@@ -80,7 +80,7 @@ Use as budgets: a run far above these is a signal to look, not to retry.
 | UI tests, one half | 6 tests | about 223 s |
 | UI tests, other half | 7 tests | about 478 s |
 | Posture-agnostic Duo UI tests | 3 tests | about 40 s |
-| Cold build, xcslot benchmark (IceCubesApp, 1,510 Swift files) | fresh worktree | 85 s, then 3.9 s in a warm slot |
+| Cold build, xcslot benchmark (an open-source app, 1,510 Swift files) | fresh worktree | 85 s, then 3.9 s in a warm slot |
 
 UI tests ran slow enough that the owner asked for them faster. Keep the UI set small, and cover logic in the package.
 

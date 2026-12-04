@@ -7,7 +7,7 @@ As of 2026-11-28, Xcode 27.2 (27B52). Sizes are from App Store Connect's screens
 - One to ten screenshots per device size, in jpeg, jpg or png.
 - No alpha channel or transparency. Flatten before upload.
 - When the interface is consistent across device sizes and languages, the highest required resolution is enough; App Store Connect scales it down.
-- Screenshots show the app in use (guideline 2.3.3). House rule from olivet's notes, not Apple's wording: more than half of a set shows the app in use, and exactly half does not pass. Nine slides with four text frames and five app frames passes; ten alternating fails.
+- Screenshots show the app in use (guideline 2.3.3). House rule, not Apple's wording: more than half of a set shows the app in use, and exactly half does not pass. Nine slides with four text frames and five app frames passes; ten alternating fails.
 - Only the first three show in search results, so each sells alone.
 - Build sets per language, not per locale: es-MX and es-ES share one set, as do pt-BR and pt-PT, and fr-FR and fr-CA.
 - Never resize a store screenshot. Check dimensions before and after every cleaning step: `sips -g pixelWidth -g pixelHeight <file>`. A re-encode that upscaled 1320x2868 files had to be undone.
@@ -57,6 +57,6 @@ Done when every required slot validates for every shipped language and the first
 ## Product page and preview videos
 
 - App previews may only be video screen captures of the app itself (2.3.4). No device frames.
-- Olivet's creative specs: header 3840x1646 and search results 3840x2560, 15 s, 60 fps, H.264, silent, seamless loop (the period divides 15 s). Check the current spec on Apple's page before rendering.
+- House creative specs: header 3840x1646 and search results 3840x2560, 15 s, 60 fps, H.264, silent, seamless loop (the period divides 15 s). Check the current spec on Apple's page before rendering.
 - Upload to the Asset Library, then place, then they go to review with the version. Upload does not place and place does not publish. If an upload times out while Apple processes it, look in the Asset Library before uploading again. Set `ASC_UPLOAD_TIMEOUT=40m` for large files.
 - Re-render icon-bearing videos after an icon change.

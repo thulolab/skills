@@ -24,14 +24,14 @@ Read the `reverse-engineer-anything` skill's SKILL.md and follow it; this sectio
 
 - **Ghidra, named.** Open every executable with `open_binary` and `provider_id: "ghidra"`, so auto routing never lands on another engine.
 - **Static only.** Read files, metadata and pseudocode. The runtime tools (`observe_native_calls`, `observe_native_ui`, `capture_native_ui_scenario`) launch the rival, so they stay out of a teardown.
-- **Cold import.** Ghidra's first query on a large app binary (Opal's was 83 MB) runs import and auto-analysis and can pass the 330 second default. Follow the skill's Ghidra startup deadline recovery instead of reopening.
+- **Cold import.** Ghidra's first query on a large app binary (tens of MB) runs import and auto-analysis and can pass the 330 second default. Follow the skill's Ghidra startup deadline recovery instead of reopening.
 - **Retained evidence.** Work summary-first and cite each claim's REA Evidence ID beside its label. Export the bundle with `export_evidence_bundle` to `/tmp/<rival>-research/rea-evidence.bundle` before `close_binary`.
 
 | Want | REA route |
 |---|---|
 | Targets and extensions | `open_binary` on the IPA, `inspect_artifact` with `detail: "summary"`, then `project_apple_application_graph` |
 | Keys, URL schemes, permissions | `open_bundle_resources` on the `.app`, then `inspect_plist` on each `Info.plist` |
-| Entitlements | `inspect_signature` on each executable (Family Controls, App Group, network extension, push) |
+| Entitlements | `inspect_signature` on each executable (App Group, push, and each capability the core mechanism needs) |
 | Linked frameworks and imported API | `inspect_macho` summary, then its `dependencies` and `imports` facets per executable |
 | Type and flow names | `analyze_swift_types`, `get_objc_classes`, `demangle_swift` |
 | How a feature works | `search_strings` for a UI phrase or API name, `xrefs` to its users, `analyze_function` on each |
@@ -51,7 +51,7 @@ Every claim in every report carries one label, its evidence path and its REA Evi
 - **INFERRED**: put together from confirmed parts (an import plus a UI string suggests how they connect).
 - **UNKNOWN**: looked for and not found, with where you looked.
 
-An absence is CONFIRMED only when the framework is missing from the `dependencies` and `imports` of every executable and REA reports that coverage as complete. With partial coverage it stays UNKNOWN. This is how "no NetworkExtension, so no DNS or VPN blocking" was proven for Opal.
+An absence is CONFIRMED only when the framework is missing from the `dependencies` and `imports` of every executable and REA reports that coverage as complete. With partial coverage it stays UNKNOWN.
 
 ## Subagent briefs
 
@@ -63,9 +63,9 @@ Order, so REA's single target holds still:
 2. Workers 02, 03, 04 and 05 run in parallel. They query the open target and leave `open_binary` and `close_binary` to the lead. Each ends its report with the questions only an extension can answer.
 3. Worker 01 runs alone after them. It owns the session: it opens each `.appex` executable in turn, answers its own brief and the extension questions the others left, then the lead exports the evidence bundle and closes.
 
-### 01 Enforcement
+### 01 Core mechanism
 
-How does the rival stop the thing it stops? For a blocker: which APIs block apps, categories and websites (Screen Time `shield`, `webContent.blockedByFilter`, NetworkExtension, DNS, VPN, MDM); how a site is tied to an app; what the block screen shows and what each button does; strictness tools (uninstall lock, clock lock, PIN, hard modes, passes); schedules, usage thresholds and monitor counts; what lives on a server versus on device. List every extension and its job.
+How does the rival do the thing it is bought for? Give this worker the core mechanism questions the lead wrote at intake. Every run also answers: which APIs, frameworks and entitlements carry the mechanism; each surface it reaches (in the app, in other apps, system UI, other devices); what its main screens show and what each control does; the modes, limits and schedules a user can set; what lives on a server versus on device. List every extension and its job.
 
 ### 02 Money
 
@@ -81,4 +81,4 @@ Languages and UI frameworks, every third-party SDK with its job (analytics, attr
 
 ### 05 Our app
 
-Read our repo, not the IPA: every target and its job, what is guarded or offered free and paid, current prices and trial, onboarding steps, retention loops, SDKs, the glossary's banned words, and open decisions in the docs. File paths for each. This worker needs no REA.
+Read the repo in the working directory, and only that repo: every target and its job, what is offered free and paid, current prices and trial, onboarding steps, retention loops, SDKs, the glossary's banned words, and open decisions in the docs. File paths for each. This worker needs no REA.

@@ -1,10 +1,10 @@
 # Targets
 
-As of 2026-11-28, Xcode 27.2 (27B52). Snippets generate cleanly with XcodeGen 2.48.0, and the extension, clip and Background Assets keys follow Olivet's working `project.yml`. Nothing here was built or run on a device. Replace `Studio` and `com.thulolab.studio` with the app. Facts marked CHECK are not backed by a fetched Apple page: read the named source at use time before stating them.
+As of 2026-11-28, Xcode 27.2 (27B52). Snippets generate cleanly with XcodeGen 2.48.0, and the extension, clip and Background Assets keys come from a shipped build. Nothing here was built or run on a device. Replace `Studio` and `com.thulolab.studio` with the app. Facts marked CHECK are not backed by a fetched Apple page: read the named source at use time before stating them.
 
 ## Every app must
 
-1. Keep `project.yml` the only definition of targets, entitlements and Info keys. Never hand-edit the `.xcodeproj`. Verify every claim about the app against `project.yml`, never against prose checklists (Olivet's checklists said "no crash reporter" and "iOS 16" long after both were false).
+1. Keep `project.yml` the only definition of targets, entitlements and Info keys. Never hand-edit the `.xcodeproj`. Verify every claim about the app against `project.yml`, never against prose checklists, which go stale.
 2. Put one App Group `group.com.thulolab.<app>` in the entitlements of the app, every extension, the Watch app and the watch widgets. The App Clip is the one target that stays out: a clip cannot share a group.
 3. Repeat `CFBundleShortVersionString: $(MARKETING_VERSION)`, `CFBundleVersion: $(CURRENT_PROJECT_VERSION)` and `CFBundleLocalizations` in the Info properties of every target.
 4. Set `SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD`, `SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD` and `TARGETED_DEVICE_FAMILY` once under `settings.base` so extensions and the clip agree with the app.
@@ -12,7 +12,7 @@ As of 2026-11-28, Xcode 27.2 (27B52). Snippets generate cleanly with XcodeGen 2.
 6. Give every target its own String Catalog (`Localizable.xcstrings`), plus `InfoPlist.xcstrings` and `AppShortcuts.xcstrings` in the app, with `LOCALIZATION_PREFERS_STRING_CATALOGS: YES` and `SWIFT_EMIT_LOC_STRINGS: YES`.
 7. Add a Release pre-build script that fails on a missing or placeholder vendor key (snippet below). A Release without the Superwall key once sold through the fallback page while Superwall saw nothing.
 8. Follow the system language. An in-app language override forces widgets, intents, notifications and the watch payload to carry the chosen language by hand. Keep an override only when the content itself is language-bound.
-9. Design adaptive layout (size class and width, never idiom) from day one. Olivet's iPhone Duo work paid for its iPad pass. Call the Skill tool with `thulolab-swiftui` for the layout rules.
+9. Design adaptive layout (size class and width, never idiom) from day one. Layout that adapts across iPhone Duo postures already fits iPad. Call the Skill tool with `thulolab-swiftui` for the layout rules.
 
 Done when `xcodegen generate` succeeds and `xcodebuild -scheme <each> build` passes for every scheme.
 
@@ -253,11 +253,11 @@ Done when each extension builds under its own scheme and a device run shows its 
         PRODUCT_BUNDLE_IDENTIFIER: com.thulolab.studio.assets
 ```
 
-Info keys Olivet set on the host app: `BAManifestURL`, `BAInitialDownloadRestrictions` with `BADownloadAllowance`, `BAEssentialDownloadAllowance` and `BADownloadDomainAllowList`, plus `BAMaxInstallSize` and `BAEssentialMaxInstallSize`. Olivet's values were 150000000 total and 40000000 essential for a narration pack. Size yours from the real pack. CHECK the current limits in App Store Connect help under "Apple-hosted asset pack size limits".
+Info keys on the host app: `BAManifestURL`, `BAInitialDownloadRestrictions` with `BADownloadAllowance`, `BAEssentialDownloadAllowance` and `BADownloadDomainAllowList`, plus `BAMaxInstallSize` and `BAEssentialMaxInstallSize`. Size the two max values, in bytes, from the real pack. CHECK the current limits in App Store Connect help under "Apple-hosted asset pack size limits".
 
-- Check a SHA-256 against the manifest, then unpack into the App Group (Olivet linked `libAppleArchive`).
+- Check a SHA-256 against the manifest, then unpack into the App Group (link `libAppleArchive` for an Apple Archive pack).
 - Guideline 4.2.3(ii): when the app needs a download to work at first launch, disclose the size and prompt first. Keep a fallback so the app works without the pack.
-- Olivet's extension uses the point id in the snippet. CHECK it against the template Xcode generates when you add the target.
+- CHECK the point id in the snippet against the template Xcode generates when you add the target.
 
 Done when the extension builds, a first launch without the pack uses the fallback, and a first launch with the pack passes the SHA-256 check.
 
@@ -298,11 +298,11 @@ Done when the extension builds, a first launch without the pack uses the fallbac
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) APP_CLIP
 ```
 
-1. Match the parent's device families. The clip must run on every device the parent runs on (Olivet fixed this in a commit named for it).
+1. Match the parent's device families. The clip must run on every device the parent runs on.
 2. Keep the clip out of the App Group, Firebase, Superwall, intents, CarPlay and the watch bridge. It sells nothing: a locked item shows Apple's Get overlay.
 3. Treat the `excludes` list as a hard list. A new file under `Studio/` compiles into the clip unless it is excluded or compiles out under `APP_CLIP`. Add a CI check that prints the clip's source list and fails on any file not named in the review.
 4. Serve one apple-app-site-association file that carries both `applinks` and `appclips` for the domain.
-5. CHECK the size limit (Olivet cited 100 MB for iOS 17 and later, about 22 MB for its release clip) in App Store Connect help, and test the experience through TestFlight and App Store Connect's "Test an App Clip experience".
+5. CHECK the size limit (100 MB for iOS 17 and later is the house working number) in App Store Connect help, and test the experience through TestFlight and App Store Connect's "Test an App Clip experience".
 6. Give the clip a no-op telemetry type (`#if APP_CLIP`) so nothing is collected.
 
 Done when the clip builds, its printed source list names only reviewed files, and the TestFlight App Clip experience launches.

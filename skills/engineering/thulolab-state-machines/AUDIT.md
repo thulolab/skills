@@ -6,7 +6,7 @@ Use this on an existing repo. The job: find every implicit machine, convert it t
 
 > Find all of the implicit state machines in my app and convert them to explicit state machines. Make the best decision that elevates the user experience (UX), developer experience (DX) and agent experience (AX), without breaking anything. Convert the whole app, use proper subagents with proper models, and from now on always use explicit state machines.
 
-Add the word the olivet run learned late: **exhaustive**. A first pass that only says "explicit" keeps catch-all defaults and tasks beside the state, and needs a second audit.
+Add the word **exhaustive**. A first pass that only says "explicit" keeps catch-all defaults and tasks beside the state, and needs a second audit.
 
 ## Phases
 
@@ -19,7 +19,7 @@ Add the word the olivet run learned late: **exhaustive**. A first pass that only
 
 ## Detection signals
 
-Run these from the repo root. Each hit is a candidate, not a verdict. `git ls-files` scopes every search to tracked source, so build folders, `node_modules` and package checkouts stay out (a search over `.` took three minutes in olivet and hit vendored code). Each command ran against olivet without error, and the two ast-grep patterns matched a fixture that should hit.
+Run these from the repo root. Each hit is a candidate, not a verdict. `git ls-files` scopes every search to tracked source, so build folders, `node_modules` and package checkouts stay out (a search over `.` runs for minutes and hits vendored code). Each command ran against a real app repo without error, and the two ast-grep patterns matched a fixture that should hit.
 
 1. Bool flags named like phases. Files with 2 or more are candidates: flags that must stay in sync.
 
@@ -95,7 +95,7 @@ Second table: `Name | File:line | Why it stays` for each single sheet flag, sing
 
 Rank by live bug first, then value, then size. Order layers lowest risk first, so the stack lands the easy wins before the purchase and playback machines.
 
-Concrete value check from olivet: 17 real machines and about 22 single toggles left alone. The conversions fixed roughly 10 live bugs, among them a reader that did not resume after a phone call, a tap on Yearly while prices were loading, a watch complication that showed a 0 streak after midnight, and an App Clip spinner that never ended after a failed load.
+Expect more single toggles left alone than machines converted. The conversions surface live bugs of these shapes: playback that does not resume after a phone call, a tap that lands while prices are loading, a count that reads 0 after midnight, a spinner that never ends after a failed load.
 
 ## Questions to ask before converting
 
@@ -114,13 +114,13 @@ Per layer, in its own worktree:
 2. Keep the old reducer as a `reference` in the test, then write the explicit machine from [SWIFT-SHAPE.md](SWIFT-SHAPE.md) or [TS-SHAPE.md](TS-SHAPE.md).
 3. Add the table test and the BFS from [PROVING.md](PROVING.md). Add a TLA+ model for purchase, entitlement and sync.
 4. Run the layer's tests only. Run the full UI suite and argent flows once, at the top of the stack. Call the Skill tool with `thulolab-verify` for the build-for-testing recipe and the simulator rules.
-5. Declare every behaviour change in the PR body: name the old behaviour, the new one and why. In olivet two small changes were declared (a stray touch-end no longer selects the top-left letter; a VoiceOver tap mid-drag cancels the drag).
+5. Declare every behaviour change in the PR body: name the old behaviour, the new one and why. Small ones count: a stray touch-end that no longer selects anything, a VoiceOver tap mid-drag that now cancels the drag.
 
 Worker brief, always: start each worker with a fresh context window, never a fork of this conversation; never run `git stash`, `git reset` or `git checkout --`; run verification in the foreground; the machine is exhaustive with no `default:`; no task kept beside the state; use the named simulator and its UDID.
 
 ## Review
 
-After the stack is up, give a fresh reviewer the top of the stack with no earlier conclusions. In olivet this found no blockers, 6 should-fix items and 3 suspected ones. Fix the should-fix items in the layer they belong to. Call the Skill tool with `code-review` for the two-axis review.
+After the stack is up, give a fresh reviewer the top of the stack with no earlier conclusions. Fix the should-fix items in the layer they belong to. Call the Skill tool with `code-review` for the two-axis review.
 
 ## Re-audit until zero drift
 
@@ -134,7 +134,7 @@ Run the survey again from scratch, as if the first pass had not happened. Check 
 - A state or event case the table test does not name.
 - A new implicit machine in code written since the first pass.
 
-Fix findings as new layers, then audit again. Stop when one full pass finds none. In olivet the second pass found drift and 9 more spots, and a third round followed.
+Fix findings as new layers, then audit again. Stop when one full pass finds none. Expect the second pass to find drift and new spots.
 
 ## Umbrella issue
 

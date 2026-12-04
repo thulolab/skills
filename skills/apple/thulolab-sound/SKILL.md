@@ -3,7 +3,7 @@ name: thulolab-sound
 description: "Sound for Apple apps: study rivals, design, generate, gate by measurement, sign off by ear. Use when adding or changing sound effects, adding music or a soundtrack, or choosing an audio session category."
 ---
 
-Sound ships through a measured gate and a human ear, in that order. The gate catches what numbers can catch; the ledger records the listening that numbers cannot replace (olivet's first two sets passed synthesis checks and the owner still asked for 4 dB less).
+Sound ships through a measured gate and a human ear, in that order. The gate catches what numbers can catch; the ledger records the listening that numbers cannot replace (a set can pass every synthesis check and the owner still asks for 4 dB less).
 
 Run the script with `uv run --with numpy python -I <this folder>/scripts/sound_gate.py <command>`. It needs `ffmpeg` and `uv`. The system pythons carry no numpy, so `uv` supplies it.
 
@@ -24,4 +24,4 @@ A changed or added file returns to step 4. A changed profile needs the user's ye
 
 - Call the Skill tool with `thulolab-ship` before release; its step 5 accepts an incomplete ledger only when sounds are off by default.
 - Call the Skill tool with `thulolab-swiftui` for haptics (HAPTICS.md) and Reduce Motion behaviour inside views.
-- Call the Skill tool with `thulolab-state-machines` when the pitch or cue choice is a rule over events (olivet's rising tick is a pure state enum with a unit test).
+- Call the Skill tool with `thulolab-state-machines` when the pitch or cue choice is a rule over events (a rising tick is a pure state enum with a unit test).

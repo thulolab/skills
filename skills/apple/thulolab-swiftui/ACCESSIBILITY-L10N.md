@@ -6,7 +6,7 @@ The baseline for every screen. Apple's `swiftui-specialist` localization referen
 
 ### Dynamic Type
 
-- Test through the largest accessibility size (AX5), on the smallest supported phone. One shipped puzzle screen collapsed its word list to zero height near AX3 and could not scroll, and a sheet clipped at AX5. Neither had a test at an accessibility size.
+- Test through the largest accessibility size (AX5), on the smallest supported phone. One shipped screen collapsed its list to zero height near AX3 and could not scroll, and a sheet clipped at AX5. Neither had a test at an accessibility size.
 - Switch layout at `dynamicTypeSize.isAccessibilitySize`: stack buttons, scroll the details.
 - Pin the essential controls and the fixed surface; put title, status and lists in a `ScrollView` below.
 - Never wrap a drag surface in a `ScrollView`. It steals the drags.

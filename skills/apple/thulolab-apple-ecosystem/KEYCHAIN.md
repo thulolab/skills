@@ -1,6 +1,6 @@
 # Keychain
 
-Verified from Apple's Keychain Services pages and the iPhoneOS 27.2 SDK, as of 2026-11-28, Xcode 27.2 (27B52). CHECK marks a fact to read at use time. Olivet has no Keychain precedent: it has no account and keeps its entitlement cache in a state file.
+Verified from Apple's Keychain Services pages and the iPhoneOS 27.2 SDK, as of 2026-11-28, Xcode 27.2 (27B52). CHECK marks a fact to read at use time. Keychain has no studio precedent: every rule here comes from Apple's pages.
 
 ## Every app must
 

@@ -3,7 +3,7 @@ name: thulolab-ship
 description: "Release path for an Apple app, from version bump to App Store Connect upload with dSYMs. Use when preparing a release, making App Store screenshots, changing the app icon, writing App Review notes, applying store copy, or answering an App Review rejection."
 ---
 
-The files are the checklist. `project.yml`, the entitlements, `PrivacyInfo.xcprivacy` and `git log` say what ships; a prose release checklist is a cache that goes stale (olivet's `docs/RELEASE_CHECKLIST.md` still lists the privacy URL as missing after the pages went live). Read the files, then use [REVIEW.md](REVIEW.md), [SCREENSHOTS.md](SCREENSHOTS.md), [ICON.md](ICON.md) and [RELEASE.md](RELEASE.md) for the rules.
+The files are the checklist. `project.yml`, the entitlements, `PrivacyInfo.xcprivacy` and `git log` say what ships; a prose release checklist is a cache that goes stale. Read the files, then use [REVIEW.md](REVIEW.md), [SCREENSHOTS.md](SCREENSHOTS.md), [ICON.md](ICON.md) and [RELEASE.md](RELEASE.md) for the rules.
 
 Store writes, uploads and submission are outward actions. Before each, list the exact items and get the user's yes (the standing rule: `thulolab-aso` RULES.md, rule 20). Submitting for review and merging stay with the user.
 

@@ -26,7 +26,7 @@ Day 0 to 1 of an app's marketing, and again before any localization spend. The a
 ## Config shapes for the tryastro scripts
 
 ```json
-{"stores": ["us", "mx"], "genres": ["Games", "Lifestyle"], "core": ["bible"], "adjacent": ["word search"], "exclude": ["microsoft word"]}
+{"stores": ["us", "mx"], "genres": ["Games", "Lifestyle"], "core": ["<core term>"], "adjacent": ["<adjacent term>"], "exclude": ["<lookalike to drop>"]}
 ```
 
 Use this for `astro-most-searched.mjs`: `core` words are the niche intent, `adjacent` words are the product type, `exclude` drops look-alike phrases. A hit with both lists is tier `exact`.

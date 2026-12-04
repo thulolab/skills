@@ -1,6 +1,6 @@
 # Intents, widgets, controls, Live Activities
 
-Verified against the iPhoneOS 27.2 SDK interfaces and Olivet, as of 2026-11-28, Xcode 27.2 (27B52). CHECK marks a fact to read at use time.
+Verified against the iPhoneOS 27.2 SDK interfaces and house practice, as of 2026-11-28, Xcode 27.2 (27B52). CHECK marks a fact to read at use time.
 
 Call the Skill tool with `app-intents-specialist` for the evergreen rules and `app-intents-whats-new-27` for the new APIs. Call the Skill tool with `swiftui-specialist` before writing widget views. This file holds only the studio's delta.
 
@@ -80,7 +80,7 @@ Unit-test intents, entities and queries with `AppIntentsTesting` (a test-side fr
 - Design each widget for full-color, accented and vibrant rendering. The SDK has `widgetAccentable(_:)` and the `widgetRenderingMode` environment value. In a clear or tinted appearance the system desaturates content, so legibility cannot lean on color alone.
 - Widgets are snapshots on a schedule, not live views. A secondary source puts an often-viewed widget at 40 to 70 refreshes a day (CHECK). Call `WidgetCenter.shared.reloadAllTimelines()` after the person's action, and drive countdowns with `Text(timerInterval:)` so the system ticks them.
 - Show a graceful state past midnight and with no data, not an empty box.
-- Deep links use the app's scheme (`app://walk-on`, `app://item/<id>`) and flow through the door above.
+- Deep links use the app's scheme (`app://continue`, `app://item/<id>`) and flow through the door above.
 
 Done when each family renders in the widget gallery in full color, in a tinted Home Screen and on the Lock Screen, and a tap lands on the right screen.
 
@@ -92,7 +92,7 @@ Done when each family renders in the widget gallery in full color, in a tinted H
 
 ## Focus filter
 
-Add a `SetFocusFilterIntent` when the app makes sound or shows a streak (Olivet: Silence Sounds, Hide Streak, stored in the App Group). The simulator has no Focus settings, so test on a device.
+Add a `SetFocusFilterIntent` when the app makes sound or shows a streak (a silence-sounds switch, a hide-streak switch, each stored in the App Group). The simulator has no Focus settings, so test on a device.
 
 ## Live Activities (no studio precedent)
 

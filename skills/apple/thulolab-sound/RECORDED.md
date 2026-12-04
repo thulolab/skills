@@ -1,6 +1,6 @@
 # Recorded sources
 
-Step 3 of [SKILL.md](SKILL.md) for physical events. Wait Upon's lamp lighting is the precedent: the synth set passed the gate and the owner heard "a game"; CC0 recordings of a match, a wick and a fire whoosh were picked on the first listen.
+Step 3 of [SKILL.md](SKILL.md) for physical events. A synthesized set for a physical event can pass the gate and still sound like a game; CC0 recordings of the real thing (a match, a flame, paper) win on the first listen.
 
 ## Find
 

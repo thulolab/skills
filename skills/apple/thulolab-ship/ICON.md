@@ -1,13 +1,13 @@
 # App icon with Icon Composer
 
-As of 2026-11-28, Xcode 27.2 (27B52). Layout facts are from Apple's HIG "App icons" and "Icon Composer" pages as fetched that day. Olivet's `Olivet/Resources/AppIcon.icon` is the working example.
+As of 2026-11-28, Xcode 27.2 (27B52). Layout facts are from Apple's HIG "App icons" and "Icon Composer" pages as fetched that day.
 
 ## Format
 
 - Layered `.icon` from Icon Composer, which ships inside Xcode. A `.icon` is a folder holding `icon.json` and `Assets/`. Nonlayered PNG is the fallback; then the system separates foreground from background and applies Liquid Glass only to large, simple shapes.
 - Artboard: 1024x1024 for iOS, iPadOS and macOS; 1088x1088 for watchOS (circular mask, no appearances). Colour spaces sRGB, Gray Gamma 2.2 or Display P3.
 - Appearances to preview and fill: Default, Dark, Clear Light, Clear Dark, Tinted Light, Tinted Dark.
-- The `.icon` schema is not documented in the fetched pages. Olivet's file shows top-level `features` (`refractivity`) and `fill-specializations` (default gradient, `dark` gradient, `tinted` value `automatic`), and `groups[]` with `blur-material` and `layers[]`, each layer carrying `glass`, `image-name`, `name` and per-appearance fills. Edit through Icon Composer. When a key is needed by hand, read the same key in a working `.icon` first.
+- The `.icon` schema is not documented in the fetched pages. A file Icon Composer wrote shows top-level `features` (`refractivity`) and `fill-specializations` (default gradient, `dark` gradient, `tinted` value `automatic`), and `groups[]` with `blur-material` and `layers[]`, each layer carrying `glass`, `image-name`, `name` and per-appearance fills. Edit through Icon Composer. When a key is needed by hand, save a scratch icon from Icon Composer and read the same key there first.
 
 ## Layers
 
@@ -25,7 +25,7 @@ As of 2026-11-28, Xcode 27.2 (27B52). Layout facts are from Apple's HIG "App ico
 1. Put the `.icon` in the app target's sources. List the same file in the Watch target and the App Clip target; one file serves all three.
 2. Set `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon` in `project.yml`.
 3. Derive the iMessage icon set from the same layers.
-4. Check that the icon sitting outside an asset catalog builds on Xcode 27: archive once and look at the icon on a simulator home screen in light, dark and tinted. Olivet's working build is the only evidence for this layout; Apple's fetched pages do not state it.
+4. Check that the icon sitting outside an asset catalog builds on Xcode 27: archive once and look at the icon on a simulator home screen in light, dark and tinted. One shipped build is the only evidence for this layout; Apple's fetched pages do not state it.
 
 ## Render for marketing
 

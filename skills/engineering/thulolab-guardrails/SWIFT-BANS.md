@@ -403,7 +403,7 @@ Reviewers accept `GeometryReader` only to resolve an anchor from `overlayPrefere
 
 Severity: warning, a reviewer standard. Why: a second Bool `@State` in one view often encodes a phase (idle, pressed, committed), and the flags can disagree. Independent presentation flags for a sheet or alert are a weaker case; prefer `.sheet(item:)` with an enum.
 
-Scan result: 9 hits in olivet (2 phase soup, 7 independent flags) and a 33 hit sample of 65 in puzy (29 phase soup, 4 independent flags, judged from the flag names).
+Scan result: of 42 sampled hits, 31 were phase soup and 11 were independent flags, judged from the flag names.
 
 ```swift-banned
 struct Board: View {
@@ -450,14 +450,14 @@ Call the Skill tool with `thulolab-state-machines` to find the machine in an old
 
 ## Scan record
 
-A heuristic rule becomes an error only when a scan of olivet and puzy shows zero false positives, opened hit by hit. Rules 34 to 36 stay warnings.
+A heuristic rule becomes an error only when a scan of real app code shows zero false positives, opened hit by hit. Rules 34 to 36 stay warnings.
 
-| Rule | olivet hits | puzy hits | Verdict |
-|---|---|---|---|
-| no-geometry-reader | 16 (16 replaceable) | 15 (8 replaceable, 7 resolve an `Anchor`) | warning: 7 false positives |
-| no-bool-state-phase | 9 (2 phase, 7 independent flags) | 65, sample of 33 (29 phase, 4 independent, judged from flag names) | warning: 11 false positives |
-| no-bool-use-state | not scanned | not scanned | warning: no TypeScript corpus yet |
+| Rule | Hits | Verdict |
+|---|---|---|
+| no-geometry-reader | 31 (24 replaceable, 7 resolve an `Anchor`) | warning: 7 false positives |
+| no-bool-state-phase | 74, sample of 42 (31 phase, 11 independent, judged from flag names) | warning: 11 false positives |
+| no-bool-use-state | not scanned | warning: no TypeScript corpus yet |
 
-Promoted to error after the scan: `no-onchange-state-sync` (only 3 hits, all true), `no-onappear-task` (only 1 hit, true) and `no-mutable-singleton` (65 hits, all true: stored `static var`, `static let shared` on classes and two actors). The first two are small samples and were reshaped on the same corpus, so treat them as provisional. Before tightening, `no-onappear-task` and `no-onchange-state-sync` reported 3 and 25 hits with 2 and 22 false positives: the first matched a `Task` inside a stored callback, and the second matched assignments into model objects. Scanned as of 2026-11-28 on the olivet and puzy working trees; re-run the scan before promoting or demoting a rule.
+Promoted to error after the scan: `no-onchange-state-sync` (only 3 hits, all true), `no-onappear-task` (only 1 hit, true) and `no-mutable-singleton` (65 hits, all true: stored `static var`, `static let shared` on classes and two actors). The first two are small samples and were reshaped on the same corpus, so treat them as provisional. Before tightening, `no-onappear-task` and `no-onchange-state-sync` reported 3 and 25 hits with 2 and 22 false positives: the first matched a `Task` inside a stored callback, and the second matched assignments into model objects. Scanned as of 2026-11-28 on two app working trees; re-run the scan before promoting or demoting a rule.
 
-Reviewer shape not caught by any rule: an `onChange` that copies an environment or geometry value into a model object (`game.calm = calm`). The error rule passes it (22 hits in puzy). Ask whether the model can take the value as an argument or read it at the point of use instead.
+Reviewer shape not caught by any rule: an `onChange` that copies an environment or geometry value into a model object (`model.width = width`). The error rule passes it (22 hits in the scan). Ask whether the model can take the value as an argument or read it at the point of use instead.

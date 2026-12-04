@@ -9,7 +9,7 @@ Each area has two lists in its file: **every app must** and **when relevant**, w
 
 ## 1. Read what exists
 
-Read `project.yml`, every `.entitlements` and each `Info.plist` before saying anything about the app. Prose checklists in an app's docs go stale: Olivet's said "no crash reporter" and "iOS 16" long after both were false.
+Read `project.yml`, every `.entitlements` and each `Info.plist` before saying anything about the app. Prose checklists in an app's docs go stale.
 
 Done when you can list every target with its bundle id, entitlements and SDKs, and every capability the app already uses.
 

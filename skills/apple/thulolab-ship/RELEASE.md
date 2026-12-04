@@ -4,7 +4,7 @@ As of 2026-11-28, Xcode 27.2 (27B52). Steps 7 and 8 of [SKILL.md](SKILL.md). Pla
 
 ## asc profile
 
-Run `asc auth status` and use the profile name it prints, with its exact case. Olivet's own notes disagree on the casing of its two profiles, and a wrong case fails. Releases use the team key; analytics reports use a separate admin key.
+Run `asc auth status` and use the profile name it prints, with its exact case. A wrong case fails. Releases use the team key; analytics reports use a separate admin key.
 
 ## Store files
 
@@ -102,7 +102,7 @@ grep -m1 MARKETING_VERSION project.yml
 grep -m1 CURRENT_PROJECT_VERSION project.yml
 ```
 
-Wrap archive, symbols, export and the version echo in one `make release-upload` target that exits on the first failure and prints one line per step. Olivet's Makefile is the precedent.
+Wrap archive, symbols, export and the version echo in one `make release-upload` target that exits on the first failure and prints one line per step.
 
 Done when:
 

@@ -13,4 +13,5 @@ The studio's public skill pack. `PLAN.md` is the agreed design; read it before a
 - **Codex**: every skill has `agents/openai.yaml` with `interface.display_name` and `interface.short_description`. A user-invoked skill (`disable-model-invocation: true`) also sets `policy.allow_implicit_invocation: false` there.
 - **Subagents**: every skill that dispatches a subagent says to start it with a fresh context window, because some harnesses (Codex) fork the parent conversation by default.
 - **Writing**: follow Matt Pocock's `writing-for-agents` skill.
+- **App-neutral**: a skill speaks about the app in the working directory. Write a fact learned in one app as the rule it taught, mark its source as house default or observed, and put placeholders (`<app>`, `<rival>`) where a name would go.
 - **Git tools**: the owner's dotfiles hold the originals of `git-pr`, `git-stack` and `gwrm`; `thulolab-setup/assets/bin` holds the ports. When the originals change, re-port, update `thulolab-verify/GIT-TOOLS.md`, and run `sh scripts/check-git-tools-drift.sh --stamp > skills/engineering/thulolab-setup/assets/bin/SOURCE.txt`.

@@ -28,7 +28,7 @@ House rule: add the key only when the app sets custom frame-rate hints on a `CAD
 ## Image decode
 
 - Rows and tiles use ImageIO thumbnails decoded straight to display size, once, then cached. Never decode a full-size image to show a small one.
-- Never run a blocking decoder on Swift's cooperative thread pool. HEIC decode waits inside VideoToolbox. Sixteen paintings laid out at once took every cooperative thread and no decode returned, so the stops stayed blank. A two-pane layout lays out twice and doubles that load.
+- Never run a blocking decoder on Swift's cooperative thread pool. HEIC decode waits inside VideoToolbox. Sixteen images laid out at once took every cooperative thread and no decode returned, so the cells stayed blank. A two-pane layout lays out twice and doubles that load.
 - Decode on a queue of your own, bounded to four at a time.
 
 ```swift
@@ -67,7 +67,7 @@ The sample type-checks against the iOS 27.2 SDK in Swift 6 mode (needs `import I
 
 ## Blur on moving content
 
-Content that moves every frame (a marquee, a drifting field, a looping loader) animates opacity, offset and scale. A live `.blur` on it renders offscreen each frame: Wait Upon's noise marquee froze the simulator with blur and ran smooth with fades. Blur belongs to one-shot reveals that settle, such as a word clearing as it arrives.
+Content that moves every frame (a marquee, a drifting field, a looping loader) animates opacity, offset and scale. A live `.blur` on it renders offscreen each frame and was observed to freeze the simulator, where fades ran smooth. Blur belongs to one-shot reveals that settle, such as a word clearing as it arrives.
 
 ## Measure on a device
 

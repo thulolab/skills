@@ -32,7 +32,7 @@ swiftc "$SKILL_DIR/scripts/clipboard_copy.swift" -o /tmp/clipboard_copy
 /tmp/clipboard_copy "<plain text>" "<html text>"
 ```
 
-**GIPHY and stickers.** Choose packs from Google volume for what people actually send, never from what the brand likes ("nobody sends an olive as Christmas wishes"). Order: account, 5 to 10 public items, Brand channel application, hold the rest, because only Brand or Creator channels reach search and the Instagram, TikTok and WhatsApp pickers. Put the source URL with UTM on every item. Run each file through `thulolab-ai-marks` first, then write the link metadata (RULES.md rule 16), then record `cleaned_check` in the ledger. Reduce a white sticker border to about 2 px with a smooth cutout. Ship the same stickers free in the app's iMessage extension and the WhatsApp export. GIPHY ledger statuses: planned, made, cleaned, queued, published.
+**GIPHY and stickers.** Choose packs from Google volume for what people actually send, never from what the brand likes. Order: account, 5 to 10 public items, Brand channel application, hold the rest, because only Brand or Creator channels reach search and the Instagram, TikTok and WhatsApp pickers. Put the source URL with UTM on every item. Run each file through `thulolab-ai-marks` first, then write the link metadata (RULES.md rule 16), then record `cleaned_check` in the ledger. Reduce a white sticker border to about 2 px with a smooth cutout. Ship the same stickers free in the app's iMessage extension and the WhatsApp export. GIPHY ledger statuses: planned, made, cleaned, queued, published.
 
 ## Done when
 

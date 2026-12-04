@@ -1,17 +1,17 @@
 # Watch
 
-Snippet validated with XcodeGen 2.48.0, as of 2026-11-28, Xcode 27.2 (27B52). Olivet's audit (1.1) supplies the sync lessons. CHECK marks a fact to read at use time.
+Snippet validated with XcodeGen 2.48.0, as of 2026-11-28, Xcode 27.2 (27B52). The sync rules are house practice. CHECK marks a fact to read at use time.
 
 ## Every Watch app must
 
 1. **Decide companion or standalone, and write it down.** Apple's watchOS guidance says to design the app to function independently, complemented by notifications and complications. A companion that only mirrors the phone is a valid choice when the owner picks it. Ask, recommending standalone only when the Watch holds data of its own.
 2. **Activate the session at app launch**, in `application(_:didFinishLaunchingWithOptions:)` on the phone. A watch message that launches the phone in the background otherwise finds no delegate.
 3. **Implement `sessionDidBecomeInactive` and `sessionDidDeactivate`** on the phone, and call `activate()` again in the second, as Apple's multi-watch guidance describes (CHECK the `WCSessionDelegate` page). Without them the system terminates the app when the person switches watches.
-4. **Budget the payload with a test.** Olivet's application context grew to about 101 KB and every update failed silently. The fix (binary plist, no base64, JPEG quality stepped down) landed near 54 KB per language. CHECK the current context size limit on Apple's WatchConnectivity pages (Olivet's team used 64 KB; no fetched Apple page confirmed it). Set the budget at or below the limit you confirmed.
+4. **Budget the payload with a test.** An application context over the limit fails every update silently. Shrink it with a binary plist, no base64 and JPEG quality stepped down. CHECK the current context size limit on Apple's WatchConnectivity pages (64 KB is the house working number; no fetched Apple page confirmed it). Set the budget at or below the limit you confirmed.
 5. **Encode off the main thread.** Image encoding for the payload blocks the UI otherwise.
 6. **Answer when no window exists.** A watch command can reach a phone with no app model. Reply with a clear "open the app on your iPhone" state rather than a wrong answer.
 7. **Ignore stale commands** for an item the phone no longer shows, and reset the Watch when the phone's reading ended.
-8. **Add a debug seeding path.** Paired simulators never activated the session in Olivet (`activated false, paired false`). Dump the payload from the phone (`-dumpWatchToday <file>` in Debug) and load it on the watch (`-seedToday <file> -seedPage 0`). Real sync needs a physical watch.
+8. **Add a debug seeding path.** Paired simulators were observed never to activate the session (`activated false, paired false`). Dump the payload from the phone with a Debug launch argument (`-dumpWatchPayload <file>`) and load it on the watch with another (`-seedWatchPayload <file>`). Real sync needs a physical watch.
 
 Done when the budget test is green, a physical watch receives an update after a cold launch of the phone, and a Debug seed renders every watch page.
 
@@ -160,6 +160,6 @@ The Watch slot is `APP_WATCH_ULTRA` at 422x514. Simulators do not link reliably,
 
 ## Lessons
 
-- A Watch Listen button and CarPlay both need the phone's app model, which Olivet built only when a window opened. Build the model without a window, or the cold start fails.
+- A Watch Listen button and CarPlay both need the phone's app model. Build the model without a window, or the cold start fails.
 - Clock text white on a cream light page and a passage under the play button were found only on a watch-size render. Review every watch page in light and dark.
 - "System" appearance on the watch was read only while the phone app was active. Store it in the payload.

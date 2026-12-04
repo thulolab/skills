@@ -54,6 +54,6 @@ Lands in: the `install.sh` flags.
 
 ## 9. Existing repo: ratchet or strict
 
-Ask only for an existing repo. Recommend the ratchet. Reason: it freezes today's counts and fails only new findings, so an app with old findings can still commit on day one. Case: Olivet's copy froze 135 entries across 92 files and committed the same afternoon. A file with 34 comments may keep 34, and its 35th fails. Strict fits a repo that is already clean. Then the sweep runs in stacked PRs by area until the baseline is empty and `ratchet` becomes `null`.
+Ask only for an existing repo. Recommend the ratchet. Reason: it freezes today's counts and fails only new findings, so an app with old findings can still commit on day one. Case: a repo with 135 old findings across 92 files freezes them and commits the same afternoon. A file with 34 comments may keep 34, and its 35th fails. Strict fits a repo that is already clean. Then the sweep runs in stacked PRs by area until the baseline is empty and `ratchet` becomes `null`.
 
 Lands in: the `install.sh` flags.

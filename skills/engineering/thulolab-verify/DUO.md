@@ -1,6 +1,6 @@
 # Duo posture matrix
 
-Step 4 of [SKILL.md](SKILL.md). This file owns the posture matrix and the inner-panel capture facts. As of 2026-11-28, argent 0.35.0, Xcode 27.2 (27B52). Facts come from the olivet flows and logs; items marked check-at-use were not confirmed.
+Step 4 of [SKILL.md](SKILL.md). This file owns the posture matrix and the inner-panel capture facts. As of 2026-11-28, argent 0.35.0, Xcode 27.2 (27B52). Facts were observed in studio runs; items marked check-at-use were not confirmed.
 
 ## Facts
 
@@ -68,7 +68,7 @@ One test per screen, `duo-<screen>-postures.yaml`. Gate every posture on identit
 
 Rules:
 
-- Use semantic selectors with `scroll-to` and `swipe` directives. On two-column postures scroll the right column with `within`. Olivet's 311 raw coordinate swipes are the thing to avoid.
+- Use semantic selectors with `scroll-to` and `swipe` directives. On two-column postures scroll the right column with `within`. Raw coordinate swipes drift whenever layout moves.
 - Pin date, locale and seeded data with the launch args from [E2E.md](E2E.md). Hide the status bar for store assets with `xcrun simctl status_bar <udid> override --time 9:41`.
 - One baseline per posture: full screen for layout, `cropOn` for a component.
 - After the last fold closed, wait 6 s before the next flow launches.
@@ -76,7 +76,7 @@ Rules:
 
 ## Fold-continuity test
 
-New in this pack, tried nowhere yet. Users reported a puzzle that resized between folded and flat, and a painting that slid left and back. Static posture shots miss this.
+New in this pack, tried nowhere yet. Users reported content that resized between folded and flat, and an image that slid left and back. Static posture shots miss this.
 
 Name: `qa-duo-<screen>-fold-continuity`. In one running session with no relaunch between postures:
 
@@ -95,4 +95,4 @@ Done when all crops match across the folds.
 
 ## Cost
 
-The full umbrella of 13 flows took 47m45s for 698 steps, and one home flow of 55 steps took 2m46s (olivet logs). Run only the changed screens through the matrix, and run the full set before release.
+A full umbrella of 13 flows took 47m45s for 698 steps, and one flow of 55 steps took 2m46s. Run only the changed screens through the matrix, and run the full set before release.

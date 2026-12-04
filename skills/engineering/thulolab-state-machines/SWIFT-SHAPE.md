@@ -48,7 +48,7 @@ let package = Package(
 
 ## Persisted data keeps its shape
 
-Stored data that spreads one state across fields stays as it is. Expose the state as a computed view over the fields, and save through an initializer that goes the other way. No schema changes and no migration. The olivet example is `PassageStatus` over the stored `inProgress` and `completions` dictionaries.
+Stored data that spreads one state across fields stays as it is. Expose the state as a computed view over the fields, and save through an initializer that goes the other way. No schema changes and no migration. Example: a `Status` enum computed over stored `inProgress` and `completions` dictionaries.
 
 In the sample, `StoredPurchase` keeps two optional fields (`ownedPlan`, `pendingPlan`). `restoredFlow` switches on both optionals and names every combination. `init(saving:)` switches on every state. The owner takes `restoring:` in its init and exposes `saved`. Three tests guard it: every reachable state, saved and restored, still satisfies the invariants and is itself reachable; owned and pending plans survive the round trip; the encoded JSON is still `{"ownedPlan":"yearly"}`. Code for these tests is in [PROVING.md](PROVING.md).
 

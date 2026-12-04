@@ -4,7 +4,7 @@ Rules for choosing, creating, sharing and cleaning simulators. As of 2026-11-28,
 
 ## One named simulator per worktree
 
-- Name: `<app>-<slug>`, where slug is the worktree slug (example `olivet-ipad-pass`).
+- Name: `<app>-<slug>`, where slug is the worktree slug (slug `ipad-pass` gives `<app>-ipad-pass`).
 - Own it: create it yourself, record the UDID in `.logs/sim.udid` (git-ignored), and put the UDID in every subagent brief.
 - Pass the UDID explicitly on every argent call, every `argent e2e run --device`, and every xcodebuild `-destination id=<udid>`. Auto-detect picks the wrong device when several are booted, and a name picks the wrong one when two share it.
 - Resolve by name through the CLI call `argent run list-devices` (the MCP tool of the same name does the same) at the start of each session. Simulators get deleted and recreated between sessions, so a UDID written in a shared doc goes stale.
@@ -38,7 +38,7 @@ argent run boot-device --udid "$UDID" --headless
 
 Fold state belongs to the device, so one agent drives the Duo at a time.
 
-- Create your own foldable simulator named `<app>-<slug>-duo`. Find the device type with `xcrun simctl list devicetypes | grep -i duo`. The olivet logs show `com.apple.CoreSimulator.SimDeviceType.iPhone-Duo` in Xcode 27.x, and the argent research could not confirm it: check at use.
+- Create your own foldable simulator named `<app>-<slug>-duo`. Find the device type with `xcrun simctl list devicetypes | grep -i duo`. Studio logs show `com.apple.CoreSimulator.SimDeviceType.iPhone-Duo` in Xcode 27.x, and the argent research could not confirm it: check at use.
 - Take the lock with `mkdir /tmp/thulolab-duo.lock`. A failing mkdir means someone holds it: wait. Write your slug to `/tmp/thulolab-duo.owner` so others see who. Release with `rmdir /tmp/thulolab-duo.lock`.
 - This lock is a convention of this pack, tried nowhere yet.
 - Leave the Duo folded closed and in Portrait when you release it.

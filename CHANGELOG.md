@@ -4,6 +4,7 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
+- **All skills**: app-neutral wording. Facts learned in one app are stated as rules marked house default or observed, with placeholders where a name stood. **thulolab-teardown** now fits any rival category: brief 01 is the core mechanism, with its questions written at intake, and a run's misses stay in its own README.
 - **thulolab-sound**: physical events (match, fire, paper) come from CC0 recordings with A/B/C takes sent together, per-role gate overrides with the owner's yes, and a provenance file (new RECORDED.md). Targets come from the role table, never a rival recording's absolute LUFS. Generators carry zero comments.
 - **thulolab-swiftui**: measure the safe-area inset at the container that survives a transition; animate fades, not live blur, on content that moves every frame.
 - **thulolab-ship**: guideline 5.2.1 row: stand-in marks instead of real app icons.
