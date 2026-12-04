@@ -1,0 +1,5 @@
+interface:
+  display_name: "thulolab Gap Plan"
+  short_description: "Turn a rival teardown into a gap map and build plan"
+policy:
+  allow_implicit_invocation: false

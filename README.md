@@ -36,6 +36,7 @@ The plugin carries hooks only. Its manifest sets `"skills": []`, so the skills n
 | thulolab-sound | model | Sound and haptics, measured and signed off by ear |
 | thulolab-aso | model | The growth pipeline, phase by phase |
 | thulolab-teardown | you | Map everything one rival app decides for its user |
+| thulolab-gap-plan | you | Turn a rival teardown into a gap map and build plan |
 | thulolab-ai-marks | model | Metadata cleaning for generated media |
 
 ## Working on the pack

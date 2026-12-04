@@ -10,6 +10,7 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 - **thulolab-ship**: guideline 5.2.1 row: stand-in marks instead of real app icons.
 - **thulolab-verify**: a hooks gate before step 1, and clean reinstalls on a physical iPhone for first-run flows.
 - **thulolab-teardown**: a typed skill that maps everything one rival app decides for its user, from a decrypted IPA gated on `cryptid 0` and read statically with REA on Ghidra. Six workers fill 29 area files, each ending on a count over a denominator fixed before its first row. Three maps sit on top: a state machine per flow, a decision map and a function map checked by `count_functions.py`. Six evidence labels, with UNKNOWN as the last resort. Web research runs on its own inside a credit budget, and reviews are pinned to the screens they are about. The rival's code stays in `~/thulolab-research`, outside git. Research only; planning moves to `thulolab-gap-plan`.
+- **thulolab-gap-plan**: a typed skill that takes a finished teardown and the app in the repo and writes the gap map with Close, Reframe or Skip per row, the grilled decisions and a P0 to P2 plan tied to the studio skills. It refuses a teardown with an area under 100 percent and no stated reason, and it ends at `/to-spec`.
 
 ## 0.1.0 (2026-11-28)
 
