@@ -26,14 +26,14 @@ Read the `reverse-engineer-anything` skill's SKILL.md and follow it; this sectio
 
 - **Ghidra, named.** Open every executable with `open_binary` and `provider_id: "ghidra"`, so auto routing never lands on another engine.
 - **Static only.** Read files, metadata and pseudocode. The runtime tools (`observe_native_calls`, `observe_native_ui`, `capture_native_ui_scenario`) launch the target, so they stay out.
-- **Raise the import deadline first.** Ghidra's import of a 26 MB executable was observed to pass the 330 second default. Before the first query, call `update_analysis_settings` with `changes: [{setting: "ghidra.startup_timeout_ms", action: "set", value: 3600000}]`. After a `provider_timeout`, raise it again, `close_binary`, then `open_binary`: later calls repeat the failure until then.
+- **Raise the import deadline first.** Ghidra's import of a mid-sized app executable passes the 330 second default (observed). Before the first query, call `update_analysis_settings` with `changes: [{setting: "ghidra.startup_timeout_ms", action: "set", value: 3600000}]`. After a `provider_timeout`, raise it again, `close_binary`, then `open_binary`: later calls repeat the failure until then. A long call can also outlive the client's own tool deadline and move to the background: wait for its result, and never send it a second time.
 - **Summary first.** Ask inventories with `detail: "summary"` and page the retained Evidence. Cite each claim's REA Evidence ID beside its label.
 - **Other code.** A JavaScript bundle, a Flutter snapshot or managed code is the app's own code too. Follow the REA skill's reference for that format, and count its functions or modules in the function map.
 - **One target at a time.** REA holds one active target per server, shared by every subagent. The lead owns `open_binary` and `close_binary`.
 
 ## Inventory (step 2)
 
-The lead runs every row once per executable and saves the result under `<store>/inventory/`. These files are the denominators.
+The lead opens each executable in turn, runs every row on it and saves the result under `<store>/inventory/`. These files are the **file** denominators of [AREAS.md](AREAS.md).
 
 | File | Route | Denominator for |
 |---|---|---|
@@ -41,7 +41,8 @@ The lead runs every row once per executable and saves the result under `<store>/
 | `plists/` | `open_bundle_resources`, then `inspect_plist` on each `Info.plist` | permission keys, URL schemes, background modes, extension points |
 | `entitlements/` | `inspect_signature` on each executable | capabilities, App Groups, associated domains |
 | `macho/` | `inspect_macho` summary with its `dependencies` and `imports` facets | linked frameworks, imported API |
-| `procedures-<exe>.csv` | `list_procedures` summary, every page | the function map |
+| `sdks.txt` | `Frameworks/`, the `dependencies` facet and third-party module names in `strings` | the anchors of the sites denominators |
+| `procedures-<exe>.csv` | `list_procedures` summary, every page, saved as CSV with the header `address,name` | the function map |
 | `types-<exe>.txt` | `analyze_swift_types`, `get_objc_classes` | view types, state enums |
 | `strings-<exe>.txt` | `list_strings` summary, every page; `strings -a -n 4` beside it | event names, endpoints, keys |
 | `resources.txt` | `extract_artifact`: every `.strings`, `.xcstrings`, `.json`, `.plist`, `.storekit`, `.momd`, `.sqlite`, model, font, sound, animation and `PrivacyInfo.xcprivacy` file | copy, products, data, design system, privacy |
@@ -53,8 +54,9 @@ How a feature works: `search_strings` for a UI phrase or API name, `xrefs` to it
 ## Worker order
 
 1. The lead runs the gates and the inventory, then opens the main app executable.
-2. The workers of [AREAS.md](AREAS.md) run in parallel against the open target. They query it and leave `open_binary` and `close_binary` to the lead. Each lists the questions only an extension can answer.
-3. The lead opens each `.appex` executable in turn. The worker that owns each question answers it there.
-4. The lead builds the maps of [MAPS.md](MAPS.md), exports the bundle with `export_evidence_bundle` to `<store>/rea-evidence.bundle` and closes.
+2. **Round one.** Workers 1 to 5 of AREAS.md run in parallel against the open target. They query it and leave `open_binary` and `close_binary` to the lead. Each returns the questions only an extension can answer.
+3. **Extension round.** The lead opens each `.appex` executable in turn and dispatches one worker per extension with the questions collected for it. That worker adds its rows to the area files that own them.
+4. **Round three.** The lead reopens the main executable and dispatches worker 6.
+5. The lead builds the maps of [MAPS.md](MAPS.md) on the same open target. The binary stays open until step 8 of SKILL.md.
 
 Workers run their reads in the foreground and leave the git tree as they found it: no `git stash`, `git reset` or `git checkout --`.

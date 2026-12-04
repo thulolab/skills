@@ -7,7 +7,7 @@ The teardown decides and records everything except these five moments. Each ques
 - Which rival, by App Store link?
 - Where is the decrypted IPA, at the version the live listing sells? Without it the teardown stops here.
 - What is the rival bought for, in your words? This seeds worker 5's capability list.
-- What is the credit budget for paid web research?
+- What is the credit budget for paid web research, in the credits of the search tools connected to this session?
 - Where should the research folder go, if the default does not fit?
 
 ## 2. A gate fails

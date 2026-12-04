@@ -1,11 +1,14 @@
 # Areas
 
-Five workers, one section each. A worker gets its whole section plus the shared rules here.
+Six workers, one section each. A worker gets its whole section plus the shared rules here. Workers 1 to 5 are round one; worker 6 is round three, after the extension round ([DECODE.md](DECODE.md)).
 
 ## Rules for every area
 
 - One file per area in the research folder, named as in the table, holding one table.
-- **Unit** is what one row is. **Denominator** is the count of units, read from the named inventory file of [DECODE.md](DECODE.md) before any row is written.
+- **Unit** is what one row is. **Denominator** is the count of units, fixed before any row is written. There are three kinds:
+  - **file**: counted from the named inventory file of DECODE.md. The lead records it in step 2.
+  - **sites**: the call sites of an **anchor**, the API whose use marks one unit. Find the anchor in `sdks.txt` or the Apple framework imports, list its call sites with `xrefs`, and save them to `inventory/sites-<area>.csv` with the anchor's name in the first line. That file is the denominator.
+  - **candidates**: a named list from the inventory or from earlier area files, each entry checked and either given a row or marked "not one". The denominator is the entries checked.
 - Write the count at the top of the file as rows over denominator. A unit left without a row gets a row labelled UNKNOWN with each rung tried ([EVIDENCE.md](EVIDENCE.md)).
 - When the rows pass the denominator, the denominator route missed something: fix the route, record the new figure and say so.
 - Server-driven content (a remote paywall, a remote config value, a push sent from a server) is one row naming what the client fetches and from where, plus an open device check.
@@ -15,33 +18,31 @@ Five workers, one section each. A worker gets its whole section plus the shared 
 
 | File | Unit | Denominator from | Each row holds |
 |---|---|---|---|
-| `onboarding.md` | one screen, in order | view types and storyboard scenes in the onboarding modules (`types`, `screens`) | what it shows, what it asks, the control that advances, the next screen, the event it fires |
+| `onboarding.md` | one screen, in order | candidates: every view type and storyboard scene (`types`, `screens`) reachable before the first main screen | what it shows, what it asks, the control that advances, the next screen, the event it fires |
 | `questions.md` | one question | question keys in the onboarding string tables (`resources`) | the wording in a short phrase, every answer, where the answer is stored, what later reads it |
 | `permissions.md` | one permission | usage description keys and capability entitlements (`plists`, `entitlements`) | the system prompt, the screen that primes it, its place in the flow, what happens on deny |
 | `sign-in.md` | one sign-in method | auth frameworks, sign-in entitlements and callback URL schemes (`macho`, `entitlements`, `plists`) | provider, where it is offered, what is required, guest path, account deletion path |
 | `copy.md` | one string table | every `.strings` and `.xcstrings` file (`resources`) | key count per language, the screens it serves, voice in one line, three short samples |
-| `edge-states.md` | one screen from `onboarding.md` or the core loop | no mechanical denominator: the screen lists of this run | empty, loading, error and offline behaviour, each found or not found |
-| `psychology.md` | one screen from `onboarding.md`, `paywall.md` or `cancel.md` | the row counts of those three files | the technique, label READING, and the rows it rests on |
 
 ## Worker 2: money
 
 | File | Unit | Denominator from | Each row holds |
 |---|---|---|---|
 | `products.md` | one product id | `.storekit` files and product id strings (`resources`, `strings`), checked against the live listing's in-app purchases | period, trial, price in the binary, live price with the date read, family sharing |
-| `paywall.md` | one placement | call sites of the paywall vendor's present or register call (`xrefs`) | trigger, what the user has seen by then, variant, products shown, close and restore controls |
-| `entitlements.md` | one gated feature | call sites of the entitlement check (`xrefs`) | the feature, free limit, what the gate shows |
-| `cancel.md` | one cancel, downgrade or win-back path | manage-subscription, offer and win-back call sites and string keys (`xrefs`, `resources`) | entry point, each step, the offer made, what happens after expiry |
-| `experiments.md` | one flag or experiment key | keys read through the remote config or flag getter (`xrefs`), plus bundled defaults files (`resources`) | default, where it is read, what it changes |
+| `paywall.md` | one placement | sites: the paywall vendor's present or register call, or StoreKit's view and purchase calls when there is no vendor | trigger, what the user has seen by then, variant, products shown, close and restore controls |
+| `entitlements.md` | one gated feature | sites: the entitlement or subscription-status read | the feature, free limit, what the gate shows |
+| `cancel.md` | one cancel, downgrade or win-back path | sites: the manage-subscription, offer and win-back calls, plus their string keys (`resources`) | entry point, each step, the offer made, what happens after expiry |
+| `experiments.md` | one flag or experiment key | sites: the remote config or flag getter, plus bundled defaults files (`resources`) | default, where it is read, what it changes |
 | `markets.md` | one localization | `.lproj` folders and string catalog languages (`resources`) | completeness against the base language, region-gated features, per-region price notes |
 
 ## Worker 3: coming back
 
 | File | Unit | Denominator from | Each row holds |
 |---|---|---|---|
-| `notifications.md` | one notification kind | local notification construction sites (`xrefs`) and push categories (`plists`, `strings`) | trigger, copy in a short phrase, schedule and frequency, deep link, the gate that silences it |
-| `retention.md` | one loop (streak, score, goal, reminder, collectible, report) | no mechanical denominator: every model type and store key that persists a count or date (`types`, `strings`) is checked for a loop | trigger, reward, cadence, what breaks it, what repairs it |
-| `churn.md` | one lapse signal | call sites that read last-open, inactivity or expiry (`xrefs`) | the signal, the threshold, the response |
-| `word-of-mouth.md` | one share, invite, referral, gift or review prompt site | share sheet, review request and referral call sites (`xrefs`) | trigger, what is shared, the reward, the link format |
+| `notifications.md` | one notification kind | sites: local notification construction, plus push categories (`plists`, `strings`) | trigger, copy in a short phrase, schedule and frequency, deep link, the gate that silences it |
+| `retention.md` | one loop that brings a user back | candidates: every model type and store key that persists a count or a date (`types`, `strings`) | trigger, reward, cadence, what breaks it, what repairs it |
+| `churn.md` | one lapse signal | sites: reads of last-open, inactivity or expiry values | the signal, the threshold, the response |
+| `word-of-mouth.md` | one share, invite, referral, gift or review prompt site | sites: the share sheet, review request and referral calls | trigger, what is shared, the reward, the link format |
 | `surfaces.md` | one system surface | `.appex` targets, App Intents metadata, URL schemes, associated domains (`targets`, `plists`, `entitlements`) | kind (widget, Live Activity, intent, Watch, App Clip, Focus filter, deep link), what it shows or does, the data it reads |
 | `support.md` | one help or contact path | support SDKs, mail and help URLs (`macho`, `strings`) | where it is offered, the channel, what data is attached |
 
@@ -50,8 +51,7 @@ Five workers, one section each. A worker gets its whole section plus the shared 
 | File | Unit | Denominator from | Each row holds |
 |---|---|---|---|
 | `stack.md` | one framework or SDK | `Frameworks/`, linked libraries and recovered third-party module names (`targets`, `macho`, `strings`) | job, version if readable, the calls the app makes into it |
-| `events.md` | one analytics event name | strings reaching each SDK's track call (`xrefs`); say so when only a pattern search over `strings` was possible | SDK, properties, the screen or action that fires it |
-| `paywall-tracking.md` | one paywall or purchase event | the subset of `events.md` fired from `paywall.md` and purchase code, plus vendor delegate callbacks (`xrefs`) | the funnel step it marks, properties, where it is sent |
+| `events.md` | one analytics event name | sites: each analytics SDK's track call, one unit per distinct name passed. Where names cannot be traced to the call, the denominator is a pattern search over `strings`, saved to the sites file and said to be so | SDK, properties, the screen or action that fires it |
 | `server.md` | one host or endpoint path | URL, host and path strings (`strings`) | method if readable, auth, what is sent, what comes back, what is decided on the server |
 | `data.md` | one store | model files, database schemas, defaults keys, keychain items, App Group files (`resources`, `strings`) | fields, what syncs, what survives sign-out |
 | `ai.md` | one model, AI endpoint or bundled prompt | model files and AI hosts (`resources`, `strings`) | on device or cloud, what it is fed, what it returns, where the result shows |
@@ -62,7 +62,17 @@ Five workers, one section each. A worker gets its whole section plus the shared 
 
 | File | Unit | Denominator from | Each row holds |
 |---|---|---|---|
-| `core.md` | one capability of the thing the rival is bought for | no mechanical denominator: every non-onboarding, non-paywall view type (`types`) and every extension (`targets`) is assigned to a capability or to another area | what the user does, what the app does, the APIs and entitlements that carry it, limits and modes, device or server |
+| `core.md` | one capability of the thing the rival is bought for | candidates: every view type outside onboarding and paywall (`types`) and every extension (`targets`), each assigned to a capability or to another area | what the user does, what the app does, the APIs and entitlements that carry it, limits and modes, device or server |
 | `extensions.md` | one extension | `.appex` targets (`targets`) | extension point, its job, what it shares with the app and how |
 
-The lead writes worker 5's capability list at intake from the listing's description and screenshots, and the worker extends it from the binary.
+The lead seeds worker 5's capability list from the owner's intake answer and `web.md`, and the worker extends it from the binary.
+
+## Worker 6: second pass
+
+Runs after the other workers and the extension round, and reads their files.
+
+| File | Unit | Denominator from | Each row holds |
+|---|---|---|---|
+| `paywall-tracking.md` | one paywall or purchase event | candidates: every row of `events.md`, plus the vendor's delegate callbacks | the funnel step it marks, properties, where it is sent |
+| `edge-states.md` | one screen | candidates: every row of `onboarding.md` and `core.md` | empty, loading, error and offline behaviour, each found or not found |
+| `psychology.md` | one screen | candidates: every row of `onboarding.md`, `paywall.md` and `cancel.md` | the technique, label READING, and the rows it rests on |

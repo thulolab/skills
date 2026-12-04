@@ -38,14 +38,16 @@ Columns: `executable,address,name,bucket,flow,label`.
   - `sdk`: third-party code. `flow` names the SDK from `stack.md`.
   - `system`: thunks, externals, compiler and runtime support.
   - `unassigned`: not yet placed.
-- **Assign in bulk, in this order**: Ghidra's thunk and external metadata to `system`; demangled module names to `own` or `sdk`; the source path string a function references to its module; then address ranges between placed neighbours, labelled INFERRED.
+- **Assign in bulk, with a script kept in `<store>/tools/`, in this order**: Ghidra's thunk and external metadata to `system`; demangled module names to `own` or `sdk`; the source path string a function references to its module; then address ranges between placed neighbours, labelled INFERRED.
 - A stripped binary names few functions, so most `own` rows come from the last two routes. Say in `functions.csv` which route placed each row, through its label: CONFIRMED for a name or a referenced path, INFERRED for a range.
 - Every `own` function behind a decision row, a machine transition or a TRACED claim is read with `analyze_function`. The rest of `own` is placed by module, without a line-by-line read.
 
 Count it:
 
+From the research folder:
+
 ```sh
 python3 -I scripts/count_functions.py <store>/inventory functions.csv
 ```
 
-The script prints, per executable, the procedures in the inventory, the rows in each bucket, the share placed by a CONFIRMED route, and every inventory address with no row. It exits 1 while any address has no row or any row is `unassigned`. Copy its output into the README count table. The pseudocode read along the way stays in `<store>/pseudocode/`.
+The script prints, per executable, the procedures in the inventory, the rows in each bucket, the share placed by a CONFIRMED or TRACED route, and every inventory address with no row. It exits 1 while any address has no row or any row is `unassigned`. Copy its output into the README count table. The pseudocode read along the way stays in `<store>/pseudocode/`.
