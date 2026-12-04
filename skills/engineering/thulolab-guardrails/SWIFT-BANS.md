@@ -302,7 +302,7 @@ Use `.task(id:)` to restart the work when an input changes.
 
 ## no-onchange-state-sync
 
-Why: an `onChange` whose whole body assigns one of the view's own properties holds the same fact twice. Assignments into a model object (`game.calm = calm`) are plumbing and do not trip the rule.
+Why: an `onChange` whose whole body assigns one of the view's own properties holds the same fact twice. Assignments into a model object (`model.width = width`) are plumbing and do not trip the rule.
 
 ```swift-banned
 Text("x").onChange(of: width) { _, new in isWide = new > 700 }

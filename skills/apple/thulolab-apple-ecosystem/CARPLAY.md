@@ -99,5 +99,5 @@ A small widget or a Live Activity appears in CarPlay with no change. Read each o
 
 ## Lessons
 
-- Plan the model build before the scene: the cold-start gap was found late and is open in its audit.
+- Plan the model build before the scene: a cold-start gap found after the scene ships means rebuilding the model.
 - A build log is not a test. State "verified in the simulator" or "verified in a car" in the PR and nothing stronger.

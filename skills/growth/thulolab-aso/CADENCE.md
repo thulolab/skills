@@ -26,7 +26,7 @@ Each row names the phase file that holds the steps. Dates in the calendar live i
 | The day before a release goes live | Read every changed basket as the baseline; record confounds (Phase 5) |
 | 14 days after a promotional text change | Read the RespectASO store-change measurement (Phase 5) |
 | `went_live` plus `window_days` (21 by default) | Judge the hypothesis. No peeking earlier (Phase 5) |
-| One week after a Product Page Optimization test starts | Read it; expect no significance at about 4 page views a day |
+| One week after a Product Page Optimization test starts | Read it; expect no significance at a few page views a day |
 | 10 or more days after an outreach send | One follow-up, with the owner's yes, never after a reply, bounce or no (Phase 7) |
 | Per version | Listing drafts, read-back, whatsNew per locale, App Clip default experience, review notes (Phase 4) |
 

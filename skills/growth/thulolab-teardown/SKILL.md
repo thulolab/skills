@@ -22,7 +22,7 @@ Accuracy is the product. Every name, number and example in the questions and the
 
 Grill the intake questions in GRILLING.md, then run the Decrypted gate in [DECODE.md](DECODE.md) on the IPA the owner gives.
 
-Then write the **core mechanism** questions for brief 01 in DECODE.md: what this rival is bought for, turned into the questions that brief must answer.
+Then write the **core mechanism** questions into the README stub: what this rival is bought for, turned into the questions brief 01 of DECODE.md must answer.
 
 Done when every executable in the IPA reads `cryptid 0` and a README stub in the output folder (default `docs/research/<rival>/` on a `research/` branch) names the rival with its App Store id, our app and version, the decision this feeds, each source with its path or URL, the core mechanism questions, and the line.
 
@@ -76,6 +76,6 @@ Done when the rival is tracked and the README links the first read, the owner sa
 
 ### 9. Hand back
 
-Rewrite the README's five-line answer so it matches the files. Commit the folder on the research branch and push. Summarise for the owner: the five lines, the open device tests, the decisions taken and the ones still open. Then offer `/to-spec` for the first P0 item.
+Rewrite the README's five-line answer so it matches the files, and add each miss from this run as a dated line under Misses, naming the step it would change. Commit the folder on the research branch and push. Summarise for the owner: the five lines, the open device tests, the decisions taken and the ones still open. Then offer `/to-spec` for the first P0 item.
 
-Done when the branch is pushed and each miss from this run is a dated line under Misses in the README, naming the step it would change.
+Done when the README carries the Misses lines and the branch is pushed.

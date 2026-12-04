@@ -45,7 +45,7 @@ Use this branch on an existing repo: find every implicit machine, convert it, ra
 
 1. A waiting state holds a token. A late reply for an old token is dropped, so no Task handle is stored beside the state.
 2. Resume each continuation exactly once, on the transition that ends the wait.
-3. Persisted data keeps its shape. Expose the state as a computed view over the stored fields (a `PassageStatus` over `inProgress` and `completions`), so no schema changes.
+3. Persisted data keeps its shape. Expose the state as a computed view over the stored fields (a `Status` over `inProgress` and `completions`), so no schema changes.
 4. Every refusal has a way back. Failed tries count inside the state, and the count's limit leads to a help state that offers "Try again".
 5. Say "exhaustive" in every brief to a worker. A first pass without it keeps catch-alls and tasks beside the state.
 6. Time and ordering belong to events: a countdown is an effect that later sends `.timedOut(token)`. Call the Skill tool with `thulolab-guardrails` for the blocked timing patterns and their replacements.

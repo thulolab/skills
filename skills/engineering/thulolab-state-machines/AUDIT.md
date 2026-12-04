@@ -95,7 +95,7 @@ Second table: `Name | File:line | Why it stays` for each single sheet flag, sing
 
 Rank by live bug first, then value, then size. Order layers lowest risk first, so the stack lands the easy wins before the purchase and playback machines.
 
-Expect more single toggles left alone than machines converted. The conversions surface live bugs of these shapes: playback that does not resume after a phone call, a tap that lands while prices are loading, a count that reads 0 after midnight, a spinner that never ends after a failed load.
+The conversions surface live bugs of these shapes: playback that does not resume after a phone call, a tap that lands while prices are loading, a count that reads 0 after midnight, a spinner that never ends after a failed load.
 
 ## Questions to ask before converting
 

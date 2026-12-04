@@ -20,7 +20,7 @@ Use the Skill tool with `ios-aso-copilot` (if installed) for collect, export, du
 
 ## Ratings arithmetic
 
-Ratings are the store-weighted cap. Every RespectASO simulation named 0 ratings as the limit. One rating in a store where the blockers hold 0 to 4 ratings beats twenty ratings in a store where they hold hundreds or thousands. Set the target per store from the blockers' counts, smallest stores first. The rating prompt's placement is the owner's call (RULES.md rule 10).
+Ratings are the store-weighted cap. At 0 ratings, RespectASO simulations name ratings as the limit. One rating in a store where the blockers hold 0 to 4 ratings beats twenty ratings in a store where they hold hundreds or thousands. Set the target per store from the blockers' counts, smallest stores first. The rating prompt's placement is the owner's call (RULES.md rule 10).
 
 ## Done when
 

@@ -5,7 +5,7 @@ description: "Growth pipeline for iOS apps, run against each app's own marketing
 
 # Thulolab growth pipeline
 
-Eight phases, each in its own file, run against the app's `marketing/` folder. The process comes from one app's first 19 days and has no hypothesis verdict yet: treat every claim that a step raises rank as unproven until the app's own `hypotheses/` say otherwise (RULES.md, "Status of each claim").
+Eight phases, each in its own file, run against the app's `marketing/` folder. The process has no hypothesis verdict yet: treat every claim that a step raises rank as unproven until the app's own `hypotheses/` say otherwise (RULES.md, "Status of each claim").
 
 Set two variables once per session:
 - `SKILL_DIR`: the folder holding this file.

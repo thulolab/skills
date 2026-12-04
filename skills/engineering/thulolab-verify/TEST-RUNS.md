@@ -82,7 +82,7 @@ Observed on one app. Use as budgets: a run far above these is a signal to look, 
 | Posture-agnostic Duo UI tests | 3 tests | about 40 s |
 | Cold build, xcslot benchmark (an open-source app, 1,510 Swift files) | fresh worktree | 85 s, then 3.9 s in a warm slot |
 
-UI tests ran slow enough that the owner asked for them faster. Keep the UI set small, and cover logic in the package.
+UI tests are the slow part. Keep the UI set small, and cover logic in the package.
 
 ## Failures that are not your code
 
