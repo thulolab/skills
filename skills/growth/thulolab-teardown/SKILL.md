@@ -1,6 +1,6 @@
 ---
 name: thulolab-teardown
-description: "Take a rival app apart and plan against it: decode, content map, gap map, grilled decisions, polish plan. Research only."
+description: "Take a rival app apart from its decrypted IPA and plan against it: REA decode, content map, gap map, grilled decisions, polish plan. Research only."
 disable-model-invocation: true
 ---
 
@@ -12,15 +12,17 @@ Accuracy is the product. Every claim carries an **evidence label** (CONFIRMED, I
 
 **Grill** the owner whenever the work meets a fork they own, a load-bearing claim they may have seen for themselves, a platform limit that changes what they asked for, or a word that clashes with the app's glossary. That happens before, during and after the research, as often as the work needs. Every question follows the grilling rule in [GRILLING.md](GRILLING.md).
 
-**The line**: research only. Learn what the rival does from its binary, listing and site, then write every screen, string, asset and price of our app from scratch. Quote at most a short phrase, describe its art in words, and put this line at the top of the README.
+**The line**: research only. Learn what the rival does from its binary, listing and site, then write every screen, string, asset and price of our app from scratch. Quote at most a short phrase, describe its art and its decompiled logic in words, and put this line at the top of the README.
+
+**The source** is a decrypted IPA of the rival, read statically with REA (`reverse-engineer-anything`) on Ghidra. A teardown without one stops at intake.
 
 ## Steps
 
 ### 1. Intake
 
-Grill the intake questions in GRILLING.md.
+Grill the intake questions in GRILLING.md, then run the Decrypted gate in [DECODE.md](DECODE.md) on the IPA the owner gives.
 
-Done when a README stub in the output folder (default `docs/research/<rival>/` on a `research/` branch) names the rival with its App Store id, our app and version, the decision this feeds, each source with its path or URL, and the line.
+Done when every executable in the IPA reads `cryptid 0` and a README stub in the output folder (default `docs/research/<rival>/` on a `research/` branch) names the rival with its App Store id, our app and version, the decision this feeds, each source with its path or URL, and the line.
 
 ### 2. Scout, then ask
 
@@ -30,9 +32,9 @@ Done when the owner's picks are recorded in the README.
 
 ### 3. Decode
 
-Unpack the IPA and read it statically with the recipe in DECODE.md. Dispatch the five subagents in DECODE.md in parallel, each started with a fresh context window and given its brief: enforcement, money, funnel and retention, stack, and the inventory of our own app. Meanwhile read the live App Store listing yourself for prices and the in-app purchase list, and run the owner's picks from step 2.
+Pass the REA and Ghidra gates in DECODE.md, asking the owner to install whichever is missing. Then read the IPA with REA as DECODE.md describes and dispatch its five subagents in the order it gives, each started with a fresh context window and given its brief: enforcement, money, funnel and retention, stack, and the inventory of our own app. Meanwhile read the live App Store listing yourself for prices and the in-app purchase list, and run the owner's picks from step 2.
 
-Done when each report answers every question in its brief, every claim carries an evidence label with its path, and the live listing prices, with the date read, sit beside any price found in the binary. The binary's `.storekit` file is a test superset: Opal's showed yearly prices from $69.99 to $129.99 while the live listing sold $99.99.
+Done when each report answers every question in its brief, every claim carries an evidence label with its path and REA Evidence ID, the REA session is exported to `/tmp` and closed, and the live listing prices, with the date read, sit beside any price found in the binary. The binary's `.storekit` file is a test superset: Opal's showed yearly prices from $69.99 to $129.99 while the live listing sold $99.99.
 
 ### 4. Test the load-bearing claims
 

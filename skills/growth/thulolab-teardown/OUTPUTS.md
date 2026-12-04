@@ -1,6 +1,6 @@
 # Teardown outputs
 
-All files live in the folder chosen at intake. Plain words, no em or en dashes, a date on every file. The raw subagent reports are copied into `raw/` so every claim can be traced.
+All files live in the folder chosen at intake. Plain words, no em or en dashes, a date on every file. The raw subagent reports are copied into `raw/` so every claim can be traced; REA Evidence IDs point into the bundle in `/tmp`, which stays out of the repo with the pseudocode.
 
 ## README.md
 

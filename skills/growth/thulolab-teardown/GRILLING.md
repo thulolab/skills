@@ -15,7 +15,8 @@ Record each answer with the date in the place step 6 names. The owner makes desi
 
 - Which rival, by App Store link? Which of our apps, at which version?
 - What decision does this feed: a launch plan, a price change, one feature, a pivot?
-- What sources do you hold: a decrypted IPA path, your own use of the app, screenshots, a web funnel login?
+- Where is the decrypted IPA, at the version the live listing sells? It is required: the teardown stops here without it.
+- What other sources do you hold: your own use of the app, screenshots, a web funnel login?
 - Where should the files go, and on which branch?
 - Anything off limits (a rival feature you already ruled out, a market you skip)?
 
@@ -30,7 +31,8 @@ Ask the owner when:
 - a load-bearing claim is INFERRED and the owner may have used the rival ("When you guard Instagram in Opal, does instagram.com still open in Safari?");
 - a platform limit changes what the owner asked for (the owner asks for Mac blocking; the API is iOS and iPadOS only);
 - the owner's brief and the app's glossary disagree (the brief says guilt, `CONTEXT.md` says grace);
-- a source turns out weaker than assumed (the `.storekit` prices are a test superset, not the live list).
+- a source turns out weaker than assumed (the `.storekit` prices are a test superset, not the live list);
+- a preflight gate fails: an encrypted binary, or REA or Ghidra missing. Ask to install, recommendation first.
 
 ## Decisions (step 6)
 
