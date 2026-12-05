@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+if ! command -v uv >/dev/null 2>&1; then
+    printf '%s\n' 'uv is required. On macOS run: brew install uv ffmpeg' >&2
+    exit 1
+fi
+exec uv run --no-project --python 3.12 \
+    --with mlx-whisper==0.4.3 --with parakeet-mlx==0.7.0 \
+    python "$script_dir/transcribe.py" "$@"

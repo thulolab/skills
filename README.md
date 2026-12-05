@@ -34,6 +34,7 @@ The plugin carries hooks only. Its manifest sets `"skills": []`, so the skills n
 | thulolab-apple-ecosystem | model | Targets, sync, Keychain, purchases, telemetry, AI |
 | thulolab-ship | model | Release, review, screenshots, icon |
 | thulolab-sound | model | Sound and haptics, measured and signed off by ear |
+| thulolab-transcribe | model | Transcribe local audio with start and end timestamps for each word |
 | thulolab-aso | model | The growth pipeline, phase by phase |
 | thulolab-teardown | you | Map everything one rival app decides for its user |
 | thulolab-gap-plan | you | Turn a rival teardown into a gap map and build plan |

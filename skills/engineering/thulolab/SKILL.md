@@ -28,6 +28,7 @@ The main flow is Matt's: `/grill-with-docs`, then `/to-spec` and `/to-tickets` f
 | build a screen, component or layout, or pick a framework | `thulolab-swiftui` |
 | add a target, sync, Keychain, purchases, telemetry or AI | `thulolab-apple-ecosystem` |
 | add sound effects or music | `thulolab-sound` |
+| transcribe local audio with word timestamps | `thulolab-transcribe` |
 | add haptics | `thulolab-swiftui` (HAPTICS.md) |
 | are about to say "done" | `thulolab-verify` |
 | write the PR | Matt's `pr`, then `code-review` |
