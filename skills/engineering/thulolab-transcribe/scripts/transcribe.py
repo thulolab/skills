@@ -131,7 +131,7 @@ def main():
     if platform.system() != "Darwin" or platform.machine() != "arm64":
         parser.error("Run on Apple silicon macOS with native arm64 Python.")
     if not shutil.which("ffmpeg"):
-        parser.error("FFmpeg is required. Install it with brew install ffmpeg.")
+        parser.error("Install FFmpeg and make it available on PATH.")
 
     languages = args.language or ["auto"]
     if len(languages) == 1:
