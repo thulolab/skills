@@ -5,6 +5,7 @@ import os
 import sys
 
 BUCKETS = ("own", "sdk", "system", "unassigned")
+DEPTHS = ("read", "triaged", "placed")
 
 
 def read_inventory(folder):
@@ -28,6 +29,7 @@ def read_map(path):
 
 def report(executable, addresses, rows):
     counts = {bucket: 0 for bucket in BUCKETS}
+    depths = {depth: 0 for depth in DEPTHS}
     confirmed = 0
     unknown_bucket = []
     for address in addresses & rows.keys():
@@ -37,6 +39,9 @@ def report(executable, addresses, rows):
             unknown_bucket.append(address)
             continue
         counts[bucket] += 1
+        if bucket == "own":
+            depth = (row.get("depth") or "placed").strip() or "placed"
+            depths[depth if depth in depths else "placed"] += 1
         if row["label"].strip() in ("CONFIRMED", "TRACED"):
             confirmed += 1
     missing = sorted(addresses - rows.keys())
@@ -47,6 +52,9 @@ def report(executable, addresses, rows):
     share = 100.0 * confirmed / total if total else 0.0
     print(f"{executable}: {placed}/{total} placed ({percent:.1f} percent), {share:.1f} percent by a confirmed route")
     print("  " + ", ".join(f"{bucket} {counts[bucket]}" for bucket in BUCKETS))
+    own = counts["own"]
+    read_share = 100.0 * depths["read"] / own if own else 0.0
+    print(f"  own by depth: " + ", ".join(f"{depth} {depths[depth]}" for depth in DEPTHS) + f"; read coverage {read_share:.1f} percent")
     for label, items in (("no row", missing), ("row with no inventory address", extra), ("bucket not recognised", unknown_bucket)):
         if items:
             print(f"  {label}: {len(items)}, first {', '.join(items[:10])}")

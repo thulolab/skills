@@ -14,18 +14,23 @@ Two folders. The **research folder** is in the repo where the teardown was invok
 | `decisions.md` | The decision map |
 | `functions.csv` | The function map |
 | `web.md`, `reviews.md` | The web research of [WEB.md](WEB.md) |
+| `depth/` | One file per depth worker per pass ([DEPTH.md](DEPTH.md)) |
+| `ERRATA.md` | Corrections between rows and passes, and "Still unknown" |
+| `profile.md`, `profile.tsv` | The one page summary and its comparison row ([PROFILE.md](PROFILE.md)) |
 | `scripts/count_functions.py` | Copied from this skill's `scripts/` |
 
 ## README.md
 
-1. One line: the rival, its App Store id, the version read, the date, and the research-only line.
-2. The evidence store path.
+1. One line: the rival, its App Store id, the platform and version read, the listing status, the date, and the research-only line.
+2. The evidence store path, and a link to `profile.md` for the reader who wants one page.
 3. **Count table**, one row per area and per map:
 
    | Area | File | Rows | Denominator | Kind | From | Percent | Labels | Under 100 because |
    |---|---|---|---|---|---|---|---|---|
 
-   Labels is the row count per label in that file, such as `TRACED 12, CONFIRMED 30, INFERRED 9, UNKNOWN 4`. Percent says how much was covered; Labels says how deeply. An area at 100 percent whose rows are mostly INFERRED or UNKNOWN is covered and shallow, and the summary in step 8 says so.
+   Labels is the row count per label in that file, such as `TRACED 12, CONFIRMED 30, INFERRED 9, UNKNOWN 4`. Percent says how much was covered; Labels says how deeply. An area at 100 percent whose rows are mostly INFERRED or UNKNOWN is covered and shallow, and the summary in step 10 says so.
+
+   Below the area rows: the function map placed, read coverage from step 6 with the target, and the count below the last cut.
 
    This table is the run's state. Update a row the moment its area file is written.
 4. **Label mix**: the count of each label across all files.

@@ -4,6 +4,7 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
+- **thulolab-teardown**: two new steps. Depth (new DEPTH.md) builds a per-function index of strings, constants and callees, ranks unread own functions, drops compiler boilerplate, and runs read passes until a read coverage target set at intake; `functions.csv` gains a `depth` column and `count_functions.py` reports read coverage apart from placement. Profile (new PROFILE.md) writes a cited one page summary and a fixed-column `profile.tsv` that joins across teardowns. Worker 6 adds `remote-control.md` and `store-risk.md` with a risk checklist checked against the current App Review Guidelines. Workers keep a Progress section and are relaunched with only their units left. Web research adds listing status, every storefront's reviews, the rival's community, founder posts and fetch fallbacks. Intake records the build read when it differs from the one asked about, and the decision the teardown feeds. ERRATA.md holds contradictions between rows.
 - **thulolab-transcribe** adds local word-by-word transcription with start and end timestamps for each recording.
 
 - **All skills**: app-neutral wording. Facts learned in one app are stated as rules marked house default or observed, with placeholders where a name stood.

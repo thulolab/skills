@@ -18,7 +18,9 @@ A teardown maps **everything** one rival app decides for its user: what it asks,
 
 **Static.** This skill reads; it never launches the rival. What only a running app can show goes on the README's open device checks list.
 
-**Resumable.** The README's count table is the state of the run. A resumed run reads it and starts at the first area under 100 percent.
+**Read, not placed.** A function counts as read only when every line was read and its row names what it decides. Placing a function in a module is coverage of the map, not of the logic, and the README keeps the two figures apart ([DEPTH.md](DEPTH.md)).
+
+**Resumable.** The README's count table and each worker's Progress section are the state of the run. A resumed run reads them and starts at the first area, pass or unit not done.
 
 ## Steps
 
@@ -42,7 +44,7 @@ Done when every source in WEB.md is read or marked absent with the queries tried
 
 ### 4. Areas
 
-Dispatch one subagent per worker in AREAS.md, each started with a fresh context window and given: the shared rules and its worker section of AREAS.md, EVIDENCE.md, the REA rules in DECODE.md, the evidence store path, `web.md`, and the line. Run the three rounds in the worker order of DECODE.md. Each worker fixes its denominators first, writes one file per area and returns its counts.
+Dispatch one subagent per worker in AREAS.md, each started with a fresh context window and given: the shared rules and its worker section of AREAS.md, EVIDENCE.md, the REA rules and worker rules in DECODE.md, the evidence store path, `web.md`, and the line. Run the three rounds in the worker order of DECODE.md. Each worker fixes its denominators first, writes one file per area and returns its counts. Relaunch a stopped worker with only its units left, as DECODE.md says.
 
 Done when all three rounds have returned, every area file exists, each row carries a label and its evidence, and the README count table shows rows over denominator for every area.
 
@@ -52,20 +54,32 @@ Build the three maps in [MAPS.md](MAPS.md) from the area files and the binary: t
 
 Done when every flow has a machine, every decision source in MAPS.md has its rows, and the script exits 0, or the README names each executable's shortfall with the routes tried.
 
-### 6. Pin the reviews
+### 6. Depth
+
+Build the function index and run depth passes as [DEPTH.md](DEPTH.md) describes, until read coverage meets the intake target.
+
+Done when the README shows read coverage at or above the target, or the owner stopped it, with the count below the last cut, and every NEW finding sits in its area file.
+
+### 7. Pin the reviews
 
 Pin every praise and complaint theme in `reviews.md` to the screen, decision or machine it is about, by file and row.
 
 Done when every theme is pinned or marked "about nothing in the map", with the count of each.
 
-### 7. Close the unknowns
+### 8. Close the unknowns
 
 Walk every UNKNOWN and INFERRED row of the area files, the machines and the decision map. Raise each by the ladder in EVIDENCE.md: more code, the live listing, the web, then the owner. A row that only a running app can settle moves to the open device checks, with the exact steps to run.
 
-Done when every UNKNOWN row lists each rung tried, and every open device check names the screen to reach, what to look at and the row it would settle.
+Done when every UNKNOWN row lists each rung tried, every open device check names the screen to reach, what to look at and the row it would settle, and every contradiction between rows is in ERRATA.md as DEPTH.md describes.
 
-### 8. Hand back
+### 9. Profile
 
-Fill the README from OUTPUTS.md: the count table, the open device checks, and one dated line per **miss**: a wrong turn in this run that a clearer step would have prevented, with the step it would change. Export the REA evidence bundle to the evidence store and close the binary. Commit the research folder on its branch and push. Summarise for the owner: the count table, the areas under 100 percent and why, the areas that are covered and shallow, and the open device checks. Offer `/thulolab-gap-plan`.
+Write `profile.md` and `profile.tsv` from the area files, as [PROFILE.md](PROFILE.md) describes.
+
+Done when every profile section has a cited line or `none found`, and every column of `profile.tsv` is filled.
+
+### 10. Hand back
+
+Fill the README from OUTPUTS.md: the count table, the open device checks, and one dated line per **miss**: a wrong turn in this run that a clearer step would have prevented, with the step it would change. Export the REA evidence bundle to the evidence store and close the binary. Commit the research folder on its branch and push. Summarise for the owner from `profile.md`, then the count table, read coverage, the areas under 100 percent and why, the areas that are covered and shallow, and the open device checks. Offer `/thulolab-gap-plan`.
 
 Done when the README carries the Misses lines, the bundle is in the evidence store and the branch is pushed.

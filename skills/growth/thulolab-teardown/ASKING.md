@@ -5,7 +5,9 @@ The teardown decides and records everything except these five moments. Each ques
 ## 1. Intake
 
 - Which rival, by App Store link?
-- Where is the decrypted IPA, at the version the live listing sells? Without it the teardown stops here.
+- Where is the decrypted IPA, at the version the live listing sells? Without it the teardown stops here. When only another platform's build or an older version exists, record which build is read and list in the README what that build cannot answer about the one asked for.
+- What decision will this teardown feed? It sets which profile lines matter most and which open device checks come first.
+- What read coverage should step 6 reach, in percent of the rival's own functions read, or a time limit? Recommend the share that fits the time budget, and say how many functions that is once the function map exists.
 - What is the rival bought for, in your words? This seeds worker 5's capability list.
 - What is the credit budget for paid web research, in the credits of the search tools connected to this session?
 - Where should the research folder go, if the default does not fit?

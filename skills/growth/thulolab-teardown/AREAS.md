@@ -1,6 +1,6 @@
 # Areas
 
-Six workers, one section each. A worker gets its whole section plus the shared rules here. Workers 1 to 5 are round one; worker 6 is round three, after the extension round ([DECODE.md](DECODE.md)).
+Six workers, one section each, plus the depth workers of [DEPTH.md](DEPTH.md). A worker gets its whole section plus the shared rules here. Workers 1 to 5 are round one; worker 6 is round three, after the extension round ([DECODE.md](DECODE.md)).
 
 ## Rules for every area
 
@@ -76,3 +76,26 @@ Runs after the other workers and the extension round, and reads their files.
 | `paywall-tracking.md` | one paywall or purchase event | candidates: every row of `events.md`, plus the vendor's delegate callbacks | the funnel step it marks, properties, where it is sent |
 | `edge-states.md` | one screen | candidates: every row of `onboarding.md` and `core.md` | empty, loading, error and offline behaviour, each found or not found |
 | `psychology.md` | one screen | candidates: every row of `onboarding.md`, `paywall.md` and `cancel.md` | the technique, label READING, and the rows it rests on |
+| `remote-control.md` | one thing a server can change without a release | candidates: every row of `experiments.md`, `paywall.md`, `products.md`, `server.md`, `notifications.md` and `ai.md`, plus every force-update, kill switch and server-rendered screen | what changes (price, trial, copy, flow order, feature on or off, content), who controls it (vendor or first party), whether App Review would see the same thing, the default the binary ships |
+| `store-risk.md` | one pattern App Review rules on | candidates: the risk checklist below, each item checked against the area files | the guideline number and wording in a short phrase from Apple's current App Review Guidelines (fetched this run, URL and date), what the rival does, the rows it rests on, and whether it is visible to a reviewer or only after review |
+
+### Risk checklist
+
+Worker 6 checks every item and writes a row or "not one" for each:
+
+- Price prominence: the charged amount and its period against the size and place of words like free, trial or discount.
+- Trial length in copy against the trial on the product.
+- Countdowns, scarcity and "last chance" claims, and whether the offer really ends.
+- Offers shown on paywall dismiss, on cancel, or on delete.
+- Rating or review prompts before the first real use of the core loop.
+- Prices or trials that vary per user from a server, and whether the listing shows them.
+- Features or flows a remote flag can hide, reveal or reorder.
+- Review mode, debug, override or "pretend paid" switches in the release build.
+- The privacy label and every privacy manifest against the SDKs shipped and what they collect.
+- Tracking without the tracking prompt, or before it is answered.
+- Social proof figures against the listing's own counts.
+- Links or steering to a web checkout.
+- Account creation without an in-app deletion path.
+- User generated content without report, block or moderation.
+- Other apps' names in the listing metadata.
+- Near copies of the same app under other sellers.

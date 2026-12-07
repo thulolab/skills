@@ -26,9 +26,9 @@ Read the `reverse-engineer-anything` skill's SKILL.md and follow it; this sectio
 
 - **Ghidra, named.** Open every executable with `open_binary` and `provider_id: "ghidra"`, so auto routing never lands on another engine.
 - **Static only.** Read files, metadata and pseudocode. The runtime tools (`observe_native_calls`, `observe_native_ui`, `capture_native_ui_scenario`) launch the target, so they stay out.
-- **Raise the import deadline first.** Ghidra's import of a 26 MB app executable took about 15 minutes against a 330 second default (observed). Before the first query, call `update_analysis_settings` with `changes: [{setting: "ghidra.startup_timeout_ms", action: "set", value: 3600000}]`. After a `provider_timeout`, raise it again, `close_binary`, then `open_binary`: later calls repeat the failure until then. A long call can also outlive the client's own tool deadline and move to the background: wait for its result, and never send it a second time.
+- **Raise the import deadline first.** Ghidra's import of a large app executable outlasts REA's default startup timeout. Before the first query, call `update_analysis_settings` with `changes: [{setting: "ghidra.startup_timeout_ms", action: "set", value: 3600000}]`. After a `provider_timeout`, raise it again, `close_binary`, then `open_binary`: later calls repeat the failure until then. A long call can also outlive the client's own tool deadline and move to the background: wait for its result, and never send it a second time.
 - **Summary first.** Ask inventories with `detail: "summary"` and page the retained Evidence. Cite each claim's REA Evidence ID beside its label.
-- **Other code.** A JavaScript bundle, a Flutter snapshot or managed code is the app's own code too, and in such an app the native executable holds mostly framework code (observed). Follow the REA skill's reference for that format, and count its functions or modules in the function map.
+- **Other code.** A JavaScript bundle, a Flutter snapshot or managed code is the app's own code too, and in such an app the native executable holds mostly framework code. Follow the REA skill's reference for that format, and count its functions or modules in the function map.
 - **One target at a time.** REA holds one active target per server, shared by every subagent. The lead owns `open_binary` and `close_binary`.
 
 ## Inventory (step 2)
@@ -57,6 +57,12 @@ How a feature works: `search_strings` for a UI phrase or API name, `xrefs` to it
 2. **Round one.** Workers 1 to 5 of AREAS.md run in parallel against the open target. They query it and leave `open_binary` and `close_binary` to the lead. Each returns the questions only an extension can answer.
 3. **Extension round.** The lead opens each `.appex` executable in turn and dispatches one worker per extension, started with a fresh context window and given the same hand-off as round one plus the questions collected for it. That worker adds its rows to the area files that own them.
 4. **Round three.** The lead reopens the main executable and dispatches worker 6, started with a fresh context window.
-5. The lead builds the maps of [MAPS.md](MAPS.md) on the same open target. The binary stays open until step 8 of SKILL.md.
+5. The lead builds the maps of [MAPS.md](MAPS.md) on the same open target. The binary stays open through step 6 and until step 10 of SKILL.md.
 
-Workers run their reads in the foreground and leave the git tree as they found it: no `git stash`, `git reset` or `git checkout --`.
+Every worker, in every round and in [DEPTH.md](DEPTH.md):
+
+- Fixes its denominators and puts its first row on disk early, then appends after every batch, so a stopped worker leaves its state on disk.
+- Keeps a Progress section at the top of its first area file: areas done, the next unit, and the units left in order.
+- Runs its reads in the foreground and leaves the git tree as it found it: no `git stash`, `git reset` or `git checkout --`.
+
+A worker that stops before its counts (a rate limit, a crash, a lost connection) is relaunched with a fresh context window and only the units left in its Progress section. The lead checks the files on disk first and never re-dispatches finished units.
