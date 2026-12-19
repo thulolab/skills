@@ -1,6 +1,6 @@
 # E2E with argent
 
-Our delta over `argent-qa-e2e` and `argent-create-e2e`. Call those skills by name for authoring; this file holds where files live, how runs are gated, and what went wrong before. As of 2026-11-28, argent 0.35.0.
+Our delta over `argent-create-e2e`. Call that skill by name for authoring; this file holds where files live, how runs are gated, and what went wrong before. As of 2026-12-19, argent 0.39.0.
 
 ## Layout
 
@@ -111,6 +111,6 @@ A failed `launch:` is `errored` and is a verdict about the app: report it, do no
 
 ## Recording and profiling
 
-- Start recording before the first launch: recording is not retroactive. Pick `argent-qa-e2e` or `argent-create-e2e` before the first launch when a saved test may be needed.
-- Videos go through `argent-screen-recording`. On a foldable, start on the panel you need: the video keeps the starting size.
-- Profiling is not part of this skill's seven steps. Call the Skill tool with `argent-native-profiler` when a change is about speed.
+- Start recording before the first launch: recording is not retroactive. Load `argent-create-e2e` before the first launch when a saved test may be needed.
+- Videos go through `argent-ui-testing`. On a foldable, start on the panel you need: the video keeps the starting size.
+- Profiling is not part of this skill's seven steps. Call the Skill tool with `argent-profiler` when a change is about speed.

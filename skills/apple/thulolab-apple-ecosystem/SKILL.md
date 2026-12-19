@@ -79,7 +79,7 @@ Done when all of these hold:
 - Call the Skill tool with `swiftui-specialist` for widget, Watch and CarPlay-adjacent views, and `thulolab-swiftui` for house layout.
 - Call the Skill tool with `thulolab-guardrails` when a check blocks a pattern, and `thulolab-state-machines` for the purchase, entitlement, consent and sync machines.
 - Call the Skill tool with `thulolab-ship` for privacy labels, screenshots and release upload, and `thulolab-sound` for audio.
-- Call the Skill tool with `argent-device-interact` for simulator and device checks.
+- Drive simulator checks with argent directly; call the Skill tool with `argent-targets` for a physical device or a boot problem.
 - Call the Skill tool with `superwall-framework` (if installed) for building Superwall surfaces and `superwall` (if installed) for account and CLI tasks ([COMMERCE.md](COMMERCE.md)).
 
 ## Lessons

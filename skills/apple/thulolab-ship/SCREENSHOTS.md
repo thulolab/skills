@@ -33,7 +33,7 @@ iMessage screenshot sizes were not in the fetched table. Check at use time: `asc
 
 - One IPHONE_DUO slot holds up to ten images; upload the inner set then the outer set into it.
 - Capture the inner panel and orient it as the verify skill's DUO.md says (baselines raw, store assets rotated once with `sips -r 90`). The slot accepts 2007x2853 or 2853x2007; confirm with `sips -g pixelWidth -g pixelHeight`.
-- Capture postures through argent, not simctl: `argent run screenshot --udid <udid> --scale 1 --includeImageInContext false` after the folds and rotations DUO.md lists. Call the Skill tool with `argent-device-interact` first.
+- Capture postures through argent, not simctl: `argent run screenshot --udid <udid> --scale 1 --includeImageInContext false` after the folds and rotations DUO.md lists. Call the Skill tool with `argent-targets` first: foldables are its territory.
 - Build on the iOS 27.1 SDK or later. An archive on the 27.0 SDK keeps the narrow layout on newer systems. Read `DTSDKName` from the archive's app Info.plist (see [RELEASE.md](RELEASE.md)).
 - Call the Skill tool with `thulolab-swiftui` for the layouts and `thulolab-verify` for the posture matrix.
 

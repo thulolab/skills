@@ -9,7 +9,7 @@ Done means evidence. Read `.agents/skills/principle-prove-it-works/SKILL.md` (ps
 
 0. **Hooks.** `git config --get core.hooksPath` prints `.githooks` in this worktree. When it does not, run `git config core.hooksPath .githooks`, so a banned pattern fails at commit instead of in the Xcode build phase. Done when the command prints `.githooks`.
 1. **Simulator.** Read `.logs/sim.udid`. Absent: follow [SIMULATORS.md](SIMULATORS.md) to create and boot `<app>-<slug>`. Done when `xcrun simctl list devices booted` shows your UDID and at most 2 simulators are booted machine-wide.
-2. **Before shots (UI work).** Before the first UI edit, capture one screenshot per affected screen into `.logs/evidence/<slug>/before/` through the Skill tool with `argent-screenshot-diff`. Done when every affected screen has a file there.
+2. **Before shots (UI work).** Before the first UI edit, capture one screenshot per affected screen into `.logs/evidence/<slug>/before/` through the Skill tool with `argent-ui-testing`. Done when every affected screen has a file there.
 3. **Before trace (speed work).** Before the first edit to a list, animation, image path, launch or hot loop, record a device trace into `.logs/trace-before-<slug>.trace` with its hitch count beside it. Done when both files exist.
 
 ## Steps
@@ -30,7 +30,7 @@ Done when the exit code is 0, the log holds `** TEST EXECUTE SUCCEEDED **`, and 
 
 ### 3. E2E per acceptance criterion
 
-Call the Skill tool with `argent-qa-e2e`. Our delta is in [E2E.md](E2E.md):
+Call the Skill tool with `argent-create-e2e`. Our delta is in [E2E.md](E2E.md):
 
 - List every acceptance criterion of the issue, then check each against HEAD across all commits touching the area, not only the one that says `closes`.
 - One saved `qa-<area>-<behavior>` test per behavioural criterion, in `.argent/e2e/`, committed.
@@ -47,7 +47,7 @@ Done when every changed screen passes closed-portrait, half-open, open-landscape
 
 ### 5. Screenshot diff against reviewed baselines
 
-Call the Skill tool with `argent-screenshot-diff` for live comparisons. Saved `snapshot:` steps diff against committed baselines ([E2E.md](E2E.md), Baselines).
+Call the Skill tool with `argent-ui-testing` for live comparisons. Saved `snapshot:` steps diff against committed baselines ([E2E.md](E2E.md), Baselines).
 
 Done when every snapshot step passes without `--update-baselines`. A baseline update never counts as a pass: list the new PNG paths for the owner's review and wait.
 
@@ -59,7 +59,7 @@ Done when both passes are green with every warning on a passing step resolved. A
 
 ### 7. Profile on device (only when speed matters)
 
-A speed change is any edit to a scrolling list, an animation, image decoding, launch, or a hot loop. Profile on a physical iPhone the owner names, never the simulator, through the Skill tool with `argent-native-profiler` or `xctrace` (SwiftUI, Animation Hitches and Time Profiler templates).
+A speed change is any edit to a scrolling list, an animation, image decoding, launch, or a hot loop. Profile on a physical iPhone the owner names, never the simulator, through the Skill tool with `argent-profiler` or `xctrace` (SwiftUI, Animation Hitches and Time Profiler templates).
 
 Done when the trace file path is in `.logs/`, hitch count and the slowest frame are written beside it, and both are no worse than the before trace from the Gate (step 3). A change that touches none of those records "speed unchanged, step 7 skipped".
 

@@ -25,4 +25,4 @@ Haptic vocabulary, the off switch and the never-fire list live in `thulolab-swif
 
 ## What stays unverified in a simulator
 
-Haptics and phone-speaker playback cannot be checked in a simulator. Mark them unverified in the PR until the ledger has a row from a real device. Call the Skill tool with `argent-ios-device-interact` to drive the app on a cabled phone while the user listens.
+Haptics and phone-speaker playback cannot be checked in a simulator. Mark them unverified in the PR until the ledger has a row from a real device. Call the Skill tool with `argent-targets` to drive the app on a cabled phone while the user listens.
