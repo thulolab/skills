@@ -103,3 +103,11 @@ pass	cat .logs/build.log | tail -20
 pass	git add -A -- src/a.swift src/b.swift
 block	git add -A -- .
 block	git add -A --
+block	xcrun xctrace record --template 'Time Profiler' --attach App --output a.trace
+block	cd app && xctrace record --template SwiftUI --output a.trace > .logs/t.log 2>&1
+block	(sleep 2; xcrun xctrace record --all-processes --output a.trace) &
+pass	.agents/skills/thulolab-verify/scripts/record-trace.sh --template SwiftUI --output a.trace
+pass	xcrun xctrace list devices
+pass	xcrun xctrace export --input a.trace --toc
+pass	pgrep -fl "xctrace record"
+pass	git commit -m "Wrap xctrace record"

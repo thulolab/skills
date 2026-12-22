@@ -66,7 +66,7 @@ Finished means a command exited 0 and you read its output. Pick the row for the 
 | An AI answer audit | `thulolab-seo`: `scripts/check-answers.mjs` |
 | This pack | `node scripts/check-skills.mjs` and the suites in AGENTS.md |
 
-The Claude plugin's hooks already refuse blanket staging, `--no-verify`, merges, a second booted simulator and a build piped into `tail`, and ask the owner before a simulator is created. When one stops you, do what its message says. Codex and other harnesses do not run these hooks, so follow the same rules there by hand.
+The Claude plugin's hooks already refuse blanket staging, `--no-verify`, merges, a second booted simulator, a bare `xctrace record` and a build piped into `tail`, and ask the owner before a simulator is created. When one stops you, do what its message says. Codex and other harnesses do not run these hooks, so follow the same rules there by hand.
 
 ## Ship and grow
 
@@ -84,6 +84,7 @@ The Claude plugin's hooks already refuse blanket staging, `--no-verify`, merges,
 | Situation | Run |
 |---|---|
 | Something is broken or slow and the cause is unknown | Matt's `diagnosing-bugs` |
+| The disk is full, or a session built, profiled or added worktrees | `thulolab-verify` (STORAGE.md): `scripts/storage-report.sh` |
 | Review a branch or PR | Matt's `code-review`; for a stack, review the whole diff off the default branch |
 | Write the PR | Matt's `pr` |
 | A session went sideways, or the same correction came twice | `/retro` before clearing, then turn the miss into a check |

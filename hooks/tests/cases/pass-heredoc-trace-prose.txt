@@ -1,0 +1,3 @@
+cat > notes.md <<'EOF'
+Never run xctrace record --template 'Time Profiler' by hand.
+EOF

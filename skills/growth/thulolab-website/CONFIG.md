@@ -12,7 +12,7 @@ One file per site, read by `site/lib/site-config.ts` and every kit script. `inst
 | `envPrefix` | prefix of every environment variable the kit reads | `"WAITUPON"` gives `WAITUPON_TODAY` |
 | `languages` | URL language to `lang` value; `en` is the root, others live under `/<key>/` | `{"en":"en","es":"es-419"}` |
 
-Environment variables, each `<envPrefix>_<NAME>`: `TODAY` (pin the release clock), `BUILT` (check another dist), `CACHE` (cache folder), `BUILD_NO_CACHE`, `BUILD_NO_SAVE`, `BUILD_TREE` (an id of the committed input trees, used as the build cache key instead of file times), `STATE_FILE`, `STATE_READONLY`, `DRAFTS`.
+Environment variables, each `<envPrefix>_<NAME>`: `TODAY` (pin the release clock), `BUILT` (check another dist), `CACHE` (cache folder), `BUILD_NO_CACHE`, `BUILD_NO_SAVE`, `BUILD_TREE` (an id of the committed input trees, used as the build cache key instead of file times), `STATE_FILE`, `STATE_READONLY`, `DRAFTS`. The build cache keeps the newest 10 builds and any used in the last 6 hours.
 
 ## Pages and links
 

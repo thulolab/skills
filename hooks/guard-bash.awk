@@ -195,6 +195,8 @@ function segment(d, first, last,    i, w, name, j, inner) {
   if (name == "simctl") { simctl_segment(d, i + 1, last); return }
   if (name == "xcrun" && word[d, i + 1] == "simctl") { simctl_segment(d, i + 2, last); return }
   if (name == "argent") { argent_segment(d, i + 1, last); return }
+  if (name == "xctrace" && word[d, i + 1] == "record") block(RAW_TRACE)
+  if (name == "xcrun" && word[d, i + 1] == "xctrace" && word[d, i + 2] == "record") block(RAW_TRACE)
   if (name in shell) { shell_segment(d, i + 1, last); return }
   if (name == "eval") {
     inner = ""
@@ -294,6 +296,7 @@ BEGIN {
   STAGE_PATHS = "Blocked: stage explicit paths. Run git add path/a path/b, check git status --short, then git commit with no -a."
   OWNER_MERGE = "Blocked: git pr merge and git stack merge are the owner's commands. Print the exact command for the owner and stop; --dry previews are fine. See HANDBACK.md in thulolab-verify."
   PIPED_BUILD = "Blocked: a build piped into tail or head hides its exit code and shows nothing until it ends. Run xcodebuild ... > .logs/<name>.log 2>&1, check the exit code, then tail that file."
+  RAW_TRACE = "Blocked: xctrace record leaves a raw file of up to 7 GB in the system temp folder each time. Pass the same arguments to .agents/skills/thulolab-verify/scripts/record-trace.sh (or the copy in ~/.agents/skills), which deletes it. See STORAGE.md in thulolab-verify."
   NEW_SIMULATOR = "This creates a simulator. The house rule is to use one that already exists (xcrun simctl list devices available). Allow it only when none fits."
   NO_MERGE = "Blocked: merging is the owner's action. Hand the owner git pr merge <N> for a single PR, or git stack merge <top-branch> -y for a stack."
 }
@@ -301,14 +304,19 @@ BEGIN {
 {
   if (waiting != "") {
     if (trim($0) == waiting) waiting = ""
+    else if (into_script && $0 ~ /xctrace[ \t]+record[ \t]+-/) records_raw = 1
     next
   }
   name = heredoc_name($0)
-  if (name != "") waiting = name
+  if (name != "") {
+    waiting = name
+    into_script = ($0 ~ /\.(sh|zsh|bash)|(^|[ \t;|&])(ba|z)?sh([ \t]|$)/)
+  }
   whole = whole $0 "\n"
 }
 
 END {
+  if (records_raw) block(RAW_TRACE)
   scan(whole, 1)
   if (question != "") { print question; exit 4 }
   if (boot_target != "") { print boot_target; exit 5 }

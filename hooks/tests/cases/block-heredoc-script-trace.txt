@@ -1,0 +1,5 @@
+cat > /tmp/rec.sh <<'EOF'
+#!/bin/sh
+nohup xcrun xctrace record --template 'Time Profiler' --attach App --output a.trace
+EOF
+sh /tmp/rec.sh

@@ -73,7 +73,7 @@ Done when both passes are green with every warning on a passing step resolved. A
 
 ### 7. Profile on device (only when speed matters)
 
-A speed change is any edit to a scrolling list, an animation, image decoding, launch, or a hot loop. Profile on a physical iPhone the owner names, never the simulator, through the Skill tool with `argent-profiler` or `xctrace` (SwiftUI, Animation Hitches and Time Profiler templates).
+A speed change is any edit to a scrolling list, an animation, image decoding, launch, or a hot loop. Profile on a physical iPhone the owner names, never the simulator, through the Skill tool with `argent-profiler` or `xctrace` (SwiftUI, Animation Hitches and Time Profiler templates). Record with `scripts/record-trace.sh`, never bare `xctrace record` ([STORAGE.md](STORAGE.md)).
 
 Done when the trace file path is in `.logs/`, hitch count and the slowest frame are written beside it, and both are no worse than the before trace from the Gate (step 3). A change that touches none of those records "speed unchanged, step 7 skipped".
 
@@ -90,6 +90,7 @@ Copy the after screenshots into `.logs/evidence/<slug>/after/` and open the `evi
 - baseline PNG paths waiting for review
 - the simulator name and UDID
 - every check-at-use item you could not settle
+- after deleting your own build folders, traces and scratch files, the `scripts/storage-report.sh` rows you leave behind, each with its size and reason ([STORAGE.md](STORAGE.md))
 - the hand-back lines from [HANDBACK.md](HANDBACK.md): the merge command that fits, then `gwrm` and `git branch -d` for each worktree and branch you created, none of them run
 
 Done when `scripts/check-handback.sh <N>` exits 0 and each line above is filled or marked "not applicable" with the reason.
@@ -101,5 +102,6 @@ Done when `scripts/check-handback.sh <N>` exits 0 and each line above is filled 
 - [E2E.md](E2E.md): YAML location, launch args, baselines and LFS, smoke suite, headless run, pitfalls.
 - [DUO.md](DUO.md): posture matrix, inner-panel capture and fold-continuity test.
 - [XCSLOT.md](XCSLOT.md): install, usage, limits.
+- [STORAGE.md](STORAGE.md): recording a trace, what fills the disk, who may delete it. Read it when free space is under 30 GB.
 - [WEB-PARITY.md](WEB-PARITY.md): a website that plays the app's game, held to the Swift by a check.
 - [HANDBACK.md](HANDBACK.md): `git pr merge`, `git stack merge` and `gwrm`, handed to the owner.

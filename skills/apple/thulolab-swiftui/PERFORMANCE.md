@@ -94,7 +94,7 @@ Call the Skill tool with `xctrace` for the command surface. The house delta:
 
 1. Find the phone by name: `xcrun xctrace list devices`. `--device` takes the name or the UDID.
 2. Pick the template from `xcrun xctrace list templates`. Verified on 2026-11-28 in Xcode 27.2 (27B52): SwiftUI (body updates), Animation Hitches (frame drops), Time Profiler (hot code), Swift Concurrency (pool starvation).
-3. Record while you scroll the main surface by hand: `xcrun xctrace record --template 'SwiftUI' --device '<device name>' --attach '<app name>' --time-limit 30s --output .logs/scroll.trace`.
+3. Record while you scroll the main surface by hand: `.agents/skills/thulolab-verify/scripts/record-trace.sh --template 'SwiftUI' --device '<device name>' --attach '<app name>' --time-limit 20s --output .logs/scroll.trace`. It is `xctrace record` plus the cleanup of the raw file each recording leaves behind (`thulolab-verify`, STORAGE.md).
 4. Write the numbers into the PR body or a tracked doc. Log directories are git-ignored, so numbers left only in a log are lost.
 
 Test on the oldest supported phone, not only the newest. Add MetricKit for field data once the app is live.

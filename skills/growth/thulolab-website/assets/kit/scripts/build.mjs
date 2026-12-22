@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { constants, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, unlinkSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { pruneBuilds, touchBuild } from "./lib/build-cache-prune.mjs";
 import { restoreState, saveState } from "./lib/build-cache-state.mjs";
 import { cacheDir, CONFIG, envName, siteEnv } from "../site/lib/site-config.ts";
 
@@ -82,6 +83,7 @@ if (useCache && existsSync(join(cached, home))) {
     symlinkSync(cached, dist, "dir");
 
     restoreState(cached, stateFile);
+    touchBuild(cached);
     process.exit(0);
   } catch { /* fall back to a fresh build */ }
 }
@@ -104,5 +106,7 @@ if (useCache && siteEnv("BUILD_NO_SAVE") !== "1") {
     }
     symlinkSync(cached, dist, "dir");
     saveState(cached, stateFile);
+    touchBuild(cached);
+    pruneBuilds(cacheBase);
   } catch {}
 }

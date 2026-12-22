@@ -8,6 +8,7 @@ Navigation only. Rules live in the skills, and the checks enforce them.
 - Views, layout, motion, haptics, accessibility: `thulolab-swiftui` over Apple's `swiftui-specialist`.
 - Targets, App Group, Siri, widgets, Watch, sync, Keychain, analytics, AI: `thulolab-apple-ecosystem`.
 - Done, tests and e2e: `thulolab-verify`.
+- Recording a trace, or free disk under 30 GB: `thulolab-verify` (STORAGE.md). Delete your own build folders, traces and scratch files before you finish.
 - Store review, screenshots, release: `thulolab-ship`. Sound: `thulolab-sound`. Growth: `thulolab-aso`. Website, SEO and AI answers: `thulolab-seo`. Generated media: `thulolab-ai-marks`.
 - Which skill fits a situation: `thulolab`.
 - Project definition: `project.yml`. Run `xcodegen generate` after editing it, and never edit the `.xcodeproj`.
