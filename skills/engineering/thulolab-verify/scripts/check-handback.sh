@@ -47,7 +47,7 @@ if [ -n "$remote" ] && [ -d .argent/e2e/smoke ] && git diff --name-only "$remote
     log=".logs/e2e-smoke-$pass.json"
     if [ ! -s "$log" ]; then
       bad "no $log: run e2e-smoke.sh for two green passes"
-    elif [ "$(stat -f %m "$log" 2>/dev/null || stat -c %Y "$log")" -lt "$committed" ]; then
+    elif [ "$(stat -c %Y "$log" 2>/dev/null || stat -f %m "$log")" -lt "$committed" ]; then
       bad "$log is older than the last commit: run e2e-smoke.sh again"
     fi
   done
