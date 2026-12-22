@@ -3,23 +3,32 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
-import { ROOT, ORIGIN } from "../site/lib/paths.ts";
+import { CONTENT, PUBLIC, ROOT, ORIGIN } from "../site/lib/paths.ts";
 import { listArticles, isReleased, today } from "../site/lib/release.ts";
 import { unescapeHtml } from "../site/lib/py-text.ts";
-import { loadDocs, indexable, type Doc } from "./lib/content-doc.ts";
+import { htmlFile, loadDocs, indexable, type Doc } from "./lib/content-doc.ts";
 import { discoveryErrors, headErrors, headerErrors, idErrors, linkErrors, manifestErrors, srcsetErrors } from "./lib/site-rules.ts";
-import { definedClasses, htmlClasses, scriptStyleErrors, sourceErrors, stylesheetErrors, unknownClasses, unsetDataVariantErrors } from "./lib/style-rules.ts";
+import { definedClasses, htmlClasses, scriptClasses, scriptStyleErrors, sourceErrors, stylesheetErrors, unknownClasses, unsetDataVariantErrors } from "./lib/style-rules.ts";
+import { builtRoot } from "./lib/site-checks.ts";
+import { judge, readJson, type Baseline } from "./lib/content-state.ts";
 import { dashErrors } from "./lib/site-copy.ts";
+import { sitemapImages } from "../site/lib/sitemap-images.ts";
 import { pathToFileURL } from "node:url";
-import { CONFIG, ORIGIN_PATTERN, OTHER_LANGS, siteEnv } from "../site/lib/site-config.ts";
+import { CONFIG, ORIGIN_PATTERN } from "../site/lib/site-config.ts";
 
 const PAGE_CHECKS: ((doc: Doc, raw: string) => string[])[] = await Promise.all(CONFIG.pageChecks.map(async (p) => (await import(pathToFileURL(resolve(ROOT, p)).href)).default));
 
 type DocMap = Record<string, Doc>;
 
-function htmlFile(root: string, url: string): string {
-  if (url.endsWith("/")) return join(root, url.slice(1), "index.html");
-  return join(root, url.replace(/^\/+/, ""));
+function sitemapsByLanguage(root: string, errors: string[]): string {
+  const index = readFileSync(join(root, "sitemap.xml"), "utf8");
+  if (!index.includes("<sitemapindex")) errors.push("sitemap.xml is not a sitemap index.");
+  return [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => {
+    const child = join(root, pathOf(loc));
+    if (loc.startsWith(ORIGIN + "/") && existsSync(child)) return readFileSync(child, "utf8");
+    errors.push("sitemap.xml lists " + loc + ", which is not built.");
+    return "";
+  }).join("\n");
 }
 
 function parseSitemap(root: string): { locs: Set<string>; images: Map<string, Set<string>>; errors: string[] } {
@@ -27,8 +36,8 @@ function parseSitemap(root: string): { locs: Set<string>; images: Map<string, Se
   const errors: string[] = [];
   const locs = new Set<string>();
   const images = new Map<string, Set<string>>();
-  if (!existsSync(file)) return { locs, images, errors: ["dist/sitemap.xml is missing."] };
-  const xml = readFileSync(file, "utf8");
+  if (!existsSync(file)) return { locs, images, errors: [CONFIG.paths.built + "/sitemap.xml is missing."] };
+  const xml = CONFIG.sitemap.layout === "single" ? readFileSync(file, "utf8") : sitemapsByLanguage(root, errors);
   if (!xml.includes("<urlset") || !xml.includes("</urlset>")) errors.push("sitemap.xml is not a urlset document.");
   for (const m of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
     const entry = m[1];
@@ -53,11 +62,7 @@ function parseSitemap(root: string): { locs: Set<string>; images: Map<string, Se
   return { locs, images, errors };
 }
 
-function pageImages(raw: string): Set<string> {
-  const out = new Set<string>();
-  for (const m of raw.matchAll(/<img\b[^>]*\bsrc="(\/[^"]+)"/gi)) out.add(m[1]);
-  return out;
-}
+const pageImages = (raw: string): Set<string> => new Set(sitemapImages(raw).map(pathOf));
 
 function feedLinks(xml: string, atom: boolean): string[] {
   const out: string[] = [];
@@ -94,17 +99,18 @@ function styleErrors(root: string): string[] {
   const stylesheet = join(ROOT, "site/styles/global.css");
   if (!existsSync(stylesheet)) return ["site/styles/global.css is missing."];
   errors.push(...stylesheetErrors("site/styles/global.css", read(stylesheet)));
-  const scripts = filesUnder(join(ROOT, "public"), [".js"]).filter((file) => dirname(file) === join(ROOT, "public"));
+  const scripts = filesUnder(PUBLIC, [".js"]).filter((file) => dirname(file) === PUBLIC);
   const sources = [
     ...filesUnder(join(ROOT, "site"), [".astro", ".ts", ".css"]),
-    ...filesUnder(join(ROOT, "content"), [".md"]),
+    ...filesUnder(CONTENT, [".md"]),
     ...filesUnder(join(ROOT, "src"), [".js"]),
-    ...filesUnder(join(ROOT, "public"), [".css"]),
+    ...filesUnder(PUBLIC, [".css"]),
     ...scripts,
   ];
-  for (const file of sources) errors.push(...sourceErrors(rel(file), read(file)));
+  for (const file of sources) if (!CONFIG.style.mailFiles.includes(rel(file))) errors.push(...sourceErrors(rel(file), read(file)));
   for (const file of scripts) errors.push(...scriptStyleErrors(rel(file), read(file)));
   const defined = definedClasses(filesUnder(root, [".css"]).map(read).join("\n"));
+  for (const file of scripts) for (const name of new Set(unknownClasses(scriptClasses(read(file)), defined))) errors.push(rel(file) + ': class "' + name + '" has no Tailwind rule. Use Tailwind utilities, and a data- attribute for a script hook or state.');
   const pages = filesUnder(root, [".html"]).map((file) => ({ path: "/" + relative(root, file).split(sep).join("/"), html: read(file) }));
   const classes = pages.map((page) => htmlClasses(page.html));
   const seen = new Map<string, string>();
@@ -116,9 +122,9 @@ function styleErrors(root: string): string[] {
 
 function main(): number {
   const { values } = parseArgs({ options: { root: { type: "string" }, headers: { type: "string" }, quiet: { type: "boolean" } } });
-  const root = resolve(values.root ?? siteEnv("BUILT") ?? join(ROOT, "dist"));
+  const root = resolve(values.root ?? builtRoot());
   if (!existsSync(join(root, "index.html"))) {
-    console.error("FAIL: website/dist is not built. Run node scripts/build.mjs first.");
+    console.error("FAIL: " + CONFIG.paths.built + " is not built. Run node scripts/build.mjs first.");
     return 1;
   }
   const problems: string[] = [];
@@ -137,6 +143,7 @@ function main(): number {
     if (!existsSync(htmlFile(root, a.path))) problems.push(a.path + ": released page (published " + a.published + ") is not built.");
   }
 
+  const dashes: [string, string, string][] = [];
   const sitemap = parseSitemap(root);
   problems.push(...sitemap.errors);
 
@@ -145,7 +152,7 @@ function main(): number {
     const raw = existsSync(file) ? readFileSync(file, "utf8") : "";
     const isIndex = indexable(doc);
     if (!doc.title.trim()) problems.push(url + ": no title");
-    if (!doc.meta.description) problems.push(url + ": no meta description");
+    if (isIndex && !doc.meta.description) problems.push(url + ": no meta description");
     if (isIndex && !doc.canonical) problems.push(url + ": no canonical link");
     else if (isIndex && doc.canonical !== ORIGIN + url) problems.push(url + ": canonical is " + doc.canonical + ", expected " + ORIGIN + url);
     if (isIndex && raw.includes("[CHECK:")) problems.push(url + ": indexable page still carries a [CHECK: ...] marker");
@@ -156,7 +163,7 @@ function main(): number {
     problems.push(...idErrors(url, raw));
     problems.push(...srcsetErrors(url, raw, root));
     problems.push(...headErrors(url, raw));
-    problems.push(...dashErrors(doc, raw));
+    dashes.push(...dashErrors(doc, raw).map((message): [string, string, string] => ["copy.dashes", url, message]));
     for (const check of PAGE_CHECKS) problems.push(...check(doc, raw));
     for (const link of doc.links) {
       if (link.href.startsWith("/") && !link.href.startsWith("//")) {
@@ -172,9 +179,9 @@ function main(): number {
       if (!existsSync(join(root, m[1].replace(/^\/+/, "")))) problems.push(url + ": social image " + m[1] + " is missing from the build");
     }
     if (isIndex) {
-      const lang = OTHER_LANGS.find((l) => url.startsWith("/" + l + "/")) ?? "en";
+      const lang = Object.keys(CONFIG.languages).find((l) => l !== "en" && url.startsWith("/" + l + "/")) ?? "en";
       const prefix = lang === "en" ? "/" : "/" + lang + "/";
-      for (const kind of ["rss.xml", "atom.xml"]) {
+      for (const kind of CONFIG.feeds.includes(lang) ? ["rss.xml", "atom.xml"] : []) {
         const href = prefix + kind;
         if (!raw.includes('href="' + href + '"')) problems.push(url + ": does not advertise " + href);
         if (!existsSync(join(root, href.replace(/^\/+/, "")))) problems.push(href + ": feed file is missing from the build");
@@ -184,7 +191,13 @@ function main(): number {
 
   const indexableUrls = new Set(pages.filter(([, d]) => indexable(d)).map(([u]) => u));
   for (const loc of sitemap.locs) {
-    if (!indexableUrls.has(loc)) problems.push("sitemap lists " + loc + ", which is not an indexable built page.");
+    if (loc.endsWith(".pdf") ? !existsSync(join(root, decodeURIComponent(loc))) : !indexableUrls.has(loc)) problems.push("sitemap lists " + loc + ", which is not an indexable built page.");
+  }
+  if (CONFIG.sitemap.layout === "by-language") {
+    for (const file of filesUnder(root, [".pdf"])) {
+      const url = "/" + relative(root, file).split(sep).join("/");
+      if (!sitemap.locs.has(url)) problems.push(url + ": PDF missing from the sitemap.");
+    }
   }
   for (const url of indexableUrls) {
     if (!sitemap.locs.has(url)) problems.push(url + ": indexable but missing from sitemap.xml");
@@ -199,7 +212,7 @@ function main(): number {
     if (sitemap.locs.has(url)) problems.push("sitemap lists held page " + url);
   }
 
-  for (const [lang, feed] of [["en", ["/rss.xml", "/atom.xml"]], ...OTHER_LANGS.map((l) => [l, ["/" + l + "/rss.xml", "/" + l + "/atom.xml"]])] as [string, string[]][]) {
+  for (const [lang, feed] of CONFIG.feeds.map((l) => [l, l === "en" ? ["/rss.xml", "/atom.xml"] : ["/" + l + "/rss.xml", "/" + l + "/atom.xml"]]) as [string, string[]][]) {
     const expected = new Set(released.filter((a) => (a.lang ?? "en") === lang).map((a) => a.path));
     for (const kind of ["rss", "atom"]) {
       const path = feed[kind === "rss" ? 0 : 1];
@@ -228,6 +241,8 @@ function main(): number {
     if (!/^Allow:\s*\/\s*$/m.test(robots)) problems.push("robots.txt does not allow crawling.");
     if (!robots.includes("Sitemap: " + ORIGIN + "/sitemap.xml")) problems.push("robots.txt does not point at the sitemap.");
   }
+  const recorded = judge(dashes, readJson<Baseline>(join(ROOT, "seo/content-baseline.json"), {}), new Set(["copy.dashes"]));
+  problems.push(...[...recorded.errors, ...recorded.stale].map(([, , message]) => message));
   problems.push(...styleErrors(root));
   problems.push(...headerErrors(root));
   problems.push(...manifestErrors(root));

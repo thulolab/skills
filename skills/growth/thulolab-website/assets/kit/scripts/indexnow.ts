@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { CONFIG, HOST } from "../site/lib/site-config.ts";
 
 const SITE_ROOT = join(import.meta.dirname, "..");
-const KEY = "f347bfce2c9d40a3980af6621312724f";
+const KEY = CONFIG.indexNowKey;
 const STATE = "tools/data/sitemap-lastmod.json";
 const ENDPOINTS = ["https://api.indexnow.org/indexnow", "https://www.bing.com/indexnow"];
 
@@ -31,9 +31,10 @@ export function changedUrls(before: string, after: string): string[] {
 }
 
 export function sitemapUrls(): string[] {
-  const file = join(SITE_ROOT, "dist/sitemap.xml");
-  if (!existsSync(file)) return [];
-  return urlsIn([readFileSync(file, "utf8")]);
+  const read = (name: string) => readFileSync(join(SITE_ROOT, CONFIG.paths.built, name), "utf8");
+  if (!existsSync(join(SITE_ROOT, CONFIG.paths.built, "sitemap.xml"))) return [];
+  const index = read("sitemap.xml");
+  return urlsIn(/<sitemapindex/i.test(index) ? urlsIn([index]).map((url) => read(new URL(url).pathname)) : [index]);
 }
 
 export function urlsIn(sitemaps: string[]): string[] {

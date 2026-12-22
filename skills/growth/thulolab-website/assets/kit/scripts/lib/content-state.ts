@@ -71,16 +71,17 @@ export function judge(findings: Finding[], baseline: Baseline, ran: Set<string> 
   return { errors, stale, tolerated };
 }
 
-export function writeBaseline(path: string, findings: Finding[]): number {
+export function writeBaseline(path: string, findings: Finding[], elsewhere: Baseline = {}): number {
   const table = counts(findings);
-  writeFileSync(path, serialize(table));
+  writeFileSync(path, serialize({ ...elsewhere, ...table }));
   return Object.values(table).reduce((sum, places) => sum + Object.values(places).reduce((a, b) => a + b, 0), 0);
 }
 
-export function pruneBaseline(path: string, baseline: Baseline, findings: Finding[]): number {
+export function pruneBaseline(path: string, baseline: Baseline, findings: Finding[], elsewhere: Baseline = {}): number {
   const table = counts(findings);
-  const pruned: Baseline = {};
+  const pruned: Baseline = { ...elsewhere };
   for (const [rule, places] of Object.entries(baseline)) {
+    if (rule in elsewhere) continue;
     for (const [where, allowed] of Object.entries(places)) {
       const actual = Math.min(allowed, table[rule]?.[where] ?? 0);
       if (actual) {

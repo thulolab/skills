@@ -13,15 +13,15 @@ import * as source from "./lib/content-source.ts";
 import { baselineGrowth, judge, manualFindings, pruneBaseline, readJson, writeBaseline, type Baseline } from "./lib/content-state.ts";
 import { ROOT, loadSources, stagedTexts, todayIso } from "./lib/content-text.ts";
 import type { Ctx, Pair } from "./lib/content-types.ts";
-import { siteEnv } from "../site/lib/site-config.ts";
+import { CONFIG, ruleOff, siteEnv } from "../site/lib/site-config.ts";
 
 const REPO = resolve(ROOT, "..");
 const SEO = resolve(ROOT, "seo");
 
 export const BASELINE_FILE = "content-baseline.json";
-export const SOURCE_RULES = [...source.SOURCE_RULES, ...editorial.EDITORIAL_RULES];
-export const PAGE_RULES = pages.PAGE_RULES;
-export const SITE_RULES = siteRules.SITE_RULES;
+export const SOURCE_RULES = [...source.SOURCE_RULES, ...editorial.EDITORIAL_RULES].filter((r) => !ruleOff(r.id));
+export const PAGE_RULES = pages.PAGE_RULES.filter((r) => !ruleOff(r.id));
+export const SITE_RULES = siteRules.SITE_RULES.filter((r) => !ruleOff(r.id));
 export const RULE_IDS = [...SOURCE_RULES, ...PAGE_RULES, ...SITE_RULES].map((r) => r.id);
 
 export interface ContentOptions {
@@ -73,7 +73,7 @@ export function runPageRules(ctx: Ctx, only?: Set<string> | null): [string, stri
 function stagedScope(repo: string): { content: Set<string>; tooling: boolean } {
   const names = execFileSync("git", ["diff", "--cached", "--name-only", "-z"], { cwd: repo, encoding: "utf8" }).split("\0");
   const scoped = names.filter((n) => n.startsWith("website/")).map((n) => n.slice("website/".length));
-  const content = new Set(scoped.filter((n) => n.startsWith("content/") && n.endsWith(".md")));
+  const content = new Set(scoped.filter((n) => n.startsWith(CONFIG.paths.content + "/") && n.endsWith(".md")));
   const tooling = scoped.some((n) => /^(scripts|site|seo|tests|tools|integrations|src|public)\//.test(n) || /^(astro\.config\.mjs|package\.json|bun\.lock)$/.test(n));
   return { content, tooling };
 }
@@ -145,15 +145,19 @@ export function checkContent(argv: string[] = process.argv.slice(2), base: Conte
   }
   const root = opts.root ?? ROOT;
   const sources = loadSources(root, texts ?? {});
+  if (!sources.length) {
+    console.log("FAIL: no article in " + CONFIG.paths.content + ", so nothing was checked. Set paths.content in site.config.json.");
+    return 1;
+  }
   const ctx = new Context(sources, { root, today: todayIso() });
   const only = opts.rules?.length ? new Set(opts.rules) : null;
   const found = runSourceRules(ctx, only);
   const ran = new Set(SOURCE_RULES.filter((r) => !only || only.has(r.id)).map((r) => r.id));
-  const builtRoot = opts.builtRoot ?? siteEnv("BUILT") ?? resolve(root, "dist");
-  let checkPages = !opts.sourceOnly && !opts.staged;
+  const builtRoot = opts.builtRoot ?? siteEnv("BUILT") ?? resolve(root, CONFIG.paths.built);
+  const checkPages = !opts.sourceOnly && !opts.staged;
   if (checkPages && !existsSync(resolve(builtRoot, "index.html"))) {
-    console.log("note: website/dist is not built, so the page and site rules did not run. Run npm run build.");
-    checkPages = false;
+    console.log("FAIL: " + CONFIG.paths.built + " is not built, so the page and site rules cannot run. Run bun run build:site, or pass --source-only.");
+    return 1;
   }
   if (checkPages) {
     ctx.docs = loadDocs(builtRoot);
@@ -170,11 +174,12 @@ export function checkContent(argv: string[] = process.argv.slice(2), base: Conte
       console.log("FAIL: --write-baseline and --prune-baseline need a full run with a built site.");
       return 1;
     }
+    const elsewhere = Object.fromEntries(Object.entries(baseline).filter(([rule]) => !RULE_IDS.includes(rule)));
     if (opts.writeBaseline) {
-      const n = writeBaseline(baselineFile, found);
+      const n = writeBaseline(baselineFile, found, elsewhere);
       console.log("wrote seo/" + BASELINE_FILE + ": " + n + " violations recorded");
     } else {
-      const n = pruneBaseline(baselineFile, baseline, found);
+      const n = pruneBaseline(baselineFile, baseline, found, elsewhere);
       console.log("pruned seo/" + BASELINE_FILE + ": " + n + " violations removed");
     }
     return 0;

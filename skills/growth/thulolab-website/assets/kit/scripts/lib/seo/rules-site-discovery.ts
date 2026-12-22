@@ -3,10 +3,10 @@ import { resolve } from "node:path";
 import { pathLang, sitePath } from "./context.ts";
 import { type Hit, type SiteRule } from "./rules-site.ts";
 import { read } from "./rules-site-helpers.ts";
-import { ORIGIN_PATTERN, OTHER_LANGS } from "../../../site/lib/site-config.ts";
+import { CONFIG, ORIGIN_PATTERN, OTHER_LANGS } from "../../../site/lib/site-config.ts";
 
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-const sig = (s: string) => new Set((fold(s).match(/[\p{L}\p{N}]+/gu) ?? []).filter((w) => w !== "wait" && w !== "upon"));
+const sig = (s: string) => new Set((fold(s).match(/[\p{L}\p{N}]+/gu) ?? []).filter((w) => !CONFIG.stopWords.includes(w)));
 
 export const DISCOVERY_RULES: SiteRule[] = [
   {
@@ -50,7 +50,7 @@ export const DISCOVERY_RULES: SiteRule[] = [
           if (!c.serves(p)) out.push(["/llms.txt", `links ${m[1]}, which the build does not serve.`]);
         }
       }
-      const key = ["f347bfce2c9d40a3980af6621312724f"].find((k) => existsSync(resolve(c.root, k + ".txt")));
+      const key = [CONFIG.indexNowKey].find((k) => existsSync(resolve(c.root, k + ".txt")));
       if (!key) out.push(["/", "no IndexNow key file in the build."]);
       else if (read(resolve(c.root, key + ".txt")).trim() !== key) out.push([`/${key}.txt`, "content must equal the key (its file name)."]);
       if (!existsSync(resolve(c.root, "BingSiteAuth.xml")) && !c.docs.get("/")?.meta("name", "msvalidate.01").length) out.push(["/BingSiteAuth.xml", "Bing Webmaster verification missing: add BingSiteAuth.xml or a msvalidate.01 meta tag."]);

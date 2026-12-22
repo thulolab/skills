@@ -45,11 +45,12 @@ test("md.images fails an image with no alt, a plain http image, a missing file a
   assert.deepEqual(srule("md.images").run(ok, [ok], { serves: () => true }), []);
 });
 
-const built = existsSync(repo + "dist/index.html");
+const { paths } = JSON.parse(readFileSync(repo + "site.config.json", "utf8"));
+const built = existsSync(repo + paths.built + "/index.html");
 test("the real site passes the fast rules, and a staged markdown change is checked on its own pages", { skip: !built && "needs a build" }, () => {
   const run = spawnSync(process.execPath, ["scripts/check-seo.ts", "--rule", "html.structure", "--rule", "meta.canonical", "--rule", "site.robots", "--rule", "site.sitemap"], { cwd: repo, encoding: "utf8", env: realEnv() });
   assert.equal(run.status, 0, run.stdout + run.stderr);
-  const staged = spawnSync(process.execPath, ["scripts/check-seo.ts", "--files-from-stdin", "--rule", "md.images"], { cwd: repo, env: realEnv(), input: "website/content/" + readdirSync(repo + "content").filter((n) => n.endsWith(".md"))[0] + "\0", encoding: "utf8" });
+  const staged = spawnSync(process.execPath, ["scripts/check-seo.ts", "--files-from-stdin", "--rule", "md.images"], { cwd: repo, env: realEnv(), input: "website/" + paths.content + "/" + readdirSync(repo + paths.content).filter((n) => n.endsWith(".md"))[0] + "\0", encoding: "utf8" });
   assert.equal(staged.status, 0, staged.stdout + staged.stderr);
   assert.match(staged.stdout, /1 markdown files/);
 });

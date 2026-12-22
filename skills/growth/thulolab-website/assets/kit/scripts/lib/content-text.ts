@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
-import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
 import { ROOT as WEBSITE_ROOT } from "../../site/lib/paths.ts";
+import { articleFiles, articleMeta } from "../../site/lib/release.ts";
 import type { Pair } from "./content-types.ts";
 import { CONFIG, siteEnv } from "../../site/lib/site-config.ts";
 
@@ -10,7 +10,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 export const WORD_RE = /[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu;
 const SHORTCODE = /\{\{[^}]*\}\}/g;
 export const LINK_RE = /(?<!!)\[([^\]]*)\]\(([^)\s]*)(?:\s+"[^"]*")?\)(\{[^}]*\})?/g;
-export const FAQ_HEADINGS = ["questions", "preguntas frecuentes"];
+export const FAQ_HEADINGS = CONFIG.editorial.faqHeadings;
 export const LANGUAGES = Object.keys(CONFIG.languages);
 export const TEXT_FIELDS = ["title", "h1", "short", "kicker", "lede", "description", "blurb"];
 export const KNOWN_ROUTES = new Set(CONFIG.knownRoutes);
@@ -42,7 +42,7 @@ export class Source {
   }
 }
 
-export function parse(path: string, text: string): Source {
+export function parse(path: string, text: string, folderLang: string | null = null): Source {
   let meta: Record<string, string> = {};
   let body = text;
   let start = 0;
@@ -59,21 +59,16 @@ export function parse(path: string, text: string): Source {
       meta[key] = value;
     }
   }
+  meta = articleMeta(meta, (path.split("/").pop() ?? path).replace(/\.[^.]+$/, ""), folderLang);
   return new Source(path, text, meta, body, start, meta.lang ?? "en");
 }
 
 export function loadSources(root = ROOT, staged: Record<string, string> = {}): Source[] {
-  const dir = resolve(root, "content");
-  const out: Source[] = [];
-  for (const name of readdirSync(dir).filter((n) => n.endsWith(".md")).sort()) {
-    const rel = "content/" + name;
-    out.push(parse(rel, staged[rel] ?? readFileSync(resolve(dir, name), "utf8").replace(/\r\n?/g, "\n")));
-  }
-  return out;
+  return articleFiles(root).map(({ file, rel, lang }) => parse(rel, staged[rel] ?? readFileSync(file, "utf8").replace(/\r\n?/g, "\n"), lang));
 }
 
 export function stagedTexts(repo: string): Record<string, string> {
-  const names = execFileSync("git", ["diff", "--cached", "--name-only", "--diff-filter=AM", "-z", "--", "website/content"], { cwd: repo, encoding: "utf8" }).split("\0");
+  const names = execFileSync("git", ["diff", "--cached", "--name-only", "--diff-filter=AM", "-z", "--", "website/" + CONFIG.paths.content], { cwd: repo, encoding: "utf8" }).split("\0");
   const texts: Record<string, string> = {};
   for (const name of names.filter(Boolean)) {
     if (!name.endsWith(".md")) continue;
@@ -116,6 +111,7 @@ export function headings(src: Source): [number, number, string][] {
   for (const [number, line] of bodyLines(src)) {
     const m = /^(#{1,6})\s+(.*?)\s*#*$/.exec(line);
     if (m) found.push([number, m[1].length, m[2]]);
+    for (const [, level, text] of line.matchAll(/<h([1-6])\b[^>]*>(.*?)<\/h\1>/gi)) found.push([number, Number(level), text.replace(/<[^>]+>/g, "")]);
   }
   return found;
 }

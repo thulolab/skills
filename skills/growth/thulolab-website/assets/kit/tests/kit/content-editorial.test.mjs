@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BODY, ROOT, context, make, messages } from "./content-helpers.mjs";
+import { BODY, context, make, messages } from "./content-helpers.mjs";
 import {
-  EDITORIAL_FROM, GUIDE_MIN_WORDS, MAX_PER_DAY, MAX_SHARED_HEADING, VERSE_PAGE_MIN_WORDS,
+  EDITORIAL_RULES, GUIDE_MIN_WORDS, MAX_PER_DAY, MAX_SHARED_HEADING, VERSE_PAGE_MIN_WORDS,
   boilerplate, depth, duplicateText, editorial, freshness, overlap, pace,
 } from "../../scripts/lib/content-editorial.ts";
-import { loadSources, ownWords } from "../../scripts/lib/content-text.ts";
+import { ownWords } from "../../scripts/lib/content-text.ts";
 
 const sentence = (n, seed) => Array.from({ length: n }, (_, i) => seed + (i % 997)).join(" ");
 
@@ -81,8 +81,10 @@ test("pace: one day with too many pages is reported once", () => {
 
 test("pace: days before the rule began are history", () => {
   const pages = Array.from({ length: 20 }, (_, i) => make("d" + String(i).padStart(2, "0"), BODY, { published: "2026-12-11" }));
-  assert.deepEqual(pages.flatMap((p) => messages(pace, p, pages)), []);
-  assert.ok(EDITORIAL_FROM > "2026-12-11");
+  const rule = EDITORIAL_RULES.find((r) => r.id === "md.pace").check;
+  assert.deepEqual(pages.flatMap((p) => messages(rule, p, pages)), []);
+  const later = pages.map((_, i) => make("l" + String(i).padStart(2, "0"), BODY, { published: "2026-12-25", updated: "2026-12-25" }));
+  assert.equal(later.flatMap((p) => messages(rule, p, later)).length, 1);
 });
 
 test("freshness: a page untouched for 18 months is refused", () => {
@@ -120,16 +122,4 @@ test("editorial: outside links", () => {
 
 test("editorial: a page must link another page", () => {
   assert.ok(messages(editorial, make("e", BODY)).some((m) => m.includes("no link in the body to another page")));
-});
-
-test("real content: the pull request pages pass every editorial rule", () => {
-  const sources = loadSources(ROOT);
-  const ctx = context(sources);
-  for (const slug of ["is-a-prayer-pause-legalistic", "how-to-pray-before-you-scroll"]) {
-    const src = sources.find((s) => s.slug === slug);
-    assert.ok(src, slug);
-    for (const rule of [depth, boilerplate, duplicateText, overlap, pace, freshness, editorial]) {
-      assert.deepEqual(rule(src, ctx), [], slug + " " + rule.name);
-    }
-  }
 });

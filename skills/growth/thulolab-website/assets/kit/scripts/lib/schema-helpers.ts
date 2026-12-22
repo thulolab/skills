@@ -1,4 +1,5 @@
 import { ORIGIN } from "../../site/lib/paths.ts";
+import { CONFIG } from "../../site/lib/site-config.ts";
 import { unescapeHtml } from "../../site/lib/py-text.ts";
 import type { Doc } from "./content-doc.ts";
 
@@ -22,7 +23,7 @@ export function duplicateMetaErrors(url: string, raw: string): string[] {
     if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   const out: string[] = [];
-  for (const [key, n] of counts) if (n > 1) out.push(url + ": has " + n + " " + key + " meta tags, needs one.");
+  for (const [key, n] of counts) if (n > 1 && !CONFIG.schema.repeatedMeta.includes(key)) out.push(url + ": has " + n + " " + key + " meta tags, needs one.");
   return out;
 }
 
@@ -35,7 +36,7 @@ export function kinds(node: any): string[] {
   return (Array.isArray(kind) ? kind : [kind]).filter((k) => typeof k === "string");
 }
 
-function* nodes(value: any): Generator<any> {
+export function* nodes(value: any): Generator<any> {
   if (Array.isArray(value)) { for (const item of value) yield* nodes(item); }
   else if (value && typeof value === "object") {
     yield value;
@@ -48,6 +49,8 @@ export function isEmpty(value: any): boolean {
     || (Array.isArray(value) && value.length === 0)
     || (typeof value === "object" && !Array.isArray(value) && Object.keys(value).length === 0);
 }
+
+export const refOf = (value: any): string => String((value && typeof value === "object" ? value["@id"] ?? value.url : value) ?? "");
 
 export function pathOf(url: string): string | null {
   try {
@@ -84,20 +87,20 @@ export function breadcrumbErrors(url: string, parsedNodes: any[], raw: string, d
   for (const node of lists) {
     const items = Array.isArray(node.itemListElement) ? node.itemListElement : [];
     if (!items.length) { out.push(url + ": BreadcrumbList has no items."); continue; }
-    if (items.length < 2) out.push(url + ": BreadcrumbList has " + items.length + " item, expected Wait Upon home and the page.");
+    if (items.length < 2) out.push(url + ": BreadcrumbList has " + items.length + " item, expected " + CONFIG.homeName + " and the page.");
     const paths = new Set<string>();
     items.forEach((item: any, k: number) => {
       const i = k + 1;
       if (Number(item.position) !== i) out.push(url + ": breadcrumb positions are not 1..n.");
       if (!String(item.name ?? "").trim()) out.push(url + ": BreadcrumbList item " + i + " has no name.");
-      const ref = typeof item.item === "string" ? item.item : item.item?.["@id"];
+      const ref = refOf(item.item);
       const p = ref ? pathOf(String(ref)) : null;
-      if (!ref || !p || !docs[p]) out.push(url + ": breadcrumb item " + (item.item ?? item.name) + " is not a built page.");
+      if (!ref || !p || !docs[p]) out.push(url + ": breadcrumb item " + (refOf(item.item) || item.name) + " is not a built page.");
       if (p) paths.add(p);
       if (item.item && typeof item.item === "object" && !String(item.item.name ?? "").trim()) out.push(url + ": BreadcrumbList item " + i + " needs an item with @id and name.");
     });
     const last = items[items.length - 1];
-    const lastRef = typeof last?.item === "string" ? last.item : last?.item?.["@id"];
+    const lastRef = refOf(last?.item);
     if (lastRef) {
       const p = pathOf(String(lastRef));
       if (p !== url) out.push(url + ": last BreadcrumbList item is not the page itself.");

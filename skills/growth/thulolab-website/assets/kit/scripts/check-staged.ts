@@ -33,9 +33,10 @@ function main(): number {
     const paths = git(["ls-files", "-z", "--", SITE_DIR, ...CONFIG.staged.repoPaths]).toString("utf8").split("\0").filter(Boolean);
     git(["checkout-index", "--prefix=" + tmp + "/", "--", ...paths]);
     symlinkSync(resolve(WEB, "node_modules"), join(site, "node_modules"), "dir");
-    const stateFile = join(site, "tools", "data", "sitemap-lastmod.json");
-    const stateBefore = existsSync(stateFile) ? readFileSync(stateFile, "utf8") : null;
-    const env = { ...process.env, [envName("BUILT")]: join(site, "dist"), [envName("BUILD_NO_SAVE")]: "1" };
+    const text = (path: string) => (existsSync(join(site, path)) ? readFileSync(join(site, path), "utf8") : null);
+    const written = ["tools/data/sitemap-lastmod.json", ...CONFIG.build.rewritten];
+    const before = written.map(text);
+    const env = { ...process.env, [envName("BUILT")]: join(site, CONFIG.paths.built), [envName("BUILD_NO_SAVE")]: "1" };
     const steps: [string, string[]][] = [
       ["build.mjs", []],
       ["check-seo.ts", ["--coverage"]],
@@ -51,11 +52,9 @@ function main(): number {
         return 1;
       }
       if (script === "build.mjs") {
-        const stateAfter = existsSync(stateFile) ? readFileSync(stateFile, "utf8") : null;
-        if (stateAfter !== stateBefore) {
-          console.error("Staged website check failed: website/tools/data/sitemap-lastmod.json is stale. Run bun run build in website/ and stage tools/data/sitemap-lastmod.json.");
-          return 1;
-        }
+        const stale = written.filter((path, i) => text(path) !== before[i]);
+        for (const path of stale) console.error("Staged website check failed: " + SITE_DIR + "/" + path + " is stale. Run bun run build in " + SITE_DIR + "/ and stage " + path + ".");
+        if (stale.length) return 1;
       }
     }
     console.log("Staged website check passed: " + staged.length + " staged file(s).");

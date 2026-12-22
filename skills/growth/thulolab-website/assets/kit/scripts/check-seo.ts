@@ -18,6 +18,7 @@ import { PDF_RULES } from "./lib/seo/rules-pdf.ts";
 import { web, SEO, type Baseline, readJson, entries, isLegacyBaseline, git } from "./lib/seo/gate-files.ts";
 import { coverageProblems } from "./lib/seo/gate-coverage.ts";
 import { options } from "./lib/seo/gate-options.ts";
+import { CONFIG } from "../site/lib/site-config.ts";
 import { runChecks } from "./lib/seo/gate-run.ts";
 
 const CONTENT_BASELINE = "content-baseline.json";
@@ -32,8 +33,10 @@ function seoCacheKey(o: Record<string, any>): string {
   codeFingerprint(h, site, ["scripts/check-seo.ts", "scripts/lib/html-reader.ts", "scripts/lib/site-checks.ts", "scripts/lib/check-cache.ts", "scripts/lib/data-files.ts", "scripts/lib/content-text.ts", ...listFiles(resolve(site, "scripts/lib/seo"), ".ts").map((f) => f.slice(site.length + 1))]);
   if (o.coverage) {
     contentFiles(h, site, [...checklistFiles(), resolve(site, "seo/checklist-ids.txt")]);
+    contentFiles(h, site, ["site.config.json", "seo/coverage-overrides.json"].map((f) => resolve(site, f)));
     return h.digest("hex");
   }
+  contentFiles(h, site, [resolve(site, "site.config.json")]);
   const root = builtRoot();
   const rootFiles = listFiles(root, "");
   for (const f of rootFiles) h.update(f.slice(root.length)).update("\0");
@@ -49,7 +52,7 @@ function seoCacheKey(o: Record<string, any>): string {
     if (scoped) statFiles(h, site, listFiles(resolve(site, "tools/data"), ""));
   } else {
     statFiles(h, root, rootFiles);
-    contentFiles(h, site, ["astro.config.mjs", "wrangler.jsonc", "src/index.js"].map((f) => resolve(site, f)));
+    contentFiles(h, site, ["astro.config.mjs", "src/index.js", ...CONFIG.wrangler].map((f) => resolve(site, f)));
     statFiles(h, site, listFiles(resolve(site, "site"), ""));
     statFiles(h, site, listFiles(resolve(site, "content"), ".md"));
     statFiles(h, site, listFiles(resolve(site, "src"), ""));

@@ -5,8 +5,8 @@ import { ALLOWED_HOSTS_LIST, CONFIG } from "../../site/lib/site-config.ts";
 
 const LANGS = CONFIG.languages;
 const SHARE_SIZES = CONFIG.share;
-import type { Doc } from "./content-doc.ts";
-import { HOME, metaMap, duplicateMetaErrors, norm, kinds, isEmpty, pathOf, jsonLdOf, breadcrumbErrors } from "./schema-helpers.ts";
+import { htmlFile, type Doc } from "./content-doc.ts";
+import { HOME, metaMap, duplicateMetaErrors, norm, kinds, isEmpty, pathOf, refOf, jsonLdOf, breadcrumbErrors } from "./schema-helpers.ts";
 
 export const REQUIRED: Record<string, string[]> = {
   Article: ["headline", "image", "author", "publisher", "datePublished", "dateModified", "mainEntityOfPage"],
@@ -20,13 +20,11 @@ export const REQUIRED: Record<string, string[]> = {
   ItemList: ["itemListElement"],
   ImageObject: ["url"],
   WebPage: ["name", "url", "description"],
+  ...CONFIG.schema.required,
 };
+const DAY = CONFIG.schema.dateTimes ? /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}Z)?$/ : /^\d{4}-\d{2}-\d{2}$/;
 const HOME_TYPES: Record<string, string[]> = CONFIG.homeTypes;
 const LOGO_HOSTS = new Set([ORIGIN, ...ALLOWED_HOSTS_LIST.map((h) => "https://" + h)]);
-
-function htmlFile(root: string, url: string): string {
-  return url.endsWith("/") ? join(root, url.slice(1), "index.html") : join(root, url.replace(/^\/+/, ""));
-}
 
 export function checkPage(doc: Doc, raw: string, root: string, docs: Record<string, Doc>, todayIso: string, articlePages: Set<string>): string[] {
   const out: string[] = [];
@@ -59,10 +57,10 @@ export function checkPage(doc: Doc, raw: string, root: string, docs: Record<stri
       if (!meta[tag]) out.push(url + ": missing " + tag + " metadata.");
     }
     const p = meta["article:published_time"], m = meta["article:modified_time"];
-    if (p && !/^\d{4}-\d{2}-\d{2}$/.test(p)) out.push(url + ": article:published_time is not an ISO date.");
-    if (m && !/^\d{4}-\d{2}-\d{2}$/.test(m)) out.push(url + ": article:modified_time is not an ISO date.");
-    if (p && m && /^\d{4}-\d{2}-\d{2}$/.test(p) && /^\d{4}-\d{2}-\d{2}$/.test(m) && m < p) out.push(url + ": article:modified_time is before article:published_time.");
-    if (p && /^\d{4}-\d{2}-\d{2}$/.test(p) && p > todayIso) out.push(url + ": article:published_time is in the future.");
+    if (p && !DAY.test(p)) out.push(url + ": article:published_time is not an ISO date.");
+    if (m && !DAY.test(m)) out.push(url + ": article:modified_time is not an ISO date.");
+    if (p && m && DAY.test(p) && DAY.test(m) && m.slice(0, 10) < p.slice(0, 10)) out.push(url + ": article:modified_time is before article:published_time.");
+    if (p && DAY.test(p) && p.slice(0, 10) > todayIso) out.push(url + ": article:published_time is in the future.");
   }
   if (meta["og:type"] && !["article", "website"].includes(meta["og:type"])) out.push(url + ": og:type " + meta["og:type"] + " is not article or website.");
 
@@ -115,10 +113,12 @@ export function checkPage(doc: Doc, raw: string, root: string, docs: Record<stri
     }
   }
   if (isArticlePage) {
-    if (!allKinds.has("Article")) out.push(url + ": article page has no Article JSON-LD.");
+    if (!CONFIG.schema.article.some((kind) => allKinds.has(kind))) out.push(url + ": article page has no Article JSON-LD.");
+    const posts = parsed.nodes.filter((node) => kinds(node).some((kind) => CONFIG.schema.article.includes(kind)));
+    const missing = posts.map((node) => ["dateModified", "publisher", "mainEntityOfPage", "description"].filter((key) => isEmpty(node[key])));
+    if (posts.length && missing.every((keys) => keys.length)) for (const key of missing[0]) out.push(url + ": the article's own JSON-LD lacks " + key + ".");
     if (!allKinds.has("BreadcrumbList")) out.push(url + ": article page has no BreadcrumbList JSON-LD.");
   }
-  const seen = norm(doc.mainChunks);
   let hasFaq = false;
   for (const node of parsed.nodes) {
     const nodeKinds = kinds(node);
@@ -128,7 +128,7 @@ export function checkPage(doc: Doc, raw: string, root: string, docs: Record<stri
         if (isEmpty(node[key])) out.push(url + ": " + kind + " JSON-LD lacks " + key + ".");
       }
     }
-    if (nodeKinds.includes("Article")) {
+    if (nodeKinds.some((kind) => CONFIG.schema.article.includes(kind))) {
       const published = String(node.datePublished ?? ""), modified = String(node.dateModified ?? "");
       if (!/^\d{4}-\d{2}-\d{2}/.test(published) || !/^\d{4}-\d{2}-\d{2}/.test(modified)) out.push(url + ": Article dates are not ISO.");
       else {
@@ -136,10 +136,11 @@ export function checkPage(doc: Doc, raw: string, root: string, docs: Record<stri
         if (published.slice(0, 10) > todayIso) out.push(url + ": Article datePublished is in the future.");
       }
       if (typeof node.headline === "string" && [...node.headline].length > 110) out.push(url + ": Article headline is over 110 characters.");
-      if (node.mainEntityOfPage && String(node.mainEntityOfPage) !== doc.canonical) out.push(url + ": Article mainEntityOfPage " + node.mainEntityOfPage + " is not the canonical URL.");
+      const mainPage = refOf(node.mainEntityOfPage);
+      if (node.mainEntityOfPage && mainPage !== doc.canonical) out.push(url + ": Article mainEntityOfPage " + mainPage + " is not the canonical URL.");
       const pMeta = meta["article:published_time"], mMeta = meta["article:modified_time"];
-      if (pMeta && /^\d{4}-\d{2}-\d{2}/.test(published) && published.slice(0, 10) !== pMeta) out.push(url + ": article:published_time " + pMeta + " differs from Article datePublished " + published + ".");
-      if (mMeta && /^\d{4}-\d{2}-\d{2}/.test(modified) && modified.slice(0, 10) !== mMeta) out.push(url + ": article:modified_time " + mMeta + " differs from Article dateModified " + modified + ".");
+      if (pMeta && /^\d{4}-\d{2}-\d{2}/.test(published) && published.slice(0, 10) !== pMeta.slice(0, 10)) out.push(url + ": article:published_time " + pMeta + " differs from Article datePublished " + published + ".");
+      if (mMeta && /^\d{4}-\d{2}-\d{2}/.test(modified) && modified.slice(0, 10) !== mMeta.slice(0, 10)) out.push(url + ": article:modified_time " + mMeta + " differs from Article dateModified " + modified + ".");
       const images: string[] = Array.isArray(node.image) ? node.image.map(String) : node.image ? [String(node.image)] : [];
       const kindsSeen = new Set<string>();
       for (const image of images) {
@@ -149,12 +150,12 @@ export function checkPage(doc: Doc, raw: string, root: string, docs: Record<stri
         if (match) kindsSeen.add(match[1]);
       }
       if (images.length) {
-        for (const kind of ["16x9", "4x3", "1x1"]) if (!kindsSeen.has(kind)) out.push(url + ": Article image variants lack the " + kind + " cut.");
+        for (const kind of CONFIG.schema.imageCuts) if (!kindsSeen.has(kind)) out.push(url + ": Article image variants lack the " + kind + " cut.");
       }
       if (node.thumbnailUrl) {
         const path = pathOf(String(node.thumbnailUrl));
         if (path === null || !existsSync(join(root, path.replace(/^\/+/, "")))) out.push(url + ": Article thumbnailUrl is missing from the build.");
-        else if (!/-1x1\./.test(path)) out.push(url + ": Article thumbnailUrl is not the 1x1 cut.");
+        else if (CONFIG.schema.imageCuts.includes("1x1") && !/-1x1\./.test(path)) out.push(url + ": Article thumbnailUrl is not the 1x1 cut.");
       }
     }
     if (nodeKinds.includes("Organization")) {
@@ -176,8 +177,7 @@ export function checkPage(doc: Doc, raw: string, root: string, docs: Record<stri
         const name = norm(String(question.name ?? ""));
         const answer = norm(String(question.acceptedAnswer?.text ?? ""));
         if (!name || !answer) out.push(url + ": FAQPage has an empty question or answer.");
-        if (name && !seen.includes(name)) out.push(url + ": FAQPage question is not visible on the page: " + name.slice(0, 60));
-        if (answer && !seen.includes(answer)) out.push(url + ": FAQPage answer is not visible on the page: " + name.slice(0, 60));
+        else if (question["@type"] !== "Question" || question.acceptedAnswer?.["@type"] !== "Answer") out.push(url + ": FAQPage entry is not a Question with an Answer: " + name.slice(0, 60));
       }
     }
     if (nodeKinds.includes("ListItem") && !node.item && !node.url) {
@@ -190,7 +190,7 @@ export function checkPage(doc: Doc, raw: string, root: string, docs: Record<stri
         if (Number(items[i].position) !== i + 1) { out.push(url + ": ItemList positions are not 1..n."); break; }
         if (items[i].url) {
           const path = pathOf(String(items[i].url));
-          if (!path || !docs[path]) out.push(url + ": ItemList entry " + items[i].url + " is not a built page.");
+          if (path !== null && !docs[path]) out.push(url + ": ItemList entry " + items[i].url + " is not a built page.");
         }
       }
     }

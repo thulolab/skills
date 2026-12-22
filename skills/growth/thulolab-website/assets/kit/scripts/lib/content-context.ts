@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
+import { CONFIG } from "../../site/lib/site-config.ts";
 import { ROOT, todayIso } from "./content-text.ts";
 
 function isoOf(value: unknown): string {
@@ -34,11 +35,19 @@ export class Context {
     return this.stored[key];
   }
 
+  from(date: string, current: (src: any) => boolean): Context {
+    return this.cache("from " + date, () => {
+      const scoped = new Context(this.sources.filter(current), { root: this.root, today: this.today, docs: this.docs });
+      scoped.reviewedPairs = this.reviewedPairs;
+      return scoped;
+    });
+  }
+
   served(href: string): boolean {
     const path = href.split("#")[0].split("?")[0].replace(/^\/+/, "");
-    for (const base of [resolve(this.root, "public"), resolve(this.root, "dist")]) {
+    for (const base of [resolve(this.root, CONFIG.paths.public), resolve(this.root, CONFIG.paths.built)]) {
       const target = resolve(base, path);
-      if ((existsSync(target) && statSync(target).isFile()) || (existsSync(resolve(target, "index.html")) && statSync(resolve(target, "index.html")).isFile())) return true;
+      for (const file of [target, resolve(target, "index.html"), target + ".html"]) if (existsSync(file) && statSync(file).isFile()) return true;
     }
     return false;
   }

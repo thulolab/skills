@@ -1,8 +1,11 @@
+import { CONFIG } from "../../../site/lib/site-config.ts";
 import type { Source } from "./rules-source.ts";
 import type { SiteCtx } from "./context.ts";
 
 export type Scope = { all: boolean; pages: Set<string>; pdfs: Set<string>; sources: Set<string> };
 
+const PUBLIC = CONFIG.paths.public + "/";
+const PICTURE = /\.(webp|jpg|jpeg|png|svg|gif|avif)$/;
 const NEUTRAL = /^(tests\/|README|docs\/|\.logs\/|\.gitignore$|research\/|seo\/(published-urls\.txt|checklist\/[^/]+\.md|attestations\.json|checklist-ids\.txt)$)/;
 
 export function scopeOf(changed: string[], sources: Source[], c: SiteCtx): Scope {
@@ -23,8 +26,8 @@ export function scopeOf(changed: string[], sources: Source[], c: SiteCtx): Scope
         for (const o of sources) if ((o.meta.alternates ?? "").split(/\s+/).some((pair) => pair.endsWith("=" + url))) scope.pages.add(o.url);
       } else scope.all = true;
     } else if (p.startsWith("content/")) scope.all = true;
-    else if (p.startsWith("public/") && p.endsWith(".pdf")) scope.pdfs.add("/" + p.slice("public/".length));
-    else if (/^public\/.*\.(webp|jpg|jpeg|png|svg|gif|avif)$/.test(p)) addPagesLinking("/" + p.slice("public/".length));
+    else if (p.startsWith(PUBLIC) && p.endsWith(".pdf")) scope.pdfs.add("/" + p.slice(PUBLIC.length));
+    else if (p.startsWith(PUBLIC) && PICTURE.test(p)) addPagesLinking("/" + p.slice(PUBLIC.length));
     else scope.all = true;
   }
   if (scope.all) {

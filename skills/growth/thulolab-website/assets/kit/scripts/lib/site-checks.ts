@@ -1,7 +1,7 @@
 import { closeSync, openSync, readSync, statSync } from "node:fs";
 import { resolve as resolvePath } from "node:path";
 import { websiteRoot } from "./data-files.ts";
-import { ORIGIN, siteEnv, WORKER_PATHS } from "../../site/lib/site-config.ts";
+import { CONFIG, ORIGIN, siteEnv, WORKER_PATHS } from "../../site/lib/site-config.ts";
 
 export const SITE = ORIGIN;
 
@@ -10,7 +10,7 @@ export const TITLE_MAX = 60;
 export const DESCRIPTION_MAX = 155;
 
 export function builtRoot(): string {
-  return resolvePath(siteEnv("BUILT") ?? resolvePath(websiteRoot(), "dist"));
+  return resolvePath(siteEnv("BUILT") ?? resolvePath(websiteRoot(), CONFIG.paths.built));
 }
 
 export function isFile(path: string): boolean {

@@ -3,21 +3,18 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { CONFIG } from "../site/lib/site-config.ts";
 import { ROOT } from "../site/lib/paths.ts";
 import { listArticles, isReleased, today } from "../site/lib/release.ts";
-import { loadDocs, indexable } from "./lib/content-doc.ts";
+import { builtRoot } from "./lib/site-checks.ts";
+import { htmlFile, loadDocs, indexable } from "./lib/content-doc.ts";
 import { checkPage } from "./lib/schema-checks.ts";
-import { siteEnv } from "../site/lib/site-config.ts";
-
-function htmlFile(root: string, url: string): string {
-  return url.endsWith("/") ? join(root, url.slice(1), "index.html") : join(root, url.replace(/^\/+/, ""));
-}
 
 function main(): number {
   const { values } = parseArgs({ options: { root: { type: "string" }, "no-baseline": { type: "boolean" } } });
-  const root = resolve(values.root ?? siteEnv("BUILT") ?? join(ROOT, "dist"));
+  const root = resolve(values.root ?? builtRoot());
   if (!existsSync(join(root, "index.html"))) {
-    console.error("FAIL: website/dist is not built. Run node scripts/build.mjs first.");
+    console.error("FAIL: " + CONFIG.paths.built + " is not built. Run node scripts/build.mjs first.");
     return 1;
   }
   const docs = loadDocs(root);

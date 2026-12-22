@@ -4,7 +4,7 @@ import { diskPath } from "./assets.ts";
 import { pathLang, SITE, type SiteCtx } from "./context.ts";
 import { type Hit, type SiteRule } from "./rules-site.ts";
 import { read } from "./rules-site-helpers.ts";
-import { siteEnv } from "../../../site/lib/site-config.ts";
+import { BUILT_PREFIX, CONFIG, siteEnv } from "../../../site/lib/site-config.ts";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T[\d:.+Z-]+)?$/;
 
@@ -137,7 +137,7 @@ export const CRAWL_RULES: SiteRule[] = [
         for (const l of b.lines) {
           if (!/^x-robots-tag:.*noindex/i.test(l)) continue;
           const re = glob(b.pattern);
-          const hit = [...c.indexable].find((u) => re.test(u));
+          const hit = [...c.indexable].find((u) => re.test(BUILT_PREFIX + u));
           if (hit) out.push(["/_headers", `${b.pattern} sends noindex and covers the indexable page ${hit}.`]);
         }
         const names = b.lines.map((l) => l.split(":")[0].toLowerCase());
@@ -157,7 +157,7 @@ export const CRAWL_RULES: SiteRule[] = [
         if (doc && !doc.metaContent("name", "robots")?.includes("noindex") && doc.links("canonical").length) out.push(["/404.html", "404 page is indexable (no noindex, has a canonical)."]);
         if (doc && !doc.all("a").some((a) => a.attrs.get("href") === "/")) out.push(["/404.html", "404 page has no link home."]);
       }
-      for (const cfg of ["wrangler.jsonc"]) {
+      for (const cfg of CONFIG.wrangler) {
         const f = resolve(c.web, cfg);
         if (!existsSync(f)) { out.push([cfg, "missing from the checked tree; the Worker config decides the 404 behaviour."]); continue; }
         if (!/"not_found_handling"\s*:\s*"404-page"/.test(read(f))) out.push([cfg, 'assets.not_found_handling must be "404-page" so missing URLs return a real 404.']);

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { CONTENT, ROOT } from "./paths.ts";
-import { envName, OTHER_LANGS, siteEnv } from "./site-config.ts";
+import { ROOT } from "./paths.ts";
+import { CONFIG, envName, OTHER_LANGS, siteEnv } from "./site-config.ts";
 
 export const LANGS = OTHER_LANGS;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -41,15 +41,42 @@ export function frontMatter(text: string): Record<string, string> {
   return meta;
 }
 
+export interface ArticleFile { file: string; rel: string; slug: string; lang: string | null }
+
+export function articleFiles(root: string = ROOT): ArticleFile[] {
+  const { content, article } = CONFIG.paths;
+  const folders: [rel: string, lang: string | null][] = article ? [[content, "en"], ...OTHER_LANGS.map((l): [string, string] => [content + "/" + l, l])] : [[content, null]];
+  if (!existsSync(resolve(root, content))) throw new Error(content + " does not exist in " + root + ", so no article can be read. Set paths.content in site.config.json to the folder the articles are in.");
+  const out: ArticleFile[] = [];
+  for (const [folder, lang] of folders) {
+    const dir = resolve(root, folder);
+    if (!existsSync(dir)) continue;
+    for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+      if (!entry.name.endsWith(".md")) continue;
+      if (entry.isSymbolicLink()) throw new Error(folder + "/" + entry.name + " is a symbolic link. Commit the article itself.");
+      out.push({ file: join(dir, entry.name), rel: folder + "/" + entry.name, slug: entry.name.slice(0, -3), lang });
+    }
+  }
+  return out;
+}
+
+export function articleMeta(raw: Record<string, string>, slug: string, folderLang: string | null): Record<string, string> {
+  const meta = { ...raw };
+  for (const [key, from] of Object.entries(CONFIG.frontMatter.fields)) {
+    if (raw[from] === undefined) delete meta[key];
+    else meta[key] = raw[from];
+  }
+  if (folderLang !== null) {
+    meta.lang = folderLang;
+    meta.path = (folderLang === "en" ? "" : "/" + folderLang) + CONFIG.paths.article.replace("{slug}", raw.slug ?? slug);
+  }
+  return meta;
+}
+
 export function listArticles(root: string = ROOT): Listed[] {
-  const dir = resolve(root, "content");
-  if (!existsSync(dir)) return [];
-  const out: Listed[] = [];
-  for (const name of readdirSync(dir).filter((n) => n.endsWith(".md")).sort()) {
-    const file = join(dir, name);
-    const meta = frontMatter(readFileSync(file, "utf8"));
-    const slug = name.slice(0, -3);
-    out.push({
+  return articleFiles(root).map(({ file, slug, lang }) => {
+    const meta = articleMeta(frontMatter(readFileSync(file, "utf8")), slug, lang);
+    return {
       lang: meta.lang ?? "en",
       slug,
       path: meta.path ?? "/" + slug + "/",
@@ -57,9 +84,8 @@ export function listArticles(root: string = ROOT): Listed[] {
       updated: meta.updated ?? meta.published ?? "",
       file,
       meta,
-    });
-  }
-  return out;
+    };
+  });
 }
 
 export function heldArticles(root: string = ROOT, now: string = today()): Listed[] {

@@ -1,5 +1,6 @@
 import { type Doc } from "./doc.ts";
 import { pathLang, sitePath, type SiteCtx } from "./context.ts";
+import { ALLOWED_HOSTS, CONFIG } from "../../../site/lib/site-config.ts";
 import type { Severity } from "./types.ts";
 import { fold, words, significant, BARE, isArticle } from "./rules-page-helpers.ts";
 import { HEAD_RULES } from "./rules-page-head.ts";
@@ -96,7 +97,7 @@ export const PAGE_RULES: PageRule[] = [
       if (BARE(d)) return [];
       const srcs = d.all("script").map((s) => s.attrs.get("src") ?? "");
       const out: string[] = [];
-      if (!srcs.some((s) => s.endsWith("/ga.js"))) out.push("/ga.js (GA4) is not loaded.");
+      for (const [src, label] of Object.entries(CONFIG.analytics)) if (!srcs.some((s) => s.endsWith(src))) out.push(`${src} (${label}) is not loaded.`);
       return out;
     },
   },
@@ -104,7 +105,7 @@ export const PAGE_RULES: PageRule[] = [
     id: "trust.footer", severity: "error", summary: "every indexable page links to Privacy and Support in the footer",
     run(d) {
       if (BARE(d)) return [];
-      const links = d.all("a").filter((a) => a.path.includes("footer")).map((a) => a.attrs.get("href") ?? "");
+      const links = d.all("a").filter((a) => a.path.includes("footer")).map((a) => a.attrs.get("href") ?? "").filter((href) => sitePath(href) || ALLOWED_HOSTS.test(href));
       const out: string[] = [];
       for (const [label, re] of [["Privacy", /\/privacy\/?$/], ["Support", /\/support\/?$/]] as const) if (!links.some((l) => re.test(l))) out.push(`footer has no link to ${label}.`);
       return out;

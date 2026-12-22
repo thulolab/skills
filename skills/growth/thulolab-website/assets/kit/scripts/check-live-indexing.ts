@@ -35,7 +35,10 @@ async function check(url: string): Promise<string[]> {
   const { status, headers, body } = await fetchUrl(url);
   if (status !== 200) return [url + ": status " + status];
   if ((headers.get("X-Robots-Tag") || "").toLowerCase().includes("noindex")) problems.push(url + ": X-Robots-Tag noindex");
-  if (!pdf) {
+  if (pdf) {
+    if (!(headers.get("Link") || "").includes('rel="canonical"')) problems.push(url + ": PDF has no canonical Link header");
+    if (!/max-age=\d+/.test(headers.get("Cache-Control") || "")) problems.push(url + ": PDF has no max-age in Cache-Control");
+  } else {
     if (/<meta name="robots" content="[^"]*noindex/.test(body)) problems.push(url + ": meta noindex");
     const canonical = /<link rel="canonical" href="([^"]+)"/.exec(body);
     if (!canonical || canonical[1] !== url) problems.push(url + ": canonical is " + pyStr(canonical ? canonical[1] : null));

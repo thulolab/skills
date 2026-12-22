@@ -1,4 +1,5 @@
 import { unescapeHtml } from "../../site/lib/py-text.ts";
+import { refOf } from "./schema-helpers.ts";
 import { countWords, indexable, type Doc } from "./content-doc.ts";
 import { ALLOWED_HOSTS } from "./content-editorial.ts";
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITLE_MAX, TITLE_MIN, keywords } from "./content-source.ts";
@@ -6,11 +7,11 @@ import { fold } from "./content-text.ts";
 import type { Ctx, Pair, Rule } from "./content-types.ts";
 import { CONFIG, ORIGIN, OTHER_LANGS } from "../../site/lib/site-config.ts";
 
-export const ARTICLE_MIN_WORDS = 600, ARTICLE_MAX_WORDS = 5000;
-export const HUB_MIN_WORDS = 100, HUB_MAX_WORDS = 10000;
-export const SHORT_OK = new Set(["/support/", "/privacy/", "/terms/", "/waitlist/joined/"]);
-const PARAGRAPH_MAX_WORDS = 120;
-const SENTENCE_AVG_MAX = 25;
+export const [ARTICLE_MIN_WORDS, ARTICLE_MAX_WORDS] = CONFIG.editorial.articleWords;
+export const [HUB_MIN_WORDS, HUB_MAX_WORDS] = CONFIG.editorial.hubWords;
+export const SHORT_OK = new Set(CONFIG.shortPages);
+const PARAGRAPH_MAX_WORDS = CONFIG.editorial.paragraphWords;
+const SENTENCE_AVG_MAX = CONFIG.editorial.sentenceWords;
 const DOMINANT_WORD_SHARE = 0.05;
 const MIN_INTERNAL_LINKS = 4;
 export const MAX_CLICK_DEPTH = 3;
@@ -27,6 +28,7 @@ const REQUIRED_PROPERTIES: Record<string, string[]> = {
   Organization: ["name", "url", "logo"],
   ItemList: ["itemListElement"],
   WebPage: ["name", "url", "description"],
+  ...CONFIG.schema.required,
 };
 const cp = (s: string) => [...s].length;
 
@@ -49,7 +51,7 @@ export function head(doc: Doc, ctx: Ctx): Pair[] {
   if (label(doc, ctx) !== undefined || !indexable(doc) || SHORT_OK.has(doc.url)) return [];
   const out: Pair[] = [];
   const title = unescapeHtml(doc.title).trim();
-  const description = doc.meta.description ?? "";
+  const description = unescapeHtml(doc.meta.description ?? "").trim();
   if (!(TITLE_MIN <= cp(title) && cp(title) <= TITLE_MAX)) out.push([doc.url, doc.url + ": title is " + cp(title) + " characters, write " + TITLE_MIN + " to " + TITLE_MAX + "."]);
   if (!(DESCRIPTION_MIN <= cp(description) && cp(description) <= DESCRIPTION_MAX)) out.push([doc.url, doc.url + ": meta description is " + cp(description) + " characters, write " + DESCRIPTION_MIN + " to " + DESCRIPTION_MAX + "."]);
   if (description && fold(description) === fold(title)) out.push([doc.url, doc.url + ": meta description repeats the title."]);
@@ -100,8 +102,8 @@ export function externalLinks(doc: Doc, ctx: Ctx): Pair[] {
     const href = link.href;
     if (!/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href) || href.startsWith("mailto:") || href.startsWith("tel:")) continue;
     if (href.startsWith("http://") || /^https?:\/\/(localhost|127\.)/.test(href)) out.push([doc.url, doc.url + ": link " + href + " is plain http or a local host."]);
-    else if (/[?&](utm_|fbclid|gclid)/.test(href)) out.push([doc.url, doc.url + ": link " + href + " has a tracking parameter."]);
-    else if (link.hidden && !ALLOWED_HOSTS.test(href)) out.push([doc.url, doc.url + ": hidden link to " + href + " inside an aria-hidden element. Links to other sites must be visible."]);
+    else if (/[?&](utm_|fbclid|gclid)/.test(href) && !CONFIG.hiddenLinks.includes(unescapeHtml(href))) out.push([doc.url, doc.url + ": link " + href + " has a tracking parameter."]);
+    else if (link.hidden && !ALLOWED_HOSTS.test(href) && !CONFIG.hiddenLinks.includes(unescapeHtml(href))) out.push([doc.url, doc.url + ": hidden link to " + href + " inside an aria-hidden element. Links to other sites must be visible."]);
   }
   return out;
 }
@@ -228,7 +230,7 @@ export function jsonldHonest(doc: Doc, ctx: Ctx): Pair[] {
       if (!kinds(node).includes("BreadcrumbList")) continue;
       for (const item of node.itemListElement ?? []) {
         let path = "";
-        try { path = new URL(String(item.item ?? ""), ORIGIN).pathname; } catch {}
+        try { path = new URL(refOf(item.item), ORIGIN).pathname; } catch {}
         if (path && !Object.hasOwn(ctx.docs, path)) out.push([doc.url, doc.url + ": breadcrumb item " + path + " is not a built page."]);
       }
     }
@@ -237,7 +239,7 @@ export function jsonldHonest(doc: Doc, ctx: Ctx): Pair[] {
 }
 
 export const PAGE_RULES: Rule[] = [
-  { id: "content.length", summary: "main holds " + ARTICLE_MIN_WORDS + "-" + ARTICLE_MAX_WORDS + " words on a guide, 100-10000 on a hub", check: length },
+  { id: "content.length", summary: "main holds " + ARTICLE_MIN_WORDS + "-" + ARTICLE_MAX_WORDS + " words on a guide, " + HUB_MIN_WORDS + "-" + HUB_MAX_WORDS + " on a hub", check: length },
   { id: "meta.head", summary: "hub and home titles are 10-60 characters and descriptions 120-155", check: head },
   { id: "content.structure", summary: "one h1 inside main; guides have 2+ h2, no skipped levels, no repeated h2", check: structure },
   { id: "content.markdown-leak", summary: "no markdown link or shortcode shows as text on a built page", check: markdownLeak },

@@ -2,22 +2,22 @@ import {
   FAQ_HEADINGS, LANGUAGES, TEXT_FIELDS, WORD_RE, bodyLines, faqEntries, fold, headings, knownPaths, links, parseIso, todayIso, words,
 } from "./content-text.ts";
 import type { Ctx, Pair, Rule } from "./content-types.ts";
-import { OTHER_LANGS } from "../../site/lib/site-config.ts";
+import { CONFIG, OTHER_LANGS } from "../../site/lib/site-config.ts";
 
-export const REQUIRED = ["title", "h1", "lede", "description", "path", "published", "updated", "updated_text"];
+export const REQUIRED = CONFIG.frontMatter.required;
 export const TITLE_MIN = 10, TITLE_MAX = 60;
 export const DESCRIPTION_MIN = 120, DESCRIPTION_MAX = 155;
 const LEDE_MIN_WORDS = 30;
 const PATH_MAX = 70;
-const PARAGRAPH_MAX_WORDS = 120;
+const PARAGRAPH_MAX_WORDS = CONFIG.editorial.paragraphWords;
 const FAQ_ANSWER_MIN = 80;
 const FAQ_MIN_QUESTIONS = 3;
-const GENERIC_LINK = /^(click here|here|read more|more|learn more|link|this link|this page|aqui|aquí|haz clic aquí|leer más)$/i;
+const GENERIC_LINK = /^(click here|here|read more|more|learn more|link|this link|this page|aqui|aquí|haz clic aquí|leer más|clique aqui|hier|mehr|ici|qui|tutaj|här)$/i;
 const INVISIBLE = /[\u200B\u200C\u200D\u2060\uFEFF\u202A-\u202E\u2066-\u2069\u00AD]/;
 const PLACEHOLDER = /\b(?:TODO|FIXME|TBD|PLACEHOLDER)\b|\blorem ipsum\b|\[CHECK:/i;
 const STOP: Record<string, Set<string>> = {
-  en: new Set(["wait", "upon", "what", "with", "your", "from", "that", "this", "when", "where", "does", "have", "about", "before", "after", "they", "them", "make", "like", "into", "over"]),
-  es: new Set(["para", "como", "sobre", "cual", "cuando", "donde", "esta", "este", "tiene", "tus", "que", "con", "una", "los", "las", "del", "wait", "upon"]),
+  en: new Set(["what", "with", "your", "from", "that", "this", "when", "where", "does", "have", "about", "before", "after", "they", "them", "make", "like", "into", "over"]),
+  es: new Set(["para", "como", "sobre", "cual", "cuando", "donde", "esta", "este", "tiene", "tus", "que", "con", "una", "los", "las", "del"]),
 };
 const cp = (s: string) => [...s].length;
 
@@ -26,7 +26,7 @@ function where(src: any, number: number, message: string): Pair {
 }
 
 export function keywords(text: string, lang: string): string[] {
-  return [...text.matchAll(WORD_RE)].map((m) => fold(m[0])).filter((w) => w.length >= 4 && !STOP[lang]?.has(w));
+  return [...text.matchAll(WORD_RE)].map((m) => fold(m[0])).filter((w) => w.length >= 4 && !STOP[lang]?.has(w) && !CONFIG.stopWords.includes(w));
 }
 
 export function frontMatter(src: any, ctx: Ctx): Pair[] {
@@ -37,7 +37,7 @@ export function frontMatter(src: any, ctx: Ctx): Pair[] {
     if (/^["'\u201c]/.test(meta[key] ?? "")) out.push([src.path, src.path + ": " + key + " starts with a quotation mark. The loader reads front matter as plain text, so it would print on the page. Remove it."]);
   }
   const title = meta.title ?? "", description = meta.description ?? "", lede = meta.lede ?? "", path = meta.path ?? "";
-  if (title && !(TITLE_MIN <= cp(title) && cp(title) <= TITLE_MAX)) out.push([src.path, src.path + ": title is " + cp(title) + " characters (" + title.slice(0, 40) + "...), write " + TITLE_MIN + " to " + TITLE_MAX + " so search results do not cut it."]);
+  if (title && !(TITLE_MIN <= cp(title) && cp(title) <= CONFIG.frontMatter.titleMax)) out.push([src.path, src.path + ": title is " + cp(title) + " characters (" + title.slice(0, 40) + "...), write " + TITLE_MIN + " to " + CONFIG.frontMatter.titleMax + " so search results do not cut it."]);
   if (description && !(DESCRIPTION_MIN <= cp(description) && cp(description) <= DESCRIPTION_MAX)) out.push([src.path, src.path + ": description is " + cp(description) + " characters, write " + DESCRIPTION_MIN + " to " + DESCRIPTION_MAX + "."]);
   if (description && fold(description).trim() === fold(title).trim()) out.push([src.path, src.path + ": description repeats the title. Write one that says what the page answers."]);
   if (title && description && !keywords(title, src.lang).some((k) => keywords(description, src.lang).includes(k))) out.push([src.path, src.path + ": description shares no keyword of 4 or more letters with the title."]);
@@ -208,7 +208,7 @@ export const SOURCE_RULES: Rule[] = [
   { id: "md.language", summary: "lang matches the path's language prefix; alternates, related and parent point at pages that exist", check: language },
   { id: "md.headings", summary: "no H1 in the body, no skipped levels, no empty or repeated headings", check: headingOrder },
   { id: "md.links", summary: "descriptive link text, https, no tracking parameters, internal targets that exist", check: linkHygiene },
-  { id: "md.readiness", summary: "no placeholders, invisible characters, raw script tags or paragraphs over 120 words", check: readiness },
+  { id: "md.readiness", summary: "no placeholders, invisible characters, raw script tags or paragraphs over " + PARAGRAPH_MAX_WORDS + " words", check: readiness },
   { id: "md.article-body", summary: "2+ sections, and the h1's keywords appear in the lede or the first 150 words", check: articleBody },
   { id: "md.faq", summary: "a ## Questions section of 3+ answered questions, each answer a plain paragraph", check: faq },
 ];

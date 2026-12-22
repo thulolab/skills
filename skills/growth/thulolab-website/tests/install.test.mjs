@@ -17,6 +17,8 @@ const fresh = ({ config = example, pkg = { name: "x", scripts: { dev: "astro dev
   if (config) writeFileSync(join(site, "site.config.json"), JSON.stringify(config));
   if (pkg) writeFileSync(join(site, "package.json"), JSON.stringify(pkg));
   writeFileSync(join(site, "seo/checklist-ids.txt"), "1.1\tx\n");
+  mkdirSync(join(repo, ".githooks"));
+  for (const hook of ["pre-commit", "pre-push"]) writeFileSync(join(repo, ".githooks", hook), "#!/bin/sh\n", { mode: 0o755 });
   return { repo, site };
 };
 const installed = () => {
@@ -41,6 +43,30 @@ test("a config missing a key, top level or nested, is refused and names the key"
   assert.match(out.log.join("\n"), /has no editorial\.guideWords\./);
   const other = fresh({ config: { ...example, languages: { en: "en" } } });
   assert.equal(install(other.site).code, 0);
+});
+
+test("a repo without the dispatcher hooks is refused, because git would run none of the kit's hooks", () => {
+  const { repo, site } = fresh();
+  execFileSync("rm", [join(repo, ".githooks/pre-push")]);
+  const out = install(site);
+  assert.equal(out.code, 1);
+  assert.match(out.log.join("\n"), /^\.githooks\/pre-push is missing/m);
+  assert.match(check(site).join("\n"), /\.githooks\/pre-push is missing/);
+});
+
+test("with a config per worktree, the hooks path is set for this worktree and the shared one is left alone", () => {
+  const { repo, site } = fresh();
+  execFileSync("git", ["config", "extensions.worktreeConfig", "true"], { cwd: repo });
+  execFileSync("git", ["config", "--local", "core.hooksPath", "/elsewhere"], { cwd: repo });
+  assert.equal(install(site).code, 0);
+  const read = (...args) => execFileSync("git", ["config", ...args, "core.hooksPath"], { cwd: repo, encoding: "utf8" }).trim();
+  assert.equal(read("--local"), "/elsewhere");
+  assert.equal(read("--worktree"), ".githooks");
+});
+
+test("a map the site fills freely needs none of the example's own entries", () => {
+  const { site } = fresh({ config: { ...example, noindexPages: {}, editorial: { ...example.editorial, from: {}, referenceMatch: { slug: "x" } } } });
+  assert.equal(install(site).code, 0);
 });
 
 test("a file the kit dropped stays named on every install and check until it is deleted", () => {
@@ -145,4 +171,15 @@ test("the CLI runs when its path goes through a symlink", () => {
   const run = spawnSync(process.execPath, [join(link, "scripts/install.mjs"), "--check", site], { encoding: "utf8" });
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.match(run.stdout, /PASS: the site matches the kit/);
+});
+
+test("CONFIG.md describes every key of the example config", () => {
+  const text = readFileSync(join(SKILL, "CONFIG.md"), "utf8");
+  const maps = new Set(["languages", "homeTypes", "analytics", "noindexPages", "rulesOff", "frontMatter.fields", "schema.required", "editorial.from", "editorial.referenceMatch"]);
+  const names = (value, prefix = "") => Object.entries(value).flatMap(([key, v]) => {
+    const name = prefix + key;
+    return v !== null && typeof v === "object" && !Array.isArray(v) && !maps.has(name) ? names(v, name + ".") : [name];
+  });
+  const missing = names(example).filter((name) => !text.includes("`" + name + "`") && !(name.startsWith("messages.") && text.includes("`" + name.slice(9) + "`")));
+  assert.deepEqual(missing, []);
 });

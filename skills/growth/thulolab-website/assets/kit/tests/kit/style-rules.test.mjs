@@ -11,10 +11,6 @@ const OK = '@import "tailwindcss" source(none);\n@source "../";\n' +
 
 test("a minimal global.css passes", () => assert.deepEqual(stylesheetErrors("g.css", OK), []));
 
-test("the real global.css passes", () => {
-  assert.deepEqual(stylesheetErrors("site/styles/global.css", readFileSync(join(SITE, "site/styles/global.css"), "utf8")), []);
-});
-
 test("a custom selector, a top-level @keyframes, @media, @utility and @layer fail", () => {
   for (const bad of [".hero { overflow: hidden; }", "@keyframes spin2 { to { rotate: 1turn; } }",
     "@media (prefers-reduced-motion: reduce) { .a { b: c; } }", "@utility tab-4 { tab-size: 4; }", "@layer base { h1 { x: y; } }"]) {
@@ -93,12 +89,6 @@ test("a script that only toggles data- attributes, hidden, aria-* and text passe
   const js = 'cell.toggleAttribute("data-sel", true);\nbar.hidden = false;\nel.setAttribute("aria-pressed", "true");\n' +
     'el.textContent = "x"; // not el.style or className\n/* classList */\nconst url = "https://x.example/a";';
   assert.deepEqual(scriptStyleErrors("public/x.js", js), []);
-});
-
-test("the real site scripts pass", () => {
-  for (const name of ["site.js", "ga.js"]) {
-    assert.deepEqual(scriptStyleErrors("public/" + name, readFileSync(join(SITE, "public", name), "utf8")), [], name);
-  }
 });
 
 test("data- variants name the attributes they test, never the utility part", () => {

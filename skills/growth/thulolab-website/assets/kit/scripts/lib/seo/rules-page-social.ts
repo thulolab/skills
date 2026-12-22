@@ -2,6 +2,7 @@ import { ldNodes, typesOf, type Doc } from "./doc.ts";
 import { diskPath, imageInfo } from "./assets.ts";
 import { SITE, sitePath } from "./context.ts";
 import { ISO, ABSOLUTE, BARE, isArticle, wordCount } from "./rules-page-helpers.ts";
+import { OTHER_LANGS } from "../../../site/lib/site-config.ts";
 import { type PageRule } from "./rules-page.ts";
 
 const OG_TYPES = new Set(["website", "article"]);
@@ -98,7 +99,7 @@ export const SOCIAL_RULES: PageRule[] = [
       const out: string[] = [];
       const pageKinds = ["WebPage", "CollectionPage", "ContactPage", "AboutPage", "Blog", "BlogPosting", "Article", "MobileApplication", "ItemList", "FAQPage", "HowTo"];
       if (!pageKinds.some((k) => kinds.has(k))) out.push("no page-level schema (WebPage, CollectionPage, Blog, BlogPosting, ...).");
-      if (/^\/(es\/)?$/.test(d.url) && !kinds.has("WebSite")) out.push("home page has no WebSite schema.");
+      if (["/", ...OTHER_LANGS.map((l) => "/" + l + "/")].includes(d.url) && !kinds.has("WebSite")) out.push("home page has no WebSite schema.");
       if (!kinds.has("Organization")) out.push("no Organization schema (publisher identity).");
       for (const n of nodes) if (typesOf(n).includes("Organization")) {
         const logo = n.logo as any;

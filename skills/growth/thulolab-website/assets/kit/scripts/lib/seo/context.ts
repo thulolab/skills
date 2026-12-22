@@ -37,7 +37,7 @@ export function loadContext(only?: Set<string>): SiteCtx {
   });
   const docs = new Map<string, Doc>();
   for (const p of all) if (!only || only.has(p.url)) docs.set(p.url, new Doc(p.url, p.text));
-  const headersPath = [resolve(root, "_headers"), resolve(web, "public/_headers")].find((p) => existsSync(p)) ?? resolve(root, "_headers");
+  const headersPath = [resolve(root, "_headers"), resolve(root, "../_headers"), resolve(web, "public/_headers")].find((p) => existsSync(p)) ?? resolve(root, "_headers");
   const headersText = existsSync(headersPath) ? readFileSync(headersPath, "utf8") : "";
   const csp = /Content-Security-Policy:\s*(.*)/.exec(headersText)?.[1] ?? "";
   const scriptSrc = /script-src([^;]*)/.exec(csp)?.[1] ?? "";

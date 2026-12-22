@@ -2,8 +2,6 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { listArticles } from "../site/lib/release.ts";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
-const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const ES_MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
 export function addDays(day: string, days: number): string {
   if (!ISO.test(day)) throw new Error("not a date: " + day);
@@ -13,8 +11,7 @@ export function addDays(day: string, days: number): string {
 }
 
 export function updatedText(day: string, lang: string): string {
-  const year = day.slice(0, 4), month = Number(day.slice(5, 7)), number = Number(day.slice(8, 10));
-  return lang === "es" ? number + " de " + ES_MONTHS[month - 1] + " de " + year : number + " " + EN_MONTHS[month - 1] + " " + year;
+  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(day + "T00:00:00Z"));
 }
 
 export function shiftSchedule(root: string, from: string, days: number, dry = false): [file: string, published: string][] {

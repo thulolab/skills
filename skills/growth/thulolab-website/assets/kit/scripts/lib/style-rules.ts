@@ -1,5 +1,7 @@
+import { CONFIG } from "../../site/lib/site-config.ts";
+
 const MARKERS = /^(?:group|peer)(?:\/[\w-]+)?$|^search-term$/;
-const TOP_LEVEL = /^@(?:import|source)\b[^;{]*;/;
+const TOP_LEVEL = /^@(?:import|source|plugin|custom-variant)\b[^;{]*;/;
 const IMPORT_OK = /^@import\s+(["'])tailwindcss\1(?:\s+source\([^)]*\))?\s*;$/;
 
 const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -25,13 +27,16 @@ export function stylesheetErrors(path: string, source: string): string[] {
     const statement = TOP_LEVEL.exec(rest);
     if (statement) {
       if (statement[0].startsWith("@import") && !IMPORT_OK.test(statement[0])) errors.push(path + ': "' + statement[0].slice(0, 60) + '" imports something other than Tailwind. Fix: keep only @import "tailwindcss" (optionally with source(...)) and style with Tailwind utilities in the markup.');
+      const named = /^@(plugin|custom-variant)\s+["']?([^\s"';(]+)/.exec(statement[0]);
+      if (named && !(named[1] === "plugin" ? CONFIG.style.plugins : CONFIG.style.variants).includes(named[2])) errors.push(path + ': "' + statement[0].slice(0, 60) + '" is not in style.' + (named[1] === "plugin" ? "plugins" : "variants") + " of site.config.json.");
       i += statement[0].length;
       continue;
     }
     const open = css.indexOf("{", i);
     const head = (open < 0 ? rest : css.slice(i, open)).trim();
     const end = open < 0 ? css.length : blockEnd(css, open);
-    if (head === "@font-face") { }
+    const variant = /^@custom-variant\s+([\w-]+)$/.exec(head);
+    if (head === "@font-face" || (variant && CONFIG.style.variants.includes(variant[1]))) { }
     else if (/^@theme(?:\s+(?:inline|static|reference))*$/.test(head)) {
       if (++themes === 2) errors.push(path + ": a second @theme block. Fix: keep every design token in the one @theme block.");
       errors.push(...themeErrors(path, css.slice(open + 1, end - 1)));
@@ -117,7 +122,7 @@ export function scriptClasses(js: string): string[] {
 
 export function unknownClasses(tokens: Iterable<string>, defined: Set<string>): string[] {
   const out = new Set<string>();
-  for (const t of tokens) if (!defined.has(t) && !MARKERS.test(t)) out.add(t);
+  for (const t of tokens) if (!defined.has(t) && !MARKERS.test(t) && !CONFIG.style.classes.includes(t)) out.add(t);
   return [...out].sort();
 }
 

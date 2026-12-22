@@ -11,6 +11,7 @@ import { ctx, page } from "./seo-site-helpers.mjs";
 
 function site(files, pages = {}) {
   const root = mkdtempSync(join(tmpdir(), "kit-seo-"));
+  mkdirSync(join(root, "content"));
   const put = (path, text) => { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); };
   for (const [path, text] of Object.entries(files)) put(path, text);
   const docs = new Map(), byUrl = new Map(), indexable = new Set();

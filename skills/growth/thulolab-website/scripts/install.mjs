@@ -58,7 +58,7 @@ export function repoOf(site) {
   return top.stdout.trim();
 }
 
-const MAPS = new Set(["languages", "homeTypes"]);
+const MAPS = new Set(["languages", "homeTypes", "analytics", "noindexPages", "rulesOff", "frontMatter.fields", "schema.required", "editorial.from", "editorial.referenceMatch"]);
 const missing = (want, have, prefix) => Object.entries(want).flatMap(([k, v]) => {
   const name = prefix + k;
   if (have === null || typeof have !== "object" || !(k in have)) return [name];
@@ -70,6 +70,9 @@ export function configProblems(config) {
   const example = readJson(join(SKILL, "assets", "site.config.example.json"));
   return missing(example, config, "").map((k) => CONFIG + " has no " + k + ". Copy it from assets/site.config.example.json and fill it in.");
 }
+
+const missingDispatchers = (repo) => ["pre-commit", "pre-push"].filter((h) => !existsSync(join(repo, ".githooks", h)))
+  .map((h) => ".githooks/" + h + " is missing, so git runs none of the hooks beside it. Copy it from thulolab-setup, assets/githooks/, then run install.mjs again.");
 
 export function check(dir) {
   const site = realpathSync(dir);
@@ -91,6 +94,7 @@ export function check(dir) {
     }
     for (const f of Object.keys(locked)) if (!(f in want) && existsSync(join(to, f))) out.push(relative(repo, join(to, f)) + " is no longer in the " + label + ". Delete it.");
   }
+  out.push(...missingDispatchers(repo));
   for (const f of lock.stale ?? []) if (existsSync(join(repo, f))) out.push(f + " is no longer in the kit. Delete it.");
   const pkgPath = join(site, "package.json");
   const scripts = existsSync(pkgPath) ? readJson(pkgPath).scripts ?? {} : {};
@@ -143,7 +147,10 @@ export function install(dir) {
   pkg.scripts = { ...(pkg.scripts ?? {}), ...SCRIPTS };
   writeJson(pkgPath, pkg);
   writeJson(join(site, LOCK), stale.length ? { files, hooks, stale } : { files, hooks });
-  spawnSync("git", ["config", "core.hooksPath", ".githooks"], { cwd: repo });
+  const perWorktree = spawnSync("git", ["config", "--type=bool", "--get", "extensions.worktreeConfig"], { cwd: repo, encoding: "utf8" }).stdout.trim() === "true";
+  spawnSync("git", ["config", ...(perWorktree ? ["--worktree"] : []), "core.hooksPath", ".githooks"], { cwd: repo });
+  const dispatchers = missingDispatchers(repo);
+  if (dispatchers.length) return { code: 1, log: [...log, ...dispatchers] };
   return { code: 0, log };
 }
 

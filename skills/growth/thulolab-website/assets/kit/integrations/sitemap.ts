@@ -3,18 +3,18 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { dropHeldLinks, heldUrls } from "../site/lib/release.ts";
+import { dropHeldLinks, heldUrls, listArticles } from "../site/lib/release.ts";
+import { sitemapImages } from "../site/lib/sitemap-images.ts";
+import { writeSitemapsByLanguage } from "./sitemap-by-language.ts";
 import { CONFIG, ORIGIN, siteEnv } from "../site/lib/site-config.ts";
 
 const STATE = siteEnv("STATE_FILE") ?? join(process.cwd(), "tools/data/sitemap-lastmod.json");
 const UNKNOWN_LIMIT = 20;
-const IMG = /<img\b[^>]*\bsrc="(\/[^"]+)"/g;
 const NOINDEX = /<meta\b(?=[^>]*\bname="robots")(?=[^>]*\bcontent="[^"]*noindex)[^>]*>/i;
 const ASSET = /\/_astro\/[^"]+|\?v=[0-9a-f]+/g;
 const HIDDEN = /<(script|style)\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1>/gi;
 const TAG = /<(?:[^>"']|"[^"]*"|'[^']*')*>/g;
 const DESCRIPTION = /<meta\b(?=[^>]*\bname="description")[^>]*\bcontent="([^"]*)"/i;
-const CONTENT = join(process.cwd(), "content");
 const sha16 = (data: string | Buffer) => createHash("sha256").update(data).digest("hex").slice(0, 16);
 const escapeXml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
 
@@ -27,16 +27,8 @@ export function readableDigest(html: string): string {
   return sha16(description + "\n" + text);
 }
 
-export function articleDates(dir = CONTENT): Map<string, string> {
-  const dates = new Map<string, string>();
-  if (!existsSync(dir)) return dates;
-  for (const name of readdirSync(dir).filter((n) => n.endsWith(".md"))) {
-    const head = readFileSync(join(dir, name), "utf8").split(/^---$/m)[1] ?? "";
-    const path = /^path:\s*(\S+)/m.exec(head)?.[1];
-    const updated = /^updated:\s*(\d{4}-\d{2}-\d{2})/m.exec(head)?.[1] ?? /^published:\s*(\d{4}-\d{2}-\d{2})/m.exec(head)?.[1];
-    if (path && updated) dates.set(path, updated);
-  }
-  return dates;
+export function articleDates(root = process.cwd()): Map<string, string> {
+  return new Map(listArticles(root).filter((a) => /^\d{4}-\d{2}-\d{2}/.test(a.updated)).map((a) => [a.path, a.updated.slice(0, 10)]));
 }
 
 function* filesUnder(dir: string): Generator<string> {
@@ -54,15 +46,6 @@ function urlFor(root: string, path: string): string {
 
 function sortKey(url: string): string {
   return (url === "/" ? "0" : "1") + url;
-}
-
-function pageImages(text: string): string[] {
-  const out = new Set<string>();
-  for (const m of text.matchAll(IMG)) {
-    const src = m[1];
-    if (src.startsWith("/")) out.add(ORIGIN + src);
-  }
-  return [...out];
 }
 
 export function writeSitemap(root: string, { ci = Boolean(process.env.CI || process.env.WORKERS_CI) } = {}) {
@@ -88,7 +71,7 @@ export function writeSitemap(root: string, { ci = Boolean(process.env.CI || proc
     if (ci && !same && !written) warnings.push(url);
     const lastmod = written ?? (same ? known.lastmod : today);
     fresh[url] = { hash: digest, lastmod };
-    found.push({ url, lastmod, images: pageImages(text) });
+    found.push({ url, lastmod, images: sitemapImages(text) });
   }
   if (warnings.length > UNKNOWN_LIMIT) {
     throw new Error(warnings.length + " pages are not in tools/data/sitemap-lastmod.json (limit " + UNKNOWN_LIMIT + "), for example "
@@ -113,8 +96,9 @@ export default function sitemap(): AstroIntegration {
   return {
     name: CONFIG.name + "-sitemap",
     hooks: {
-      "astro:build:done": ({ dir, logger }) => {
-        const { urls, warnings } = writeSitemap(fileURLToPath(dir));
+      "astro:build:done": async ({ dir, logger }) => {
+        const write = CONFIG.sitemap.layout === "by-language" ? writeSitemapsByLanguage : writeSitemap;
+        const { urls, warnings } = await write(fileURLToPath(dir));
         logger.info("sitemap.xml: " + urls + " URLs");
         if (warnings.length) logger.warn(warnings.length + " pages are not in tools/data/sitemap-lastmod.json and get today's date: " + warnings.slice(0, 5).join(", "));
       },

@@ -12,11 +12,11 @@ const web = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = resolve(web, "..");
 const CACHE_VERSION = 1;
 const INPUT_DIRS = ["site", "src", "public", "content", "integrations", "tools/data", ...CONFIG.build.inputDirs];
-const INPUT_FILES = ["site.config.json", "astro.config.mjs", "package.json", "bun.lock", "wrangler.jsonc", "tools/postbuild.mjs", "scripts/build.mjs"];
+const INPUT_FILES = ["site.config.json", "astro.config.mjs", "package.json", "bun.lock", "tools/postbuild.mjs", "scripts/build.mjs", ...CONFIG.wrangler, ...CONFIG.postbuild, ...CONFIG.build.inputFiles];
 
 const REPO_FILES = CONFIG.build.repoFiles;
 
-const REWRITTEN = new Set(["tools/data/sitemap-lastmod.json"]);
+const REWRITTEN = new Set(["tools/data/sitemap-lastmod.json", ...CONFIG.build.rewritten]);
 const SKIP_DIRS = new Set(["node_modules", "dist", ".astro", ".git", ".wrangler", ".logs"]);
 
 const ENV_INPUTS = [envName("DRAFTS"), ...CONFIG.build.envInputs];
@@ -33,6 +33,12 @@ function collect(dir, out) {
 const releaseDay = () => siteEnv("TODAY") ?? new Date().toISOString().slice(0, 10);
 
 function cacheKey() {
+  const tree = siteEnv("BUILD_TREE");
+  if (tree) {
+    const hash = createHash("sha256").update("v" + CACHE_VERSION + "|" + releaseDay() + "|" + tree);
+    for (const name of ENV_INPUTS) hash.update("\0" + name + "=" + (process.env[name] ?? ""));
+    return hash.digest("hex");
+  }
   const files = [];
   for (const d of INPUT_DIRS) {
     const dir = join(web, d);
@@ -65,11 +71,12 @@ const cacheBase = resolve(cacheDir(), "build", "v" + CACHE_VERSION);
 const key = cacheKey();
 const cached = join(cacheBase, key);
 const dist = join(web, "dist");
+const home = join(relative("dist", CONFIG.paths.built), "index.html");
 const useCache = !process.env.CI && !process.env.WORKERS_CI && siteEnv("BUILD_NO_CACHE") !== "1";
 
 const stateFile = siteEnv("STATE_FILE") ?? join(web, "tools/data/sitemap-lastmod.json");
 
-if (useCache && existsSync(join(cached, "index.html"))) {
+if (useCache && existsSync(join(cached, home))) {
   try {
     removePath(dist);
     symlinkSync(cached, dist, "dir");

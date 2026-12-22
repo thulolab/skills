@@ -5,21 +5,20 @@ import { pyRound } from "../../site/lib/py-text.ts";
 import type { Ctx, Pair, Rule } from "./content-types.ts";
 import { ALLOWED_HOSTS, CONFIG, HOST } from "../../site/lib/site-config.ts";
 
-export const EDITORIAL_FROM = "2026-12-20";
-const QUOTE = new RegExp("^\\{\\{" + CONFIG.editorial.quoteShortcode + " ([A-Z0-9]+ \\d+:[\\d-]+)");
+const E = CONFIG.editorial;
+const QUOTE = new RegExp("^\\{\\{(?:" + E.quoteShortcode + ") (.+?\\d+:[\\d-]+)");
+const REFERENCE = Object.entries(E.referenceMatch).map(([field, pattern]): [string, RegExp] => [field, new RegExp(pattern)]);
 export const GUIDE_MIN_WORDS = CONFIG.editorial.guideWords;
 export const VERSE_PAGE_MIN_WORDS = CONFIG.editorial.referenceWords;
-export const MAX_PER_DAY = 8;
-export const MAX_SHARED_HEADING = 6;
-export const ALLOWED_SHARED_HEADINGS = new Set(["questions", "preguntas frecuentes"]);
-export const MAX_SHARED_OPENINGS = 0.1;
+export const MAX_PER_DAY = E.perDay;
+export const MAX_SHARED_HEADING = E.sharedHeading;
+export const ALLOWED_SHARED_HEADINGS = new Set(E.allowedHeadings);
+export const MAX_SHARED_OPENINGS = E.sharedOpenings;
 const LONG_PARAGRAPH = 120;
 const OPENING = 80;
 const SHINGLE = 7;
-export const MAX_OVERLAP = 0.15;
-const MAX_AGE_DAYS = 365;
-const OVERLAP_MIN_SHARED = 2;
-const OVERLAP_MIN_SHARE = 0.5;
+export const MAX_OVERLAP = E.duplicateText;
+const MAX_AGE_DAYS = E.maxAgeDays;
 export { ALLOWED_HOSTS };
 const DASH = /[\u2013\u2014]/;
 const AI_FILLER: [string, string][] = [
@@ -47,19 +46,24 @@ const AI_FILLER: [string, string][] = [
 const FILLER: [string, RegExp][] = AI_FILLER.map(([name, pattern]) => [name, new RegExp(pattern, "i")]);
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-export function isCurrent(src: any): boolean {
-  const published = src.meta.published ?? "";
-  return ISO_RE.test(published) && published >= EDITORIAL_FROM;
+export function isReference(src: any): boolean {
+  return REFERENCE.some(([field, pattern]) => pattern.test(src.meta[field] ?? (field === "slug" ? src.slug : "")));
+}
+
+export function fromDate(rule: Rule, from: string | undefined): Rule {
+  if (!from) return rule;
+  const current = (src: any) => ISO_RE.test(src.meta.published ?? "") && src.meta.published >= from;
+  return { ...rule, summary: rule.summary + ", from " + from, check: (src, ctx) => (current(src) ? rule.check(src, ctx.from(from, current)) : []) };
 }
 
 export function floorFor(src: any): number {
-  return CONFIG.editorial.referenceSections.includes(src.meta.section) ? VERSE_PAGE_MIN_WORDS : GUIDE_MIN_WORDS;
+  return isReference(src) ? VERSE_PAGE_MIN_WORDS : GUIDE_MIN_WORDS;
 }
 
 export function depth(src: any, ctx: Ctx): Pair[] {
   const count = ownWords(src), floor = floorFor(src);
   if (count >= floor) return [];
-  const kind = CONFIG.editorial.referenceSections.includes(src.meta.section) ? CONFIG.editorial.referenceName : "a guide";
+  const kind = isReference(src) ? CONFIG.editorial.referenceName : "a guide";
   return [[src.path, src.path + ": " + count + " words of its own prose, the floor is " + floor + " for " + kind + ". Add what a reader cannot get from the quote or the headline alone: setting, a worked example with real numbers, concrete steps, what it does not mean, and where the advice runs out."]];
 }
 
@@ -166,7 +170,8 @@ export function overlap(src: any, ctx: Ctx): Pair[] {
     const shared = [...mine].filter((v) => theirs.has(v)).length;
     const smaller = Math.min(mine.size, theirs.size);
     const pair = [src.slug, other.slug].sort().join("|");
-    if (shared >= OVERLAP_MIN_SHARED && smaller && shared / smaller >= OVERLAP_MIN_SHARE && !ctx.reviewedPairs.has(pair)) {
+    const [passages, share] = isReference(src) && isReference(other) ? E.overlapReference : E.overlapGuide;
+    if (shared >= passages && smaller && shared / smaller >= share && !ctx.reviewedPairs.has(pair)) {
       out.push([src.path, src.path + ": quotes " + shared + " of the same quotes as " + other.path + " (" + pyRound((100 * shared) / smaller) + "% of the shorter page). Two pages answering one search compete with each other. Merge them, give each its own quotes, or record the pair in seo/overlap-reviewed.json."]);
     }
   }
@@ -174,9 +179,9 @@ export function overlap(src: any, ctx: Ctx): Pair[] {
 }
 
 export function pace(src: any, ctx: Ctx): Pair[] {
-  if (!isCurrent(src)) return [];
   const day = src.meta.published;
-  const same = ctx.sources.filter((s: any) => isCurrent(s) && s.meta.published === day).map((s: any) => s.path).sort();
+  if (!ISO_RE.test(day ?? "")) return [];
+  const same = ctx.sources.filter((s: any) => s.meta.published === day).map((s: any) => s.path).sort();
   if (same.length > MAX_PER_DAY && same[0] === src.path) {
     return [[src.path, src.path + ": " + same.length + " pages are published on " + day + ", the limit is " + MAX_PER_DAY + ". Many pages in one day read as mass production. Move some to later days."]];
   }
@@ -220,12 +225,14 @@ export function editorial(src: any, ctx: Ctx): Pair[] {
   return out;
 }
 
-export const EDITORIAL_RULES: Rule[] = [
+const RULES: Rule[] = [
   { id: "md.depth", summary: GUIDE_MIN_WORDS + "+ words of own prose for a guide, " + VERSE_PAGE_MIN_WORDS + "+ for " + CONFIG.editorial.referenceName, check: depth },
   { id: "md.boilerplate", summary: "no heading shared by more than " + MAX_SHARED_HEADING + " pages, and no long paragraphs opened like other pages'", check: boilerplate },
   { id: "md.duplicate-text", summary: "no page shares over " + pyRound(100 * MAX_OVERLAP) + "% of its " + SHINGLE + "-word runs with another page", check: duplicateText },
   { id: "md.overlap", summary: "two pages do not quote the same passages, unless the pair is in seo/overlap-reviewed.json", check: overlap },
-  { id: "md.pace", summary: "no more than " + MAX_PER_DAY + " pages share one publish day from " + EDITORIAL_FROM, check: pace },
+  { id: "md.pace", summary: "no more than " + MAX_PER_DAY + " pages share one publish day", check: pace },
   { id: "md.freshness", summary: "no page goes " + MAX_AGE_DAYS + " days without an update", check: freshness },
   { id: "md.editorial", summary: "no dashes, no stock AI phrases, outside links only to our hosts and Apple Support, a link to another page", check: editorial },
 ];
+
+export const EDITORIAL_RULES: Rule[] = RULES.map((rule) => fromDate(rule, E.from[rule.id]));

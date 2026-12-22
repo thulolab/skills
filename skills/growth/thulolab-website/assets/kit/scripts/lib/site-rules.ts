@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { pyRepr, pySplitlines, pyStrip, pyWords } from "../../site/lib/py-text.ts";
-import { ORIGIN, ORIGIN_PATTERN } from "../../site/lib/site-config.ts";
+import { BUILT_PREFIX, CONFIG, ORIGIN, ORIGIN_PATTERN, WORKER_PATHS } from "../../site/lib/site-config.ts";
 
 const TRACKING = /[?&](utm_|fbclid|gclid|ref=)/i;
 const idCache = new Map<string, Set<string>>();
@@ -18,13 +18,14 @@ function walk(dir: string, out: string[] = []): string[] {
 function resolveFile(root: string, href: string): string | null {
   let raw = href.split("#")[0].split("?")[0];
   if (!raw) return null;
-  if (raw.startsWith("/api/") || raw === "/api") return "API";
+  if (raw.startsWith("/api/") || raw === "/api" || WORKER_PATHS.test(raw)) return "API";
   try { raw = decodeURIComponent(raw); } catch { /* keep the encoded form */ }
   const clean = raw.replace(/^\/+/, "");
   const direct = join(root, clean);
   if (clean && existsSync(direct) && statSync(direct).isFile()) return direct;
   const index = join(root, clean, "index.html");
   if (existsSync(index)) return index;
+  if (clean && existsSync(direct + ".html")) return direct + ".html";
   return null;
 }
 
@@ -130,7 +131,8 @@ export function headErrors(url: string, raw: string): string[] {
   if (!/<html[^>]*\slang="[a-z]{2}/i.test(raw)) out.push(url + ": <html> has no lang attribute.");
   if (!/<meta\b[^>]*\bcharset="utf-8"/i.test(raw)) out.push(url + ": no UTF-8 charset meta tag.");
   if (!/<meta\b[^>]*\bname="viewport"/i.test(raw)) out.push(url + ": no viewport meta tag.");
-  for (const [pattern, label] of [
+  const robots = /<meta\b[^>]*\bname="robots"[^>]*\bcontent="([^"]*)"/i.exec(raw)?.[1] ?? "";
+  if (!robots.includes("noindex")) for (const [pattern, label] of [
     [/<link\b[^>]*\brel="manifest"/i, "web app manifest link"],
     [/<link\b[^>]*\brel="icon"/i, "favicon link"],
     [/<link\b[^>]*\brel="apple-touch-icon"/i, "apple-touch-icon link"],
@@ -139,7 +141,6 @@ export function headErrors(url: string, raw: string): string[] {
     [/<meta\b[^>]*\bname="referrer"/i, "referrer meta"],
     [/<meta\b[^>]*\bname="format-detection"/i, "format-detection meta"],
   ] as [RegExp, string][]) if (!pattern.test(raw)) out.push(url + ": missing " + label + ".");
-  const robots = /<meta\b[^>]*\bname="robots"[^>]*\bcontent="([^"]*)"/i.exec(raw)?.[1] ?? "";
   if (!robots) out.push(url + ": missing robots meta tag.");
   else if (robots.includes("noindex")) {
     if (/nofollow/.test(robots)) out.push(url + ": noindex page also sets nofollow.");
@@ -174,8 +175,8 @@ function fnmatchCase(name: string, pattern: string): boolean {
 
 export function headerErrors(root: string): string[] {
   const out: string[] = [];
-  const file = join(root, "_headers");
-  if (!existsSync(file)) return ["_headers is missing from the build."];
+  const file = [join(root, "_headers"), join(dirname(root), "_headers")].find((f) => existsSync(f));
+  if (!file) return ["_headers is missing from the build."];
   const text = readFileSync(file, "utf8");
   const blocks = headerBlocks(text);
   const all = blocks.find((b) => b.pattern === "/*");
@@ -200,11 +201,11 @@ export function headerErrors(root: string): string[] {
     if (!block.lines.some((l) => /^x-robots-tag:.*noindex/i.test(l))) continue;
     for (const pdf of walk(root).filter((f) => f.endsWith(".pdf"))) {
       const url = "/" + relative(root, pdf).split("\\").join("/");
-      if (fnmatchCase(url, block.pattern)) out.push(url + ": an X-Robots-Tag noindex rule in _headers covers it; PDFs must be indexable");
+      if (fnmatchCase(BUILT_PREFIX + url, block.pattern)) out.push(url + ": an X-Robots-Tag noindex rule in _headers covers it; PDFs must be indexable");
     }
     for (const html of walk(root).filter((f) => f.endsWith(".html"))) {
       const url = "/" + relative(root, html).split("\\").join("/").replace(/index\.html$/, "");
-      if (!fnmatchCase(url, block.pattern)) continue;
+      if (!fnmatchCase(BUILT_PREFIX + url, block.pattern) && !fnmatchCase(BUILT_PREFIX + url.replace(/\.html$/, ""), block.pattern)) continue;
       const raw = readFileSync(html, "utf8");
       if (!/<meta\b[^>]*\bname="robots"[^>]*\bcontent="[^"]*noindex/i.test(raw)) out.push(url + ": an X-Robots-Tag noindex rule in _headers covers an indexable page.");
     }
@@ -226,7 +227,9 @@ export function manifestErrors(root: string): string[] {
     const src = String(icon.src ?? "");
     if (!src.startsWith("/") || !existsSync(join(root, src.replace(/^\/+/, "")))) out.push("site.webmanifest icon " + src + " is missing from the build.");
   }
-  for (const asset of ["/favicon.ico", "/apple-touch-icon.png"]) if (!existsSync(join(root, asset.replace(/^\/+/, "")))) out.push(asset + " is missing from the build.");
+  const home = existsSync(join(root, "index.html")) ? readFileSync(join(root, "index.html"), "utf8") : "";
+  const touch = /<link\b[^>]*\brel="apple-touch-icon"[^>]*\bhref="(\/[^"?]+)/i.exec(home)?.[1] ?? "/apple-touch-icon.png";
+  for (const asset of ["/favicon.ico", touch]) if (!existsSync(join(root, asset.replace(/^\/+/, "")))) out.push(asset + " is missing from the build.");
   return out;
 }
 
@@ -243,7 +246,7 @@ export function discoveryErrors(root: string): string[] {
       if (!resolveTarget(root, href)) out.push("llms.txt links " + m[1] + ", which the build does not serve.");
     }
   }
-  const key = "f347bfce2c9d40a3980af6621312724f";
+  const key = CONFIG.indexNowKey;
   const keyFile = join(root, key + ".txt");
   if (!existsSync(keyFile)) out.push("/" + key + ".txt is missing from the build.");
   else if (readFileSync(keyFile, "utf8").trim() !== key) out.push("/" + key + ".txt content must equal its file name.");

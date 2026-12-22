@@ -1,3 +1,4 @@
+import { CONFIG } from "../../site/lib/site-config.ts";
 import { coverage, MANUAL_GROUPS } from "./seo/coverage.ts";
 
 const ITEM = /^\* /;
@@ -32,6 +33,7 @@ export function coverageProblems(text: string, ruleIds: Set<string>): string[] {
       else if (ref.startsWith("manual:") && !(ref.slice(7) in MANUAL_GROUPS)) problems.push("item " + item + " names manual group " + ref.slice(7) + ", which does not exist.");
     }
   }
+  for (const [id, reason] of Object.entries(CONFIG.rulesOff)) if (reason.trim().length < 20) problems.push("rulesOff." + id + " in site.config.json has no real reason. Say what holds its checklist items instead.");
   for (const r of ruleIds) if (!used.has("content:" + r)) problems.push("rule " + r + " checks no checklist item.");
   for (const g of Object.keys(MANUAL_GROUPS)) if (!used.has("manual:" + g)) problems.push("manual group " + g + " is used by no checklist item.");
   return problems;

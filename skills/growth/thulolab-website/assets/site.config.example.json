@@ -48,6 +48,8 @@
   },
   "build": {
     "inputDirs": [],
+    "inputFiles": [],
+    "rewritten": [],
     "repoFiles": [],
     "envInputs": []
   },
@@ -66,12 +68,116 @@
   "editorial": {
     "guideWords": 1000,
     "referenceWords": 700,
-    "referenceSections": [
-      "verses"
-    ],
+    "referenceMatch": {
+      "section": "^verses$"
+    },
     "referenceName": "a verse page",
-    "quoteShortcode": "verse"
+    "quoteShortcode": "verse",
+    "from": {
+      "md.pace": "2026-12-20"
+    },
+    "perDay": 8,
+    "faqHeadings": [
+      "questions",
+      "preguntas frecuentes"
+    ],
+    "sharedHeading": 6,
+    "allowedHeadings": [
+      "questions",
+      "preguntas frecuentes"
+    ],
+    "sharedOpenings": 0.1,
+    "duplicateText": 0.15,
+    "overlapReference": [
+      2,
+      0.5
+    ],
+    "overlapGuide": [
+      2,
+      0.5
+    ],
+    "paragraphWords": 120,
+    "sentenceWords": 25,
+    "maxAgeDays": 365,
+    "articleWords": [
+      600,
+      5000
+    ],
+    "hubWords": [
+      100,
+      10000
+    ]
   },
+  "paths": {
+    "built": "dist",
+    "public": "public",
+    "content": "content",
+    "article": ""
+  },
+  "frontMatter": {
+    "fields": {},
+    "required": [
+      "title",
+      "h1",
+      "lede",
+      "description",
+      "path",
+      "published",
+      "updated",
+      "updated_text"
+    ],
+    "titleMax": 60
+  },
+  "feeds": [
+    "en",
+    "es"
+  ],
+  "sitemap": {
+    "layout": "single",
+    "pageModule": "",
+    "skipImages": []
+  },
+  "postbuild": [],
+  "wrangler": [
+    "wrangler.jsonc"
+  ],
+  "analytics": {
+    "/ga.js": "GA4"
+  },
+  "noindexPages": {
+    "/waitlist/joined/": "the thank-you page after a sign-up: it has nothing to rank for"
+  },
+  "shortPages": [
+    "/support/",
+    "/privacy/",
+    "/terms/",
+    "/waitlist/joined/"
+  ],
+  "hiddenLinks": [],
+  "crawlProbe": "/guides/",
+  "style": {
+    "plugins": [],
+    "variants": [],
+    "classes": [],
+    "mailFiles": []
+  },
+  "schema": {
+    "article": [
+      "Article"
+    ],
+    "required": {},
+    "imageCuts": [
+      "16x9",
+      "4x3",
+      "1x1"
+    ],
+    "dateTimes": false,
+    "repeatedMeta": []
+  },
+  "rulesOff": {},
+  "indexNowKey": "00000000000000000000000000000000",
+  "homeName": "Example home",
+  "stopWords": [],
   "messages": {
     "linkAdvice": "Link the related pages it mentions.",
     "outsideLinks": "Example, Thulolab and Apple"

@@ -63,7 +63,7 @@ async function main(argv: string[]): Promise<number> {
     H.redirect_probes = probes;
 
     const nf: Rec = {};
-    for (const p of ["/this-page-does-not-exist-xyz", "/guides/nope-" + md5(host).slice(0, 6), ...OTHER_LANGS.map((l) => "/" + l + "/no-such-page/"), "/privacy/extra/segments"]) {
+    for (const p of ["/this-page-does-not-exist-xyz", CONFIG.crawlProbe + "nope-" + md5(host).slice(0, 6), ...OTHER_LANGS.map((l) => "/" + l + "/no-such-page/"), "/privacy/extra/segments"]) {
       const [s] = await fetchUrl(base + p, UA, false);
       nf[p] = s;
       if (s !== 404) fail(host, "404", p + " returned " + s);

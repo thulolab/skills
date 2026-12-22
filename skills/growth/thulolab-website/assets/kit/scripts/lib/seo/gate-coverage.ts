@@ -33,13 +33,14 @@ export function coverageProblems(): string[] {
       const name = rest.join(":");
       used.add(ref);
       if (kind === "rule" && !RULE_IDS.includes(name) && !PSEUDO.includes(name)) out.push(`${it.id} maps to rule ${name}, which does not exist.`);
-      else if (kind === "content" && !CONTENT_RULE_IDS.includes(name)) out.push(`${it.id} maps to content rule ${name}, which scripts/check-content.ts does not have.`);
+      else if (kind === "content" && !CONTENT_RULE_IDS.includes(name)) out.push(`${it.id} maps to content rule ${name}, which scripts/check-content.ts does not have.${Object.hasOwn(CONFIG.rulesOff, name) ? " rulesOff turned it off: name what holds the item in seo/coverage-overrides.json." : ""}`);
       else if (kind === "ext" && !EXTERNAL.includes(name)) out.push(`${it.id} maps to ${ref}, which is not a known tool.`);
       else if (kind === "manual" && !MANUAL_GROUPS[name]) out.push(`${it.id} maps to manual group ${name}, which is not in MANUAL_GROUPS.`);
       else if (kind === "na" && name.trim().length < 20) out.push(`${it.id} is marked n/a without a real reason.`);
       else if (!["rule", "content", "ext", "manual", "na"].includes(kind)) out.push(`${it.id} has an unreadable mapping ${ref}.`);
     }
   }
+  for (const [id, reason] of Object.entries(CONFIG.rulesOff)) if (reason.trim().length < 20) out.push(`rulesOff.${id} in site.config.json has no real reason. Say what holds its checklist items instead.`);
   for (const id of RULE_IDS) if (!used.has("rule:" + id)) out.push(`rule ${id} enforces no checklist item; map it in coverage.ts or delete it.`);
   for (const id of CONTENT_RULE_IDS) if (!used.has("content:" + id)) out.push(`content rule ${id} enforces no checklist item; map it in coverage.ts or delete it.`);
   for (const g of Object.keys(MANUAL_GROUPS)) if (!used.has("manual:" + g)) out.push(`manual group ${g} covers no checklist item.`);

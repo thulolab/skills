@@ -5,6 +5,7 @@ import { files as filesUnder } from "../html-reader.ts";
 import { diskPath } from "./assets.ts";
 import { type SiteCtx } from "./context.ts";
 import type { Severity } from "./types.ts";
+import { CONFIG } from "../../../site/lib/site-config.ts";
 import { heldUrls } from "../../../site/lib/release.ts";
 import { read } from "./rules-site-helpers.ts";
 import { CRAWL_RULES } from "./rules-site-crawl.ts";
@@ -18,7 +19,7 @@ export const SITE_RULES: SiteRule[] = [
   ...DISCOVERY_RULES,
 ];
 
-export const NOINDEX_OK: Record<string, string> = { "/404": "the error page", "/waitlist/joined/": "the thank-you page after a sign-up: it has nothing to rank for" };
+export const NOINDEX_OK: Record<string, string> = { "/404": "the error page", ...CONFIG.noindexPages };
 
 const more: SiteRule[] = [
   {
@@ -34,7 +35,7 @@ const more: SiteRule[] = [
       if (!/format:\s*"(directory|file|preserve)"/.test(cfg)) out.push(["astro.config.mjs", 'build.format is not set. Set "directory", "file" or "preserve" on purpose.']);
       if (ts === "ignore") {
 
-        for (const cfgName of ["wrangler.jsonc"]) {
+        for (const cfgName of CONFIG.wrangler) {
           const f2 = resolve(c.web, cfgName);
           if (existsSync(f2) && !/"html_handling"\s*:\s*"(auto-trailing-slash|drop-trailing-slash|force-trailing-slash)"/.test(read(f2))) out.push([cfgName, 'assets.html_handling is not set. Set "auto-trailing-slash": with trailingSlash "ignore" the host decides how /page and /page/ are served, so say it.']);
         }
@@ -55,7 +56,7 @@ const more: SiteRule[] = [
     run(c) {
       const out: Hit[] = [];
       for (const [url, p] of c.pages) {
-        if (!p.indexable && !NOINDEX_OK[url]) out.push([url, "is noindex but not on NOINDEX_OK in scripts/lib/seo/rules-site.ts. Remove the noindex or add the page there with the reason."]);
+        if (!p.indexable && !NOINDEX_OK[url]) out.push([url, "is noindex but not on NOINDEX_OK: noindexPages in site.config.json. Remove the noindex or add the page there with the reason."]);
         if (p.indexable && !c.docs.get(url)?.links("canonical").length && c.docs.has(url)) out.push([url, "is indexable but has no canonical link."]);
       }
       return out;

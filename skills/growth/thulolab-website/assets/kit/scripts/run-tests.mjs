@@ -14,7 +14,7 @@ const repo = resolve(web, "..");
 const listed = (base, dir, ext = "") => (existsSync(resolve(base, dir)) ? files(resolve(base, dir), ext) : []);
 const hash = createHash("sha256").update("website-tests-v1\0").update(process.version).update("\0" + (process.env.CI ?? ""));
 for (const dir of ["tests", "scripts", "tools", "content", "site", "src", "integrations", "seo", "public", ...CONFIG.tests.dirs]) statFiles(hash, web, listed(web, dir));
-statFiles(hash, web, ["package.json", "astro.config.mjs", "wrangler.jsonc", "site.config.json"].map((f) => resolve(web, f)).filter(existsSync));
+statFiles(hash, web, ["package.json", "astro.config.mjs", ...CONFIG.wrangler, "site.config.json"].map((f) => resolve(web, f)).filter(existsSync));
 for (const dir of [".githooks", ...CONFIG.tests.repoDirs]) statFiles(hash, repo, listed(repo, dir));
 statFiles(hash, repo, ["CONTEXT.md"].map((f) => resolve(repo, f)).filter(existsSync));
 

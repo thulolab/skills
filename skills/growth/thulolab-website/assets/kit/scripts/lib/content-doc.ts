@@ -209,10 +209,16 @@ function htmlFiles(dir: string, out: string[] = []): string[] {
 export function loadDocs(builtRoot: string): Record<string, Doc> {
   const docs: Record<string, Doc> = {};
   for (const file of htmlFiles(builtRoot).sort()) {
-    const rel = "/" + relative(builtRoot, file).split(sep).join("/").replace("index.html", "");
+    const name = "/" + relative(builtRoot, file).split(sep).join("/");
+    const rel = name === "/404.html" ? name : name.endsWith("/index.html") ? name.slice(0, -"index.html".length) : name.slice(0, -".html".length);
     docs[rel] = new Doc(rel, readFileSync(file, "utf8"));
   }
   return docs;
+}
+
+export function htmlFile(builtRoot: string, url: string): string {
+  const path = join(builtRoot, url.replace(/^\/+/, ""));
+  return url.endsWith("/") ? join(path, "index.html") : url.endsWith(".html") ? path : path + ".html";
 }
 
 export function indexable(doc: Doc): boolean {
