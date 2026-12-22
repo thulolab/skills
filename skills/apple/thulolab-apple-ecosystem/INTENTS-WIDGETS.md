@@ -80,6 +80,10 @@ Unit-test intents, entities and queries with `AppIntentsTesting` (a test-side fr
 - Design each widget for full-color, accented and vibrant rendering. The SDK has `widgetAccentable(_:)` and the `widgetRenderingMode` environment value. In a clear or tinted appearance the system desaturates content, so legibility cannot lean on color alone.
 - Widgets are snapshots on a schedule, not live views. A secondary source puts an often-viewed widget at 40 to 70 refreshes a day (CHECK). Call `WidgetCenter.shared.reloadAllTimelines()` after the person's action, and drive countdowns with `Text(timerInterval:)` so the system ticks them.
 - Show a graceful state past midnight and with no data, not an empty box.
+- Write the first snapshot during onboarding, so a widget added on day one has content.
+- Keep to about 3 widgets per feature (house default). The gallery preview shows the full experience, even to a free user.
+- Extensions sell nothing. A locked widget or control opens the app at the offer.
+- When a widget and the app disagree, log both sides (who wrote the snapshot, when, and which timeline entry is showing) before changing code.
 - Deep links use the app's scheme (`app://continue`, `app://item/<id>`) and flow through the door above.
 
 Done when each family renders in the widget gallery in full color, in a tinted Home Screen and on the Lock Screen, and a tap lands on the right screen.
@@ -94,7 +98,7 @@ Done when each family renders in the widget gallery in full color, in a tinted H
 
 Add a `SetFocusFilterIntent` when the app makes sound or shows a streak (a silence-sounds switch, a hide-streak switch, each stored in the App Group). The simulator has no Focus settings, so test on a device.
 
-## Live Activities (no studio precedent)
+## Live Activities
 
 Use one only for an event with a start and an end that people watch: a timer, a delivery, a workout, a session. The SDK has `Activity<Attributes>` and `ActivityContent`.
 
@@ -106,9 +110,20 @@ CHECK before writing code, from Apple's ActivityKit pages (DocC JSON, see SKILL.
 
 A Live Activity also appears in CarPlay with no change.
 
+Observed while building one:
+- `Text(timerInterval:)` and a timer progress bar keep moving after a pause. Send a paused state that draws a fixed time and a fixed bar.
+- Audio already has the system's Now Playing card. Show that or a Live Activity, never both.
+- Updating the activity must not block the home screen: do it off the main actor and measure the screen while it runs.
+
 ## Notifications that look like alarms
 
 For real alarms use AlarmKit (`NSAlarmKitUsageDescription`, iOS 26). A notification is not an alarm: it follows Silent and Focus.
+
+## Notification copy
+
+- Warm and about the person's own goal. Never hint that the app watches what they do.
+- Set a length limit per line and check it in every language, with real plural forms.
+- Use the word each platform language uses for "notification", from Apple's own localized strings.
 
 ## SiriKit
 

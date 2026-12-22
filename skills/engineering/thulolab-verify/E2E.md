@@ -97,7 +97,8 @@ echo $?
 | Taps drift | Coordinates | Selectors only. Two failed taps: rediscover |
 | Test never asserts | Every run used `--update-baselines` | First run is a diff run. Two diff passes |
 | Scroll position kept across folds | State survives | Relaunch or `scroll-to` a top id |
-| Two sessions on one simulator | Shared device | One simulator per worktree ([SIMULATORS.md](SIMULATORS.md)) |
+| Two sessions on one simulator | Shared device | Wait or ask; one session holds the booted simulator ([SIMULATORS.md](SIMULATORS.md)) |
+| Reading a screenshot that is not there | The read ran beside the capture | Capture first, then read in the next call |
 | Everything fails after a killed server | Service died with it | Reboot the simulator, rerun, do not blame tests |
 | Stale UDID | Simulator deleted | Resolve by name each session |
 | `launch-app` leaves no runner tree | Uninstrumented foreground process | Use `restart-app` |

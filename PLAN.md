@@ -1,6 +1,6 @@
 # thulolab skill pack: plan
 
-Agreed in the grilling session on 2026-11-28. Nothing here is built yet. Research reports behind each section live in `.scratch/research/` (local, ignored).
+Agreed in the grilling session on 2026-11-28. Research reports behind each section live in `.scratch/research/` (local, ignored).
 
 ## Shape
 
@@ -37,10 +37,11 @@ Dropped on purpose: pstack poteto-mode, setup-pstack, never-block-on-the-human (
 | thulolab-state-machines | model | Find implicit machines, model them explicit and exhaustive, prove them with BFS, TLA+ for money and sync. Has an audit mode for old repos. |
 | thulolab-swiftui | model | House style over Apple's swiftui-specialist: native components first, brand by tint, type and icon only, Liquid Glass, size-driven layout and iPhone Duo, 120 Hz, recycling lists, haptics, accessibility, localization. |
 | thulolab-apple-ecosystem | model | Every-app-must and when-relevant checklists per area: targets, App Groups, Siri, Intents, Shortcuts, widgets, controls, Watch, CarPlay, Live Activities, Clip, iMessage, SwiftData with CloudKit, Keychain, StoreKit and Superwall, Crashlytics and dSYMs, consent-first analytics, privacy manifest, Foundation Models, Private Cloud Compute, Core AI. |
-| thulolab-verify | model | What "done" means: build-for-testing once, test-without-building, Swift Testing, argent e2e per acceptance criterion on a named simulator for each worktree, Duo posture matrix, reviewed baselines, two green passes, profile on device. |
+| thulolab-verify | model | What "done" means: build-for-testing once, test-without-building, Swift Testing, argent e2e per acceptance criterion on one existing simulator, Duo posture matrix, reviewed baselines, two green passes, profile on device. |
 | thulolab-sound | model | Sound and haptics: measured gate (LUFS, peak, 2.5 to 5 kHz band, attack, spectrogram), market study of rival apps from your own recordings, then a human listening sign-off in a ledger. |
 | thulolab-ship | model | App Review traps, screenshot specs including Duo and iPad, Icon Composer `.icon`, privacy labels, release upload with dSYMs, store copy rules. |
 | thulolab-aso | model | The olivet growth pipeline as explicit steps, phase by phase, with cadences and the owner rules, run against each app's own `marketing/` state. |
+| thulolab-seo | model | Website SEO and AI answers: audit, keyword coverage, writing, checklist gate, publishing, index submission, live checks. |
 | thulolab-ai-marks | model | Strip C2PA and generator metadata from every generated asset. Metadata only. |
 
 ## Decisions
@@ -57,7 +58,7 @@ Dropped on purpose: pstack poteto-mode, setup-pstack, never-block-on-the-human (
 - **Targets**: setup recommends as many as fit the app (Siri, Intents, Shortcuts, widgets, controls, Watch, Live Activities, Clip, iMessage, CarPlay where a category applies) and asks.
 - **Analytics**: off until the user agrees, in every region. Crash reports (Crashlytics) are on from first launch, disclosed as crash and diagnostic data in the privacy label and manifest, and not behind the analytics switch. Debug and simulator traffic never counts.
 - **Argent**: e2e YAML committed always; baselines committed after you review them, through LFS.
-- **Builds**: xcslot slots plus one named simulator per worktree, UDID passed on every call.
+- **Builds**: xcslot slots, one existing simulator booted machine-wide, UDID passed on every call.
 - **AI marks**: metadata cleaning only, with olivet's broken hook rewritten on the real payload keys. The Pinterest label guard is not carried over.
 - **Competitor sound study**: from recordings made on your own device and public store pages. No IPA decryption.
 

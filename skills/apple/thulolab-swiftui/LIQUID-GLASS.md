@@ -9,6 +9,14 @@ Facts from Apple's Human Interface Guidelines on materials, plus house rules fro
 - Transient interactive elements such as sliders and toggles may use glass.
 - Use custom glass sparingly. If the system already draws glass for a component, do not add a second layer.
 
+## Edges and nesting
+
+- Glass draws its own edge, so add no stroke. The one observed exception is a Live Activity button, where the system gives no glass: a flat fill with a 1 pt border at about 18 percent white.
+- A shape inside a rounded container uses `ConcentricRectangle`, so the corners share a centre.
+- One surface per group: a card inside a card becomes one card with spacing.
+- Refraction comes from the real glass material. Painted colour fringes read as fake.
+- Try the system toolbar item, segmented control, toggle and navigation push before a custom one.
+
 ## Variants
 
 - Regular blurs and adjusts luminosity. Use it for text-heavy parts: alerts, sidebars, popovers.
@@ -79,3 +87,5 @@ Glass over a painting or map takes a tint such as `.tint(.black.opacity(0.25))` 
 - Increase Contrast on: text over glass passes the app's contrast floor.
 - No glass in the content layer.
 - Glass modifiers appear only in the design system file.
+- Subtitles and secondary text pass the contrast floor in the dark theme too.
+- No stroke on glass, and nested corners are concentric.

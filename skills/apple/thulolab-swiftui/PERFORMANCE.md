@@ -65,6 +65,15 @@ final class ImageDecoder: Sendable {
 
 The sample type-checks against the iOS 27.2 SDK in Swift 6 mode (needs `import ImageIO`). Keep one `CIContext` for the app when Core Image is involved.
 
+## Reaching 120 for looping motion
+
+Observed in December 2026 on one ProMotion iPhone with iOS 27.2, using the Instruments Display instrument. Measure again on your phone before relying on it.
+
+- `TimelineView` and SwiftUI springs updated 59 to 60 times a second, whatever interval was asked for. A view redrawn from a plain `CADisplayLink` updated at 119, so looping motion runs from one shared display-link view. That is a rate hint, so the key above applies.
+- `CAMetalDisplayLink` held everything else on screen to 59 updates a second. A plain display link brought the rest back to 118 to 120.
+- Moving glow and particles from SwiftUI drawing to a Metal shader or Core Animation took one home screen from 30 to 120 frames a second at slightly less CPU.
+- Report updates per second, late frames out of the total, and CPU, for the screen at rest and during its busiest motion.
+
 ## Blur on moving content
 
 Content that moves every frame (a marquee, a drifting field, a looping loader) animates opacity, offset and scale. A live `.blur` on it renders offscreen each frame and was observed to freeze the simulator, where fades ran smooth. Blur belongs to one-shot reveals that settle, such as a word clearing as it arrives.
@@ -84,7 +93,7 @@ Test on the oldest supported phone, not only the newest. Add MetricKit for field
 
 ## Checks
 
-- A device trace of the main scrolling surface, no red Long View Body Update.
+- When scrolling, drawing or launch changed: a device trace of that surface, no red Long View Body Update.
 - Row images are thumbnails from a bounded queue.
 - No sort, filter or map inside any `ForEach` argument.
 - The 120 Hz key is present only with a recorded reason.

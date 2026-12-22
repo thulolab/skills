@@ -39,7 +39,7 @@ iMessage screenshot sizes were not in the fetched table. Check at use time: `asc
 
 ## Capture recipe
 
-1. One named simulator per slot, its UDID on every call.
+1. One slot at a time on an existing simulator, its UDID on every call; shut it down before booting the next (`thulolab-verify`, SIMULATORS.md).
 2. Status bar to 9:41: `xcrun simctl status_bar <udid> override --time 9:41 --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularMode active --cellularBars 4`. This tool has no argent equivalent.
 3. Launch with the deterministic contract in the verify skill (E2E.md, Deterministic launch), adding `-seedPreferences textSize=extraLarge,appearance=dark,language=de` for the slide that shows large text and dark mode.
 4. Capture at the slot's native size, frame in a deck, export at the exact size.

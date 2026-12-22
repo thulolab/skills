@@ -34,7 +34,7 @@ git branch -d <branch>
 
 ## What the agent writes at the end
 
-- The PR URL, or the stack's top branch.
+- The PR URL, or the stack's top branch. Read the PR body back after creating it (`gh pr view <N> --json body`): observed, a tool's hint line ended up in two of them.
 - The one merge command above that fits, with the real numbers or branch.
 - The `gwrm` and `git branch -d` lines for every worktree and branch the work created.
 

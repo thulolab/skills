@@ -42,11 +42,11 @@ Done when every custom container has a one-line reason in the PR body: which sys
 
 Detail and what each posture asks of the layout: [LAYOUT-AND-DUO.md](LAYOUT-AND-DUO.md).
 
-Done when the screen has been laid out for each row of the LAYOUT-AND-DUO.md posture table, the four postures in the verify skill's DUO.md pass, and the screen holds at the largest accessibility text size.
+Done when the screen holds at the largest accessibility text size and, for a layout change, has been laid out for each row of the LAYOUT-AND-DUO.md posture table and passes the four postures in the verify skill's DUO.md.
 
 ## 5. Use Liquid Glass for controls and navigation only
 
-Glass is the control layer. Content uses standard materials. Put glass modifiers in one design system file, group neighbours in `GlassEffectContainer`, and give custom glass an opaque fallback under Reduce Transparency.
+Glass is the control layer. Content uses standard materials. Glass takes no hard border, and nested shapes are concentric. Put glass modifiers in one design system file, group neighbours in `GlassEffectContainer`, and give custom glass an opaque fallback under Reduce Transparency.
 
 Detail: [LIQUID-GLASS.md](LIQUID-GLASS.md).
 
@@ -61,13 +61,15 @@ Done when the screen has been viewed with Reduce Transparency and Increase Contr
 - Row `init` copies its inputs and does nothing else.
 - Images in rows are small thumbnails decoded off the main thread: [PERFORMANCE.md](PERFORMANCE.md).
 
-Done when a device trace of the scrolling surface shows no Long View Body Update in red.
+Done when each rule above holds in the code and, for a change to how the list scrolls or draws, a device trace shows no Long View Body Update in red.
 
 ## 7. Hold the performance budget
 
 The budget is 8.33 ms per frame on a ProMotion iPhone at 120 Hz and 16.67 ms at 60 Hz. Profile on a physical device. SwiftUI and UIKit animation is frame-paced by the system. The Info.plist key `CADisableMinimumFrameDurationOnPhone` matters only for custom `CADisplayLink` and `CAAnimation` rate hints on iPhone: [PERFORMANCE.md](PERFORMANCE.md).
 
-Done when the Instruments numbers from a real phone are recorded in the PR body.
+Done when a change to a list, animation, image path, launch or hot loop has its Instruments numbers from a real phone in the PR body. Other changes need no trace.
+
+Motion, sheets, moving numbers: [MOTION.md](MOTION.md). Onboarding, asks and pages between steps: [FLOWS.md](FLOWS.md).
 
 ## 8. Fire haptics on state changes only
 

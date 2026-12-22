@@ -148,7 +148,7 @@ Run `gh stack sync` (after `gh stack checkout <stack>` if needed) and confirm ev
 
 - **No tasks kept beside the state.** The first pass left the handover task and the gesture anchor on the owner. They moved inside the phase enums in the second pass, and a token in the waiting state now tells a stale reply from a live one.
 - **Stale builds cause false failures.** Twelve UI failures looked like a drag regression and were a stale build. Use build-for-testing into the worker's own DerivedData, never a shared one.
-- **One simulator per worker.** Two agents collided on one simulator. Name the simulator and its UDID in each brief, and do not use the owner's own device.
+- **One worker holds the simulator.** Two agents collided on one. Give simulator work to a single worker, with the UDID in its brief, and give the rest package tests (`thulolab-verify`, SIMULATORS.md).
 - **Measure the suite first.** A 22 minute UI suite times nine layers is about 3.3 hours. Run only the layer's UI tests per layer and the full suite once at the top.
 - **Argent flows go at the top of the stack only.**
 - **Existing failures on the base branch** get listed before layer one, so nobody blames a layer for them.

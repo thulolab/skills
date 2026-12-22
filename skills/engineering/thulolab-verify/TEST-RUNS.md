@@ -23,7 +23,7 @@ grep -E "error:|\*\* TEST BUILD" .logs/build.log
 ```
 
 - Build signed whenever UI tests run. An unsigned UI test runner was blocked on a fresh simulator install ("blocked to protect your Mac"). Add `CODE_SIGNING_ALLOWED=NO` only for builds that run no UI tests.
-- Without xcslot installed: drop `xcslot` and add `-derivedDataPath .build/dd-<slug>`, one directory per worktree so parallel agents never share the default DerivedData lock.
+- Without xcslot installed: drop `xcslot` and add `-derivedDataPath .build/dd-<slug>`, one directory per worktree so parallel agents never share the default DerivedData lock. A PR stack is one worktree and one build folder: move between its layers with `gh stack` there, instead of a fresh build per layer.
 - Fresh DerivedData builds hung on "Resolve Package Graph" when several ran at once. Reuse the packages: `-clonedSourcePackagesDirPath <dd>/SourcePackages -skipPackageUpdates -disableAutomaticPackageResolution`.
 - Watch targets: `-destination "generic/platform=watchOS Simulator"` with the watch scheme, build only.
 
@@ -67,7 +67,7 @@ A typo in `-only-testing` can leave zero tests that still exit 0. Treat a count 
 
 ## One simulator at a time
 
-One agent runs one simulator at a time ([SIMULATORS.md](SIMULATORS.md), Cap of 2 booted). Run `-only-testing` lists one after the other.
+One simulator is booted on the machine ([SIMULATORS.md](SIMULATORS.md)). Run `-only-testing` lists one after the other. Package tests, lint and builds for other targets need no simulator, so run those in parallel with each other.
 
 ## Timings, as of 2026-11-28
 
@@ -88,4 +88,5 @@ UI tests are the slow part. Keep the UI set small, and cover logic in the packag
 
 - StoreKit tests all fail after a simulator service was killed: shut down and reboot the simulator, then rerun.
 - An audio test fails when the host audio is not available to the simulator: compare against a known-good base build before blaming the change.
-- A test fails only when two runs shared one simulator: rerun on your own.
+- A test fails only when two runs shared one simulator, or simctl times out: check for a second booted simulator or another xcodebuild, clear it, rerun once.
+- A StoreKit test hangs or returns unknown errors on a loaded machine: skip it by name, say so in the report, and cover the case in Sandbox on a device.

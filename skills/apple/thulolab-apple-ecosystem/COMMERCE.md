@@ -197,6 +197,9 @@ Done when the table test passes, a reinstall on a device restores access from `T
 - **Native paywall:** `SubscriptionStoreView` and `StoreView` come from StoreKit for SwiftUI. Apple's page lists iOS 17.0 for the subscription view (CHECK the page, the SDK grep did not surface it). Use them when no vendor is wanted.
 - **Products:** an auto-renewable group with an intro trial, and a non-consumable for a lifetime option. The owner sets prices and trial length. Family Sharing is irreversible once on, so decide before creating the product. Turn on Billing Grace Period and keep access during grace.
 - **Subscription terms:** at least seven days, ongoing value, available on all the person's devices, and no extra tasks such as posting on social media (3.1.2(a)).
+- **Offer copy:** lead with what the person gains. Every line is true for this person today: no invented countdown, no borrowed proof, no date that says there is no hurry. Leave out what a buyer already knows.
+- **Offer layout:** two buttons at most, the yearly plan preselected (house default), prices formatted by StoreKit for the storefront. A per-day or per-month price is rounded up and never larger than the billed price. Store listing text names no price.
+- **Offer test matrix:** eligible and not eligible for the introductory offer, cancelled, pending, offline, restored, already entitled, and a direct launch during a purchase.
 - **Trial reminders:** opt-in, and ask for notification permission only when the switch is turned on.
 - **Review prompt:** `@Environment(\.requestReview)`, asked after a good moment, never at launch.
 - **Server side:** with an own backend, verify with the App Store Server API and Server Notifications V2. Local receipt parsing and `SKPaymentQueue` are deprecated.

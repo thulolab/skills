@@ -111,23 +111,20 @@ The Claude plugin adds a hook that rewrites every bare `xcodebuild` into `xcslot
 
 Done when `xcslot doctor` exits 0 and, for XcodeGen, `.xcslot.json` exists.
 
-## 8. Simulator for this worktree
+## 8. Simulator
 
-One named simulator per worktree, created now so verification has a UDID (rules in `thulolab-verify`, SIMULATORS.md). The name is `<app>-<slug>`, the slug being the worktree folder name.
+Pick an existing simulator and record its UDID, so verification has one (rules in `thulolab-verify`, SIMULATORS.md).
 
 ```bash
-xcrun simctl list devicetypes
-xcrun simctl list runtimes
-UDID=$(xcrun simctl create "<app>-<slug>" "<devicetype-id>" "<runtime-id>")
+xcrun simctl list devices booted
+xcrun simctl list devices available
 mkdir -p .logs
-echo "$UDID" > .logs/sim.udid
-command -v simslim >/dev/null 2>&1 && simslim on "$UDID" --profile "$HOME/.config/simslim/agents.json"
-argent run boot-device --udid "$UDID" --headless
+echo "<udid>" > .logs/sim.udid
 ```
 
-Pick the newest iPhone device type and the newest iOS runtime from the two lists. At 2 simulators booted machine-wide, stop and ask the owner before booting.
+Pick the newest iPhone on the newest iOS runtime. Booting waits until a check needs it. When none fits, ask the owner before creating one.
 
-Done when `argent run list-devices` shows the UDID booted and `.logs/sim.udid` holds it.
+Done when `.logs/sim.udid` holds the UDID of a simulator in the list.
 
 ## 9. Marketing scaffold
 

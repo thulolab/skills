@@ -1,15 +1,27 @@
 ---
 name: thulolab-verify
-description: "Verification of iOS work: one build, tests on the worktree's own simulator, argent e2e per acceptance criterion, Duo postures, reviewed baselines, two green passes. Use when about to say a change is done, when running tests, when writing or replaying an e2e, or when choosing a simulator in a worktree."
+description: "Verification of iOS work: one build, tests chosen by what changed, one existing simulator, argent e2e per acceptance criterion, Duo postures, reviewed baselines, two green passes. Use when about to say a change is done, when running tests, when writing or replaying an e2e, or when choosing a simulator."
 ---
 
-Done means evidence. Read `.agents/skills/principle-prove-it-works/SKILL.md` (pstack, user-invoked, so read it rather than call it) for the posture: run the real artifact, read the real value. This skill adds the iOS delta: which simulator, which commands, what counts as green.
+Done means evidence. Read `.agents/skills/principle-prove-it-works/SKILL.md` (pstack, user-invoked, so read it rather than call it) for the posture: run the real artifact, read the real value. This skill adds the iOS delta: how much to run, which simulator, which commands, what counts as green.
+
+## How much to run
+
+Verify once the change has settled. While the design is still moving, build, show it and stop: the owner is the test.
+
+| The change | Run |
+|---|---|
+| Copy, a comment, an asset, a doc | Build once, run the tests that read it, look at one screenshot, report. Skip steps 3 to 7 |
+| One area | Steps 1 to 8 with `-only-testing` lists for the suites that cover the changed files |
+| Shared state, purchases, sync, a migration, a release, or the top of a stack | Steps 1 to 8 with the full suite, once, at the end |
+
+Leave the slowest suites to the end of the run. Name every test skipped and why; a skipped test is never reported as passed. In a stack, each layer runs its own tests and the top runs the full suite once.
 
 ## Gate before step 1
 
 0. **Hooks.** `git config --get core.hooksPath` prints `.githooks` in this worktree. When it does not, run `git config core.hooksPath .githooks`, so a banned pattern fails at commit instead of in the Xcode build phase. Done when the command prints `.githooks`.
-1. **Simulator.** Read `.logs/sim.udid`. Absent: follow [SIMULATORS.md](SIMULATORS.md) to create and boot `<app>-<slug>`. Done when `xcrun simctl list devices booted` shows your UDID and at most 2 simulators are booted machine-wide.
-2. **Before shots (UI work).** Before the first UI edit, capture one screenshot per affected screen into `.logs/evidence/<slug>/before/` through the Skill tool with `argent-ui-testing`. Done when every affected screen has a file there.
+1. **Simulator.** Follow [SIMULATORS.md](SIMULATORS.md): pick an existing one, one booted machine-wide, ask before creating. Recycle its services once now, so the first green run counts. Done when `xcrun simctl list devices booted` shows your UDID and nothing else.
+2. **Before shots (UI work).** Open every image the issue links. Before the first UI edit, capture one screenshot per affected screen into `.logs/evidence/<slug>/before/` through the Skill tool with `argent-ui-testing`. Done when every affected screen has a file there.
 3. **Before trace (speed work).** Before the first edit to a list, animation, image path, launch or hot loop, record a device trace into `.logs/trace-before-<slug>.trace` with its hitch count beside it. Done when both files exist.
 
 ## Steps
@@ -32,8 +44,10 @@ Done when the exit code is 0, the log holds `** TEST EXECUTE SUCCEEDED **`, and 
 
 Call the Skill tool with `argent-create-e2e`. Our delta is in [E2E.md](E2E.md):
 
-- List every acceptance criterion of the issue, then check each against HEAD across all commits touching the area, not only the one that says `closes`.
+- List every acceptance criterion and user story of the issue as written; the plan may add to them and never narrows them. Then check each against HEAD across all commits touching the area, not only the one that says `closes`.
 - One saved `qa-<area>-<behavior>` test per behavioural criterion, in `.argent/e2e/`, committed.
+- Walk the refused path as well as the happy one: permission denied, purchase cancelled, offline, a relaunch halfway. Each ends somewhere the person can continue from.
+- For anything gated, cover the new user from a fresh install, the free user and the paying one.
 - Launch with the launch-arg contract in [E2E.md](E2E.md); when the app lacks it, add it first, so a rerun needs no manual reset.
 - Pass `--device <udid>` on every call.
 
@@ -53,7 +67,7 @@ Done when every snapshot step passes without `--update-baselines`. A baseline up
 
 ### 6. Two consecutive green passes
 
-Recycle this simulator's services (`stop-all-simulator-servers` with `--devices <udid>`), then run steps 2, 3, 4 (when it applies) and 5 as pass 1, and again unchanged as pass 2.
+The first fully green run of steps 2 to 5 is pass 1. Run the same selection again, unchanged, as pass 2.
 
 Done when both passes are green with every warning on a passing step resolved. Any edit, re-record, baseline update or manual recovery resets the streak to zero.
 
@@ -70,10 +84,11 @@ Copy the after screenshots into `.logs/evidence/<slug>/after/` and open the `evi
 - the criteria table (criterion, test name, result)
 - test counts per suite from the logs (executed, failed, seconds)
 - paths to both pass logs
-- before and after screenshot paths, with the posture for each Duo shot
+- before and after screenshot paths, with the posture for each Duo shot; the same pictures go in the PR body, one per changed screen
+- what no check covered, and what still needs the owner's eye or a real phone
 - trace paths and hitch numbers from step 7, when it ran
 - baseline PNG paths waiting for review
-- the simulator name and UDID, plus any simulator you created
+- the simulator name and UDID
 - every check-at-use item you could not settle
 - the hand-back lines from [HANDBACK.md](HANDBACK.md): the merge command that fits, then `gwrm` and `git branch -d` for each worktree and branch you created, none of them run
 
@@ -81,9 +96,10 @@ Done when each line above is filled or marked "not applicable" with the reason.
 
 ## Reference
 
-- [SIMULATORS.md](SIMULATORS.md): one named simulator per worktree, the cap, the Duo lock, scoped cleanup.
+- [SIMULATORS.md](SIMULATORS.md): picking an existing simulator, one booted at a time, the Duo lock, the physical iPhone, cleanup.
 - [TEST-RUNS.md](TEST-RUNS.md): exact xcodebuild commands, logs, test plans, timings.
 - [E2E.md](E2E.md): YAML location, launch args, baselines and LFS, smoke suite, headless run, pitfalls.
 - [DUO.md](DUO.md): posture matrix, inner-panel capture and fold-continuity test.
 - [XCSLOT.md](XCSLOT.md): install, usage, limits.
+- [WEB-PARITY.md](WEB-PARITY.md): a website that plays the app's game, held to the Swift by a check.
 - [HANDBACK.md](HANDBACK.md): `git pr merge`, `git stack merge` and `gwrm`, handed to the owner.
