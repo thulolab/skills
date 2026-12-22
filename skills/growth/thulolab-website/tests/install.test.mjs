@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { accessSync, appendFileSync, constants, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { accessSync, appendFileSync, constants, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { check, install, SCRIPTS } from "../scripts/install.mjs";
@@ -134,5 +134,15 @@ test("the CLI exits 1 on drift and 0 on a clean site", () => {
   const bad = cli("--check", site);
   assert.equal(bad.status, 1);
   assert.match(bad.stdout, /FAIL: 1 drift problems/);
+  assert.match(cli(site).stdout, /^copied \d+ kit files and 2 hooks/m);
   assert.equal(cli().status, 2);
+});
+
+test("the CLI runs when its path goes through a symlink", () => {
+  const { site } = installed();
+  const link = join(mkdtempSync(join(tmpdir(), "kit-link-")), "skill");
+  symlinkSync(SKILL, link);
+  const run = spawnSync(process.execPath, [join(link, "scripts/install.mjs"), "--check", site], { encoding: "utf8" });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.match(run.stdout, /PASS: the site matches the kit/);
 });
