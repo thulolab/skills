@@ -1,0 +1,79 @@
+{
+  "name": "example",
+  "worker": "example-web",
+  "origin": "https://example.test",
+  "envPrefix": "SITE",
+  "languages": {
+    "en": "en",
+    "es": "es-419"
+  },
+  "allowedHosts": [
+    "thulolab.com",
+    "apps.apple.com",
+    "support.apple.com"
+  ],
+  "workerPaths": [
+    "/api/waitlist",
+    "/api/consent-region"
+  ],
+  "knownRoutes": [
+    "/",
+    "/guides/",
+    "/support/",
+    "/es/",
+    "/privacy/",
+    "/terms/",
+    "/rss.xml",
+    "/atom.xml",
+    "/es/rss.xml",
+    "/es/atom.xml"
+  ],
+  "brandWords": [],
+  "share": {
+    "og": [
+      1200,
+      630
+    ]
+  },
+  "homeTypes": {
+    "/": [
+      "Organization",
+      "WebSite",
+      "FAQPage"
+    ],
+    "/es/": [
+      "Organization",
+      "WebSite"
+    ]
+  },
+  "build": {
+    "inputDirs": [],
+    "repoFiles": [],
+    "envInputs": []
+  },
+  "tests": {
+    "dirs": [],
+    "repoDirs": []
+  },
+  "staged": {
+    "repoPaths": [],
+    "checks": []
+  },
+  "gate": {
+    "external": []
+  },
+  "pageChecks": [],
+  "editorial": {
+    "guideWords": 1000,
+    "referenceWords": 700,
+    "referenceSections": [
+      "verses"
+    ],
+    "referenceName": "a verse page",
+    "quoteShortcode": "verse"
+  },
+  "messages": {
+    "linkAdvice": "Link the related pages it mentions.",
+    "outsideLinks": "Example, Thulolab and Apple"
+  }
+}

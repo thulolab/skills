@@ -1,0 +1,4 @@
+#!/bin/sh
+root=$(git rev-parse --show-toplevel) || exit 2
+cd "$root" || exit 2
+node website/scripts/check-seo.ts --coverage

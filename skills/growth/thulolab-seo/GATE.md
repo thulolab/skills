@@ -1,6 +1,6 @@
 # The SEO gate
 
-A checklist nobody can skip: every item is tied to a rule, a tool, a dated manual task or a written reason. Two studio sites (Astro, static build, Cloudflare) run it. Ask the owner which site repo has the newest `scripts/check-seo.ts` and port from there; the shape below is what must survive the port.
+A checklist nobody can skip: every item is tied to a rule, a tool, a dated manual task or a written reason. Two studio sites (Astro, static build, Cloudflare) run it. The code ships as a kit in `thulolab-website`: install it with that skill and change it there, never in a site.
 
 ## Parts
 

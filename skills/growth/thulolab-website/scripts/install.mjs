@@ -1,0 +1,169 @@
+import { createHash } from "node:crypto";
+import { execFileSync, spawnSync } from "node:child_process";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const SKILL = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const KIT = join(SKILL, "assets", "kit");
+const HOOKS = join(SKILL, "assets", "hooks");
+const SEO_ASSETS = join(SKILL, "..", "thulolab-seo", "assets");
+const LOCK = "kit.lock.json";
+const CONFIG = "site.config.json";
+
+export const SCRIPTS = {
+  "build:site": "node scripts/build.mjs",
+  build: "node scripts/build.mjs && node scripts/check-site.ts && node scripts/check-schema.ts && node scripts/check-content.ts",
+  test: "node scripts/run-tests.mjs",
+  "check:kit": "node scripts/check-kit.mjs",
+  "check:pages": "node scripts/check-schema.ts && node scripts/check-site.ts && node scripts/check-content.ts",
+  "check:content": "node scripts/check-content.ts --verbose",
+  "check:seo": "node scripts/check-seo.ts --with-ext",
+  "check:seo:staged": "node scripts/check-seo.ts --staged",
+  "check:seo:coverage": "node scripts/check-seo.ts --coverage",
+  "check:seo:baseline": "node scripts/check-seo.ts --baseline-vs HEAD",
+  "verify:release": "node scripts/verify-release.mjs",
+  "seo:crawl": "node scripts/seo-crawl.ts",
+  "seo:live-indexing": "node scripts/check-live-indexing.ts",
+  schedule: "node scripts/schedule.ts",
+  verify: "bun run check:kit && bun run build && bun run check:seo:coverage && bun run check:seo && bun run test && bun run verify:release",
+};
+
+const SEEDS = {
+  "seo/baseline.json": "{}\n",
+  "seo/content-baseline.json": "{}\n",
+  "seo/overlap-reviewed.json": "[]\n",
+  "seo/coverage-overrides.json": "[]\n",
+  "seo/published-urls.txt": "",
+  "tools/data/sitemap-lastmod.json": "{}\n",
+};
+
+const sha = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
+const walk = (root, dir = root) => readdirSync(dir).filter((n) => n !== ".DS_Store").flatMap((n) => {
+  const p = join(dir, n);
+  return statSync(p).isDirectory() ? walk(root, p) : [relative(root, p)];
+}).sort();
+const hashes = (root) => Object.fromEntries(walk(root).map((f) => [f, sha(join(root, f))]));
+const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
+const writeJson = (path, value) => writeFileSync(path, JSON.stringify(value, null, 2) + "\n");
+const put = (from, to, mode) => {
+  mkdirSync(dirname(to), { recursive: true });
+  copyFileSync(from, to);
+  if (mode) chmodSync(to, mode);
+};
+
+export function repoOf(site) {
+  const top = spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd: site, encoding: "utf8" });
+  if (top.status !== 0) throw new Error(site + " is not inside a git checkout. The hooks go in the repository's .githooks.");
+  return top.stdout.trim();
+}
+
+const MAPS = new Set(["languages", "homeTypes"]);
+const missing = (want, have, prefix) => Object.entries(want).flatMap(([k, v]) => {
+  const name = prefix + k;
+  if (have === null || typeof have !== "object" || !(k in have)) return [name];
+  const isShape = v !== null && typeof v === "object" && !Array.isArray(v) && !MAPS.has(name);
+  return isShape ? missing(v, have[k], name + ".") : [];
+});
+
+export function configProblems(config) {
+  const example = readJson(join(SKILL, "assets", "site.config.example.json"));
+  return missing(example, config, "").map((k) => CONFIG + " has no " + k + ". Copy it from assets/site.config.example.json and fill it in.");
+}
+
+export function check(dir) {
+  const site = realpathSync(dir);
+  const out = [];
+  const lockPath = join(site, LOCK);
+  if (!existsSync(lockPath)) return [LOCK + " is missing, so the kit was never installed here. Run node <thulolab-website>/scripts/install.mjs " + site + "."];
+  const lock = readJson(lockPath);
+  const repo = repoOf(site);
+  const sides = [["kit", KIT, site, lock.files ?? {}], ["hooks", HOOKS, join(repo, ".githooks"), lock.hooks ?? {}]];
+  for (const [label, from, to, locked] of sides) {
+    const want = hashes(from);
+    for (const [f, h] of Object.entries(want)) {
+      const target = join(to, f), shown = relative(repo, target);
+      if (!existsSync(target)) { out.push(shown + " is missing. Run install.mjs again."); continue; }
+      const have = sha(target);
+      if (have === h) continue;
+      if (locked[f] && have !== locked[f]) out.push(shown + " was edited in this repo. Move the change into the kit in thulolab/skills, or into a site plug-in named in " + CONFIG + ", then run install.mjs.");
+      else out.push(shown + " is older than the " + label + " in thulolab-website. Run install.mjs again.");
+    }
+    for (const f of Object.keys(locked)) if (!(f in want) && existsSync(join(to, f))) out.push(relative(repo, join(to, f)) + " is no longer in the " + label + ". Delete it.");
+  }
+  for (const f of lock.stale ?? []) if (existsSync(join(repo, f))) out.push(f + " is no longer in the kit. Delete it.");
+  const pkgPath = join(site, "package.json");
+  const scripts = existsSync(pkgPath) ? readJson(pkgPath).scripts ?? {} : {};
+  for (const [name, cmd] of Object.entries(SCRIPTS)) if (scripts[name] !== cmd) out.push("package.json script " + name + " is not " + JSON.stringify(cmd) + ". Run install.mjs again.");
+  if (existsSync(join(site, CONFIG))) out.push(...configProblems(readJson(join(site, CONFIG))));
+  return out;
+}
+
+export function install(dir) {
+  const site = realpathSync(dir);
+  const log = [];
+  const configPath = join(site, CONFIG);
+  if (!existsSync(configPath)) {
+    put(join(SKILL, "assets", "site.config.example.json"), configPath);
+    return { code: 1, log: ["wrote " + CONFIG + " from the example. Fill in every value for this site, then run install.mjs again."] };
+  }
+  const problems = configProblems(readJson(configPath));
+  if (problems.length) return { code: 1, log: problems };
+  const pkgPath = join(site, "package.json");
+  if (!existsSync(pkgPath)) return { code: 1, log: ["package.json is missing. Create the Astro site first."] };
+  const repo = repoOf(site);
+  const old = existsSync(join(site, LOCK)) ? readJson(join(site, LOCK)) : { files: {}, hooks: {} };
+  const files = hashes(KIT), hooks = hashes(HOOKS);
+  for (const f of Object.keys(files)) put(join(KIT, f), join(site, f));
+  for (const f of Object.keys(hooks)) put(join(HOOKS, f), join(repo, ".githooks", f), 0o755);
+  log.push("copied " + Object.keys(files).length + " kit files and " + Object.keys(hooks).length + " hooks");
+  const dropped = [
+    ...(old.stale ?? []),
+    ...Object.keys(old.files ?? {}).filter((f) => !(f in files)).map((f) => relative(repo, join(site, f))),
+    ...Object.keys(old.hooks ?? {}).filter((f) => !(f in hooks)).map((f) => ".githooks/" + f),
+  ];
+  const stale = [...new Set(dropped)].filter((f) => existsSync(join(repo, f))).sort();
+  for (const f of stale) log.push("stale: " + f + " is no longer in the kit. Delete it.");
+  const seeded = [];
+  for (const [f, text] of Object.entries(SEEDS)) if (!existsSync(join(site, f))) { mkdirSync(dirname(join(site, f)), { recursive: true }); writeFileSync(join(site, f), text); seeded.push(f); }
+  if (!existsSync(join(site, "seo/attestations.json"))) { put(join(SEO_ASSETS, "attestations.json"), join(site, "seo/attestations.json")); seeded.push("seo/attestations.json"); }
+  if (!existsSync(join(site, "seo/checklist"))) for (const f of walk(join(SEO_ASSETS, "checklist"))) { put(join(SEO_ASSETS, "checklist", f), join(site, "seo/checklist", f)); seeded.push("seo/checklist/" + f); }
+  if (!existsSync(join(site, "wrangler.jsonc"))) {
+    const config = readJson(configPath);
+    const text = readFileSync(join(SKILL, "assets", "wrangler.template.jsonc"), "utf8").replaceAll("__WORKER__", config.worker).replaceAll("__HOST__", new URL(config.origin).host);
+    writeFileSync(join(site, "wrangler.jsonc"), text);
+    seeded.push("wrangler.jsonc");
+  }
+  if (!existsSync(join(site, "seo/checklist-ids.txt"))) {
+    execFileSync(process.execPath, ["scripts/check-seo.ts", "--write-ids"], { cwd: site, stdio: "pipe" });
+    seeded.push("seo/checklist-ids.txt");
+  }
+  if (seeded.length) log.push("seeded " + seeded.join(", "));
+  const pkg = readJson(pkgPath);
+  pkg.scripts = { ...(pkg.scripts ?? {}), ...SCRIPTS };
+  writeJson(pkgPath, pkg);
+  writeJson(join(site, LOCK), stale.length ? { files, hooks, stale } : { files, hooks });
+  spawnSync("git", ["config", "core.hooksPath", ".githooks"], { cwd: repo });
+  return { code: 0, log };
+}
+
+const main = (argv) => {
+  const checking = argv[0] === "--check";
+  const target = checking ? argv[1] : argv[0];
+  if (!target) {
+    console.error("usage: node install.mjs <site dir> | node install.mjs --check <site dir>");
+    return 2;
+  }
+  const site = resolve(target);
+  if (checking) {
+    const problems = check(site);
+    for (const p of problems) console.log(p);
+    console.log(problems.length ? "FAIL: " + problems.length + " drift problems" : "PASS: the site matches the kit");
+    return problems.length ? 1 : 0;
+  }
+  const { code, log } = install(site);
+  for (const line of log) console.log(line);
+  return code;
+};
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));

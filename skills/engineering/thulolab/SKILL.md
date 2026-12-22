@@ -61,6 +61,7 @@ Finished means a command exited 0 and you read its output. Pick the row for the 
 | A PR to hand over | `thulolab-verify`: `scripts/check-handback.sh <N>` |
 | Store name, subtitle, keywords | `thulolab-aso`: `scripts/check-listing.py` |
 | A site change, before merge | the site's own `verify` command (`thulolab-seo`, GATE.md) |
+| A site's copy of the kit | `thulolab-website`: `scripts/install.mjs --check website` |
 | A site change, after deploy | `thulolab-seo`: `scripts/verify-live.mjs` |
 | An AI answer audit | `thulolab-seo`: `scripts/check-answers.mjs` |
 | This pack | `node scripts/check-skills.mjs` and the suites in AGENTS.md |
@@ -73,7 +74,8 @@ The Claude plugin's hooks already refuse blanket staging, `--no-verify`, merges,
 |---|---|
 | Release, screenshots, icon, review notes, a rejection | `thulolab-ship` |
 | Keywords, listing, localization, monthly growth pass, channels | `thulolab-aso` |
-| Website pages, SEO checks, indexing, a site deploy | `thulolab-seo` |
+| Website pages, SEO checks, indexing | `thulolab-seo` |
+| A new site, the site checks' code, a site deploy | `thulolab-website` |
 | "How do we show up in ChatGPT or Claude?" | `thulolab-seo` (AEO.md) |
 | Words that serve both the store and the site | `thulolab-aso` owns the listing, `thulolab-seo` the pages |
 

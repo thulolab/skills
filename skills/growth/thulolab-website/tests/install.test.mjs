@@ -1,0 +1,138 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { accessSync, appendFileSync, constants, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { check, install, SCRIPTS } from "../scripts/install.mjs";
+
+const SKILL = resolve(import.meta.dirname, "..");
+const example = JSON.parse(readFileSync(join(SKILL, "assets/site.config.example.json"), "utf8"));
+
+const fresh = ({ config = example, pkg = { name: "x", scripts: { dev: "astro dev" } } } = {}) => {
+  const repo = mkdtempSync(join(tmpdir(), "kit-install-"));
+  execFileSync("git", ["init", "-q"], { cwd: repo });
+  const site = join(repo, "website");
+  mkdirSync(join(site, "seo"), { recursive: true });
+  if (config) writeFileSync(join(site, "site.config.json"), JSON.stringify(config));
+  if (pkg) writeFileSync(join(site, "package.json"), JSON.stringify(pkg));
+  writeFileSync(join(site, "seo/checklist-ids.txt"), "1.1\tx\n");
+  return { repo, site };
+};
+const installed = () => {
+  const t = fresh();
+  assert.equal(install(t.site).code, 0);
+  return t;
+};
+
+test("a site with no site.config.json gets the example and must fill it in", () => {
+  const { site } = fresh({ config: null });
+  const out = install(site);
+  assert.equal(out.code, 1);
+  assert.match(out.log[0], /Fill in every value/);
+  assert.deepEqual(Object.keys(JSON.parse(readFileSync(join(site, "site.config.json"), "utf8"))), Object.keys(example));
+});
+
+test("a config missing a key, top level or nested, is refused and names the key", () => {
+  const { site } = fresh({ config: { ...example, gate: undefined, editorial: { ...example.editorial, guideWords: undefined } } });
+  const out = install(site);
+  assert.equal(out.code, 1);
+  assert.match(out.log.join("\n"), /has no gate\./);
+  assert.match(out.log.join("\n"), /has no editorial\.guideWords\./);
+  const other = fresh({ config: { ...example, languages: { en: "en" } } });
+  assert.equal(install(other.site).code, 0);
+});
+
+test("a file the kit dropped stays named on every install and check until it is deleted", () => {
+  const { repo, site } = installed();
+  const lockPath = join(site, "kit.lock.json");
+  const lock = JSON.parse(readFileSync(lockPath, "utf8"));
+  lock.files["scripts/gone.ts"] = "0";
+  writeFileSync(join(site, "scripts/gone.ts"), "x\n");
+  writeFileSync(lockPath, JSON.stringify(lock));
+  for (let run = 0; run < 2; run++) {
+    assert.match(install(site).log.join("\n"), /^stale: website\/scripts\/gone\.ts is no longer in the kit/m);
+    assert.match(check(site).join("\n"), /website\/scripts\/gone\.ts is no longer in the kit\. Delete it\./);
+  }
+  execFileSync("rm", [join(site, "scripts/gone.ts")]);
+  assert.doesNotMatch(install(site).log.join("\n"), /stale:/);
+  assert.deepEqual(check(site), []);
+  assert.equal(JSON.parse(readFileSync(lockPath, "utf8")).stale, undefined);
+  assert.ok(repo);
+});
+
+test("install copies the kit and hooks, seeds state, sets the scripts and the hooks path, and then the check passes", () => {
+  const { repo, site } = installed();
+  assert.deepEqual(check(site), []);
+  for (const hook of ["pre-commit.d/website-content", "pre-push.d/website"]) accessSync(join(repo, ".githooks", hook), constants.X_OK);
+  for (const f of ["scripts/check-seo.ts", "scripts/check-kit.mjs", "site/lib/site-config.ts", "seo/baseline.json", "seo/attestations.json", "seo/checklist/01-metadata.md", "tools/data/sitemap-lastmod.json"]) assert.ok(existsSync(join(site, f)), f);
+  const pkg = JSON.parse(readFileSync(join(site, "package.json"), "utf8"));
+  assert.equal(pkg.scripts.dev, "astro dev");
+  for (const [k, v] of Object.entries(SCRIPTS)) assert.equal(pkg.scripts[k], v);
+  assert.match(readFileSync(join(site, "wrangler.jsonc"), "utf8"), new RegExp('"name": "' + example.worker + '"'));
+  assert.equal(execFileSync("git", ["config", "core.hooksPath"], { cwd: repo, encoding: "utf8" }).trim(), ".githooks");
+});
+
+test("install keeps a site's own wrangler.jsonc, checklist and baselines", () => {
+  const { site } = fresh();
+  writeFileSync(join(site, "wrangler.jsonc"), "{}\n");
+  writeFileSync(join(site, "seo/baseline.json"), '{"a":1}\n');
+  assert.equal(install(site).code, 0);
+  assert.equal(readFileSync(join(site, "wrangler.jsonc"), "utf8"), "{}\n");
+  assert.equal(readFileSync(join(site, "seo/baseline.json"), "utf8"), '{"a":1}\n');
+});
+
+test("a kit file edited in the site is drift, and the site's own check-kit catches it too", () => {
+  const { site } = installed();
+  assert.equal(spawnSync(process.execPath, ["scripts/check-kit.mjs"], { cwd: site }).status, 0);
+  appendFileSync(join(site, "scripts/check-site.ts"), "\n");
+  assert.match(check(site).join("\n"), /^website\/scripts\/check-site\.ts was edited in this repo/m);
+  const own = spawnSync(process.execPath, ["scripts/check-kit.mjs"], { cwd: site, encoding: "utf8" });
+  assert.equal(own.status, 1);
+  assert.match(own.stdout, /website\/scripts\/check-site\.ts differs from the kit/);
+});
+
+test("a site behind the kit is told to install again, and a file the kit dropped is named for deletion", () => {
+  const { site } = installed();
+  const lockPath = join(site, "kit.lock.json");
+  const lock = JSON.parse(readFileSync(lockPath, "utf8"));
+  writeFileSync(join(site, "scripts/check-site.ts"), "old\n");
+  lock.files["scripts/check-site.ts"] = "9a4d6a3ec5b5e6b1a2d6b0e3f1f3a0c7d0e9f1a5b2c3d4e5f60718293a4b5c6d";
+  lock.files["scripts/gone.ts"] = "0";
+  writeFileSync(join(site, "scripts/gone.ts"), "x\n");
+  writeFileSync(lockPath, JSON.stringify(lock));
+  const out = check(site).join("\n");
+  assert.match(out, /website\/scripts\/check-site\.ts was edited in this repo/);
+  lock.files["scripts/check-site.ts"] = execFileSync("shasum", ["-a", "256", join(site, "scripts/check-site.ts")], { encoding: "utf8" }).split(" ")[0];
+  writeFileSync(lockPath, JSON.stringify(lock));
+  const behind = check(site).join("\n");
+  assert.match(behind, /website\/scripts\/check-site\.ts is older than the kit/);
+  assert.match(behind, /website\/scripts\/gone\.ts is no longer in the kit\. Delete it\./);
+});
+
+test("a changed package script and a missing lock are drift", () => {
+  const { site } = installed();
+  const pkgPath = join(site, "package.json");
+  const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+  pkg.scripts.build = "astro build";
+  writeFileSync(pkgPath, JSON.stringify(pkg));
+  assert.match(check(site).join("\n"), /package\.json script build is not/);
+  const bare = fresh();
+  assert.match(check(bare.site)[0], /kit\.lock\.json is missing/);
+});
+
+test("the kit's test config has every key of the example config", () => {
+  const fixture = JSON.parse(readFileSync(join(SKILL, "assets/kit/tests/kit/site.config.json"), "utf8"));
+  assert.deepEqual(Object.keys(fixture).sort(), Object.keys(example).sort());
+});
+
+test("the CLI exits 1 on drift and 0 on a clean site", () => {
+  const { site } = installed();
+  const cli = (...args) => spawnSync(process.execPath, [join(SKILL, "scripts/install.mjs"), ...args], { encoding: "utf8" });
+  assert.equal(cli("--check", site).status, 0);
+  appendFileSync(join(site, "scripts/build.mjs"), "\n");
+  const bad = cli("--check", site);
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /FAIL: 1 drift problems/);
+  assert.equal(cli().status, 2);
+});

@@ -1,0 +1,52 @@
+---
+name: thulolab-website
+description: "Website kit for studio Astro sites on Cloudflare: install it, upgrade it, change its checks, and hold every site's copy against drift. Use when installing or upgrading the kit, changing a kit check, adding a rule only one site needs, wiring a site deploy or the shared cron, or when check-kit or install.mjs --check fails."
+---
+
+# thulolab website kit
+
+Every studio site is Astro in `website/` of its app repo, deployed by Cloudflare Workers Builds. The code that holds it is one **kit**: `assets/kit/` and `assets/hooks/` here, copied into each site byte for byte. A site differs only through `site.config.json` and the plug-ins it names. What the gate asserts and why belongs to `thulolab-seo` (GATE.md, RULES.md); this skill owns the code and its wiring.
+
+A site's `kit.lock.json` lists every kit file it holds with its hash, and **drift** is any difference between that copy and the kit. Everything else in `website/` is the site's own: pages, `content/`, `seo/` state, `wrangler.jsonc`, the Worker in `src/`, its tests and plug-ins.
+
+## Install on a site
+
+1. Have a git checkout with `website/package.json` for the Astro site, and `thulolab-seo` installed beside this skill: install seeds `seo/attestations.json` and `seo/checklist/` from it when they are missing.
+2. Run `node <this skill>/scripts/install.mjs website` from the repo root. With no `site.config.json` it writes the example and exits 1. Fill every key from [CONFIG.md](CONFIG.md), then run it again.
+3. Act on every line it prints. It copies the kit and hooks, seeds what is missing under `seo/`, `tools/data/` and `wrangler.jsonc` (its `seeded` line lists each file), sets the package scripts, writes `kit.lock.json` and points `core.hooksPath` at `.githooks`. Site files outside the kit stay as they are.
+4. On a site that already has failures, adopt the baseline (`thulolab-seo`, GATE.md, Baseline).
+5. Wire the deploy and the shared cron: [DEPLOY.md](DEPLOY.md).
+
+Done when all hold: `install.mjs --check website` prints PASS, `git config core.hooksPath` prints `.githooks`, `bun run verify` exits 0 and names page counts above zero, and `kit.lock.json` is committed with the kit files.
+
+## Upgrade a site
+
+Run `install.mjs website` from the newer pack, then `bun run verify`. Each `stale:` line names a kit or hook file the kit dropped; the lock keeps naming it on every run until it is gone. List them for the owner and delete them on a yes. Done when `--check` prints PASS, no `stale:` line is left and verify exits 0.
+
+## Change a kit check
+
+A site commit that edits a kit file fails at pre-commit (`scripts/check-kit.mjs`). The change is made here, once, for every site:
+
+1. Edit under `assets/kit/` in thulolab/skills. Add a test in `assets/kit/tests/kit/` that plants the fault. Kit tests run against `tests/kit/site.config.json`, so they hold for any site.
+2. Install from your skills worktree onto one site and run its `bun run verify`.
+3. Keep message wording stable. Baselines key on the message (`kindOf` in `scripts/lib/seo/kind.ts`), so a reworded message turns every known gap into a new error on every site. Wording that must differ per site goes in `messages` in `site.config.json`.
+4. Run `node --test skills/growth/thulolab-website/tests/*.test.mjs` and open the PR. After it merges, reinstall on every site in thulolab-cron's `sites.js` ([DEPLOY.md](DEPLOY.md)).
+
+Done when the kit test fails on the old code and passes on the new, and every site in `sites.js` is reinstalled and prints PASS on `--check`.
+
+## Add a rule only one site needs
+
+Write a plug-in and name it in `site.config.json`:
+
+| Need | Plug-in |
+|---|---|
+| A check on every built page, such as banned words or quoted text | a module in `pageChecks` |
+| A checker the gate runs as `ext:<name>` | `gate.external`, then map its items in `seo/coverage-overrides.json` |
+| A check on every commit | `staged.checks` |
+| A checklist item held another way on this site | `seo/coverage-overrides.json` |
+| Another hook | a file of its own in `.githooks/pre-commit.d/` or `.githooks/pre-push.d/` |
+| Tests of site code | `tests/*.test.mjs`; the kit's own live in `tests/kit/` |
+
+Shapes for each: [CONFIG.md](CONFIG.md#plug-ins). When a second site needs the same plug-in, move it into the kit.
+
+Done when a test plants the fault and the plug-in catches it, `--check` still prints PASS, and `bun run verify` exits 0.

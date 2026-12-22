@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "__WORKER__",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": true
+  },
+  "routes": [
+    { "pattern": "__HOST__", "custom_domain": true },
+    { "pattern": "www.__HOST__", "custom_domain": true }
+  ],
+  "kv_namespaces": [],
+  "previews": {
+    "kv_namespaces": []
+  },
+  "workers_dev": false,
+  "preview_urls": false
+}

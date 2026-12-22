@@ -4,7 +4,7 @@ The build passing says nothing about what visitors and crawlers receive.
 
 ## Right after a deploy
 
-1. **Which build is live.** A production build exists for the merged commit ([PUBLISHING.md](PUBLISHING.md#deploys)).
+1. **Which build is live.** A production build exists for the merged commit (`thulolab-website`, DEPLOY.md).
 2. **The live pages.** Name each changed URL with a sentence that is new in it:
 
    ```bash

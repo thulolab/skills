@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { CONFIG, envName } from "../site/lib/site-config.ts";
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const REPO = resolve(WEB, "..");
+const SITE_DIR = relative(REPO, WEB);
+
+function git(args: string[]): Buffer {
+  return execFileSync("git", args, { cwd: REPO, maxBuffer: 1 << 30, stdio: ["ignore", "pipe", "pipe"] });
+}
+
+function run(cwd: string, script: string, args: string[] = [], env: NodeJS.ProcessEnv = process.env): number {
+  return spawnSync(process.execPath, [resolve(cwd, "scripts", script), ...args], { cwd, stdio: "inherit", env }).status ?? 1;
+}
+
+function main(): number {
+  const staged = git(["diff", "--cached", "--name-only", "-z", "--", SITE_DIR, ...CONFIG.staged.repoPaths]).toString("utf8").split("\0").filter(Boolean);
+  if (!staged.length) return 0;
+  if (!existsSync(resolve(WEB, "node_modules"))) {
+    console.error("Staged website check failed: " + SITE_DIR + "/node_modules is missing. Run bun install in " + SITE_DIR + "/.");
+    return 1;
+  }
+  const tmp = mkdtempSync(join(tmpdir(), CONFIG.name + "-staged-"));
+  const site = join(tmp, SITE_DIR);
+  try {
+    mkdirSync(site, { recursive: true });
+    const paths = git(["ls-files", "-z", "--", SITE_DIR, ...CONFIG.staged.repoPaths]).toString("utf8").split("\0").filter(Boolean);
+    git(["checkout-index", "--prefix=" + tmp + "/", "--", ...paths]);
+    symlinkSync(resolve(WEB, "node_modules"), join(site, "node_modules"), "dir");
+    const stateFile = join(site, "tools", "data", "sitemap-lastmod.json");
+    const stateBefore = existsSync(stateFile) ? readFileSync(stateFile, "utf8") : null;
+    const env = { ...process.env, [envName("BUILT")]: join(site, "dist"), [envName("BUILD_NO_SAVE")]: "1" };
+    const steps: [string, string[]][] = [
+      ["build.mjs", []],
+      ["check-seo.ts", ["--coverage"]],
+      ["check-seo.ts", ["--skip-manual"]],
+      ["check-content.ts", []],
+      ["check-schema.ts", []],
+      ["check-site.ts", []],
+      ...CONFIG.staged.checks,
+    ];
+    for (const [script, args] of steps) {
+      if (run(site, script, args, env) !== 0) {
+        console.error("Staged website check failed: " + script + (args.length ? " " + args.join(" ") : "") + ".");
+        return 1;
+      }
+      if (script === "build.mjs") {
+        const stateAfter = existsSync(stateFile) ? readFileSync(stateFile, "utf8") : null;
+        if (stateAfter !== stateBefore) {
+          console.error("Staged website check failed: website/tools/data/sitemap-lastmod.json is stale. Run bun run build in website/ and stage tools/data/sitemap-lastmod.json.");
+          return 1;
+        }
+      }
+    }
+    console.log("Staged website check passed: " + staged.length + " staged file(s).");
+    return 0;
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+if (import.meta.main) process.exitCode = main();

@@ -3,7 +3,7 @@
 ## Scheduling
 
 - A finished page that waits its turn carries `published: queue`. The scheduler gives each a date: file name order, language versions together, at most 8 a day counting pages already dated. The build refuses a page that still says queue.
-- Preview with `--dry-run`, then commit the dates. A daily build (house default 08:00 UTC) publishes each page on its day.
+- Preview with `--dry-run`, then commit the dates. The daily build (`thulolab-website`, DEPLOY.md) publishes each page on its day.
 - Links to a page that is still waiting render as text and become links on its day.
 - Dates are true. A batch written today is spread over coming days, never back-dated.
 - A page tied to an app release is dated after that release. When the release slips, move the schedule with `shift-release --from <date> --days <n> --dry-run`, read the list, then run it.
@@ -11,12 +11,7 @@
 
 ## Deploys
 
-Cloudflare Workers Builds deploys the default branch on push, with one trap: **a fast-forward merge to a commit that already had a branch preview gets no production build**, and the studio merges by fast-forward.
-
-- Prove the deploy. In the commit's check runs, only one whose `details_url` lacks `/previews/` is a production build.
-- A small cron Worker covers the gap: when the newest site commit is older than 6 minutes, younger than 2 hours and has no production build, it calls the deploy hook once and remembers the commit.
-- The daily build also runs from that Worker. The free plan allows 5 cron triggers per account, so sites share one.
-- Keep waiting out of GitHub Actions: a runner that sleeps until a deploy finishes bills every minute.
+Workers Builds, preview namespaces, proving a production build and the shared cron that starts the daily build: `thulolab-website` (DEPLOY.md).
 
 ## Index submission
 
