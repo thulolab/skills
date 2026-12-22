@@ -6,32 +6,66 @@ disable-model-invocation: true
 
 # thulolab
 
-One skill to remember. Find the situation, then run what its row names. Before describing a skill to the user, read its `SKILL.md`: this page only points.
+Find the situation, then run what its row names. This page only points: read a skill's `SKILL.md` before describing it to the user.
 
-Upstream skills come in two kinds. Model-invoked ones (Matt's `tdd`, `code-review`, `diagnosing-bugs`, `grilling`, `pr`, `domain-modeling`, `codebase-design`, `research`, `prototype`, `writing-for-agents`, Apple's `swiftui-specialist` and the other Xcode skills, `argent-*`) are called with the Skill tool. User-invoked ones (Matt's `grill-with-docs`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `triage`, `retro`, `wayfinder`, `handoff`, and every pstack skill) are typed by the user, or read from `.agents/skills/<name>/SKILL.md` when another skill needs their method.
+A name with a slash is typed by the user. Without one, call it with the Skill tool. When another skill needs the method of a typed one, read `.agents/skills/<name>/SKILL.md`.
 
-## Start a project
+When two rows fit, take the one that produces the thing asked for, and let it call the others. When none fits, say so and do the work without a skill.
+
+## Start or join
 
 | Situation | Run |
 |---|---|
 | New app, empty folder | `/thulolab-setup`, then `/grill-with-docs` on the first feature |
-| Existing repo joining the studio rules | `/thulolab-setup` and pick ratchet when it asks |
+| Existing repo joining the studio rules | `/thulolab-setup`, and pick ratchet when it asks |
+| Old repo full of comments, big files or hidden state | the ratchet sweep in `thulolab-guardrails`, then `thulolab-state-machines` (AUDIT.md) |
 
-## Build a feature
+## Decide what to build
 
-The main flow is Matt's: `/grill-with-docs`, then `/to-spec` and `/to-tickets` for multi-session work, then `/implement` per ticket or `/implement-spec` for the lot. Inside it, the studio adds:
+| Situation | Run |
+|---|---|
+| An idea that is still loose | `/grill-with-docs` |
+| Learn everything a rival app decides, from its decrypted IPA | `/thulolab-teardown` |
+| Turn a finished teardown into a plan | `/thulolab-gap-plan` |
+| Work for several sessions | `/to-spec`, then `/to-tickets` |
+| Compare layouts or a state model before committing | Matt's `prototype` |
+
+## Build
+
+`/implement` takes one ticket and `/implement-spec` takes the lot. Inside either:
 
 | While you | Reach for |
 |---|---|
-| write any Swift or TS | `thulolab-guardrails` (a failed check names its section) |
-| add state, an async flow, or a second Bool | `thulolab-state-machines` |
+| write any Swift or TypeScript | `thulolab-guardrails` (a failed check names its section) |
+| add an async flow, a multi-step flow, or a second Bool | `thulolab-state-machines` |
 | build a screen, component or layout, or pick a framework | `thulolab-swiftui` |
-| add a target, sync, Keychain, purchases, telemetry or AI | `thulolab-apple-ecosystem` |
-| add sound effects or music | `thulolab-sound` |
-| transcribe local audio with word timestamps | `thulolab-transcribe` |
+| design onboarding, a permission ask, a rating ask, What's New or daily notifications | `thulolab-swiftui` (FLOWS.md) |
+| add motion, sheets or ticking numbers | `thulolab-swiftui` (MOTION.md) |
+| fix a stutter or slow scroll | `thulolab-swiftui` (PERFORMANCE.md) |
 | add haptics | `thulolab-swiftui` (HAPTICS.md) |
-| are about to say "done" | `thulolab-verify` |
-| write the PR | Matt's `pr`, then `code-review` |
+| add a widget, Live Activity, Siri action or notification type | `thulolab-apple-ecosystem` (INTENTS-WIDGETS.md) |
+| add purchases, offers or a paywall | `thulolab-apple-ecosystem` (COMMERCE.md) |
+| add a target, Watch app, sync, Keychain, telemetry or AI | `thulolab-apple-ecosystem` |
+| add sound effects or music, in the app or on its site | `thulolab-sound` |
+| put the app's game on its website | `thulolab-verify` (WEB-PARITY.md) |
+| transcribe audio with word timestamps | `thulolab-transcribe` |
+| add generated images, video, audio or PDFs | `thulolab-ai-marks` |
+
+## Prove it
+
+Finished means a command exited 0 and you read its output. Pick the row for the work:
+
+| Work | Proof |
+|---|---|
+| App code | `thulolab-verify`, sized by its first table |
+| A PR to hand over | `thulolab-verify`: `scripts/check-handback.sh <N>` |
+| Store name, subtitle, keywords | `thulolab-aso`: `scripts/check-listing.py` |
+| A site change, before merge | the site's own `verify` command (`thulolab-seo`, GATE.md) |
+| A site change, after deploy | `thulolab-seo`: `scripts/verify-live.mjs` |
+| An AI answer audit | `thulolab-seo`: `scripts/check-answers.mjs` |
+| This pack | `node scripts/check-skills.mjs` and the suites in AGENTS.md |
+
+The Claude plugin's hooks already refuse blanket staging, `--no-verify`, merges, a second booted simulator and a build piped into `tail`, and ask the owner before a simulator is created. When one stops you, do what its message says. Codex and other harnesses do not run these hooks, so follow the same rules there by hand.
 
 ## Ship and grow
 
@@ -39,18 +73,18 @@ The main flow is Matt's: `/grill-with-docs`, then `/to-spec` and `/to-tickets` f
 |---|---|
 | Release, screenshots, icon, review notes, a rejection | `thulolab-ship` |
 | Keywords, listing, localization, monthly growth pass, channels | `thulolab-aso` |
-| Website pages, SEO checks, ChatGPT and Claude visibility, indexing, a site deploy | `thulolab-seo` |
-| Map everything a rival app decides for its user, from its decrypted IPA | `/thulolab-teardown` |
-| Decide what to build against a finished teardown | `/thulolab-gap-plan` |
-| Generated images, video, audio or PDFs going into a repo or store | `thulolab-ai-marks` |
+| Website pages, SEO checks, indexing, a site deploy | `thulolab-seo` |
+| "How do we show up in ChatGPT or Claude?" | `thulolab-seo` (AEO.md) |
+| Words that serve both the store and the site | `thulolab-aso` owns the listing, `thulolab-seo` the pages |
 
 ## Fix and improve
 
 | Situation | Run |
 |---|---|
-| Something is broken | Matt's `diagnosing-bugs` |
-| Old repo still has comments, big files or implicit state | the guardrails ratchet sweep, then `thulolab-state-machines` in Audit mode |
-| A session went sideways | `/retro` before clearing; turn mechanical misses into a check in `thulolab-guardrails` |
+| Something is broken or slow and the cause is unknown | Matt's `diagnosing-bugs` |
+| Review a branch or PR | Matt's `code-review`; for a stack, review the whole diff off the default branch |
+| Write the PR | Matt's `pr` |
+| A session went sideways, or the same correction came twice | `/retro` before clearing, then turn the miss into a check |
 | Spare time for codebase health | `/improve-codebase-architecture` |
 
-Merging is always the owner's step. Hand back `git pr merge <N>` for a PR or `git stack merge <top-branch> -y` for a stack, then `gwrm <branch>` and `git branch -d <branch>` to clean up. The commands are in `thulolab-verify` (HANDBACK.md).
+Merging is the owner's step. Hand back `git pr merge <N>`, or `git stack merge <top-branch> -y` for a stack, then the `gwrm` and `git branch -d` lines (`thulolab-verify`, HANDBACK.md).

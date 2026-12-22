@@ -43,4 +43,4 @@ The plugin carries hooks only. Its manifest sets `"skills": []`, so the skills n
 
 ## Working on the pack
 
-Read `AGENTS.md` and `PLAN.md`. Run `node scripts/check-skills.mjs` before every commit.
+Read `AGENTS.md` and `PLAN.md`. Run `node scripts/check-skills.mjs` before every commit, and `node --test scripts/tests/skill-scripts.test.mjs` when a skill script changes.

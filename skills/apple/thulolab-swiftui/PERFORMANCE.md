@@ -25,6 +25,14 @@ House rule: add the key only when the app sets custom frame-rate hints on a `CAD
 - Whether `List` recycles row views is not confirmed on an Apple page. Make no claim about it. Confirm with the View Body counts in the SwiftUI template.
 - Heavy gesture surfaces, such as a letter grid dragged by a finger, can live in UIKit layers. A moving finger then touches two shape-layer paths and no SwiftUI body runs. Wrap them with `UIViewRepresentable` and keep the drag logic in a pure, unit-tested tracker.
 
+### Views another process draws
+
+A `DeviceActivityReport` and other hosted extension views get a scene update whenever they move on screen, so each one inside a scroll view costs time on every frame (observed in a device trace; Apple documents no way to turn it off).
+
+- Keep large ones out of the scrolling page: behind a tap, or outside the scroll view. Count them first, since a small strip counts too.
+- Hold the filter in `@State` and change it on purpose. A computed filter that contains `Date()` is new on every pass and can reload the report.
+- Clamp inside the transform closure of `onScrollGeometryChange`, not in its action, so the action stays quiet while the value does not change.
+
 ## Image decode
 
 - Rows and tiles use ImageIO thumbnails decoded straight to display size, once, then cached. Never decode a full-size image to show a small one.
