@@ -1,0 +1,51 @@
+# Publishing, deploys and index submission
+
+## Scheduling
+
+- A finished page that waits its turn carries `published: queue`. The scheduler gives each a date: file name order, language versions together, at most 8 a day counting pages already dated. The build refuses a page that still says queue.
+- Preview with `--dry-run`, then commit the dates. A daily build (house default 08:00 UTC) publishes each page on its day.
+- Links to a page that is still waiting render as text and become links on its day.
+- Dates are true. A batch written today is spread over coming days, never back-dated.
+- A page tied to an app release is dated after that release. When the release slips, move the schedule with `shift-release --from <date> --days <n> --dry-run`, read the list, then run it.
+- `lastmod` and `dateModified` change only when the page's content changed. The build keeps a content hash per page. Observed: 78 URLs sharing one date told crawlers nothing.
+
+## Deploys
+
+Cloudflare Workers Builds deploys the default branch on push, with one trap: **a fast-forward merge to a commit that already had a branch preview gets no production build**, and the studio merges by fast-forward.
+
+- Prove the deploy. In the commit's check runs, only one whose `details_url` lacks `/previews/` is a production build.
+- A small cron Worker covers the gap: when the newest site commit is older than 6 minutes, younger than 2 hours and has no production build, it calls the deploy hook once and remembers the commit.
+- The daily build also runs from that Worker. The free plan allows 5 cron triggers per account, so sites share one.
+- Keep waiting out of GitHub Actions: a runner that sleeps until a deploy finishes bills every minute.
+
+## Index submission
+
+**IndexNow** tells Bing and others that a page changed.
+
+1. Send after the page is live, from a job that starts once the production build is done. A `check_run` event from another app does not start a workflow. Observed: 146 runs were skipped and nothing was ever sent, with no red mark anywhere.
+2. Send from a short daily GitHub job (about a minute, no checkout). IndexNow refused Cloudflare's shared addresses with HTTP 429.
+3. Read the live sitemap and send only URLs whose `lastmod` is that day. A page released by date is not a commit, so a git diff misses it.
+4. At most 20 URLs a request, a few seconds apart, each URL once. Bing flags large submissions as batch mode.
+5. Try `https://api.indexnow.org/indexnow`, then `https://www.bing.com/indexnow`. Fail the job when both refuse.
+6. Set your own User-Agent. Cloudflare answered 403 to Python's default.
+7. A whole-site send is a one-off backfill at most: run it with `--dry-run`, read the count, get the owner's yes.
+
+Done when the job's log shows the day's URLs and a 200 or 202, not just a green tick.
+
+## Bing
+
+ChatGPT search and Copilot lean on Bing's index, and a page Bing never crawled cannot be returned there.
+
+- Report crawl state per sitemap URL with the Webmaster API's `GetUrlInfo`, about 3 seconds apart. Fast calls get throttled, and a throttled empty answer looks like "never crawled". Trust an answer only when it names the URL asked about, and "never crawled" only when a second answer agrees.
+- Save each answer as it arrives so the run can resume, and stop after a few refusals in a row.
+- Submit never-crawled pages through `SubmitUrlBatch` within the daily quota (100 observed), money pages first: home, hubs, comparison pages, then articles.
+- Submit the sitemap in Bing Webmaster Tools and in Search Console.
+
+## Search Console
+
+Read through the REST API with `gcloud auth application-default print-access-token`, for the account recorded in `marketing/config.md`. An MCP signed in to another Google account answers for the wrong properties, so confirm the account first. When the credential has expired, ask the owner to sign in again. Write the pull date beside every number.
+
+## Directories and badges
+
+- Submissions need the owner's yes, and the owner signs in first. Use the current screenshots and the settled store name.
+- Some directories check for a badge link in the raw HTML. Hiding such a link from visitors can count as link spam to search engines, so show it plainly on a partners page. When the owner chooses to hide one anyway, record the decision and exempt only that URL from the hidden-link rule.

@@ -44,7 +44,7 @@ The owner starts it with one message: "Run the <App> monthly playbook for <Month
    - AI assistant visits (Phase 6)
    - Listings: are the directory entries live and is the screenshot ours?
    - Outreach: bounces from `resend emails list --json -q` (Phase 7)
-3. Diagnose (agent only). For each prompt where the app was not named, choose one action. Most months produce 3 to 6 actions.
+3. Diagnose (agent only). Check retrieval first: whether the assistant's search returned any page of ours. For each prompt where the app was not named, choose one action. Most months produce 3 to 6 actions.
 
    | What the capture shows | Action |
    |---|---|
@@ -58,7 +58,7 @@ The owner starts it with one message: "Run the <App> monthly playbook for <Month
    Also weigh Search Console queries with impressions and no fitting page, and RespectASO keyword movers.
 4. Research prospects (Phase 7, sub-agent). Every route is verified on the live site by the main agent.
 5. Draft and ask. Write everything into files first (outreach drafts, a site branch and PR, filled directory forms left unsubmitted). Send the owner one message of numbered items, each marked send, submit or merge, plus anything only the owner can do. Wait for the answer.
-6. Site work after a yes. Work in a worktree off the site's default branch; build in the README's order; run the site checks until they show 0 errors; open the PR. When two PRs touch `sitemap.xml`, stack them: rebase the second onto the first and regenerate the sitemap instead of hand-merging. The owner merges. Check the pages return 200 after the deploy.
+6. Site work after a yes. Work in a worktree off the site's default branch; build in the README's order; climb the verification ladder in `thulolab-seo`; open the PR. When two PRs touch `sitemap.xml`, stack them: rebase the second onto the first and regenerate the sitemap instead of hand-merging. The owner merges. After the merge, finish the ladder: deployed, submitted, and a dated re-ask.
 7. Send and submit after a yes (Phase 7). Log each as the next Q number.
 8. Report and hand off. Write `monthly/<yyyy-mm>.md` from `monthly/TEMPLATE.md`, update `STATE.md` when the phase or next action changed, stage explicit paths, and give the owner the commit command with one line each for what moved, what was sent and what waits on them.
 

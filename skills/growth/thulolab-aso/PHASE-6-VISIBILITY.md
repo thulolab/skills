@@ -2,6 +2,8 @@
 
 Reads: config.md (`Search Console properties`, `Bing sites`, `GA4 properties`, `Keychain items`), `ai-visibility.md`. The site repo changes only through a branch and PR (RULES.md rule 20).
 
+Call the Skill tool with `thulolab-seo` for the method: writing pages, the checklist gate, keyword coverage, the AI answer audit, index submission and live checks. This page holds the monthly numbers and the scripts that make them.
+
 ## Website content
 
 1. Pages that answer what people ask: a landing page per language, free assets the app's audience wants, per-topic pages, hubs, blog posts with FAQ blocks. FAQPage markup gives valid markup and quotable text; it is not a rich result.
@@ -9,7 +11,7 @@ Reads: config.md (`Search Console properties`, `Bing sites`, `GA4 properties`, `
 3. Situation check: five realistic reader personas per page type, re-read monthly (`situation-check-<yyyy-mm>.md`).
 4. Titles keep the ASO words tracked in RespectASO (RULES.md rule 13). Titles change only under the Search Console rule (0 clicks, 50 or more impressions, average position 20 or better), through the generators.
 5. Quoted source text (scripture, statistics, laws) comes from verified sources with enforcement tooling in the build (make target, pre-commit hook, CI).
-6. Every merge to the site's default branch may deploy and notify IndexNow. Check that this is true for the site before the first merge; when it is, a merge is a deploy, so validate before merging.
+6. A merge to the site's default branch is a deploy, so validate before merging. Afterwards prove that the deploy and the index job both ran (`thulolab-seo`, LIVE.md): both have failed silently.
 
 ## AI assistant visibility (monthly)
 
@@ -37,15 +39,15 @@ What one app saw (small sample, treat as a lead): the assistant named the app on
 
 ## Search engines (monthly)
 
-1. Search Console. Preferred source: openseo `get_search_console_performance` with dimensions `["page","query"]` and the last 28 days per property, saved as `marketing/metrics/gsc-raw-<yyyy-mm>/<property>.json` (the host after `sc-domain:`). Then:
+1. Search Console. Confirm which Google account answers before trusting a number (`thulolab-seo`, PUBLISHING.md). Preferred source: openseo `get_search_console_performance` with dimensions `["page","query"]` and the last 28 days per property, saved as `marketing/metrics/gsc-raw-<yyyy-mm>/<property>.json` (the host after `sc-domain:`). Then:
 
    ```bash
    python3 -I "$SKILL_DIR/scripts/gsc_monthly_pass.py" --raw marketing/metrics/gsc-raw-<yyyy-mm> --property sc-domain:example.com > marketing/metrics/gsc-pass-<yyyy-mm>.md
    ```
 
-   Without `--raw` the script calls the API with `GSC_ACCESS_TOKEN` or gcloud application default credentials (needs the webmasters.readonly scope and the Search Console API enabled in the Cloud project; a 403 can mean the API is off, not the scope). The gsc MCP also exposes `get_search_analytics` and `get_search_by_page_query`; no run record exists for it, so confirm it answers before relying on it.
+   Without `--raw` the script calls the API with `GSC_ACCESS_TOKEN` or gcloud application default credentials (needs the webmasters.readonly scope and the Search Console API enabled in the Cloud project; a 403 can mean the API is off, not the scope).
 2. Bing: `python3 -I "$SKILL_DIR/scripts/bing_monthly.py" <yyyy-mm> --site https://example.com/ > marketing/metrics/bing-<yyyy-mm>.md`. The key is read from the Keychain item in config.md. Bing feeds ChatGPT's search.
-3. Technical SEO: run the site repo's crawler (about 7 minutes at 5 requests a second) and Search Console URL Inspection on the home pages, hubs, top 20 pages by impressions and 20 random pages (keep to a few hundred calls; the quota is about 2,000 a day per property). Record coverage state, Google's selected canonical against ours and the last crawl. Writes `metrics/technical-seo-<yyyy-mm>.md`, one line per checklist item. Fix failures in the generators, never in built HTML.
+3. Technical SEO: the monthly crawl and indexing sample in `thulolab-seo` (LIVE.md). Writes `metrics/technical-seo-<yyyy-mm>.md`, one line per checklist item.
 4. Clarity AI Visibility (needs the web Clarity project, domain verification and a Cloudflare token with Logs Edit, Zone Read, Analytics Read, Zone Observability Read): clarity `get-bot-activity-overview`, `list-ai-crawlers` (labelColumn BotOperator, itemColumn BotAgent), `list-bot-path-requests`, `get-citation-overview`. If `list-connected-cdn-providers` does not show Cloudflare as connected, the token lapsed: tell the owner. The dashboard answered 403 until the domain was verified. Writes `metrics/clarity-ai-<yyyy-mm>.md`.
 5. AI assistant visits: ask the owner for a fresh Umami export (no API on that plan), then:
 

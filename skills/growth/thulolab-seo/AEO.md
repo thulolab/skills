@@ -1,0 +1,99 @@
+# AI answer audit
+
+Call the Skill tool with `openaeo:openaeo` for the audit method (prompt set, scoring, competitors, site checks, fix list). Without it, install the plugin or tell the owner. This page is what our runs add.
+
+Work in `aeo/` in the site repo: `prompts.md`, `answers-<date>/<engine>/<id>.md`, `results.json`, `accuracy.md`, `competitors.md`, `searches.md`, `fixes/NN-<slug>.md`, `report.md`.
+
+## 1. Prompts
+
+- 35 to 90 discovery prompts that never name the brand, plus about 5 branded ones, kept apart in every count.
+- Tag each: category words or buyer words; type (best, persona, price, alternatives, versus, how to); language.
+- Write them the way people type: fragments, messy first-person lines, a long prompt with a follow-up.
+- Reuse last run's prompts word for word. Fix a misread prompt once, note it, then freeze the set.
+- A rival or brand whose name is an ordinary word gets a qualifier ("<rival> screen time app"), or the engine answers about something else.
+
+Done when every prompt has an id and all three tags, and the frozen set is committed.
+
+## 2. Answers
+
+**ChatGPT**, logged out, one fresh browser context per prompt: open `https://chatgpt.com/?hints=search&q=<encoded prompt>`, wait for the answer, and save the `conversation/updates` network response. The capture steps and the scripts that read it are in `thulolab-aso` (PHASE-6-VISIBILITY.md). The raw responses hold session tokens, so their folder is git-ignored; commit only the extracted answers.
+
+**Claude**, from an empty temporary folder, so it cannot read the project, its instructions or memory:
+
+```bash
+cd "$(mktemp -d)" && claude -p "<prompt> Answer as you would for a user asking this. Search the web if you would normally. End with the URLs you used." --model sonnet --setting-sources local --allowedTools WebSearch WebFetch
+```
+
+**Perplexity, Gemini, Google AI Mode, Copilot** sit behind sign-ins or bot checks. Write a paste pack for the owner and mark them "not run" until answers come back.
+
+- Record engine, date, country and signed-in state with each answer. Country changes the result (observed: a non-US connection returned more Android apps, and one answer in the wrong language).
+- One sample per prompt shows a direction. Take 3 for the 10 prompts closest to buying.
+- After saving, open every answer file: it holds the prompt, a whole answer and its sources. Observed: some saved files were corrupt and had been scored.
+
+Done when each prompt and engine pair has a readable file or a "not run" line with the reason.
+
+## 3. Score
+
+Record four things per answer, never merged into one number:
+
+| Measure | Meaning |
+|---|---|
+| Retrieved | the engine's search returned one of our pages |
+| Cited | the answer links to us |
+| Named | the answer mentions the app |
+| Recommended | the answer tells the reader to use it |
+
+**Retrieved is the leading number.** Observed on one app: recommended in 12 of 14 answers where the search returned the app's page, and in 1 of 36 where it did not. Fix retrieval before wording.
+
+Label each lost answer once: not in the running, open ground (no app recommended), cited not picked, named not picked, wrong facts. Have a fresh-context agent label from the answer files alone, then check 5 of its labels against the text yourself. An app the assistant invented is not a recommendation.
+
+Split every count by engine, language, prompt type, and category against buyer words.
+
+Engines differ, so read each one's sources (observed): ChatGPT returns aggregators, app sites, YouTube, Reddit and Google Play. Claude returns almost only App Store listings and weighs the name and first line, so its fix is often the listing, which belongs to `thulolab-aso`.
+
+Done when the report's scoreboard totals equal the number of answer files.
+
+## 4. Wrong facts
+
+Compare every claim about the app with the live listing and site. For each error, record the prompt, the quoted claim, the truth, the source page the engine used, and the owner of that page.
+
+- An old address that redirects can keep feeding old facts. State the current fact in plain text on the live homepage, so something corrects it.
+- List the facts that go stale at the next release (prices, free limits, languages, availability) and update every place on release day.
+
+## 5. One name
+
+Renames split the entity: engines keep old store slugs and cannot join the names (observed after five store names in six weeks).
+
+- Settle one store name and stop renaming.
+- `alternateName` in the MobileApplication and WebSite JSON-LD lists every past and localized store name.
+- One visible line on the homepage and in `llms.txt`: "On the App Store as <store name>". Ship it once that listing is live.
+- Link the App Store by id only: `https://apps.apple.com/app/id<id>`, with a country code only when the link should open one country's store.
+
+## 6. Fixes
+
+Rank by buyer prompts each fix can move, those closest to buying first. Type each: OWN (our site or listing), CLAIM (a profile we can take), CORRECT (a wrong fact), EARN (someone else's page). Mark its evidence confirmed or hypothesis.
+
+Each fix gets `fixes/NN-<slug>.md`: the prompts it targets, the evidence, what to build, acceptance criteria, the ship date, the re-ask date, and later the result.
+
+Usual order (house default):
+1. Homepage and `llms.txt` state in text what the app does, who it is for, free limits, price terms and availability.
+2. Indexing of pages that already answer a lost prompt. When a page exists and no engine returns it, check Bing's crawl date first ([PUBLISHING.md](PUBLISHING.md#bing)).
+3. One page per lost buyer prompt ([CONTENT.md](CONTENT.md#buyer-question-pages)).
+4. Third-party pages the engines returned: directories, roundups, a video, a disclosed forum answer. Each one needs the owner's yes.
+
+Informational articles that target no lost prompt wait until the next measurement.
+
+Done when every lost buyer prompt maps to a fix or to a stated reason for leaving it.
+
+## Re-ask
+
+Two to four weeks after a fix ships, and right after each App Store launch, ask the same prompts the same way into a new dated folder. Keep the earlier results untouched. Write before and after into the fix file and `report.md`, retrieved first. Claim a gain only when the re-ask shows it, and name the sample size.
+
+Between runs, watch:
+- A GA4 channel group "AI assistants", placed above Referral, with source matching `chatgpt\.com|chat\.openai\.com|perplexity\.ai|gemini\.google\.com|copilot\.microsoft\.com|claude\.ai|openai`.
+- AI crawler requests against citations in Clarity.
+- App Store downloads by web referrer.
+
+## Report limits
+
+End with what was not run, sample sizes, country, date, and which conclusions are hypotheses.

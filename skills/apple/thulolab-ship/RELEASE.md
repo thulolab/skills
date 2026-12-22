@@ -25,7 +25,7 @@ Draft in `marketing/drafts/<version>/`; promote to `store/` after the user appro
 ## Store copy rules
 
 - Limits: name 30, subtitle 30, keyword field 100, promotional text 170 characters. `asc metadata validate` counts them.
-- Choose words from data with `thulolab-aso`. The brand is not a search term unless data shows people search it. No word repeats across name, subtitle and keywords. Leave spare characters empty over an untested word.
+- Choose words from data with `thulolab-aso`. The brand is not a search term unless data shows people search it. No word repeats across name, subtitle and keywords. Fill the limits with tested words, and leave a space empty over an untested one.
 - No competitor or trademarked names, no popular app names, no pricing or "free" in the name or subtitle (2.3.7).
 - Lead with the differentiator the data supports, in the first line of the description. Lead price talk with the billed price.
 - Claim only what the app does today: no feature it lacks, no language it does not ship. Ship a store locale only when the app ships that language.

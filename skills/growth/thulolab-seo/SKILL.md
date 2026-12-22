@@ -1,0 +1,46 @@
+---
+name: thulolab-seo
+description: "SEO and AEO for an app's website: audit AI answers, close keyword gaps, write pages, enforce a checklist gate, publish, submit to indexes and verify live. Use when writing or changing site pages, auditing ChatGPT or Claude visibility, setting up SEO checks or IndexNow, or checking a site deploy."
+---
+
+# thulolab SEO and AEO
+
+A page earns traffic only after four things hold in order: it is **built right**, it is **indexed**, it is **retrieved** by the search an assistant runs, and it is **recommended** in the answer. Find the first one that fails and work there. More pages do not help a site whose existing pages are not retrieved.
+
+Thresholds here are house defaults from two studio sites, dated December 2026. Lines marked observed come from one or two sites and small samples. The site repo's own config wins.
+
+## Route
+
+| Request | Read, then do |
+|---|---|
+| "How do we show up in ChatGPT or Claude?", a monthly AI answer rerun | [AEO.md](AEO.md) |
+| "Do our pages cover our keywords?" | [COVERAGE.md](COVERAGE.md) |
+| Write or change a page | [CONTENT.md](CONTENT.md), then steps 1 to 3 below |
+| Set up or change the checks on a site | [GATE.md](GATE.md), rule list in [RULES.md](RULES.md) |
+| Schedule pages, deploys, IndexNow, Bing | [PUBLISHING.md](PUBLISHING.md) |
+| A deploy went out, or the monthly technical pass | [LIVE.md](LIVE.md) |
+| Something passed every check and was still wrong | [FAILURES.md](FAILURES.md) |
+
+## Verification ladder
+
+Every site change climbs the rungs in order. A rung is passed when its command exits 0 and you have read its output.
+
+1. **Staged.** The pre-commit hook runs the source rules on the staged pages and refuses a baseline that grew. While drafting, run only this rung.
+2. **Settled.** Once the text is final, run the site's whole `verify` command once: quoted source text, build, page checks, checklist coverage, the gate, unit tests, then the release-day build ([GATE.md](GATE.md#the-verify-command)). Read the counts: the gate must name a page count above zero.
+3. **Seen.** Open the changed pages at 1280 and 390 px wide, light and dark when the site has both. Nothing is wider than the viewport, and wide tables scroll inside their own box. Put the screenshots in the PR.
+4. **Deployed.** After the owner merges, prove a production build ran for that commit, then that each changed URL answers 200 with the new text ([LIVE.md](LIVE.md#right-after-a-deploy)).
+5. **Submitted.** Read the index job's log and find the URLs it sent. A green job with zero URLs is a failure ([PUBLISHING.md](PUBLISHING.md#index-submission)).
+6. **Indexed.** One to four weeks later, URL Inspection in Search Console and Bing's crawl date for the same URLs.
+7. **Answered.** On the page's re-ask date, ask its prompts again, word for word, and write the result beside the reason the page was built ([AEO.md](AEO.md#re-ask)).
+
+Report the highest rung reached and name the rungs still waiting, with their dates. "Merged" is rung 3.
+
+## Always in force
+
+- Outward actions (merge, submit to a directory, post, email, change Search Console or Bing settings) wait for the owner's yes. Reading, drafting, branches and PRs do not.
+- Record a manual task's date only after doing the task.
+- Every claim about the app is true of the version people can download today. A page about an unreleased feature is dated after the release that makes it true.
+- Facts about another app come from its listing or site, read on a dated day, and the page says when.
+- When a mistake passes the checks, tighten the rule and add the test that catches it before fixing the page.
+- Keys stay in the Keychain or CI secrets. Read one inside the command that uses it and scrub it from error text.
+- Generated images and PDFs go through `thulolab-ai-marks`; store listing words belong to `thulolab-aso`.

@@ -1,0 +1,16 @@
+{
+  "keyword-research": { "checked": "", "by": "", "note": "" },
+  "backlinks": { "checked": "", "by": "", "note": "" },
+  "search-console": { "checked": "", "by": "", "note": "" },
+  "field-performance": { "checked": "", "by": "", "note": "" },
+  "live-crawl": { "checked": "", "by": "", "note": "" },
+  "analytics-reporting": { "checked": "", "by": "", "note": "" },
+  "ai-visibility": { "checked": "", "by": "", "note": "" },
+  "social-preview": { "checked": "", "by": "", "note": "" },
+  "schema-validators": { "checked": "", "by": "", "note": "" },
+  "accessibility-audit": { "checked": "", "by": "", "note": "" },
+  "content-review": { "checked": "", "by": "", "note": "" },
+  "architecture-review": { "checked": "", "by": "", "note": "" },
+  "security-ops": { "checked": "", "by": "", "note": "" },
+  "editorial-review": { "checked": "", "by": "", "note": "" }
+}

@@ -28,7 +28,7 @@ Tools are MCP servers named `mcp__<server>__<tool>` (respectaso, chrome-devtools
 | 3. Keywords | [PHASE-3-KEYWORDS.md](PHASE-3-KEYWORDS.md) | Baskets, baseline reads, word evidence, hypotheses |
 | 4. Listing | [PHASE-4-LISTING.md](PHASE-4-LISTING.md) | Metadata files, asc plan and apply, screenshots, events, product pages |
 | 5. Measure | [PHASE-5-MEASURE.md](PHASE-5-MEASURE.md) | Weekly record, judging hypotheses, ratings |
-| 6. Visibility | [PHASE-6-VISIBILITY.md](PHASE-6-VISIBILITY.md) | Website, search engines, AI assistant visibility |
+| 6. Visibility | [PHASE-6-VISIBILITY.md](PHASE-6-VISIBILITY.md) | Monthly site, search engine and AI assistant numbers; the method is `thulolab-seo` |
 | 7. Outreach | [PHASE-7-OUTREACH.md](PHASE-7-OUTREACH.md) | Directories, editors, mail |
 | 8. Channels | [PHASE-8-CHANNELS.md](PHASE-8-CHANNELS.md) | Pinterest, Threads, X, TikTok, Shorts, Reddit, GIPHY |
 
@@ -47,6 +47,8 @@ Read [RULES.md](RULES.md) before any outward action. The ones that bite first:
 - Brand in the store name is a per-app decision recorded in `config.md`.
 - Every generated image and PDF goes through `thulolab-ai-marks` first.
 - Every written text uses plain words, no em or en dashes.
+- Every word in a name, subtitle or keyword field has a dated record behind it: where people search it, its popularity and difficulty, the app's current rank, and the top apps with their rating counts (Phase 4 step 1).
+- Store copy is written for the person reading the page. Draft with the `copywriting` skill, edit with `copy-editing`, finish with `clean-user-facing-text` (each if installed). A search phrase appears in copy where the sentence still reads naturally.
 
 Read [FAILURES.md](FAILURES.md) before the first store write of a new app.
 
