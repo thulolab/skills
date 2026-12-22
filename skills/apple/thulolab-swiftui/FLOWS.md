@@ -20,7 +20,7 @@ A rating ask, What's New, a widget tip or an offer all compete for the moment be
 - "Seen", its event and its cap are recorded together when the page is on screen, never when it is picked. An interrupted page is still waiting.
 - A direct launch (widget, notification, link, Siri) goes straight to its destination and shows nothing on the way.
 - A page held back by a purchase or a launch is shown once later, or dropped by rule.
-- Each page carries a token from offer to answer, and every effect (seen, analytics, dismissal) checks it first, so a late callback from a closed page changes nothing.
+- Each page carries a token from offer to answer, and every effect (seen, analytics, dismissal) checks it first, so a late callback from a closed page changes nothing. A timer is a late callback too: a newer link cancels one that is about to open an older destination.
 - A lower page must not use up the slot of an ask that is only waiting for a lock to open. Observed in review: a free player finishing one step a day would never have been asked for a rating.
 - An active purchase outranks a direct launch. Keep the latest destination in memory, open it if the person leaves without buying, drop it if they buy.
 - Synced history merges by the time things happened, not by a device's own counter, and remembers the highest step already settled, so an old copy brings nothing back.

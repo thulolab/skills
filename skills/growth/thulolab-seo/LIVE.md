@@ -11,7 +11,7 @@ The build passing says nothing about what visitors and crawlers receive.
    node .agents/skills/thulolab-seo/scripts/verify-live.mjs https://<site> --expect "/<path>=<new sentence>" --every 15
    ```
 
-   It checks the changed URLs and every 15th sitemap URL: 200 with no redirect, title, one h1, a canonical naming itself, no noindex in the page or header, text present without JavaScript, JSON-LD that parses, and the sentence. For the site it checks robots.txt against 11 crawlers, sitemap duplicates and hosts, and that an invented path answers 404. A crawler the owner blocks on purpose is passed with `--blocked <name>`.
+   It checks the changed URLs and every 15th sitemap URL: 200 with no redirect, title, one h1, a canonical naming itself, translations that are published, no noindex in the page or header, text present without JavaScript, JSON-LD that parses, and the sentence. For the site it checks robots.txt against 11 crawlers, sitemap duplicates and hosts, and that an invented path answers 404. A crawler the owner blocks on purpose is passed with `--blocked <name>`.
 
 3. **Each removed or renamed URL**: one 301 straight to its replacement.
 4. **Sitemap and feeds** list the new pages with today's date and none that wait.

@@ -83,6 +83,10 @@ const checkPage = async (url) => {
   const canonicals = tags(body, "link").filter((tag) => attribute(tag, "rel").toLowerCase() === "canonical");
   if (canonicals.length !== 1) fail(url, `${canonicals.length} canonical links, wanted 1`);
   else if (new URL(attribute(canonicals[0], "href"), url).href !== new URL(url).href) fail(url, `canonical names ${attribute(canonicals[0], "href")}`);
+  for (const tag of tags(body, "link").filter((tag) => attribute(tag, "rel").toLowerCase() === "alternate" && attribute(tag, "hreflang"))) {
+    const target = new URL(attribute(tag, "href"), url);
+    if (target.origin === site && !unique.includes(target.href)) fail(url, `names a ${attribute(tag, "hreflang")} version that is not in the sitemap: ${target.href}`);
+  }
   const robotsMeta = tags(body, "meta").filter((tag) => /^(robots|googlebot|bingbot)$/i.test(attribute(tag, "name"))).map((tag) => attribute(tag, "content")).join(",");
   if (/noindex|none/i.test(robotsMeta)) fail(url, "noindex in a meta tag");
   if (/noindex|none/i.test(headers.get("x-robots-tag") ?? "")) fail(url, "noindex in the X-Robots-Tag header");

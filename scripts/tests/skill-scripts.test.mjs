@@ -117,6 +117,8 @@ test("verify-live", async (t) => {
     ["catches noindex in a header", { header: "noindex" }, [], 1, /X-Robots-Tag/],
     ["catches noindex in the page", { meta: '<meta content="noindex" name="robots">' }, [], 1, /meta tag/],
     ["catches a wrong canonical", { canonical: "/other" }, [], 1, /canonical names/],
+    ["catches a translation that is not published yet", { meta: '<link rel="alternate" hreflang="es" href="/es-later">' }, [], 1, /names a es version/],
+    ["accepts a published translation", { meta: '<link rel="alternate" hreflang="es" href="/b">' }, [], 0, /live ok/],
     ["catches a page empty without JavaScript", { text: "" }, [], 1, /characters of text/],
     ["catches broken JSON-LD", { meta: '<script type="application/ld+json">{bad</script>' }, [], 1, /does not parse/],
     ["catches a blocked bot", { robots: "User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nAllow: /\n" }, [], 1, /blocks GPTBot/],
