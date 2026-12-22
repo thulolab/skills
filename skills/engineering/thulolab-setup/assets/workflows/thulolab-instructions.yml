@@ -1,0 +1,14 @@
+name: thulolab-instructions
+on:
+  pull_request:
+  push:
+    branches: [main, master, dev]
+permissions:
+  contents: read
+jobs:
+  instructions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run thulolab-instructions
+        run: sh .thulolab/bin/thulolab-instructions --tracked

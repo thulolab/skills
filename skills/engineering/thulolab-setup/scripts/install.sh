@@ -4,6 +4,7 @@ set -eu
 dry_run=0
 mode=strict
 with_ts=0
+only_instructions=0
 floor=""
 repo_arg=""
 changes=0
@@ -14,7 +15,7 @@ die() {
 }
 
 usage() {
-  printf 'usage: install.sh [--ratchet | --strict] [--ts] [--floor X.Y] [--repo DIR] [--dry-run]\n' >&2
+  printf 'usage: install.sh [--instructions | --ratchet | --strict] [--ts] [--floor X.Y] [--repo DIR] [--dry-run]\n' >&2
   exit 2
 }
 
@@ -22,6 +23,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --ratchet) mode=ratchet ;;
     --strict) mode=strict ;;
+    --instructions) only_instructions=1 ;;
     --ts) with_ts=1 ;;
     --dry-run) dry_run=1 ;;
     --floor) shift; [ $# -gt 0 ] || usage; floor=$1 ;;
@@ -121,6 +123,7 @@ project_floor() {
 install_tools() {
   put "$guardrails/scripts/thulolab-check" .thulolab/bin/thulolab-check x
   put "$guardrails/scripts/thulolab-ratchet" .thulolab/bin/thulolab-ratchet x
+  put "$guardrails/scripts/thulolab-instructions" .thulolab/bin/thulolab-instructions x
   put "$guardrails/sgconfig.yml" .thulolab/sgconfig.yml -
   for rule in "$guardrails"/rules/*.yml; do
     put "$rule" ".thulolab/rules/$(basename "$rule")" -
@@ -135,7 +138,7 @@ install_tools() {
   if [ "$with_ts" -eq 1 ]; then
     put "$guardrails/assets/eslint.config.mjs" .thulolab/eslint.config.mjs -
   fi
-  version=$( (cd "$guardrails" && cat scripts/thulolab-check scripts/thulolab-ratchet sgconfig.yml rules/*.yml; [ "$with_ts" -eq 0 ] || cat assets/eslint.config.mjs) | digest | cut -c1-12)
+  version=$( (cd "$guardrails" && cat scripts/thulolab-check scripts/thulolab-ratchet scripts/thulolab-instructions sgconfig.yml rules/*.yml; [ "$with_ts" -eq 0 ] || cat assets/eslint.config.mjs) | digest | cut -c1-12)
   put_text "thulolab-guardrails $version" .thulolab/VERSION -
 }
 
@@ -283,14 +286,23 @@ append_gitignore() {
   done < "$assets/gitignore-lines.txt"
 }
 
-install_tools
-install_config
-install_hooks
-install_workflow
-install_eslint_root
-merge_claude_settings
-append_gitignore
-install_ratchet
+install_instructions() {
+  put "$guardrails/scripts/thulolab-instructions" .thulolab/bin/thulolab-instructions x
+  put "$assets/workflows/thulolab-instructions.yml" .github/workflows/thulolab-instructions.yml -
+}
+
+if [ "$only_instructions" -eq 1 ]; then
+  install_instructions
+else
+  install_tools
+  install_config
+  install_hooks
+  install_workflow
+  install_eslint_root
+  merge_claude_settings
+  append_gitignore
+  install_ratchet
+fi
 
 if [ "$changes" -eq 0 ]; then
   printf 'no changes\n'

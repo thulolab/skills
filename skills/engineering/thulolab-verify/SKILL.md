@@ -3,7 +3,7 @@ name: thulolab-verify
 description: "Verification of iOS work: one build, tests chosen by what changed, one existing simulator, argent e2e per acceptance criterion, Duo postures, reviewed baselines, two green passes. Use when about to say a change is done, when running tests, when writing or replaying an e2e, or when choosing a simulator."
 ---
 
-Done means evidence. Read `.agents/skills/principle-prove-it-works/SKILL.md` (pstack, user-invoked, so read it rather than call it) for the posture: run the real artifact, read the real value. This skill adds the iOS delta: how much to run, which simulator, which commands, what counts as green.
+Done means evidence. Read `.agents/skills/principle-prove-it-works/SKILL.md`, or call the Skill tool with `pstack:principle-prove-it-works` where that file is missing, for the posture: run the real artifact, read the real value. This skill adds the iOS delta: how much to run, which simulator, which commands, what counts as green.
 
 ## How much to run
 

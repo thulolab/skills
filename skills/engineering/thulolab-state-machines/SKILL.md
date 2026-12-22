@@ -26,7 +26,7 @@ Leave these as they are: a single sheet's `isPresented`, one optional cleared by
 
 ## Build
 
-Run these steps for a new machine. Call the Skill tool with `tdd` to drive the tests. When the shape is unclear, ask the user to run pstack's `principle-model-the-domain`, a user-invoked skill.
+Run these steps for a new machine. Call the Skill tool with `tdd` to drive the tests. When the shape is unclear, read `.agents/skills/principle-model-the-domain/SKILL.md`, or call the Skill tool with `pstack:principle-model-the-domain` where that file is missing.
 
 1. **Confirm it is a machine.** Two or more flags that must stay in sync, an async wait, or a phase. Done when you can name the states in nouns.
 2. **Write the table before the code.** List states, events and effects, then one row per (state, event) pair. Done when every cell holds a destination or "refused, stays", and every state has an event that leaves it.

@@ -1,6 +1,6 @@
 # Upstream skills
 
-Upstream skills are live dependencies: never copied into the pack, never edited. Pstack skills and several of Matt's skills are user-invoked, so a thulolab skill reads their `SKILL.md` from `.agents/skills` and follows it. It does not call them with the Skill tool.
+Upstream skills are live dependencies: never copied into the pack, never edited. The copies installed below mark pstack and several of Matt's skills as user-invoked, so a thulolab skill reads their `SKILL.md` from `.agents/skills`. In a repo with the pstack plugin and no copies, call `pstack:<name>` with the Skill tool.
 
 Run from the repo root.
 
@@ -27,7 +27,7 @@ sh "$SKILL_DIR/scripts/apple-skills.sh"
 The script, in order:
 
 1. `xcrun agent skills export --output-dir "$PWD/.agents/skills" --replace-existing`. The output directory must be absolute: a relative path resolved to `/.agents/skills` and failed on Xcode 27.2 (27B52).
-2. Copies the plugin-only skills from `$(xcrun agent plugin path --plugin-format claude)/skills` into `.agents/skills`: the three `accessibility-*-specialist` skills, `translation` and `translation-coordinator`.
+2. Copies the plugin-only skills from `$(xcrun agent plugin path --plugin-format claude)/skills` into `.agents/skills`: `accessibility-voiceover-specialist`, `accessibility-dynamic-type-specialist`, `accessibility-sufficient-contrast-specialist`, `translation` and `translation-coordinator`.
 3. Writes `.agents/skills/.xcode-build` with the `xcodebuild -version` output.
 4. Links these into `.claude/skills`: swiftui-specialist, swiftui-whats-new-27, app-intents-specialist, app-intents-whats-new-27, modernize-tests, xctrace, device-interaction, the three accessibility skills, translation and translation-coordinator.
 
@@ -70,6 +70,9 @@ These globally installed skills are called by name when present. Setup never cop
 | `superwall-framework` | thulolab-apple-ecosystem (SKILL.md, COMMERCE.md), thulolab-swiftui FRAMEWORKS-APP.md | building Superwall surfaces: paywalls, onboarding, offers, as React code | read Superwall's docs link instead |
 | `superwall` | the same files | account and CLI tasks: apps, products, entitlements, campaigns, analytics | use the `superwall` CLI help |
 | `ios-aso-copilot` | thulolab-aso (SKILL.md, PHASE-3, PHASE-5, scaffold config.md) | rank ledger, collect, export, due and judge scripts | tell the owner and skip the steps that need its scripts |
+| `argent-create-e2e`, `argent-targets`, `argent-ui-testing`, `argent-profiler` | thulolab-verify and the apple skills | driving, recording and profiling an app | call argent's `get-skill` tool with the name |
+| `animate`, `improve-animations` | thulolab-swiftui MOTION.md | building and auditing motion | follow MOTION.md alone |
+| `openaeo:openaeo` | thulolab-seo AEO.md | the AI answer audit | tell the owner and skip the audit |
 | `reverse-engineer-anything` (REA) with Ghidra 12.2+ | thulolab-teardown (SKILL.md, DECODE.md, MAPS.md) | static decode of a decrypted rival IPA, with Ghidra checkpoints | the teardown asks the owner and installs on a yes; setup leaves it out |
 
 Apple skills that live in the Xcode plugin and not in the plain export are called when the skill list shows them: `app-resizability` (thulolab-swiftui LAYOUT-AND-DUO.md), `audit-xcode-security-settings` (FRAMEWORKS-AI-SYSTEM.md) and the three accessibility audit skills (ACCESSIBILITY-L10N.md).
@@ -82,12 +85,10 @@ Pinned third party: the ai-marks service is guillaumemeyer/watermarks-remover ta
 
 - `jq -r '.skills | keys[]' skills-lock.json` lists every name from the first two commands and the thulolab skills.
 - `.agents/skills/.xcode-build` matches `xcodebuild -version`.
-- This loop prints nothing:
-
-```bash
-for link in .claude/skills/*; do [ -f "$link/SKILL.md" ] || echo "broken: $link"; done
-```
+- `sh .thulolab/bin/thulolab-instructions` exits 0: it fails on a link in `.claude/skills` with no `SKILL.md`.
 
 ## Refresh
+
+`sh "$SKILL_DIR/scripts/check-vendored.sh"` exits 1 and names each `thulolab-*` copy that differs from the pack.
 
 `npx skills update` skips skills added upstream after the first `add`. Re-run the `add` commands above to pick those up. Re-run the Apple script after `xcodebuild -version` changes.

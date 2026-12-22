@@ -25,6 +25,8 @@ Exit codes: 0 clean, 1 findings, 2 the check itself could not run (missing `ast-
 
 Options: `--repo DIR` (default: git root, or `$SRCROOT` for `--build`), `--config FILE` (default `.thulolab/config.json`; missing means the defaults below), `--counts` (print `file rule count` for the ratchet).
 
+`scripts/thulolab-instructions` checks CLAUDE.md, AGENTS.md, `.claude` rules, commands and agents: dead skill links, named paths, package scripts and make targets that do not exist, and an always-loaded file over 8,000 bytes. `--tracked` skips what git does not track.
+
 Config (`iosFloor`, `languages`, `exempt`, `ratchet`) and the ratchet for old repos are in [RATCHET.md](RATCHET.md).
 
 Xcode: the script adds `/opt/homebrew/bin` and `/usr/local/bin` to `PATH` because Xcode starts script phases with a short one. Before relying on the phase, check at use time whether the `ENABLE_USER_SCRIPT_SANDBOXING` build setting stops it reading the repo (Xcode build settings reference), and build once to see the rows appear in the issue navigator.

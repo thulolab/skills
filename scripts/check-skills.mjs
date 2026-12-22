@@ -103,6 +103,19 @@ for (const file of files.filter((file) => /\/skills\/[^/]+\/[^/]+\/scripts\/[^/]
   if (!mentioned) fail(file, "no page or script in the skill names it, so nobody will run it");
 }
 
+const upstreamFile = files.find((file) => file.endsWith("/thulolab-setup/UPSTREAM.md"));
+if (upstreamFile) {
+  const upstream = readFileSync(upstreamFile, "utf8");
+  const packNames = new Set(skillFiles.map((file) => basename(dirname(file))));
+  const known = (name) => packNames.has(name) || new RegExp(`(?<![\\w:-])${name}(?![\\w:-])`).test(upstream);
+  for (const file of files.filter((file) => file.endsWith(".md") && file.includes("/skills/"))) {
+    const text = readFileSync(file, "utf8");
+    const called = [...text.matchAll(/Skill tool with ((?:(?:, and |, | and | or )?(?:with )?`[a-z0-9:-]+`)+)/g)].flatMap(([, list]) => [...list.matchAll(/`([^`]+)`/g)].map(([, name]) => name));
+    const read = [...text.matchAll(/\.agents\/skills\/([a-z0-9-]+)\/SKILL\.md/g)].map(([, name]) => name);
+    for (const name of new Set([...called, ...read])) if (!known(name.replace(/^pstack:/, ""))) fail(file, `calls the skill ${name}, which is not in the pack or in UPSTREAM.md`);
+  }
+}
+
 const readmeFile = join(root, "README.md");
 if (existsSync(readmeFile)) {
   const readme = readFileSync(readmeFile, "utf8");

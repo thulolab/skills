@@ -1,0 +1,152 @@
+#!/bin/sh
+set -eu
+LC_ALL=C
+export LC_ALL
+
+limit_bytes=8000
+repo=""
+tracked=0
+
+usage() {
+  printf 'usage: thulolab-instructions [--tracked] [--repo DIR]\n' >&2
+  exit 2
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --tracked) tracked=1 ;;
+    --repo) shift; [ $# -gt 0 ] || usage; repo=$1 ;;
+    *) usage ;;
+  esac
+  shift
+done
+
+[ -n "$repo" ] || repo=$(git rev-parse --show-toplevel 2>/dev/null) || { printf 'thulolab-instructions: not a git repository\n' >&2; exit 2; }
+cd "$repo" || exit 2
+git rev-parse --git-dir >/dev/null 2>&1 || { printf 'thulolab-instructions: not a git repository: %s\n' "$repo" >&2; exit 2; }
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+trap 'exit 2' INT TERM HUP
+tab=$(printf '\t')
+
+report() {
+  printf '%s:%s: error: [%s] %s\n' "$1" "$2" "$3" "$4" >> "$work/report.txt"
+}
+: > "$work/report.txt"
+
+find . \( -name .git -o -name node_modules -o -name Pods -o -name .build -o -name build -o -name DerivedData \
+  -o -name vendor -o -name worktrees -o -name .worktrees -o -name .agents -o -name assets \) -prune \
+  -o \( -name CLAUDE.md -o -name AGENTS.md -o -path '*/.claude/rules/*.md' -o -path '*/.claude/commands/*.md' \
+  -o -path '*/.claude/agents/*.md' -o -path '*/.claude/skills/*/SKILL.md' \) -type f -print \
+  | sed 's|^\./||' | sort > "$work/files.lst"
+
+find . \( -name .git -o -name node_modules -o -name Pods -o -name .build -o -name build -o -name DerivedData \
+  -o -name vendor -o -name worktrees -o -name .worktrees \) -prune \
+  -o -path '*/.claude/skills/*' -type l -print | sed 's|^\./||' | sort > "$work/links.lst"
+
+if [ "$tracked" -eq 1 ]; then
+  git -c core.quotePath=false ls-files -c | sort > "$work/index.lst"
+  for list in files links; do
+    comm -12 "$work/index.lst" "$work/$list.lst" > "$work/$list.kept"
+    mv "$work/$list.kept" "$work/$list.lst"
+  done
+fi
+
+git ls-files -c -o --exclude-standard | grep -E '(^|/)package\.json$' > "$work/packages.lst" || true
+git ls-files -c -o --exclude-standard | grep -E '(^|/)(GNUmakefile|Makefile|makefile)$' > "$work/makefiles.lst" || true
+
+while IFS= read -r link; do
+  [ -f "$link/SKILL.md" ] || report "$link" 1 dead-skill-link "points at $(readlink "$link"), which has no SKILL.md. Reinstall the skill or delete the link."
+done < "$work/links.lst"
+
+always_loaded=0
+while IFS= read -r file; do
+  case "$file" in
+    CLAUDE.md|AGENTS.md|*/CLAUDE.md|*/AGENTS.md) ;;
+    .claude/rules/*|*/.claude/rules/*)
+      if awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } /^paths:/ { found = 1 } END { exit !found }' "$file"; then continue; fi ;;
+    *) continue ;;
+  esac
+  size=$(wc -c < "$file" | tr -d ' ')
+  always_loaded=$((always_loaded + size))
+  [ "$size" -le "$limit_bytes" ] || report "$file" 1 instruction-budget "$size bytes load in every session, the limit is $limit_bytes. Move the detail to a skill or a check."
+done < "$work/files.lst"
+
+cat > "$work/refs.awk" <<'AWK'
+function emit(kind, value) { printf "%s\t%d\t%s\t%s\n", FILENAME, FNR, kind, value }
+function command(text,    word, count) {
+  sub(/^[ \t$]+/, "", text)
+  count = split(text, word, /[ \t]+/)
+  if (word[1] ~ /^(npm|bun|pnpm|yarn)$/ && word[2] == "run" && word[3] ~ /^[A-Za-z0-9:_-]+$/) emit("script", word[3])
+  if (word[1] == "make" && word[2] == "-C" && word[4] ~ /^[A-Za-z0-9_-]+$/) emit("make", word[3] "/" word[4])
+  else if (word[1] == "make" && count == 2 && word[2] ~ /^[A-Za-z0-9_-]+$/) emit("make", word[2])
+}
+FNR == 1 { fenced = 0 }
+/^[ \t>]*(```|~~~)/ { fenced = !fenced; next }
+fenced { command($0); next }
+{
+  rest = $0
+  while (match(rest, /\]\([^)# \t]+/)) {
+    emit("link", substr(rest, RSTART + 2, RLENGTH - 2))
+    rest = substr(rest, RSTART + RLENGTH)
+  }
+  count = split($0, part, "`")
+  for (i = 2; i <= count; i += 2) {
+    span = part[i]
+    command(span)
+    sub(/:[0-9]+(-[0-9]+)?$/, "", span)
+    if (span ~ /^[A-Za-z0-9._][A-Za-z0-9._\/-]*$/ && span ~ /\//) emit("path", span)
+  }
+}
+AWK
+
+: > "$work/refs.tsv"
+if [ -s "$work/files.lst" ]; then
+  tr '\n' '\0' < "$work/files.lst" | xargs -0 awk -f "$work/refs.awk" > "$work/refs.tsv"
+fi
+
+ignored() { git check-ignore -q -- "$1" 2>/dev/null; }
+
+while IFS="$tab" read -r file line kind value; do
+  here=$(dirname "$file")
+  scope=${here%%/.claude*}
+  case "$scope" in .claude*) scope=. ;; esac
+  case "$kind" in
+    link)
+      case "$value" in http:*|https:*|mailto:*|/*|*'<'*|*'{'*) continue ;; esac
+      if [ -e "$here/$value" ] || [ -e "$scope/$value" ] || ignored "$here/$value"; then continue; fi
+      report "$file" "$line" missing-path "links to $value, which does not exist." ;;
+    path)
+      if [ -e "$value" ] || [ -e "$here/$value" ] || [ -e "$scope/$value" ]; then continue; fi
+      first=${value%%/*}
+      if [ -d "$scope/$first" ]; then base=$scope; elif [ -d "$first" ]; then base=.; else continue; fi
+      if ignored "$base/$value"; then continue; fi
+      report "$file" "$line" missing-path "names $value, which does not exist." ;;
+    script)
+      found=0
+      while IFS= read -r package; do
+        if tr '\n' ' ' < "$package" | grep -qE "\"scripts\"[[:space:]]*:[[:space:]]*\{[^}]*\"$value\"[[:space:]]*:"; then found=1; break; fi
+      done < "$work/packages.lst"
+      [ "$found" -eq 1 ] || report "$file" "$line" missing-command "runs the script $value, which no package.json has." ;;
+    make)
+      target=${value##*/}
+      folder=""
+      case "$value" in */*) folder=${value%/*} ;; esac
+      found=0
+      while IFS= read -r makefile; do
+        if [ -n "$folder" ] && [ "$(dirname "$makefile")" != "$folder" ]; then continue; fi
+        if grep -qE "^([A-Za-z0-9_.-]+ +)*$target( +[A-Za-z0-9_.-]+)*[[:space:]]*:" "$makefile"; then found=1; break; fi
+      done < "$work/makefiles.lst"
+      [ "$found" -eq 1 ] || report "$file" "$line" missing-command "runs make $value, which no Makefile has." ;;
+  esac
+done < "$work/refs.tsv"
+
+errors=$(wc -l < "$work/report.txt" | tr -d ' ')
+if [ "$errors" -gt 0 ]; then
+  sort -u "$work/report.txt"
+  printf 'thulolab-instructions: %s error(s).\n' "$(sort -u "$work/report.txt" | wc -l | tr -d ' ')" >&2
+  exit 1
+fi
+printf 'instructions ok: %s files, %s bytes always loaded, %s skill links, %s references\n' \
+  "$(wc -l < "$work/files.lst" | tr -d ' ')" "$always_loaded" "$(wc -l < "$work/links.lst" | tr -d ' ')" "$(wc -l < "$work/refs.tsv" | tr -d ' ')"

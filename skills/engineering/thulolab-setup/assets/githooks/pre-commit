@@ -6,6 +6,9 @@ cd "$root" || exit 2
 if [ -f .thulolab/bin/thulolab-check ]; then
   sh .thulolab/bin/thulolab-check --staged || exit $?
 fi
+if [ -f .thulolab/bin/thulolab-instructions ]; then
+  sh .thulolab/bin/thulolab-instructions --tracked || exit $?
+fi
 for hook in .githooks/pre-commit.d/*; do
   [ -f "$hook" ] && [ -x "$hook" ] || continue
   "$hook" "$@" || exit $?

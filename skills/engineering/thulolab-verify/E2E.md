@@ -114,4 +114,4 @@ A failed `launch:` is `errored` and is a verdict about the app: report it, do no
 
 - Start recording before the first launch: recording is not retroactive. Load `argent-create-e2e` before the first launch when a saved test may be needed.
 - Videos go through `argent-ui-testing`. On a foldable, start on the panel you need: the video keeps the starting size.
-- Profiling is not part of this skill's seven steps. Call the Skill tool with `argent-profiler` when a change is about speed.
+- Profile for speed in step 7 of [SKILL.md](SKILL.md), outside a recording.

@@ -7,6 +7,7 @@
 | `--ratchet` | Config `ratchet` points at `.thulolab/baseline.json`; runs `thulolab-ratchet --init` when there is no baseline. |
 | `--strict` | Config `ratchet` is `null`. The default. |
 | `--ts` | Adds `ts` to `languages` (`python` and `shell` are always on), copies `eslint.config.mjs` into `.thulolab/`, and writes a root `eslint.config.mjs` that re-exports it when the repo has none. |
+| `--instructions` | Installs only `thulolab-instructions` and its workflow, for a repo without the other checks. |
 | `--floor X.Y` | Sets `iosFloor` instead of reading `project.yml`. Without a `project.yml` the floor is 27.0. |
 | `--repo DIR` | Target repo instead of the working directory. |
 | `--dry-run` | Prints what it would write and writes nothing. |
@@ -17,15 +18,15 @@ The config is written only when absent. Edit `.thulolab/config.json` by hand aft
 
 | Path | Content |
 |---|---|
-| `.thulolab/bin/thulolab-check`, `thulolab-ratchet` | The checks, copied from `thulolab-guardrails`. |
+| `.thulolab/bin/thulolab-check`, `thulolab-ratchet`, `thulolab-instructions` | The checks, copied from `thulolab-guardrails`. |
 | `.thulolab/sgconfig.yml`, `.thulolab/rules/` | The ast-grep rules. A rule the pack removed is removed here. |
 | `.thulolab/VERSION` | `thulolab-guardrails` plus a 12 character hash of the installed sources. It changes only when the sources change. |
 | `.thulolab/config.json` | `iosFloor`, `languages`, `exempt`, `ratchet`. |
-| `.githooks/pre-commit` | `thulolab-check --staged`, then each executable in `pre-commit.d/`. |
+| `.githooks/pre-commit` | `thulolab-check --staged`, `thulolab-instructions --tracked`, then each executable in `pre-commit.d/`. |
 | `.githooks/commit-msg` | Rejects a Co-Authored-By line naming an AI tool, a Generated with line and the robot emoji, then runs `commit-msg.d/`. |
 | `.githooks/pre-push` | Runs `git lfs pre-push` when the repo uses LFS, then each executable in `pre-push.d/`. Stdin is read once and replayed to each. |
 | `.githooks/post-checkout`, `post-commit`, `post-merge` | LFS stubs, written only when LFS is in use or an existing hook of that name was kept. |
-| `.github/workflows/thulolab-check.yml` | Ubuntu job: installs `@ast-grep/cli` and `jq`, runs `thulolab-check --all`. For TypeScript it runs `npm ci` when `package-lock.json` exists. |
+| `.github/workflows/thulolab-check.yml` | Ubuntu job: installs `@ast-grep/cli` and `jq`, runs `thulolab-check --all` and `thulolab-instructions --tracked`. For TypeScript it runs `npm ci` when `package-lock.json` exists. |
 | `.claude/settings.json` | Merged with `jq`: `extraKnownMarketplaces.thulolab` (github `thulolab/skills`) and `enabledPlugins["thulolab@thulolab"]`. Existing keys win. |
 | `.gitignore` | `.logs/`, `.scratch/`, `.argent/recordings/`, `.argent/e2e-artifacts/`, each added once. |
 
