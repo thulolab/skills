@@ -36,7 +36,7 @@ export function counts(findings: Finding[]): Baseline {
   return table;
 }
 
-export function judge(findings: Finding[], baseline: Baseline, ran: Set<string> | string[], scope: Set<string> | null = null) {
+export function judge(findings: Finding[], baseline: Baseline, ran: Set<string> | string[], scope: Set<string> | null = null, held: Set<string> = new Set()) {
   const ranSet = ran instanceof Set ? ran : new Set(ran);
   const grouped = new Map<string, string[]>();
   for (const [rule, where, message] of findings) {
@@ -62,7 +62,7 @@ export function judge(findings: Finding[], baseline: Baseline, ran: Set<string> 
   for (const rule of Object.keys(baseline).sort()) {
     if (!ranSet.has(rule)) continue;
     for (const where of Object.keys(baseline[rule]).sort()) {
-      if (scope && !scope.has(where)) continue;
+      if (held.has(where) || (scope && !scope.has(where))) continue;
       const allowed = baseline[rule][where];
       const actual = grouped.get(rule + "\0" + where)?.length ?? 0;
       if (actual < allowed) stale.push([rule, "seo/baseline.json", where + " fails " + rule + " " + actual + " time(s), the baseline allows " + allowed + ". Lower it with --prune-baseline; the file only shrinks."]);
@@ -77,13 +77,13 @@ export function writeBaseline(path: string, findings: Finding[], elsewhere: Base
   return Object.values(table).reduce((sum, places) => sum + Object.values(places).reduce((a, b) => a + b, 0), 0);
 }
 
-export function pruneBaseline(path: string, baseline: Baseline, findings: Finding[], elsewhere: Baseline = {}): number {
+export function pruneBaseline(path: string, baseline: Baseline, findings: Finding[], elsewhere: Baseline = {}, held: Set<string> = new Set()): number {
   const table = counts(findings);
   const pruned: Baseline = { ...elsewhere };
   for (const [rule, places] of Object.entries(baseline)) {
     if (rule in elsewhere) continue;
     for (const [where, allowed] of Object.entries(places)) {
-      const actual = Math.min(allowed, table[rule]?.[where] ?? 0);
+      const actual = held.has(where) ? allowed : Math.min(allowed, table[rule]?.[where] ?? 0);
       if (actual) {
         pruned[rule] ??= {};
         pruned[rule][where] = actual;

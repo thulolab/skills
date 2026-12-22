@@ -55,6 +55,15 @@ test("files: write, prune and growth", () => {
   assert.deepEqual(JSON.parse(readFileSync(path, "utf8")), { "md.depth": { "content/a.md": 1 } });
 });
 
+test("a gap recorded for an article still waiting for its date is neither stale nor pruned", () => {
+  const baseline = { "jsonld.faq": { "/held/": 1, "/live/": 1 } };
+  const held = new Set(["/held/"]);
+  assert.deepEqual(state.judge([], baseline, new Set(["jsonld.faq"]), null, held).stale.map((s) => s[2].split(" ")[0]), ["/live/"]);
+  const path = join(mkdtempSync(join(tmpdir(), "kit-held-")), "baseline.json");
+  assert.equal(state.pruneBaseline(path, baseline, [], {}, held), 1);
+  assert.deepEqual(JSON.parse(readFileSync(path, "utf8")), { "jsonld.faq": { "/held/": 1 } });
+});
+
 test("files: growth against a ref", () => {
   const repo = mkdtempSync(join(tmpdir(), "kit-growth-"));
   const run = (...args) => execFileSync(args[0], args.slice(1), { cwd: repo, stdio: "pipe" });

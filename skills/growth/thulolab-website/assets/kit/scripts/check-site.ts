@@ -241,7 +241,7 @@ function main(): number {
     if (!/^Allow:\s*\/\s*$/m.test(robots)) problems.push("robots.txt does not allow crawling.");
     if (!robots.includes("Sitemap: " + ORIGIN + "/sitemap.xml")) problems.push("robots.txt does not point at the sitemap.");
   }
-  const recorded = judge(dashes, readJson<Baseline>(join(ROOT, "seo/content-baseline.json"), {}), new Set(["copy.dashes"]));
+  const recorded = judge(dashes, readJson<Baseline>(join(ROOT, "seo/content-baseline.json"), {}), new Set(["copy.dashes"]), null, new Set(heldPaths));
   problems.push(...[...recorded.errors, ...recorded.stale].map(([, , message]) => message));
   problems.push(...styleErrors(root));
   problems.push(...headerErrors(root));

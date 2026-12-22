@@ -14,6 +14,7 @@ import { baselineGrowth, judge, manualFindings, pruneBaseline, readJson, writeBa
 import { ROOT, loadSources, stagedTexts, todayIso } from "./lib/content-text.ts";
 import type { Ctx, Pair } from "./lib/content-types.ts";
 import { CONFIG, ruleOff, siteEnv } from "../site/lib/site-config.ts";
+import { heldUrls } from "../site/lib/release.ts";
 
 const REPO = resolve(ROOT, "..");
 const SEO = resolve(ROOT, "seo");
@@ -164,6 +165,7 @@ export function checkContent(argv: string[] = process.argv.slice(2), base: Conte
     found.push(...runPageRules(ctx, only));
     for (const r of [...PAGE_RULES, ...SITE_RULES]) if (!only || only.has(r.id)) ran.add(r.id);
   }
+  const held = heldUrls(root, ctx.today);
   const full = scope === null && !opts.staged && !opts.sourceOnly && !only && checkPages;
   if (opts.stats) {
     printStats(found, ctx);
@@ -179,12 +181,12 @@ export function checkContent(argv: string[] = process.argv.slice(2), base: Conte
       const n = writeBaseline(baselineFile, found, elsewhere);
       console.log("wrote seo/" + BASELINE_FILE + ": " + n + " violations recorded");
     } else {
-      const n = pruneBaseline(baselineFile, baseline, found, elsewhere);
+      const n = pruneBaseline(baselineFile, baseline, found, elsewhere, held);
       console.log("pruned seo/" + BASELINE_FILE + ": " + n + " violations removed");
     }
     return 0;
   }
-  const { errors, stale, tolerated } = judge(found, baseline, ran, scope);
+  const { errors, stale, tolerated } = judge(found, baseline, ran, scope, held);
   const warnings: [string, string, string][] = [];
 
   if (opts.manual && !opts.staged && !only && !opts.skipManual) {

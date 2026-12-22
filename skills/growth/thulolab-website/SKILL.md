@@ -14,7 +14,7 @@ A site's `kit.lock.json` lists every kit file it holds with its hash, and **drif
 1. Have a git checkout with `website/package.json` for the Astro site, and `thulolab-seo` installed beside this skill: install seeds `seo/attestations.json` and `seo/checklist/` from it when they are missing.
 2. Run `node <this skill>/scripts/install.mjs website` from the repo root. With no `site.config.json` it writes the example and exits 1. Fill every key from [CONFIG.md](CONFIG.md), then run it again.
 3. Act on every line it prints. It copies the kit and hooks, seeds what is missing under `seo/`, `tools/data/` and `wrangler.jsonc` (its `seeded` line lists each file), sets the package scripts, writes `kit.lock.json` and points `core.hooksPath` at `.githooks`. Site files outside the kit stay as they are.
-4. On a site that already has failures, adopt the baseline (`thulolab-seo`, GATE.md, Baseline).
+4. On a site that already has failures, adopt the baseline (`thulolab-seo`, GATE.md, Baseline). With articles waiting for a date, write it from a build with `<envPrefix>_TODAY` set to the day `scripts/last-release.ts` prints, so their known gaps are in it too.
 5. Wire the deploy and the shared cron: [DEPLOY.md](DEPLOY.md).
 
 Done when all hold: `install.mjs --check website` prints PASS, `git config core.hooksPath` prints `.githooks`, `bun run verify` exits 0 and names page counts above zero, and `kit.lock.json` is committed with the kit files.
