@@ -30,7 +30,13 @@ cd "$(mktemp -d)" && claude -p "<prompt> Answer as you would for a user asking t
 - One sample per prompt shows a direction. Take 3 for the 10 prompts closest to buying.
 - After saving, open every answer file: it holds the prompt, a whole answer and its sources. Observed: some saved files were corrupt and had been scored.
 
-Done when each prompt and engine pair has a readable file or a "not run" line with the reason.
+Done when this exits 0:
+
+```bash
+node .agents/skills/thulolab-seo/scripts/check-answers.mjs aeo --answers answers-<date> --since <last run's prompts.md>
+```
+
+It fails on a missing answer without a reason, a stub, one answer saved under two ids, raw response data, a session token, a reworded prompt, and answers nobody scored. Give the reason for a gap in `<engine>/not-run.md`, one `- p07: <reason>` line each.
 
 ## 3. Score
 
@@ -51,7 +57,7 @@ Split every count by engine, language, prompt type, and category against buyer w
 
 Engines differ, so read each one's sources (observed): ChatGPT returns aggregators, app sites, YouTube, Reddit and Google Play. Claude returns almost only App Store listings and weighs the name and first line, so its fix is often the listing, which belongs to `thulolab-aso`.
 
-Done when the report's scoreboard totals equal the number of answer files.
+Done when `check-answers.mjs` exits 0 again after scoring and the report's totals equal the counts it prints.
 
 ## 4. Wrong facts
 

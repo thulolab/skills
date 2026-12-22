@@ -1,7 +1,37 @@
 #!/bin/sh
 command -v jq >/dev/null 2>&1 || exit 0
-command=$(jq -r '.tool_input.command // empty' 2>/dev/null) || exit 0
+payload=$(cat)
+command=$(printf '%s' "$payload" | jq -r '.tool_input.command // empty' 2>/dev/null) || exit 0
+tool=$(printf '%s' "$payload" | jq -r '.tool_name // empty' 2>/dev/null)
+
+refuse_second_boot() {
+  target=$1
+  case "$target" in
+    '$(cat '*')')
+      file=${target#'$(cat '}
+      file=${file%)}
+      case "$file" in /*) ;; *) file="$(printf '%s' "$payload" | jq -r '.cwd // "."')/$file" ;; esac
+      target=$(cat "$file" 2>/dev/null) ;;
+  esac
+  command -v xcrun >/dev/null 2>&1 || exit 0
+  booted=$(xcrun simctl list devices booted 2>/dev/null | grep '(Booted)')
+  [ -n "$booted" ] || exit 0
+  [ -n "$target" ] && printf '%s' "$booted" | grep -qF "$target" && exit 0
+  printf 'Blocked: one simulator at a time on this machine, and this is booted:\n%s\nUse it, wait for it, or if this session booted it, shut it down first. Pass a literal UDID so the check can match it. See SIMULATORS.md in thulolab-verify.\n' "$booted" >&2
+  exit 2
+}
+
+if [ "$tool" = mcp__argent__boot-device ]; then
+  udid=$(printf '%s' "$payload" | jq -r '.tool_input.udid // empty')
+  [ -n "$udid" ] || exit 0
+  refuse_second_boot "$udid"
+fi
+
 [ -n "$command" ] || exit 0
-printf '%s\n' "$command" | awk -f "$(dirname "$0")/guard-bash.awk"
-[ "$?" -eq 3 ] && exit 2
+found=$(printf '%s\n' "$command" | awk -f "$(dirname "$0")/guard-bash.awk")
+case $? in
+  3) exit 2 ;;
+  4) jq -n --arg reason "$found" '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: $reason}}' ;;
+  5) refuse_second_boot "$found" ;;
+esac
 exit 0

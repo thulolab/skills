@@ -66,6 +66,43 @@ while IFS="$tab" read -r want command; do
   fi
 done < "$here/guard-cases.tsv"
 
+mkdir -p "$tmp/bin" "$tmp/work/.logs"
+printf '%s\n' '#!/bin/sh' '[ -n "${STUB_BOOTED:-}" ] && echo "    Test Phone ($STUB_BOOTED) (Booted)"' 'exit 0' > "$tmp/bin/xcrun"
+chmod +x "$tmp/bin/xcrun"
+sim_a=AAAAAAAA-0000-4000-8000-000000000001
+sim_b=BBBBBBBB-0000-4000-8000-000000000002
+printf '%s\n' "$sim_a" > "$tmp/work/.logs/sim.udid"
+
+sim_guard() {
+  jq -n --arg command "$2" --arg cwd "$tmp/work" '{tool_name: "Bash", tool_input: {command: $command}, cwd: $cwd}' |
+    STUB_BOOTED="$1" PATH="$tmp/bin:$PATH" sh "$hooks/guard-bash.sh" 2> "$tmp/guard.err" > "$tmp/guard.out"
+}
+
+decision() {
+  jq -r '.hookSpecificOutput.permissionDecision // empty' "$tmp/guard.out"
+}
+
+while IFS="$tab" read -r want booted command; do
+  [ -n "$want" ] || continue
+  case "$booted" in a) booted=$sim_a ;; *) booted="" ;; esac
+  command=$(printf '%s' "$command" | sed "s/SIM_A/$sim_a/g; s/SIM_B/$sim_b/g")
+  sim_guard "$booted" "$command"
+  code=$?
+  case "$want" in
+    block) expect_equal "sim blocks: $command" "2" "$code"
+      expect_true "sim names the booted one: $command" grep -q "$sim_a" "$tmp/guard.err" ;;
+    ask) expect_equal "sim asks: $command" "0 ask" "$code $(decision)" ;;
+    *) expect_equal "sim passes: $command" "0 " "$code $(decision)" ;;
+  esac
+done < "$here/sim-cases.tsv"
+
+for pair in "$sim_a 0" "$sim_b 2"; do
+  udid=${pair% *}
+  jq -n --arg udid "$udid" '{tool_name: "mcp__argent__boot-device", tool_input: {udid: $udid}, cwd: "/tmp"}' |
+    STUB_BOOTED="$sim_a" PATH="$tmp/bin:$PATH" sh "$hooks/guard-bash.sh" > /dev/null 2>&1
+  expect_equal "argent boot tool with $udid" "${pair#* }" "$?"
+done
+
 for case_file in "$here"/cases/block-*.txt "$here"/cases/pass-*.txt; do
   name=$(basename "$case_file" .txt)
   bash_payload_file "$case_file" | run_guard > /dev/null

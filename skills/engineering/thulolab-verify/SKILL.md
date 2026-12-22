@@ -92,7 +92,7 @@ Copy the after screenshots into `.logs/evidence/<slug>/after/` and open the `evi
 - every check-at-use item you could not settle
 - the hand-back lines from [HANDBACK.md](HANDBACK.md): the merge command that fits, then `gwrm` and `git branch -d` for each worktree and branch you created, none of them run
 
-Done when each line above is filled or marked "not applicable" with the reason.
+Done when `scripts/check-handback.sh <N>` exits 0 and each line above is filled or marked "not applicable" with the reason.
 
 ## Reference
 

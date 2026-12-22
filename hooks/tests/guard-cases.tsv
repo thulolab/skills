@@ -92,3 +92,14 @@ pass	git log --grep="git add -A"
 pass	echo "sh -c \"git add -A\""
 pass	git checkout -b feat/x
 pass	git rebase --onto main old feat/x
+block	xcodebuild test -scheme App | tail -20
+block	xcodebuild build -scheme App 2>&1 | tail -5
+block	xcslot run -- xcodebuild build | head -40
+block	cd app && xcodebuild build 2>&1 | tail
+pass	xcodebuild build -scheme App > .logs/build.log 2>&1; tail -20 .logs/build.log
+pass	xcodebuild -list | grep Schemes
+pass	xcodebuild build > .logs/b.log 2>&1 || tail -20 .logs/b.log
+pass	cat .logs/build.log | tail -20
+pass	git add -A -- src/a.swift src/b.swift
+block	git add -A -- .
+block	git add -A --

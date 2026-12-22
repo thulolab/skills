@@ -63,6 +63,7 @@ for (const file of files) {
 
 const skillFiles = files.filter((file) => basename(file) === "SKILL.md" && file.includes("/skills/"));
 const names = [];
+const typedByOwner = new Set();
 
 for (const file of skillFiles) {
   const folder = basename(dirname(file));
@@ -75,6 +76,7 @@ for (const file of skillFiles) {
   const userInvoked = meta["disable-model-invocation"] === "true";
   if (!userInvoked && meta.description && meta.description.length > descriptionLimit + 2) fail(file, `description is ${meta.description.length - 2} chars, the limit is ${descriptionLimit}`);
   if (!userInvoked && meta.description && !/Use when/.test(meta.description)) fail(file, "model-invoked description needs a 'Use when' trigger list");
+  if (userInvoked) typedByOwner.add(folder);
   const openaiFile = join(dirname(file), "agents", "openai.yaml");
   if (!existsSync(openaiFile)) {
     fail(file, "missing agents/openai.yaml for Codex");
@@ -95,12 +97,30 @@ for (const file of files.filter((file) => file.endsWith(".md"))) {
   }
 }
 
+for (const file of files.filter((file) => /\/skills\/[^/]+\/[^/]+\/scripts\/[^/]+$/.test(file))) {
+  const folder = dirname(dirname(file));
+  const mentioned = files.some((page) => page.startsWith(`${folder}/`) && page !== file && !/\/tests\//.test(page) && !/\.(png|jpe?g|pdf|zip)$/i.test(page) && readFileSync(page, "utf8").includes(basename(file)));
+  if (!mentioned) fail(file, "no page or script in the skill names it, so nobody will run it");
+}
+
+const readmeFile = join(root, "README.md");
+if (existsSync(readmeFile)) {
+  const readme = readFileSync(readmeFile, "utf8");
+  for (const name of names.filter((name) => name !== "thulolab")) if (!new RegExp(`${name}(?![\\w-])`).test(readme)) fail(readmeFile, `README does not list ${name}`);
+}
+
 const routerFile = skillFiles.find((file) => basename(dirname(file)) === "thulolab");
 if (routerFile) {
   const router = readFileSync(routerFile, "utf8");
   for (const name of names.filter((name) => name !== "thulolab")) {
-    if (!router.includes(name)) fail(routerFile, `router does not mention ${name}`);
+    if (!new RegExp(`${name}(?![\\w-])`).test(router)) fail(routerFile, `router does not mention ${name}`);
+    const bare = new RegExp(`\`${name}\``).test(router);
+    const slashed = new RegExp(`\`/${name}\``).test(router);
+    if (typedByOwner.has(name) && bare) fail(routerFile, `${name} is user-invoked: write /${name}`);
+    if (!typedByOwner.has(name) && slashed) fail(routerFile, `${name} is model-invoked: write it without the slash`);
   }
+  const pages = new Set(files.map((file) => basename(file)));
+  for (const [page] of router.matchAll(/\b[A-Z][A-Z0-9-]*\.md\b/g)) if (!pages.has(page)) fail(routerFile, `names ${page}, which no skill has`);
 } else if (names.length) {
   failures.push("skills/engineering/thulolab/SKILL.md: the router skill is missing");
 }

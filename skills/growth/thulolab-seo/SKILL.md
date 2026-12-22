@@ -28,10 +28,10 @@ Every site change climbs the rungs in order. A rung is passed when its command e
 1. **Staged.** The pre-commit hook runs the source rules on the staged pages and refuses a baseline that grew. While drafting, run only this rung.
 2. **Settled.** Once the text is final, run the site's whole `verify` command once: quoted source text, build, page checks, checklist coverage, the gate, unit tests, then the release-day build ([GATE.md](GATE.md#the-verify-command)). Read the counts: the gate must name a page count above zero.
 3. **Seen.** Open the changed pages at 1280 and 390 px wide, light and dark when the site has both. Nothing is wider than the viewport, and wide tables scroll inside their own box. Put the screenshots in the PR.
-4. **Deployed.** After the owner merges, prove a production build ran for that commit, then that each changed URL answers 200 with the new text ([LIVE.md](LIVE.md#right-after-a-deploy)).
+4. **Deployed.** After the owner merges, prove a production build ran for that commit, then `verify-live.mjs` exits 0 with every changed URL and a sentence from it ([LIVE.md](LIVE.md#right-after-a-deploy)).
 5. **Submitted.** Read the index job's log and find the URLs it sent. A green job with zero URLs is a failure ([PUBLISHING.md](PUBLISHING.md#index-submission)).
 6. **Indexed.** One to four weeks later, URL Inspection in Search Console and Bing's crawl date for the same URLs.
-7. **Answered.** On the page's re-ask date, ask its prompts again, word for word, and write the result beside the reason the page was built ([AEO.md](AEO.md#re-ask)).
+7. **Answered.** On the page's re-ask date, ask its prompts again, word for word, run `check-answers.mjs`, and write the result beside the reason the page was built ([AEO.md](AEO.md#re-ask)).
 
 Report the highest rung reached and name the rungs still waiting, with their dates. "Merged" is rung 3.
 
@@ -41,6 +41,7 @@ Report the highest rung reached and name the rungs still waiting, with their dat
 - Record a manual task's date only after doing the task.
 - Every claim about the app is true of the version people can download today. A page about an unreleased feature is dated after the release that makes it true.
 - Facts about another app come from its listing or site, read on a dated day, and the page says when.
+- A rule a script can decide belongs in the gate or in `scripts/`. A line of prose is for what only judgement can settle.
 - When a mistake passes the checks, tighten the rule and add the test that catches it before fixing the page.
 - Keys stay in the Keychain or CI secrets. Read one inside the command that uses it and scrub it from error text.
 - Generated images and PDFs go through `thulolab-ai-marks`; store listing words belong to `thulolab-aso`.

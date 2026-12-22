@@ -34,7 +34,13 @@ git branch -d <branch>
 
 ## What the agent writes at the end
 
-- The PR URL, or the stack's top branch. Read the PR body back after creating it (`gh pr view <N> --json body`): observed, a tool's hint line ended up in two of them.
+- The PR URL, or the stack's top branch, after this exits 0:
+
+  ```sh
+  .agents/skills/thulolab-verify/scripts/check-handback.sh <N>
+  ```
+
+  It fails on uncommitted files, work not pushed, a conflict, a failing or running check, a PR body with a tool's hint line, a dash or an AI credit, and, when Swift changed in a repo with a smoke suite, on smoke passes missing or older than the last commit.
 - The one merge command above that fits, with the real numbers or branch.
 - The `gwrm` and `git branch -d` lines for every worktree and branch the work created.
 

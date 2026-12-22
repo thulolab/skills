@@ -17,6 +17,10 @@ function block(message) {
   exit 3
 }
 
+function ask(message) {
+  if (question == "") question = message
+}
+
 function basename(path) {
   sub(/.*\//, "", path)
   return path
@@ -29,8 +33,9 @@ function push_token(d, text, quoted) {
   separator[d, count[d]] = 0
 }
 
-function push_separator(d) {
+function push_separator(d, kind) {
   count[d]++
+  pipe[d, count[d]] = (kind == "|")
   word[d, count[d]] = ""
   quote[d, count[d]] = 0
   separator[d, count[d]] = 1
@@ -71,9 +76,20 @@ function tokenize(text, d,    length_, i, c, next_char, state) {
       continue
     }
     if (c == " " || c == "\t") { flush_word(d); continue }
+    if (c == "&" && (buffer ~ /[<>]$/ || substr(text, i + 1, 1) == ">")) {
+      buffer = buffer c
+      pending = 1
+      continue
+    }
+    if (c == "|" && substr(text, i + 1, 1) == "|") {
+      flush_word(d)
+      push_separator(d, "||")
+      i++
+      continue
+    }
     if (c == "\n" || c == ";" || c == "&" || c == "|" || c == "(" || c == ")" || c == "`") {
       flush_word(d)
-      push_separator(d)
+      push_separator(d, c)
       continue
     }
     if (c == "#" && !pending) {
@@ -96,15 +112,61 @@ function tokenize(text, d,    length_, i, c, next_char, state) {
   flush_word(d)
 }
 
-function scan(text, d,    i, start) {
+function scan(text, d,    i, start, building) {
   if (d > 5) return
   tokenize(text, d)
   start = 1
+  building = 0
   for (i = 1; i <= count[d] + 1; i++) {
     if (i > count[d] || separator[d, i]) {
-      if (i - 1 >= start) segment(d, start, i - 1)
+      if (i - 1 >= start) {
+        if (building && basename(word[d, start]) ~ /^(tail|head)$/) block(PIPED_BUILD)
+        if (!building) building = is_build(d, start, i - 1)
+        segment(d, start, i - 1)
+      }
+      if (i <= count[d] && !pipe[d, i]) building = 0
       start = i + 1
     }
+  }
+}
+
+function is_build(d, first, last,    i, tool) {
+  tool = 0
+  for (i = first; i <= last; i++) {
+    if (quote[d, i]) continue
+    if (basename(word[d, i]) == "xcodebuild") tool = 1
+    else if (tool && word[d, i] ~ /^(build|test|archive|build-for-testing|test-without-building|-exportArchive)$/) return 1
+  }
+  return 0
+}
+
+function resolve(text,    name) {
+  name = text
+  if (name !~ /^\$/) return text
+  gsub(/[${}]/, "", name)
+  return (name in assigned) ? assigned[name] : text
+}
+
+function boot(target) {
+  if (!after_shutdown && boot_target == "") boot_target = (target == "" ? "?" : resolve(target))
+}
+
+function simctl_segment(d, first, last,    i, verb) {
+  i = first
+  while (i <= last && substr(word[d, i], 1, 1) == "-") i++
+  verb = word[d, i]
+  if (verb == "create" || verb == "clone") ask(NEW_SIMULATOR)
+  else if (verb == "shutdown") after_shutdown = 1
+  else if (verb == "boot") boot(i < last ? word[d, i + 1] : "")
+  else if (verb == "bootstatus") {
+    for (first = i + 1; first <= last; first++) if (word[d, first] == "-b") boot(word[d, i + 1])
+  }
+}
+
+function argent_segment(d, first, last,    i, booting) {
+  for (i = first; i <= last; i++) {
+    if (word[d, i] == "boot-device") booting = 1
+    else if (booting && word[d, i] == "--udid") boot(word[d, i + 1])
   }
 }
 
@@ -113,7 +175,12 @@ function segment(d, first, last,    i, w, name, j, inner) {
   while (i <= last) {
     w = word[d, i]
     if (quote[d, i]) break
-    if (w ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || (w in skipword)) { i++; continue }
+    if (w ~ /^[A-Za-z_][A-Za-z0-9_]*=/) {
+      assigned[substr(w, 1, index(w, "=") - 1)] = substr(w, index(w, "=") + 1)
+      i++
+      continue
+    }
+    if (w in skipword) { i++; continue }
     if (w in wrapper) {
       i++
       while (i <= last && !quote[d, i] && substr(word[d, i], 1, 1) == "-") i++
@@ -125,6 +192,9 @@ function segment(d, first, last,    i, w, name, j, inner) {
   name = basename(word[d, i])
   if (name == "git") { git_segment(d, i + 1, last); return }
   if (name == "gh") { gh_segment(d, i + 1, last); return }
+  if (name == "simctl") { simctl_segment(d, i + 1, last); return }
+  if (name == "xcrun" && word[d, i + 1] == "simctl") { simctl_segment(d, i + 2, last); return }
+  if (name == "argent") { argent_segment(d, i + 1, last); return }
   if (name in shell) { shell_segment(d, i + 1, last); return }
   if (name == "eval") {
     inner = ""
@@ -196,6 +266,7 @@ function push_args(d, i, last) {
 
 function add_args(d, i, last,    w, flags_done) {
   flags_done = 0
+  if ((word[d, i] == "-A" || word[d, i] == "--all") && word[d, i + 1] == "--" && i + 2 <= last) i += 2
   for (; i <= last; i++) {
     w = word[d, i]
     if (w == "." || w == "./") block(STAGE_PATHS)
@@ -222,6 +293,8 @@ BEGIN {
   NO_VERIFY = "Blocked: --no-verify skips the thulolab hooks. Commit and push normally. When a check fails, fix the rows it prints (call the Skill tool with thulolab-guardrails)."
   STAGE_PATHS = "Blocked: stage explicit paths. Run git add path/a path/b, check git status --short, then git commit with no -a."
   OWNER_MERGE = "Blocked: git pr merge and git stack merge are the owner's commands. Print the exact command for the owner and stop; --dry previews are fine. See HANDBACK.md in thulolab-verify."
+  PIPED_BUILD = "Blocked: a build piped into tail or head hides its exit code and shows nothing until it ends. Run xcodebuild ... > .logs/<name>.log 2>&1, check the exit code, then tail that file."
+  NEW_SIMULATOR = "This creates a simulator. The house rule is to use one that already exists (xcrun simctl list devices available). Allow it only when none fits."
   NO_MERGE = "Blocked: merging is the owner's action. Hand the owner git pr merge <N> for a single PR, or git stack merge <top-branch> -y for a stack."
 }
 
@@ -237,5 +310,7 @@ BEGIN {
 
 END {
   scan(whole, 1)
+  if (question != "") { print question; exit 4 }
+  if (boot_target != "") { print boot_target; exit 5 }
   exit 0
 }

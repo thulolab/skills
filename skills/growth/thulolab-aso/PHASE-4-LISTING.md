@@ -11,8 +11,16 @@ Mechanics are generic; the words come from Phase 3. Every store write needs the 
 
 ## Steps
 
-1. Data gate, before any field is written. For each locale, list every word in name, subtitle and keyword field with the search it completes, its demand source and date (autocomplete or Apple's top searches), popularity and difficulty, the app's rank at depth 200, and the top apps with rating counts. Rank candidates by popularity among phrases true to the app; difficulty informs the choice and does not veto it (house default). Write the table to `marketing/snapshots/` and the reason per word in the draft. Name what a change gives up, such as a top 50 rank on a phrase with no published popularity.
-2. No repeats, per locale. A word appears once across name, subtitle and keyword field, with accents and case folded and singular and plural counted as one word. Fill the name and subtitle toward 30 characters and the keyword field to at least 95 of its 100 bytes with tested words, or say in the draft which tested words were left out and why. Hold this with a lint in the app repo's verify target and pre-commit hook, and include its output in the report. Then run each draft through respectaso `simulate_metadata` (read only) and clear every warning or record why it stays.
+1. Data gate, before any field is written. For each locale, list every word in name, subtitle and keyword field with the search it completes, its demand source and date (autocomplete or Apple's top searches), popularity and difficulty, the app's rank at depth 200, and the top apps with rating counts. Rank candidates by popularity among phrases true to the app; difficulty informs the choice and does not veto it (house default). Write the table to `marketing/snapshots/<date>-words.csv` with the columns `locale,word,source,date` first (source `brand` or `filler` for a word that is not there for search) and the reason per word in the draft. Name what a change gives up, such as a top 50 rank on a phrase with no published popularity.
+2. No repeats, per locale. A word appears once across name, subtitle and keyword field, with accents and case folded and singular and plural counted as one word. Fill the name and subtitle toward 30 characters and the keyword field to at least 95 of its 100 bytes with tested words, or say in the draft which tested words were left out and why. Run the check, and wire the same command into the app repo's verify target and pre-commit hook:
+
+   ```bash
+   python3 .agents/skills/thulolab-aso/scripts/check-listing.py store/metadata --evidence marketing/snapshots/<date>-words.csv
+   ```
+
+   It fails on a field over its limit, a repeat, a wasted space, a keyword field under 95 bytes, a locale missing a file, and a word with no source or one older than 60 days. A deliberate exception goes in a JSON file passed with `--exceptions`: `{"fr-FR": {"underfilled": "<reason>"}}`.
+
+   Then run each draft through respectaso `simulate_metadata` (read only) and clear every warning or record why it stays.
 3. Validate character counts (30, 30, 100): `asc --profile <release> metadata validate --dir store/metadata`.
 4. Plan, read only: `asc --profile <release> metadata plan --app <ID> --version <v> --platform IOS --dir store/metadata`. The plan shows only the intended updates (for example "five keywords updates, 0 adds, 0 deletes"). Stop on anything else.
 5. Ask the owner (queue.md entry), then run in order:

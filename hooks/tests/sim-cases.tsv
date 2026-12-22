@@ -1,0 +1,19 @@
+ask	-	xcrun simctl create test com.apple.x.iPhone-17
+ask	-	xcrun simctl clone SIM_A copy
+ask	a	cd app && UDID=$(xcrun simctl create test iPhone-17)
+ask	-	/usr/bin/xcrun simctl create test iPhone-17
+pass	-	xcrun simctl boot SIM_B
+pass	a	xcrun simctl boot SIM_A
+block	a	xcrun simctl boot SIM_B
+block	a	xcrun simctl bootstatus SIM_B -b
+pass	a	xcrun simctl bootstatus SIM_B
+block	a	U=SIM_B; xcrun simctl boot $U
+pass	a	U=SIM_A; xcrun simctl boot "$U" && xcrun simctl install $U app
+pass	a	xcrun simctl shutdown SIM_A && xcrun simctl boot SIM_B
+block	a	argent run boot-device --udid SIM_B --headless
+pass	a	argent run boot-device --udid SIM_A --headless
+pass	a	argent run boot-device --udid "$(cat .logs/sim.udid)" --headless
+block	a	xcrun simctl boot $UNKNOWN
+pass	a	xcrun simctl list devices booted
+pass	a	echo "xcrun simctl create x"
+pass	a	xcrun simctl install SIM_A app

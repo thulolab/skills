@@ -7,6 +7,8 @@ Several agents and the owner share one machine and one argent tool-server, so a 
 1. **Use a simulator that already exists.** Creating one needs the owner's yes, with the device type and the reason.
 2. **One simulator booted on the whole machine.** The owner set this in December 2026 after overloaded machines caused timeouts and false failures; it replaces the earlier limit of two.
 
+The thulolab plugin holds both: creating one opens a prompt for the owner, and booting a second is refused with the name of the booted one. It reads a literal UDID, a variable set in the same command, or `"$(cat .logs/sim.udid)"`. Without the plugin (Codex, a repo that has not installed it), hold them yourself.
+
 ## Pick one
 
 ```

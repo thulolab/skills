@@ -5,22 +5,23 @@ The build passing says nothing about what visitors and crawlers receive.
 ## Right after a deploy
 
 1. **Which build is live.** A production build exists for the merged commit ([PUBLISHING.md](PUBLISHING.md#deploys)).
-2. **Each changed URL**: 200 with no redirect, the new title and a new sentence in the raw HTML, a canonical naming itself, no noindex in the page or in the `X-Robots-Tag` header.
+2. **The live pages.** Name each changed URL with a sentence that is new in it:
 
    ```bash
-   curl -sS -D - "https://<site>/<path>" | grep -iE '^HTTP|x-robots-tag|<title>|rel="canonical"|name="robots"'
+   node .agents/skills/thulolab-seo/scripts/verify-live.mjs https://<site> --expect "/<path>=<new sentence>" --every 15
    ```
+
+   It checks the changed URLs and every 15th sitemap URL: 200 with no redirect, title, one h1, a canonical naming itself, no noindex in the page or header, text present without JavaScript, JSON-LD that parses, and the sentence. For the site it checks robots.txt against 11 crawlers, sitemap duplicates and hosts, and that an invented path answers 404. A crawler the owner blocks on purpose is passed with `--blocked <name>`.
 
 3. **Each removed or renamed URL**: one 301 straight to its replacement.
 4. **Sitemap and feeds** list the new pages with today's date and none that wait.
-5. **Sample**: `check-live-indexing` over every 15th sitemap URL, 8 at a time.
-6. **The index job's log** names the URLs it sent.
+5. **The index job's log** names the URLs it sent.
 
-Done when every changed URL has a line in the PR or report with its status, and the sample shows 0 problems.
+Done when `verify-live.mjs` exits 0 and its last line, with the page counts, is in the PR or report.
 
 ## Monthly crawl
 
-Run the site's crawler at 5 requests a second or fewer. It covers:
+Run `verify-live.mjs` with `--every 1` for the rows it covers (observed: a 2,400 URL site takes minutes, so run it in the background), and the site's own crawler, at 5 requests a second or fewer, for the rest:
 
 | Check | Passes when |
 |---|---|

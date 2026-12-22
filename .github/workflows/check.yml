@@ -15,3 +15,4 @@ jobs:
       - run: node scripts/check-skills.mjs
       - run: sh skills/engineering/thulolab-guardrails/tests/run.sh
       - run: sh hooks/tests/run.sh
+      - run: node --test scripts/tests/skill-scripts.test.mjs
