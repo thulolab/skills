@@ -238,7 +238,13 @@ install_hooks() {
 }
 
 install_workflow() {
-  put "$assets/workflows/thulolab-check.yml" .github/workflows/thulolab-check.yml -
+  target=.github/workflows/thulolab-check.yml
+  if [ -f "$target" ] && grep -vxF -f "$assets/workflows/thulolab-check.yml" "$target" | grep -q 'run:'; then
+    printf 'note: %s has steps of its own and was left alone\n' "$target"
+    put "$assets/workflows/thulolab-instructions.yml" .github/workflows/thulolab-instructions.yml -
+    return 0
+  fi
+  put "$assets/workflows/thulolab-check.yml" "$target" -
 }
 
 install_eslint_root() {

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -116,6 +116,17 @@ test("install.sh", async (t) => {
     assert.ok(!existsSync(join(dir, ".githooks")) && !existsSync(join(dir, ".thulolab/config.json")));
     assert.match(run(installer, ["--instructions", "--repo", dir]).out, /^no changes/);
     assert.equal(run(join(dir, ".thulolab/bin/thulolab-instructions"), ["--tracked"], dir).code, 0);
+  });
+  await t.test("a workflow with its own steps is kept", (t) => {
+    const dir = repo(t);
+    const workflow = join(dir, ".github/workflows/thulolab-check.yml");
+    write(workflow, "jobs:\n  check:\n    steps:\n      - run: python3 own-check.py\n");
+    const result = run(installer, ["--strict", "--repo", dir]);
+    assert.equal(result.code, 0, result.out);
+    assert.match(result.out, /has steps of its own and was left alone/);
+    assert.match(readFileSync(workflow, "utf8"), /own-check\.py/);
+    assert.ok(existsSync(join(dir, ".github/workflows/thulolab-instructions.yml")));
+    assert.match(run(installer, ["--strict", "--repo", dir]).out, /no changes/);
   });
   await t.test("the installed hook stops a commit that names a missing path", (t) => {
     const dir = repo(t);

@@ -26,7 +26,7 @@ The config is written only when absent. Edit `.thulolab/config.json` by hand aft
 | `.githooks/commit-msg` | Rejects a Co-Authored-By line naming an AI tool, a Generated with line and the robot emoji, then runs `commit-msg.d/`. |
 | `.githooks/pre-push` | Runs `git lfs pre-push` when the repo uses LFS, then each executable in `pre-push.d/`. Stdin is read once and replayed to each. |
 | `.githooks/post-checkout`, `post-commit`, `post-merge` | LFS stubs, written only when LFS is in use or an existing hook of that name was kept. |
-| `.github/workflows/thulolab-check.yml` | Ubuntu job: installs `@ast-grep/cli` and `jq`, runs `thulolab-check --all` and `thulolab-instructions --tracked`. For TypeScript it runs `npm ci` when `package-lock.json` exists. |
+| `.github/workflows/thulolab-check.yml` | Ubuntu job: installs `@ast-grep/cli` and `jq`, runs `thulolab-check --all` and `thulolab-instructions --tracked`. For TypeScript it runs `npm ci` when `package-lock.json` exists. A workflow with steps of its own is left alone, and `thulolab-instructions.yml` is added beside it. |
 | `.claude/settings.json` | Merged with `jq`: `extraKnownMarketplaces.thulolab` (github `thulolab/skills`) and `enabledPlugins["thulolab@thulolab"]`. Existing keys win. |
 | `.gitignore` | `.logs/`, `.scratch/`, `.argent/recordings/`, `.argent/e2e-artifacts/`, each added once. |
 
