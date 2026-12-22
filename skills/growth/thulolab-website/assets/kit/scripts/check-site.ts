@@ -10,7 +10,7 @@ import { htmlFile, loadDocs, indexable, type Doc } from "./lib/content-doc.ts";
 import { discoveryErrors, headErrors, headerErrors, idErrors, linkErrors, manifestErrors, srcsetErrors } from "./lib/site-rules.ts";
 import { definedClasses, htmlClasses, scriptClasses, scriptStyleErrors, sourceErrors, stylesheetErrors, unknownClasses, unsetDataVariantErrors } from "./lib/style-rules.ts";
 import { builtRoot } from "./lib/site-checks.ts";
-import { judge, readJson, type Baseline } from "./lib/content-state.ts";
+import { judge, pruneBaseline, readJson, type Baseline } from "./lib/content-state.ts";
 import { dashErrors } from "./lib/site-copy.ts";
 import { sitemapImages } from "../site/lib/sitemap-images.ts";
 import { pathToFileURL } from "node:url";
@@ -120,8 +120,15 @@ function styleErrors(root: string): string[] {
   return errors;
 }
 
+export function pruneSiteBaseline(path: string, dashes: [string, string, string][], held: Set<string>): number {
+  const baseline = readJson<Baseline>(path, {});
+  if (!baseline["copy.dashes"]) return 0;
+  const { "copy.dashes": _own, ...elsewhere } = baseline;
+  return pruneBaseline(path, baseline, dashes, elsewhere, held);
+}
+
 function main(): number {
-  const { values } = parseArgs({ options: { root: { type: "string" }, headers: { type: "string" }, quiet: { type: "boolean" } } });
+  const { values } = parseArgs({ options: { root: { type: "string" }, headers: { type: "string" }, quiet: { type: "boolean" }, "prune-baseline": { type: "boolean" } } });
   const root = resolve(values.root ?? builtRoot());
   if (!existsSync(join(root, "index.html"))) {
     console.error("FAIL: " + CONFIG.paths.built + " is not built. Run node scripts/build.mjs first.");
@@ -241,7 +248,9 @@ function main(): number {
     if (!/^Allow:\s*\/\s*$/m.test(robots)) problems.push("robots.txt does not allow crawling.");
     if (!robots.includes("Sitemap: " + ORIGIN + "/sitemap.xml")) problems.push("robots.txt does not point at the sitemap.");
   }
-  const recorded = judge(dashes, readJson<Baseline>(join(ROOT, "seo/content-baseline.json"), {}), new Set(["copy.dashes"]), null, new Set(heldPaths));
+  const baselineFile = join(ROOT, "seo/content-baseline.json");
+  if (values["prune-baseline"]) console.log("pruned seo/content-baseline.json: " + pruneSiteBaseline(baselineFile, dashes, new Set(heldPaths)) + " violations removed");
+  const recorded = judge(dashes, readJson<Baseline>(baselineFile, {}), new Set(["copy.dashes"]), null, new Set(heldPaths));
   problems.push(...[...recorded.errors, ...recorded.stale].map(([, , message]) => message));
   problems.push(...styleErrors(root));
   problems.push(...headerErrors(root));

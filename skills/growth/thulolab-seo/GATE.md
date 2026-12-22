@@ -31,7 +31,7 @@ Each item maps to one or more of:
 The baseline lets an old site adopt the gate without fixing everything first. It only shrinks.
 
 - `--write-baseline` runs once, at adoption.
-- More failures than the baseline allows is an error. Fewer is also an error until `--prune-baseline` lowers the count, so a fix cannot quietly come undone.
+- More failures than the baseline allows is an error. Fewer is also an error until `--prune-baseline` lowers the count (on the checker that printed the message), so a fix cannot quietly come undone.
 - `--baseline-vs <ref>` fails when any count grew. It runs in the commit hook and on every PR.
 - Manual tasks never enter the baseline.
 

@@ -17,6 +17,7 @@ export function textOf(doc: Doc, raw: string): string {
     .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
     .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
     .replace(/<figure\b[^>]*\bdata-ref="[^"]*"[^>]*>[\s\S]*?<\/blockquote>/gi, " ")
+    .replace(/<blockquote\b[^>]*\sdata-scripture\b[^>]*>[\s\S]*?(?=<cite\b|<\/blockquote>)/gi, " ")
     .replace(/<q\b[^>]*\bclass="[^"]*\bsearch-term\b[^"]*"[^>]*>[\s\S]*?<\/q>/gi, " ")
     .replace(TAG, " ");
   return decodeEntities(text).replace(/\s+/g, " ").trim();

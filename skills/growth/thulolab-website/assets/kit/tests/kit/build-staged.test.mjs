@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { folder, WEB } from "./with-config.mjs";
 
 const BASE = JSON.parse(readFileSync(join(import.meta.dirname, "site.config.json"), "utf8"));
-const COPIED = ["scripts/build.mjs", "scripts/check-staged.ts", "scripts/lib/build-cache-state.mjs", "site/lib/site-config.ts"];
+const COPIED = ["scripts/build.mjs", "scripts/check-staged.ts", "scripts/lib/build-cache-prune.mjs", "scripts/lib/build-cache-state.mjs", "site/lib/site-config.ts"];
 const ASTRO = 'import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"; mkdirSync("dist", { recursive: true }); writeFileSync("dist/index.html", readFileSync("content/page.md")); appendFileSync(process.env.BUILDS, "x"); if (process.env.REWRITE) writeFileSync("tools/data/seen.json", "new");';
 
 function site(config = {}) {

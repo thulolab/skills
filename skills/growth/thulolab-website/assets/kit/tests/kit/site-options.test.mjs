@@ -101,3 +101,21 @@ test("writing a baseline keeps the rules another checker owns", async () => {
   writeBaseline(path, [["md.depth", "a.md", "m"]], { "copy.dashes": { "/x/": 2 } });
   assert.deepEqual(readJson(path, {}), { "copy.dashes": { "/x/": 2 }, "md.depth": { "a.md": 1 } });
 });
+
+test("the dash rule skips a quoted verse and still reads its citation and the page around it", async () => {
+  const { dashErrors } = await import("../../scripts/lib/site-copy.ts");
+  const verse = (cite) => '<p>Ours.</p><blockquote data-scripture data-ref="EPH 2:8-9"><p>genom tro \u2014 och det</p><cite>' + cite + "</cite></blockquote>";
+  assert.deepEqual(dashErrors({ url: "/a/" }, verse("Ef 2:8-9")), []);
+  assert.equal(dashErrors({ url: "/a/" }, verse("Ef 2:8\u20139")).length, 1);
+  assert.equal(dashErrors({ url: "/a/" }, verse("Ef 2:8-9") + "<p>Ours \u2014 again.</p>").length, 1);
+  assert.equal(dashErrors({ url: "/a/" }, "<blockquote><p>Someone \u2014 else</p></blockquote>").length, 1);
+});
+
+test("check-site lowers its own baseline entries with --prune-baseline and leaves the other rules and held pages", async () => {
+  const { pruneSiteBaseline } = await import("../../scripts/check-site.ts");
+  const { readJson } = await import("../../scripts/lib/content-state.ts");
+  const before = { "copy.dashes": { "/fixed/": 2, "/held/": 1, "/left/": 3 }, "md.depth": { "a.md": 1 } };
+  const path = join(folder({ "b.json": JSON.stringify(before) }), "b.json");
+  assert.equal(pruneSiteBaseline(path, [["copy.dashes", "/left/", "m"]], new Set(["/held/"])), 4);
+  assert.deepEqual(readJson(path, {}), { "copy.dashes": { "/held/": 1, "/left/": 1 }, "md.depth": { "a.md": 1 } });
+});
