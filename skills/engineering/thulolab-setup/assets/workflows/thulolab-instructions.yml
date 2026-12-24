@@ -1,10 +1,36 @@
 name: thulolab-instructions
 on:
   pull_request:
+    paths:
+      - "**/AGENTS.md"
+      - "**/CLAUDE.md"
+      - ".claude/**"
+      - ".agents/skills/**"
+      - "**/package.json"
+      - "**/[Mm]akefile"
+      - "**/GNUmakefile"
+      - ".thulolab/bin/thulolab-instructions"
+      - ".github/workflows/thulolab-instructions.yml"
   push:
     branches: [main, master, dev]
+    paths:
+      - "**/AGENTS.md"
+      - "**/CLAUDE.md"
+      - ".claude/**"
+      - ".agents/skills/**"
+      - "**/package.json"
+      - "**/[Mm]akefile"
+      - "**/GNUmakefile"
+      - ".thulolab/bin/thulolab-instructions"
+      - ".github/workflows/thulolab-instructions.yml"
+  schedule:
+    - cron: "20 6 * * 1"
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: thulolab-instructions-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   instructions:
     runs-on: ubuntu-latest
