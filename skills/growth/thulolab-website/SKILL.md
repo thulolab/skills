@@ -44,6 +44,7 @@ Write a plug-in and name it in `site.config.json`:
 | A checker the gate runs as `ext:<name>` | `gate.external`, then map its items in `seo/coverage-overrides.json` |
 | A check on every commit | `staged.checks` |
 | A checklist item held another way on this site | `seo/coverage-overrides.json` |
+| A step of its own in `bun run verify` | a script in `package.json`, added to `verify` as `bun run <script>`; install puts it after the kit's steps and keeps it |
 | Another hook | a file of its own in `.githooks/pre-commit.d/` or `.githooks/pre-push.d/` |
 | Tests of site code | `tests/*.test.mjs`; the kit's own live in `tests/kit/` |
 

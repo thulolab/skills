@@ -29,6 +29,13 @@ export const SCRIPTS = {
   verify: "bun run check:kit && bun run build && bun run check:seo:coverage && bun run check:seo && bun run test && bun run verify:release",
 };
 
+const stepsOf = (cmd) => (cmd ?? "").split("&&").map((s) => s.trim()).filter(Boolean);
+const siteStep = (step) => {
+  const name = /^bun run ([\w:.-]+)$/.exec(step)?.[1];
+  return name !== undefined && !Object.hasOwn(SCRIPTS, name);
+};
+const scriptsFor = (have) => ({ ...SCRIPTS, verify: [SCRIPTS.verify, ...stepsOf(have.verify).filter(siteStep)].join(" && ") });
+
 const SEEDS = {
   "seo/baseline.json": "{}\n",
   "seo/content-baseline.json": "{}\n",
@@ -98,7 +105,7 @@ export function check(dir) {
   for (const f of lock.stale ?? []) if (existsSync(join(repo, f))) out.push(f + " is no longer in the kit. Delete it.");
   const pkgPath = join(site, "package.json");
   const scripts = existsSync(pkgPath) ? readJson(pkgPath).scripts ?? {} : {};
-  for (const [name, cmd] of Object.entries(SCRIPTS)) if (scripts[name] !== cmd) out.push("package.json script " + name + " is not " + JSON.stringify(cmd) + ". Run install.mjs again.");
+  for (const [name, cmd] of Object.entries(scriptsFor(scripts))) if (scripts[name] !== cmd) out.push("package.json script " + name + " is not " + JSON.stringify(cmd) + ". Run install.mjs again.");
   if (existsSync(join(site, CONFIG))) out.push(...configProblems(readJson(join(site, CONFIG))));
   return out;
 }
@@ -144,7 +151,10 @@ export function install(dir) {
   }
   if (seeded.length) log.push("seeded " + seeded.join(", "));
   const pkg = readJson(pkgPath);
-  pkg.scripts = { ...(pkg.scripts ?? {}), ...SCRIPTS };
+  const scripts = scriptsFor(pkg.scripts ?? {});
+  const kept = stepsOf(scripts.verify);
+  for (const step of stepsOf(pkg.scripts?.verify).filter((s) => !kept.includes(s))) log.push("dropped from verify: " + step + ". A site's own step is kept when it reads bun run <script> and the script is not the kit's.");
+  pkg.scripts = { ...(pkg.scripts ?? {}), ...scripts };
   writeJson(pkgPath, pkg);
   writeJson(join(site, LOCK), stale.length ? { files, hooks, stale } : { files, hooks });
   const perWorktree = spawnSync("git", ["config", "--type=bool", "--get", "extensions.worktreeConfig"], { cwd: repo, encoding: "utf8" }).stdout.trim() === "true";

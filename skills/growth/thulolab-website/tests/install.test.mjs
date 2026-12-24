@@ -147,6 +147,35 @@ test("a changed package script and a missing lock are drift", () => {
   assert.match(check(bare.site)[0], /kit\.lock\.json is missing/);
 });
 
+test("a site's own verify steps outlive an install and an older kit's verify, and are not drift", () => {
+  const verify = "bun run check:kit && bun run build && bun run check:out && bun run test";
+  const { site } = fresh({ pkg: { name: "x", scripts: { "check:out": "node out.mjs", verify } } });
+  const { code, log } = install(site);
+  assert.equal(code, 0);
+  const pkgPath = join(site, "package.json");
+  const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+  assert.equal(pkg.scripts.verify, SCRIPTS.verify + " && bun run check:out");
+  assert.doesNotMatch(log.join("\n"), /dropped from verify/);
+  assert.deepEqual(check(site), []);
+  install(site);
+  assert.equal(JSON.parse(readFileSync(pkgPath, "utf8")).scripts.verify, pkg.scripts.verify);
+});
+
+test("a verify that lost a kit step is drift even with a step of its own", () => {
+  const { site } = installed();
+  const pkgPath = join(site, "package.json");
+  const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+  pkg.scripts.verify = SCRIPTS.verify.replace(" && bun run test", "") + " && bun run check:out";
+  writeFileSync(pkgPath, JSON.stringify(pkg));
+  assert.match(check(site).join("\n"), /package\.json script verify is not/);
+});
+
+test("install names a verify step it cannot keep", () => {
+  const { site } = fresh({ pkg: { name: "x", scripts: { verify: SCRIPTS.verify + " && node out.mjs" } } });
+  assert.match(install(site).log.join("\n"), /^dropped from verify: node out\.mjs\./m);
+  assert.equal(JSON.parse(readFileSync(join(site, "package.json"), "utf8")).scripts.verify, SCRIPTS.verify);
+});
+
 test("the kit's test config has every key of the example config", () => {
   const fixture = JSON.parse(readFileSync(join(SKILL, "assets/kit/tests/kit/site.config.json"), "utf8"));
   assert.deepEqual(Object.keys(fixture).sort(), Object.keys(example).sort());
