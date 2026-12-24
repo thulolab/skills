@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { dropHeldLinks, heldUrls, listArticles } from "../site/lib/release.ts";
+import { dropHeldLinks, heldUrls, listArticles, releaseDate, releasedSince } from "../site/lib/release.ts";
 import { sitemapImages } from "../site/lib/sitemap-images.ts";
 import { writeSitemapsByLanguage } from "./sitemap-by-language.ts";
 import { CONFIG, ORIGIN, siteEnv } from "../site/lib/site-config.ts";
@@ -48,14 +48,15 @@ function sortKey(url: string): string {
   return (url === "/" ? "0" : "1") + url;
 }
 
-export function writeSitemap(root: string, { ci = Boolean(process.env.CI || process.env.WORKERS_CI) } = {}) {
+export function writeSitemap(root: string, { ci = Boolean(process.env.CI || process.env.WORKERS_CI), site = process.cwd() } = {}) {
   const today = siteEnv("TODAY") ?? new Date().toISOString().slice(0, 10);
   const state: State = existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : {};
+  const released = ci ? releasedSince(state, site, today) : new Map<string, string>();
   const fresh: State = {};
   const warnings: string[] = [];
   const found: { url: string; lastmod: string; images: string[] }[] = [];
-  const held = heldUrls();
-  const dated = articleDates();
+  const held = heldUrls(site, today);
+  const dated = articleDates(site);
   for (const path of [...filesUnder(root)].filter((p) => p.endsWith(".html")).sort()) {
     let text = readFileSync(path, "utf8");
     if (held.size) {
@@ -68,8 +69,9 @@ export function writeSitemap(root: string, { ci = Boolean(process.env.CI || proc
     const known = state[url];
     const same = Boolean(known && known.hash === digest);
     const written = dated.get(url);
-    if (ci && !same && !written) warnings.push(url);
-    const lastmod = written ?? (same ? known.lastmod : today);
+    const release = same ? undefined : releaseDate(url, text, released);
+    if (ci && !same && !written && !release) warnings.push(url);
+    const lastmod = written ?? (same ? known.lastmod : release ?? today);
     fresh[url] = { hash: digest, lastmod };
     found.push({ url, lastmod, images: sitemapImages(text) });
   }

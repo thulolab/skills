@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { ROOT } from "./paths.ts";
-import { CONFIG, envName, OTHER_LANGS, siteEnv } from "./site-config.ts";
+import { CONFIG, envName, ORIGIN, OTHER_LANGS, siteEnv } from "./site-config.ts";
 
 export const LANGS = OTHER_LANGS;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -102,6 +102,22 @@ export function heldUrls(root: string = ROOT, now: string = today()): Set<string
   const key = root + "|" + now;
   if (heldCache?.key !== key) heldCache = { key, urls: new Set(heldArticles(root, now).map((a) => a.path)) };
   return heldCache.urls;
+}
+
+export function releasedSince(state: Record<string, { lastmod: string }>, root: string = ROOT, now: string = today()): Map<string, string> {
+  const recorded = Object.values(state).reduce((newest, entry) => (entry.lastmod > newest ? entry.lastmod : newest), "");
+  if (!recorded || recorded >= now) return new Map();
+  return new Map(listArticles(root).filter((a) => isReleased(a.published, now) && a.published > recorded && !state[a.path]).map((a) => [a.path, a.published]));
+}
+
+const TARGET = /<a\s[^>]*?href="([^"#?]+)/g;
+
+export function releaseDate(url: string, html: string, released: Map<string, string>): string | undefined {
+  if (!released.size) return undefined;
+  const own = released.get(url);
+  if (own) return own;
+  const dates = [...html.matchAll(TARGET)].flatMap(([, href]) => released.get(href.startsWith(ORIGIN + "/") ? href.slice(ORIGIN.length) : href) ?? []);
+  return dates.sort().at(-1);
 }
 
 const LINK = /<a\s+([^>]*?)href="(\/[^"#?]+)"([^>]*)>([\s\S]*?)<\/a>/g;

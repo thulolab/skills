@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from
 import { join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { files, pages } from "../scripts/lib/html-reader.ts";
+import { releaseDate, releasedSince } from "../site/lib/release.ts";
 import { CONFIG, ORIGIN, OTHER_LANGS, siteEnv } from "../site/lib/site-config.ts";
 import { sitemapImages } from "../site/lib/sitemap-images.ts";
 
@@ -44,12 +45,13 @@ async function pageModule(): Promise<PageModule> {
   return { ...PLAIN, ...(await import(pathToFileURL(resolve(process.cwd(), CONFIG.sitemap.pageModule)).href)) };
 }
 
-export async function writeSitemapsByLanguage(root: string, { ci = Boolean(process.env.CI || process.env.WORKERS_CI), now = clock(), module = undefined as PageModule | undefined } = {}) {
+export async function writeSitemapsByLanguage(root: string, { ci = Boolean(process.env.CI || process.env.WORKERS_CI), now = clock(), module = undefined as PageModule | undefined, site = process.cwd() } = {}) {
   const { sortKey, stripDates, addDates } = module ?? (await pageModule());
   const stateFile = siteEnv("STATE_FILE") ?? join(process.cwd(), "tools/data/sitemap-lastmod.json");
   const state: State = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, "utf8")) : {};
   const nowIso = now.toISOString().replace(/\.\d{3}Z$/, "Z");
   const today = nowIso.slice(0, 10);
+  const released = ci ? releasedSince(state, site, today) : new Map<string, string>();
   const fresh: State = {};
   const warnings: string[] = [];
   const groups = new Map<string, string[]>();
@@ -59,8 +61,9 @@ export async function writeSitemapsByLanguage(root: string, { ci = Boolean(proce
     const hash = sha16(stripDates(page.text).replace(ASSET_URLS, ""));
     const known = state[page.url];
     const same = known?.hash === hash;
-    if (ci && !same) warnings.push(page.url);
-    const lastmod = same ? known.lastmod : today;
+    const release = same ? undefined : releaseDate(page.url, page.text, released);
+    if (ci && !same && !release) warnings.push(page.url);
+    const lastmod = same ? known.lastmod : release ?? today;
     const published = known?.published || lastmod;
     const at = same && (known.at ?? "").startsWith(lastmod) ? known.at! : lastmod === today ? nowIso : lastmod;
     fresh[page.url] = { hash, lastmod, published: published < lastmod ? published : lastmod, at };
