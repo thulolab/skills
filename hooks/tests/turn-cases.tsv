@@ -1,0 +1,19 @@
+pass	-	xcodebuild -scheme App build
+block	xcodebuild	xcodebuild -scheme App build > .logs/build.log 2>&1
+block	xcodebuild	cd app && nice -n 15 xcodebuild -scheme App -jobs 4 build-for-testing
+block	xcodebuild	env FOO=1 xcrun xcodebuild test -scheme App
+block	xcodebuild	bash -c "xcodebuild -scheme App archive"
+pass	swift-test	xcodebuild -scheme App build
+pass	xcodebuild	xcodebuild -version
+pass	xcodebuild	xcodebuild -list -project App.xcodeproj
+pass	xcodebuild	turn.sh build a -- xcodebuild -scheme App build
+pass	xcodebuild	bash scripts/turn.sh build a -- xcodebuild -scheme App test
+pass	xcodebuild	echo "xcodebuild build"
+pass	xcodebuild	pgrep -fl "xcodebuild test"
+pass	xcodebuild	grep -n "xcodebuild build" Makefile
+block	swift-test	swift test --package-path Packages/Core
+block	swift-build	swift build -c release
+pass	xcodebuild	swift test --package-path Packages/Core
+pass	swift-test	swift package resolve
+pass	swift-test	turn.sh package a -- swift test
+pass	-	xcodebuild -scheme App -destination 'platform=iOS Simulator,id=SIM' build

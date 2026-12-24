@@ -96,6 +96,23 @@ while IFS="$tab" read -r want booted command; do
   esac
 done < "$here/sim-cases.tsv"
 
+printf '%s\n' '#!/bin/sh' 'case "$2" in *"${STUB_RUNNING:-none}"*) echo 4242 ;; *) exit 1 ;; esac' > "$tmp/bin/pgrep"
+chmod +x "$tmp/bin/pgrep"
+while IFS="$tab" read -r want running command; do
+  [ -n "$want" ] || continue
+  [ "$running" = - ] && running=""
+  bash_payload "$command" | STUB_RUNNING="$running" PATH="$tmp/bin:$PATH" sh "$hooks/guard-bash.sh" 2> "$tmp/guard.err" > /dev/null
+  code=$?
+  if [ "$want" = block ]; then
+    expect_equal "turn blocks beside $running: $command" "2" "$code"
+    expect_true "turn names the queue: $command" grep -q 'thulolab-verify/scripts/turn.sh' "$tmp/guard.err"
+    cp "$tmp/guard.err" "$tmp/guard.last"
+  else
+    expect_equal "turn passes beside ${running:-nothing}: $command" "0" "$code"
+  fi
+done < "$here/turn-cases.tsv"
+expect_true "the queue the guard names exists" test -x "$(sed -n 's/^\(\/.*turn\.sh\) .*/\1/p' "$tmp/guard.last")"
+
 for pair in "$sim_a 0" "$sim_b 2"; do
   udid=${pair% *}
   jq -n --arg udid "$udid" '{tool_name: "mcp__argent__boot-device", tool_input: {udid: $udid}, cwd: "/tmp"}' |

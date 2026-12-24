@@ -22,7 +22,7 @@ ps aux | grep '[x]codebuild'
 | Nothing booted | boot the newest existing iPhone simulator that fits the check |
 | One booted, unused, and it fits | use it |
 | One booted that this session booted, and it does not fit | shut it down, then boot the one you need |
-| One booted by the owner or another session (`claim`, `inUse` in argent `list-devices`, or a running xcodebuild) | wait for it, or ask the owner; do the work that needs no simulator meanwhile |
+| One booted by the owner or another session (`claim`, `inUse` in argent `list-devices`, or a running xcodebuild) | wait for it with `scripts/turn.sh sim <label> -- <command>`, or ask the owner; do the work that needs no simulator meanwhile |
 | No existing simulator fits | ask before creating |
 
 Then record it and boot:

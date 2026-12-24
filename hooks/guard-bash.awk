@@ -183,7 +183,7 @@ function segment(d, first, last,    i, w, name, j, inner) {
     if (w in skipword) { i++; continue }
     if (w in wrapper) {
       i++
-      while (i <= last && !quote[d, i] && substr(word[d, i], 1, 1) == "-") i++
+      while (i <= last && !quote[d, i] && word[d, i] ~ /^(-.*|[0-9]+)$/) i++
       continue
     }
     break
@@ -195,6 +195,9 @@ function segment(d, first, last,    i, w, name, j, inner) {
   if (name == "simctl") { simctl_segment(d, i + 1, last); return }
   if (name == "xcrun" && word[d, i + 1] == "simctl") { simctl_segment(d, i + 2, last); return }
   if (name == "argent") { argent_segment(d, i + 1, last); return }
+  if (name == "xcrun" && word[d, i + 1] ~ /^(xcodebuild|swift)$/) name = word[d, ++i]
+  if (name == "xcodebuild" && is_build(d, i, last)) { bare_build = "build"; return }
+  if (name == "swift" && word[d, i + 1] ~ /^(build|test)$/) { if (bare_build == "") bare_build = "package"; return }
   if (name == "xctrace" && word[d, i + 1] == "record") block(RAW_TRACE)
   if (name == "xcrun" && word[d, i + 1] == "xctrace" && word[d, i + 2] == "record") block(RAW_TRACE)
   if (name in shell) { shell_segment(d, i + 1, last); return }
@@ -320,5 +323,6 @@ END {
   scan(whole, 1)
   if (question != "") { print question; exit 4 }
   if (boot_target != "") { print boot_target; exit 5 }
+  if (bare_build != "") { print bare_build; exit 6 }
   exit 0
 }

@@ -13,6 +13,29 @@ UDID=$(cat .logs/sim.udid)
 
 Each command below ends with `> .logs/<name>.log 2>&1`. Read results with `tail -n 30 .logs/<name>.log` and `grep`. The shell here may lack `rg`, so use `grep`.
 
+## Take a turn
+
+One build at a time on the whole machine, whichever repo it belongs to:
+
+```
+.agents/skills/thulolab-verify/scripts/turn.sh build <label> -- xcodebuild ... > .logs/build.log 2>&1
+.agents/skills/thulolab-verify/scripts/turn.sh package <label> -- swift test --package-path Packages/<Core> > .logs/package-tests.log 2>&1
+```
+
+Builds side by side slow each other down and push the Mac into swap, where the system starts killing them. Observed over 1,757 `xcodebuild` runs, July to December 2026, on a 10-core Mac with 16 GB:
+
+| Other builds running when it started | Runs | Median time |
+|---|---|---|
+| none | 1,476 | 68 s |
+| 1 | 232 | 92 s |
+| 2 or more | 49 | 140 s |
+
+- The kinds are `build` (xcodebuild), `package` (swift build and swift test) and `sim` (work on the booted simulator). Each has one turn. The label names your issue or branch.
+- The exit code is the command's own. A turn whose holder died goes to the next one waiting.
+- `turn.sh list` says who holds what, `turn.sh waiting` who comes next. Do work that needs no build meanwhile.
+- The owner steers with files in `~/.cache/thulolab/turns`: `ORDER` (one label a line, first goes first), `HOLD` (a label and the reason, refused until the line goes) and `PAUSED` (refuses everyone).
+- The plugin refuses a bare build while another one runs, and prints the line to use. A build started inside a script file is not seen, so put the turn in the script.
+
 ## Step 1: build once
 
 ```
