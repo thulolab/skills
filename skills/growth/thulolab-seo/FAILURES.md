@@ -20,5 +20,6 @@ Each row passed the checks of its day. Observed on two sites, late 2026.
 | Speed tests failed at random | they timed the wall clock on a busy machine | CPU time budgets |
 | A rule was right and the hook never ran | a new worktree had no `core.hooksPath` or packages | the hook test, plus install before the first commit |
 | Actions minutes ran out | a runner slept while a deploy finished | wait in a cron Worker |
+| A site moved to another repo, and four articles written in the old one that week never came across. One of the best-placed pages returned 404 | the build checks the pages it has, not the pages Google still sends people to | `thulolab-pinterest`: `pinterest_read.py links` over Search Console's page list |
 
 Add a row whenever something slips, in the same PR as the rule that now catches it.

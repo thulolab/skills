@@ -74,6 +74,7 @@ The Claude plugin's hooks already refuse blanket staging, `--no-verify`, merges,
 |---|---|
 | Release, screenshots, icon, review notes, a rejection | `thulolab-ship` |
 | Keywords, listing, localization, monthly growth pass, channels | `thulolab-aso` |
+| Which pins earn clicks, what rivals pin, what will trend in six months, pin designs | `thulolab-pinterest` |
 | Website pages, SEO checks, indexing | `thulolab-seo` |
 | A new site, the site checks' code, a site deploy | `thulolab-website` |
 | "How do we show up in ChatGPT or Claude?" | `thulolab-seo` (AEO.md) |

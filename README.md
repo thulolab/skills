@@ -37,6 +37,7 @@ The plugin carries hooks only. Its manifest sets `"skills": []`, so the skills n
 | thulolab-transcribe | model | Transcribe local audio with start and end timestamps for each word |
 | thulolab-aso | model | The growth pipeline, phase by phase |
 | thulolab-seo | model | Website SEO and AI answers: audit, write, enforce, publish, verify live |
+| thulolab-pinterest | model | Pinterest judged by outbound clicks: own pins, rivals, a six month forecast, image-first samples |
 | thulolab-website | model | One kit of site checks, hooks and deploy wiring, installed from here and held against drift |
 | thulolab-teardown | you | Map everything one rival app decides for its user |
 | thulolab-gap-plan | you | Turn a rival teardown into a gap map and build plan |

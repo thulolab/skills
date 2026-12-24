@@ -4,6 +4,8 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
+- **thulolab-pinterest** (new): Pinterest judged by outbound clicks. It ranks an account's pins by layout, reads rival pins by saves per month and lists the heavily saved ones that have no link, forecasts six months from last year's rising lists checked against Google Trends, and builds image-first samples for the owner to pick from. `pinterest_read.py` does the counting and `collect.js` holds the browser functions. Its `links` command exits 1 on a target page that is not live.
+- **thulolab-seo**: a row for articles left behind when a site moves to another repo, and the command that finds them.
 - **thulolab-website**: `install.mjs` keeps a site's own steps in the `verify` script, written as `bun run <script>`, and `--check` accepts them. It names any other step it drops.
 - **thulolab-website**: a CI build no longer stops on the days scheduled articles come out. Articles released since the last recorded sitemap date, and pages that link to them, no longer count towards the limit of 20 unrecorded pages, and they take the article's date instead of the build day's.
 - **thulolab-website**: the dash rule skips a verse quoted in `<blockquote data-scripture>` and still reads its citation. `check-site.ts` takes `--prune-baseline`, the option its own message names. The kit's build test copies the new pruning module, without which `verify` failed on every site that upgraded.
