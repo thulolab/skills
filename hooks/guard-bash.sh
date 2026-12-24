@@ -21,6 +21,12 @@ refuse_second_boot() {
   exit 2
 }
 
+refuse_two_architectures() {
+  [ "$(uname -m)" = arm64 ] || return 0
+  printf 'Blocked: a generic simulator build compiles every file twice, for arm64 and for x86_64, packages included. This Mac runs only arm64 simulators. Add ARCHS=arm64 to the same command, or ARCHS="arm64 x86_64" when both are wanted.\n' >&2
+  exit 2
+}
+
 refuse_crowded_build() {
   running=$(pgrep -x 'xcodebuild|swift-build|swift-test' 2>/dev/null | tr '\n' ' ')
   [ -n "$running" ] || exit 0
@@ -42,5 +48,7 @@ case $? in
   4) jq -n --arg reason "$found" '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: $reason}}' ;;
   5) refuse_second_boot "$found" ;;
   6) refuse_crowded_build ;;
+  7) refuse_two_architectures
+    [ -z "$found" ] || refuse_crowded_build ;;
 esac
 exit 0

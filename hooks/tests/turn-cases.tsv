@@ -16,6 +16,14 @@ block	swift-build	swift build -c release
 block	xcodebuild	swift test --package-path Packages/Core
 pass	swift-test	swift package resolve
 pass	swift-test	turn.sh build a -- swift test
+arch	-	xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' build > .logs/build.log 2>&1
+arch	-	nice -n 15 xcodebuild build-for-testing -scheme App -destination "generic/platform=iOS Simulator"
+arch	-	turn.sh build a -- xcodebuild -scheme App -destination 'generic/platform=watchOS Simulator' build
+arch	-	bash scripts/turn.sh build a -- xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' build
+pass	-	xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' build ARCHS=arm64
+pass	-	xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' build ARCHS='arm64 x86_64'
+arch	-	xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' ONLY_ACTIVE_ARCH=YES build
+pass	-	xcodebuild -scheme App -destination 'generic/platform=iOS' archive
 pass	-	xcodebuild -scheme App -destination 'platform=iOS Simulator,id=SIM' build
 block	xcodebuild	xcslot xcodebuild -scheme App build-for-testing > .logs/build.log 2>&1
 block	swift-test	xcslot run -- swift test --package-path Packages/Core
@@ -45,3 +53,5 @@ sim	-	turn.sh sim b -- xcodebuild -scheme App test-without-building build
 order	-	turn.sh sim a -- turn.sh build b -- xcodebuild -scheme App test
 order	-	turn.sh sim a -- bash -c "scripts/turn.sh build b -- make core"
 pass	xcodebuild	turn.sh build a -- turn.sh sim a -- turn.sh build a -- xcodebuild -scheme App test
+block	xcodebuild	xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' build ARCHS=arm64
+pass	xcodebuild	turn.sh build a -- xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' build ARCHS=arm64

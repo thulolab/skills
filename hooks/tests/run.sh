@@ -99,6 +99,8 @@ while IFS="$tab" read -r want booted command; do
   esac
 done < "$here/sim-cases.tsv"
 
+printf '%s\n' '#!/bin/sh' 'echo "${STUB_MACHINE:-arm64}"' > "$tmp/bin/uname"
+chmod +x "$tmp/bin/uname"
 printf '%s\n' '#!/bin/sh' 'printf "%s\\n" "${STUB_RUNNING:-none}" | grep -qxE "$2" && echo 4242' > "$tmp/bin/pgrep"
 chmod +x "$tmp/bin/pgrep"
 while IFS="$tab" read -r want running command; do
@@ -106,7 +108,10 @@ while IFS="$tab" read -r want running command; do
   [ "$running" = - ] && running=""
   bash_payload "$command" | STUB_RUNNING="$running" PATH="$tmp/bin:$PATH" sh "$hooks/guard-bash.sh" 2> "$tmp/guard.err" > /dev/null
   code=$?
-  if [ "$want" = block ]; then
+  if [ "$want" = arch ]; then
+    expect_equal "one architecture: $command" "2" "$code"
+    expect_true "one architecture says what to add: $command" grep -q 'Add ARCHS=arm64' "$tmp/guard.err"
+  elif [ "$want" = block ]; then
     expect_equal "turn blocks beside $running: $command" "2" "$code"
     expect_true "turn names the queue: $command" grep -q 'thulolab-verify/scripts/turn.sh' "$tmp/guard.err"
     cp "$tmp/guard.err" "$tmp/guard.last"
@@ -120,6 +125,8 @@ while IFS="$tab" read -r want running command; do
     expect_equal "turn passes beside ${running:-nothing}: $command" "0" "$code"
   fi
 done < "$here/turn-cases.tsv"
+bash_payload "xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' build" | STUB_MACHINE=x86_64 PATH="$tmp/bin:$PATH" sh "$hooks/guard-bash.sh" > /dev/null 2>&1
+expect_equal "one architecture: an Intel Mac is left alone" "0" "$?"
 queue=$(sed -n 's/^\(\/.*turn\.sh\) .*/\1/p' "$tmp/guard.last")
 expect_true "the queue the guard names exists" test -x "$queue"
 expect_equal "the guard and the queue look for the same builds" "$(grep -o "'xcodebuild|[^']*'" "$hooks/guard-bash.sh")" "$(grep -o "'xcodebuild|[^']*'" "$queue")"

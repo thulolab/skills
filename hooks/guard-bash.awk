@@ -184,7 +184,7 @@ function argent_segment(d, first, last,    i, booting) {
   }
 }
 
-function segment(d, first, last,    i, w, name, j, inner) {
+function segment(d, first, last,    i, w, name, action, j, inner) {
   i = first
   while (i <= last) {
     w = word[d, i]
@@ -210,7 +210,12 @@ function segment(d, first, last,    i, w, name, j, inner) {
   if (name == "xcrun" && word[d, i + 1] == "simctl") { simctl_segment(d, i + 2, last); return }
   if (name == "argent") { argent_segment(d, i + 1, last); return }
   if (name == "xcrun" && word[d, i + 1] ~ /^(xcodebuild|swift)$/) name = word[d, ++i]
-  if (name == "xcodebuild") { found_build(xcode_action(d, i, last)); return }
+  if (name == "xcodebuild") {
+    action = xcode_action(d, i, last)
+    if (action == "compile") two_architectures(d, i + 1, last)
+    found_build(action)
+    return
+  }
   if (name == "swift") { found_build(swift_action(d, i + 1, last)); return }
   if (name == "xcslot") { xcslot_segment(d, i + 1, last); return }
   if (name == "xctrace" && word[d, i + 1] == "record") block(RAW_TRACE)
@@ -239,6 +244,14 @@ function queued_segment(d, first, last,    j, outer) {
     turn_held = outer
     return
   }
+}
+
+function two_architectures(d, first, last,    j, generic) {
+  for (j = first; j <= last; j++) {
+    if (word[d, j] ~ /generic\/platform=(iOS|watchOS|tvOS|visionOS) Simulator/) generic = 1
+    if (word[d, j] ~ /^(ARCHS=|EXCLUDED_ARCHS|-arch$)/) return
+  }
+  if (generic) unlimited_architectures = 1
 }
 
 function shell_segment(d, first, last,    j, w) {
@@ -363,6 +376,7 @@ END {
   scan(whole, 1)
   if (question != "") { print question; exit 4 }
   if (boot_target != "") { print boot_target; exit 5 }
+  if (unlimited_architectures) { print bare_build; exit 7 }
   if (bare_build != "") { print bare_build; exit 6 }
   exit 0
 }

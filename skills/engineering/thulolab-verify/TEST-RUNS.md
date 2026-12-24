@@ -48,6 +48,7 @@ grep -E "error:|\*\* TEST BUILD" .logs/build.log
 ```
 
 - Build signed whenever UI tests run. An unsigned UI test runner was blocked on a fresh simulator install ("blocked to protect your Mac"). Add `CODE_SIGNING_ALLOWED=NO` only for builds that run no UI tests.
+- For a build with no named simulator (`generic/platform=iOS Simulator`) add `ARCHS=arm64`. Without it every file, packages included, compiles a second time for x86_64, and `ONLY_ACTIVE_ARCH=YES` does not stop that. One observed build compiled 1,170 Swift files for x86_64 that no simulator on the machine could run. The plugin refuses the build until it is there.
 - Without xcslot installed: drop `xcslot` and add `-derivedDataPath .build/dd-<slug>`, one directory per worktree so parallel agents never share the default DerivedData lock. A PR stack is one worktree and one build folder: move between its layers with `gh stack` there, instead of a fresh build per layer.
 - Fresh DerivedData builds hung on "Resolve Package Graph" when several ran at once. Reuse the packages: `-clonedSourcePackagesDirPath <dd>/SourcePackages -skipPackageUpdates -disableAutomaticPackageResolution`.
 - Watch targets: `-destination "generic/platform=watchOS Simulator"` with the watch scheme, build only.
