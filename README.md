@@ -40,6 +40,7 @@ The plugin carries hooks only. Its manifest sets `"skills": []`, so the skills n
 | thulolab-seo | model | Search evidence, site checks, AI answers, publishing and live verification |
 | thulolab-article-sources | model | Repository only. Prove the article checker's evidence and outside link rules over every case in scope |
 | thulolab-verify-seo | model | Repository only. Check changes to the article CLI against accepted and rejected drafts |
+| thulolab-pinterest | model | Pinterest judged by outbound clicks: own pins, rivals, a six month forecast, image-first samples |
 | thulolab-website | model | Rendered guide layout and interactions, shared site checks, hooks and deploy wiring |
 | thulolab-teardown | you | Map everything one rival app decides for its user |
 | thulolab-gap-plan | you | Turn a rival teardown into a gap map and build plan |

@@ -4,6 +4,8 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
+- **thulolab-pinterest** (new): Pinterest judged by outbound clicks. It ranks an account's pins by layout, reads rival pins by saves per month and lists the heavily saved ones that have no link, forecasts six months from last year's rising lists checked against Google Trends, and builds image-first samples for the owner to pick from. `pinterest_read.py` does the counting and `collect.js` holds the browser functions. Its `links` command exits 1 on a target page that is not live.
+- **thulolab-seo**: a row for articles left behind when a site moves to another repo, and the command that finds them.
 - **thulolab-seo**: new site scorecard ([SCORECARD.md](skills/growth/thulolab-seo/SCORECARD.md)). `make scorecard` reports what the gate tested, Technical and Content scores, search and Google AI traffic, branded demand, linking domains and recorded AI answers, with the first three things to fix. `scorecard-refresh`, `-replay`, `-detail` and `-schedule` go with it. It has no combined site score and no forecast. Paid answers need a budget in the config.
 - **thulolab-website**: the gate records which pages each check applied to, tested and skipped, names crashed checks, and writes its JSON after the external checks end. Counts, baselines and release results are as before. Install adds the scorecard targets, config and `.gitignore` lines.
 - **thulolab-article**: new `check-quotes.mjs` compares each direct quotation with the passage it came from. It tells apart altered words, dropped qualifiers, missing attribution, unrecorded sources and copied text.
