@@ -1,8 +1,17 @@
 # Upstream skills
 
-Upstream skills are live dependencies: never copied into the pack, never edited. The copies installed below mark pstack and several of Matt's skills as user-invoked, so a thulolab skill reads their `SKILL.md` from `.agents/skills`. In a repo with the pstack plugin and no copies, call `pstack:<name>` with the Skill tool.
+Upstream skills are live dependencies: never copied into the pack, never edited. The copies installed below mark pstack and several of Matt's skills as user-invoked, so a thulolab skill reads their `SKILL.md` from `.agents/skills`. Where a plugin supplies a skill and there is no copy, call it by its plugin name with the Skill tool: `pstack:<name>` or `mattpocock-skills:<name>`.
 
 Run from the repo root.
+
+```bash
+sh "$SKILL_DIR/scripts/upstream-skills.sh" --dry-run
+sh "$SKILL_DIR/scripts/upstream-skills.sh"
+```
+
+The script reads the two lists below and copies in only the skills that no enabled Claude Code plugin supplies, `mattpocock-skills` for the first list and `pstack` for the second. A copy beside a plugin loads the same skill twice in every session. It names copies the plugins have made spare; ask the owner before deleting one.
+
+Pass `--copies` when the repo is also worked on with Codex, or by someone without the plugins. It copies every skill that is not there yet.
 
 ## Matt Pocock's skills
 
@@ -83,7 +92,8 @@ Pinned third party: the ai-marks service is guillaumemeyer/watermarks-remover ta
 
 ## Done
 
-- `jq -r '.skills | keys[]' skills-lock.json` lists every name from the first two commands and the thulolab skills.
+- `sh "$SKILL_DIR/scripts/upstream-skills.sh"`, with the same flags, prints `nothing to install` for both lists.
+- `jq -r '.skills | keys[]' skills-lock.json` lists every skill that was copied in, and the thulolab skills.
 - `.agents/skills/.xcode-build` matches `xcodebuild -version`.
 - `sh .thulolab/bin/thulolab-instructions` exits 0: it fails on a link in `.claude/skills` with no `SKILL.md`.
 
@@ -91,4 +101,4 @@ Pinned third party: the ai-marks service is guillaumemeyer/watermarks-remover ta
 
 `sh "$SKILL_DIR/scripts/check-vendored.sh"` exits 1 and names each `thulolab-*` copy that differs from the pack.
 
-`npx skills update` skips skills added upstream after the first `add`. Re-run the `add` commands above to pick those up. Re-run the Apple script after `xcodebuild -version` changes.
+`npx skills update` skips skills added upstream after the first `add`. Re-run `upstream-skills.sh` with the same flags to pick up names new to the lists above. Re-run the Apple script after `xcodebuild -version` changes.

@@ -4,6 +4,7 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
+- **thulolab-setup**: `upstream-skills.sh` copies in only the skills of Matt Pocock and pstack that no enabled Claude Code plugin supplies, and names the copies a plugin has made spare. Setup used to copy all 30, so with the plugins on every session loaded them twice. `--copies` keeps the old behaviour for a repo that is also worked on with Codex or without the plugins.
 - **thulolab-website**: `install.mjs` keeps a site's own steps in the `verify` script, written as `bun run <script>`, and `--check` accepts them. It names any other step it drops.
 - **thulolab-website**: a CI build no longer stops on the days scheduled articles come out. Articles released since the last recorded sitemap date, and pages that link to them, no longer count towards the limit of 20 unrecorded pages, and they take the article's date instead of the build day's.
 - **thulolab-website**: the dash rule skips a verse quoted in `<blockquote data-scripture>` and still reads its citation. `check-site.ts` takes `--prune-baseline`, the option its own message names. The kit's build test copies the new pruning module, without which `verify` failed on every site that upgraded.

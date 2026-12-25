@@ -210,3 +210,68 @@ test("check-skills", async (t) => {
     assert.match(result.out, pattern);
   })));
 });
+
+test("upstream-skills", async (t) => {
+  const script = skill("engineering/thulolab-setup/scripts/upstream-skills.sh");
+  const upstream = readFileSync(skill("engineering/thulolab-setup/UPSTREAM.md"), "utf8");
+  const [matt, pstack] = [...upstream.matchAll(/^npx skills add \S+ --skill (.+) -y$/gm)].map(([, names]) => names.split(" "));
+  const plugins = { "mattpocock-skills@market": matt, "pstack@market": pstack };
+  const both = { "mattpocock-skills@market": true, "pstack@market": true };
+
+  const build = (t, { supplied = plugins, enabled = both, project = {}, projectPath } = {}) => {
+    const dir = temp(t);
+    const repo = join(dir, "repo");
+    const claude = join(dir, "claude");
+    mkdirSync(repo);
+    execFileSync("git", ["init", "-q", repo]);
+    const entries = Object.entries(supplied).map(([plugin, names]) => {
+      const installPath = join(dir, "cache", plugin);
+      for (const name of names) write(join(installPath, "skills", name, "SKILL.md"), "skill");
+      return [plugin, [projectPath ? { scope: "project", projectPath, installPath } : { scope: "user", installPath }]];
+    });
+    write(join(claude, "settings.json"), { enabledPlugins: enabled });
+    write(join(claude, "plugins/installed_plugins.json"), { plugins: Object.fromEntries(entries) });
+    write(join(repo, ".claude/settings.json"), { enabledPlugins: project });
+    write(join(dir, "bin/npx"), `#!/bin/sh
+echo "npx $*" >> "${join(dir, "calls")}"
+shift 4
+for name in "$@"; do [ "$name" = -y ] || { mkdir -p ".agents/skills/$name"; echo skill > ".agents/skills/$name/SKILL.md"; }; done
+`);
+    chmodSync(join(dir, "bin/npx"), 0o755);
+    write(join(dir, "calls"), "");
+    const env = { ...process.env, CLAUDE_CONFIG_DIR: claude, PATH: `${join(dir, "bin")}:${process.env.PATH}` };
+    return { repo, go: (...flags) => run("sh", [script, ...flags], { cwd: repo, env }), calls: () => readFileSync(join(dir, "calls"), "utf8") };
+  };
+  const everything = `npx skills add mattpocock/skills --skill ${matt.join(" ")} -y\nnpx skills add cursor/plugins --skill ${pstack.join(" ")} -y\n`;
+
+  const cases = [
+    ["installs nothing when the plugins supply every skill", {}, [], ""],
+    ["installs everything when no plugin is there", { supplied: {}, enabled: {} }, [], everything],
+    ["installs everything when the plugins are installed but off", { enabled: {} }, [], everything],
+    ["lets the project turn a plugin off", { project: { "pstack@market": false, "mattpocock-skills@market": false } }, [], everything],
+    ["ignores a plugin installed for another project", { projectPath: "/somewhere/else" }, [], everything],
+    ["installs only the skill the plugin lacks", { supplied: { ...plugins, "pstack@market": pstack.filter((name) => name !== "unslop") } }, [], "npx skills add cursor/plugins --skill unslop -y\n"],
+    ["copies every skill when asked", {}, ["--copies"], everything],
+    ["changes nothing on a dry run", { supplied: {}, enabled: {} }, ["--dry-run"], ""],
+  ];
+  await Promise.all(cases.map(([name, setup, flags, expected]) => t.test(name, async (t) => {
+    const { go, calls } = build(t, setup);
+    const result = await go(...flags);
+    assert.equal(result.code, 0, result.out);
+    assert.equal(calls(), expected);
+  })));
+  await t.test("installs nothing the second time", async (t) => {
+    const { go, calls } = build(t, { supplied: {}, enabled: {} });
+    await go();
+    const again = await go();
+    assert.equal(again.out.match(/nothing to install/g)?.length, 2, again.out);
+    assert.equal(calls(), everything);
+  });
+  await t.test("names a copy the plugin has made spare and leaves it", async (t) => {
+    const { repo, go } = build(t);
+    write(join(repo, ".agents/skills/tdd/SKILL.md"), "skill");
+    assert.match((await go()).out, /spare copies, the mattpocock-skills plugin supplies them: tdd\n/);
+    assert.equal(readFileSync(join(repo, ".agents/skills/tdd/SKILL.md"), "utf8"), "skill");
+  });
+  await t.test("refuses an unknown flag", async (t) => assert.equal((await build(t).go("--copy")).code, 2));
+});

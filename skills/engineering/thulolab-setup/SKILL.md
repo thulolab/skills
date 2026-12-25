@@ -47,9 +47,9 @@ Done when it exits 0 and a second run prints `no changes`.
 
 ## 4. Install upstream skills
 
-Run the commands in [UPSTREAM.md](UPSTREAM.md): Matt's skills, pstack, Apple's export plus plugin skills, and this pack.
+Follow [UPSTREAM.md](UPSTREAM.md): `scripts/upstream-skills.sh` for Matt's skills and pstack, then Apple's export plus plugin skills, and this pack. Ask first whether Codex or anyone without the owner's plugins works in this repo; recommend no copies when nobody does, and pass `--copies` when somebody does.
 
-Done when `skills-lock.json` lists every skill from the first two commands, `.agents/skills/.xcode-build` holds the `xcodebuild -version` output, and every link in `.claude/skills` resolves to a `SKILL.md`.
+Done when a second run of `upstream-skills.sh` prints `nothing to install` twice, `.agents/skills/.xcode-build` holds the `xcodebuild -version` output, and every link in `.claude/skills` resolves to a `SKILL.md`.
 
 ## 4b. Install the git merge tools
 
