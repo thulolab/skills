@@ -12,16 +12,21 @@ usage() {
 
 started() {
   if [ -r "/proc/$1/stat" ]; then
-    sed 's/.*) //' "/proc/$1/stat" 2> /dev/null | cut -d' ' -f20
+    set -- $(sed 's/.*) //' "/proc/$1/stat" 2> /dev/null)
+    [ "${1:-}" = Z ] && printf ended || printf '%s' "${20:-}"
     return
   fi
-  set -- $(LC_ALL=C TZ=UTC ps -o lstart= -p "$1" 2> /dev/null)
-  printf '%s' "$*"
+  set -- $(LC_ALL=C TZ=UTC ps -o stat= -o lstart= -p "$1" 2> /dev/null)
+  case "${1:-}" in
+    Z*) printf ended ;;
+    ?*) shift; printf '%s' "$*" ;;
+  esac
 }
 
 alive() {
   [ -n "$1" ] && kill -0 "$1" 2> /dev/null || return 1
   seen=$(started "$1")
+  [ "$seen" != ended ] || return 1
   [ -z "$seen" ] || [ -z "$2" ] || [ "$seen" = "$2" ]
 }
 
@@ -83,46 +88,63 @@ esac
 label=$2
 shift 3
 
-if [ -f "$queue/PAUSED" ]; then
-  printf 'The queue is paused: %s\n' "$(cat "$queue/PAUSED")" >&2
-  exit 75
-fi
-if [ -f "$queue/HOLD" ]; then
-  while read -r held why; do
+turn="$queue/$kind.turn"
+ancestors=$(ps -A -o pid= -o ppid= | awk -v at=$$ '{ above[$1] = $2 } END { while (at > 1) { printf " %s", at; at = above[at] } }')
+is_ancestor() {
+  case "$ancestors " in *" $1 "*) return 0 ;; esac
+  return 1
+}
+if ! is_free "$turn" && is_ancestor "$holder"; then exec "$@"; fi
+
+refuse_when_stopped() {
+  if [ -f "$queue/PAUSED" ]; then
+    printf 'The queue is paused: %s\n' "$(cat "$queue/PAUSED")" >&2
+    exit 75
+  fi
+  [ -f "$queue/HOLD" ] || return 0
+  while read -r held why || [ -n "$held" ]; do
     [ -n "$held" ] || continue
     case "$label" in "$held" | "$held"-*) printf '%s is on hold: %s\n' "$held" "$why" >&2; exit 75 ;; esac
   done < "$queue/HOLD"
-fi
+}
 
-turn="$queue/$kind.turn"
+builds_elsewhere() {
+  [ "$kind" = build ] || return 0
+  for pid in $(pgrep -x 'xcodebuild|swift-build|swift-test' 2> /dev/null); do
+    is_ancestor "$pid" || printf '%s ' "$pid"
+  done
+}
+
+told=""
+tell() {
+  [ "$told" = "$1" ] || printf 'waiting for %s\n' "$1" >&2
+  told=$1
+}
+
 ticket="$queue/waiting/$kind.$$"
 birth=$(started $$)
-mine=""
-leave() {
-  rm -f "$ticket"
-  [ -n "$mine" ] && [ "$(readlink "$turn" 2> /dev/null)" = "$mine" ] && rm -f "$turn"
-}
-trap leave EXIT
+trap 'rm -f "$ticket"' EXIT
 trap 'exit 130' INT TERM HUP
 
 printf '%s %s\n%s\n' "$(date +%s)" "$label" "$birth" > "$queue/waiting/.new.$$"
 mv "$queue/waiting/.new.$$" "$ticket"
-told=0
-while [ -z "$mine" ]; do
-  if is_free "$turn"; then
-    first=$(line "$kind" | head -n 1 | cut -d' ' -f3)
+while :; do
+  refuse_when_stopped
+  [ -f "$ticket" ] || { printf 'lost the place in line, %s is gone\n' "$ticket" >&2; exit 74; }
+  if ! is_free "$turn"; then
+    tell "the $kind turn, held by $held_by"
+  elif [ "$(line "$kind" | head -n 1 | cut -d' ' -f3)" != "$$" ]; then
+    tell "the $kind turn, others are ahead in the line"
+  else
+    running=$(builds_elsewhere)
     claim="$$|$birth|$(date '+%H:%M')|$label"
-    if [ "${first:-$$}" = "$$" ] && clear_dead_turn "$turn" && ln -s "$claim" "$turn" 2> /dev/null; then
-      mine=$claim
+    if [ -n "$running" ]; then
+      tell "a build that is already running, pid ${running% }"
+    elif clear_dead_turn "$turn" && ln -s "$claim" "$turn" 2> /dev/null; then
       break
     fi
-  fi
-  if [ "$told" -eq 0 ]; then
-    read_turn "$turn"
-    printf 'waiting for the %s turn, held by %s\n' "$kind" "${held_by:-another session}" >&2
-    told=1
   fi
   sleep "$pause"
 done
 rm -f "$ticket"
-"$@"
+exec "$@"
