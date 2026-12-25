@@ -13,10 +13,10 @@ refuse_second_boot() {
       case "$file" in /*) ;; *) file="$(printf '%s' "$payload" | jq -r '.cwd // "."')/$file" ;; esac
       target=$(cat "$file" 2>/dev/null) ;;
   esac
-  command -v xcrun >/dev/null 2>&1 || exit 0
-  booted=$(xcrun simctl list devices booted 2>/dev/null | grep '(Booted)')
-  [ -n "$booted" ] || exit 0
-  [ -n "$target" ] && printf '%s' "$booted" | grep -qF "$target" && exit 0
+  command -v xcrun >/dev/null 2>&1 || return 0
+  booted=$(xcrun simctl list devices booted 2>/dev/null < /dev/null | grep '(Booted)')
+  [ -n "$booted" ] || return 0
+  [ -n "$target" ] && printf '%s' "$booted" | grep -qF "$target" && return 0
   printf 'Blocked: one simulator at a time on this machine, and this is booted:\n%s\nUse it, wait for it, or if this session booted it, shut it down first. Pass a literal UDID so the check can match it. See SIMULATORS.md in thulolab-verify.\n' "$booted" >&2
   exit 2
 }
@@ -29,7 +29,7 @@ refuse_two_architectures() {
 
 refuse_crowded_build() {
   running=$(pgrep -x 'xcodebuild|swift-build|swift-test' 2>/dev/null | tr '\n' ' ')
-  [ -n "$running" ] || exit 0
+  [ -n "$running" ] || return 0
   turn="$(cd "$(dirname "$0")/.." && pwd -P)/skills/engineering/thulolab-verify/scripts/turn.sh"
   printf 'Blocked: a build or package test is already running on this machine (pid %s), and side by side they slow each other down and push the Mac into swap. Wait for a turn with the same command:\n%s build <label> -- <command>\nSee TEST-RUNS.md in thulolab-verify.\n' "${running% }" "$turn" >&2
   exit 2
@@ -43,12 +43,15 @@ fi
 
 [ -n "$command" ] || exit 0
 found=$(printf '%s\n' "$command" | awk -f "$(dirname "$0")/guard-bash.awk")
-case $? in
-  3) exit 2 ;;
-  4) jq -n --arg reason "$found" '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: $reason}}' ;;
-  5) refuse_second_boot "$found" ;;
-  6) refuse_crowded_build ;;
-  7) refuse_two_architectures
-    [ -z "$found" ] || refuse_crowded_build ;;
-esac
+[ $? -eq 3 ] && exit 2
+while read -r finding detail; do
+  case "$finding" in
+    boot) refuse_second_boot "$detail" ;;
+    architectures) refuse_two_architectures ;;
+    build) refuse_crowded_build ;;
+    ask) jq -n --arg reason "$detail" '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: $reason}}' ;;
+  esac
+done << FOUND
+$found
+FOUND
 exit 0

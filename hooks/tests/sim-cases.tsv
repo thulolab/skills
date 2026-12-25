@@ -17,3 +17,6 @@ block	a	xcrun simctl boot $UNKNOWN
 pass	a	xcrun simctl list devices booted
 pass	a	echo "xcrun simctl create x"
 pass	a	xcrun simctl install SIM_A app
+pass	a	xcrun simctl boot $(cat .logs/sim.udid)
+block	a	xcrun simctl boot SIM_B; xcodebuild -scheme App build
+ask	-	xcrun simctl boot SIM_B; xcrun simctl create test iPhone-17

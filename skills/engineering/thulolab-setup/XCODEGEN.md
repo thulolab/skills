@@ -38,7 +38,7 @@ On Xcode 27.2 (27B52), a one-target app built with this phase: a clean tree gave
 
 ```bash
 xcodegen generate
-xcodebuild -project MyApp.xcodeproj -scheme MyApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project MyApp.xcodeproj -scheme MyApp -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
 ```
 
 Build once clean and expect success. Add a file whose first line is a comment, build again, and expect a `file:line: error: [no-comments]` row and a failed build. Remove the fixture with the owner's yes, as with any deletion. For a ratchet repo the phase passes while counts stay at the baseline.

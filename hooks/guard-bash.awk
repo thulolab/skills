@@ -26,10 +26,11 @@ function basename(path) {
   return path
 }
 
-function push_token(d, text, quoted) {
+function push_token(d, text, quoted, commands) {
   count[d]++
   word[d, count[d]] = text
   quote[d, count[d]] = quoted
+  substituted[d, count[d]] = commands
   separator[d, count[d]] = 0
 }
 
@@ -38,20 +39,38 @@ function push_separator(d, kind) {
   pipe[d, count[d]] = (kind == "|")
   word[d, count[d]] = ""
   quote[d, count[d]] = 0
+  substituted[d, count[d]] = ""
   separator[d, count[d]] = 1
 }
 
 function flush_word(d) {
-  if (pending) push_token(d, buffer, quoted)
+  if (pending) push_token(d, buffer, quoted, commands)
   buffer = ""
+  commands = ""
   pending = 0
   quoted = 0
 }
 
-function tokenize(text, d,    length_, i, c, next_char, state) {
+function substitution_end(text, at,    c, state, depth, backtick, length_) {
+  length_ = length(text)
+  backtick = (substr(text, at, 1) == "`")
+  for (at++; at <= length_; at++) {
+    c = substr(text, at, 1)
+    if (c == "\\" && state != "'") at++
+    else if (state != "") { if (c == state) state = "" }
+    else if (backtick) { if (c == "`") return at }
+    else if (c == "'" || c == "\"") state = c
+    else if (c == "(") depth++
+    else if (c == ")" && --depth == 0) return at
+  }
+  return 0
+}
+
+function tokenize(text, d,    length_, i, c, next_char, state, opening, end) {
   count[d] = 0
   state = 0
   buffer = ""
+  commands = ""
   pending = 0
   quoted = 0
   length_ = length(text)
@@ -76,6 +95,15 @@ function tokenize(text, d,    length_, i, c, next_char, state) {
       continue
     }
     if (c == " " || c == "\t") { flush_word(d); continue }
+    opening = (c == "`") ? 1 : (c == "$" && substr(text, i + 1, 1) == "(") ? 2 : 0
+    end = opening ? substitution_end(text, i) : 0
+    if (end) {
+      buffer = buffer substr(text, i, end - i + 1)
+      commands = commands substr(text, i + opening, end - i - opening) "\n"
+      pending = 1
+      i = end
+      continue
+    }
     if (c == "&" && (buffer ~ /[<>]$/ || substr(text, i + 1, 1) == ">")) {
       buffer = buffer c
       pending = 1
@@ -112,7 +140,7 @@ function tokenize(text, d,    length_, i, c, next_char, state) {
   flush_word(d)
 }
 
-function scan(text, d,    i, start, building) {
+function scan(text, d,    i, j, start, building) {
   if (d > 5) return
   tokenize(text, d)
   start = 1
@@ -120,6 +148,7 @@ function scan(text, d,    i, start, building) {
   for (i = 1; i <= count[d] + 1; i++) {
     if (i > count[d] || separator[d, i]) {
       if (i - 1 >= start) {
+        for (j = start; j < i; j++) if (substituted[d, j] != "") scan(substituted[d, j], d + 1)
         if (building && basename(word[d, start]) ~ /^(tail|head)$/) block(PIPED_BUILD)
         if (!building) building = xcode_action(d, start, i - 1)
         segment(d, start, i - 1)
@@ -130,16 +159,18 @@ function scan(text, d,    i, start, building) {
   }
 }
 
-function xcode_action(d, first, last,    i, tool, action) {
+function xcode_action(d, first, last,    i, tool, action, named) {
   for (i = first; i <= last; i++) {
     if (quote[d, i]) continue
+    if (tool && !named && word[d, i] ~ /^-(scheme|target|alltargets)$/) named = 1
     if (basename(word[d, i]) == "xcodebuild") tool = 1
     else if (!tool) continue
     else if (word[d, i] in takes_value) i++
     else if (word[d, i] ~ /^(build|test|archive|build-for-testing)$/) return "compile"
     else if (word[d, i] ~ /^(test-without-building|-exportArchive)$/) action = "reuse"
+    else if (word[d, i] ~ /^(clean|installsrc|-list|-version|-help|-usage|-show(sdks|destinations|TestPlans|BuildSettings.*)|-resolvePackageDependencies)$/) named = -1
   }
-  return action
+  return (action == "" && named > 0) ? "compile" : action
 }
 
 function swift_action(d, first, last,    i) {
@@ -150,7 +181,7 @@ function swift_action(d, first, last,    i) {
 
 function found_build(action) {
   if (action == "") return
-  if (turn_held == "") bare_build = "build"
+  if (turn_held == "") bare_build = 1
   if (turn_held == "sim" && action == "compile") block(SIM_COMPILES)
 }
 
@@ -374,9 +405,9 @@ BEGIN {
 END {
   if (records_raw) block(RAW_TRACE)
   scan(whole, 1)
-  if (question != "") { print question; exit 4 }
-  if (boot_target != "") { print boot_target; exit 5 }
-  if (unlimited_architectures) { print bare_build; exit 7 }
-  if (bare_build != "") { print bare_build; exit 6 }
+  if (boot_target != "") print "boot", boot_target
+  if (unlimited_architectures) print "architectures"
+  if (bare_build) print "build"
+  if (question != "") print "ask", question
   exit 0
 }

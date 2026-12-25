@@ -70,7 +70,7 @@ while IFS="$tab" read -r want command; do
 done < "$here/guard-cases.tsv"
 
 mkdir -p "$tmp/bin" "$tmp/work/.logs"
-printf '%s\n' '#!/bin/sh' '[ -n "${STUB_BOOTED:-}" ] && echo "    Test Phone ($STUB_BOOTED) (Booted)"' 'exit 0' > "$tmp/bin/xcrun"
+printf '%s\n' '#!/bin/sh' 'cat > /dev/null' '[ -n "${STUB_BOOTED:-}" ] && echo "    Test Phone ($STUB_BOOTED) (Booted)"' 'exit 0' > "$tmp/bin/xcrun"
 chmod +x "$tmp/bin/xcrun"
 sim_a=AAAAAAAA-0000-4000-8000-000000000001
 sim_b=BBBBBBBB-0000-4000-8000-000000000002

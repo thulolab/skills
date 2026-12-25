@@ -55,3 +55,24 @@ order	-	turn.sh sim a -- bash -c "scripts/turn.sh build b -- make core"
 pass	xcodebuild	turn.sh build a -- turn.sh sim a -- turn.sh build a -- xcodebuild -scheme App test
 block	xcodebuild	xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' build ARCHS=arm64
 pass	xcodebuild	turn.sh build a -- xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' build ARCHS=arm64
+arch	-	xcodebuild -scheme App -destination "generic/platform=iOS Simulator"
+arch	-	xcslot xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' build
+arch	-	xcodebuild -scheme test-without-building -destination 'generic/platform=iOS Simulator'
+block	xcodebuild	xcodebuild -project App.xcodeproj -target App
+block	xcodebuild	xcodebuild -scheme App -showBuildTimingSummary
+pass	xcodebuild	xcodebuild -scheme App -showBuildSettings -destination 'generic/platform=iOS Simulator'
+pass	xcodebuild	xcodebuild -showdestinations -scheme App
+pass	xcodebuild	xcodebuild -scheme App clean
+pass	xcodebuild	xcodebuild -resolvePackageDependencies -scheme App
+block	xcodebuild	xcodebuild clean build -scheme App
+pass	-	xcodebuild build -scheme App -destination 'generic/platform=iOS Simulator' -derivedDataPath $(pwd)/dd ARCHS=arm64
+pass	-	xcodebuild build -scheme App -destination 'generic/platform=iOS Simulator' -derivedDataPath $(dirname "$(pwd)")/dd ARCHS=arm64
+pass	-	xcodebuild build -scheme App -destination 'generic/platform=iOS Simulator' -derivedDataPath `pwd`/dd ARCHS=arm64
+arch	-	xcodebuild build -scheme App -destination 'generic/platform=iOS Simulator' -derivedDataPath $(pwd)/dd
+arch	-	xcodebuild build -scheme App -derivedDataPath `pwd`/dd -destination 'generic/platform=iOS Simulator'
+block	xcodebuild	LOG=$(xcodebuild -scheme App build)
+block	xcodebuild	echo `xcodebuild -scheme App build`
+pass	xcodebuild	turn.sh sim a -- xcodebuild -scheme App -destination id=$(cat .logs/sim.udid) test-without-building
+arch	-	xcrun simctl boot ABC; xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' build
+block	xcodebuild	xcrun simctl boot ABC && xcodebuild -scheme App build
+block	xcodebuild	xcrun simctl create Test iPhone-17; xcodebuild -scheme App build
