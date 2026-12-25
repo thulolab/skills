@@ -42,3 +42,6 @@ pass	xcodebuild	xcodebuild -scheme build -showBuildSettings
 block	xcodebuild	xcodebuild -scheme test -derivedDataPath build build
 sim	-	turn.sh sim b -- xcodebuild -scheme test -derivedDataPath build test
 sim	-	turn.sh sim b -- xcodebuild -scheme App test-without-building build
+order	-	turn.sh sim a -- turn.sh build b -- xcodebuild -scheme App test
+order	-	turn.sh sim a -- bash -c "scripts/turn.sh build b -- make core"
+pass	xcodebuild	turn.sh build a -- turn.sh sim a -- turn.sh build a -- xcodebuild -scheme App test

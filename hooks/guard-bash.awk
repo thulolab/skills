@@ -233,6 +233,7 @@ function queued_segment(d, first, last,    j, outer) {
   for (j = first; j < last; j++) {
     if (word[d, j] != "--") continue
     outer = turn_held
+    if (turn_held == "sim" && word[d, first] == "build") block(BUILD_INSIDE_SIM)
     if (turn_held != "build") turn_held = word[d, first]
     segment(d, j + 1, last)
     turn_held = outer
@@ -338,6 +339,7 @@ BEGIN {
   PIPED_BUILD = "Blocked: a build piped into tail or head hides its exit code and shows nothing until it ends. Run xcodebuild ... > .logs/<name>.log 2>&1, check the exit code, then tail that file."
   RAW_TRACE = "Blocked: xctrace record leaves a raw file of up to 7 GB in the system temp folder each time. Pass the same arguments to .agents/skills/thulolab-verify/scripts/record-trace.sh (or the copy in ~/.agents/skills), which deletes it. See STORAGE.md in thulolab-verify."
   SIM_COMPILES = "Blocked: this compiles, and the sim turn does not keep two compiles apart. Take the build turn: turn.sh build <label> -- <command>. For tests, run build-for-testing under build, then test-without-building under sim. See TEST-RUNS.md in thulolab-verify."
+  BUILD_INSIDE_SIM = "Blocked: this asks for the build turn inside the sim turn, and two sessions that do so can wait for each other for good. Take the build turn first: turn.sh build <label> -- turn.sh sim <label> -- <command>. See TEST-RUNS.md in thulolab-verify."
   NEW_SIMULATOR = "This creates a simulator. The house rule is to use one that already exists (xcrun simctl list devices available). Allow it only when none fits."
   NO_MERGE = "Blocked: merging is the owner's action. Hand the owner git pr merge <N> for a single PR, or git stack merge <top-branch> -y for a stack."
 }

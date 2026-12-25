@@ -31,6 +31,8 @@ const fakePgrep = `#!/bin/sh
 [ "$1" = -x ] && awk -v names="$2" '$2 ~ "^(" names ")$" { print $1 }' "$TURN_RUNNING" 2> /dev/null
 `;
 
+const compilers = ["xcodebuild", "swift-build", "swift-test"];
+
 const queue = (t) => {
   const root = mkdtempSync(join(tmpdir(), "turn-"));
   t.after(() => {
@@ -42,6 +44,7 @@ const queue = (t) => {
   mkdirSync(join(dir, "waiting"), { recursive: true });
   mkdirSync(join(root, "bin"));
   writeFileSync(join(root, "bin/pgrep"), fakePgrep, { mode: 0o755 });
+  for (const name of compilers) symlinkSync("/bin/bash", join(root, "bin", name));
   const env = { ...process.env, PATH: `${root}/bin:${process.env.PATH}`, TURN_DIR: dir, TURN_POLL_SECONDS: "0.05", TURN_RUNNING: running };
   return { dir, running, log: join(root, "log"), gate: join(root, "open"), env };
 };
@@ -60,6 +63,8 @@ const launch = (q, ...args) => {
   return run;
 };
 const later = (q, ...args) => launch(q, script, ...args);
+const bareBuild = (q, name, steps) => launch(q, "-c", 'exec "$@"', "sh", name, "-c", `${steps}; exit $?`, script);
+const soon = (done) => Promise.race([done, sleep(20000, "still waiting", { ref: false })]);
 
 const until = async (check) => {
   const end = Date.now() + limit;
@@ -73,8 +78,8 @@ const until = async (check) => {
 const lines = (q) => (existsSync(q.log) ? readFileSync(q.log, "utf8").trim().split("\n") : []);
 const work = (q, name, seconds) => ["sh", "-c", `echo start ${name} >> "${q.log}"; sleep ${seconds}; echo end ${name} >> "${q.log}"`];
 
-const holdTurn = async (q) => {
-  const run = later(q, "build", "hold", "--", "sh", "-c", `echo start hold >> "${q.log}"; while [ ! -f "${q.gate}" ]; do sleep 0.1; done`);
+const holdTurn = async (q, kind = "build") => {
+  const run = later(q, kind, "hold", "--", "sh", "-c", `echo start hold >> "${q.log}"; while [ ! -f "${q.gate}" ]; do sleep 0.1; done`);
   await until(() => lines(q).includes("start hold"));
   return run;
 };
@@ -140,10 +145,42 @@ timed("a build waits for one that took no turn, and says which", async (t) => {
   assert.deepEqual(lines(q), ["start b", "end b"]);
 });
 
-timed("a build does not wait for the one it runs inside", (t) => {
+for (const name of compilers)
+  timed(`a step of a running ${name} runs at once while another build holds the turn`, async (t) => {
+    const q = queue(t);
+    await holdTurn(q);
+    assert.equal(await soon(bareBuild(q, name, 'sh "$0" build step -- sh -c "exit 7"').done), 7);
+  });
+
+timed("a build queued behind a running build does not block that build's own step", async (t) => {
   const q = queue(t);
-  writeFileSync(q.running, `${process.pid} swift-test\n`);
-  assert.equal(now(q, "build", "b", "--", "true").code, 0);
+  const running = bareBuild(q, "xcodebuild", `while [ ! -f "${q.gate}" ]; do sleep 0.05; done; sh "$0" build step -- sh -c 'echo step >> "${q.log}"'`);
+  writeFileSync(q.running, `${running.child.pid} xcodebuild\n`);
+  const queued = await waitInLine(q, "b");
+  await until(() => queued.err.includes(`already running, pid ${running.child.pid}\n`));
+  release(q);
+  assert.equal(await soon(running.done), 0);
+  assert.deepEqual(lines(q), ["step"]);
+  rmSync(q.running);
+  assert.equal(await queued.done, 0);
+});
+
+timed("a simulator step of a running build still waits for the simulator", async (t) => {
+  const q = queue(t);
+  await holdTurn(q, "sim");
+  const running = bareBuild(q, "xcodebuild", 'sh "$0" sim step -- true');
+  await until(() => now(q, "waiting").out === "sim: step\n");
+  release(q);
+  assert.equal(await running.done, 0);
+});
+
+timed("a build turn inside a sim turn is refused unless a build turn holds both", (t) => {
+  const q = queue(t);
+  const inner = ["sh", script, "build", "inner", "--", "sh", "-c", "exit 7"];
+  const refused = now(q, "sim", "a", "--", "sh", "-c", '"$@"; exit $?', "sh", ...inner);
+  assert.equal(refused.code, 64);
+  assert.match(refused.err, /take the build turn first/i);
+  assert.equal(now(q, "build", "a", "--", "sh", script, "sim", "a", "--", ...inner).code, 7);
 });
 
 timed("a turn inside one of the same kind runs at once", (t) => {
@@ -192,7 +229,7 @@ timed("a waiter stops when its queue folder disappears", async (t) => {
   const waiter = await waitInLine(q, "b");
   rmSync(q.dir, { recursive: true });
   release(q);
-  assert.equal(await Promise.race([waiter.done, sleep(20000, "still waiting", { ref: false })]), 74);
+  assert.equal(await soon(waiter.done), 74);
   assert.deepEqual(lines(q), ["start hold"]);
 });
 

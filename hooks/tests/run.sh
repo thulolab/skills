@@ -113,13 +113,16 @@ while IFS="$tab" read -r want running command; do
   elif [ "$want" = sim ]; then
     expect_equal "sim turn refuses a compile: $command" "2" "$code"
     expect_true "sim turn points to the build turn: $command" grep -q 'Take the build turn' "$tmp/guard.err"
+  elif [ "$want" = order ]; then
+    expect_equal "build turn comes first: $command" "2" "$code"
+    expect_true "build turn comes first, and it says so: $command" grep -q 'Take the build turn first' "$tmp/guard.err"
   else
     expect_equal "turn passes beside ${running:-nothing}: $command" "0" "$code"
   fi
 done < "$here/turn-cases.tsv"
 queue=$(sed -n 's/^\(\/.*turn\.sh\) .*/\1/p' "$tmp/guard.last")
 expect_true "the queue the guard names exists" test -x "$queue"
-expect_equal "the guard and the queue look for the same builds" "$(grep -o "pgrep -x '[^']*'" "$hooks/guard-bash.sh")" "$(grep -o "pgrep -x '[^']*'" "$queue")"
+expect_equal "the guard and the queue look for the same builds" "$(grep -o "'xcodebuild|[^']*'" "$hooks/guard-bash.sh")" "$(grep -o "'xcodebuild|[^']*'" "$queue")"
 
 verify="$pack/skills/engineering/thulolab-verify"
 awk '/^```/ { code = !code; next } code && /xcodebuild |swift test/' "$verify/TEST-RUNS.md" "$verify/XCSLOT.md" > "$tmp/examples"

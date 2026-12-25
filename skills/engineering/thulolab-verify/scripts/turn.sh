@@ -4,6 +4,7 @@ set -u
 queue=${TURN_DIR:-$HOME/.cache/thulolab/turns}
 pause=${TURN_POLL_SECONDS:-3}
 kinds="build sim"
+compilers='xcodebuild|swift-build|swift-test'
 
 usage() {
   printf 'usage: turn.sh build|sim <label> -- <command>\n       turn.sh list | waiting\n' >&2
@@ -89,12 +90,20 @@ label=$2
 shift 3
 
 turn="$queue/$kind.turn"
-ancestors=$(ps -A -o pid= -o ppid= | awk -v at=$$ '{ above[$1] = $2 } END { while (at > 1) { printf " %s", at; at = above[at] } }')
-is_ancestor() {
-  case "$ancestors " in *" $1 "*) return 0 ;; esac
-  return 1
-}
-if ! is_free "$turn" && is_ancestor "$holder"; then exec "$@"; fi
+ancestors=$(ps -A -ww -o pid= -o ppid= -o comm= | awk -v at=$$ '
+  { pid = $1; above[pid] = $2; sub(/^ *[0-9]+ +[0-9]+ +/, ""); sub(/.*\//, ""); name[pid] = $0 }
+  END { while (at > 1) { print at, name[at]; at = above[at] } }')
+runs_inside() { printf '%s\n' "$ancestors" | grep -qxE "$1"; }
+holder_is_above() { ! is_free "$queue/$1.turn" && runs_inside "$holder .*"; }
+
+if holder_is_above "$kind"; then exec "$@"; fi
+if [ "$kind" = build ]; then
+  if runs_inside "[0-9]+ ($compilers)"; then exec "$@"; fi
+  if holder_is_above sim; then
+    printf 'This asks for the build turn inside the sim turn of %s, and two sessions that do so can wait for each other for good. Take the build turn first: turn.sh build <label> -- turn.sh sim <label> -- <command>\n' "$held_by" >&2
+    exit 64
+  fi
+fi
 
 refuse_when_stopped() {
   if [ -f "$queue/PAUSED" ]; then
@@ -110,9 +119,7 @@ refuse_when_stopped() {
 
 builds_elsewhere() {
   [ "$kind" = build ] || return 0
-  for pid in $(pgrep -x 'xcodebuild|swift-build|swift-test' 2> /dev/null); do
-    is_ancestor "$pid" || printf '%s ' "$pid"
-  done
+  pgrep -x "$compilers" 2> /dev/null | tr '\n' ' '
 }
 
 told=""

@@ -31,10 +31,11 @@ Builds side by side slow each other down and push the Mac into swap, where the s
 | 2 or more | 49 | 140 s |
 
 - The kinds are `build` (anything that compiles Swift, `xcodebuild test` included) and `sim` (work on the booted simulator that compiles nothing, such as `test-without-building`). Each has one turn, and the plugin refuses a compile under `sim`. The label names your issue or branch.
+- Work that needs both takes `build` first and `sim` inside it: `turn.sh build <label> -- turn.sh sim <label> -- <command>`. The other way round is refused, because two sessions could then wait for each other for good.
 - The exit code is the command's own. A turn whose holder died goes to the next one waiting.
 - `turn.sh list` says who holds what, `turn.sh waiting` who comes next. Do work that needs no build meanwhile.
 - The owner steers with files in `~/.cache/thulolab/turns`: `ORDER` (one label a line, first goes first), `HOLD` (a label and the reason, refused until the line goes) and `PAUSED` (refuses everyone). `HOLD` and `PAUSED` also stop builds that are already waiting.
-- The plugin refuses a bare build while another one runs, and prints the line to use. A build started inside a script file is not seen, so put the turn in the script: a turn inside one of the same kind runs at once.
+- The plugin refuses a bare build while another one runs, and prints the line to use. A build started inside a script file is not seen, so put the turn in the script: a turn inside one of the same kind runs at once, and so does a build turn that a step of a running build asks for.
 - A build turn also waits for any `xcodebuild`, `swift build` or `swift test` already running, a test run under `sim` included, and prints its pid.
 
 ## Step 1: build once
