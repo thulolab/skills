@@ -1,25 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { folder, WEB } from "./with-config.mjs";
 
 const BASE = JSON.parse(readFileSync(join(import.meta.dirname, "site.config.json"), "utf8"));
-const COPIED = ["scripts/build.mjs", "scripts/check-staged.ts", "scripts/lib/build-cache-prune.mjs", "scripts/lib/build-cache-state.mjs", "site/lib/site-config.ts"];
-const ASTRO = 'import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"; mkdirSync("dist", { recursive: true }); writeFileSync("dist/index.html", readFileSync("content/page.md")); appendFileSync(process.env.BUILDS, "x"); if (process.env.REWRITE) writeFileSync("tools/data/seen.json", "new");';
+const COPIED = ["scripts/build.mjs", "scripts/check-staged.ts", "scripts/lib/build-cache-key.mjs", "scripts/lib/build-cache-prune.mjs", "scripts/lib/build-cache-state.mjs", "site/lib/site-config.ts"];
+const ASTRO = 'import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"; mkdirSync("dist", { recursive: true }); writeFileSync("dist/index.html", readFileSync("content/page.md")); appendFileSync(process.env.BUILDS, "x"); writeFileSync("tools/data/seen.json", process.env.REWRITE ? "new" : "old");';
 
-function site(config = {}) {
+function site(config = {}, cache = join(folder({}), "cache")) {
   const repo = folder({
     ".gitignore": "node_modules\ndist\n",
     "website/site.config.json": JSON.stringify({ ...BASE, ...config }),
-    "website/package.json": '{"type":"module"}',
     "website/content/page.md": "one",
     "website/tools/postbuild.mjs": "",
     "website/tools/data/seen.json": "old",
     "website/tools/data/sitemap-lastmod.json": "{}",
     "website/node_modules/astro/bin/astro.mjs": ASTRO,
-    "website/node_modules/astro/package.json": '{"type":"module"}',
+    "website/node_modules/astro/package.json": '{"type":"module","version":"1.0.0"}',
+    "website/package.json": '{"type":"module","dependencies":{"astro":"1"}}',
+    "website/public/pic.png": "pic",
+    "website/site/page.astro": "page",
+    "website/scripts/lib/html-reader.ts": "reader",
+    "App/verses.json": "verses",
     "builds.txt": "",
   });
   const web = join(repo, "website");
@@ -28,19 +32,57 @@ function site(config = {}) {
     cpSync(join(WEB, path), join(web, path));
   }
   for (const name of ["check-seo.ts", "check-content.ts", "check-schema.ts", "check-site.ts"]) writeFileSync(join(web, "scripts", name), "");
-  const env = { ...process.env, BUILDS: join(repo, "builds.txt"), SITE_CACHE: join(repo, "cache"), SITE_TODAY: "2026-12-22" };
+  const env = { ...process.env, BUILDS: join(repo, "builds.txt"), SITE_CACHE: cache, SITE_TODAY: "2026-12-22" };
   for (const name of ["SITE_CONFIG_FILE", "CI", "WORKERS_CI", "GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE"]) delete env[name];
   const run = (script, extra = {}) => spawnSync(process.execPath, [join(web, "scripts", script)], { cwd: web, encoding: "utf8", env: { ...env, ...extra } });
   return { repo, web, env, run, builds: () => readFileSync(join(repo, "builds.txt"), "utf8").length };
 }
 
-test("BUILD_TREE names the inputs of a build, so the same tree is not built twice and another tree is", () => {
-  const { run, builds } = site();
-  for (const [tree, count] of [["a", 1], ["a", 1], ["b", 2]]) {
-    const out = run("build.mjs", { SITE_BUILD_TREE: tree });
-    assert.equal(out.status, 0, out.stderr);
-    assert.equal(builds(), count, tree);
+function built(it, extra = {}) {
+  const before = it.builds();
+  const out = it.run("build.mjs", extra);
+  assert.equal(out.status, 0, out.stderr);
+  return it.builds() - before;
+}
+
+const INPUTS = { build: { ...BASE.build, rewritten: ["tools/data/seen.json"], repoFiles: ["App/verses.json"], envInputs: ["APP_STATUS"] } };
+
+test("the same content is built once, in another checkout and after its file times change too", () => {
+  const cache = join(folder({}), "cache");
+  const first = site(INPUTS, cache), second = site(INPUTS, cache);
+  assert.equal(built(first), 1);
+  assert.equal(built(second), 0);
+  assert.equal(readFileSync(join(second.web, "dist/index.html"), "utf8"), "one");
+  utimesSync(join(first.web, "content/page.md"), 1, 1);
+  assert.equal(built(first), 0);
+});
+
+for (const path of ["website/content/page.md", "website/public/pic.png", "website/site/page.astro", "website/scripts/lib/html-reader.ts", "website/tools/postbuild.mjs", "website/tools/data/sitemap-lastmod.json", "website/tools/data/seen.json", "website/site.config.json", "website/package.json", "website/node_modules/astro/package.json", "App/verses.json"]) {
+  test("a change to " + path + " is built again when its file time stays the same", () => {
+    const it = site(INPUTS);
+    assert.equal(built(it), 1);
+    const file = join(it.repo, path), { atime, mtime } = statSync(file), text = readFileSync(file, "utf8");
+    const changed = path.endsWith("site.config.json") ? text.replace('"name":"', '"name":"x') : path.endsWith("package.json") ? text.replace(/"(astro|version)":"1/, '"$1":"2') : path.endsWith("postbuild.mjs") ? ";" : path.endsWith("lastmod.json") ? "[]" : text.replace(/.$/, "X");
+    assert.notEqual(changed, text);
+    writeFileSync(file, changed);
+    utimesSync(file, atime, mtime);
+    assert.equal(built(it), 1);
+  });
+}
+
+test("another release day, draft setting, named setting or release state is built again, and so is an added file", () => {
+  const it = site(INPUTS);
+  const state = join(folder({ "state.json": "{}" }), "state.json");
+  assert.equal(built(it), 1);
+  for (const extra of [{ SITE_TODAY: "2026-12-23" }, { SITE_DRAFTS: "1" }, { APP_STATUS: "live" }, { SITE_STATE_FILE: state }]) {
+    assert.equal(built(it, extra), 1, JSON.stringify(extra));
+    assert.equal(built(it, extra), 0, JSON.stringify(extra));
   }
+  writeFileSync(state, "[]");
+  assert.equal(built(it, { SITE_STATE_FILE: state }), 1);
+  writeFileSync(join(it.web, "content/new.md"), "");
+  assert.equal(built(it), 1);
+  assert.equal(built(it), 0);
 });
 
 test("the staged check refuses a file the build rewrites when the commit holds the old one", () => {
@@ -64,4 +106,19 @@ test("the staged checks run at once, each keeps its own output in order, and eve
   assert.equal(out.status, 1);
   assert.equal(out.stdout, "content one\ncontent two\nschema one\nschema two\nown one\nown two\n");
   assert.equal(out.stderr, "Staged website check failed: check-schema.ts.\nStaged website check failed: own.ts --check.\n");
+});
+
+test("the staged check reuses a build of the same content, and still refuses a stale file that build rewrote", () => {
+  const { repo, web, env, run, builds } = site({ build: { ...BASE.build, rewritten: ["tools/data/seen.json"] } });
+  for (const args of [["init", "-q"], ["add", ".gitignore", "website"]]) assert.equal(spawnSync("git", args, { cwd: repo, env }).status, 0);
+  assert.equal(run("build.mjs", { REWRITE: "1" }).status, 0);
+  assert.equal(readFileSync(join(web, "tools/data/seen.json"), "utf8"), "new");
+  const stale = run("check-staged.ts");
+  assert.equal(stale.status, 1);
+  assert.match(stale.stderr, /seen\.json is stale/);
+  assert.equal(builds(), 1);
+  assert.equal(spawnSync("git", ["add", "website/tools/data/seen.json"], { cwd: repo, env }).status, 0);
+  assert.equal(run("check-staged.ts", { REWRITE: "1" }).status, 0);
+  assert.equal(run("check-staged.ts", { REWRITE: "1" }).status, 0);
+  assert.equal(builds(), 2);
 });

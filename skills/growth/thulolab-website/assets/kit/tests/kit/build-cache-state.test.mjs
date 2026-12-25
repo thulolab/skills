@@ -1,34 +1,41 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { restoreState, saveState, stateSidecar } from "../../scripts/lib/build-cache-state.mjs";
 
 const dir = () => mkdtempSync(join(tmpdir(), "kit-cache-state-"));
 
-test("the state saved with a cached build comes back over a different state on disk", () => {
+test("every file saved with a cached build comes back over a different one on disk", () => {
   const d = dir();
   const cached = join(d, "abc123");
-  const state = join(d, "sitemap-lastmod.json");
-  writeFileSync(state, '{"/a/":{"lastmod":"2027-02-15"}}');
-  saveState(cached, state);
-  writeFileSync(state, '{"/a/":{"lastmod":"2026-12-17"}}');
-  assert.equal(restoreState(cached, state), true);
-  assert.equal(readFileSync(state, "utf8"), '{"/a/":{"lastmod":"2027-02-15"}}');
+  const files = [join(d, "sitemap-lastmod.json"), join(d, "stops.bin")];
+  writeFileSync(files[0], '{"/a/":{"lastmod":"2027-02-15"}}');
+  writeFileSync(files[1], Buffer.from([0, 255, 10]));
+  saveState(cached, files);
+  for (const file of files) writeFileSync(file, "old");
+  restoreState(cached, files);
+  assert.equal(readFileSync(files[0], "utf8"), '{"/a/":{"lastmod":"2027-02-15"}}');
+  assert.deepEqual([...readFileSync(files[1])], [0, 255, 10]);
 });
 
-test("a cache entry without a saved state leaves the state on disk alone", () => {
+test("a file that already holds the saved bytes keeps its time, so checks cached by file time still hit", () => {
   const d = dir();
   const state = join(d, "sitemap-lastmod.json");
-  writeFileSync(state, "kept");
-  assert.equal(restoreState(join(d, "none"), state), false);
-  assert.equal(readFileSync(state, "utf8"), "kept");
+  writeFileSync(state, "same");
+  utimesSync(state, 1, 1);
+  saveState(join(d, "abc"), [state]);
+  restoreState(join(d, "abc"), [state]);
+  assert.equal(statSync(state).mtimeMs, 1000);
 });
 
-test("saving with no state file writes nothing, and the sidecar sits beside the cache entry, not inside dist/", () => {
+test("a file the build did not have leaves the one on disk alone, and the sidecar sits beside the cache entry, not inside dist/", () => {
   const d = dir();
-  saveState(join(d, "abc"), join(d, "missing.json"));
-  assert.equal(restoreState(join(d, "abc"), join(d, "target.json")), false);
+  const file = join(d, "late.json");
+  saveState(join(d, "abc"), [file]);
+  writeFileSync(file, "kept");
+  restoreState(join(d, "abc"), [file]);
+  assert.equal(readFileSync(file, "utf8"), "kept");
   assert.equal(stateSidecar("/c/abc"), "/c/abc.sitemap-state.json");
 });

@@ -53,7 +53,7 @@ async function main(): Promise<number> {
     const text = (path: string) => (existsSync(join(site, path)) ? readFileSync(join(site, path), "utf8") : null);
     const written = ["tools/data/sitemap-lastmod.json", ...CONFIG.build.rewritten];
     const before = written.map(text);
-    const env = { ...process.env, [envName("BUILT")]: join(site, CONFIG.paths.built), [envName("BUILD_NO_SAVE")]: "1" };
+    const env = { ...process.env, [envName("BUILT")]: join(site, CONFIG.paths.built) };
     if (!report(await run(site, "build.mjs", [], env))) return 1;
     const stale = written.filter((path, i) => text(path) !== before[i]);
     for (const path of stale) console.error("Staged website check failed: " + SITE_DIR + "/" + path + " is stale. Run bun run build in " + SITE_DIR + "/ and stage " + path + ".");

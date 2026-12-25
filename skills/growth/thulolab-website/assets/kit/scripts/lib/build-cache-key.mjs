@@ -1,0 +1,44 @@
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
+import { CONFIG, envName, siteEnv } from "../../site/lib/site-config.ts";
+
+const INPUT_DIRS = ["site", "src", "public", "content", "integrations", "tools/data", "scripts/lib", ...CONFIG.build.inputDirs];
+const INPUT_FILES = ["site.config.json", "astro.config.mjs", "tsconfig.json", ".env", ".env.local", ".env.production", ".env.production.local", "package.json", "bun.lock", "tools/postbuild.mjs", "scripts/build.mjs", ...CONFIG.wrangler, ...CONFIG.postbuild, ...CONFIG.build.inputFiles];
+const ENV_INPUTS = [envName("DRAFTS"), ...CONFIG.build.envInputs];
+const SKIP = new Set(["node_modules", "dist", ".astro", ".git", ".wrangler", ".logs", ".DS_Store"]);
+
+function collect(dir, out) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (SKIP.has(entry.name)) continue;
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) collect(path, out);
+    else if (entry.isFile()) out.push(path);
+  }
+}
+
+const releaseDay = () => siteEnv("TODAY") ?? new Date().toISOString().slice(0, 10);
+
+function installedPackages(web) {
+  const path = join(web, "package.json");
+  const pkg = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
+  return Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).sort()
+    .map((name) => join(web, "node_modules", name, "package.json")).filter((manifest) => existsSync(manifest));
+}
+
+export function buildKey(web, repo) {
+  const files = [];
+  for (const dir of INPUT_DIRS) if (existsSync(join(web, dir))) collect(join(web, dir), files);
+  files.push(...INPUT_FILES.map((file) => join(web, file)), ...CONFIG.build.repoFiles.map((file) => join(repo, file)));
+  const inputs = [...new Set(files)].filter((file) => existsSync(file)).sort();
+  const hash = createHash("sha256").update("v2|" + process.version + "|" + releaseDay());
+  for (const name of ENV_INPUTS) hash.update("\0" + name + "=" + (process.env[name] ?? ""));
+  const add = (name, path) => {
+    const bytes = readFileSync(path);
+    hash.update("\0" + name + "\0" + bytes.length + "\0").update(bytes);
+  };
+  for (const file of [...inputs, ...installedPackages(web)]) add(relative(repo, file).split(sep).join("/"), file);
+  const stateFile = siteEnv("STATE_FILE");
+  if (stateFile && existsSync(stateFile)) add("STATE_FILE", stateFile);
+  return hash.digest("hex");
+}
