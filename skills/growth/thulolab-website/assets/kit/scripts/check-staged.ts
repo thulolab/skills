@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
@@ -15,11 +15,28 @@ function git(args: string[]): Buffer {
   return execFileSync("git", args, { cwd: REPO, maxBuffer: 1 << 30, stdio: ["ignore", "pipe", "pipe"] });
 }
 
-function run(cwd: string, script: string, args: string[] = [], env: NodeJS.ProcessEnv = process.env): number {
-  return spawnSync(process.execPath, [resolve(cwd, "scripts", script), ...args], { cwd, stdio: "inherit", env }).status ?? 1;
+interface Ran { label: string; code: number; stdout: string; stderr: string }
+
+function run(cwd: string, script: string, args: string[], env: NodeJS.ProcessEnv): Promise<Ran> {
+  return new Promise((done) => {
+    const out: Buffer[] = [], err: Buffer[] = [];
+    const child = spawn(process.execPath, [resolve(cwd, "scripts", script), ...args], { cwd, env, stdio: ["ignore", "pipe", "pipe"] });
+    const end = (code: number) => done({ label: [script, ...args].join(" "), code, stdout: Buffer.concat(out).toString("utf8"), stderr: Buffer.concat(err).toString("utf8") });
+    child.stdout.on("data", (chunk) => out.push(chunk));
+    child.stderr.on("data", (chunk) => err.push(chunk));
+    child.on("error", (error) => { err.push(Buffer.from(error.message + "\n")); end(1); });
+    child.on("close", (code) => end(code ?? 1));
+  });
 }
 
-function main(): number {
+function report({ label, code, stdout, stderr }: Ran): boolean {
+  process.stdout.write(stdout);
+  process.stderr.write(stderr);
+  if (code !== 0) console.error("Staged website check failed: " + label + ".");
+  return code === 0;
+}
+
+async function main(): Promise<number> {
   const staged = git(["diff", "--cached", "--name-only", "-z", "--", SITE_DIR, ...CONFIG.staged.repoPaths]).toString("utf8").split("\0").filter(Boolean);
   if (!staged.length) return 0;
   if (!existsSync(resolve(WEB, "node_modules"))) {
@@ -37,8 +54,11 @@ function main(): number {
     const written = ["tools/data/sitemap-lastmod.json", ...CONFIG.build.rewritten];
     const before = written.map(text);
     const env = { ...process.env, [envName("BUILT")]: join(site, CONFIG.paths.built), [envName("BUILD_NO_SAVE")]: "1" };
-    const steps: [string, string[]][] = [
-      ["build.mjs", []],
+    if (!report(await run(site, "build.mjs", [], env))) return 1;
+    const stale = written.filter((path, i) => text(path) !== before[i]);
+    for (const path of stale) console.error("Staged website check failed: " + SITE_DIR + "/" + path + " is stale. Run bun run build in " + SITE_DIR + "/ and stage " + path + ".");
+    if (stale.length) return 1;
+    const checks: [string, string[]][] = [
       ["check-seo.ts", ["--coverage"]],
       ["check-seo.ts", ["--skip-manual"]],
       ["check-content.ts", []],
@@ -46,17 +66,8 @@ function main(): number {
       ["check-site.ts", []],
       ...CONFIG.staged.checks,
     ];
-    for (const [script, args] of steps) {
-      if (run(site, script, args, env) !== 0) {
-        console.error("Staged website check failed: " + script + (args.length ? " " + args.join(" ") : "") + ".");
-        return 1;
-      }
-      if (script === "build.mjs") {
-        const stale = written.filter((path, i) => text(path) !== before[i]);
-        for (const path of stale) console.error("Staged website check failed: " + SITE_DIR + "/" + path + " is stale. Run bun run build in " + SITE_DIR + "/ and stage " + path + ".");
-        if (stale.length) return 1;
-      }
-    }
+    const ran = await Promise.all(checks.map(([script, args]) => run(site, script, args, env)));
+    if (ran.map(report).includes(false)) return 1;
     console.log("Staged website check passed: " + staged.length + " staged file(s).");
     return 0;
   } finally {
@@ -64,4 +75,4 @@ function main(): number {
   }
 }
 
-if (import.meta.main) process.exitCode = main();
+if (import.meta.main) process.exitCode = await main();

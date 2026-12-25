@@ -13,6 +13,7 @@ function site(config = {}) {
   const repo = folder({
     ".gitignore": "node_modules\ndist\n",
     "website/site.config.json": JSON.stringify({ ...BASE, ...config }),
+    "website/package.json": '{"type":"module"}',
     "website/content/page.md": "one",
     "website/tools/postbuild.mjs": "",
     "website/tools/data/seen.json": "old",
@@ -50,4 +51,17 @@ test("the staged check refuses a file the build rewrites when the commit holds t
   const bad = run("check-staged.ts", { REWRITE: "1", SITE_BUILD_NO_CACHE: "1" });
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /website\/tools\/data\/seen\.json is stale\. Run bun run build/);
+});
+
+test("the staged checks run at once, each keeps its own output in order, and every failure is named", () => {
+  const { repo, web, env, run } = site({ staged: { repoPaths: [], checks: [["own.ts", ["--check"]]] } });
+  const wait = (own, others) => 'import { existsSync, writeFileSync } from "node:fs"; writeFileSync(process.env.MARKS + "/' + own + '", ""); const end = Date.now() + 20000; while (!' + JSON.stringify(others) + '.every((n) => existsSync(process.env.MARKS + "/" + n)) && Date.now() < end) await new Promise((r) => setTimeout(r, 20)); if (Date.now() >= end) process.exit(3); console.log("' + own + ' one"); console.log("' + own + ' two");';
+  writeFileSync(join(web, "scripts/check-content.ts"), wait("content", ["schema", "own"]));
+  writeFileSync(join(web, "scripts/check-schema.ts"), wait("schema", ["content", "own"]) + " process.exit(1);");
+  writeFileSync(join(web, "scripts/own.ts"), wait("own", ["content", "schema"]) + " process.exit(1);");
+  for (const args of [["init", "-q"], ["add", ".gitignore", "website"]]) assert.equal(spawnSync("git", args, { cwd: repo, env }).status, 0);
+  const out = run("check-staged.ts", { MARKS: folder({}) });
+  assert.equal(out.status, 1);
+  assert.equal(out.stdout, "content one\ncontent two\nschema one\nschema two\nown one\nown two\n");
+  assert.equal(out.stderr, "Staged website check failed: check-schema.ts.\nStaged website check failed: own.ts --check.\n");
 });
