@@ -35,3 +35,10 @@ block	xcodebuild	xcodebuild -scheme App test-without-building
 pass	swift-build	BIN=$(swift build --show-bin-path)
 pass	swift-build	swift build --help
 pass	swift-build	swift test -h
+pass	xcodebuild	turn.sh sim b -- xcodebuild -scheme App -derivedDataPath build -destination id=X test-without-building
+pass	xcodebuild	turn.sh sim b -- xcodebuild -scheme test -destination id=X test-without-building
+pass	xcodebuild	turn.sh sim b -- xcslot xcodebuild --products-to archive -scheme App test-without-building
+pass	xcodebuild	xcodebuild -scheme build -showBuildSettings
+block	xcodebuild	xcodebuild -scheme test -derivedDataPath build build
+sim	-	turn.sh sim b -- xcodebuild -scheme test -derivedDataPath build test
+sim	-	turn.sh sim b -- xcodebuild -scheme App test-without-building build

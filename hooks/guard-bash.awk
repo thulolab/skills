@@ -135,6 +135,7 @@ function xcode_action(d, first, last,    i, tool, action) {
     if (quote[d, i]) continue
     if (basename(word[d, i]) == "xcodebuild") tool = 1
     else if (!tool) continue
+    else if (word[d, i] in takes_value) i++
     else if (word[d, i] ~ /^(build|test|archive|build-for-testing)$/) return "compile"
     else if (word[d, i] ~ /^(test-without-building|-exportArchive)$/) action = "reuse"
   }
@@ -329,6 +330,8 @@ BEGIN {
   for (k in wrapper_list) wrapper[wrapper_list[k]] = 1
   split("sh bash zsh dash ksh", shell_list, " ")
   for (k in shell_list) shell[shell_list[k]] = 1
+  split("-project -workspace -scheme -target -configuration -sdk -arch -destination -xcconfig -toolchain -testPlan -xctestrun -testProductsPath -derivedDataPath -archivePath -exportPath -exportOptionsPlist -resultBundlePath -resultStreamPath -clonedSourcePackagesDirPath -packageCachePath -only-testing -skip-testing -only-test-configuration -skip-test-configuration -test-enumeration-output-path -testLanguage -testRegion -localizationPath -exportLanguage -authenticationKeyPath -authenticationKeyID -authenticationKeyIssuerID --products-to", value_list, " ")
+  for (k in value_list) takes_value[value_list[k]] = 1
   NO_VERIFY = "Blocked: --no-verify skips the thulolab hooks. Commit and push normally. When a check fails, fix the rows it prints (call the Skill tool with thulolab-guardrails)."
   STAGE_PATHS = "Blocked: stage explicit paths. Run git add path/a path/b, check git status --short, then git commit with no -a."
   OWNER_MERGE = "Blocked: git pr merge and git stack merge are the owner's commands. Print the exact command for the owner and stop; --dry previews are fine. See HANDBACK.md in thulolab-verify."
