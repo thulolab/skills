@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,13 +46,31 @@ test("passes the exit code through and frees the turn", (t) => {
   assert.match(now(q, "list").out, /^build: free$/m);
 });
 
-test("builds never overlap", async (t) => {
-  const q = queue(t);
-  const runs = ["a", "b", "c", "d"].map((name) => later(q, "build", name, "--", ...work(q, name, 0.2)));
-  assert.deepEqual(await Promise.all(runs.map((run) => run.done)), [0, 0, 0, 0]);
+const neverOverlap = async (q, names) => {
+  const runs = names.map((name) => later(q, "build", name, "--", ...work(q, name, 0.02)));
+  assert.deepEqual(await Promise.all(runs.map((run) => run.done)), names.map(() => 0));
   const seen = lines(q);
-  assert.equal(seen.length, 8);
+  assert.equal(seen.length, names.length * 2);
   for (let i = 0; i < seen.length; i += 2) assert.equal(seen[i].replace("start", "end"), seen[i + 1]);
+};
+const crowd = Array.from({ length: 12 }, (_, i) => `s${i}`);
+
+test("twelve builds asked for at once never overlap", async (t) => {
+  await neverOverlap(queue(t), crowd);
+});
+
+test("twelve builds never overlap while they take over from a dead holder", async (t) => {
+  const q = queue(t);
+  symlinkSync("999999|long ago|00:00|dead", join(q.dir, "build.turn"));
+  await neverOverlap(q, crowd);
+});
+
+test("a takeover that died halfway does not block the queue", (t) => {
+  const q = queue(t);
+  symlinkSync("999999|long ago|00:00|dead", join(q.dir, "build.turn"));
+  mkdirSync(join(q.dir, "build.turn.clearing"));
+  utimesSync(join(q.dir, "build.turn.clearing"), 0, 0);
+  assert.equal(now(q, "build", "b", "--", "true").code, 0);
 });
 
 test("a package run does not wait for a build", async (t) => {
@@ -93,8 +111,7 @@ test("a killed holder loses its turn", async (t) => {
 
 test("a process id used again by another program does not keep the turn", (t) => {
   const q = queue(t);
-  mkdirSync(join(q.dir, "build.turn"));
-  writeFileSync(join(q.dir, "build.turn/pid"), `${process.pid}\nThu Jan 1 00:00:00 1970\n`);
+  symlinkSync(`${process.pid}|Thu Jan 1 00:00:00 1970|00:00|old`, join(q.dir, "build.turn"));
   assert.equal(now(q, "build", "b", "--", "true").code, 0);
 });
 

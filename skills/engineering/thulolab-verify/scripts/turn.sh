@@ -11,6 +11,10 @@ usage() {
 }
 
 started() {
+  if [ -r "/proc/$1/stat" ]; then
+    sed 's/.*) //' "/proc/$1/stat" 2> /dev/null | cut -d' ' -f20
+    return
+  fi
   set -- $(LC_ALL=C TZ=UTC ps -o lstart= -p "$1" 2> /dev/null)
   printf '%s' "$*"
 }
@@ -21,20 +25,26 @@ alive() {
   [ -z "$seen" ] || [ -z "$2" ] || [ "$seen" = "$2" ]
 }
 
+read_turn() {
+  IFS='|' read -r holder born since held_by << TURN
+$(readlink "$1" 2> /dev/null)
+TURN
+}
+
 is_free() {
-  [ -d "$1" ] || return 0
-  if [ ! -f "$1/pid" ]; then
-    [ -n "$(find "$1" -maxdepth 0 -mmin +1 2> /dev/null)" ]
-    return
-  fi
-  holder=""
-  born=""
-  { read -r holder; read -r born; } < "$1/pid" 2> /dev/null
+  [ -L "$1" ] || return 0
+  read_turn "$1"
   ! alive "$holder" "$born"
 }
 
 clear_dead_turn() {
-  [ ! -d "$1" ] || { mv "$1" "$1.dead.$$" 2> /dev/null && rm -rf "$1.dead.$$"; }
+  [ -L "$1" ] || return 0
+  if ! mkdir "$1.clearing" 2> /dev/null; then
+    [ -n "$(find "$1.clearing" -maxdepth 0 -mmin +5 2> /dev/null)" ] && rmdir "$1.clearing" 2> /dev/null
+    return 1
+  fi
+  is_free "$1" && rm -f "$1"
+  rmdir "$1.clearing"
 }
 
 rank() {
@@ -54,8 +64,11 @@ line() {
 
 list() {
   for kind in $kinds; do
-    turn="$queue/$kind.turn"
-    if is_free "$turn"; then printf '%s: free\n' "$kind"; else printf '%s: %s\n' "$kind" "$(cat "$turn/who" 2> /dev/null)"; fi
+    if is_free "$queue/$kind.turn"; then
+      printf '%s: free\n' "$kind"
+    else
+      printf '%s: %s, pid %s, since %s\n' "$kind" "$held_by" "$holder" "$since"
+    fi
   done
 }
 
@@ -84,10 +97,10 @@ fi
 turn="$queue/$kind.turn"
 ticket="$queue/waiting/$kind.$$"
 birth=$(started $$)
-holding=0
+mine=""
 leave() {
   rm -f "$ticket"
-  [ "$holding" -eq 1 ] && rm -rf "$turn"
+  [ -n "$mine" ] && [ "$(readlink "$turn" 2> /dev/null)" = "$mine" ] && rm -f "$turn"
 }
 trap leave EXIT
 trap 'exit 130' INT TERM HUP
@@ -95,18 +108,18 @@ trap 'exit 130' INT TERM HUP
 printf '%s %s\n%s\n' "$(date +%s)" "$label" "$birth" > "$queue/waiting/.new.$$"
 mv "$queue/waiting/.new.$$" "$ticket"
 told=0
-while [ "$holding" -eq 0 ]; do
+while [ -z "$mine" ]; do
   if is_free "$turn"; then
     first=$(line "$kind" | head -n 1 | cut -d' ' -f3)
-    if [ "${first:-$$}" = "$$" ] && clear_dead_turn "$turn" && mkdir "$turn" 2> /dev/null; then
-      holding=1
-      printf '%s, pid %s, since %s\n' "$label" "$$" "$(date '+%H:%M')" > "$turn/who"
-      printf '%s\n%s\n' "$$" "$birth" > "$turn/pid"
+    claim="$$|$birth|$(date '+%H:%M')|$label"
+    if [ "${first:-$$}" = "$$" ] && clear_dead_turn "$turn" && ln -s "$claim" "$turn" 2> /dev/null; then
+      mine=$claim
       break
     fi
   fi
   if [ "$told" -eq 0 ]; then
-    printf 'waiting for the %s turn, %s\n' "$kind" "$(cat "$turn/who" 2> /dev/null || echo 'others are ahead')" >&2
+    read_turn "$turn"
+    printf 'waiting for the %s turn, held by %s\n' "$kind" "${held_by:-another session}" >&2
     told=1
   fi
   sleep "$pause"
