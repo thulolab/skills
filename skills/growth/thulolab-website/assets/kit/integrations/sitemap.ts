@@ -5,6 +5,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dropHeldLinks, heldUrls, listArticles, releaseDate, releasedSince } from "../site/lib/release.ts";
 import { sitemapImages } from "../site/lib/sitemap-images.ts";
+import { recordBundle } from "./build-inputs.ts";
 import { writeSitemapsByLanguage } from "./sitemap-by-language.ts";
 import { CONFIG, ORIGIN, siteEnv } from "../site/lib/site-config.ts";
 
@@ -98,6 +99,7 @@ export default function sitemap(): AstroIntegration {
   return {
     name: CONFIG.name + "-sitemap",
     hooks: {
+      "astro:config:setup": recordBundle,
       "astro:build:done": async ({ dir, logger }) => {
         const write = CONFIG.sitemap.layout === "by-language" ? writeSitemapsByLanguage : writeSitemap;
         const { urls, warnings } = await write(fileURLToPath(dir));

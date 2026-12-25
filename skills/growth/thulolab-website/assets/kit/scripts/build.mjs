@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 
 import { spawnSync } from "node:child_process";
-import { constants, cpSync, existsSync, lstatSync, mkdirSync, renameSync, rmSync, symlinkSync, unlinkSync } from "node:fs";
+import { constants, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildKey } from "./lib/build-cache-key.mjs";
 import { pruneBuilds, touchBuild } from "./lib/build-cache-prune.mjs";
 import { restoreState, saveState, stateSidecar } from "./lib/build-cache-state.mjs";
+import { undeclaredInputs } from "./lib/build-undeclared.mjs";
 import { cacheDir, CONFIG, siteEnv } from "../site/lib/site-config.ts";
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -43,11 +45,32 @@ if (useCache) {
   } catch {}
 }
 
+function build(env) {
+  for (const args of [["node_modules/astro/bin/astro.mjs", "build", "--silent"], ["tools/postbuild.mjs"]]) {
+    const step = spawnSync(process.execPath, [join(web, args[0]), ...args.slice(1)], { cwd: web, stdio: "inherit", env });
+    if (step.status !== 0) return step.status ?? 1;
+  }
+  return 0;
+}
+
+function recordedBuild() {
+  const temp = mkdtempSync(join(tmpdir(), CONFIG.name + "-reads-"));
+  try {
+    const reads = join(temp, "reads.jsonl");
+    const preload = "--require " + JSON.stringify(join(web, "scripts/lib/build-reads.mjs"));
+    const status = build({ ...process.env, BUILD_READS_FILE: reads, NODE_OPTIONS: [process.env.NODE_OPTIONS, preload].filter(Boolean).join(" ") });
+    if (status !== 0) return status;
+    const problems = undeclaredInputs(web, repo, reads);
+    for (const problem of problems) console.error(problem);
+    return problems.length ? 1 : 0;
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}
+
 removePath(dist);
-const astro = spawnSync(process.execPath, [join(web, "node_modules/astro/bin/astro.mjs"), "build", "--silent"], { cwd: web, stdio: "inherit" });
-if (astro.status !== 0) process.exit(astro.status ?? 1);
-const post = spawnSync(process.execPath, [join(web, "tools/postbuild.mjs")], { cwd: web, stdio: "inherit" });
-if (post.status !== 0) process.exit(post.status ?? 1);
+const status = useCache ? recordedBuild() : build(process.env);
+if (status !== 0) process.exit(status);
 
 if (useCache) {
   try {

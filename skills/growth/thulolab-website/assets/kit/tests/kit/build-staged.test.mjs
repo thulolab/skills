@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { folder, WEB } from "./with-config.mjs";
 
 const BASE = JSON.parse(readFileSync(join(import.meta.dirname, "site.config.json"), "utf8"));
-const COPIED = ["scripts/build.mjs", "scripts/check-staged.ts", "scripts/lib/build-cache-key.mjs", "scripts/lib/build-cache-prune.mjs", "scripts/lib/build-cache-state.mjs", "site/lib/site-config.ts"];
-const ASTRO = 'import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"; mkdirSync("dist", { recursive: true }); writeFileSync("dist/index.html", readFileSync("content/page.md")); appendFileSync(process.env.BUILDS, "x"); writeFileSync("tools/data/seen.json", process.env.REWRITE ? "new" : "old");';
+const COPIED = ["scripts/build.mjs", "scripts/check-staged.ts", "scripts/lib/build-cache-key.mjs", "scripts/lib/build-cache-prune.mjs", "scripts/lib/build-cache-state.mjs", "scripts/lib/build-reads.mjs", "scripts/lib/build-undeclared.mjs", "site/lib/site-config.ts"];
+const ASTRO = 'if (process.env.BUILD_READS_FILE && !process.env.NO_BUNDLE) appendFileSync(process.env.BUILD_READS_FILE, "\\"bundle\\"\\n"); if (process.env.READ) await import("data:text/javascript," + encodeURIComponent(process.env.READ)); import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"; mkdirSync("dist", { recursive: true }); writeFileSync("dist/index.html", readFileSync("content/page.md")); appendFileSync(process.env.BUILDS, "x"); writeFileSync("tools/data/seen.json", process.env.REWRITE ? "new" : "old");';
 
 function site(config = {}, cache = join(folder({}), "cache")) {
   const repo = folder({

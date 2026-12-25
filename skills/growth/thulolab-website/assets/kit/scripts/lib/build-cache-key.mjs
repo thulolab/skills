@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { CONFIG, envName, siteEnv } from "../../site/lib/site-config.ts";
 
-const INPUT_DIRS = ["site", "src", "public", "content", "integrations", "tools/data", "scripts/lib", ...CONFIG.build.inputDirs];
-const INPUT_FILES = ["site.config.json", "astro.config.mjs", "tsconfig.json", ".env", ".env.local", ".env.production", ".env.production.local", "package.json", "bun.lock", "tools/postbuild.mjs", "scripts/build.mjs", ...CONFIG.wrangler, ...CONFIG.postbuild, ...CONFIG.build.inputFiles];
+export const INPUT_DIRS = ["site", "src", "public", "content", "integrations", "tools/data", "scripts/lib", ...CONFIG.build.inputDirs];
+export const INPUT_FILES = ["site.config.json", "astro.config.mjs", "tsconfig.json", ".env", ".env.local", ".env.production", ".env.production.local", "package.json", "bun.lock", "tools/postbuild.mjs", "scripts/build.mjs", ...CONFIG.wrangler, ...CONFIG.postbuild, ...CONFIG.build.inputFiles];
 const ENV_INPUTS = [envName("DRAFTS"), ...CONFIG.build.envInputs];
-const SKIP = new Set(["node_modules", "dist", ".astro", ".git", ".wrangler", ".logs", ".DS_Store"]);
+export const SKIP = new Set(["node_modules", "dist", ".astro", ".git", ".wrangler", ".logs", ".DS_Store"]);
 
 function collect(dir, out) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -29,7 +29,11 @@ function installedPackages(web) {
 export function buildKey(web, repo) {
   const files = [];
   for (const dir of INPUT_DIRS) if (existsSync(join(web, dir))) collect(join(web, dir), files);
-  files.push(...INPUT_FILES.map((file) => join(web, file)), ...CONFIG.build.repoFiles.map((file) => join(repo, file)));
+  files.push(...INPUT_FILES.map((file) => join(web, file)));
+  for (const path of CONFIG.build.repoFiles.map((name) => join(repo, name))) {
+    if (existsSync(path) && statSync(path).isDirectory()) collect(path, files);
+    else files.push(path);
+  }
   const inputs = [...new Set(files)].filter((file) => existsSync(file)).sort();
   const hash = createHash("sha256").update("v2|" + process.version + "|" + releaseDay());
   for (const name of ENV_INPUTS) hash.update("\0" + name + "=" + (process.env[name] ?? ""));

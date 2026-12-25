@@ -12,7 +12,7 @@ One file per site, read by `site/lib/site-config.ts` and every kit script. `inst
 | `envPrefix` | prefix of every environment variable the kit reads | `"WAITUPON"` gives `WAITUPON_TODAY` |
 | `languages` | URL language to `lang` value; `en` is the root, others live under `/<key>/` | `{"en":"en","es":"es-419"}` |
 
-Environment variables, each `<envPrefix>_<NAME>`: `TODAY` (pin the release clock), `BUILT` (check another dist), `CACHE` (cache folder), `BUILD_NO_CACHE`, `STATE_FILE`, `STATE_READONLY`, `DRAFTS`. The build cache is keyed on the content of every build input, the settings, the Node version and the release day, so a second worktree, the staged check and the push check reuse a build of the same content. A site file the build reads outside `site/`, `src/`, `public/`, `content/`, `integrations/`, `tools/data/` and `scripts/lib/` must be named in `build.inputFiles`, `build.inputDirs` or `build.repoFiles`. The cache keeps the newest 10 builds and any used in the last 6 hours.
+Environment variables, each `<envPrefix>_<NAME>`: `TODAY` (pin the release clock), `BUILT` (check another dist), `CACHE` (cache folder), `BUILD_NO_CACHE`, `STATE_FILE`, `STATE_READONLY`, `DRAFTS`. The build cache is keyed on the content of every build input, the settings, the Node version and the release day, so every worktree, the staged check and the push check share it. A local build fails on a file it reads that is not a declared input. It cannot see a file that a native module or another program opens by path, such as `sharp(path)`, or one outside the repo. The cache keeps the newest 10 builds and any used in the last 6 hours.
 
 ## Pages and links
 
@@ -88,7 +88,7 @@ Environment variables, each `<envPrefix>_<NAME>`: `TODAY` (pin the release clock
 | `build.inputDirs` | more site folders whose change invalidates the build cache |
 | `build.inputFiles` | more single site files that do the same |
 | `build.rewritten` | files the build itself rewrites. They are compared by content, and a commit holding a stale one is refused |
-| `build.repoFiles` | files outside `website/` the build reads, relative to the repo root |
+| `build.repoFiles` | files or folders outside `website/` the build reads, relative to the repo root |
 | `build.envInputs` | more environment variables that change the output |
 | `tests.dirs`, `tests.repoDirs` | folders hashed into the test cache, inside the site and from the repo root |
 | `staged.repoPaths` | paths outside `website/` whose staged change runs the site checks |
