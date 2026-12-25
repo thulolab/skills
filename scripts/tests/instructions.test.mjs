@@ -81,6 +81,21 @@ test("thulolab-instructions", async (t) => {
   });
 });
 
+const globs = { "**/": "(?:.*/)?", "**": ".*", "*": "[^/]*" };
+
+const glob = (pattern) =>
+  new RegExp(`^${pattern.replace(/\*\*\/|\*\*|\*|\[[^\]]*\]|[.+?^${}()|\\]/g, (part) => globs[part] ?? (part.startsWith("[") ? part : `\\${part}`))}$`);
+
+test("the instructions workflow starts for a .claude file at any depth", () => {
+  const workflow = readFileSync(join(engineering, "thulolab-setup/assets/workflows/thulolab-instructions.yml"), "utf8");
+  const lists = [...workflow.matchAll(/^ +paths:\n((?: +- .*\n)+)/gm)].map(([, block]) => [...block.matchAll(/"([^"]+)"/g)].map(([, path]) => glob(path)));
+  assert.equal(lists.length, 2);
+  const read = ["rules/big.md", "commands/go.md", "agents/a.md", "skills/x/SKILL.md", "skills/x"];
+  for (const file of ["", "apps/web/"].flatMap((folder) => read.map((path) => `${folder}.claude/${path}`))) {
+    for (const paths of lists) assert.ok(paths.some((path) => path.test(file)), file);
+  }
+});
+
 test("check-vendored", async (t) => {
   const vendor = (t) => {
     const dir = temp(t);

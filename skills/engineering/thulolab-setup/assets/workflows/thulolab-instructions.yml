@@ -4,7 +4,7 @@ on:
     paths:
       - "**/AGENTS.md"
       - "**/CLAUDE.md"
-      - ".claude/**"
+      - "**/.claude/**"
       - ".agents/skills/**"
       - "**/package.json"
       - "**/[Mm]akefile"
@@ -16,7 +16,7 @@ on:
     paths:
       - "**/AGENTS.md"
       - "**/CLAUDE.md"
-      - ".claude/**"
+      - "**/.claude/**"
       - ".agents/skills/**"
       - "**/package.json"
       - "**/[Mm]akefile"
