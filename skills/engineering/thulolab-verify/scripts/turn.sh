@@ -154,5 +154,6 @@ while :; do
   sleep "$pause"
 done
 rm -f "$ticket"
+refuse_when_stopped
 trap - EXIT
 exec "$@"

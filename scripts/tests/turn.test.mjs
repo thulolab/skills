@@ -263,6 +263,15 @@ for (const [file, text] of [["PAUSED", "restarting\n"], ["HOLD", "b the owner sa
     assert.deepEqual(lines(q), ["start hold"]);
   });
 
+timed("HOLD written while a build takes its turn still stops it", (t) => {
+  const q = queue(t);
+  writeFileSync(join(q.dir, "../bin/pgrep"), '#!/bin/sh\necho "b the owner said later" > "$TURN_DIR/HOLD"\n', { mode: 0o755 });
+  const late = now(q, "build", "b", "--", "true");
+  assert.equal(late.code, 75);
+  assert.match(late.err, /the owner said later/);
+  assert.match(now(q, "list").out, /build: free/);
+});
+
 timed("a bad call says how to call it", (t) => {
   const q = queue(t);
   for (const args of [[], ["build"], ["build", "a", "true"], ["package", "a", "--", "true"]]) assert.equal(now(q, ...args).code, 64);
