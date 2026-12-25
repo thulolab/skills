@@ -88,6 +88,7 @@ const waitInLine = async (q, name) => {
 timed("passes the exit code through and frees the turn", (t) => {
   const q = queue(t);
   assert.equal(now(q, "build", "a", "--", "sh", "-c", "exit 7").code, 7);
+  assert.equal(now(q, "build", "a", "--", "no-such-command").code, 127);
   assert.match(now(q, "list").out, /^build: free$/m);
 });
 

@@ -147,4 +147,5 @@ while :; do
   sleep "$pause"
 done
 rm -f "$ticket"
+trap - EXIT
 exec "$@"
