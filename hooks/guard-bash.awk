@@ -121,7 +121,7 @@ function scan(text, d,    i, start, building) {
     if (i > count[d] || separator[d, i]) {
       if (i - 1 >= start) {
         if (building && basename(word[d, start]) ~ /^(tail|head)$/) block(PIPED_BUILD)
-        if (!building) building = is_build(d, start, i - 1)
+        if (!building) building = xcode_action(d, start, i - 1)
         segment(d, start, i - 1)
       }
       if (i <= count[d] && !pipe[d, i]) building = 0
@@ -130,14 +130,27 @@ function scan(text, d,    i, start, building) {
   }
 }
 
-function is_build(d, first, last,    i, tool) {
-  tool = 0
+function xcode_action(d, first, last,    i, tool, action) {
   for (i = first; i <= last; i++) {
     if (quote[d, i]) continue
     if (basename(word[d, i]) == "xcodebuild") tool = 1
-    else if (tool && word[d, i] ~ /^(build|test|archive|build-for-testing|test-without-building|-exportArchive)$/) return 1
+    else if (!tool) continue
+    else if (word[d, i] ~ /^(build|test|archive|build-for-testing)$/) return "compile"
+    else if (word[d, i] ~ /^(test-without-building|-exportArchive)$/) action = "reuse"
   }
-  return 0
+  return action
+}
+
+function swift_action(d, first, last,    i) {
+  if (word[d, first] !~ /^(build|test)$/) return ""
+  for (i = first + 1; i <= last; i++) if (word[d, i] ~ /^(--show-bin-path|--help|-h)$/) return ""
+  return "compile"
+}
+
+function found_build(action) {
+  if (action == "") return
+  if (turn_held == "") bare_build = "build"
+  if (turn_held == "sim" && action == "compile") block(SIM_COMPILES)
 }
 
 function resolve(text,    name) {
@@ -196,15 +209,33 @@ function segment(d, first, last,    i, w, name, j, inner) {
   if (name == "xcrun" && word[d, i + 1] == "simctl") { simctl_segment(d, i + 2, last); return }
   if (name == "argent") { argent_segment(d, i + 1, last); return }
   if (name == "xcrun" && word[d, i + 1] ~ /^(xcodebuild|swift)$/) name = word[d, ++i]
-  if (name == "xcodebuild" && is_build(d, i, last)) { bare_build = "build"; return }
-  if (name == "swift" && word[d, i + 1] ~ /^(build|test)$/) { bare_build = "build"; return }
+  if (name == "xcodebuild") { found_build(xcode_action(d, i, last)); return }
+  if (name == "swift") { found_build(swift_action(d, i + 1, last)); return }
+  if (name == "xcslot") { xcslot_segment(d, i + 1, last); return }
   if (name == "xctrace" && word[d, i + 1] == "record") block(RAW_TRACE)
   if (name == "xcrun" && word[d, i + 1] == "xctrace" && word[d, i + 2] == "record") block(RAW_TRACE)
+  if (name == "turn.sh") { queued_segment(d, i + 1, last); return }
   if (name in shell) { shell_segment(d, i + 1, last); return }
   if (name == "eval") {
     inner = ""
     for (j = i + 1; j <= last; j++) inner = inner " " word[d, j]
     scan(inner, d + 1)
+  }
+}
+
+function xcslot_segment(d, first, last) {
+  while (first < last && word[d, first] !~ /^(xcodebuild|--)$/) first++
+  segment(d, word[d, first] == "--" ? first + 1 : first, last)
+}
+
+function queued_segment(d, first, last,    j, outer) {
+  for (j = first; j < last; j++) {
+    if (word[d, j] != "--") continue
+    outer = turn_held
+    if (turn_held != "build") turn_held = word[d, first]
+    segment(d, j + 1, last)
+    turn_held = outer
+    return
   }
 }
 
@@ -215,7 +246,10 @@ function shell_segment(d, first, last,    j, w) {
       if (j + 1 <= last) scan(word[d, j + 1], d + 1)
       return
     }
-    if (!quote[d, j] && substr(w, 1, 1) != "-") return
+    if (!quote[d, j] && substr(w, 1, 1) != "-") {
+      if (basename(w) == "turn.sh") queued_segment(d, j + 1, last)
+      return
+    }
   }
 }
 
@@ -300,6 +334,7 @@ BEGIN {
   OWNER_MERGE = "Blocked: git pr merge and git stack merge are the owner's commands. Print the exact command for the owner and stop; --dry previews are fine. See HANDBACK.md in thulolab-verify."
   PIPED_BUILD = "Blocked: a build piped into tail or head hides its exit code and shows nothing until it ends. Run xcodebuild ... > .logs/<name>.log 2>&1, check the exit code, then tail that file."
   RAW_TRACE = "Blocked: xctrace record leaves a raw file of up to 7 GB in the system temp folder each time. Pass the same arguments to .agents/skills/thulolab-verify/scripts/record-trace.sh (or the copy in ~/.agents/skills), which deletes it. See STORAGE.md in thulolab-verify."
+  SIM_COMPILES = "Blocked: this compiles, and the sim turn does not keep two compiles apart. Take the build turn: turn.sh build <label> -- <command>. For tests, run build-for-testing under build, then test-without-building under sim. See TEST-RUNS.md in thulolab-verify."
   NEW_SIMULATOR = "This creates a simulator. The house rule is to use one that already exists (xcrun simctl list devices available). Allow it only when none fits."
   NO_MERGE = "Blocked: merging is the owner's action. Hand the owner git pr merge <N> for a single PR, or git stack merge <top-branch> -y for a stack."
 }

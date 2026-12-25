@@ -30,17 +30,18 @@ Builds side by side slow each other down and push the Mac into swap, where the s
 | 1 | 232 | 92 s |
 | 2 or more | 49 | 140 s |
 
-- The kinds are `build` (anything that compiles Swift) and `sim` (work on the booted simulator). Each has one turn. The label names your issue or branch.
+- The kinds are `build` (anything that compiles Swift, `xcodebuild test` included) and `sim` (work on the booted simulator that compiles nothing, such as `test-without-building`). Each has one turn, and the plugin refuses a compile under `sim`. The label names your issue or branch.
 - The exit code is the command's own. A turn whose holder died goes to the next one waiting.
 - `turn.sh list` says who holds what, `turn.sh waiting` who comes next. Do work that needs no build meanwhile.
-- The owner steers with files in `~/.cache/thulolab/turns`: `ORDER` (one label a line, first goes first), `HOLD` (a label and the reason, refused until the line goes) and `PAUSED` (refuses everyone).
-- The plugin refuses a bare build while another one runs, and prints the line to use. A build started inside a script file is not seen, so put the turn in the script.
+- The owner steers with files in `~/.cache/thulolab/turns`: `ORDER` (one label a line, first goes first), `HOLD` (a label and the reason, refused until the line goes) and `PAUSED` (refuses everyone). `HOLD` and `PAUSED` also stop builds that are already waiting.
+- The plugin refuses a bare build while another one runs, and prints the line to use. A build started inside a script file is not seen, so put the turn in the script: a turn inside one of the same kind runs at once.
+- A build turn also waits for any `xcodebuild`, `swift build` or `swift test` already running, a test run under `sim` included, and prints its pid.
 
 ## Step 1: build once
 
 ```
 xcodegen generate --quiet
-xcslot xcodebuild -project <App>.xcodeproj -scheme <App> -configuration Debug -destination "id=$UDID" build-for-testing > .logs/build.log 2>&1
+.agents/skills/thulolab-verify/scripts/turn.sh build <label> -- xcslot xcodebuild -project <App>.xcodeproj -scheme <App> -configuration Debug -destination "id=$UDID" build-for-testing > .logs/build.log 2>&1
 echo $?
 grep -E "error:|\*\* TEST BUILD" .logs/build.log
 ```
@@ -55,13 +56,13 @@ grep -E "error:|\*\* TEST BUILD" .logs/build.log
 Package first. Domain rules live in a Swift package so this run takes under a second:
 
 ```
-xcslot run -- swift test --package-path Packages/<Core> > .logs/package-tests.log 2>&1
+.agents/skills/thulolab-verify/scripts/turn.sh build <label> -- xcslot run -- swift test --package-path Packages/<Core> > .logs/package-tests.log 2>&1
 ```
 
 Then the app tests, reusing the step 1 build:
 
 ```
-xcslot xcodebuild -project <App>.xcodeproj -scheme <App> -destination "id=$UDID" -only-testing:<App>Tests test-without-building > .logs/unit.log 2>&1
+.agents/skills/thulolab-verify/scripts/turn.sh sim <label> -- xcslot xcodebuild -project <App>.xcodeproj -scheme <App> -destination "id=$UDID" -only-testing:<App>Tests test-without-building > .logs/unit.log 2>&1
 echo $?
 grep -E "\*\* TEST EXECUTE|Executed [0-9]+ tests?|Test run with" .logs/unit.log
 ```
@@ -73,7 +74,7 @@ Counts:
 - Compare against the enumeration of the same filter:
 
 ```
-xcodebuild -project <App>.xcodeproj -scheme <App> -destination "id=$UDID" -only-testing:<App>Tests -enumerate-tests -test-enumeration-style flat -test-enumeration-format text test-without-building > .logs/enumerate.log 2>&1
+.agents/skills/thulolab-verify/scripts/turn.sh sim <label> -- xcodebuild -project <App>.xcodeproj -scheme <App> -destination "id=$UDID" -only-testing:<App>Tests -enumerate-tests -test-enumeration-style flat -test-enumeration-format text test-without-building > .logs/enumerate.log 2>&1
 ```
 
 A typo in `-only-testing` can leave zero tests that still exit 0. Treat a count of zero as red.
@@ -90,7 +91,7 @@ A typo in `-only-testing` can leave zero tests that still exit 0. Treat a count 
 
 ## One simulator at a time
 
-One simulator is booted on the machine ([SIMULATORS.md](SIMULATORS.md)). Run `-only-testing` lists one after the other. Package tests and builds for other targets need no simulator, so do them while you wait for it, one at a time ([Take a turn](#take-a-turn)). Lint needs neither.
+One simulator is booted on the machine ([SIMULATORS.md](SIMULATORS.md)). Run `-only-testing` lists one after the other. Package tests and builds for other targets need no simulator, so do them while argent work holds it, one at a time ([Take a turn](#take-a-turn)). During an `xcodebuild` test run they wait. Lint needs neither.
 
 ## Timings, as of 2026-11-28
 

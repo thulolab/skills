@@ -49,8 +49,11 @@ bash_payload_file() {
   jq -n --rawfile command "$1" '{hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: {command: $command}, cwd: "/tmp"}'
 }
 
+mkdir -p "$tmp/idle"
+printf '%s\n' '#!/bin/sh' 'exit 1' > "$tmp/idle/pgrep"
+chmod +x "$tmp/idle/pgrep"
 run_guard() {
-  sh "$hooks/guard-bash.sh" 2> "$tmp/guard.err"
+  PATH="$tmp/idle:$PATH" sh "$hooks/guard-bash.sh" 2> "$tmp/guard.err"
 }
 
 while IFS="$tab" read -r want command; do
@@ -107,11 +110,24 @@ while IFS="$tab" read -r want running command; do
     expect_equal "turn blocks beside $running: $command" "2" "$code"
     expect_true "turn names the queue: $command" grep -q 'thulolab-verify/scripts/turn.sh' "$tmp/guard.err"
     cp "$tmp/guard.err" "$tmp/guard.last"
+  elif [ "$want" = sim ]; then
+    expect_equal "sim turn refuses a compile: $command" "2" "$code"
+    expect_true "sim turn points to the build turn: $command" grep -q 'Take the build turn' "$tmp/guard.err"
   else
     expect_equal "turn passes beside ${running:-nothing}: $command" "0" "$code"
   fi
 done < "$here/turn-cases.tsv"
-expect_true "the queue the guard names exists" test -x "$(sed -n 's/^\(\/.*turn\.sh\) .*/\1/p' "$tmp/guard.last")"
+queue=$(sed -n 's/^\(\/.*turn\.sh\) .*/\1/p' "$tmp/guard.last")
+expect_true "the queue the guard names exists" test -x "$queue"
+expect_equal "the guard and the queue look for the same builds" "$(grep -o "pgrep -x '[^']*'" "$hooks/guard-bash.sh")" "$(grep -o "pgrep -x '[^']*'" "$queue")"
+
+verify="$pack/skills/engineering/thulolab-verify"
+awk '/^```/ { code = !code; next } code && /xcodebuild |swift test/' "$verify/TEST-RUNS.md" "$verify/XCSLOT.md" > "$tmp/examples"
+expect_true "the test run pages hold commands to check" test -s "$tmp/examples"
+while IFS= read -r command; do
+  bash_payload "$command" | STUB_RUNNING=xcodebuild PATH="$tmp/bin:$PATH" sh "$hooks/guard-bash.sh" 2> "$tmp/guard.err" > /dev/null
+  expect_equal "a page's own command takes a turn: $command" "0" "$?"
+done < "$tmp/examples"
 
 for pair in "$sim_a 0" "$sim_b 2"; do
   udid=${pair% *}

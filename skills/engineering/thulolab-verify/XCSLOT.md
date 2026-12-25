@@ -23,8 +23,8 @@ xcslot commands --json
 All arguments pass through, the output and exit code stay the same, and paths are rewritten to your worktree:
 
 ```
-xcslot xcodebuild -project <App>.xcodeproj -scheme <App> -destination "id=$UDID" build-for-testing > .logs/build.log 2>&1
-xcslot run -- swift test --package-path Packages/<Core> > .logs/package-tests.log 2>&1
+.agents/skills/thulolab-verify/scripts/turn.sh build <label> -- xcslot xcodebuild -project <App>.xcodeproj -scheme <App> -destination "id=$UDID" build-for-testing > .logs/build.log 2>&1
+.agents/skills/thulolab-verify/scripts/turn.sh build <label> -- xcslot run -- swift test --package-path Packages/<Core> > .logs/package-tests.log 2>&1
 xcslot status
 ```
 

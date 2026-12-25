@@ -17,3 +17,21 @@ block	xcodebuild	swift test --package-path Packages/Core
 pass	swift-test	swift package resolve
 pass	swift-test	turn.sh build a -- swift test
 pass	-	xcodebuild -scheme App -destination 'platform=iOS Simulator,id=SIM' build
+block	xcodebuild	xcslot xcodebuild -scheme App build-for-testing > .logs/build.log 2>&1
+block	swift-test	xcslot run -- swift test --package-path Packages/Core
+block	xcodebuild	xcslot run -- nice -n 15 xcodebuild -scheme App build
+pass	xcodebuild	xcslot status
+pass	xcodebuild	xcslot xcodebuild -list -project App.xcodeproj
+pass	xcodebuild	turn.sh build a -- xcslot xcodebuild -scheme App build-for-testing
+pass	swift-test	turn.sh build a -- xcslot run -- swift test
+sim	-	turn.sh sim a -- xcodebuild -scheme App -destination id=X test
+sim	-	bash scripts/turn.sh sim a -- xcslot xcodebuild -scheme App build-for-testing
+sim	-	turn.sh sim a -- swift test
+sim	-	turn.sh sim a -- bash -c "cd app && xcodebuild -scheme App test"
+pass	xcodebuild	turn.sh sim a -- xcslot xcodebuild -scheme App -destination id=X test-without-building
+pass	-	turn.sh sim a -- argent e2e run
+pass	xcodebuild	turn.sh build a -- turn.sh sim a -- xcodebuild -scheme App test
+block	xcodebuild	xcodebuild -scheme App test-without-building
+pass	swift-build	BIN=$(swift build --show-bin-path)
+pass	swift-build	swift build --help
+pass	swift-build	swift test -h
