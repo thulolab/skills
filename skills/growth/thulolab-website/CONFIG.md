@@ -12,7 +12,7 @@ One file per site, read by `site/lib/site-config.ts` and every kit script. `inst
 | `envPrefix` | prefix of every environment variable the kit reads | `"WAITUPON"` gives `WAITUPON_TODAY` |
 | `languages` | URL language to `lang` value; `en` is the root, others live under `/<key>/` | `{"en":"en","es":"es-419"}` |
 
-Environment variables, each `<envPrefix>_<NAME>`: `TODAY` (pin the release clock), `BUILT` (check another dist), `CACHE` (cache folder), `BUILD_NO_CACHE`, `STATE_FILE`, `STATE_READONLY`, `DRAFTS`. The build cache is keyed on the content of every build input, the settings, the Node version and the release day, so every worktree, the staged check and the push check share it. A local build fails on a file it reads that is not a declared input. It cannot see a file that a native module or another program opens by path, such as `sharp(path)`, or one outside the repo. The cache keeps the newest 10 builds and any used in the last 6 hours.
+Environment variables, each `<envPrefix>_<NAME>`: `TODAY` (pin the release clock), `BUILT` (check another dist), `CACHE` (cache folder), `BUILD_NO_CACHE`, `STATE_FILE`, `STATE_READONLY`, `DRAFTS`. The build cache is keyed on the content of every build input, the settings, the Node version and the release day, so every worktree, the staged check and the push check share it. A local build fails on a file it reads that is not a declared input. It cannot see a file that a native module or another program opens by path, such as `sharp(path)`, or one outside the repo. It also does not see a test for whether a file exists or what its size or date is, so a read that a site cache skips on this machine goes unnoticed. The cache keeps the newest 10 builds and any used in the last 6 hours.
 
 ## Pages and links
 

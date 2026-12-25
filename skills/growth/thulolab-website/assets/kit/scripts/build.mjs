@@ -23,15 +23,21 @@ function removePath(path) {
 }
 
 const cacheBase = resolve(cacheDir(), "build", "v1");
-const cached = join(cacheBase, buildKey(web, repo));
+const entry = () => join(cacheBase, buildKey(web, repo));
+let cached = entry();
 const dist = join(web, "dist");
 const home = join(relative("dist", CONFIG.paths.built), "index.html");
 const useCache = !process.env.CI && !process.env.WORKERS_CI && siteEnv("BUILD_NO_CACHE") !== "1";
 
 const rewritten = [siteEnv("STATE_FILE") ?? join(web, "tools/data/sitemap-lastmod.json"), ...CONFIG.build.rewritten.map((path) => join(web, path))];
 
+const sources = () => buildKey(web, repo, rewritten);
+const copyTree = (from, to) => cpSync(from, to, { recursive: true, mode: constants.COPYFILE_FICLONE });
+
+const complete = () => existsSync(join(cached, home)) && existsSync(stateSidecar(cached));
+
 function reuse() {
-  if (!existsSync(join(cached, home)) || !existsSync(stateSidecar(cached))) return false;
+  if (!complete()) return false;
   restoreState(cached, rewritten);
   removePath(dist);
   symlinkSync(cached, dist, "dir");
@@ -68,24 +74,35 @@ function recordedBuild() {
   }
 }
 
+const before = useCache ? sources() : "";
+if (useCache) cached = entry();
 removePath(dist);
 const status = useCache ? recordedBuild() : build(process.env);
 if (status !== 0) process.exit(status);
 
 if (useCache) {
+  const staging = cached + ".partial-" + process.pid;
   try {
+    if (sources() !== before) {
+      console.error("The inputs changed while the site was building, so this build is not cached.");
+      process.exit(0);
+    }
     if (reuse()) process.exit(0);
     mkdirSync(cacheBase, { recursive: true });
-    removePath(cached);
-    saveState(cached, rewritten);
     try {
-      renameSync(dist, cached);
+      renameSync(dist, staging);
     } catch {
-      cpSync(dist, cached, { recursive: true, mode: constants.COPYFILE_FICLONE });
+      copyTree(dist, staging);
       rmSync(dist, { recursive: true, force: true });
     }
+    if (!complete()) removePath(cached);
+    saveState(cached, rewritten);
+    renameSync(staging, cached);
     symlinkSync(cached, dist, "dir");
     touchBuild(cached);
     pruneBuilds(cacheBase);
-  } catch {}
+  } catch {
+    if (!existsSync(dist)) copyTree(existsSync(staging) ? staging : cached, dist);
+    removePath(staging);
+  }
 }

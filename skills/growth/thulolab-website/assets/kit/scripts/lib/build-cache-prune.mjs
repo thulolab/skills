@@ -19,8 +19,8 @@ export function pruneBuilds(cacheBase, now = Date.now()) {
     .sort((a, b) => b.used - a.used);
   const old = builds.slice(KEEP_BUILDS).filter((build) => now - build.used > KEEP_HOURS * 3_600_000);
   for (const { path } of old) {
-    rmSync(path, { recursive: true, force: true });
     rmSync(stateSidecar(path), { force: true });
+    rmSync(path, { recursive: true, force: true });
   }
   return old.map((build) => build.path);
 }

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, readFileSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { folder, WEB } from "./with-config.mjs";
 
@@ -20,6 +20,9 @@ function site(config = {}, cache = join(folder({}), "cache")) {
     "website/node_modules/astro/bin/astro.mjs": ASTRO,
     "website/node_modules/astro/package.json": '{"type":"module","version":"1.0.0"}',
     "website/package.json": '{"type":"module","dependencies":{"astro":"1"}}',
+    "website/node_modules/vite/package.json": '{"version":"1.0.0"}',
+    "website/node_modules/@scope/inner/node_modules/deep/package.json": '{"version":"1.0.0"}',
+    "website/patches/inner.patch": "patch",
     "website/public/pic.png": "pic",
     "website/site/page.astro": "page",
     "website/scripts/lib/html-reader.ts": "reader",
@@ -57,7 +60,7 @@ test("the same content is built once, in another checkout and after its file tim
   assert.equal(built(first), 0);
 });
 
-for (const path of ["website/content/page.md", "website/public/pic.png", "website/site/page.astro", "website/scripts/lib/html-reader.ts", "website/tools/postbuild.mjs", "website/tools/data/sitemap-lastmod.json", "website/tools/data/seen.json", "website/site.config.json", "website/package.json", "website/node_modules/astro/package.json", "App/verses.json"]) {
+for (const path of ["website/content/page.md", "website/public/pic.png", "website/site/page.astro", "website/scripts/lib/html-reader.ts", "website/tools/postbuild.mjs", "website/tools/data/sitemap-lastmod.json", "website/tools/data/seen.json", "website/site.config.json", "website/package.json", "website/node_modules/astro/package.json", "website/node_modules/vite/package.json", "website/node_modules/@scope/inner/node_modules/deep/package.json", "website/patches/inner.patch", "App/verses.json"]) {
   test("a change to " + path + " is built again when its file time stays the same", () => {
     const it = site(INPUTS);
     assert.equal(built(it), 1);
@@ -74,7 +77,8 @@ test("another release day, draft setting, named setting or release state is buil
   const it = site(INPUTS);
   const state = join(folder({ "state.json": "{}" }), "state.json");
   assert.equal(built(it), 1);
-  for (const extra of [{ SITE_TODAY: "2026-12-23" }, { SITE_DRAFTS: "1" }, { APP_STATUS: "live" }, { SITE_STATE_FILE: state }]) {
+  const config = join(folder({ "other.json": JSON.stringify({ ...BASE, ...INPUTS, name: "other" }) }), "other.json");
+  for (const extra of [{ SITE_TODAY: "2026-12-23" }, { SITE_DRAFTS: "1" }, { APP_STATUS: "live" }, { SITE_STATE_FILE: state }, { SITE_STATE_FILE: state + ".new" }, { SITE_STATE_READONLY: "1" }, { SITE_CONFIG_FILE: config }, { NODE_ENV: "development" }, { TZ: "Asia/Kathmandu" }, { PUBLIC_API: "http://localhost" }]) {
     assert.equal(built(it, extra), 1, JSON.stringify(extra));
     assert.equal(built(it, extra), 0, JSON.stringify(extra));
   }
@@ -83,6 +87,52 @@ test("another release day, draft setting, named setting or release state is buil
   writeFileSync(join(it.web, "content/new.md"), "");
   assert.equal(built(it), 1);
   assert.equal(built(it), 0);
+});
+
+test("a build whose inputs change while it runs is not cached, so another checkout with the old content gets its own", () => {
+  const cache = join(folder({}), "cache");
+  const first = site(INPUTS, cache), second = site(INPUTS, cache);
+  const out = first.run("build.mjs", { READ: 'import { writeFileSync } from "node:fs"; writeFileSync("content/page.md", "two");' });
+  assert.equal(out.status, 0, out.stderr);
+  assert.match(out.stderr, /inputs changed while the site was building/);
+  assert.equal(readFileSync(join(first.web, "dist/index.html"), "utf8"), "two");
+  assert.equal(built(second), 1);
+  assert.equal(readFileSync(join(second.web, "dist/index.html"), "utf8"), "one");
+});
+
+test("a linked input is keyed on what it points to", () => {
+  const it = site(INPUTS);
+  const target = join(folder({ "linked.txt": "one" }), "linked.txt");
+  assert.equal(built(it), 1);
+  symlinkSync(target, join(it.web, "public/linked.txt"));
+  assert.equal(built(it), 1);
+  writeFileSync(target, "two");
+  assert.equal(built(it), 1);
+  assert.equal(built(it), 0);
+});
+
+for (const missing of ["home page", "saved state"]) {
+  test("a cached build without its " + missing + " is built again and replaced", () => {
+    const cache = join(folder({}), "cache"), base = join(cache, "build/v1");
+    const first = site(INPUTS, cache), second = site(INPUTS, cache);
+    assert.equal(built(first), 1);
+    const [saved] = readdirSync(base).filter((name) => name.endsWith(".json"));
+    rmSync(join(base, missing === "home page" ? saved.split(".")[0] + "/index.html" : saved));
+    assert.equal(built(second), 1);
+    assert.equal(readFileSync(join(second.web, "dist/index.html"), "utf8"), "one");
+    assert.equal(built(first), 0);
+  });
+}
+
+test("a build that cannot be saved whole keeps its own dist and leaves nothing for another checkout", () => {
+  const cache = join(folder({}), "cache");
+  const first = site(INPUTS, cache), second = site(INPUTS, cache);
+  const full = join(folder({ "full.cjs": 'const fs = require("node:fs"); fs.renameSync = () => { throw new Error("EXDEV"); }; fs.cpSync = (from, to) => { fs.mkdirSync(to, { recursive: true }); fs.writeFileSync(to + "/index.html", "half"); throw new Error("ENOSPC"); }; require("node:module").syncBuiltinESMExports();' }), "full.cjs");
+  assert.equal(built(first, { NODE_OPTIONS: "--require " + JSON.stringify(full) }), 1);
+  assert.equal(readFileSync(join(first.web, "dist/index.html"), "utf8"), "one");
+  assert.deepEqual(readdirSync(join(cache, "build/v1")), []);
+  assert.equal(built(second), 1);
+  assert.equal(readFileSync(join(second.web, "dist/index.html"), "utf8"), "one");
 });
 
 test("the staged check refuses a file the build rewrites when the commit holds the old one", () => {
