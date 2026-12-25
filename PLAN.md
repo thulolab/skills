@@ -20,8 +20,8 @@ Never copied, never edited. Our skills hold only deltas and call upstream skills
 
 | Source | Skills | Install | Refresh |
 |---|---|---|---|
-| mattpocock/skills | grill-with-docs, grilling, to-spec, to-tickets, implement, implement-spec, tdd, code-review, diagnosing-bugs, domain-modeling, codebase-design, improve-codebase-architecture, retro, pr, triage, handoff, prototype, wayfinder, writing-for-agents | `npx skills add mattpocock/skills --skill ...` | `npx skills update`, then re-run add for skills new upstream |
-| cursor/plugins (pstack) | no-comments, unslop, create-formal-verification-skill, maintain-formal-verification-skill, statechart, principle-model-the-domain, principle-type-system-discipline, principle-test-behavior-not-implementation, principle-fix-root-causes, principle-prove-it-works, principle-subtract-before-you-add | `npx skills add cursor/plugins --skill ...` | same |
+| mattpocock/skills | grill-with-docs, grilling, to-spec, to-tickets, implement, implement-spec, tdd, code-review, diagnosing-bugs, domain-modeling, codebase-design, improve-codebase-architecture, retro, pr, triage, handoff, prototype, wayfinder, writing-for-agents | the `mattpocock-skills` plugin, else `upstream-skills.sh` copies them in | `npx skills update` for copies, then re-run the script |
+| cursor/plugins (pstack) | no-comments, unslop, create-formal-verification-skill, maintain-formal-verification-skill, statechart, principle-model-the-domain, principle-type-system-discipline, principle-test-behavior-not-implementation, principle-fix-root-causes, principle-prove-it-works, principle-subtract-before-you-add | the `pstack` plugin, else the same script | same |
 | Xcode 27 | swiftui-specialist, swiftui-whats-new-27, app-intents-specialist, app-intents-whats-new-27, modernize-tests, xctrace, device-interaction, accessibility-*, translation* | `xcrun agent skills export --output-dir .agents/skills --replace-existing` from the plugin path, stamped with the Xcode build | `thulolab-setup` re-runs it when `xcodebuild -version` changes |
 | Argent | argent-* | `argent init -y` (global) | argent's own update |
 

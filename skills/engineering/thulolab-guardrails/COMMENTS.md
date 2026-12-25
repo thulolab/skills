@@ -1,6 +1,6 @@
 # Comments
 
-Zero comments in authored Swift, TypeScript, Python and shell. This is stricter than the upstream `no-comments` skill, which keeps licence headers, vendor surprises and public API docs. Here those go in names, types, tests, an ADR or an issue. Read `.agents/skills/no-comments/SKILL.md` (pstack, user-invoked) for the upstream sweep, then finish with the rules below.
+Zero comments in authored Swift, TypeScript, Python and shell. This is stricter than the upstream `no-comments` skill, which keeps licence headers, vendor surprises and public API docs. Here those go in names, types, tests, an ADR or an issue. Read `.agents/skills/no-comments/SKILL.md` (pstack, user-invoked), or call the Skill tool with `pstack:no-comments` where that file is missing, for the upstream sweep, then finish with the rules below.
 
 ## no-comments
 
