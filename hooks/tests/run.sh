@@ -96,7 +96,7 @@ while IFS="$tab" read -r want booted command; do
   esac
 done < "$here/sim-cases.tsv"
 
-printf '%s\n' '#!/bin/sh' 'case "$2" in *"${STUB_RUNNING:-none}"*) echo 4242 ;; *) exit 1 ;; esac' > "$tmp/bin/pgrep"
+printf '%s\n' '#!/bin/sh' 'printf "%s\\n" "${STUB_RUNNING:-none}" | grep -qxE "$2" && echo 4242' > "$tmp/bin/pgrep"
 chmod +x "$tmp/bin/pgrep"
 while IFS="$tab" read -r want running command; do
   [ -n "$want" ] || continue

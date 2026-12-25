@@ -3,10 +3,10 @@ set -u
 
 queue=${TURN_DIR:-$HOME/.cache/thulolab/turns}
 pause=${TURN_POLL_SECONDS:-3}
-kinds="build package sim"
+kinds="build sim"
 
 usage() {
-  printf 'usage: turn.sh build|package|sim <label> -- <command>\n       turn.sh list | waiting\n' >&2
+  printf 'usage: turn.sh build|sim <label> -- <command>\n       turn.sh list | waiting\n' >&2
   exit 64
 }
 
@@ -76,7 +76,7 @@ mkdir -p "$queue/waiting"
 case "${1:-}" in
   list) list; exit 0 ;;
   waiting) for kind in $kinds; do line "$kind" | cut -d' ' -f4- | sed "s/^/$kind: /"; done; exit 0 ;;
-  build | package | sim) kind=$1 ;;
+  build | sim) kind=$1 ;;
   *) usage ;;
 esac
 [ $# -ge 4 ] && [ "$3" = "--" ] && [ -n "$2" ] || usage

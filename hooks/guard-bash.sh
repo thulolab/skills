@@ -22,11 +22,10 @@ refuse_second_boot() {
 }
 
 refuse_crowded_build() {
-  case "$1" in build) names='xcodebuild' ;; *) names='swift-build|swift-test' ;; esac
-  running=$(pgrep -x "$names" 2>/dev/null | tr '\n' ' ')
+  running=$(pgrep -x 'xcodebuild|swift-build|swift-test' 2>/dev/null | tr '\n' ' ')
   [ -n "$running" ] || exit 0
   turn="$(cd "$(dirname "$0")/.." && pwd -P)/skills/engineering/thulolab-verify/scripts/turn.sh"
-  printf 'Blocked: a %s is already running on this machine (pid %s), and builds side by side slow each other down and push the Mac into swap. Wait for a turn with the same command:\n%s %s <label> -- <command>\nSee TEST-RUNS.md in thulolab-verify.\n' "$1" "${running% }" "$turn" "$1" >&2
+  printf 'Blocked: a build or package test is already running on this machine (pid %s), and side by side they slow each other down and push the Mac into swap. Wait for a turn with the same command:\n%s build <label> -- <command>\nSee TEST-RUNS.md in thulolab-verify.\n' "${running% }" "$turn" >&2
   exit 2
 }
 
@@ -42,6 +41,6 @@ case $? in
   3) exit 2 ;;
   4) jq -n --arg reason "$found" '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: $reason}}' ;;
   5) refuse_second_boot "$found" ;;
-  6) refuse_crowded_build "$found" ;;
+  6) refuse_crowded_build ;;
 esac
 exit 0

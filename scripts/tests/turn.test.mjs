@@ -73,12 +73,12 @@ test("a takeover that died halfway does not block the queue", (t) => {
   assert.equal(now(q, "build", "b", "--", "true").code, 0);
 });
 
-test("a package run does not wait for a build", async (t) => {
+test("simulator work does not wait for a build", async (t) => {
   const q = queue(t);
   const gate = join(q.dir, "open");
   const build = later(q, "build", "a", "--", ...hold(q, "a", gate));
   await until(() => lines(q).includes("start a"));
-  assert.equal(now(q, "package", "b", "--", "true").code, 0);
+  assert.equal(now(q, "sim", "b", "--", "true").code, 0);
   writeFileSync(gate, "");
   assert.equal(await build.done, 0);
 });
@@ -128,5 +128,5 @@ test("HOLD refuses a label and its children, PAUSED refuses everyone", (t) => {
 
 test("a bad call says how to call it", (t) => {
   const q = queue(t);
-  for (const args of [[], ["build"], ["build", "a", "true"], ["phone", "a", "--", "true"]]) assert.equal(now(q, ...args).code, 64);
+  for (const args of [[], ["build"], ["build", "a", "true"], ["package", "a", "--", "true"]]) assert.equal(now(q, ...args).code, 64);
 });

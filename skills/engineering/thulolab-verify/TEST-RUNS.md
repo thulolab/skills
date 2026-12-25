@@ -15,11 +15,11 @@ Each command below ends with `> .logs/<name>.log 2>&1`. Read results with `tail 
 
 ## Take a turn
 
-One build at a time on the whole machine, whichever repo it belongs to:
+One build at a time on the whole machine, whichever repo it belongs to. Package tests compile too, so they wait in the same line:
 
 ```
 .agents/skills/thulolab-verify/scripts/turn.sh build <label> -- xcodebuild ... > .logs/build.log 2>&1
-.agents/skills/thulolab-verify/scripts/turn.sh package <label> -- swift test --package-path Packages/<Core> > .logs/package-tests.log 2>&1
+.agents/skills/thulolab-verify/scripts/turn.sh build <label> -- swift test --package-path Packages/<Core> > .logs/package-tests.log 2>&1
 ```
 
 Builds side by side slow each other down and push the Mac into swap, where the system starts killing them. Observed over 1,757 `xcodebuild` runs, July to December 2026, on a 10-core Mac with 16 GB:
@@ -30,7 +30,7 @@ Builds side by side slow each other down and push the Mac into swap, where the s
 | 1 | 232 | 92 s |
 | 2 or more | 49 | 140 s |
 
-- The kinds are `build` (xcodebuild), `package` (swift build and swift test) and `sim` (work on the booted simulator). Each has one turn. The label names your issue or branch.
+- The kinds are `build` (anything that compiles Swift) and `sim` (work on the booted simulator). Each has one turn. The label names your issue or branch.
 - The exit code is the command's own. A turn whose holder died goes to the next one waiting.
 - `turn.sh list` says who holds what, `turn.sh waiting` who comes next. Do work that needs no build meanwhile.
 - The owner steers with files in `~/.cache/thulolab/turns`: `ORDER` (one label a line, first goes first), `HOLD` (a label and the reason, refused until the line goes) and `PAUSED` (refuses everyone).
@@ -90,7 +90,7 @@ A typo in `-only-testing` can leave zero tests that still exit 0. Treat a count 
 
 ## One simulator at a time
 
-One simulator is booted on the machine ([SIMULATORS.md](SIMULATORS.md)). Run `-only-testing` lists one after the other. Package tests, lint and builds for other targets need no simulator, so run those in parallel with each other.
+One simulator is booted on the machine ([SIMULATORS.md](SIMULATORS.md)). Run `-only-testing` lists one after the other. Package tests and builds for other targets need no simulator, so do them while you wait for it, one at a time ([Take a turn](#take-a-turn)). Lint needs neither.
 
 ## Timings, as of 2026-11-28
 

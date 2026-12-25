@@ -197,7 +197,7 @@ function segment(d, first, last,    i, w, name, j, inner) {
   if (name == "argent") { argent_segment(d, i + 1, last); return }
   if (name == "xcrun" && word[d, i + 1] ~ /^(xcodebuild|swift)$/) name = word[d, ++i]
   if (name == "xcodebuild" && is_build(d, i, last)) { bare_build = "build"; return }
-  if (name == "swift" && word[d, i + 1] ~ /^(build|test)$/) { if (bare_build == "") bare_build = "package"; return }
+  if (name == "swift" && word[d, i + 1] ~ /^(build|test)$/) { bare_build = "build"; return }
   if (name == "xctrace" && word[d, i + 1] == "record") block(RAW_TRACE)
   if (name == "xcrun" && word[d, i + 1] == "xctrace" && word[d, i + 2] == "record") block(RAW_TRACE)
   if (name in shell) { shell_segment(d, i + 1, last); return }
