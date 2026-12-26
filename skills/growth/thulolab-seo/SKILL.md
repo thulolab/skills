@@ -1,6 +1,6 @@
 ---
 name: thulolab-seo
-description: "SEO and AEO for an app's website: audit AI answers, close keyword gaps, write pages, enforce a checklist gate, publish, submit to indexes and verify live. Use when writing or changing site pages, auditing ChatGPT or Claude visibility, setting up SEO checks or IndexNow, or checking a site deploy."
+description: "SEO and AEO for an app's website: audit AI answers, close keyword gaps, write pages, enforce a checklist gate, publish, submit to indexes and verify live. Use when finding low-cost organic opportunities, planning next month’s keywords with Google Trends, writing or changing site pages, auditing ChatGPT or Claude visibility, setting up SEO checks or IndexNow, or checking a site deploy."
 ---
 
 # thulolab SEO and AEO
@@ -13,8 +13,12 @@ Thresholds here are house defaults from two studio sites, dated December 2026. L
 
 | Request | Read, then do |
 |---|---|
+| Google rankings changed, AI citation is missing or wrong, or preview settings need review | [SEARCH.md](SEARCH.md) |
 | "How do we show up in ChatGPT or Claude?", a monthly AI answer rerun | [AEO.md](AEO.md) |
+| Guerrilla SEO, quick wins, underperforming pages, organic experiments | [GUERRILLA.md](GUERRILLA.md) |
+| Plan upcoming demand, research keywords or schedule seasonal content | [FORECAST.md](FORECAST.md), then [COVERAGE.md](COVERAGE.md) |
 | "Do our pages cover our keywords?" | [COVERAGE.md](COVERAGE.md) |
+| Edit voice, structure or originality | [STYLE.md](STYLE.md), then [VERIFY.md](VERIFY.md) |
 | Write or change a page | [CONTENT.md](CONTENT.md), then [VERIFY.md](VERIFY.md), then steps 1 to 3 below |
 | "Is this article right?", "is it good enough?", check a finished draft | [VERIFY.md](VERIFY.md) |
 | Set up or change the checks on a site | [GATE.md](GATE.md), rule list in [RULES.md](RULES.md) |

@@ -1,6 +1,8 @@
 #!/usr/bin/env node
+import { checkSearch } from "./article-search.mjs";
+import { checkEditor, checkTask } from "./article-review.mjs";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -16,7 +18,8 @@ const { values, positionals } = parseArgs({
     emergency: { type: "boolean" },
     "outside-links": { type: "boolean" },
     links: { type: "string", default: "4" },
-    mark: { type: "string", default: "8.5" },
+    mark: { type: "string", default: "9.25" },
+    replaces: { type: "string" },
   },
 });
 
@@ -122,89 +125,99 @@ const shape = (text) => {
 };
 if (values.archive) {
   const mine = shape(raw);
+  const own = [file, values.replaces].filter(Boolean).map((path) => realpathSync(path));
   const runs = new Set(mine.list.slice(0, -9).map((_, index) => mine.list.slice(index, index + 10).join(" ")));
   for (const name of readdirSync(values.archive, { recursive: true }).map(String).filter((one) => one.endsWith(".md"))) {
-    const text = readFileSync(join(values.archive, name), "utf8");
-    if (field("slug") && fieldOf(split(text).front, "slug") === field("slug")) continue;
+    const path = join(values.archive, name);
+    if (own.includes(realpathSync(path))) continue;
+    const text = readFileSync(path, "utf8");
     const other = shape(text);
     const copied = other.list.slice(0, -9).map((_, index) => other.list.slice(index, index + 10).join(" ")).find((run) => runs.has(run) && !/\d{3}/.test(run));
-    if (copied) fail("archive", `${name} already says "${copied}"`);
+    if (copied) fail("archive", `${name} already says "${copied}". If this draft is its new version, pass --replaces with its path`);
     const same = mine.heads.filter((head) => other.heads.includes(head));
     if (same.length > 2) fail("archive", `${name} has the same sections: ${same.join(", ")}. Let the subject choose the structure`);
   }
 }
 
-const checkable = /\b(?:1[0-9]|20)\d\d\b|\d+ ?(?:%|percent)|\b(?:stud(?:y|ies)|research(?:ers)?|scientists?|doctors? (?:say|recommend|advise)|according to|Greek|Hebrew|Latin|originally|the first|the oldest|the longest|the shortest|most people|people most often|(?:[Ww]e|I) (?:have )?(?:tested|tried|surveyed|measured|interviewed|worked with|helped)|[Ii]n (?:our|my) experience|[Oo]ur (?:readers|users|customers) (?:say|tell|told|report))\b/;
-const sentences = plain.split("\n").filter((line) => !/^\s*(?:#|\|)/.test(line)).flatMap((line) => line.split(/(?<=[.!?]["”]?)\s+/)).filter((line) => checkable.test(line));
+const BAR = 9.25;
+const TARGET = 10;
+if (!(Number(values.mark) >= BAR)) fail("visitor", `the bar is ${BAR} and can only be raised`);
+
+const checkable = /\b(?:1[0-9]|20)\d\d\b|\d+ ?(?:%|percent)|\b(?:stud(?:y|ies)|research(?:ers)?|scientists?|doctors? (?:say|recommend|advise)|according to|Greek|Hebrew|Latin|originally|the first|the oldest|the longest|the shortest|most people|people most often|(?:[Ww]e|I) (?:have )?(?:tested|tried|surveyed|measured|interviewed|worked with|helped)|[Ii]n (?:our|my) experience|[Oo]ur (?:readers|users|customers) (?:say|tell|told|report))\b/i;
+const metadata = ["title", "seo_title", "description"].map(field);
+const sentences = [...metadata, ...plain.split("\n").flatMap((line) => line.replace(/^#+\s*/, "").split("|").map(part => part.trim()))].flatMap((line) => line.split(/(?<=[.!?]["”]?)\s+/)).filter((line) => checkable.test(line));
 
 if (values.record) {
   const record = JSON.parse(readFileSync(values.record, "utf8"));
   const inText = (quote) => typeof quote === "string" && quote.trim().length > 11 && body.includes(quote);
-  const search = record.search ?? {};
-  const ranking = (search.ranking ?? []).filter((row) => row.title && row.site);
-  if (!search.query || !search.country) fail("title proof", "names no search or no country");
-  if (new Set(ranking.map((row) => row.site)).size < 3) fail("title proof", "needs the titles of 3 ranking pages from different sites");
+  checkSearch(record.search ?? {}, fail, inText);
   if (!inText(record.answer) || body.indexOf(record.answer) > 700) fail("answer", "the exact words that answer the search must stand near the top");
   if (!inText(record.moment)) fail("moment", "the exact words that meet the reader are not in the article");
   const claims = record.claims ?? [];
   if (claims.length < 5) fail("claims", `${claims.length} claims checked, the floor is 5`);
+  const bare = (text) => String(text).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "").trim();
+  const claimText = (quote) => inText(quote) || (typeof quote === "string" && sentences.includes(bare(quote)) && [body, ...metadata].some(part => part.includes(quote)));
+  const seenClaims = new Set();
   for (const claim of claims) {
-    if (!inText(claim.quote)) fail("claims", `not in the article: "${short(String(claim.quote))}"`);
+    const key = String(claim.quote).trim().replace(/\s+/g, " ").toLowerCase();
+    if (seenClaims.has(key)) fail("claims", `duplicate claim: "${short(key)}"`);
+    seenClaims.add(key);
+    if (!claimText(claim.quote)) fail("claims", `not in the article: "${short(String(claim.quote))}"`);
     if (claim.verdict !== "confirmed") fail("claims", `${claim.verdict ?? "no verdict"}: "${short(String(claim.quote))}"`);
-    for (const [name, what] of [["opened", "the source that was opened"], ["says", "what the source says"], ["against", "what was looked for that would prove it wrong"]]) if (String(claim[name] ?? "").trim().length < 8) fail("claims", `"${short(String(claim.quote))}" lacks ${what}`);
+    for (const [name, what] of [["opened", "the source that was opened"], ["says", "what the source says"], ["against", "what was looked for that would prove it wrong"]]) if (typeof claim[name] !== "string" || claim[name].trim().length < 8) fail("claims", `"${short(String(claim.quote))}" lacks ${what}`);
   }
-  const bare = (text) => String(text).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "");
-  for (const line of sentences) if (!claims.some((claim) => inText(claim.quote) && (line.includes(bare(claim.quote)) || bare(claim.quote).includes(line)))) fail("claims", `nobody checked: "${short(line)}"`);
+  for (const line of sentences) if (!claims.some((claim) => claimText(claim.quote) && bare(claim.quote) === line.trim())) fail("claims", `nobody checked: "${short(line)}"`);
   const readings = (kind) => (existsSync(values.readings) ? readdirSync(values.readings).filter((name) => name.startsWith(kind) && name.endsWith(".json")).sort((one, two) => one.localeCompare(two, "en", { numeric: true })).map((name) => JSON.parse(readFileSync(join(values.readings, name), "utf8"))) : []);
   const planted = record.planted ?? [];
+  const distinct = (key) => new Set(planted.map(row => words(String(row[key])))).size === planted.length;
+  if (!distinct("real") || !distinct("false") || planted.some(row => words(String(row.real)) === words(String(row.false)))) fail("facts", "plant distinct changes in separate passages");
   let copy = raw;
   for (const { real, false: wrong } of planted) {
     if (!real || !wrong || !copy.includes(real)) fail("facts", `a planted mistake does not stand on real words: "${short(String(real))}"`);
     else copy = copy.replace(real, () => wrong);
   }
   if (planted.length < 2) fail("facts", `${planted.length} mistakes planted, plant 2 to test the reader`);
+  const id = (name) => typeof name === "string" ? name.trim().toLowerCase() : "";
   const editor = readings("editor").at(-1);
-  if (!editor) fail("editor", `no editor*.json in ${values.readings}. An independent editor writes it`);
-  else {
-    if (!editor.by || editor.by === record.writer) fail("editor", "the editor is the writer, or has no name");
-    if (editor.text !== textHash) fail("editor", `read another text (${editor.text}); this one is ${textHash}. Read it again`);
-    const WEIGHTS = { promise: 15, coverage: 20, evidence: 20, explanation: 10, payoff: 15, limits: 10, contribution: 5, economy: 5 };
-    const ratings = Object.keys(WEIGHTS).map((name) => [name, Number(editor.ratings?.[name] ?? -1)]);
-    for (const [name, rating] of ratings) if (!(rating >= 3 && rating <= 4)) fail("editor", `rates ${name} ${rating < 0 ? "not at all" : rating + " of 4"}, each needs 3`);
-    const total = ratings.reduce((sum, [name, rating]) => sum + (WEIGHTS[name] * Math.max(0, rating)) / 4, 0);
-    console.log(`editor: ${total} of 100`);
-    const frozen = readings("questions").at(-1);
-    if (!frozen) fail("editor", `no questions*.json in ${values.readings}. The editor lists them from the brief, before seeing the draft`);
-    const questions = editor.questions ?? [];
-    for (const one of (frozen?.questions ?? []).filter((one) => one.critical)) if (!questions.some((other) => other.question === one.question && other.critical)) fail("coverage", `dropped after reading the draft: "${short(String(one.question))}"`);
-    if (questions.filter((one) => one.critical).length < 3) fail("editor", "names fewer than 3 questions this reader must have answered");
-    for (const one of questions) {
-      if (one.critical && one.score !== 3) fail("coverage", `${one.score ?? 0} of 3: "${short(String(one.question))}"`);
-      if (one.score > 0 && !inText(one.where)) fail("coverage", `the answer to "${short(String(one.question))}" is not in the text where the editor says`);
-    }
-    if (!inText(editor.contribution?.quote) || String(editor.contribution?.why ?? "").trim().length < 40) fail("contribution", "the editor found nothing here that the obvious answers do not already give. Research, narrow, merge or drop it");
-    for (const blocker of editor.blockers ?? []) fail("blocker", String(blocker));
-  }
+  const facts = readings("facts").at(-1);
+  const staff = [record.writer, editor?.by, facts?.by].map(id);
+  checkEditor({ editor, writer: record.writer, directory: values.readings, textHash, readings, inText, fail, words, short, id });
   const same = readings("visitor").filter((one) => one.text === textHash);
   for (const one of same) {
+    if (!id(one.by) || staff.includes(id(one.by))) fail("visitor", "each mark needs an independent visitor");
+    if (!Number.isFinite(one.mark) || one.mark < 0 || one.mark > 10) fail("visitor", "mark must be a number from 0 to 10");
+    else if (one.mark < 8) fail("visitor", `${one.by} gave ${one.mark}, individual floor is 8`);
+    checkTask(one.task, "visitor task", inText, fail);
     if (!inText(one.remember)) fail("memory", `${one.by} could not name a line they would remember`);
     if (String(one.send ?? "").trim().length < 15) fail("memory", `${one.by} would send it to nobody`);
   }
-  const names = new Set(same.map((one) => one.by));
+  const names = new Set(same.map((one) => id(one.by)));
+  if (names.size !== same.length) fail("visitor", "duplicate visitor on this text");
   if (names.size < 2) fail("visitor", `${names.size} visitors read this exact text, 2 are needed, so one kind reader cannot pass it`);
   const mean = same.reduce((sum, one) => sum + Number(one.mark), 0) / same.length;
-  if (names.size > 1 && !(mean >= Number(values.mark))) fail("visitor", `${same.map((one) => one.mark).join(", ")} on this text, the floor for all of them together is ${values.mark}`);
+  if (names.size > 1 && !(mean >= Number(values.mark))) fail("visitor", `${same.map((one) => one.mark).join(", ")} on this text, the bar for all of them together is ${values.mark}`);
+  if (names.size > 1) console.log(`visitors: ${mean.toFixed(2)} (bar ${values.mark}, target ${TARGET})${mean >= Number(values.mark) && mean < TARGET ? ". Passes, but below the target: try the changes they named" : ""}`);
   for (const [kind, text] of [["facts", hashOf(copy)], ["visitor", textHash]]) {
-    const reading = readings(kind).at(-1);
+    const reading = kind === "facts" ? facts : readings(kind).at(-1);
     if (!reading) {
       fail(kind, `no ${kind}*.json in ${values.readings}. The reader writes it`);
       continue;
     }
-    if (!reading.by || !record.writer || reading.by === record.writer) fail(kind, "the reader is the writer, or one of them has no name");
+    if (!id(reading.by) || !id(record.writer) || id(reading.by) === id(record.writer)) fail(kind, "the reader is the writer, or one of them has no name");
     if (reading.text !== text) fail(kind, `read another text (${reading.text}); this one is ${text}. Read it again`);
     if (kind === "facts") {
-      const found = (reading.wrong ?? []).map((one) => words(String(one.quote ?? "")));
-      for (const { false: wrong } of planted) if (wrong && !found.some((quote) => quote.length > 7 && (words(wrong).includes(quote) || quote.includes(words(wrong))))) fail(kind, `the reader missed a planted mistake, so the reading proves nothing: "${short(wrong)}"`);
+      if (id(reading.by) === id(editor?.by)) fail(kind, "the fact reader is the editor");
+      const found = new Set();
+      for (const finding of reading.wrong ?? []) {
+        if (!id(finding.opened) || !id(finding.why)) fail(kind, "each finding needs its source and reason");
+        if (!id(finding.quote) || !copy.includes(finding.quote)) fail(kind, "quote the exact altered copy");
+        else found.add(finding.quote);
+      }
+      for (const { false: wrong } of planted) {
+        const hit = [...found].find(quote => quote.includes(wrong));
+        if (hit) found.delete(hit);
+        else fail(kind, `the reader missed a planted mistake, so the reading proves nothing: "${short(String(wrong))}"`);
+      }
       for (const one of reading.wrong ?? []) if (String(one.quote ?? "").trim().length > 7 && body.includes(one.quote) && !(record.answered ?? []).some((answer) => answer.quote === one.quote && String(answer.why ?? "").trim().length > 20)) fail(kind, `still in the text: "${short(one.quote)}". Fix it, or say in "answered" why it is right`);
     }
   }

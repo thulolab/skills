@@ -1,0 +1,88 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+export const script = join(import.meta.dirname, "../../skills/growth/thulolab-seo/scripts/check-article.mjs");
+export const article = `---
+title: "How to Grow Basil on a Windowsill"
+description: "Basil on a windowsill needs light, a pot that drains and a pinch above the leaves."
+---
+
+Water basil when the top of the soil feels dry, and not before.
+
+If yours keeps dying, you are probably being too kind to it. Wet roots can rot. If the soil is damp, wait until it dries. Choose a bright sill.
+
+> Basil likes warm feet and a dry collar.
+>
+> Garden Book, page 12
+
+A 2019 study found that basil on a bright sill grew twice as fast.
+
+See [pots](/pots/), [light](/light/), [herbs](/herbs/) and [soil](/soil/).
+`;
+
+export const run = (change = {}) => {
+  const folder = mkdtempSync(join(tmpdir(), "article-"));
+  const at = (name, text) => (writeFileSync(join(folder, name), text), join(folder, name));
+  const path = at("article.md", (change.article ?? ((one) => one))(article));
+  const record = {
+    writer: "writer",
+    search: { experiment: { action: "refresh", url: "https://site.example/basil", basis: "Readers ask when they should stop watering", quote: "If the soil is damp, wait until it dries.", start: "2025-02-01", review: "2025-03-01", metric: "Successful watering decisions" }, query: "grow basil indoors", country: "United States", language: "en", why: "When to skip watering", trends: { mode: "evergreen", check: "No recurring lift", evidence: "Year-round watering queries in site search" }, ranking: ["a", "b", "c"].map((site) => ({ title: "Growing Basil", site: "https://" + site + ".example/basil" })) },
+    answer: "Water basil when the top of the soil feels dry",
+    moment: "you are probably being too kind to it",
+    claims: ["Water basil when the top", "Wet roots can rot.", "Basil likes warm feet", "A 2019 study found that basil on a bright sill grew twice as fast.", "Choose a bright sill."].map((quote) => ({ quote, opened: "Garden Book page 12", says: "the same, in the same strength", against: "looked for a second study", verdict: "confirmed" })),
+    planted: [{ real: "feels dry", false: "feels soaked" }, { real: "twice as fast", false: "ten times as fast" }],
+  };
+  const text = readFileSync(path, "utf8");
+  const copy = at("copy.md", record.planted.reduce((all, { real, false: wrong }) => all.replace(real, wrong), text));
+  const hashOf = (one) => spawnSync("node", [script, "--hash", one], { encoding: "utf8" }).stdout.trim();
+  const water = "Water basil when the top of the soil feels dry";
+  const wait = "If the soil is damp, wait until it dries.";
+  const light = "Choose a bright sill.";
+  const rot = "Wet roots can rot.";
+  const ordinary = { scenario: "dry topsoil", quote: water, outcome: "water the pot", passed: true };
+  const exception = { scenario: "still damp", quote: wait, outcome: "wait and check again", passed: true };
+  const questions = ["When do I water?", "Why does it die?", "How much light?"].map(question => ({ question, critical: true }));
+  const readings = {
+    "facts-1.json": { by: "reader one", text: hashOf(copy), wrong: [
+      { quote: "the top of the soil feels soaked", why: "Watering rule reversed", opened: "Garden Book p12" },
+      { quote: "grew ten times as fast", why: "The comparison says twice", opened: "Growth trial p2" },
+    ] },
+    "editor-1.json": {
+      by: "editor", verdict: "READY FOR EDITOR", text: hashOf(path),
+      questions: questions.map((q, i) => ({ ...q, score: 3, where: [water, rot, light][i] })),
+      ratings: { promise: 4, coverage: 4, evidence: 3, explanation: 3, payoff: 4, limits: 4, contribution: 4, economy: 4 },
+      reasons: {
+        promise: { quote: water, why: "Starts with a test the grower can perform" },
+        coverage: { quote: light, why: "The location closes the last open question" },
+        evidence: { quote: "A 2019 study found", why: "The trial is limited to a bright sill" },
+        explanation: { quote: rot, why: "Gives the mechanism for root loss" },
+        payoff: { quote: wait, why: "The reader can decide whether to pause" },
+        limits: { quote: wait, why: "The damp case reverses the action" },
+        contribution: { quote: "you are probably being too kind to it", why: "Identifies how extra care can cause damage" },
+        economy: { quote: rot, why: "One short line explains why waiting helps" },
+      },
+      ordinary, exception,
+      style: { approach: "practical answer", quote: water, effect: "The condition is visible before the explanation", decision: "Keep the direct opening" },
+      contribution: { quote: wait, why: "The reader gets a specific stopping condition for watering instead of a fixed schedule." },
+      blockers: [],
+    },
+    "questions-1.json": { by: "editor", questions },
+    "visitor-1.json": { by: "reader two", text: hashOf(path), mark: 9, task: ordinary, remember: water, send: "my sister, whose basil always dies" },
+    "visitor-2.json": { by: "reader three", text: hashOf(path), mark: 10, task: exception, remember: wait, send: "a neighbour with a new kitchen" },
+  };
+  change.record?.(record, at);
+  change.readings?.(readings);
+  mkdirSync(join(folder, "readings"));
+  for (const [name, reading] of Object.entries(readings)) at(join("readings", name), JSON.stringify(reading));
+  const result = spawnSync("node", [script, path, "--readings", join(folder, "readings"), "--record", at("record.json", JSON.stringify(record)), "--source", at("source.tsv", "GB\t12\tBasil likes warm feet and a dry collar."), "--pages", at("pages.tsv", "/pots/\tPots\n/light/\tLight\n/herbs/\tHerbs\n/soil/\tSoil\n")], { encoding: "utf8" });
+  return { code: result.status, out: result.stdout + result.stderr };
+};
+export const caught = (change, message) => {
+  const { code, out } = run(change);
+  assert.equal(code, 1, out);
+  assert.match(out, message);
+};
+export const swap = (from, to) => ({ article: (text) => { assert.ok(text.includes(from)); return text.replace(from, () => to); } });

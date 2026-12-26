@@ -40,6 +40,8 @@ Adapt the test by genre. A tutorial needs a repeatable outcome and recovery. A r
 3. Compare the contribution with supplied references or a small relevant sample if available. Identify the exact new artifact, synthesis, explanatory model, experience or decision rule and what it lets a reader do. If comparison is unavailable, assess standalone usefulness and mark comparative originality unknown.
 4. For each section state what is lost if removed. Flag repetition, vague advice, detours and artificial suspense. Recommend cuts as well as additions. Check headings alone, then opening alone, then the full article. Check whether a shared excerpt loses a key caveat.
 
+Apply the [style review](../STYLE.md) to the actual draft. Save `style` with the approach, exact quote, reader effect and editing decision using keys `approach`, `quote`, `effect`, `decision`. Include the final read findings with the economy and contribution ratings.
+
 ## Pass 3 · Try to use it
 
 Answer the primary task using only the article. Cite each step or inference by location. Test an ordinary case and a changed constraint that could reverse the answer. For a narrative, trace what the reader expects, what changes and which detail earns the ending. For a lookup, try a confusable term or unit. List guesses, dead ends and risks. Distinguish a simulated walkthrough from an executed test and a real reader test. Never run consequential steps just to grade a draft.
@@ -63,7 +65,22 @@ Compute sum(weight × rating / 4), out of 100. Show arithmetic. Never give extra
 
 ## Decision and output
 
-HOLD for a broken central promise, any critical question below 3, failed primary walkthrough, unresolved material contradiction, unsupported consequential claim, fabricated evidence, missing necessary rights or required expert review. If crucial verification is impossible, HOLD FOR VERIFICATION. Otherwise REVISE for any dimension below 3 or total below 75. Otherwise READY FOR EDITOR. Never give publication approval. Technical release checks are separate. These are adjustable house rules.
+HOLD for a broken central promise, any critical question below 3, failed primary or exception walkthrough, unresolved material contradiction, unsupported consequential claim, fabricated evidence, missing necessary rights or required expert review. If crucial verification is impossible, HOLD FOR VERIFICATION. Otherwise REVISE for any dimension below 3. Otherwise READY FOR EDITOR. Report the total and do not ask what total passes. Never give publication approval. Technical release checks are separate. These are adjustable house rules.
+
+For the article CLI, also save `editor-N.json`:
+
+```json
+{ "by": "", "text": "", "verdict": "READY FOR EDITOR", "blockers": [], "fixes": [],
+  "questions": [{ "question": "as frozen", "critical": true, "score": 3, "where": "exact words" }],
+  "ratings": { "promise": 0, "coverage": 0, "evidence": 0, "explanation": 0, "payoff": 0, "limits": 0, "contribution": 0, "economy": 0 },
+  "reasons": { "promise": { "quote": "exact words", "why": "its own reason" } },
+  "ordinary": { "scenario": "", "quote": "exact words", "outcome": "", "passed": true },
+  "exception": { "scenario": "one constraint changed", "quote": "exact words", "outcome": "", "passed": true },
+  "contribution": { "quote": "exact words", "why": "" },
+  "style": { "approach": "", "quote": "exact words", "effect": "", "decision": "" } }
+```
+
+Give a reason for every rating. Scores are whole numbers. If one passage answers every critical question, say why in `sharedAnswer`. Copy the report verdict into `verdict`, list every unresolved blocker in `blockers` and use an empty array only when none remain. A hold or revision stays in force even when the numerical ratings pass. If a brief cannot support the three critical questions required by this workflow, flag that mismatch instead of inventing questions.
 
 Return in this order:
 
@@ -77,3 +94,12 @@ Return in this order:
 ## Calibration for the editor
 
 Blind-score a mixed set of strong, weak and borderline pieces alongside two human editors. Include a short excellent answer, a long repetitive piece, a plausible false citation and an exception that flips the advice. Compare verdicts and missed blockers before comparing totals. Resolve disagreements by pointing to text. Save agreed examples, rubric version, model and date. Retest after model or rubric changes. Track false approvals and false holds against editorial decisions and real reader failures.
+
+
+## Why these checks exist
+
+- [Google on people-first content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) asks what a page adds beyond existing answers. State the strongest existing answer, the unresolved need and the exact passage that addresses it. If you cannot inspect a comparison, label relative originality unknown.
+- [FActScore](https://aclanthology.org/2023.emnlp-main.741/) evaluates individual facts. [ALCE](https://aclanthology.org/2023.emnlp-main.398/) distinguishes citation quality from general fluency. For each consequential statement ask both whether every part has support and whether each cited source actually provides it.
+- [MT-Bench research](https://arxiv.org/abs/2306.05685) reports position, verbosity and self-preference biases in model judges. Write evidence and task outcomes before scoring. Hide prior marks. When comparing two revisions, swap the order in an independent second read and escalate a reversal to the editor.
+
+Thresholds are studio choices, kept from you on purpose. Calibrate scores against reader outcomes and editor disagreements. Record false rejections of short useful answers alongside false approvals of fluent filler.

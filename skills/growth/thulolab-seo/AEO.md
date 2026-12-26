@@ -4,6 +4,8 @@ Call the Skill tool with `openaeo:openaeo` for the audit method (prompt set, sco
 
 Work in `aeo/` in the site repo: `prompts.md`, `answers-<date>/<engine>/<id>.md`, `results.json`, `accuracy.md`, `competitors.md`, `searches.md`, `fixes/NN-<slug>.md`, `report.md`.
 
+For Google Search eligibility, grounding controls and citation disputes, use [SEARCH.md](SEARCH.md).
+
 ## 1. Prompts
 
 - 35 to 90 discovery prompts that never name the brand, plus about 5 branded ones, kept apart in every count.

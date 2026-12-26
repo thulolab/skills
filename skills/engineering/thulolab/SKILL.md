@@ -64,6 +64,7 @@ Finished means a command exited 0 and you read its output. Pick the row for the 
 | A site's copy of the kit | `thulolab-website`: `scripts/install.mjs --check website` |
 | A site change, after deploy | `thulolab-seo`: `scripts/verify-live.mjs` |
 | An article | `thulolab-seo`: `scripts/check-article.mjs --record` |
+| Changing this skill pack's article checker | `thulolab-verify-seo` in this repository only |
 | A built page | `thulolab-seo`: `scripts/view-page.mjs` |
 | An AI answer audit | `thulolab-seo`: `scripts/check-answers.mjs` |
 | This pack | `node scripts/check-skills.mjs` and the suites in AGENTS.md |

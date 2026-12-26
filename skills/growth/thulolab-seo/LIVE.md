@@ -43,6 +43,8 @@ Run `verify-live.mjs` with `--every 1` for the rows it covers (observed: a 2,400
 
 A crawler identity in the user agent proves the robots rules and the CDN's rules for that name. It does not prove the real bot's address gets through: read crawler hits in the CDN logs or Clarity for that.
 
+For a ranking loss or an AI visibility discrepancy, follow [SEARCH.md](SEARCH.md) before changing text or crawler settings.
+
 ## Indexing sample
 
 URL Inspection on the home pages, hubs, the top 20 pages by impressions and 20 random ones. The quota is about 2,000 a day per property; a few hundred is enough. Record coverage state, Google's canonical against ours, and last crawl date.

@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+from pathlib import Path
+from tempfile import TemporaryDirectory, mkdtemp
+import os
+import subprocess
+import sys
+
+root = Path(__file__).resolve().parents[3]
+os.chdir(root)
+Path(".scratch").mkdir(exist_ok=True)
+proof = Path(mkdtemp(prefix="article-proof-", dir=".scratch")).resolve()
+print(proof, flush=True)
+cli = "skills/growth/thulolab-seo/scripts/check-article.mjs"
+
+with (proof / "run.log").open("w") as log, TemporaryDirectory() as temp:
+    def run(*args, code=0, contains=""):
+        print("$", *args, file=log, flush=True)
+        result = subprocess.run(args, env=dict(os.environ, TMPDIR=temp, TMP=temp, TEMP=temp), text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        print(result.stdout, "exit", result.returncode, file=log, flush=True)
+        if result.returncode != code or contains not in result.stdout:
+            sys.exit(f"unexpected result, inspect {log.name}")
+        return result.stdout.strip()
+
+    run("git", "rev-parse", "HEAD")
+    run("node", "--version")
+    run("node", "--check", cli)
+    run("node", "scripts/check-skills.mjs", contains="pack ok")
+    draft = Path(temp) / "draft.md"
+    original = """---
+title: Workshop dates
+description: How to avoid choosing a date you cannot book.
+---
+Check the venue calendar before ranking dates that the team cannot book.
+See [dates](/dates/), [rooms](/rooms/), [teams](/teams/) and [events](/events/).
+"""
+    draft.write_text(original)
+    (proof / "input.md").write_text(original)
+    before = run("node", cli, str(draft), "--hash")
+    run("node", cli, str(draft), "--archive", temp, contains="Not verified without --record")
+    (draft.parent / "copy.md").write_text(original)
+    run("node", cli, str(draft), "--archive", temp, code=1, contains="archive: copy.md already says")
+    if draft.read_text() != original or run("node", cli, str(draft), "--hash") != before:
+        sys.exit("checker changed the input")
+    run("node", "--test", "scripts/tests/opportunities.test.mjs", contains="protect titles with clicks")
+    run("node", "--test", "scripts/tests/next-month.test.mjs", contains="January uses prior Decembers")
+    run("node", "--test", "scripts/tests/check-article.test.mjs", contains="a new version may repeat the page it replaces")
+    run("node", "--test", "scripts/tests/article-readers.test.mjs", contains="an editorial hold outweighs a high score")
+if Path(temp).exists() or not (proof / "run.log").stat().st_size:
+    sys.exit("check cleanup and evidence")
+print("Verified article CLI, scratch removed, evidence retained.")
