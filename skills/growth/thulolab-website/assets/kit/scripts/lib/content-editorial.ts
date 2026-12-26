@@ -64,7 +64,7 @@ export function depth(src: any, ctx: Ctx): Pair[] {
   const count = ownWords(src), floor = floorFor(src);
   if (count >= floor) return [];
   const kind = isReference(src) ? CONFIG.editorial.referenceName : "a guide";
-  return [[src.path, src.path + ": " + count + " words of its own prose, the floor is " + floor + " for " + kind + ". Add what a reader cannot get from the quote or the headline alone: setting, a worked example with real numbers, concrete steps, what it does not mean, and where the advice runs out."]];
+  return [[src.path, src.path + ": " + count + " words of its own prose, the floor is " + floor + " for " + kind + ". Add what a reader cannot get from the quote or the headline alone: setting, who it helps and why, concrete steps, what it does not mean, and where the advice runs out. Never invent a person or a story, and never pad."]];
 }
 
 export function openings(src: any): string[] {
