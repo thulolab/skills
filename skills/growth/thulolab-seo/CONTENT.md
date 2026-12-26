@@ -32,7 +32,7 @@ Read the live results in the reader's country, the suggestions and the page's ow
 - Say what surrounds a fact only where it changes what the fact means for them.
 - Keep to the strength of the source, by wording it right and not by adding what it does not say.
 - Something to do must be possible where they are, once or twice on a page. Say how long, when to stop, and the smallest version for a bad day.
-- Write for this reader alone. Helpers and experts get their own page.
+- Write for this reader alone. Helpers and experts get their own page. So does a situation with searches of its own: five readers with five worries each marked one broad page about 8, because the part about theirs was the thinnest.
 - Less text and more of the reader's situation beats another section. A paragraph that could stand on any other site needs something of its own, or goes.
 
 ## Care
