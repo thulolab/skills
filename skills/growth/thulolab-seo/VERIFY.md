@@ -13,10 +13,10 @@ Verified means the last command here prints it, for the exact text. A gap found 
    > Find every statement that is wrong, unsupported or stronger than its source, every person or story that is made up, and every promise a quotation does not make. Open the source for each. Give the exact words, what is wrong, and what you opened.
 
    The reader saves `readings/facts-1.json`: `{ "by": "", "text": "check-article.mjs --hash of the copy", "wrong": [{ "quote": "", "why": "", "opened": "" }] }`. Check each finding before you act, and fix the real text.
-5. **Visitor.** Tell a fresh agent who the reader is, where they are and what they typed. Say nothing about the writer, earlier marks or the mark you need.
+5. **Visitor.** Tell a fresh agent who the reader is, where they are and what they typed. Give each visitor another of the situations in line 2: nine readers with the same worry missed what the tenth asked for. Say nothing about the writer, earlier marks or the mark you need.
    > Read this in full as that person. Did it help at once? What stayed with you, in exact words? Copy every place you wanted to skip or leave, anything that hurt, scolded or gave you work, anything that sounds like a machine, and what you needed and did not find. Mark it out of 10: 5 is an ordinary page from a search, 7 is good, 8.5 is one of the best you have read on this, 10 is one you would keep for years. Be honest in both directions. Name the two or three changes that would raise it most.
 
-   The visitor saves `readings/visitor-1.json`: `{ "by": "", "text": "--hash of the article", "mark": 0, "stayed": [], "leave": [], "hurt": [], "machine": [], "missing": [], "changes": [] }`. Fix causes, then take a new visitor. Three rounds without a rise mean the plan is wrong: go back to who the reader is. When every visitor misses the same thing and it is not yours to give, ask the owner.
+   The visitor saves `readings/visitor-1.json`: `{ "by": "", "text": "--hash of the article", "mark": 0, "stayed": [], "leave": [], "hurt": [], "machine": [], "missing": [], "changes": [] }`. Fix causes, then take a new visitor. Two different visitors read the final text, and every mark on it counts. Three rounds without a rise mean the plan is wrong: go back to who the reader is. When every visitor misses the same thing and it is not yours to give, ask the owner.
 6. **Page.** Open what the build made, then look at the pictures.
    ```bash
    node <skill>/scripts/view-page.mjs dist/ /path/of/the/page/

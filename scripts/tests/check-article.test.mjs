@@ -41,7 +41,8 @@ const run = (change = {}) => {
   const hashOf = (one) => spawnSync("node", [script, "--hash", one], { encoding: "utf8" }).stdout.trim();
   const readings = {
     "facts-1.json": { by: "reader one", text: hashOf(copy), wrong: [{ quote: "the top of the soil feels soaked" }, { quote: "grew ten times as fast" }] },
-    "visitor-1.json": { by: "reader two", text: hashOf(path), mark: 8.5 },
+    "visitor-1.json": { by: "reader two", text: hashOf(path), mark: 8 },
+    "visitor-2.json": { by: "reader three", text: hashOf(path), mark: 9 },
   };
   change.record?.(record);
   change.readings?.(readings);
@@ -100,8 +101,8 @@ test("only the readers' own files count, for this exact text", () => {
   caught({ readings: (all) => { all["facts-1.json"].wrong.pop(); } }, /missed a planted mistake/);
   caught({ readings: (all) => { all["facts-1.json"].wrong.push({ quote: "If yours keeps dying" }); } }, /still in the text: "If yours keeps dying"/);
   caught({ readings: (all) => { all["facts-1.json"].text = all["visitor-1.json"].text; } }, /facts: read another text/);
-  caught({ readings: (all) => { delete all["visitor-1.json"]; } }, /no visitor\*\.json/);
-  caught({ readings: (all) => { all["visitor-1.json"].mark = 8; } }, /marked 8, the floor is 8.5/);
-  caught({ readings: (all) => { all["visitor-1.json"].text = "0123456789abcdef"; } }, /visitor: read another text/);
-  caught({ readings: (all) => { all["visitor-10.json"] = { ...all["visitor-1.json"], mark: 6 }; all["visitor-9.json"] = all["visitor-1.json"]; } }, /marked 6/);
+  caught({ readings: (all) => { delete all["visitor-1.json"]; } }, /1 visitors read this exact text/);
+  caught({ readings: (all) => { all["visitor-2.json"].mark = 8.5; } }, /8, 8.5 on this text/);
+  caught({ readings: (all) => { all["visitor-2.json"].text = "0123456789abcdef"; } }, /visitor: read another text/);
+  caught({ readings: (all) => { all["visitor-2.json"].by = "reader two"; } }, /1 visitors read this exact text/);
 });

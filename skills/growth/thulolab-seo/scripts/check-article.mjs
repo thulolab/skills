@@ -140,6 +140,11 @@ if (values.record) {
     else copy = copy.replace(real, () => wrong);
   }
   if (planted.length < 2) fail("facts", `${planted.length} mistakes planted, plant 2 to test the reader`);
+  const same = readings("visitor").filter((one) => one.text === textHash);
+  const names = new Set(same.map((one) => one.by));
+  if (names.size < 2) fail("visitor", `${names.size} visitors read this exact text, 2 are needed, so one kind reader cannot pass it`);
+  const mean = same.reduce((sum, one) => sum + Number(one.mark), 0) / same.length;
+  if (names.size > 1 && !(mean >= Number(values.mark))) fail("visitor", `${same.map((one) => one.mark).join(", ")} on this text, the floor for all of them together is ${values.mark}`);
   for (const [kind, text] of [["facts", hashOf(copy)], ["visitor", textHash]]) {
     const reading = readings(kind).at(-1);
     if (!reading) {
@@ -148,7 +153,6 @@ if (values.record) {
     }
     if (!reading.by || !record.writer || reading.by === record.writer) fail(kind, "the reader is the writer, or one of them has no name");
     if (reading.text !== text) fail(kind, `read another text (${reading.text}); this one is ${text}. Read it again`);
-    if (kind === "visitor" && !(reading.mark >= Number(values.mark))) fail(kind, `marked ${reading.mark}, the floor is ${values.mark}`);
     if (kind === "facts") {
       const found = (reading.wrong ?? []).map((one) => words(String(one.quote ?? "")));
       for (const { false: wrong } of planted) if (wrong && !found.some((quote) => quote.length > 7 && (words(wrong).includes(quote) || quote.includes(words(wrong))))) fail(kind, `the reader missed a planted mistake, so the reading proves nothing: "${short(wrong)}"`);
