@@ -2,6 +2,7 @@
 
 Run the [verifier](../SKILL.md) from the worktree root. Match each affected journey to evidence in its log.
 
+- [Rendered contents](contents.md) tests the browser journey separately.
 - [Keyword plan](keywords.md) covers the Google Trends CSV and the article decision.
 - [Draft and archive](draft.md) covers hash, draft and archive modes.
 - [Editorial decision](editor.md) covers frozen questions, ratings and verdicts.

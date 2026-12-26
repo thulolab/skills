@@ -32,7 +32,7 @@ Every site change climbs the rungs in order. A rung is passed when its command e
 
 1. **Staged.** The pre-commit hook runs the source rules on the staged pages and refuses a baseline that grew. While drafting, run only this rung.
 2. **Settled.** Once the text is final, run the site's whole `verify` command once: quoted source text, build, page checks, checklist coverage, the gate, unit tests, then the release-day build ([GATE.md](GATE.md#the-verify-command)). Read the counts: the gate must name a page count above zero.
-3. **Seen.** `scripts/view-page.mjs` on the changed pages, then your own eyes on its pictures, dark too when the site has it. Put them in the PR.
+3. **Seen.** `scripts/view-page.mjs` on the changed pages (add `--article` for articles), then your own eyes on its pictures, dark too when the site has it. Put them in the PR.
 4. **Deployed.** After the owner merges, prove a production build ran for that commit, then `verify-live.mjs` exits 0 with every changed URL and a sentence from it ([LIVE.md](LIVE.md#right-after-a-deploy)).
 5. **Submitted.** Read the index job's log and find the URLs it sent. A green job with zero URLs is a failure ([PUBLISHING.md](PUBLISHING.md#index-submission)).
 6. **Indexed.** One to four weeks later, URL Inspection in Search Console and Bing's crawl date for the same URLs.

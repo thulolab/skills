@@ -6,10 +6,10 @@ import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { parseArgs } from "node:util";
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { out: { type: "string", default: ".logs/pages" }, widths: { type: "string", default: "390,1280" } } });
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { article: { type: "boolean" }, out: { type: "string", default: ".logs/pages" }, widths: { type: "string", default: "390,1280" } } });
 const [from, ...paths] = positionals;
 if (!from || !paths.length) {
-  console.error("usage: view-page.mjs dist/ /path/ [/path/ ...] | view-page.mjs http://localhost:8787 /path/ [--out folder] [--widths 390,1280]");
+  console.error("usage: view-page.mjs dist/ /path/ [/path/ ...] | view-page.mjs http://localhost:8787 /path/ [--article] [--out folder] [--widths 390,1280]");
   process.exit(2);
 }
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -62,8 +62,8 @@ try {
     else if (message.method === "Page.loadEventFired") loaded();
   };
   const send = (method, params = {}) => new Promise((done, fail) => (waiting.set(++id, { done, fail }), socket.send(JSON.stringify({ id, method, params }))));
-  const run = async (task) => {
-    const { result, exceptionDetails } = await send("Runtime.evaluate", { expression: `(${task})()`, awaitPromise: true, returnByValue: true });
+  const run = async (task, ...args) => {
+    const { result, exceptionDetails } = await send("Runtime.evaluate", { expression: `(${task})(...${JSON.stringify(args)})`, awaitPromise: true, returnByValue: true });
     if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
     return result.value;
   };
@@ -103,18 +103,55 @@ try {
       expect(where, status === 200, `${link} answers ${status}`);
     }
     await shot(name + "-top");
-    const jumped = await run(async () => {
-      const link = [...document.querySelectorAll('main a[href^="#"], article a[href^="#"]')].find((one) => document.getElementById(decodeURIComponent(one.hash.slice(1))));
-      if (!link) return null;
-      link.click();
-      await new Promise((done) => setTimeout(done, 900));
-      const top = document.getElementById(decodeURIComponent(link.hash.slice(1))).getBoundingClientRect().top;
-      return { to: link.hash, inView: top > -5 && top < innerHeight };
+    const inspect = await run(() => {
+      const root = document.querySelector("main article, article") ?? document.querySelector("main");
+      if (!root) return { missing: true };
+      const visible = node => node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && node.getClientRects().length;
+      const heads = [...root.querySelectorAll("h2")].filter(h => !h.closest("nav, aside, footer") && visible(h));
+      const nav = root.querySelector("nav[data-toc]");
+      const faults = [];
+      const links = [...(nav ?? root).querySelectorAll('a[href^="#"]')].filter(visible);
+      if (nav) {
+        const label = nav.getAttribute("aria-label") || document.getElementById(nav.getAttribute("aria-labelledby"))?.textContent;
+        if (!visible(nav) || !label?.trim()) faults.push("contents needs a visible, named nav");
+        if (heads.length && !(nav.compareDocumentPosition(heads[0]) & Node.DOCUMENT_POSITION_FOLLOWING)) faults.push("place contents before the first section");
+        const ids = [...document.querySelectorAll("[id]")].map(node => node.id);
+        if (links.length !== heads.length) faults.push("contents must link to each main h2 once");
+        heads.forEach((heading, index) => {
+          const target = heading.id || heading.closest("section[id]")?.id;
+          if (!target || ids.filter(id => id === target).length !== 1) faults.push("missing or duplicate section id: " + heading.textContent);
+          if (!links[index]?.innerText.trim() || decodeURIComponent(links[index].hash.slice(1)) !== target) faults.push("contents order or label: " + heading.textContent);
+        });
+      }
+      return { count: heads.length, nav: !!nav, faults, links: links.map(link => link.hash).filter(hash => hash && document.getElementById(decodeURIComponent(hash.slice(1)))) };
     });
-    if (jumped) {
-      expect(where, jumped.inView, `tapping ${jumped.to} does not bring the section into view`);
-      await shot(name + "-section");
+    if (values.article) {
+      expect(where, !inspect.missing, "article needs main or article");
+      if (inspect.count >= 4) expect(where, inspect.nav, "add a nav[data-toc] for this multi-section article");
     }
+    for (const fault of inspect.faults ?? []) expect(where, false, fault);
+    const targets = inspect.nav ? inspect.links : (inspect.links ?? []).slice(0, 1);
+    for (const [index, hash] of targets.entries()) {
+      const jump = async (hash, toc) => {
+        const root = document.querySelector("main article, article") ?? document.querySelector("main");
+        const link = [...(toc ? root.querySelector("nav[data-toc]") : root).querySelectorAll("a")].find(a => a.hash === hash && a.getClientRects().length);
+        if (!link) return false;
+        link.click();
+        await new Promise(done => setTimeout(done, 900));
+        const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!target) return false;
+        const heading = target.matches("section") ? target.querySelector("h2") ?? target : target;
+        const rect = heading.getBoundingClientRect();
+        if (rect.top < -1 || rect.top >= innerHeight || !rect.height) return false;
+        if (!toc) return true;
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + Math.min(12, rect.height / 2));
+        return location.hash === hash && heading.contains(hit);
+      };
+      const inView = await run(jump, hash, inspect.nav);
+      expect(where, inView, `tapping ${hash} does not reveal the destination`);
+      await shot(name + "-section" + (inspect.nav ? "-" + (index + 1) : ""));
+    }
+    if (inspect.nav) console.log(`${where}: checked ${targets.length} contents links`);
   }
 } finally {
   socket?.close();

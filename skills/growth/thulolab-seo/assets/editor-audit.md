@@ -91,6 +91,10 @@ Return in this order:
 5. Separate technical status for indexing, previews, semantic outline, keyboard access, mobile layout and performance. Use pass, fail or untested and state what was inspected. A text draft cannot establish live behavior.
 6. On recheck, rerun failed tests and affected claims, compare revisions and list regressions. Preserve the original critical list unless the brief changed.
 
+## Read in the order a visitor might choose
+
+For an article with independent routes, read the opening and the menu alone. Predict where each task leads. Then read one middle destination without earlier context. Name the first missing premise or repeated setup. Compare the actual final resource with the promise in its link. Check for an escape route when the choice was wrong. In a quotation-led piece, identify the source text, any modern paraphrase and the writer's own inference separately. Mark interactions untested when the rendered page is unavailable.
+
 ## Calibration for the editor
 
 Blind-score a mixed set of strong, weak and borderline pieces alongside two human editors. Include a short excellent answer, a long repetitive piece, a plausible false citation and an exception that flips the advice. Compare verdicts and missed blockers before comparing totals. Resolve disagreements by pointing to text. Save agreed examples, rubric version, model and date. Retest after model or rubric changes. Track false approvals and false holds against editorial decisions and real reader failures.

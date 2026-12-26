@@ -13,7 +13,7 @@ Choose [one measurable improvement](GUERRILLA.md#select-one-tactic). Finish two 
 - "For ___, who already knows ___ and is facing ___, this page will help them ___. We can show it through ___."
 - "Someone who already knows the obvious advice will come away with ___."
 
-Name the fear or question under the search that they may not type. Read what ranks: what does each page get right, and what does its reader still have to guess? When only the author can supply what the page needs (a scene, a reason, a doubt), ask up to three questions and keep their phrasing.
+Identify the unstated question when there is evidence for it. Do not assign an emotion to every reader. Read what ranks: what does each page get right, and what does its reader still have to guess? When only the author can supply what the page needs (a scene, a reason, a doubt), ask up to three questions and keep their phrasing.
 
 **Title.** Use the reader’s language. Check local results for intent, then make the narrowest true promise in your own words. For existing pages use the [title rule](COVERAGE.md#rules).
 
@@ -31,19 +31,50 @@ Use these times as prompts for a read-through. Choose the opening and edit with 
 
 ## Shape follows the subject
 
-The design is the same on every page. The order of ideas is not: two articles with the same skeleton read as made by a machine. A lookup gives the value and its limit. A guide gives a result, steps and a way back. A comparison says what flips the choice. An essay or a page for a hard night builds: a scene, real people, a turn that changes what the opening meant, the reader's own turn, an ending that returns to the first image.
+Keep the design familiar. Order ideas around the task. A lookup gives the value and its limit. A guide gives a result, steps and a way back. A comparison says what flips the choice. An essay can build toward a turn. A reader arriving in distress may need one passage and a way to stop. Never make them finish a story to get it.
 
 Tell stories that happened or are truly old, and open the source: they are often stranger and better than the retelling. Never a made-up person, memory, test or number. Say "imagine" or speak to the reader instead.
 
-End a section when its question is answered. Continue where a real question remains. Cut a paragraph when nothing would be lost, and one that would still stand if you swapped the subject. When you add, take something out.
+End a section when its question is answered. Continue where a real question remains. Cut a paragraph when nothing would be lost, and one that would still stand if you swapped the subject. Cut repeated setup before cutting useful evidence.
 
 Components serve the reading: one look for quotations that body text never shares, a card for the one thing to keep, a table to compare, a list for steps. No row of boxes, no text hidden behind taps when it carries the story.
 
+## Let a reader choose one section
+
+For a page with several independent needs, sketch the shortest routes before drafting. One reader wants an answer now, another wants one particular explanation and a third wants the resource again. Put a usable answer before the menu. Make the reusable part directly reachable. Do not make someone read a catalogue of miniature answers and then the same answers again.
+
+Use a [table of contents](https://www.w3.org/WAI/WCAG22/Techniques/general/G64) for four or more main H2s (house rule), or earlier when readers arrive with different tasks. A short linear piece needs no empty menu. Generate it from the actual headings when rendering. Do not count page furniture, source notes in an aside or the menu's own name as chapters.
+
+```html
+<nav data-toc id="contents" aria-labelledby="contents-label">
+  <strong id="contents-label">On this page</strong>
+  <ol>
+    <li><a href="#missing-date">When the date is unknown</a></li>
+    <li><a href="#invitation">Copy the invitation</a></li>
+  </ol>
+</nav>
+<section>
+  <h2 id="missing-date" tabindex="-1">When the date is unknown</h2>
+  <p>Ask the venue for open dates before polling the team.</p>
+  <a href="#contents">Back to contents</a>
+</section>
+<section>
+  <h2 id="invitation" tabindex="-1">Copy the invitation</h2>
+  <p>Can you join us on [date] at [time and time zone]?</p>
+  <a href="#contents">Back to contents</a>
+</section>
+```
+
+- Render one visible named `nav[data-toc]` inside the article after the opening, before the first H2. Link once per main H2 in reading order. Use a stable unique ID on the heading or its section. Retain old fragments when changing a label. Put subtopics under H3. Prefer a short label that predicts the destination over a teaser.
+- At phone width show the list inline, with generous tap areas and a short route back. On wide screens the same list can sit beside the text if it fits. Keep it keyboard reachable, scrollable if tall, and clear of the article. Reserve scroll space for the site header. Test deep links without scripts.
+- Read each destination starting at its heading. It must make sense without the preceding paragraphs. Keep the relevant example, prayer, evidence or action there. Remove repeated invitations to the same finale. Keep a necessary warning or help route reachable before optional navigation.
+- If the page promises a copy, print or download action, make it work. Check the actual output includes context and attribution. Provide a manual fallback for unavailable clipboard access.
+
 ## Care
 
-Read it as that person on their worst day. Answer what they fear in the first sentence. Hand them no hurt they did not bring. A safety line stands where it is needed, calm and complete. Keep to the strength of the source, and say what is uncertain. A situation with searches of its own gets its own page.
+Read it as that person on their worst day. Offer an immediate useful response in the reader's language. Hand them no hurt they did not bring. A safety line stands where it is needed, calm and complete. Keep to the strength of the source, and say what is uncertain. A situation with searches of its own gets its own page.
 
-Say goodbye before the furniture: questions, further reading, sources and the product come after the ending, the product in one true sentence.
+End where the reader has what they came for. Omit an unrelated product pitch. Keep primary sources close to the claims.
 
 ## Languages and batches
 
