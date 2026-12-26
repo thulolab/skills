@@ -41,10 +41,12 @@ See [dates](/dates/), [rooms](/rooms/), [teams](/teams/) and [events](/events/).
     run("node", cli, str(draft), "--archive", temp, code=1, contains="archive: copy.md already says")
     if draft.read_text() != original or run("node", cli, str(draft), "--hash") != before:
         sys.exit("checker changed the input")
-    journey = "import { run } from './scripts/tests/article-fixture.mjs'; const planted = process.argv[1] === 'planted'; const { code, out } = run(planted ? { readings: (all) => { all['person-1.json'].parts[0].helps = 'So you can stop blaming yourself for it.'; } } : {}); console.log(process.argv[1], out); process.exitCode = code;"
+    journey = "import { run } from './scripts/tests/article-fixture.mjs'; const faults = { planted: (all) => { all['person-1.json'].parts[0].helps = 'So you can stop blaming yourself for it.'; }, unanswered: (all) => { all['person-1.json'].answer = 'It depends on many things.'; } }; const { code, out } = run({ readings: faults[process.argv[1]] }); console.log(process.argv[1], out); process.exitCode = code;"
     run("node", "--input-type=module", "-e", journey, "accepted", contains="accepted")
     run("node", "--input-type=module", "-e", journey, "planted", code=1, contains='person: "the page" does not say how it helps the reader')
-    run("node", "--test", "scripts/tests/article-voice.test.mjs", contains="each part shows the reader's own life")
+    run("node", "--input-type=module", "-e", journey, "unanswered", code=1, contains="person: the page does not answer what the reader came for")
+    (proof / "question.txt").write_text(run("node", cli, str(draft), "--ask", contains="Workshop dates"))
+    run("node", "--test", "scripts/tests/article-voice.test.mjs", contains="a part without a quotation gives the reader something to use")
     run("node", "--test", "scripts/tests/opportunities.test.mjs", contains="protect titles with clicks")
     run("node", "--test", "scripts/tests/next-month.test.mjs", contains="January uses prior Decembers")
     run("node", "--test", "scripts/tests/check-article.test.mjs", contains="a new version may repeat the page it replaces")

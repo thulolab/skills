@@ -1,5 +1,9 @@
 import test from "node:test";
-import { caught, run, swap } from "./article-fixture.mjs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { article, caught, run, script, swap } from "./article-fixture.mjs";
 import assert from "node:assert/strict";
 
 const told = "He was afraid, and he asked for help, and somebody came. You can ask too, and you can say it badly. ";
@@ -20,7 +24,8 @@ test("short sentences are not enough: statements, semicolons and picked-out word
 const day = "You water it every morning, and you still find it hanging over the edge of the pot. ";
 const story = "A gardener once kept forty pots in one window, and she lost most of them in a week, and she thought the light was to blame. She moved them twice before she lifted one and felt how heavy it was. ";
 const help = "So a drooping plant does not mean that you care too little, and you can stop blaming yourself.";
-const part = (text) => swap("See [pots]", "## It keeps drooping\n\n" + text + "\n\nSee [pots]");
+const source = "> Basil likes warm feet and a dry collar.\n>\n> Garden Book, page 12\n\n";
+const part = (text) => swap("See [pots]", "## It keeps drooping\n\n" + source + text + "\n\nSee [pots]");
 const answer = (change = {}) => (all) => {
   all["listener-1.json"].retold = [{ part: "It keeps drooping", said: "she watered too much, and so do I" }];
   all["person-1.json"].parts = [{ part: "It keeps drooping", mine: day.trim(), helps: help, now: "I stop feeling guilty and lift the pot first", ...change }];
@@ -35,10 +40,44 @@ test("each part shows the reader's own life and says how it helps them", () => {
   caught({ ...part(story + help), readings: answer() }, /person: "It keeps drooping" does not show the reader's own life/);
   caught({ ...part(day + story + help), readings: answer({ helps: "" }) }, /does not say how it helps/);
   caught({ ...part(day + story + help), readings: answer({ helps: day.trim() }) }, /the same words/);
-  caught({ ...part(day + story + help), readings: answer({ now: "nothing" }) }, /changed nothing for the reader/);
+  caught({ ...part(day + story + help), readings: answer({ now: "nothing" }) }, /left the reader with nothing/);
   caught({ readings: (all) => { delete all["person-1.json"]; } }, /no person\*\.json/);
   caught({ readings: (all) => { all["person-1.json"].by = "writer"; } }, /someone who has not worked on the page has to answer/);
   caught({ readings: (all) => { all["person-1.json"].text = "0123456789abcdef"; } }, /person: read another text/);
+});
+
+const facts = "Basil came to Europe from Asia, and it has soft leaves, and it stands in many kitchens. It flowers in summer, and the flowers are white, and bees come to them. ";
+const use = "If your kitchen faces north, buy a small lamp or choose mint instead.";
+const plainPart = (text) => swap("See [pots]", "## Which window\n\n" + text + "\n\nSee [pots]");
+const plain = (change = {}, page = {}) => (all) => {
+  all["listener-1.json"].retold = [{ part: "Which window", said: "a dark kitchen needs a lamp or another plant" }];
+  Object.assign(all["person-1.json"], { parts: [{ part: "Which window", use, now: "I know what to buy for my dark kitchen", ...change }] }, page);
+};
+
+test("a part without a quotation gives the reader something to use", () => {
+  assert.doesNotMatch(run({ ...plainPart(facts + facts + use), readings: plain() }).out, /person:/);
+  caught({ ...plainPart(facts + facts), readings: plain() }, /person: "Which window" gives the reader nothing to use/);
+  caught({ ...plainPart(facts + facts + use), readings: plain({ use: "" }) }, /gives the reader nothing to use/);
+  caught({ ...plainPart(facts + facts + use), readings: plain({ now: "nothing" }) }, /left the reader with nothing/);
+});
+
+test("a page answers what the reader came for and leaves no two decisions open", () => {
+  const open = { quote: "Growers disagree about sun.", decide: "which window to use" };
+  caught({ readings: (all) => { all["person-1.json"].answer = ""; } }, /person: the page does not answer what the reader came for: "When do I water it\?"/);
+  caught({ readings: (all) => { all["person-1.json"].came = ""; } }, /question the reader came with is missing/);
+  assert.doesNotMatch(run({ readings: (all) => { all["person-1.json"].open = [open]; } }).out, /person:/);
+  caught({ readings: (all) => { all["person-1.json"].open = [open, { ...open, decide: "how much sun" }]; } }, /person: the reader cannot decide "how much sun"/);
+});
+
+test("the question names every part that needs an answer", () => {
+  const folder = mkdtempSync(join(tmpdir(), "ask-"));
+  const path = join(folder, "article.md");
+  writeFileSync(path, article.replace("See [pots]", "## Droop\n\n" + source + story + "\n\n## Which window\n\n" + facts + facts + "\n\n## Quiz\n\n" + [1, 2, 3].map((n) => n + ". " + facts + " Which one?").join("\n") + "\n\nSee [pots]"));
+  const { status, stdout } = spawnSync("node", [script, path, "--ask"], { encoding: "utf8" });
+  assert.equal(status, 0);
+  assert.match(stdout, /How to Grow Basil on a Windowsill/);
+  assert.match(stdout, /- Droop \[life\]\n   - Which window\n/);
+  assert.doesNotMatch(stdout, /- Quiz/);
 });
 
 test("somebody new has to hear the page once and tell it back", () => {

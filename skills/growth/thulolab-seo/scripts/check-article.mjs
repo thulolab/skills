@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { checkSearch } from "./article-search.mjs";
 import { checkEditor, checkTask } from "./article-review.mjs";
-import { checkListener, checkPerson, checkVoice } from "./article-voice.mjs";
+import { checkPerson, question } from "./article-person.mjs";
+import { checkListener, checkVoice } from "./article-voice.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
@@ -16,6 +17,7 @@ const { values, positionals } = parseArgs({
     source: { type: "string", multiple: true, default: [] },
     pages: { type: "string" },
     hash: { type: "boolean" },
+    ask: { type: "boolean" },
     emergency: { type: "boolean" },
     "outside-links": { type: "boolean" },
     links: { type: "string", default: "4" },
@@ -26,7 +28,7 @@ const { values, positionals } = parseArgs({
 
 const file = positionals[0];
 if (!file) {
-  console.error("usage: check-article.mjs article.md [--record record.json --readings readings/] [--source text.tsv] [--pages pages.tsv] [--archive folder/of/articles] [--outside-links] [--emergency] | --hash article.md");
+  console.error("usage: check-article.mjs article.md [--record record.json --readings readings/] [--source text.tsv] [--pages pages.tsv] [--archive folder/of/articles] [--outside-links] [--emergency] | --hash article.md | --ask article.md");
   process.exit(2);
 }
 
@@ -45,6 +47,11 @@ const field = (name) => fieldOf(front, name);
 const textHash = hashOf(raw);
 if (values.hash) {
   console.log(textHash);
+  process.exit(0);
+}
+
+if (values.ask) {
+  console.log(question(field("title"), body));
   process.exit(0);
 }
 

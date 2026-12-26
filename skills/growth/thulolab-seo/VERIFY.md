@@ -33,10 +33,11 @@ Everyone below is a fresh agent that did not write the page, under a name of its
    > Read this once, from the top, as if it were read aloud to you in bed at 1 am. You are tired and you cannot rewind. For each part with a heading, say in one plain sentence what you took from it. Then list, word for word, every sentence you needed to hear twice, or that sounded like a teacher explaining a text. Leave the list empty if there is none.
 
    `listener-1.json`: `{ "by", "text", "twice": [], "retold": [{ "part", "said" }] }`. More than two in `twice`: rewrite those, and someone new listens.
-10. **The person it is for.** Someone new, in a clean session, gets the same spoken text.
-   > It has parts, each with a heading. For each part, become the person its heading describes: that is your life tonight. Copy word for word from that part: "mine", one sentence that shows the page knows what your days or feelings are like, and "helps", one or two sentences that tell you why this matters for you, so that something looks different to you now. A sentence about somebody in the story does not count. Telling you what happened or what to do does not count, and neither does a kind word that would fit any page. Leave it empty if there is none. Then say in your own words what is different for you "now", or "nothing". Do not be polite, and do not fill a gap yourself.
-
-   `person-1.json`: `{ "by", "text", "parts": [{ "part", "mine", "helps", "now" }] }`. A page without parts has one, "the page". The script finds the words in that part and refuses the page when they are missing. A part under 40 words, one that only gives an emergency number, and quiz answers (three or more lines that start with a bold number) need no answer.
+10. **The person it is for.** Every type of page has to leave its reader with something. Print the question with the page in it, and give that and nothing else to someone new in a clean session.
+   ```bash
+   node <skill>/scripts/check-article.mjs article.md --ask
+   ```
+   Save their answer unchanged as `person-1.json`, with `text` added: `{ "by", "text", "came", "answer", "open": [{ "quote", "decide" }], "parts": [{ "part", "use", "mine", "helps", "now" }] }`. The script finds their quotes on the page and refuses it when the page does not answer what they came for, leaves them two decisions they cannot make, or has a part with nothing to use. A part with a quotation must also show their own life and say how it helps them. Quiz questions and answers, a part with only an emergency number, and a part under 40 words need no answer.
 11. **Record** your own part, then prove. `trends` comes from [the keyword plan](FORECAST.md#save-the-proof), `experiment` from [the organic experiment](GUERRILLA.md#save-the-decision).
    ```json
    { "writer": "", "answer": "exact words near the top", "moment": "exact words that meet the reader",

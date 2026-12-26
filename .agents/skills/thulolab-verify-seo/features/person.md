@@ -2,20 +2,29 @@
 
 ## Sub-features
 
-Hold every part to two things the reader can point at: a sentence about their own life, and a sentence saying what the part changes for them.
+Hold every type of page to what its reader came for:
+
+- the page answers the question its title makes people ask, and leaves at most one decision open,
+- a part with a quotation shows the reader's own life and says how it helps them,
+- any other part gives them something to do, choose, say, find or stop worrying about,
+- `--ask` prints the question and names the parts that need an answer.
 
 ## How to get to it (user POV)
 
-Give the spoken text to someone new with the question in step 10 of VERIFY.md. Save the answer as `person-1.json` in the readings folder and run the record command.
+Run `check-article.mjs article.md --ask` and give the output to someone new in a clean session. Save the answer as `person-1.json` in the readings folder, add `text`, and run the record command (step 10 of VERIFY.md).
 
 ## Driving it with verify.py
 
-Run the helper. The log holds two public runs side by side: "accepted" ends with exit 0, and "planted" is the same page with a helping sentence that is not in it. It ends with exit 1 and names `person:`. Then check the test "each part shows the reader's own life and says how it helps them". It plants a story with no help, help with no life, one sentence used for both, "nothing" as the change, a missing file, the writer as reader and another revision.
+Run the helper. The log holds three public runs of one page: "accepted" ends with exit 0, "planted" claims help that is not on the page, and "unanswered" gives an answer the page does not hold. The last two end with exit 1 and name `person:`. `question.txt` in the proof folder is what a reader would get for the draft.
+
+Then check these tests in the log: "each part shows the reader's own life", "a part without a quotation gives the reader something to use" for topics, plans and comparisons, "a page answers what the reader came for", and "the question names every part". Between them they plant a story with no help, facts with no use, "nothing" as the result, two open decisions, a missing file, the writer as reader and another revision.
 
 ## Gotchas
 
-The script proves that the words stand in that part. It cannot tell whether they help. Read the `now` answers yourself: the same sentence for every part means the reader was polite.
+The script proves that the words stand on the page. It cannot tell whether they help. Read the `now` answers yourself: the same sentence for every part means the reader was polite.
 
 A question such as "does this part help you?" gave the same marks to a page an owner had turned down and to its rewrite. Keep the demand for exact words.
 
-A part under 40 words, a part with only an emergency number, and quiz answers are skipped. Check that three numbered answers are skipped and two are not.
+Readers find small things to be undecided about on good pages too. That is why one open decision passes and two do not. Do not raise the limit, and read the one that passed.
+
+Quiz questions, three or more numbered answers, a part with only an emergency number and a part under 40 words are skipped. Two numbered answers are not.

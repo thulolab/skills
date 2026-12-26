@@ -24,6 +24,17 @@ An owner read a page where every story was true, short and well told, and said: 
 3. Say what that changes for them, in words that would not fit another part. "They had let him down, and he came to them anyway. So what you did can't keep him on the other side of the door."
 4. Then the one thing to do.
 
+A page without quotations owes the reader the same, in its own way. After each part, what can they now do, choose, say, find or stop worrying about?
+
+| Page | What the reader came for |
+|---|---|
+| Topic, history, book | the real question answered first, then why it matters to them now |
+| Quiz, game, activity | ready to use tonight, with the words to say to the group |
+| Plan, how-to | what to do today, and what to do after a missed day |
+| Comparison | which one is for whom, and who should not choose ours |
+
+"Experts disagree" is where the help begins. Say what most do, what the others do and why, and how to choose.
+
 Asking a reader whether a page is helpful does not catch this: they answered kindly for the good and the bad version alike. Asking them to copy the words that helped does.
 
 ## Choose an approach
