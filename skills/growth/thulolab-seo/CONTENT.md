@@ -33,6 +33,7 @@ Read the live results in the reader's country, the suggestions and the page's ow
 - Keep to the strength of the source, by wording it right and not by adding what it does not say.
 - Something to do must be possible where they are, once or twice on a page. Say how long, when to stop, and the smallest version for a bad day.
 - Write for this reader alone. Helpers and experts get their own page. So does a situation with searches of its own: five readers with five worries each marked one broad page about 8, because the part about theirs was the thinnest.
+- One path down the page: the first help, a choice, then the same short shape for each entry (the quotation, two short thoughts, one thing to say or do), then the close. The owner of the test page called the longest, best marked draft "too much text without flow". When a reader asks for more, swap something out before you add.
 - Less text and more of the reader's situation beats another section. A paragraph that could stand on any other site needs something of its own, or goes.
 
 ## Care
