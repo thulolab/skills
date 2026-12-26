@@ -28,6 +28,9 @@ const answer = (change = {}) => (all) => {
 
 test("each part shows the reader's own life and says how it helps them", () => {
   assert.doesNotMatch(run({ ...part(day + story + help), readings: answer() }).out, /person:/);
+  const quiz = (count) => part(Array.from({ length: count }, (_, i) => `**${i + 1}. Water.** ${story.replace("forty", "forty" + i)}`).join("\n\n"));
+  assert.doesNotMatch(run({ ...quiz(3), readings: answer() }).out, /person:/);
+  caught({ ...quiz(2), readings: answer() }, /person: "It keeps drooping" does not show/);
   caught({ ...part(day + story), readings: answer() }, /person: "It keeps drooping" does not say how it helps the reader/);
   caught({ ...part(story + help), readings: answer() }, /person: "It keeps drooping" does not show the reader's own life/);
   caught({ ...part(day + story + help), readings: answer({ helps: "" }) }, /does not say how it helps/);

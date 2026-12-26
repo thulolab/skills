@@ -51,6 +51,7 @@ export const lifeParts = (body) => {
   const parts = cut.length > 1 ? cut.slice(1).flatMap((part, index, all) => (index % 2 ? [] : [{ part, text: all[index + 1] }])) : [{ part: "the page", text: body }];
   return parts
     .filter(({ text }) => /^>|\{\{(?!pray )/m.test(text) || !/\b(?:911|999|112|988|116 123)\b/.test(text))
+    .filter(({ text }) => (text.match(/^\*\*\d+\. /gm) ?? []).length < 3)
     .map(({ part, text }) => ({ part, own: tidy(text.replace(/^(?:#|>|\||[-*] |\d+\. |\{\{|!\[).*$/gm, "")) }))
     .filter(({ own }) => (own.match(/[\p{L}\p{N}']+/gu) ?? []).length >= OWN_MIN);
 };

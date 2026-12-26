@@ -18,4 +18,4 @@ The script proves that the words stand in that part. It cannot tell whether they
 
 A question such as "does this part help you?" gave the same marks to a page an owner had turned down and to its rewrite. Keep the demand for exact words.
 
-A part under 40 words, and a part with only an emergency number, are skipped.
+A part under 40 words, a part with only an emergency number, and quiz answers are skipped. Check that three numbered answers are skipped and two are not.
