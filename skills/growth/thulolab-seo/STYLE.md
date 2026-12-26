@@ -15,7 +15,20 @@ Write for the ear. Someone tired has to follow it the first time, with nothing t
 
 `check-article.mjs` measures this: words in a sentence, remarks about the text, semicolons, pieces of the quotation picked out in italics, and in English the share of sentences joined with and, but or so. It also refuses a page nobody has listened to. An old page passed on the first two alone, because it explained the quotation piece by piece in short sentences. When a site already has many articles, list the ones that fail today and let that list only get shorter, so a new page cannot sound like the old ones.
 
-Then choose one approach for the reader's task. Keep the author's own words.
+## Reach the reader before and after the story
+
+An owner read a page where every story was true, short and well told, and said: "there is no relation to how this can help the user and how they can relate to it." The story stopped, a task followed, and the reader had to work out the link alone.
+
+1. Open each part in their day. "You pick up the phone, and then you put it down again."
+2. Give the source and tell what happened.
+3. Say what that changes for them, in words that would not fit another part. "They had let him down, and he came to them anyway. So what you did can't keep him on the other side of the door."
+4. Then the one thing to do.
+
+Asking a reader whether a page is helpful does not catch this: they answered kindly for the good and the bad version alike. Asking them to copy the words that helped does.
+
+## Choose an approach
+
+Choose one approach for the reader's task. Keep the author's own words.
 
 - **Practical answer** ([GOV.UK](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-structure/)). The condition that changes the action comes first. "Important considerations when choosing a venue" becomes "Check whether the room is free before you ask everyone to vote."
 - **Essay with a claim** ([Paul Graham](https://paulgraham.com/useful.html)). Write what an informed reader already thinks, and under it the smallest change to that belief you can defend. Press on it with a case where it fails.

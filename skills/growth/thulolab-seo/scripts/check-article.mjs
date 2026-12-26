@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { checkSearch } from "./article-search.mjs";
 import { checkEditor, checkTask } from "./article-review.mjs";
-import { checkListener, checkVoice } from "./article-voice.mjs";
+import { checkListener, checkPerson, checkVoice } from "./article-voice.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
@@ -194,6 +194,7 @@ if (values.record) {
     if (String(one.send ?? "").trim().length < 15) fail("memory", `${one.by} would send it to nobody`);
   }
   checkListener({ listener: readings("listener").at(-1), staff: [...staff, ...same.map((one) => id(one.by))], textHash, heads: [...body.matchAll(/^## (.+)$/gm)].map((match) => match[1]), directory: values.readings, fail, id, words });
+  checkPerson({ person: readings("person").at(-1), staff: [...staff, ...same.map((one) => id(one.by))], textHash, body, directory: values.readings, fail, id, words });
   const names = new Set(same.map((one) => id(one.by)));
   if (names.size !== same.length) fail("visitor", "duplicate visitor on this text");
   if (names.size < 2) fail("visitor", `${names.size} visitors read this exact text, 2 are needed, so one kind reader cannot pass it`);

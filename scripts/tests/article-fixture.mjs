@@ -71,6 +71,7 @@ export const run = (change = {}) => {
     },
     "questions-1.json": { by: "editor", questions },
     "listener-1.json": { by: "somebody new", text: hashOf(path), twice: [], retold: [] },
+    "person-1.json": { by: "a windowsill grower", text: hashOf(path), parts: [{ part: "the page", mine: "you are probably being too kind to it.", helps: "Wet roots can rot. If the soil is damp, wait until it dries.", now: "I can leave it alone without feeling that I neglect it" }] },
     "visitor-1.json": { by: "reader two", text: hashOf(path), mark: 9, task: ordinary, remember: water, send: "my sister, whose basil always dies" },
     "visitor-2.json": { by: "reader three", text: hashOf(path), mark: 10, task: exception, remember: wait, send: "a neighbour with a new kitchen" },
   };

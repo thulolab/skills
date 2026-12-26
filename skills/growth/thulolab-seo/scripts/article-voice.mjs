@@ -41,3 +41,35 @@ export const checkListener = ({ listener, staff, textHash, heads, directory, fai
   const told = new Set((listener.retold ?? []).filter((one) => String(one.said ?? "").trim().length >= 15).map((one) => words(String(one.part))));
   for (const head of heads) if (!told.has(words(head))) fail("listener", `could not say what "${head}" was about`);
 };
+
+const OWN_MIN = 40;
+const QUOTE_MIN = 25;
+const tidy = (text) => String(text ?? "").replace(/\]\([^)]*\)/g, "").replace(/[[\]*_`]/g, "").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
+
+export const lifeParts = (body) => {
+  const cut = body.split(/^## (.+)$/m);
+  const parts = cut.length > 1 ? cut.slice(1).flatMap((part, index, all) => (index % 2 ? [] : [{ part, text: all[index + 1] }])) : [{ part: "the page", text: body }];
+  return parts
+    .filter(({ text }) => /^>|\{\{(?!pray )/m.test(text) || !/\b(?:911|999|112|988|116 123)\b/.test(text))
+    .map(({ part, text }) => ({ part, own: tidy(text.replace(/^(?:#|>|\||[-*] |\d+\. |\{\{|!\[).*$/gm, "")) }))
+    .filter(({ own }) => (own.match(/[\p{L}\p{N}']+/gu) ?? []).length >= OWN_MIN);
+};
+
+export const checkPerson = ({ person, staff, textHash, body, directory, fail, id, words }) => {
+  if (!person) return fail("person", `no person*.json in ${directory}. Someone new reads each part as the one it is for`);
+  if (!id(person.by) || staff.includes(id(person.by))) fail("person", "someone who has not worked on the page has to answer");
+  if (person.text !== textHash) fail("person", `read another text (${person.text}); this one is ${textHash}`);
+  const said = new Map((person.parts ?? []).map((one) => [words(String(one.part)), one]));
+  for (const { part, own } of lifeParts(body)) {
+    const one = said.get(words(part));
+    if (!one) {
+      fail("person", `nobody answered for "${part}"`);
+      continue;
+    }
+    const stands = (text) => tidy(text).length >= QUOTE_MIN && tidy(text).split(/(?<=[.!?]["']?) /).every((line) => own.includes(line));
+    if (!stands(one.mine)) fail("person", `"${part}" does not show the reader's own life. Open it with their day or their worry, in your own words`);
+    if (!stands(one.helps)) fail("person", `"${part}" does not say how it helps the reader. After the story or the fact, say what it changes for them`);
+    else if (tidy(one.helps) === tidy(one.mine)) fail("person", `"${part}" gives the same words for the reader's life and for the help`);
+    if (String(one.now ?? "").trim().length < 15 || /^nothing\b/i.test(one.now)) fail("person", `"${part}" changed nothing for the reader`);
+  }
+};

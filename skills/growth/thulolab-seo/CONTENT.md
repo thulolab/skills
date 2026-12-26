@@ -51,11 +51,12 @@ Readers who arrive with different needs each want one part. Observed on one page
 
 ## Explain why a reader would choose this one
 
-For each verse, product or option, do three jobs in the order the material calls for.
+For each verse, product or option, do four jobs in the order the material calls for.
 
 1. **Choice.** The situation that favours this one.
 2. **Context.** Read what stands around it, above all the lines after a comforting one. Let it change what you tell. Leave the study itself out of the text.
-3. **Use.** What to say, decide or do. A caption or a link away leaves the work to the reader.
+3. **Help.** What it changes for this reader today. Without it the reader has a story and has to find the use alone.
+4. **Use.** What to say, decide or do. A caption or a link away leaves the work to the reader.
 
 Swap two explanations. If both still fit, go back to the sources.
 
