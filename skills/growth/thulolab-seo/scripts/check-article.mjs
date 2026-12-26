@@ -9,6 +9,7 @@ const { values, positionals } = parseArgs({
   options: {
     record: { type: "string" },
     readings: { type: "string", default: "readings" },
+    archive: { type: "string" },
     source: { type: "string", multiple: true, default: [] },
     pages: { type: "string" },
     hash: { type: "boolean" },
@@ -21,7 +22,7 @@ const { values, positionals } = parseArgs({
 
 const file = positionals[0];
 if (!file) {
-  console.error("usage: check-article.mjs article.md [--record record.json --readings readings/] [--source text.tsv] [--pages pages.tsv] [--outside-links] [--emergency] | --hash article.md");
+  console.error("usage: check-article.mjs article.md [--record record.json --readings readings/] [--source text.tsv] [--pages pages.tsv] [--archive folder/of/articles] [--outside-links] [--emergency] | --hash article.md");
   process.exit(2);
 }
 
@@ -111,7 +112,29 @@ for (let index = 0; index + 5 <= list.length; index++) {
 }
 for (const [gram, count] of grams) if (count > 2) fail("repeat", `"${gram}" stands ${count} times`);
 
-const checkable = /\b(?:1[0-9]|20)\d\d\b|\d+ ?(?:%|percent)|\b(?:stud(?:y|ies)|research(?:ers)?|scientists?|doctors? (?:say|recommend|advise)|according to|Greek|Hebrew|Latin|originally|the first|the oldest|the longest|the shortest|most people|people most often)\b/;
+const FILLER = /\b(?:in today.s (?:fast-paced |digital |modern )*world|ever-(?:evolving|changing) landscape|whether you.re (?:an? )?(?:beginner|new)|(?:it.s|it is) (?:important|worth) (?:to note|noting)|let.s (?:dive|delve)|dive (?:deep|in(?:to)?)|delve|unlock (?:the|your)|next level|game[- ]changer|(?:a|the|this) comprehensive guide|navigat(?:e|ing) the complexit|seamless(?:ly)?|harness(?:ing)? the power|key takeaways?|the choice is yours|depends on your (?:specific|unique) needs|in conclusion|embrace the|when it comes to|plays? a (?:crucial|vital|key) role)\b/gi;
+for (const match of plain.matchAll(FILLER)) console.log(`look: "${match[0]}" often says nothing. Delete it if the meaning survives`);
+
+const shape = (text) => {
+  const own = split(text).body;
+  const said = own.replace(/^>.*$/gm, "").replace(/\{\{[^}]*\}\}/g, "").replace(/\]\([^)]*\)/g, "]");
+  return { heads: [...own.matchAll(/^## (.+)$/gm)].map((match) => words(match[1])), list: words(said.replace(/^#.*$/gm, "")).split(" ") };
+};
+if (values.archive) {
+  const mine = shape(raw);
+  const runs = new Set(mine.list.slice(0, -9).map((_, index) => mine.list.slice(index, index + 10).join(" ")));
+  for (const name of readdirSync(values.archive, { recursive: true }).map(String).filter((one) => one.endsWith(".md"))) {
+    const text = readFileSync(join(values.archive, name), "utf8");
+    if (field("slug") && fieldOf(split(text).front, "slug") === field("slug")) continue;
+    const other = shape(text);
+    const copied = other.list.slice(0, -9).map((_, index) => other.list.slice(index, index + 10).join(" ")).find((run) => runs.has(run) && !/\d{3}/.test(run));
+    if (copied) fail("archive", `${name} already says "${copied}"`);
+    const same = mine.heads.filter((head) => other.heads.includes(head));
+    if (same.length > 2) fail("archive", `${name} has the same sections: ${same.join(", ")}. Let the subject choose the structure`);
+  }
+}
+
+const checkable = /\b(?:1[0-9]|20)\d\d\b|\d+ ?(?:%|percent)|\b(?:stud(?:y|ies)|research(?:ers)?|scientists?|doctors? (?:say|recommend|advise)|according to|Greek|Hebrew|Latin|originally|the first|the oldest|the longest|the shortest|most people|people most often|(?:[Ww]e|I) (?:have )?(?:tested|tried|surveyed|measured|interviewed|worked with|helped)|[Ii]n (?:our|my) experience|[Oo]ur (?:readers|users|customers) (?:say|tell|told|report))\b/;
 const sentences = plain.split("\n").filter((line) => !/^\s*(?:#|\|)/.test(line)).flatMap((line) => line.split(/(?<=[.!?]["”]?)\s+/)).filter((line) => checkable.test(line));
 
 if (values.record) {
@@ -140,7 +163,33 @@ if (values.record) {
     else copy = copy.replace(real, () => wrong);
   }
   if (planted.length < 2) fail("facts", `${planted.length} mistakes planted, plant 2 to test the reader`);
+  const editor = readings("editor").at(-1);
+  if (!editor) fail("editor", `no editor*.json in ${values.readings}. An independent editor writes it`);
+  else {
+    if (!editor.by || editor.by === record.writer) fail("editor", "the editor is the writer, or has no name");
+    if (editor.text !== textHash) fail("editor", `read another text (${editor.text}); this one is ${textHash}. Read it again`);
+    const WEIGHTS = { promise: 15, coverage: 20, evidence: 20, explanation: 10, payoff: 15, limits: 10, contribution: 5, economy: 5 };
+    const ratings = Object.keys(WEIGHTS).map((name) => [name, Number(editor.ratings?.[name] ?? -1)]);
+    for (const [name, rating] of ratings) if (!(rating >= 3 && rating <= 4)) fail("editor", `rates ${name} ${rating < 0 ? "not at all" : rating + " of 4"}, each needs 3`);
+    const total = ratings.reduce((sum, [name, rating]) => sum + (WEIGHTS[name] * Math.max(0, rating)) / 4, 0);
+    console.log(`editor: ${total} of 100`);
+    const frozen = readings("questions").at(-1);
+    if (!frozen) fail("editor", `no questions*.json in ${values.readings}. The editor lists them from the brief, before seeing the draft`);
+    const questions = editor.questions ?? [];
+    for (const one of (frozen?.questions ?? []).filter((one) => one.critical)) if (!questions.some((other) => other.question === one.question && other.critical)) fail("coverage", `dropped after reading the draft: "${short(String(one.question))}"`);
+    if (questions.filter((one) => one.critical).length < 3) fail("editor", "names fewer than 3 questions this reader must have answered");
+    for (const one of questions) {
+      if (one.critical && one.score !== 3) fail("coverage", `${one.score ?? 0} of 3: "${short(String(one.question))}"`);
+      if (one.score > 0 && !inText(one.where)) fail("coverage", `the answer to "${short(String(one.question))}" is not in the text where the editor says`);
+    }
+    if (!inText(editor.contribution?.quote) || String(editor.contribution?.why ?? "").trim().length < 40) fail("contribution", "the editor found nothing here that the obvious answers do not already give. Research, narrow, merge or drop it");
+    for (const blocker of editor.blockers ?? []) fail("blocker", String(blocker));
+  }
   const same = readings("visitor").filter((one) => one.text === textHash);
+  for (const one of same) {
+    if (!inText(one.remember)) fail("memory", `${one.by} could not name a line they would remember`);
+    if (String(one.send ?? "").trim().length < 15) fail("memory", `${one.by} would send it to nobody`);
+  }
   const names = new Set(same.map((one) => one.by));
   if (names.size < 2) fail("visitor", `${names.size} visitors read this exact text, 2 are needed, so one kind reader cannot pass it`);
   const mean = same.reduce((sum, one) => sum + Number(one.mark), 0) / same.length;

@@ -1,65 +1,48 @@
-# Writing pages
+# Writing articles
 
-Only what needs judgement stands here. `scripts/check-article.mjs` holds the rest and says what to do about each fault. Run it on the draft early.
+What a script or a reader can decide is in [VERIFY.md](VERIFY.md). Here stands what the writer has to judge.
 
-The reader should feel that someone who knows the subject sat down with them. In blind readings, pages that were correct, complete and well ordered lost to a plainer page that sounded like a person.
+Would the people who already trust this site miss the page if search sent nobody? Write only that page.
 
-## Decide
+## Before the draft
 
-Write five lines before the page:
+Finish two sentences. If you cannot, find the missing material, narrow the question, improve an existing page, or drop it.
 
-1. the search or prompt, in the searcher's words
-2. who types it: where they are, the three to five real situations behind it, and the fear or question under it that they may not type
-3. the source that shows demand
-4. what this page gives that the site's nearest page does not
-5. what it gives that the pages ranking today do not
+- "For ___, who already knows ___ and is facing ___, this page will help them ___. We can show it through ___."
+- "Someone who already knows the obvious advice will come away with ___."
 
-Without 4 and 5 there is no page: merge, redirect or narrow. Match the kind of page people get for that search, or say why not.
+Name the fear or question under the search that they may not type. Read what ranks: what does each page get right, and what does its reader still have to guess? When only the author can supply what the page needs (a scene, a reason, a doubt), ask up to three questions and keep their phrasing.
 
-## Title
+**Title.** Follow the words of the ranking titles in the reader's country, choose the narrowest promise that is true, and keep it. Leave a title alone when the page ranks in the first 20.
 
-Read the live results in the reader's country, the suggestions and the page's own queries. Follow the words the ranking pages share, add one true thing they do not say, and deliver it. Leave a title alone when the page ranks in the first 20. A page that asks whether you are a robot is a stop.
+## Rewards on the way
 
-## Open
+| After | The reader has |
+|---|---|
+| 5 seconds | recognised their own situation |
+| 30 seconds | something they can use, even if they leave now |
+| 3 minutes | seen something they had not seen before |
+| the end | a line, a tool or a decision worth keeping, or permission to stop |
+| a month | one thing they remember, and where they read it |
 
-- The first line is something they can use where they are. The one thing that helps most (a prayer to borrow, a first try that takes a minute) belongs here.
-- Then answer the fear under the search, in so many words, on the first screen.
-- Many entries: a small table in the reader's own words, one row and one section for each situation.
+Open with recognition, then what is at stake, then the first reward, then what the page will give. A practical answer comes early. What carries a reader on is a question the text has earned, never one it withholds.
 
-## Go deep where the reader is
+## Shape follows the subject
 
-- Give the situations from line 2 most of the space. Naming one in passing is what readers complained about most. Stay with it: what tonight or this week looks like, what helps while it lasts, the kindest fitting source first.
-- Say what surrounds a fact only where it changes what the fact means for them.
-- Keep to the strength of the source, by wording it right and not by adding what it does not say.
-- Something to do must be possible where they are, once or twice on a page. Say how long, when to stop, and the smallest version for a bad day.
-- Write for this reader alone. Helpers and experts get their own page. So does a situation with searches of its own: five readers with five worries each marked one broad page about 8, because the part about theirs was the thinnest.
-- One path down the page: the first help, a choice, then the same short shape for each entry (the quotation, two short thoughts, one thing to say or do), then the close. The owner of the test page called the longest, best marked draft "too much text without flow". When a reader asks for more, swap something out before you add.
-- Less text and more of the reader's situation beats another section. A paragraph that could stand on any other site needs something of its own, or goes.
+The design is the same on every page. The order of ideas is not: two articles with the same skeleton read as made by a machine. A lookup gives the value and its limit. A guide gives a result, steps and a way back. A comparison says what flips the choice. An essay or a page for a hard night builds: a scene, real people, a turn that changes what the opening meant, the reader's own turn, an ending that returns to the first image.
+
+Tell stories that happened or are truly old, and open the source: they are often stranger and better than the retelling. Never a made-up person, memory, test or number. Say "imagine" or speak to the reader instead.
+
+Each section leaves the reader with a next question that the following one answers. Cut a paragraph when nothing would be lost, and one that would still stand if you swapped the subject. When you add, take something out.
+
+Components serve the reading: one look for quotations that body text never shares, a card for the one thing to keep, a table to compare, a list for steps. No row of boxes, no text hidden behind taps when it carries the story.
 
 ## Care
 
-Read the draft as that person on their worst day. Answer what they fear in the first sentence, plainly. Hand them no hurt they did not bring, not even to talk them out of it: a scolding quotation, a frightening word where a softer true one exists. Give leave to stop, to do less, to come back tomorrow. Emotion comes from a true detail, never from pressure.
+Read it as that person on their worst day. Answer what they fear in the first sentence. Hand them no hurt they did not bring. A safety line stands where it is needed, calm and complete. Keep to the strength of the source, and say what is uncertain. A situation with searches of its own gets its own page.
 
-No invented person or story, also not as an example or without a name. Before: "Imagine a woman named Aiko who has not spoken to her brother for six years." After: "A quarrel in a family can sit for years, each side waiting for the other to admit something. Think of one person who may be waiting for you to speak first." Check the model text before any writer sees it; its mistakes come back in every page.
+Say goodbye before the furniture: questions, further reading, sources and the product come after the ending, the product in one true sentence.
 
-## Close
+## Languages and batches
 
-Say goodbye right after the help: the one thing to do now, or leave to stop here. Questions this reader still has, further reading, printables and the product stand below that, under a heading such as "For another day". The product gets one sentence about what they can do with it here.
-
-## Read it as the visitor
-
-Read from the top as the person in line 2. At each place you would skip, sigh, feel told off or leave, copy the words out. Cut or rewrite every one, then add what this person needed and did not find. Repeat until a full reading gives none. It finds what no rule does. Read it aloud: it should sound like you talking to one person.
-
-Then [VERIFY.md](VERIFY.md).
-
-## Buyer-question pages
-
-One page for each lost prompt close to buying (alternatives, versus, best for a persona, price). The honest answer comes first, also when another app fits better, and says which option is yours. Rival facts come from the live listing on a dated day, with the date on the page. Follow the site's policy on naming rivals.
-
-## Languages
-
-A translation is a page for that language's searches: its own keywords, title, description and slug. A native reader, or a second model where the owner allows it, reads each one. Flagged lines stay out.
-
-## Batches
-
-Bulk pages fail by looking alike: 126 passed every check of the time. Before more than five, write two and have the owner read them. Give each writer a fresh context window and the passages already used. Read across the batch for repeated openings and examples, then queue it ([PUBLISHING.md](PUBLISHING.md#scheduling)).
+A translation is written for that language's searches and read by a native reader. Before more than five pages, write two and have the owner read them; then read openings and endings side by side.
