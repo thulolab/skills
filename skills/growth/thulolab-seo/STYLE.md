@@ -1,6 +1,21 @@
 # Edit for a point of view
 
-Choose one approach for the reader's task. Keep the author's own words.
+## Tell it, do not teach it
+
+Write for the ear. Someone tired has to follow it the first time, with nothing to look back at.
+
+- Short, plain sentences, joined with and, but and so. One thought in each.
+- Tell what happened, then what the reader can do. Leave out where it stands, what an old word meant, and what to notice, unless the story breaks without it.
+- When a check asks for a caveat, change the sentence until it is true and still simple. Do not add a second sentence that explains the first. One page had every fact right, a school reading level of 3, and nobody could follow it.
+- Put a link on words that are already there. "You can read more about this in" is a website talking.
+
+> Before: "This can sound like a scolding, and four verses earlier Jesus does scold them. To 'take thought' meant to be anxious, and 'evil' here means trouble."
+>
+> After: "Jesus said this to people who worried about food and clothes. He wanted them to leave tomorrow alone for now. And he told them why they could rest. Their Father already knew what they needed."
+
+`check-article.mjs` refuses a page that sounds like a lesson, and one that nobody has listened to.
+
+Then choose one approach for the reader's task. Keep the author's own words.
 
 - **Practical answer** ([GOV.UK](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-structure/)). The condition that changes the action comes first. "Important considerations when choosing a venue" becomes "Check whether the room is free before you ask everyone to vote."
 - **Essay with a claim** ([Paul Graham](https://paulgraham.com/useful.html)). Write what an informed reader already thinks, and under it the smallest change to that belief you can defend. Press on it with a case where it fails.
@@ -9,11 +24,7 @@ Choose one approach for the reader's task. Keep the author's own words.
 
 ## When readers come for comfort or a quotation
 
-Give one concrete moment instead of guessing several things about the reader. "You calculate how long you could sleep if you fell asleep now. A few minutes later you do the sum again." Keep it only if it serves the page. The requested passage may be a stronger opening on its own.
-
-Separate the source, the interpretation and any suggested words for the reader. Check each quoted word against the named edition, mark excerpts and name paraphrases. A phrase singled out in commentary must really occur there. Show an inference as a reading, never as private knowledge of a historical person's state of mind. Do not invent first-person testimony or certainty about an outcome.
-
-Change the work each section does. One can unpack an unfamiliar phrase, another can compare two passages, another can give a sentence to send someone. Keep consistent visual cues for recurring elements. Cut any paragraph that could move between sections without changing its meaning. Do not add clinical instructions, prescriptions or crisis numbers as generic closing copy. Verify relevant safety information separately and preserve access to urgent help.
+Open with one concrete moment, or with the passage itself. Quote exactly, and keep your own words apart from it. Say only what the source says about what someone felt. Promise no outcome. Vary what each part gives: a sentence to say, a small thing to do, a reason to stop.
 
 ## Final read
 

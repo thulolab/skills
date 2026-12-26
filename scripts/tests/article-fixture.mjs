@@ -70,6 +70,7 @@ export const run = (change = {}) => {
       blockers: [],
     },
     "questions-1.json": { by: "editor", questions },
+    "listener-1.json": { by: "somebody new", text: hashOf(path), twice: [], retold: [] },
     "visitor-1.json": { by: "reader two", text: hashOf(path), mark: 9, task: ordinary, remember: water, send: "my sister, whose basil always dies" },
     "visitor-2.json": { by: "reader three", text: hashOf(path), mark: 10, task: exception, remember: wait, send: "a neighbour with a new kitchen" },
   };

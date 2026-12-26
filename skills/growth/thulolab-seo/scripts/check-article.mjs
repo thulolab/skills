@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { checkSearch } from "./article-search.mjs";
 import { checkEditor, checkTask } from "./article-review.mjs";
+import { checkListener, checkVoice } from "./article-voice.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
@@ -55,6 +56,7 @@ const short = (text) => (text.length > 90 ? text.slice(0, 87) + "..." : text);
 const quotes = [...body.matchAll(/(?:^>.*\n?)+/gm)].map((match) => match[0].replace(/^> ?/gm, "").trim());
 const prose = body.replace(/^>.*$/gm, "");
 const plain = prose.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "");
+checkVoice(plain, fail);
 
 if (values.source.length) {
   const source = words(values.source.map((path) => readFileSync(path, "utf8").split("\n").map((line) => line.split("\t").at(-1)).join(" ")).join(" "));
@@ -191,6 +193,7 @@ if (values.record) {
     if (!inText(one.remember)) fail("memory", `${one.by} could not name a line they would remember`);
     if (String(one.send ?? "").trim().length < 15) fail("memory", `${one.by} would send it to nobody`);
   }
+  checkListener({ listener: readings("listener").at(-1), staff: [...staff, ...same.map((one) => id(one.by))], textHash, heads: [...body.matchAll(/^## (.+)$/gm)].map((match) => match[1]), directory: values.readings, fail, id, words });
   const names = new Set(same.map((one) => id(one.by)));
   if (names.size !== same.length) fail("visitor", "duplicate visitor on this text");
   if (names.size < 2) fail("visitor", `${names.size} visitors read this exact text, 2 are needed, so one kind reader cannot pass it`);

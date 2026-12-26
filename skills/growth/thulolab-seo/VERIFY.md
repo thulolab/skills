@@ -29,7 +29,11 @@ Everyone below is a fresh agent that did not write the page, under a name of its
    > Try your task using only this page, and note what you did and the result. Then look at it as that person, from the top. After the first screen, what do you have? Where did you want to stop, and where did it feel like a wall of text? What hurt, or sounded like a machine? What did you need and not find? Which one line will you remember next month? Who would you send this to, and why? Mark it out of 10: 5 is ordinary and 10 leaves nothing you would improve. Name the two changes that would raise it most.
 
    `visitor-1.json`: `{ "by", "text", "mark", "task": { "scenario", "quote": "exact words", "outcome", "passed" }, "remember": "exact words", "send", "stop": [], "hurt": [], "missing": [], "changes": [] }`. Every mark on the final text counts.
-9. **Record** your own part, then prove. `trends` comes from [the keyword plan](FORECAST.md#save-the-proof), `experiment` from [the organic experiment](GUERRILLA.md#save-the-decision).
+9. **Listener.** Someone new, in a clean session, gets the text as it would be spoken, without links or markup.
+   > Read this once, from the top, as if it were read aloud to you in bed at 1 am. You are tired and you cannot rewind. For each part with a heading, say in one plain sentence what you took from it. Then list, word for word, every sentence you needed to hear twice, or that sounded like a teacher explaining a text. Leave the list empty if there is none.
+
+   `listener-1.json`: `{ "by", "text", "twice": [], "retold": [{ "part", "said" }] }`. More than two in `twice`: rewrite those, and someone new listens.
+10. **Record** your own part, then prove. `trends` comes from [the keyword plan](FORECAST.md#save-the-proof), `experiment` from [the organic experiment](GUERRILLA.md#save-the-decision).
    ```json
    { "writer": "", "answer": "exact words near the top", "moment": "exact words that meet the reader",
      "search": { "query": "", "country": "", "language": "", "ranking": [{ "title": "", "site": "full page URL" }], "why": "", "trends": {}, "experiment": {} },
