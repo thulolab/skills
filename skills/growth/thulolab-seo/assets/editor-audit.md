@@ -95,6 +95,10 @@ Return in this order:
 
 For an article with independent routes, read the opening and the menu alone. Predict where each task leads. Then read one middle destination without earlier context. Name the first missing premise or repeated setup. Compare the actual final resource with the promise in its link. Check for an escape route when the choice was wrong. In a quotation-led piece, identify the source text, any modern paraphrase and the writer's own inference separately. Mark interactions untested when the rendered page is unavailable.
 
+## Review every option, including the shortest
+
+For a collection, give a row per item with its reader situation, a source detail that changes the reading, what the reader can do with it, and any unsupported inference. Read the lines immediately around a quotation. Flag omitted context that would change the conclusion. Swap the two most similar explanations. If they remain interchangeable, identify what is missing and request a revision. Hold a recommendation that implies an outcome the source cannot justify. A control count or paragraph count cannot establish this.
+
 ## Calibration for the editor
 
 Blind-score a mixed set of strong, weak and borderline pieces alongside two human editors. Include a short excellent answer, a long repetitive piece, a plausible false citation and an exception that flips the advice. Compare verdicts and missed blockers before comparing totals. Resolve disagreements by pointing to text. Save agreed examples, rubric version, model and date. Retest after model or rubric changes. Track false approvals and false holds against editorial decisions and real reader failures.

@@ -70,6 +70,20 @@ Use a [table of contents](https://www.w3.org/WAI/WCAG22/Techniques/general/G64) 
 - Read each destination starting at its heading. It must make sense without the preceding paragraphs. Keep the relevant example, prayer, evidence or action there. Remove repeated invitations to the same finale. Keep a necessary warning or help route reachable before optional navigation.
 - If the page promises a copy, print or download action, make it work. Check the actual output includes context and attribution. Provide a manual fallback for unavailable clipboard access.
 
+## Explain why a reader would choose this one
+
+When a section presents several options, make the difference visible before asking for a long read. Start with the decision or feeling, then the reference. A reader choosing between two similar passages should be able to tell which fits without opening both.
+
+For each recommendation or verse, do three jobs in the order the material calls for.
+
+1. **Choice.** Name the situation that favors this item. “When a friend has hurt you” narrows a broad burden to a recognizable need. Avoid headings that could introduce any item in the set.
+2. **Context.** Read around the excerpt. Name one detail that changes its meaning and why it matters here. Check what comes immediately after a comforting line. A subsequent struggle can be exactly what the reader needs to know. Give any limit on the inferred promise beside the passage.
+3. **Application.** Show what the reader can say, decide or notice. A phrase to borrow, a concrete offer, or a contrast with the neighboring option can be enough. A generic caption, a repeated reassurance or a link away leaves the work to the reader.
+
+Swap two explanations. If both still work, go back to the sources. Read the shortest entry on its own and the longest one on a phone. Keep the explanation proportional to the real difficulty. A deliberately spare closing quotation can stand alone when the preceding text earns it.
+
+For a collection of three or more sibling `blockquote[data-scripture]` in one chapter, use a named `nav[data-choices]` with links to the following H3s in order. Keep each H3, quotation and explanation as siblings under the chapter. Supply distinct context and application in visible paragraphs or lists. Put this smaller selector inside the chapter, separate from the page contents. Give readers a route back. Do not add a second list to a linear essay.
+
 ## Care
 
 Read it as that person on their worst day. Offer an immediate useful response in the reader's language. Hand them no hurt they did not bring. A safety line stands where it is needed, calm and complete. Keep to the strength of the source, and say what is uncertain. A situation with searches of its own gets its own page.

@@ -103,7 +103,7 @@ try {
       expect(where, status === 200, `${link} answers ${status}`);
     }
     await shot(name + "-top");
-    const inspect = await run(() => {
+    const inspect = await run((articleMode) => {
       const root = document.querySelector("main article, article") ?? document.querySelector("main");
       if (!root) return { missing: true };
       const visible = node => node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && node.getClientRects().length;
@@ -123,35 +123,87 @@ try {
           if (!links[index]?.innerText.trim() || decodeURIComponent(links[index].hash.slice(1)) !== target) faults.push("contents order or label: " + heading.textContent);
         });
       }
-      return { count: heads.length, nav: !!nav, faults, links: links.map(link => link.hash).filter(hash => hash && document.getElementById(decodeURIComponent(hash.slice(1)))) };
-    });
+      const choices = [];
+      const scope = root.querySelector("[data-article-body]") ?? root;
+      if (articleMode) {
+        const notes = new Set();
+        const menu = scope.querySelectorAll("nav[data-choices]");
+        for (const group of menu) {
+          const entries = [...group.querySelectorAll('a[href^="#"]')].filter(visible);
+          if (!group.getAttribute("aria-label")?.trim() && !document.getElementById(group.getAttribute("aria-labelledby"))?.textContent.trim()) faults.push("name the choice list");
+          if (entries.length < 2) faults.push("choice list needs at least two visible options");
+          const branches = [];
+          for (let node = group.nextElementSibling; node && !node.matches("h2, nav[data-choices]"); node = node.nextElementSibling) {
+            if (node.matches("h3")) branches.push(node);
+          }
+          if (branches.length !== entries.length) faults.push("match each choice to one h3");
+          entries.forEach((link, index) => {
+            const id = decodeURIComponent(link.hash.slice(1));
+            const heading = branches[index];
+            if (!heading || !id || heading.id !== id || document.getElementById(id) !== heading || !link.innerText.trim()) {
+              faults.push("choice does not match its heading: " + link.hash);
+              return;
+            }
+            choices.push(link.hash);
+            const parts = [];
+            for (let node = heading.nextElementSibling; node && !node.matches("h2,h3"); node = node.nextElementSibling) {
+              if (!visible(node) || !node.matches("p:not([data-prayer]),ul,ol")) continue;
+              const note = node.innerText.replace(/\s+/g, " ").trim().toLowerCase();
+              if (note) parts.push(note);
+            }
+            if (parts.length < 2) faults.push("choice needs separate context and application: " + id);
+            const key = parts.join(" ");
+            if (key && notes.has(key)) faults.push("reused explanation: " + id);
+            notes.add(key);
+          });
+        }
+        for (const h of heads) {
+          let quotes = 0, indexed = false;
+          for (let n = h.nextElementSibling; n && !n.matches("h2"); n = n.nextElementSibling) {
+            if (n.matches("blockquote[data-scripture]")) quotes++;
+            if (n.matches("nav[data-choices]")) indexed = true;
+          }
+          if (quotes >= 3 && !indexed) faults.push("give the verse collection a choice list: " + h.id);
+        }
+      }
+      return { count: heads.length, nav: !!nav, faults, choices, links: links.map(link => link.hash).filter(hash => hash && document.getElementById(decodeURIComponent(hash.slice(1)))) };
+    }, values.article);
     if (values.article) {
       expect(where, !inspect.missing, "article needs main or article");
       if (inspect.count >= 4) expect(where, inspect.nav, "add a nav[data-toc] for this multi-section article");
     }
     for (const fault of inspect.faults ?? []) expect(where, false, fault);
-    const targets = inspect.nav ? inspect.links : (inspect.links ?? []).slice(0, 1);
+    const mainLinks = inspect.nav ? inspect.links : (inspect.links ?? []).slice(0, 1);
+    const targets = mainLinks.concat(inspect.choices ?? []);
     for (const [index, hash] of targets.entries()) {
-      const jump = async (hash, toc) => {
+      const choice = index >= mainLinks.length;
+      const jump = async (hash, toc, choice) => {
         const root = document.querySelector("main article, article") ?? document.querySelector("main");
-        const link = [...(toc ? root.querySelector("nav[data-toc]") : root).querySelectorAll("a")].find(a => a.hash === hash && a.getClientRects().length);
+        const link = [...root.querySelectorAll(choice ? "nav[data-choices] a" : toc ? "nav[data-toc] a" : "a")].find(a => a.hash === hash && a.getClientRects().length);
         if (!link) return false;
         link.click();
-        await new Promise(done => setTimeout(done, 900));
-        const target = document.getElementById(decodeURIComponent(hash.slice(1)));
-        if (!target) return false;
-        const heading = target.matches("section") ? target.querySelector("h2") ?? target : target;
-        const rect = heading.getBoundingClientRect();
-        if (rect.top < -1 || rect.top >= innerHeight || !rect.height) return false;
-        if (!toc) return true;
-        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + Math.min(12, rect.height / 2));
-        return location.hash === hash && heading.contains(hit);
+        const deadline = performance.now() + 5000;
+        let lastTop, frames = 0;
+        do {
+          await new Promise(done => requestAnimationFrame(done));
+          const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+          if (!target) return false;
+          const heading = target.matches("section") ? target.querySelector("h2") ?? target : target;
+          const rect = heading.getBoundingClientRect();
+          const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + Math.min(12, rect.height / 2));
+          const landed = rect.top >= -1 && rect.top < innerHeight && rect.height &&
+            ((!toc && !choice) || (location.hash === hash && heading.contains(hit)));
+          frames = landed && lastTop === rect.top ? frames + 1 : 0;
+          if (frames >= 3) return true;
+          lastTop = rect.top;
+        } while (performance.now() < deadline);
+        return false;
       };
-      const inView = await run(jump, hash, inspect.nav);
+      const inView = await run(jump, hash, inspect.nav, choice);
       expect(where, inView, `tapping ${hash} does not reveal the destination`);
-      await shot(name + "-section" + (inspect.nav ? "-" + (index + 1) : ""));
+      await shot(choice ? name + "-choice-" + (index - mainLinks.length + 1) : name + "-section" + (inspect.nav ? "-" + (index + 1) : ""));
     }
-    if (inspect.nav) console.log(`${where}: checked ${targets.length} contents links`);
+    if (inspect.nav || inspect.choices?.length) console.log(`${where}: checked ${mainLinks.length} contents links and ${inspect.choices.length} choices`);
   }
 } finally {
   socket?.close();
