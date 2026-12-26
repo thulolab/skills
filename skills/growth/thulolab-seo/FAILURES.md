@@ -5,7 +5,7 @@ Each row passed the checks of its day. Observed on two sites, late 2026.
 | What happened | Why nobody saw it | What holds it now |
 |---|---|---|
 | 126 thin, overlapping pages dated the same day | rules looked at one page at a time | depth, boilerplate, duplicate text, overlap and pace rules |
-| 90 of 238 articles were shallow and about 50 statements were wrong | the depth rule counted words, older pages were exempt, one signed line vouched for all | a reading of each page by someone else, with evidence ([CONTENT.md](CONTENT.md#review-two-rounds)) |
+| 90 of 238 articles were shallow and about 50 statements were wrong | the depth rule counted words, older pages were exempt, one signed line vouched for all | a reading of each page by someone else, with evidence ([CONTENT.md](CONTENT.md#10-score-then-review)) |
 | Hundreds of pages held invented people | the model text had one, and the advice asked for a worked example | a name check, and a full reading for stories without a name |
 | Half of 47 new titles were wrong | they were chosen by judgement | evidence from the live results for each title |
 | Merged pages were still listed on home pages | the check looked for addresses, the lists held slugs | look for both |
