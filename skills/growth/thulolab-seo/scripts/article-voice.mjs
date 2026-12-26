@@ -7,14 +7,26 @@ const LESSON = [
 const LESSON_MAX = 4;
 const PACE_MAX = 14;
 const TWICE_MAX = 2;
+const JOINED_MIN = 0.45;
+const STOPS_MAX = 4;
+const PIECES_MAX = 4;
 
-export const checkVoice = (plain, fail) => {
+export const checkVoice = (plain, prose, fail) => {
   const count = (text) => (text.match(/[\p{L}\p{N}'’]+/gu) ?? []).length;
-  const own = plain.replace(/^(?:#|\||[-*] |\d+\. |\{\{(?!pray )).*$/gm, "").replace(/\{\{(?:q [^|}]*\||pray )|\}\}/g, "");
+  const lines = /^(?:#|\||[-*] |\d+\. |\{\{(?!pray )).*$/gm;
+  const own = plain.replace(lines, "").replace(/\{\{(?:q [^|}]*\||pray )|\}\}/g, "");
   const words = count(own);
   if (words < 200) return;
-  const pace = words / own.split(/(?<=[.!?:]["”]?)\s+/).filter((part) => /\p{Ll}/u.test(part)).length;
+  const sentences = own.split(/(?<=[.!?:]["”]?)\s+/).filter((part) => /\p{Ll}/u.test(part));
+  const pace = words / sentences.length;
   if (pace > PACE_MAX) fail("voice", `${pace.toFixed(1)} words in a sentence on average, the limit is ${PACE_MAX}. Say one thing at a time`);
+  const per = (marks) => (1000 * (marks ?? []).length) / words;
+  const stops = per(own.match(/;|:(?=\s+\p{Ll})/gu));
+  if (stops > STOPS_MAX) fail("voice", `${stops.toFixed(1)} semicolons and colons inside sentences in 1,000 words, the limit is ${STOPS_MAX}. Nobody hears a semicolon: start a new sentence, or join it with and, but or so`);
+  const pieces = per(prose.replace(lines, "").match(/(?<!\*)\*[^*\n]{3,}\*(?!\*)|\{\{q /g));
+  if (pieces > PIECES_MAX) fail("voice", `${pieces.toFixed(1)} pieces of the quotation picked out in 1,000 words, the limit is ${PIECES_MAX}. It is on the page already: tell what happened instead of going through its words`);
+  const joined = sentences.filter((part) => /\b(?:and|but|so)\b/i.test(part)).length / sentences.length;
+  if (per(own.match(/\bthe\b/gi)) > 10 && joined < JOINED_MIN) fail("voice", `${Math.round(100 * joined)}% of the sentences are joined with and, but or so, the least is ${100 * JOINED_MIN}%. It reads as separate statements, not as someone telling it`);
   const found = LESSON.flatMap((pattern) => own.match(pattern) ?? []);
   const rate = (1000 * found.length) / words;
   if (rate > LESSON_MAX) fail("voice", `sounds like a lesson: ${rate.toFixed(1)} remarks about the text in 1,000 words, the limit is ${LESSON_MAX}. Tell what happened instead of: ${[...new Set(found)].slice(0, 8).join(" | ")}`);

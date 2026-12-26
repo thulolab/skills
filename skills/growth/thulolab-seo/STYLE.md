@@ -13,7 +13,7 @@ Write for the ear. Someone tired has to follow it the first time, with nothing t
 >
 > After: "Jesus said this to people who worried about food and clothes. He wanted them to leave tomorrow alone for now. And he told them why they could rest. Their Father already knew what they needed."
 
-`check-article.mjs` refuses a page that sounds like a lesson, and one that nobody has listened to.
+`check-article.mjs` measures this: words in a sentence, remarks about the text, semicolons, pieces of the quotation picked out in italics, and in English the share of sentences joined with and, but or so. It also refuses a page nobody has listened to. An old page passed on the first two alone, because it explained the quotation piece by piece in short sentences. When a site already has many articles, list the ones that fail today and let that list only get shorter, so a new page cannot sound like the old ones.
 
 Then choose one approach for the reader's task. Keep the author's own words.
 

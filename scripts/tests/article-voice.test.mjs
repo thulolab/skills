@@ -10,6 +10,13 @@ test("an article that teaches instead of telling is refused", () => {
   assert.doesNotMatch(run(swap("See [pots]", Array.from({ length: 15 }, (_, i) => told.replace("somebody", "somebody " + i)).join("\n\n") + "\n\nSee [pots]")).out, /voice:/);
 });
 
+test("short sentences are not enough: statements, semicolons and picked-out words are refused", () => {
+  const page = (line) => swap("See [pots]", Array.from({ length: 15 }, (_, i) => line.replace("somebody", "somebody " + i)).join("\n\n") + "\n\nSee [pots]");
+  caught(page("The night was long. He asked for help. Then somebody came to the door. You can ask too. "), /voice: \d+% of the sentences are joined/);
+  caught(page("He was afraid; and he asked, and somebody came to the door, and the night went by. "), /voice: .*semicolons and colons/);
+  caught(page("He was afraid, and he said it, *if it be possible*, and somebody came to the door. "), /voice: .*pieces of the quotation/);
+});
+
 test("somebody new has to hear the page once and tell it back", () => {
   caught({ readings: (all) => { delete all["listener-1.json"]; } }, /no listener\*\.json/);
   caught({ readings: (all) => { all["listener-1.json"].by = "editor"; } }, /someone who has not worked on the page/);

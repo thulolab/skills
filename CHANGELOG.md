@@ -4,6 +4,7 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
+- **thulolab-seo**: the told voice is measured by three more things, set from pages an owner approved and pages they turned down: at least 45% of English sentences joined with and, but or so (approved 49 to 58, turned down 32 to 43), at most 4 semicolons or colons inside sentences, and at most 4 picked-out pieces of a quotation in 1,000 words. The first two limits alone let a turned-down page through.
 - **thulolab-website**: a site can hold back articles nobody has reviewed. Set `release.reviews` to the file that records reviews and `release.reviewedFrom` to the first day that needs one. An article with no review stays out of the build, sitemap, links and feeds past its date, and the rest of the site still deploys. A site that upgrades adds both keys; empty strings keep the old behaviour. `schedule.ts` exports `withDate`.
 - **thulolab-seo**: articles are told, not taught. `check-article.mjs` refuses a page with more than 4 remarks about the text in 1,000 words or more than 14 words in a sentence on average, and a page that nobody new has heard once and told back (`listener-*.json`). A reading level would not have caught the page that prompted this: it scored grade 3.
 - **thulolab-seo**: a page for readers with different needs has one contents list near the top, each part named in the reader's words and able to stand alone. `view-page.mjs --article` requires the list from four sections up, taps every entry, waits for a long scroll to end, and refuses a second list.

@@ -56,7 +56,7 @@ const short = (text) => (text.length > 90 ? text.slice(0, 87) + "..." : text);
 const quotes = [...body.matchAll(/(?:^>.*\n?)+/gm)].map((match) => match[0].replace(/^> ?/gm, "").trim());
 const prose = body.replace(/^>.*$/gm, "");
 const plain = prose.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "");
-checkVoice(plain, fail);
+checkVoice(plain, prose, fail);
 
 if (values.source.length) {
   const source = words(values.source.map((path) => readFileSync(path, "utf8").split("\n").map((line) => line.split("\t").at(-1)).join(" ")).join(" "));
