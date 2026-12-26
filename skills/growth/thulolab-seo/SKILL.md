@@ -15,7 +15,8 @@ Thresholds here are house defaults from two studio sites, dated December 2026. L
 |---|---|
 | "How do we show up in ChatGPT or Claude?", a monthly AI answer rerun | [AEO.md](AEO.md) |
 | "Do our pages cover our keywords?" | [COVERAGE.md](COVERAGE.md) |
-| Write or change a page | [CONTENT.md](CONTENT.md), then steps 1 to 3 below |
+| Write or change a page | [CONTENT.md](CONTENT.md), then [VERIFY.md](VERIFY.md), then steps 1 to 3 below |
+| "Is this article right?", "is it good enough?", check a finished draft | [VERIFY.md](VERIFY.md) |
 | Set up or change the checks on a site | [GATE.md](GATE.md), rule list in [RULES.md](RULES.md) |
 | Schedule pages, deploys, IndexNow, Bing | [PUBLISHING.md](PUBLISHING.md) |
 | A deploy went out, or the monthly technical pass | [LIVE.md](LIVE.md) |
@@ -27,7 +28,7 @@ Every site change climbs the rungs in order. A rung is passed when its command e
 
 1. **Staged.** The pre-commit hook runs the source rules on the staged pages and refuses a baseline that grew. While drafting, run only this rung.
 2. **Settled.** Once the text is final, run the site's whole `verify` command once: quoted source text, build, page checks, checklist coverage, the gate, unit tests, then the release-day build ([GATE.md](GATE.md#the-verify-command)). Read the counts: the gate must name a page count above zero.
-3. **Seen.** Open the changed pages at 1280 and 390 px wide, light and dark when the site has both. Nothing is wider than the viewport, and wide tables scroll inside their own box. Put the screenshots in the PR.
+3. **Seen.** `scripts/view-page.mjs` on the changed pages, then your own eyes on its pictures, dark too when the site has it. Put them in the PR.
 4. **Deployed.** After the owner merges, prove a production build ran for that commit, then `verify-live.mjs` exits 0 with every changed URL and a sentence from it ([LIVE.md](LIVE.md#right-after-a-deploy)).
 5. **Submitted.** Read the index job's log and find the URLs it sent. A green job with zero URLs is a failure ([PUBLISHING.md](PUBLISHING.md#index-submission)).
 6. **Indexed.** One to four weeks later, URL Inspection in Search Console and Bing's crawl date for the same URLs.
