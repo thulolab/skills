@@ -2,9 +2,14 @@
 
 Verified means the last command here prints it, for the exact text. Name every gap, and leave the page unpublished until it does. Then the owner decides; no agent approves publication.
 
-**The bar:** visitors average **9.25** and none is below 8, every visitor finishes their task, the editor gives 90 of 100 with no dimension below 3. **Aim for 10.** The script holds the bar and refuses a lower one. Never tell an editor or a visitor what passes.
+**The bar:** visitors average **9.25** and none is below 8, every visitor finishes their task, the editor gives 90 of 100 with no dimension below 3. **Aim for 10.** The script holds the bar and refuses a lower one. An editor or a visitor who knows what passes does not count.
 
-Everyone below is a fresh agent that did not write the page, under a name of its own. Each saves its own file in `readings/`; never write or change one for them. `text` is the output of `check-article.mjs --hash` on what they read.
+So run them in clean sessions and not as subagents, which are handed the owner's latest messages. From an empty folder that holds only what they may see:
+```bash
+claude -p --tools Read --allowedTools Read --setting-sources "" --strict-mcp-config --no-session-persistence < prompt.txt > reading.json
+```
+
+Everyone below is a fresh agent that did not write the page, under a name of its own. Each writes its own reading, saved unchanged in `readings/`. `text` is the output of `check-article.mjs --hash` on what they read.
 
 1. **Doctor.** At hand: the text quotations come from, the list of the site's pages, its articles, search for the reader's country, room for a fresh agent. If something is missing, say so first.
 2. **Draft rules.**
@@ -36,6 +41,6 @@ Everyone below is a fresh agent that did not write the page, under a name of its
    node <skill>/scripts/check-article.mjs article.md --record record.json --readings readings/ --source source.tsv --pages pages.tsv --archive content/blog
    ```
 
-Changed words start again at 2. Below the bar, make the changes the visitors named. Three rounds without a rise mean the idea is wrong and not the sentences: narrow the reader, split the page, or bring new material. Delete the copy with the planted mistakes, keep the readings, report the marks as they are.
+Changed words start again at 2. Below the bar, make the changes the visitors named. Let one visitor mark the live page and a ranking page too, so the number has something to stand beside. Three rounds without a rise mean the idea is wrong and not the sentences: narrow the reader, split the page, or bring new material. Delete the copy with the planted mistakes, keep the readings, report the marks as they are.
 
 A site people use, such as a game or a shop, also needs its own `verify` skill: `/pstack:create-verification-skill`.
