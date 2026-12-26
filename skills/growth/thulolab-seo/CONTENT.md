@@ -41,57 +41,30 @@ Components serve the reading: one look for quotations that body text never share
 
 ## Let a reader choose one section
 
-For a page with several independent needs, sketch the shortest routes before drafting. One reader wants an answer now, another wants one particular explanation and a third wants the resource again. Put a usable answer before the menu. Make the reusable part directly reachable. Do not make someone read a catalogue of miniature answers and then the same answers again.
+Readers who arrive with different needs each want one part. Observed on one page: readers who could go straight to their own part finished in two taps, and the length of the rest did not trouble them.
 
-Use a [table of contents](https://www.w3.org/WAI/WCAG22/Techniques/general/G64) for four or more main H2s (house rule), or earlier when readers arrive with different tasks. A short linear piece needs no empty menu. Generate it from the actual headings when rendering. Do not count page furniture, source notes in an aside or the menu's own name as chapters.
-
-```html
-<nav data-toc id="contents" aria-labelledby="contents-label">
-  <strong id="contents-label">On this page</strong>
-  <ol>
-    <li><a href="#missing-date">When the date is unknown</a></li>
-    <li><a href="#invitation">Copy the invitation</a></li>
-  </ol>
-</nav>
-<section>
-  <h2 id="missing-date" tabindex="-1">When the date is unknown</h2>
-  <p>Ask the venue for open dates before polling the team.</p>
-  <a href="#contents">Back to contents</a>
-</section>
-<section>
-  <h2 id="invitation" tabindex="-1">Copy the invitation</h2>
-  <p>Can you join us on [date] at [time and time zone]?</p>
-  <a href="#contents">Back to contents</a>
-</section>
-```
-
-- Render one visible named `nav[data-toc]` inside the article after the opening, before the first H2. Link once per main H2 in reading order. Use a stable unique ID on the heading or its section. Retain old fragments when changing a label. Put subtopics under H3. Prefer a short label that predicts the destination over a teaser.
-- At phone width show the list inline, with generous tap areas and a short route back. On wide screens the same list can sit beside the text if it fits. Keep it keyboard reachable, scrollable if tall, and clear of the article. Reserve scroll space for the site header. Test deep links without scripts.
-- Read each destination starting at its heading. It must make sense without the preceding paragraphs. Keep the relevant example, prayer, evidence or action there. Remove repeated invitations to the same finale. Keep a necessary warning or help route reachable before optional navigation.
-- If the page promises a copy, print or download action, make it work. Check the actual output includes context and attribution. Provide a manual fallback for unavailable clipboard access.
+- **One list, once.** `nav[data-toc]`, from four main H2s up, straight after the first paragraph, so a phone shows it on the first or second screen. The background story comes after it. On a wide screen it stands beside the text. A second or nested list made readers choose twice.
+- **Name each part in the reader's words.** "A friend has hurt me" is found. The same verse under "Five verses to keep" was not. Whatever is worth finding gets its own H2 and a stable id.
+- **Each part stands alone.** It holds its source with a reference, what happened, what the reader can say or do, and it tells how its story ends. Read one from the middle with nothing before it.
+- **Help gets its own entry,** with the numbers that work in the reader's country, and a link to it from the opening.
+- Copy, print and download buttons work, or are not there.
 
 ## Explain why a reader would choose this one
 
-When a section presents several options, make the difference visible before asking for a long read. Start with the decision or feeling, then the reference. A reader choosing between two similar passages should be able to tell which fits without opening both.
+For each verse, product or option, do three jobs in the order the material calls for.
 
-For each recommendation or verse, do three jobs in the order the material calls for.
+1. **Choice.** The situation that favours this one.
+2. **Context.** Read what stands around it, above all the lines after a comforting one. Name the detail that changes its meaning, and the hard line the reader will meet if they open the page themselves.
+3. **Use.** What to say, decide or do. A caption or a link away leaves the work to the reader.
 
-1. **Choice.** Name the situation that favors this item. “When a friend has hurt you” narrows a broad burden to a recognizable need. Avoid headings that could introduce any item in the set.
-2. **Context.** Read around the excerpt. Name one detail that changes its meaning and why it matters here. Check what comes immediately after a comforting line. A subsequent struggle can be exactly what the reader needs to know. Give any limit on the inferred promise beside the passage.
-3. **Application.** Show what the reader can say, decide or notice. A phrase to borrow, a concrete offer, or a contrast with the neighboring option can be enough. A generic caption, a repeated reassurance or a link away leaves the work to the reader.
-
-Swap two explanations. If both still work, go back to the sources. Read the shortest entry on its own and the longest one on a phone. Keep the explanation proportional to the real difficulty. A deliberately spare closing quotation can stand alone when the preceding text earns it.
-
-For a collection of three or more sibling `blockquote[data-scripture]` in one chapter, use a named `nav[data-choices]` with links to the following H3s in order. Keep each H3, quotation and explanation as siblings under the chapter. Supply distinct context and application in visible paragraphs or lists. Put this smaller selector inside the chapter, separate from the page contents. Give readers a route back. Do not add a second list to a linear essay.
+Swap two explanations. If both still fit, go back to the sources.
 
 ## Care
 
 Read it as that person on their worst day. Offer an immediate useful response in the reader's language. Hand them no hurt they did not bring. A safety line stands where it is needed, calm and complete. Keep to the strength of the source, and say what is uncertain. A situation with searches of its own gets its own page.
 
-End where the reader has what they came for. Omit an unrelated product pitch. Keep primary sources close to the claims.
+End where the reader has what they came for, with no product line after the ending. The site's own rules on outside links, translations and help numbers win over this page.
 
 ## Languages and batches
 
 A translation is written for that language's searches and read by a native reader. Before more than five pages, write two and have the owner read them; then read openings and endings side by side.
-
-On a long article with four or more main sections and at least three nested verse choices, put a named `nav[data-shortcuts]` before the first section. Link to each choice in the same order using the reader’s own situation. Keep these links separate from the H2 contents list. A reader looking for a specific hurt should never have to guess which generic collection hides it. Test discovery from the opening without naming the route.

@@ -55,12 +55,10 @@ test("a broken later jump, unnamed contents and duplicate destinations fail", op
   for (const issue of [/named nav/, /contents order/, /duplicate section id/, /tapping #pot/]) assert.match(result.out, issue);
 });
 
-test("a collection cannot pass with bare verses, a caption or repeated explanations", options, () => {
-  const choices = ["cost", "time", "people"];
-  const index = '<nav data-choices aria-label="Choose a passage">' + choices.map(id => `<a href="#${id}">${id}</a>`).join(" ") + "</nav>";
-  const parts = choices.map((id, i) => `<h3 id="${id}">${id}</h3><blockquote data-scripture>Verse</blockquote><p>Same idea</p>${i ? "<p>Same action</p>" : ""}`).join("");
-  const unlisted = '<h2 id="other">Elsewhere</h2>' + '<blockquote data-scripture>Text</blockquote>'.repeat(3);
-  const result = see(page('<h2 id="pick">Choose</h2>' + index + parts + unlisted + '<h2>Three</h2><h2>Four</h2>').replace(sections, ""), "--article", "--widths", "390");
+test("a second list of places is named, because readers had to choose twice", options, () => {
+  const places = '<a href="#a">A</a><a href="#b">B</a><a href="#c">C</a>';
+  const body = '<nav aria-label="First">' + places + '</nav><nav aria-label="Second">' + places + '</nav><p id="a">a</p><p id="b">b</p><p id="c">c</p>';
+  const result = see(page(body).replace(sections, ""), "--article", "--widths", "390");
   assert.equal(result.code, 1, result.out);
-  for (const fault of [/context and application: cost/, /reused explanation: people/, /collection a choice list: other/, /surface each situation/]) assert.match(result.out, fault);
+  assert.match(result.out, /2 lists of places on this page/);
 });
