@@ -93,3 +93,5 @@ End where the reader has what they came for. Omit an unrelated product pitch. Ke
 ## Languages and batches
 
 A translation is written for that language's searches and read by a native reader. Before more than five pages, write two and have the owner read them; then read openings and endings side by side.
+
+On a long article with four or more main sections and at least three nested verse choices, put a named `nav[data-shortcuts]` before the first section. Link to each choice in the same order using the reader’s own situation. Keep these links separate from the H2 contents list. A reader looking for a specific hurt should never have to guess which generic collection hides it. Test discovery from the opening without naming the route.

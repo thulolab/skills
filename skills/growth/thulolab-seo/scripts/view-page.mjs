@@ -166,7 +166,13 @@ try {
           if (quotes >= 3 && !indexed) faults.push("give the verse collection a choice list: " + h.id);
         }
       }
-      return { count: heads.length, nav: !!nav, faults, choices, links: links.map(link => link.hash).filter(hash => hash && document.getElementById(decodeURIComponent(hash.slice(1)))) };
+      const shortcuts = [...root.querySelectorAll("nav[data-shortcuts] a")].filter(visible);
+      if (articleMode && choices.length >= 3 && heads.length >= 4) {
+        if (shortcuts.length !== choices.length || shortcuts.some((a, i) => !a.innerText.trim() || a.hash !== choices[i] || !(a.compareDocumentPosition(heads[0]) & Node.DOCUMENT_POSITION_FOLLOWING))) {
+          faults.push("surface each situation before the first section in nav[data-shortcuts]");
+        }
+      }
+      return { count: heads.length, nav: !!nav, faults, choices, shortcuts: shortcuts.map(a => a.hash), links: links.map(link => link.hash).filter(hash => hash && document.getElementById(decodeURIComponent(hash.slice(1)))) };
     }, values.article);
     if (values.article) {
       expect(where, !inspect.missing, "article needs main or article");
@@ -174,12 +180,17 @@ try {
     }
     for (const fault of inspect.faults ?? []) expect(where, false, fault);
     const mainLinks = inspect.nav ? inspect.links : (inspect.links ?? []).slice(0, 1);
-    const targets = mainLinks.concat(inspect.choices ?? []);
+    const targets = mainLinks.concat(inspect.choices ?? [], inspect.shortcuts ?? []);
+    if (inspect.shortcuts?.length) {
+      await run(() => document.querySelector("nav[data-shortcuts]").scrollIntoView({block: "center", behavior: "instant"}));
+      await shot(name + "-menu");
+    }
     for (const [index, hash] of targets.entries()) {
       const choice = index >= mainLinks.length;
-      const jump = async (hash, toc, choice) => {
+      const shortcut = index >= mainLinks.length + (inspect.choices?.length ?? 0);
+      const jump = async (hash, toc, choice, shortcut) => {
         const root = document.querySelector("main article, article") ?? document.querySelector("main");
-        const link = [...root.querySelectorAll(choice ? "nav[data-choices] a" : toc ? "nav[data-toc] a" : "a")].find(a => a.hash === hash && a.getClientRects().length);
+        const link = [...root.querySelectorAll(shortcut ? "nav[data-shortcuts] a" : choice ? "nav[data-choices] a" : toc ? "nav[data-toc] a" : "a")].find(a => a.hash === hash && a.getClientRects().length);
         if (!link) return false;
         link.click();
         const deadline = performance.now() + 5000;
@@ -199,11 +210,11 @@ try {
         } while (performance.now() < deadline);
         return false;
       };
-      const inView = await run(jump, hash, inspect.nav, choice);
+      const inView = await run(jump, hash, inspect.nav, choice, shortcut);
       expect(where, inView, `tapping ${hash} does not reveal the destination`);
-      await shot(choice ? name + "-choice-" + (index - mainLinks.length + 1) : name + "-section" + (inspect.nav ? "-" + (index + 1) : ""));
+      if (!shortcut) await shot(choice ? name + "-choice-" + (index - mainLinks.length + 1) : name + "-section" + (inspect.nav ? "-" + (index + 1) : ""));
     }
-    if (inspect.nav || inspect.choices?.length) console.log(`${where}: checked ${mainLinks.length} contents links and ${inspect.choices.length} choices`);
+    if (inspect.nav || inspect.choices?.length) console.log(`${where}: checked ${mainLinks.length} contents links and ${inspect.choices.length} choices, ${inspect.shortcuts.length} shortcuts`);
   }
 } finally {
   socket?.close();
