@@ -30,9 +30,9 @@ Everyone below is a fresh agent that did not write the page, under a name of its
 
    `visitor-1.json`: `{ "by", "text", "mark", "task": { "scenario", "quote": "exact words", "outcome", "passed" }, "remember": "exact words", "send", "stop": [], "hurt": [], "missing": [], "changes": [] }`. Every mark on the final text counts.
 9. **Listener.** Someone new, in a clean session, gets the text as it would be spoken, without links or markup.
-   > Read this once, from the top, as if it were read aloud to you in bed at 1 am. You are tired and you cannot rewind. For each part with a heading, say in one plain sentence what you took from it. Then list, word for word, every sentence you needed to hear twice, or that sounded like a teacher explaining a text. Leave the list empty if there is none.
+   > You are [the moment this page is for]. A friend tells you this once, and you cannot go back. For each part with a heading, say in one plain sentence what you took from it. Then list, word for word, each sentence where you lost the thread. Only those where you really did: an empty list is a normal answer.
 
-   `listener-1.json`: `{ "by", "text", "twice": [], "retold": [{ "part", "said" }] }`. More than two in `twice`: rewrite those, and someone new listens.
+   `listener-1.json`: `{ "by", "text", "twice": [], "retold": [{ "part", "said" }] }`. More than two in `twice`: say those parts again, and someone new listens.
 10. **The person it is for.** Every type of page has to leave its reader with something. Print the question with the page in it, and give that and nothing else to someone new in a clean session.
    ```bash
    node <skill>/scripts/check-article.mjs article.md --ask

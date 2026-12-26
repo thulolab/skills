@@ -1,17 +1,21 @@
 # Edit for a point of view
 
-## Tell it, do not teach it
+## Say it, do not write it
 
-Write for the ear. Someone tired has to follow it the first time, with nothing to look back at.
+Say it the way you would to a friend sitting across the table who needs this now.
 
-- Short, plain sentences, joined with and, but and so. One thought in each.
-- Tell what happened, then what the reader can do. Leave out where it stands, what an old word meant, and what to notice, unless the story breaks without it.
+- Use the words you would really use out loud: contractions, a longer sentence when the thought is longer, a short one when it is not. Start from what they are dealing with. Someone tired must still follow it the first time.
+- Tell a story only if you would bring it up in that conversation, in your own words and not in a storybook voice. Leave out where it stands, what an old word meant, and what to notice.
+- When a reader trips on a sentence, say the whole part again from the start. Cutting it in two makes a school reader. Observed: a rule of "short, plain sentences, one thought in each" lost all three pairs of texts written from the same facts, by 18 votes to 0 among readers who did not know which rule was which.
+- To test the voice, let strangers choose between the page and someone saying the same thing. A mark out of ten does not work: observed, nearly every text got an 8, the one the owner rejected included.
 - When a check asks for a caveat, change the sentence until it is true and still simple. Do not add a second sentence that explains the first. One page had every fact right, a school reading level of 3, and nobody could follow it.
 - Put a link on words that are already there. "You can read more about this in" is a website talking.
 
-> Before: "This can sound like a scolding, and four verses earlier Jesus does scold them. To 'take thought' meant to be anxious, and 'evil' here means trouble."
+> A lesson: "To 'take thought' meant to be anxious, and 'evil' here means trouble."
 >
-> After: "Jesus said this to people who worried about food and clothes. He wanted them to leave tomorrow alone for now. And he told them why they could rest. Their Father already knew what they needed."
+> A storybook: "Three times he said that he did not know him. And when they had eaten, he asked a question."
+>
+> A person: "Somebody has a go, gets it wrong, and ten minutes later you notice they haven't said a word since. Don't go back to it, just carry on and play the next game in pairs so nobody has to answer alone."
 
 `check-article.mjs` measures this: words in a sentence, remarks about the text, semicolons, pieces of the quotation picked out in italics, and in English the share of sentences joined with and, but or so. It also refuses a page nobody has listened to. An old page passed on the first two alone, because it explained the quotation piece by piece in short sentences. When a site already has many articles, list the ones that fail today and let that list only get shorter, so a new page cannot sound like the old ones.
 

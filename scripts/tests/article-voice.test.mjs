@@ -80,6 +80,11 @@ test("the question names every part that needs an answer", () => {
   assert.doesNotMatch(stdout, /- Quiz/);
 });
 
+test("talking to somebody is not a lesson, and neither is a longer sentence", () => {
+  const talk = "They had a go, and ten minutes later you notice that they have not said a word since then. ";
+  assert.doesNotMatch(run(swap("See [pots]", Array.from({ length: 15 }, (_, i) => talk.replace("They", "Friend " + i)).join("\n\n") + "\n\nSee [pots]")).out, /voice:/);
+});
+
 test("somebody new has to hear the page once and tell it back", () => {
   caught({ readings: (all) => { delete all["listener-1.json"]; } }, /no listener\*\.json/);
   caught({ readings: (all) => { all["listener-1.json"].by = "editor"; } }, /someone who has not worked on the page/);

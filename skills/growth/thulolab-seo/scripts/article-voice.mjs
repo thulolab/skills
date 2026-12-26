@@ -1,11 +1,11 @@
 const LESSON = [
   /\b(?:one|two|three|four|five|a few|several) (?:verses?|lines?) (?:earlier|later|before|after|on)\b/gi,
   /\b(?:in|by|from|at|and) verses? \d+|\bvery next verse\b|\b(?:earlier|later) in (?:the|this|that) (?:same )?(?:psalm|chapter|letter|verse|book)\b|\bthe heading of\b/gi,
-  /\b(?:look at (?:the|what)|notice|note that|read (?:it|on|the|this|that|those|these) (?:again|once more|to|beside|with)|consider (?:the|how|what)|the order (?:is|of)|the point (?:is|of)|in other words|that is to say|this is why|it is worth)\b/gi,
+  /\b(?:look at (?:the|what)|(?<!\byou )notice|note that|read (?:it|on|the|this|that|those|these) (?:again|once more|to|beside|with)|consider (?:the|how|what)|the order (?:is|of)|the point (?:is|of)|in other words|that is to say|this is why|it is worth)\b/gi,
   /["“][^"”]{2,40}["”] (?:here )?(?:is an? (?:old|older) |means?\b|meant\b|is the right word|is asking|comes from|does(?:n['’]t| not) (?:have to )?mean)|\bin (?:Greek|Hebrew|Latin)\b|\bthe (?:Greek|Hebrew) (?:word|verb)\b|\bold English\b|\bhere means\b/gi,
 ];
 const LESSON_MAX = 4;
-const PACE_MAX = 14;
+const PACE_MAX = 20;
 const TWICE_MAX = 2;
 const JOINED_MIN = 0.45;
 const STOPS_MAX = 4;
@@ -19,7 +19,7 @@ export const checkVoice = (plain, prose, fail) => {
   if (words < 200) return;
   const sentences = own.split(/(?<=[.!?:]["”]?)\s+/).filter((part) => /\p{Ll}/u.test(part));
   const pace = words / sentences.length;
-  if (pace > PACE_MAX) fail("voice", `${pace.toFixed(1)} words in a sentence on average, the limit is ${PACE_MAX}. Say one thing at a time`);
+  if (pace > PACE_MAX) fail("voice", `${pace.toFixed(1)} words in a sentence on average, the limit is ${PACE_MAX}. Say it out loud and break it where you breathe`);
   const per = (marks) => (1000 * (marks ?? []).length) / words;
   const stops = per(own.match(/;|:(?=\s+\p{Ll})/gu));
   if (stops > STOPS_MAX) fail("voice", `${stops.toFixed(1)} semicolons and colons inside sentences in 1,000 words, the limit is ${STOPS_MAX}. Nobody hears a semicolon: start a new sentence, or join it with and, but or so`);
