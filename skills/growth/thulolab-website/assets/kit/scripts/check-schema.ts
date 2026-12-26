@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { CONFIG } from "../site/lib/site-config.ts";
 import { ROOT } from "../site/lib/paths.ts";
-import { listArticles, isReleased, today } from "../site/lib/release.ts";
+import { listArticles, isOut, today } from "../site/lib/release.ts";
 import { builtRoot } from "./lib/site-checks.ts";
 import { htmlFile, loadDocs, indexable } from "./lib/content-doc.ts";
 import { checkPage } from "./lib/schema-checks.ts";
@@ -19,7 +19,7 @@ function main(): number {
   }
   const docs = loadDocs(root);
   const day = today();
-  const articlePages = new Set(listArticles().filter((a) => a.meta.draft !== "yes" && isReleased(a.published, day)).map((a) => a.path));
+  const articlePages = new Set(listArticles().filter((a) => a.meta.draft !== "yes" && isOut(a, day)).map((a) => a.path));
   const rawProblems: string[] = [];
   let checked = 0;
   for (const [url, doc] of Object.entries(docs)) {

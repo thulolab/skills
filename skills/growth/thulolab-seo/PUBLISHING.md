@@ -4,6 +4,7 @@
 
 - A finished page that waits its turn carries `published: queue`. The scheduler gives each a date: file name order, language versions together, at most 8 a day counting pages already dated. The build refuses a page that still says queue.
 - Preview with `--dry-run`, then commit the dates. The daily build (`thulolab-website`, DEPLOY.md) publishes each page on its day.
+- With `release.reviews` set (`thulolab-website`, CONFIG.md), a dated page also waits for its review, and the rest of the site still deploys. A page that passes after its date gets a new one, so its date stays true.
 - Links to a page that is still waiting render as text and become links on its day.
 - Dates are true. A batch written today is spread over coming days, never back-dated.
 - A page tied to an app release is dated after that release. When the release slips, move the schedule with `shift-release --from <date> --days <n> --dry-run`, read the list, then run it.

@@ -4,7 +4,7 @@ import { join, relative, sep } from "node:path";
 import { CONFIG, envName, siteEnv } from "../../site/lib/site-config.ts";
 
 export const INPUT_DIRS = ["site", "src", "public", "content", "integrations", "patches", "tools/data", "scripts/lib", ...CONFIG.build.inputDirs];
-export const INPUT_FILES = ["site.config.json", "astro.config.mjs", "tsconfig.json", ".env", ".env.local", ".env.production", ".env.production.local", "package.json", "bun.lock", "tools/postbuild.mjs", "scripts/build.mjs", ...CONFIG.wrangler, ...CONFIG.postbuild, ...CONFIG.build.inputFiles];
+export const INPUT_FILES = ["site.config.json", "astro.config.mjs", "tsconfig.json", ".env", ".env.local", ".env.production", ".env.production.local", "package.json", "bun.lock", "tools/postbuild.mjs", "scripts/build.mjs", ...CONFIG.wrangler, ...CONFIG.postbuild, ...(CONFIG.release.reviews ? [CONFIG.release.reviews] : []), ...CONFIG.build.inputFiles];
 const ENV_INPUTS = [envName("DRAFTS"), ...CONFIG.build.envInputs];
 export const SKIP = new Set(["node_modules", "dist", ".astro", ".git", ".wrangler", ".logs", ".DS_Store"]);
 

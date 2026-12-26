@@ -37,6 +37,7 @@ export type SiteConfig = {
   postbuild: string[];
   rulesOff: Record<string, string>;
   sitemap: { layout: "single" | "by-language"; pageModule: string; skipImages: string[] };
+  release: { reviews: string; reviewedFrom: string };
   feeds: string[];
   style: { plugins: string[]; variants: string[]; classes: string[]; mailFiles: string[] };
   schema: { article: string[]; required: Record<string, string[]>; imageCuts: string[]; dateTimes: boolean; repeatedMeta: string[] };

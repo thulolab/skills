@@ -43,6 +43,8 @@ Environment variables, each `<envPrefix>_<NAME>`: `TODAY` (pin the release clock
 | `paths.public` | the folder of served source files |
 | `paths.content` | the folder of articles |
 | `paths.article` | empty when front matter names each `path`; otherwise the URL shape, `"/blog/{slug}/"`, with other languages in `<content>/<lang>/` |
+| `release.reviews` | the file whose keys are the articles that passed a review, `"seo/article-reviews.json"`. An article that is not in it stays out of the build, the sitemap, links and feeds, and the rest of the site still deploys. Empty: the date alone decides |
+| `release.reviewedFrom` | the first `published` day that needs a review, so pages already live stay. Set it to a day after the newest live article |
 | `frontMatter.fields` | the kit's field name to the site's, `{"title": "seo_title", "h1": "title"}` |
 | `frontMatter.required` | kit fields every article must fill |
 | `frontMatter.titleMax` | longest title in characters |

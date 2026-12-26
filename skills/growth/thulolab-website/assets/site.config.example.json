@@ -132,6 +132,10 @@
     "en",
     "es"
   ],
+  "release": {
+    "reviews": "",
+    "reviewedFrom": ""
+  },
   "sitemap": {
     "layout": "single",
     "pageModule": "",

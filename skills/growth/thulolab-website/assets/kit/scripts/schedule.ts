@@ -37,20 +37,19 @@ export function plan(articles: Listed[], from: string, perDay: number = MAX_PER_
   return out;
 }
 
+export function withDate(text: string, day: string, lang: string): string {
+  const set = (src: string, key: string, value: string, after: string) => {
+    const line = new RegExp("^" + key + ":.*$", "m");
+    return line.test(src) ? src.replace(line, () => key + ": " + value) : src.replace(new RegExp("^" + after + ":.*$", "m"), (prev) => prev + "\n" + key + ": " + value);
+  };
+  return set(set(set(text, "published", day, "path"), "updated", day, "published"), "updated_text", updatedText(day, lang), "updated");
+}
+
 export function schedule(root: string, from: string, dry = false, perDay: number = MAX_PER_DAY): [string, string][] {
   const planned = plan(listArticles(root), from, perDay);
   for (const [a, day] of planned) {
     if (dry) continue;
-    const text = readFileSync(a.file, "utf8");
-
-    const set = (src: string, key: string, value: string, after: string) => {
-      const line = new RegExp("^" + key + ":.*$", "m");
-      return line.test(src) ? src.replace(line, () => key + ": " + value) : src.replace(new RegExp("^" + after + ":.*$", "m"), (prev) => prev + "\n" + key + ": " + value);
-    };
-    let next = set(text, "published", day, "path");
-    next = set(next, "updated", day, "published");
-    next = set(next, "updated_text", updatedText(day, a.lang), "updated");
-    writeFileSync(a.file, next);
+    writeFileSync(a.file, withDate(readFileSync(a.file, "utf8"), day, a.lang));
   }
   return planned.map(([a, day]) => [a.path, day]);
 }

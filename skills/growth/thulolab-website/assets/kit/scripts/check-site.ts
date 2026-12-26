@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { CONTENT, PUBLIC, ROOT, ORIGIN } from "../site/lib/paths.ts";
-import { listArticles, isReleased, today } from "../site/lib/release.ts";
+import { listArticles, isOut, today } from "../site/lib/release.ts";
 import { unescapeHtml } from "../site/lib/py-text.ts";
 import { htmlFile, loadDocs, indexable, type Doc } from "./lib/content-doc.ts";
 import { discoveryErrors, headErrors, headerErrors, idErrors, linkErrors, manifestErrors, srcsetErrors } from "./lib/site-rules.ts";
@@ -139,12 +139,12 @@ function main(): number {
   const pages = Object.entries(docs);
   const day = today();
   const articles = listArticles();
-  const held = articles.filter((a) => a.meta.draft !== "yes" && !isReleased(a.published, day));
-  const released = articles.filter((a) => a.meta.draft !== "yes" && isReleased(a.published, day));
+  const held = articles.filter((a) => a.meta.draft !== "yes" && !isOut(a, day));
+  const released = articles.filter((a) => a.meta.draft !== "yes" && isOut(a, day));
   const heldPaths = new Set(held.map((a) => a.path));
 
   for (const a of held) {
-    if (existsSync(htmlFile(root, a.path))) problems.push(a.path + ": held page (published " + a.published + ") was built before its date.");
+    if (existsSync(htmlFile(root, a.path))) problems.push(a.path + (a.reviewed ? ": held page (published " + a.published + ") was built before its date." : ": was built, and " + CONFIG.release.reviews + " has no review of it."));
   }
   for (const a of released) {
     if (!existsSync(htmlFile(root, a.path))) problems.push(a.path + ": released page (published " + a.published + ") is not built.");

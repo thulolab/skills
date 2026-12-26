@@ -27,6 +27,19 @@ export interface Listed {
   updated: string;
   file: string;
   meta: Record<string, string>;
+  reviewed: boolean;
+}
+
+export const isOut = (article: Listed, now: string = today()): boolean => article.reviewed && isReleased(article.published, now);
+
+function reviewGate(root: string): (rel: string, published: string) => boolean {
+  const { reviews, reviewedFrom } = CONFIG.release;
+  if (!reviews) return () => true;
+  if (!ISO.test(reviewedFrom)) throw new Error("release.reviewedFrom in site.config.json must be YYYY-MM-DD: the day from which an article needs a review to go live.");
+  const file = resolve(root, reviews);
+  if (!existsSync(file)) throw new Error(reviews + " does not exist in " + root + ", so no review can be read. Set release.reviews in site.config.json to the file that records them.");
+  const passed = JSON.parse(readFileSync(file, "utf8"));
+  return (rel, published) => (ISO.test(published) && published < reviewedFrom) || Object.hasOwn(passed, rel);
 }
 
 export function frontMatter(text: string): Record<string, string> {
@@ -74,7 +87,8 @@ export function articleMeta(raw: Record<string, string>, slug: string, folderLan
 }
 
 export function listArticles(root: string = ROOT): Listed[] {
-  return articleFiles(root).map(({ file, slug, lang }) => {
+  const reviewed = reviewGate(root);
+  return articleFiles(root).map(({ file, rel, slug, lang }) => {
     const meta = articleMeta(frontMatter(readFileSync(file, "utf8")), slug, lang);
     return {
       lang: meta.lang ?? "en",
@@ -84,12 +98,13 @@ export function listArticles(root: string = ROOT): Listed[] {
       updated: meta.updated ?? meta.published ?? "",
       file,
       meta,
+      reviewed: reviewed(rel, meta.published ?? ""),
     };
   });
 }
 
 export function heldArticles(root: string = ROOT, now: string = today()): Listed[] {
-  return listArticles(root).filter((a) => !isReleased(a.published, now));
+  return listArticles(root).filter((a) => !isOut(a, now));
 }
 
 export function urlOf(article: Listed): string {
@@ -107,7 +122,7 @@ export function heldUrls(root: string = ROOT, now: string = today()): Set<string
 export function releasedSince(state: Record<string, { lastmod: string }>, root: string = ROOT, now: string = today()): Map<string, string> {
   const recorded = Object.values(state).reduce((newest, entry) => (entry.lastmod > newest ? entry.lastmod : newest), "");
   if (!recorded || recorded >= now) return new Map();
-  return new Map(listArticles(root).filter((a) => isReleased(a.published, now) && a.published > recorded && !state[a.path]).map((a) => [a.path, a.published]));
+  return new Map(listArticles(root).filter((a) => isOut(a, now) && a.published > recorded && !state[a.path]).map((a) => [a.path, a.published]));
 }
 
 const TARGET = /<a\s[^>]*?href="([^"#?]+)/g;
