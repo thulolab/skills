@@ -32,6 +32,7 @@ test("a heading nobody searches and a question nobody answers are refused", () =
 test("a page is not a list of typed questions", () => {
   const ask = (mark) => Array.from({ length: 6 }, (_, index) => `${mark} How often do I water pot ${index + 1}?\n\nWhen it feels light.\n\n`).join("");
   caught(swap("See [pots]", ask("##") + "See [pots]"), /parts have a question for a title/);
+  assert.doesNotMatch(run(swap("See [pots]", ask("##").replace(/How often do I water pot (\d)\?/g, "When you water pot $1") + "See [pots]")).out, /parts have a question for a title/);
   assert.doesNotMatch(run(swap("See [pots]", "## Questions people ask\n\n" + ask("###") + "See [pots]")).out, /parts have a question for a title/);
 });
 

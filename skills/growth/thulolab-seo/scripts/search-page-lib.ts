@@ -93,7 +93,7 @@ export function researchProblems(research: Research, path: string, text: string)
   for (const item of wanted) {
     if (item in covered ? !text.includes(covered[item]) || covered[item].length < 15 : (skipped[item] ?? "").trim().length < 25) out.push(item in covered ? `covered says the article answers "${item}", but those words are not in it` : `people are shown "${item}" and the article does not say where it answers it. Write it in and quote it in covered, or say in skipped why not`);
   }
-  const parts = headingsOf(text.replace(/^### .*$/gm, "")), asks = parts.filter(isQuestion), few = Math.max(QUESTION_PARTS, Math.floor(parts.length / 4));
+  const parts = headingsOf(text.replace(/^### .*$/gm, "")), asks = parts.filter((part) => isQuestion(part) && (part.endsWith("?") || !/^(?:when|cuando) /i.test(part))), few = Math.max(QUESTION_PARTS, Math.floor(parts.length / 4));
   if (asks.length > few) out.push(`${asks.length} of ${parts.length} parts have a question for a title, so the page reads like a list of searches. Keep ${few}, name the others with a search that is not a question, and answer those questions at the end`);
   for (const { text: question } of searches.filter((one) => one.kind === "people-also-ask" && one.text in covered && text.includes(covered[one.text]))) {
     const answers = answerTo(question, text), direct = answers.find((one) => one.includes(covered[question]));

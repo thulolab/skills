@@ -28,15 +28,17 @@ A volume comes from a keyword tool you opened today. **Done when** you can say w
 
 Each question and topic from step 1 that helps this reader becomes a part, or a passage in one. So does what no ranking page offers and people clearly need: the words to say, the thing to do tonight.
 
-Word each heading like the search it answers, as long as it is true of the part:
+Say each heading to the reader, and keep the search's main words in it:
 
-| Nobody types | People type |
-|---|---|
-| It was a hard year | Bible verses for hard times, after a hard year |
-| Somebody is missing | Bible verses for grief at New Year |
-| For the two of us | A New Year Bible verse for couples |
+| Nobody types | Sounds like a search box | Use |
+|---|---|---|
+| It was a hard year | Bible verses for hard times | If you had a lot of hard times this year |
+| Somebody is missing | Bible verses for grief at New Year | When New Year comes with grief |
+| What comes next | Bible verses about fear of the future | When you fear the future |
 
-One item under it means the singular: "A verse about waiting", not "Verses". At least one heading is a question people ask. The reader's own moment goes into the first line below the heading, not into the heading.
+The page title keeps the search as people type it. `search-page.ts` still has to find the search in each heading.
+
+One item under it means the singular: "A verse about waiting", not "Verses". At least one heading is a question people ask. The scene itself goes into the first line below the heading. If that line starts by repeating the heading, change the line.
 
 ### Get quoted under People also ask
 
