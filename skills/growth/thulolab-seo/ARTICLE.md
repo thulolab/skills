@@ -12,6 +12,8 @@ Open the search in a browser, in the country and language of the reader: `https:
 { "listings": [{ "title": "", "url": "", "text": "the lines under the link" }], "questions": ["People also ask"], "related": ["People also search for"], "answer": ["each topic of the AI answer, in a few words"] }
 ```
 
+Copy each address from the link itself: the line Google shows above a title is shortened and leads nowhere. Open the questions under People also ask, one after the other, because more appear, and note which pages Google names under its answers.
+
 Leave out ads, social posts and the site's own page. `answer` is `[]` when there was none. When Google asks whether you are a robot, stop there: never solve or go around it. Use a copy you read today, or another search engine set to the same country, and say which in `learned`. Never fill the file from memory.
 
 Then collect Google's suggestions, the queries the page is already shown for, and the headings of at least three pages that rank:
@@ -36,6 +38,17 @@ Word each heading like the search it answers, as long as it is true of the part:
 
 One item under it means the singular: "A verse about waiting", not "Verses". At least one heading is a question people ask. The reader's own moment goes into the first line below the heading, not into the heading.
 
+### Get quoted under People also ask
+
+Nobody can mark a page for that box, and FAQ markup has not been shown since May 2026. Google writes or picks an answer and names pages that already rank for the search. Observed December 2026: under "Which verse to read at the turn of the year?" it named three pages from the first results page. So rank first, and make the answer easy to lift:
+
+1. Each question that fits this reader gets a heading that asks it in their words. It heads a part of the page when it deserves one. A small one goes into the questions at the end.
+2. The first paragraph below answers it, in 60 words at most, and makes sense to someone who sees nothing else. Name the thing: "Read Psalm 90, because", not "There are several". The moment and the story come after it.
+3. The same answer stands for near copies of the question. Never build a page, or a second answer, for a variation: Google counts that as spam.
+4. Skip with a reason what belongs to another page.
+
+Check that nothing shuts you out: no `nosnippet`, `max-snippet:-1`, and in Search Console under Settings, Search generative AI, the site is included. Four weeks after the page is live, open the question again and note who is named.
+
 **Done when** the list of headings alone shows a stranger where their own answer is.
 
 ## 3. Open with the context
@@ -48,7 +61,7 @@ The first part answers the title's question with its story: what was going on, w
 
 Put the notes away and say it to the friend who needs it ([STYLE.md](STYLE.md)). Each part:
 
-1. **Their moment**, in one or two sentences. "You brush your teeth, and there it all is again."
+1. **Their moment**, in one or two sentences. Under a heading that asks a question, the answer comes before it. "You brush your teeth, and there it all is again."
 2. **The source**, exact, copied from the text file and not from memory.
 3. **What was going on**, in your own words, with what the lines around it change.
 4. **What it means for them**, and no more than the source says. A promise made about a land is not a promise about their job.
@@ -68,12 +81,14 @@ Run step 1's command again with only `article.md`, `--record` and `--lang`. It p
 
 ## 6. Let others judge
 
-The writer is the worst judge. Follow [VERIFY.md](VERIFY.md) with fresh readers, or the site's own review with the same people: one opens the sources, one listens once, one comes with the question. Each gets the page and their question, and nothing about how it was made.
+The writer is the worst judge. Follow [VERIFY.md](VERIFY.md) with fresh readers, or the site's own review with the same people: one opens the sources and counts whatever the title, the text and the pictures promise, one listens once, one comes with the question. Each gets the page and their question, and nothing about how it was made.
 
-Then compare. Give a fresh judge this page and one the owner approved, unnamed and in either order:
+Correct what they found, then have new readers check the corrected page: a correction can be wrong too.
 
-> Two pages from one site, for different searches. For each: what did it give you that you could use tonight? Where did you skim? Which one would you send to a friend, and which feels put together? Quote the exact words behind each answer.
+Then compare. Give a fresh judge this page and one the owner approved, unnamed, twice in each order:
 
-**Done when** nobody found a wrong fact, and the judge did not find it thinner, colder or more put together than the approved page. Otherwise say the named parts again from the start, and ask someone new. After three rounds without progress the material is missing, not the wording: go back to step 1.
+> Two pages from one site, for different searches. For each: what did it give you that you could use tonight? Where did you skim? Quote the exact words behind each answer. Then: which one helps its reader more, which one sounds more like a person talking, and which one sounds more as if it was assembled for a search engine?
+
+**Done when** nobody found a wrong fact, and the judges did not find it less useful, less spoken or more assembled than the approved page. Otherwise say the named parts again from the start, and ask someone new. After three rounds without progress the material is missing, not the wording: go back to step 1.
 
 Then show the owner the rendered page, with what is still unproven. They decide what goes live.

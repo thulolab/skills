@@ -1,4 +1,4 @@
-export const RANKING_MIN = 3, LISTINGS_MIN = 5, FRESH_DAYS = 30, OWN_SHARE = 0.2, SEARCH_COVERED = 0.6, HEADING_COVERED = 0.5;
+export const RANKING_MIN = 3, LISTINGS_MIN = 5, FRESH_DAYS = 30, OWN_SHARE = 0.2, SEARCH_COVERED = 0.6, HEADING_COVERED = 0.5, QUESTION_COVERED = 0.75, ANSWER_WORDS = 60;
 export const KINDS = ["search-console", "volume", "autocomplete", "people-also-ask", "related"] as const;
 export type Search = { text: string; kind: (typeof KINDS)[number]; count?: number };
 export type Ranking = { url: string; title: string; headings: string[] };
@@ -36,6 +36,14 @@ export function searchFor(heading: string, searches: Search[], query: string): S
     const enough = asked.length > 0 && hit >= (asked.length <= 2 ? asked.length : asked.length * SEARCH_COVERED) && shared(own, asked) > 0 && shared(subject, asked) >= subject.length * HEADING_COVERED;
     return { search, score: enough ? hit / asked.length + shared(own, asked) / own.length + (isQuestion(heading) && isQuestion(search.text) ? 0.5 : 0) : 0 };
   }).filter((one) => one.score > 0).sort((a, b) => b.score - a.score || (b.search.count ?? 0) - (a.search.count ?? 0))[0]?.search;
+}
+
+export function answerTo(question: string, text: string): string[] {
+  const asked = words(question), blocks = text.replace(/^\{\{\/?faq\}\}$/gm, "").split(/\n[ \t]*\n/).map((block) => block.trim());
+  return blocks.flatMap((block, i) => {
+    const heading = /^#{2,3} (.+)$/.exec(block)?.[1];
+    return heading && isQuestion(heading) && shared(asked, words(heading)) >= asked.length * QUESTION_COVERED ? [blocks[i + 1] ?? ""] : [];
+  });
 }
 
 const FURNITURE = /comment|comentario|coment[aá]rio|commentaire|kommentar|commento|komentarz|respuesta|cancel|newsletter|bolet[ií]n|subscri|suscr|sign up|share|related|relacionad|trending|popular|recient|recent|author|autor|transcript|video|podcast|download|descarga|categor|sidebar|search|buscar|free |gratis|copyright|©|software|giving|church|iglesia/i;
@@ -84,6 +92,12 @@ export function researchProblems(research: Research, path: string, text: string)
   const covered = research.covered ?? {}, skipped = research.skipped ?? {}, wanted = expected(research, text);
   for (const item of wanted) {
     if (item in covered ? !text.includes(covered[item]) || covered[item].length < 15 : (skipped[item] ?? "").trim().length < 25) out.push(item in covered ? `covered says the article answers "${item}", but those words are not in it` : `people are shown "${item}" and the article does not say where it answers it. Write it in and quote it in covered, or say in skipped why not`);
+  }
+  for (const { text: question } of searches.filter((one) => one.kind === "people-also-ask" && one.text in covered && text.includes(covered[one.text]))) {
+    const answers = answerTo(question, text), direct = answers.find((one) => one.includes(covered[question]));
+    if (!answers.length) out.push(`People also ask shows "${question}", and no heading in the article asks it. Give it one, in the text or in the questions at the end`);
+    else if (!direct || /^(?:\{\{|>|!|[-*] |\d+\. )/.test(direct)) out.push(`the answer to "${question}" has to stand in the first paragraph under its heading, so that it can be shown on its own`);
+    else if (direct.split(/\s+/).length > ANSWER_WORDS) out.push(`the answer to "${question}" has ${direct.split(/\s+/).length} words, Google shows about ${ANSWER_WORDS}. Answer first, then tell the rest`);
   }
   for (const heading of Object.keys(own)) if (!headings.includes(heading)) out.push(`own names "${heading}", which is not a heading in the article`);
   const unsearched = headings.filter((heading) => !searchFor(heading, searches, research.query ?? ""));

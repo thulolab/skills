@@ -10,6 +10,10 @@ Each row passed the checks of its day. Observed on two sites, late 2026.
 | Half of 47 new titles were wrong | they were chosen by judgement | evidence from the live results for each title |
 | Headings read warmly and nobody searches for them ("It was a hard year") | the title was compared with the results page, the headings were not | `search-page.ts`: each heading matches a recorded search |
 | A rewrite missed peace, hope and a new month, which the whole results page was about | nobody listed what Google shows for the search | `search-page.ts` names each question, related search and topic the article does not mention |
+| The page answered People also ask questions somewhere in the middle of a story, and Google named other pages | "covered" only meant that the words were on the page | `search-page.ts`: the question is a heading and its first paragraph answers it in 60 words |
+| Titles promised 21 and pictures 20 on pages that showed 23 | verses were added after the title and the card were made | `check-article.mjs`: `count`. No number on a picture |
+| A viewer reported faults on pages that were fine | it was given the wrong build folder and looked at "not found" | `view-page.mjs`: a missing page is named as missing |
+| Judges called whichever page came first "put together", four times out of four | the word can be praise or blame, and the order decided | ARTICLE.md step 6: plain questions, both orders |
 | Two verses stood on top of each other and readers lost the thread | each quotation was correct on its own | the `quotes` rule in `check-article.mjs` |
 | Rewritten pages came out as thin as before | every step had a rule, the order of work was in nobody's hands | [ARTICLE.md](ARTICLE.md) and the comparison with an approved page |
 | Merged pages were still listed on home pages | the check looked for addresses, the lists held slugs | look for both |

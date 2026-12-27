@@ -114,6 +114,11 @@ for (const block of body.split(/\n[ \t]*\n/).map((part) => part.trim()).filter((
 }
 const blocks = body.split(/\n[ \t]*\n/).map((part) => part.trim()).filter(Boolean);
 for (const [index, block] of blocks.entries()) if (index && block.startsWith(">") && blocks[index - 1].startsWith(">")) fail("quotes", `two quotations with nothing between them: "${short(block.replace(/^> ?/gm, "").replace(/\s+/g, " "))}". Say in a line of your own who it is for or what it adds, join parts of one passage, or make a list to pick from`);
+const cited = quotes.filter((quote) => quote.split("\n").filter((line) => line.trim()).length > 1).length;
+for (const name of ["title", "seo_title"]) {
+  const promised = /(?<![\d:.,-])(\d{1,3}) (?:\p{L}+ ){0,2}?(?:verses|quotes|quotations|sayings|versículos|citas|citações|versets|citations|versetti|citazioni|wersetów|cytatów|verser|citat|bibelverse|zitate)(?!\p{L})/iu.exec(field(name))?.[1];
+  if (promised && Number(promised) !== cited) fail("count", `${name} promises ${promised} and the page shows ${cited} with a source. Correct it, also in the text and on every picture`);
+}
 if (longest > 5) fail("rhythm", `quotation, one comment, quotation, one comment, ${longest} times in a row. Lead into some, pair two, leave one alone`);
 
 const labels = [...prose.matchAll(/^\*\*(.+?)\*\*/gm)].map((match) => words(match[1]));

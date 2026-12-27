@@ -75,6 +75,10 @@ try {
     const name = (path.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "home") + "-" + width;
     errors.length = 0;
     await send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
+    if (!remote && !find(path)) {
+      expect(where, false, `no such page in ${from}, so nothing was looked at. Pass the folder that holds the site's index.html`);
+      continue;
+    }
     let timer;
     const ready = new Promise((done, fail) => ((loaded = done), (timer = setTimeout(() => fail(new Error(where + " did not load in 20 seconds")), 20000))));
     await send("Page.navigate", { url: base + path });

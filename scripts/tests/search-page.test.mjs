@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { caught, run, swap } from "./article-fixture.mjs";
 import { searchFor } from "../../skills/growth/thulolab-seo/scripts/search-page-lib.ts";
 
+const droop = swap("See [pots]", "## Why is my basil drooping?\n\nToo much water. Lift the pot, and if it is heavy, wait.\n\nSee [pots]");
 const part = (heading) => swap("See [pots]", `## ${heading}\n\nLift the pot first.\n\nSee [pots]`);
 
 test("an article nobody researched is refused", () => {
@@ -22,7 +23,9 @@ test("a heading nobody searches and a question nobody answers are refused", () =
   caught(part("A sad little pot"), /search page: nobody searches for "A sad little pot"/);
   const searches = [{ text: "grow basil indoors", kind: "volume", count: 900 }, { text: "why is my basil drooping", kind: "people-also-ask" }];
   caught({ page: { searches } }, /search page: people are shown "why is my basil drooping"/);
-  assert.doesNotMatch(run({ page: { searches, covered: { "why is my basil drooping": "Wet roots can rot." } } }).out, /search page:/);
+  assert.doesNotMatch(run({ page: { searches, covered: { "why is my basil drooping": "Too much water." } }, ...droop }).out, /search page:/);
+  caught({ page: { searches, covered: { "why is my basil drooping": "Wet roots can rot." } } }, /no heading in the article asks it/);
+  caught({ page: { searches, covered: { "why is my basil drooping": "Too much water." } }, ...swap("See [pots]", "## Why is my basil drooping?\n\nYou come home and there it hangs.\n\nToo much water.\n\nSee [pots]") }, /first paragraph under its heading/);
   caught({ page: { searches, covered: { "why is my basil drooping": "It wants a bigger pot." } } }, /those words are not in it/);
 });
 

@@ -28,6 +28,8 @@ test("writing that readers left at is named", () => {
   caught(swap("Water basil when", "This guide covers basil. Water basil when"), /opening: talks about the page/);
   caught(swap("Water basil when", "Read 1:2, 3:4 and 5:6 first. Water basil when"), /opening: packs three or more references/);
   caught(swap("See [pots]", "In one study, basil liked music. See [pots]"), /evidence: an unnamed study/);
+  caught(swap("How to Grow Basil on a Windowsill", "7 Quotes on Growing Basil"), /count: title promises 7 and the page shows 1/);
+  assert.equal(run(swap("How to Grow Basil on a Windowsill", "1 Quotes on Growing Basil")).code, 0);
   caught(swap("[pots](/pots/)", "pots ([more on pots](/pots/))"), /links: dropped into brackets/);
   caught(swap("See [pots]", Array.from({ length: 6 }, (_, index) => `> Basil likes warm feet and a dry collar.\n>\n> Garden Book, page 12\n\nComment number ${index} here.`).join("\n\n") + "\n\nSee [pots]"), /rhythm: quotation, one comment/);
 });

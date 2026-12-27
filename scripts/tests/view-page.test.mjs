@@ -62,3 +62,11 @@ test("a second list of places is named, because readers had to choose twice", op
   assert.equal(result.code, 1, result.out);
   assert.match(result.out, /2 lists of places on this page/);
 });
+
+test("a page that is not in the folder is named as missing, not as faulty", options, () => {
+  const folder = mkdtempSync(join(tmpdir(), "wrong-folder-"));
+  const { status, stdout, stderr } = spawnSync("node", [script, folder, "/basil/", "--article", "--out", join(folder, "out"), "--widths", "390"], { encoding: "utf8" });
+  assert.equal(status, 1, stdout + stderr);
+  assert.match(stdout + stderr, /no such page in/);
+  assert.doesNotMatch(stdout + stderr, /visible h1/);
+});
