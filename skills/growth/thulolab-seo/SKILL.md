@@ -19,7 +19,8 @@ Thresholds here are house defaults from two studio sites, dated December 2026. L
 | Plan upcoming demand, research keywords or schedule seasonal content | [FORECAST.md](FORECAST.md), then [COVERAGE.md](COVERAGE.md) |
 | "Do our pages cover our keywords?" | [COVERAGE.md](COVERAGE.md) |
 | Edit voice, structure or originality | [STYLE.md](STYLE.md), then [VERIFY.md](VERIFY.md) |
-| Write or change a page | [CONTENT.md](CONTENT.md), then [VERIFY.md](VERIFY.md), then steps 1 to 3 below |
+| Write, rewrite or deepen an article | [ARTICLE.md](ARTICLE.md), its six steps in order, with [CONTENT.md](CONTENT.md) for judgement |
+| Change another kind of page | [CONTENT.md](CONTENT.md), then [VERIFY.md](VERIFY.md), then steps 1 to 3 below |
 | "Is this article right?", "is it good enough?", check a finished draft | [VERIFY.md](VERIFY.md) |
 | Set up or change the checks on a site | [GATE.md](GATE.md), rule list in [RULES.md](RULES.md) |
 | Schedule pages, deploys, IndexNow, Bing | [PUBLISHING.md](PUBLISHING.md) |

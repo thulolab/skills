@@ -8,6 +8,10 @@ Each row passed the checks of its day. Observed on two sites, late 2026.
 | 90 of 238 articles were shallow and about 50 statements were wrong | the depth rule counted words, older pages were exempt, one signed line vouched for all | a reading of each page by someone else, with evidence ([CONTENT.md](VERIFY.md)) |
 | Hundreds of pages held invented people | the model text had one, and the advice asked for a worked example | a name check, and a full reading for stories without a name |
 | Half of 47 new titles were wrong | they were chosen by judgement | evidence from the live results for each title |
+| Headings read warmly and nobody searches for them ("It was a hard year") | the title was compared with the results page, the headings were not | `search-page.ts`: each heading matches a recorded search |
+| A rewrite missed peace, hope and a new month, which the whole results page was about | nobody listed what Google shows for the search | `search-page.ts` names each question, related search and topic the article does not mention |
+| Two verses stood on top of each other and readers lost the thread | each quotation was correct on its own | the `quotes` rule in `check-article.mjs` |
+| Rewritten pages came out as thin as before | every step had a rule, the order of work was in nobody's hands | [ARTICLE.md](ARTICLE.md) and the comparison with an approved page |
 | Merged pages were still listed on home pages | the check looked for addresses, the lists held slugs | look for both |
 | An emergency paragraph at the top frightened two of two test readers | a safety rule was added without a reader | a visitor reads every new rule at work, and `check-article.mjs` looks at the opening |
 | Held pages broke rules on their release day | held pages are not built today | the release-day build in verify |

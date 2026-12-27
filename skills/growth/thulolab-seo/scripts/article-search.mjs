@@ -1,5 +1,7 @@
 import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { FRESH_DAYS, researchProblems } from "./search-page-lib.ts";
 
 const text = value => typeof value === "string" && value.trim();
 const domain = value => {
@@ -28,7 +30,16 @@ const checkExperiment = (plan, fail, inText) => {
   else if (JSON.parse(result.stdout).end >= plan.start) fail("experiment", "the baseline must precede the change");
 };
 
-export const checkSearch = (search, fail, inText) => {
+const checkPage = (search, fail, article) => {
+  if (!text(search.page) || !existsSync(search.page)) return fail("search page", "nobody recorded what the results page shows. Make it with search-page.ts and name the file in search.page");
+  const research = JSON.parse(readFileSync(search.page, "utf8"));
+  const age = (Date.now() - Date.parse(research.on)) / 86400000;
+  if (!(age >= 0 && age <= FRESH_DAYS + 1)) fail("search page", `the research is dated ${research.on}, it must be from the last ${FRESH_DAYS} days`);
+  for (const problem of researchProblems(research, research.path, article)) fail("search page", problem);
+};
+
+export const checkSearch = (search, fail, inText, article) => {
+  checkPage(search, fail, article);
   checkExperiment(search.experiment ?? {}, fail, inText);
   const ranking = Array.isArray(search.ranking) ? search.ranking : [];
   const hosts = ranking.filter(row => text(row?.title)).map(row => domain(row.site)).filter(Boolean);

@@ -112,6 +112,8 @@ for (const block of body.split(/\n[ \t]*\n/).map((part) => part.trim()).filter((
   longest = Math.max(longest, beat);
   before = kind;
 }
+const blocks = body.split(/\n[ \t]*\n/).map((part) => part.trim()).filter(Boolean);
+for (const [index, block] of blocks.entries()) if (index && block.startsWith(">") && blocks[index - 1].startsWith(">")) fail("quotes", `two quotations with nothing between them: "${short(block.replace(/^> ?/gm, "").replace(/\s+/g, " "))}". Say in a line of your own who it is for or what it adds, join parts of one passage, or make a list to pick from`);
 if (longest > 5) fail("rhythm", `quotation, one comment, quotation, one comment, ${longest} times in a row. Lead into some, pair two, leave one alone`);
 
 const labels = [...prose.matchAll(/^\*\*(.+?)\*\*/gm)].map((match) => words(match[1]));
@@ -159,7 +161,7 @@ const sentences = [...metadata, ...plain.split("\n").flatMap((line) => line.repl
 if (values.record) {
   const record = JSON.parse(readFileSync(values.record, "utf8"));
   const inText = (quote) => typeof quote === "string" && quote.trim().length > 11 && body.includes(quote);
-  checkSearch(record.search ?? {}, fail, inText);
+  checkSearch(record.search ?? {}, fail, inText, raw);
   if (!inText(record.answer) || body.indexOf(record.answer) > 700) fail("answer", "the exact words that answer the search must stand near the top");
   if (!inText(record.moment)) fail("moment", "the exact words that meet the reader are not in the article");
   const claims = record.claims ?? [];

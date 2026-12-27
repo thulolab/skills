@@ -1,0 +1,79 @@
+# One article, start to finish
+
+For a new article and for rewriting an old one. Take the steps in order and finish each before the next: a page written first and researched later has to be written twice. When the site has commands of its own for a step, use those. Look in its `verify` skill and its review guide first.
+
+Work on one article. Take the next when this one is done.
+
+## 1. Read the results page
+
+Open the search in a browser, in the country and language of the reader: `https://www.google.com/search?q=...&hl=<language>&gl=<country>&pws=0`. Save what it shows as `results.json`:
+
+```json
+{ "listings": [{ "title": "", "url": "", "text": "the lines under the link" }], "questions": ["People also ask"], "related": ["People also search for"], "answer": ["each topic of the AI answer, in a few words"] }
+```
+
+Leave out ads, social posts and the site's own page. `answer` is `[]` when there was none. When Google asks whether you are a robot, stop there: never solve or go around it. Use a copy you read today, or another search engine set to the same country, and say which in `learned`. Never fill the file from memory.
+
+Then collect Google's suggestions, the queries the page is already shown for, and the headings of at least three pages that rank:
+
+```bash
+node <skill>/scripts/search-page.ts article.md --record search-page.json --lang en --country us --query "main search" --results results.json --page https://ranking/page --seed "one search for each part" --volume "searched words=6600" --url https://own.site/page/ --property sc-domain:own.site --site https://own.site
+```
+
+A volume comes from a keyword tool you opened today. **Done when** you can say what the pages at the top all answer, and what each leaves the reader to guess.
+
+## 2. Choose the parts
+
+Each question and topic from step 1 that helps this reader becomes a part, or a passage in one. So does what no ranking page offers and people clearly need: the words to say, the thing to do tonight.
+
+Word each heading like the search it answers, as long as it is true of the part:
+
+| Nobody types | People type |
+|---|---|
+| It was a hard year | Bible verses for hard times, after a hard year |
+| Somebody is missing | Bible verses for grief at New Year |
+| For the two of us | A New Year Bible verse for couples |
+
+One item under it means the singular: "A verse about waiting", not "Verses". At least one heading is a question people ask. The reader's own moment goes into the first line below the heading, not into the heading.
+
+**Done when** the list of headings alone shows a stranger where their own answer is.
+
+## 3. Open with the context
+
+The first screen tells the reader something they did not know and gives an exit. Two or three sentences of real context, the thing that surprised you when you read the source. Then a link for the one who is in a hurry: "If you just need one, here are six that work."
+
+The first part answers the title's question with its story: what was going on, who said it to whom, and why that matters to the reader now. Four paragraphs is normal. The second is the short answer: a few picks, each with a reason in half a sentence and a link to its part. A page that opens with a definition, or goes straight into a list with a short note under each item, is too thin.
+
+## 4. Say each part
+
+Put the notes away and say it to the friend who needs it ([STYLE.md](STYLE.md)). Each part:
+
+1. **Their moment**, in one or two sentences. "You brush your teeth, and there it all is again."
+2. **The source**, exact, copied from the text file and not from memory.
+3. **What was going on**, in your own words, with what the lines around it change.
+4. **What it means for them**, and no more than the source says. A promise made about a land is not a promise about their job.
+5. **One thing to do or say**, small enough for their worst day. Write out the message or the question.
+
+Vary the order and the length. When every part has the same shape, the reader starts skipping.
+
+Two quotations never stand straight after each other. Say between them who the next one is for or what it adds, join parts of one passage, or make a list to pick from.
+
+Topics from the results page go in as your own sentences. Never take their wording, and open the source for each fact they gave you.
+
+## 5. Close the gaps
+
+Run step 1's command again with only `article.md`, `--record` and `--lang`. It prints each heading with its search, then what Google shows and the article never mentions. Write in what helps, and point to it with `--covered "item=exact words"`. Say why for the rest with `--skipped "item=why"`. Skip what belongs to another reader, never what you found hard.
+
+**Done when** it prints `search page: complete`.
+
+## 6. Let others judge
+
+The writer is the worst judge. Follow [VERIFY.md](VERIFY.md) with fresh readers, or the site's own review with the same people: one opens the sources, one listens once, one comes with the question. Each gets the page and their question, and nothing about how it was made.
+
+Then compare. Give a fresh judge this page and one the owner approved, unnamed and in either order:
+
+> Two pages from one site, for different searches. For each: what did it give you that you could use tonight? Where did you skim? Which one would you send to a friend, and which feels put together? Quote the exact words behind each answer.
+
+**Done when** nobody found a wrong fact, and the judge did not find it thinner, colder or more put together than the approved page. Otherwise say the named parts again from the start, and ask someone new. After three rounds without progress the material is missing, not the wording: go back to step 1.
+
+Then show the owner the rendered page, with what is still unproven. They decide what goes live.

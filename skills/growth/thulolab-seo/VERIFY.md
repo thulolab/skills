@@ -38,10 +38,10 @@ Everyone below is a fresh agent that did not write the page, under a name of its
    node <skill>/scripts/check-article.mjs article.md --ask
    ```
    Save their answer unchanged as `person-1.json`, with `text` added: `{ "by", "text", "came", "answer", "open": [{ "quote", "decide" }], "parts": [{ "part", "use", "mine", "helps", "now" }] }`. The script finds their quotes on the page and refuses it when the page does not answer what they came for, leaves them two decisions they cannot make, or has a part with nothing to use. A part with a quotation must also show their own life and say how it helps them. Quiz questions and answers, a part with only an emergency number, and a part under 40 words need no answer.
-11. **Record** your own part, then prove. `trends` comes from [the keyword plan](FORECAST.md#save-the-proof), `experiment` from [the organic experiment](GUERRILLA.md#save-the-decision).
+11. **Record** your own part, then prove. `page` is the file from [the results page](ARTICLE.md#1-read-the-results-page), `trends` comes from [the keyword plan](FORECAST.md#save-the-proof), `experiment` from [the organic experiment](GUERRILLA.md#save-the-decision).
    ```json
    { "writer": "", "answer": "exact words near the top", "moment": "exact words that meet the reader",
-     "search": { "query": "", "country": "", "language": "", "ranking": [{ "title": "", "site": "full page URL" }], "why": "", "trends": {}, "experiment": {} },
+     "search": { "query": "", "country": "", "language": "", "ranking": [{ "title": "", "site": "full page URL" }], "why": "", "page": "search-page.json", "trends": {}, "experiment": {} },
      "claims": [{ "quote": "", "opened": "", "says": "", "against": "what would prove it wrong, and what you found", "verdict": "confirmed" }],
      "planted": [{ "real": "words in the article", "false": "words in the copy" }],
      "answered": [{ "quote": "a finding you kept", "why": "" }] }

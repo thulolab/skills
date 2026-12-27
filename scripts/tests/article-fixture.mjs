@@ -35,6 +35,10 @@ export const run = (change = {}) => {
     claims: ["Water basil when the top", "Wet roots can rot.", "Basil likes warm feet", "A 2019 study found that basil on a bright sill grew twice as fast.", "Choose a bright sill."].map((quote) => ({ quote, opened: "Garden Book page 12", says: "the same, in the same strength", against: "looked for a second study", verdict: "confirmed" })),
     planted: [{ real: "feels dry", false: "feels soaked" }, { real: "twice as fast", false: "ten times as fast" }],
   };
+  record.search.page = at("search-page.json", JSON.stringify({ path: "article.md", on: new Date().toISOString().slice(0, 10), country: "us", query: "grow basil indoors", learned: "They head each part with the words people type, and so does this page.", own: {}, covered: {}, skipped: {}, answer: [],
+    searches: [{ text: "grow basil indoors", kind: "volume", count: 900 }],
+    ranking: ["a", "b", "c"].map((site) => ({ url: `https://${site}.example/basil`, title: "Growing basil", headings: ["Water and light"] })),
+    listings: ["a", "b", "c", "d", "e"].map((site) => ({ url: `https://${site}.example/basil`, title: "Growing basil", text: "What the page says" })), ...change.page }));
   const text = readFileSync(path, "utf8");
   const copy = at("copy.md", record.planted.reduce((all, { real, false: wrong }) => all.replace(real, wrong), text));
   const hashOf = (one) => spawnSync("node", [script, "--hash", one], { encoding: "utf8" }).stdout.trim();
