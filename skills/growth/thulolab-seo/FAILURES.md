@@ -14,6 +14,7 @@ Each row passed the checks of its day. Observed on two sites, late 2026.
 | Titles promised 21 and pictures 20 on pages that showed 23 | verses were added after the title and the card were made | `check-article.mjs`: `count`. No number on a picture |
 | A viewer reported faults on pages that were fine | it was given the wrong build folder and looked at "not found" | `view-page.mjs`: a missing page is named as missing |
 | Judges called whichever page came first "put together", four times out of four | the word can be praise or blame, and the order decided | ARTICLE.md step 6: plain questions, both orders |
+| A page helped its readers more than the approved one, and all four judges still heard a search engine | six of 18 parts had a typed question for a title | `search-page.ts`: three, or a quarter of the parts |
 | Two verses stood on top of each other and readers lost the thread | each quotation was correct on its own | the `quotes` rule in `check-article.mjs` |
 | Rewritten pages came out as thin as before | every step had a rule, the order of work was in nobody's hands | [ARTICLE.md](ARTICLE.md) and the comparison with an approved page |
 | Merged pages were still listed on home pages | the check looked for addresses, the lists held slugs | look for both |

@@ -29,6 +29,12 @@ test("a heading nobody searches and a question nobody answers are refused", () =
   caught({ page: { searches, covered: { "why is my basil drooping": "It wants a bigger pot." } } }, /those words are not in it/);
 });
 
+test("a page is not a list of typed questions", () => {
+  const ask = (mark) => Array.from({ length: 6 }, (_, index) => `${mark} How often do I water pot ${index + 1}?\n\nWhen it feels light.\n\n`).join("");
+  caught(swap("See [pots]", ask("##") + "See [pots]"), /parts have a question for a title/);
+  assert.doesNotMatch(run(swap("See [pots]", "## Questions people ask\n\n" + ask("###") + "See [pots]")).out, /parts have a question for a title/);
+});
+
 test("a heading that only shares the main search matches nothing", () => {
   const searches = [{ text: "bible verses for new year", kind: "volume", count: 1 }, { text: "bible verses for grief", kind: "volume", count: 1 }];
   assert.equal(searchFor("Somebody is missing this New Year", searches, "bible verses for new year"), undefined);

@@ -42,7 +42,7 @@ One item under it means the singular: "A verse about waiting", not "Verses". At 
 
 Nobody can mark a page for that box, and FAQ markup has not been shown since May 2026. Google writes or picks an answer and names pages that already rank for the search. Observed December 2026: under "Which verse to read at the turn of the year?" it named three pages from the first results page. So rank first, and make the answer easy to lift:
 
-1. Each question that fits this reader gets a heading that asks it in their words. It heads a part of the page when it deserves one. A small one goes into the questions at the end.
+1. Each question that fits this reader gets a heading that asks it in their words. At most three parts, or a quarter of them, have a question for a title. The other parts take a search that is not a question, and their questions are answered again, in short, at the end. With six question titles every judge called the page assembled for a search engine.
 2. The first paragraph below answers it, in 60 words at most, and makes sense to someone who sees nothing else. Name the thing: "Read Psalm 90, because", not "There are several". The moment and the story come after it.
 3. The same answer stands for near copies of the question. Never build a page, or a second answer, for a variation: Google counts that as spam.
 4. Skip with a reason what belongs to another page.

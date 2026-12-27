@@ -1,4 +1,4 @@
-export const RANKING_MIN = 3, LISTINGS_MIN = 5, FRESH_DAYS = 30, OWN_SHARE = 0.2, SEARCH_COVERED = 0.6, HEADING_COVERED = 0.5, QUESTION_COVERED = 0.75, ANSWER_WORDS = 60;
+export const RANKING_MIN = 3, LISTINGS_MIN = 5, FRESH_DAYS = 30, OWN_SHARE = 0.2, SEARCH_COVERED = 0.6, HEADING_COVERED = 0.5, QUESTION_COVERED = 0.75, ANSWER_WORDS = 60, QUESTION_PARTS = 3;
 export const KINDS = ["search-console", "volume", "autocomplete", "people-also-ask", "related"] as const;
 export type Search = { text: string; kind: (typeof KINDS)[number]; count?: number };
 export type Ranking = { url: string; title: string; headings: string[] };
@@ -93,6 +93,8 @@ export function researchProblems(research: Research, path: string, text: string)
   for (const item of wanted) {
     if (item in covered ? !text.includes(covered[item]) || covered[item].length < 15 : (skipped[item] ?? "").trim().length < 25) out.push(item in covered ? `covered says the article answers "${item}", but those words are not in it` : `people are shown "${item}" and the article does not say where it answers it. Write it in and quote it in covered, or say in skipped why not`);
   }
+  const parts = headingsOf(text.replace(/^### .*$/gm, "")), asks = parts.filter(isQuestion), few = Math.max(QUESTION_PARTS, Math.floor(parts.length / 4));
+  if (asks.length > few) out.push(`${asks.length} of ${parts.length} parts have a question for a title, so the page reads like a list of searches. Keep ${few}, name the others with a search that is not a question, and answer those questions at the end`);
   for (const { text: question } of searches.filter((one) => one.kind === "people-also-ask" && one.text in covered && text.includes(covered[one.text]))) {
     const answers = answerTo(question, text), direct = answers.find((one) => one.includes(covered[question]));
     if (!answers.length) out.push(`People also ask shows "${question}", and no heading in the article asks it. Give it one, in the text or in the questions at the end`);
