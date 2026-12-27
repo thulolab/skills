@@ -91,4 +91,8 @@ Then compare. Give a fresh judge this page and one the owner approved, unnamed, 
 
 **Done when** nobody found a wrong fact, and the judges did not find it less useful, less spoken or more assembled than the approved page. Otherwise say the named parts again from the start, and ask someone new. After three rounds without progress the material is missing, not the wording: go back to step 1.
 
+Titles taken from searches keep sounding searched, even with few questions. If the judges name only the titles and the closing questions, and none of the text, tell the owner that this is the price of being found and let them choose.
+
+Disputed points never run out. Correct what is wrong or could hurt, and stop when a new reader finds only matters of taste. Do the reading that goes on record after the owner has approved the text, because every later change needs another.
+
 Then show the owner the rendered page, with what is still unproven. They decide what goes live.
