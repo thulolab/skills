@@ -90,6 +90,7 @@ try {
       return {
         h1: [...document.querySelectorAll("h1")].filter((one) => one.getBoundingClientRect().height > 0).length,
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        tables: innerWidth < 1000 ? [] : [...document.querySelectorAll("main table, article table")].map((table) => [table.rows[0]?.innerText.trim().replace(/\s+/g, " ").slice(0, 40), Math.max(table.scrollWidth - table.clientWidth, table.scrollWidth - table.parentElement.clientWidth)]).filter(([, hidden]) => hidden > 1),
         broken: [...document.images].filter((image) => !image.naturalWidth).map((image) => image.getAttribute("src")),
         lost: [...document.querySelectorAll('a[href^="#"]')].map((link) => link.getAttribute("href")).filter((href) => href.length > 1 && !document.getElementById(decodeURIComponent(href.slice(1)))),
         raw: (document.body.innerText.match(/\{\{|\}\}|\]\(\/|\[object |\*\*\w/g) ?? []).length,
@@ -98,6 +99,7 @@ try {
     });
     expect(where, seen.h1 === 1, `${seen.h1} visible h1`);
     expect(where, seen.overflow <= 0, `the page is ${seen.overflow}px wider than the screen`);
+    for (const [heads, hidden] of seen.tables) expect(where, false, `the table "${heads}" hides ${hidden}px behind a sideways scroll. Let its cells wrap, or cut a column`);
     expect(where, !seen.broken.length, "pictures that do not load: " + seen.broken.join(", "));
     expect(where, !seen.lost.length, "links to a missing section: " + seen.lost.join(", "));
     expect(where, !seen.raw, `${seen.raw} pieces of raw markup in the text`);

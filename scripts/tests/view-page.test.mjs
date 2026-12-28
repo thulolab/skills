@@ -86,3 +86,12 @@ test("a folded contents list opens before testing its destinations", options, ()
   assert.equal(result.code, 0, result.out);
   assert.match(result.out, /checked 4 contents links/);
 });
+
+test("a table that hides its text on a wide screen is named, and one that wraps is not", options, () => {
+  const table = (style) => `<style>.box{max-width:600px;overflow-x:auto}</style><div class="box"><table><tr><th>If you use</th><th>Then</th></tr><tr><td>Clay</td><td style="${style}">${"Water it when the top of the soil feels dry. ".repeat(6)}</td></tr></table></div>`;
+  const { code, out } = see(good.replace("</h1>", "</h1>" + table("white-space:nowrap")));
+  assert.equal(code, 1, out);
+  assert.match(out, /at 1280.*the table "If you use Then" hides \d+px behind a sideways scroll/);
+  assert.doesNotMatch(out, /at 390.*hides/);
+  assert.equal(see(good.replace("</h1>", "</h1>" + table(""))).code, 0);
+});
