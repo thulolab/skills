@@ -14,6 +14,8 @@ Run `node --test scripts/tests/view-page.test.mjs` with Chrome installed. Check 
 
 A second list of places on one page must fail. Check the test "a second list of places".
 
+A contents list in a `details` is opened with a tap first. One that stays shut must fail. Check the test "a folded contents list".
+
 ## Gotchas
 
 Missing Chrome skips browser tests. A skipped test offers no proof. The automatic clicks check the destination and its visibility. Check keyboard focus, return links, and copy results separately on the actual page.

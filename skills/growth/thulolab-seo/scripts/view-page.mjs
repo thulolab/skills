@@ -116,6 +116,9 @@ try {
       const folded = nav?.querySelector("details:not([open]) > summary");
       if (folded && visible(folded)) folded.click();
       const faults = [];
+      const fold = nav?.querySelector("details:not([open])");
+      fold?.querySelector("summary")?.click();
+      if (fold && !fold.open) faults.push("the folded contents list does not open with a tap");
       const links = [...(nav ?? root).querySelectorAll('a[href^="#"]')].filter(visible);
       const menus = [...root.querySelectorAll("nav")].filter(one => visible(one) && one.querySelectorAll('a[href^="#"]').length > 2);
       if (menus.length > 1) faults.push(menus.length + " lists of places on this page. Keep one, and give each thing worth finding its own h2");

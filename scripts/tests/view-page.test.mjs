@@ -55,6 +55,16 @@ test("a broken later jump, unnamed contents and duplicate destinations fail", op
   for (const issue of [/named nav/, /contents order/, /duplicate section id/, /tapping #pot/]) assert.match(result.out, issue);
 });
 
+test("a folded contents list is opened with a tap, and one that stays shut fails", options, () => {
+  const folded = nav.replace(/(<nav[^>]*>)(.*)(<\/nav>)/, "$1<details><summary>On this page</summary>$2</details>$3");
+  const opens = see(page(folded), "--article", "--widths", "390");
+  assert.equal(opens.code, 0, opens.out);
+  assert.match(opens.out, /checked 4 contents links/);
+  const stuck = see(page(folded.replace("<summary>", '<summary onclick="return false">')), "--article", "--widths", "390");
+  assert.equal(stuck.code, 1, stuck.out);
+  assert.match(stuck.out, /does not open with a tap/);
+});
+
 test("a second list of places is named, because readers had to choose twice", options, () => {
   const places = '<a href="#a">A</a><a href="#b">B</a><a href="#c">C</a>';
   const body = '<nav aria-label="First">' + places + '</nav><nav aria-label="Second">' + places + '</nav><p id="a">a</p><p id="b">b</p><p id="c">c</p>';
