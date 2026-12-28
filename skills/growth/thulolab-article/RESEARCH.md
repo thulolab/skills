@@ -20,14 +20,9 @@ Write two plausible reasons for the same search. Someone searching for a study s
 
 ### Let the forums ask the questions
 
-Do this in full for each article, following [FORUMS.md](../thulolab-seo/FORUMS.md):
+Use [the forum protocol](../thulolab-seo/FORUMS.md) for counts, full reads and the no-threads case. Group needs by what readers tried, what went wrong and where the replies disagree. Record the source of each need privately. Use a primary source to answer it.
 
-1. Collect many threads, ten at the least, with at least five searches of different kinds. Read at least five to the last reply. A page of results is not reading.
-2. Group what the people need, and count the threads behind each need. Note where the replies disagree and what nobody could answer.
-3. Turn the needs that repeat into questions. Answer each on the page, in the part it belongs to or among the questions at the end, from a source and not from the replies.
-4. Let the strongest one change the plan: the opening, the order of the parts, or a passage nobody else has. If the forums changed nothing, read more of them.
-
-Say in the brief which needs came from where. The page itself never quotes a thread or counts them.
+Which need changed the opening, section order or practical example? If the threads add nothing, try a different way of asking. Record what remained uncertain. Never manufacture a change or publish a tally of private research.
 
 ### Search further
 

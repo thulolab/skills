@@ -34,9 +34,11 @@ Write a preface: prose that stands before the first heading. Someone who came fr
 - **who** it is for, including the one who has never done it
 - **trust**, what the page rests on, told as something the reader wants to know: what happened to people who did it, or what a study counted. Keep the maker out of it. No “we’re a small studio”, no app, no list of sources and no claim to a credential. The check refuses a preface that introduces its maker.
 
-Then link the reader in a hurry past it. The first part after the preface tells the background: where the thing comes from, when it began, who kept it and how, and how it came to be what people do now. Open a source for each step, the oldest one you can read. A definition with a date in it is no background. A subject with no past, such as a phone setting, says so in `background.none`.
+Let someone in a hurry take a shortcut as soon as the destination makes sense, even in the first paragraph. Test it with the contents folded. Read the menu as someone starting today and then as someone returning after a setback. Keep the section names distinct and preserve incoming links when headings change.
 
-Copy the words into `opening` and `background` in the record. `check-article.mjs` refuses a page that starts on a heading, a preface under 100 words, and fewer than 250 words before the second heading, with or without a record.
+Tell the background in the preface or the first section. Include what changes the answer today, where the thing comes from, when it began, who kept it and how, and how it came to be what people do now. Open a source for each step, the oldest one you can read. A definition with a date in it is no background. A subject with no past, such as a phone setting, says so in `background.none`.
+
+For a body with H2s the draft check counts at least 100 prose words before the first H2 and 250 across the preface and first section. These are combined with the site’s own lead rules. A short lead in metadata alone cannot supply the preface. The record needs four distinct excerpts from the preface and two distinct background excerpts before the second H2, or a reason of at least 30 trimmed characters in `background.none`. That reason leaves the prose floors in force. An older piece can be a model for voice while failing today’s checks.
 
 Weak opening for the dinner example
 

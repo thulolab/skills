@@ -61,7 +61,7 @@ Revise the affected passage and reread its neighbors. Repeat the whole panel on 
 
 ## Record the evidence
 
-Extend the studio record.json. Keep the existing claims, writer, planted errors, answered findings, search, answer and moment. The following shows shapes only. Supply real observations. Use normal whitespace and exact visible text in excerpts. The checker expects at least 12 characters per reader excerpt and the opening within the first 700 characters of the rendered article.
+Extend the studio record.json. Keep the writer, claims, planted errors, answered findings, search, answer and moment. Include [opening and background](FLOW.md#open-without-borrowing-attention) and [evidence and outside](../thulolab-seo/SOURCES.md#record-them). Keep internal destinations in `links`. The following shows shapes only. Supply real observations. Use normal whitespace and exact visible text in excerpts. The checker expects at least 12 characters per reader excerpt and the opening within the first 700 characters of the rendered article.
 
 - **opening** holds the preface's exact words for `what`, `why`, `who` and `trust`. **background** holds `began` and `changed`, or `none` with the reason ([FLOW.md](FLOW.md#open-without-borrowing-attention)).
 

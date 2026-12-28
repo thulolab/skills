@@ -1,6 +1,6 @@
 ---
 name: thulolab-website
-description: "Website kit for studio Astro sites on Cloudflare: install it, upgrade it, change its checks, and hold every site's copy against drift. Use when reviewing a rendered guide's copy and layout, installing or upgrading the kit, changing a kit check, adding a rule only one site needs, wiring a site deploy or the shared cron, or when check-kit or install.mjs --check fails."
+description: "Website kit for studio Astro sites on Cloudflare: install it, upgrade it, change its checks, and hold every site's copy against drift. Use when testing a rendered guide's layout and interactions, installing or upgrading the kit, changing a kit check, adding a rule only one site needs, wiring a site deploy or the shared cron, or when check-kit or install.mjs --check fails."
 ---
 
 # thulolab website kit
@@ -11,15 +11,11 @@ A site's `kit.lock.json` lists every kit file it holds with its hash, and **drif
 
 ## Review a rendered guide
 
-House guidance from a long guide. Use it for the reading experience. For research, voice and reader rounds use `thulolab-article` when available. For search coverage and release checks use `thulolab-seo`.
+Match a distinctive sentence at the supplied URL to the editable source. A preview can be serving another worktree. For wording, headings and reading order use [thulolab-article](../thulolab-article/SKILL.md#which-skill-leads). For widths, themes and release checks follow [thulolab-seo](../thulolab-seo/SKILL.md#verification-ladder).
 
-1. Open the supplied URL and match a distinctive sentence to its source. A preview may be serving a different worktree. Read the site's approved example and the reasons for earlier edits before rearranging sections.
-2. Read the title, lead and first paragraph together. Say what this reader came to do. Keep the sentence that answers them most plainly. Spend the next sentence on the first real complication. Cut promises about what the guide will explain when the answer takes the same space.
-3. Read just the contents list. Can someone starting today and someone who got stuck find different ways in? Replace vague headings with the decision each section helps make. Keep useful context in its editorial order. Where that delays a practical answer, link straight to it in the opening. Preserve links into the page when headings move.
-4. Follow the shortest route on a phone. If the page offers words to copy, read the pasted text on its own. Does it still make sense? Can the reader adapt the example and select it if copying fails? For a printable, follow the link through to the file. Keep the product invitation where the product helps.
-5. Use the widths and themes in the `thulolab-seo` verification ladder. Look at the opening with the contents folded, the destination after a jump and the longest passage on desktop. Fix awkward breaks in the words first. Change shared layout only after checking another page that uses it.
-
-Show the original friction, the revised words and the result of trying the task. Keep observations about one page separate from kit defects. For a repeatable failure, use the check or plug-in path below.
+1. On a phone, start with the contents folded. Follow the shortest route promised in the opening. Check where the jump lands, whether the destination makes sense on its own and how to get back. Try the same route by keyboard.
+2. Paste any copyable example into an empty note. Check what a reader gets without the surrounding page and try selecting it if copying fails. Follow a printable through to the actual file.
+3. Inspect the longest passage on desktop and compare another page before changing a shared template. Show the original friction and the result of trying the revised route. Keep page-specific issues separate from kit defects. For a repeatable failure, use the check or plug-in path below.
 
 ## Install on a site
 

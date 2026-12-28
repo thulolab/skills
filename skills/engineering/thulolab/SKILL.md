@@ -63,7 +63,7 @@ Finished means a command exited 0 and you read its output. Pick the row for the 
 | A site change, before merge | the site's own `verify` command (`thulolab-seo`, GATE.md) |
 | A site's copy of the kit | `thulolab-website`: `scripts/install.mjs --check website` |
 | A site change, after deploy | `thulolab-seo`: `scripts/verify-live.mjs` |
-| An article, from the reader’s question to the final link and independent review | `thulolab-article` |
+| Article copy, voice, headings, context, internal links and independent review | `thulolab-article` |
 | Changing this skill pack's article checker | `thulolab-verify-seo` in this repository only, with `thulolab-article-sources` for its evidence and link rules |
 | A built page | `thulolab-seo`: `scripts/view-page.mjs` |
 | An AI answer audit | `thulolab-seo`: `scripts/check-answers.mjs` |
@@ -77,8 +77,8 @@ The Claude plugin's hooks already refuse blanket staging, `--no-verify`, merges,
 |---|---|
 | Release, screenshots, icon, review notes, a rejection | `thulolab-ship` |
 | Keywords, listing, localization, monthly growth pass, channels | `thulolab-aso` |
-| Website pages, SEO checks, indexing | `thulolab-seo` |
-| A new site, the site checks' code, a site deploy | `thulolab-website` |
+| Search evidence, other site pages, SEO checks and indexing | `thulolab-seo` |
+| Rendered layout and interactions, site kit, hooks and deploy wiring | `thulolab-website` |
 | "How do we show up in ChatGPT or Claude?" | `thulolab-seo` (AEO.md) |
 | Words that serve both the store and the site | `thulolab-aso` owns the listing, `thulolab-seo` the pages |
 

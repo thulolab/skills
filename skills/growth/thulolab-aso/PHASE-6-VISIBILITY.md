@@ -2,7 +2,7 @@
 
 Reads: config.md (`Search Console properties`, `Bing sites`, `GA4 properties`, `Keychain items`), `ai-visibility.md`. The site repo changes only through a branch and PR (RULES.md rule 20).
 
-Call the Skill tool with `thulolab-seo` for the method: writing pages, the checklist gate, keyword coverage, the AI answer audit, index submission and live checks. This page holds the monthly numbers and the scripts that make them.
+Use `thulolab-article` for article copy. Use `thulolab-seo` for the checklist gate, keyword coverage, the AI answer audit, index submission and live checks. This page holds the monthly numbers and the scripts that make them.
 
 ## Website content
 
@@ -11,7 +11,7 @@ Call the Skill tool with `thulolab-seo` for the method: writing pages, the check
 3. Situation check: five realistic reader personas per page type, re-read monthly (`situation-check-<yyyy-mm>.md`).
 4. Titles keep the ASO words tracked in RespectASO (RULES.md rule 13). Titles change only under the Search Console rule (0 clicks, 50 or more impressions, average position 20 or better), through the generators.
 5. Quoted source text (scripture, statistics, laws) comes from verified sources with enforcement tooling in the build (make target, pre-commit hook, CI).
-6. A merge to the site's default branch is a deploy, so validate before merging. Afterwards prove that the deploy and the index job both ran (`thulolab-seo`, LIVE.md): both have failed silently.
+6. Validate before merging. Check the production branch and any page holds. After the authorized release prove that the deploy and the index job both ran (`thulolab-seo`, LIVE.md): both have failed silently.
 
 ## AI assistant visibility (monthly)
 

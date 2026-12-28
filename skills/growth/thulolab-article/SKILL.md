@@ -1,6 +1,6 @@
 ---
 name: thulolab-article
-description: "Research, write and verify one article for a specific reader. Use when planning a guide, rewriting a post, improving hooks or tone, finding where readers leave, auditing internal links, resuming revisions or judging whether an article is ready."
+description: "Research, write and verify one article for a specific reader. Use when planning a guide, rewriting a post, editing copy, openings, headings or tone, finding where readers leave, auditing internal links, resuming revisions or judging whether an article is ready."
 ---
 
 # Finish one article
@@ -9,13 +9,24 @@ Choose one URL, one language and one reader with a particular problem. Stay with
 
 The reader's question decides what belongs. Search shows how people ask it. Give a useful answer early. Earn the next minute by helping with the complication that answer brings up. A person who takes the shortcut, gets what they need and leaves has succeeded.
 
+For a pasted excerpt or a tone-only pass, read [VOICE.md](VOICE.md), give the requested edit and stop. Full-page word counts, research files and review panels apply to a complete article. Never claim a sample has passed them.
+
 ## Start in the project
 
 Read its vocabulary, audience, style, source policy, build instructions and local checks. Find the canonical URL, language and market, editable file, template, related pages, public output and evidence folder. Derive paths from the current project. Use its native tools to expand embeds, translations and quotations. Respect its approval and release process.
 
 If asked for the next article, resume an open brief first. Otherwise pick the strongest unmet reader need using available demand, urgency and potential harm. Say why. Separate translations into their own runs. A rewrite begins with the old page and a note of what is already good. Preserve the original URL, dates, inbound anchors and useful material unless an intentional change has a migration plan.
 
-Use the sibling [thulolab-seo](../thulolab-seo/SKILL.md) for its research collector, editorial audit, scoring, site checks and publication ladder. This skill owns the order, reader decisions and revision loop. Start [the working record](REVIEW.md#prepare). For an existing page capture the [link report](LINKS.md) and old first screen before edits.
+## Which skill leads
+
+| Request | Start here |
+|---|---|
+| Review the words or rewrite one guide | [Voice](VOICE.md) and [flow](FLOW.md). For a review, show the passage, the difficulty and a possible revision. Say what the revision preserves. |
+| Review a preview for copy and layout | Match the [rendered page](../thulolab-website/SKILL.md#review-a-rendered-guide) to its source. Edit here, then retest the reader's route there. |
+| Check search demand, source records, site rules or indexing | [SEO](../thulolab-seo/SKILL.md) owns those checks. |
+| Decide whether this revision clears review | [Review](REVIEW.md) ties the independent readings, build, search and links to one revision. |
+
+For a complete article, start [the working record](REVIEW.md#prepare). For an existing page capture the [link report](LINKS.md) and old first screen before edits.
 
 ## 1. Research until a decision changes
 
@@ -31,11 +42,11 @@ Read the headings alone, then read the proposed first and last sentence of each 
 
 ## 3. Earn attention on the first screen
 
-Read [VOICE.md](VOICE.md) and the studio [style guide](../thulolab-seo/STYLE.md). Write [the preface](FLOW.md#open-without-borrowing-attention) before the first heading, and the background in the first part after it. Try two openings privately. Show one particular constraint and give the honest answer. Put the useful shortcut within reach. Check the actual mobile screen. A visitor should be able to paraphrase the value and choose a next move without hints. Rewrite the opening if their expectation differs from the title's promise.
+Read [VOICE.md](VOICE.md). Write [the preface](FLOW.md#open-without-borrowing-attention) before the first heading, and weave the relevant background into the opening or first section. Try two openings privately. Show one particular constraint and give the honest answer. Put the useful shortcut within reach. Read the title, lead and first paragraph in one breath. Cut the repeated promise and use the space for the first complication. Check the actual mobile screen. A visitor should be able to paraphrase the value and choose a next move without hints. Rewrite the opening if their expectation differs from the title's promise.
 
 ## 4. Carry the reader through the middle
 
-Write from the evidence in the voice this person needs. Make a difficult choice easier with a worked example, words to use, a comparison or a reason to stop worrying. Vary the shape of the sections. Keep limits beside claims. Tell each story and study in full: who, what they did, what happened, where it falls short. The final command refuses one that is only mentioned. Read aloud. Follow [the editing passes](FLOW.md#edit-in-passes) until every part earns its place and the ending delivers the opening promise. For an existing article, name the best thing retained and the most important change.
+Write from the evidence in the voice this person needs. Make a difficult choice easier with a worked example, words to use, a comparison or a reason to stop worrying. Vary the shape of the sections. Keep limits beside claims. For each recorded story or study, tell who did what, what happened and where the evidence runs out. Use [the source rules](../thulolab-seo/SOURCES.md#record-them) for pages that need neither. Read aloud. Follow [the editing passes](FLOW.md#edit-in-passes) until every part earns its place and the ending delivers the opening promise. For an existing article, name the best thing retained and the most important change.
 
 ## 5. Close gaps and check every route
 

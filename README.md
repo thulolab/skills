@@ -36,11 +36,11 @@ The plugin carries hooks only. Its manifest sets `"skills": []`, so the skills n
 | thulolab-sound | model | Sound and haptics, measured and signed off by ear |
 | thulolab-transcribe | model | Transcribe local audio with start and end timestamps for each word |
 | thulolab-aso | model | The growth pipeline, phase by phase |
-| thulolab-article | model | Research, write and review one article, including reader engagement and internal links |
-| thulolab-seo | model | Website SEO and AI answers: audit, write, enforce, publish, verify live |
+| thulolab-article | model | Article copy, voice, context, internal links and independent review for one reader |
+| thulolab-seo | model | Search evidence, site checks, AI answers, publishing and live verification |
 | thulolab-article-sources | model | Repository only. Prove the article checker's evidence and outside link rules over every case in scope |
 | thulolab-verify-seo | model | Repository only. Check changes to the article CLI against accepted and rejected drafts |
-| thulolab-website | model | One kit of site checks, hooks and deploy wiring, installed from here and held against drift |
+| thulolab-website | model | Rendered guide layout and interactions, shared site checks, hooks and deploy wiring |
 | thulolab-teardown | you | Map everything one rival app decides for its user |
 | thulolab-gap-plan | you | Turn a rival teardown into a gap map and build plan |
 | thulolab-ai-marks | model | Metadata cleaning for generated media |

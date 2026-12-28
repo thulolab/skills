@@ -37,15 +37,15 @@ Everyone below is a fresh agent that did not write the page, under a name of its
    ```bash
    node <skill>/scripts/check-article.mjs article.md --ask
    ```
-   Save their answer unchanged as `person-1.json`, with `text` added: `{ "by", "text", "came", "answer", "open": [{ "quote", "decide" }], "parts": [{ "part", "use", "mine", "helps", "now" }] }`. The script finds their quotes on the page and refuses it when the page does not answer what they came for, leaves them two decisions they cannot make, or has a part with nothing to use. A part with a quotation must also show their own life and say how it helps them. Quiz questions and answers, a part with only an emergency number, and a part under 40 words need no answer.
-11. **Record** your own part, then prove. `page` is the file from [the results page](ARTICLE.md#1-read-the-results-page), `trends` comes from [the keyword plan](FORECAST.md#save-the-proof), `experiment` from [the organic experiment](GUERRILLA.md#save-the-decision), `evidence` and `links` from [the sources](SOURCES.md#record-them). A page that links outside also needs `--outside-links --page dist/path/index.html`.
+   Save their answer unchanged as `person-1.json`, with `text` added: `{ "by", "text", "came", "answer", "open": [{ "quote", "decide" }], "parts": [{ "part", "use", "mine", "helps", "now" }] }`. The script finds their quotes on the page and refuses it when the page does not answer what they came for, leaves them two decisions they cannot make, or has a part with nothing to use. Use the sections printed by `--ask`. Give `mine` and `helps` for each `[life]` section and `use` for the others.
+11. **Record** your own part, then prove. `page` is the file from [the results page](ARTICLE.md#1-read-the-results-page), `trends` comes from [the keyword plan](FORECAST.md#save-the-proof), `experiment` from [the organic experiment](GUERRILLA.md#save-the-decision), `evidence` and `outside` from [the sources](SOURCES.md#record-them). Add the complete evidence entries from that reference, including `named`, `standing` and `told`. Reserve `links` for [internal destinations](../thulolab-article/LINKS.md). A page that links outside also needs `--outside-links --page dist/path/index.html`.
    ```json
    { "writer": "", "answer": "exact words near the top", "moment": "exact words that meet the reader",
      "opening": { "what": "what this is", "why": "why people do it", "who": "who it is for", "trust": "what happened to people who did it, or what was measured" },
      "background": { "began": "where and when it began", "changed": "how it came to today" },
      "search": { "query": "", "country": "", "language": "", "ranking": [{ "title": "", "site": "full page URL" }], "why": "", "page": "search-page.json", "trends": {}, "experiment": {} },
      "claims": [{ "quote": "", "opened": "", "says": "", "against": "what would prove it wrong, and what you found", "verdict": "confirmed" }],
-     "evidence": [{ "kind": "story", "quote": "", "link": "", "who": "", "opened": "", "limits": "" }], "outside": [],
+     "evidence": [], "outside": [],
      "planted": [{ "real": "words in the article", "false": "words in the copy" }],
      "answered": [{ "quote": "a finding you kept", "why": "" }] }
    ```

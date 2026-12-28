@@ -59,17 +59,17 @@ Link the words that name what is there: "a three-week test of using social media
 "outside": [{ "link": "https://another/", "relation": "paid" }]
 ```
 
-A list of verses, a quiz or a lookup may need neither: `"evidence": { "none": "why this page needs neither" }`.
+A list of verses, a quiz or a lookup may need neither. Give a specific reason of at least 20 trimmed characters in place of the array. `"evidence": { "none": "why this page needs neither" }`.
 
 `outside` lists the other links that leave the site. `links` belongs to [thulolab-article](../thulolab-article/LINKS.md) and holds the links inside it.
 
 With `--outside-links --page dist/path/index.html` added to the last command of [VERIFY.md](VERIFY.md), `check-article.mjs` refuses:
 
-- a record without a true story, or without a study or figures,
+- an evidence array missing a story or missing both a study and figures,
 - a quote that does not stand in the same part as the link to its source,
 - a story or a study told too thinly: nobody named, a step of `told` missing from the article, no number of people, or under 45 words from the first step to the last,
 - two people or two studies from `evidence` in one paragraph,
-- a page of 1,500 words or more that tells fewer than three,
+- an evidence array with fewer than three entries on a page of 1,500 words or more,
 - one source used twice, or a paid one used as evidence,
 - an outside link nobody explained, and one whose words say nothing,
 - a mark on the served page that does not fit the relation, also when a plug-in added it.

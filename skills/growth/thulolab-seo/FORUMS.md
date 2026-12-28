@@ -44,7 +44,7 @@ node <skill>/scripts/search-page.ts article.md --record search-page.json --lang 
 
 Each `asks` then has to be answered, like a question from People also ask: `--covered "need=exact words from the article"`, or `--skipped "need=why it belongs elsewhere"`. A need that came up in more than one thread may only be skipped by naming the page of ours that answers it.
 
-When nobody talks about the subject, `{ "searches": [...], "none": "what was tried and what came back" }`.
+When five distinct searches return no threads, give at least 40 trimmed characters explaining the result in `{ "searches": [...], "none": "what was tried and what came back" }`.
 
 ## Turn the repeated ones into questions
 

@@ -1,6 +1,6 @@
-# Writing articles
+# Site pages and navigation
 
-The order of work is in [ARTICLE.md](ARTICLE.md). What a script or a reader can decide is in [VERIFY.md](VERIFY.md). Here stands what the writer has to judge.
+For an article follow [thulolab-article](../thulolab-article/SKILL.md). What a script or a reader can decide is in [VERIFY.md](VERIFY.md). Here stands what the writer has to judge.
 
 Would the people who already trust this site miss the page if search sent nobody? Write only that page.
 
@@ -27,7 +27,7 @@ Identify the unstated question when there is evidence for it. Do not assign an e
 | the end | a line, a tool or a decision worth keeping, or permission to stop |
 | a month | one thing they remember, and where they read it |
 
-Use these times as prompts for a read-through. Choose the opening and edit with [STYLE.md](STYLE.md). A practical answer comes early. What carries a reader on is a question the text has earned, never one it withholds.
+Use these times as prompts for a read-through. For guide openings use [the article flow](../thulolab-article/FLOW.md#open-without-borrowing-attention). A practical answer comes early. What carries a reader on is a question the text has earned, never one it withholds.
 
 ## Shape follows the subject
 
@@ -43,8 +43,8 @@ Components serve the reading: one look for quotations that body text never share
 
 Readers who arrive with different needs each want one part. Observed on one page: readers who could go straight to their own part finished in two taps, and the length of the rest did not trouble them.
 
-- **One list, once.** `nav[data-toc]`, from four main H2s up, straight after the first paragraph, so a phone shows it on the first or second screen. The background story comes after it. On a wide screen it stands beside the text. A second or nested list made readers choose twice.
-- **Name each part in the words people search.** "Bible verses for grief" is found, by the reader and by the search engine. "Five verses to keep" and "Somebody is missing" are not. Whatever is worth finding gets its own H2 and a stable id.
+- **One list, once.** `nav[data-toc]`, from four main H2s up, near the opening before the first section, so a phone shows it on the first or second screen. On a wide screen it stands beside the text. A second or nested list made readers choose twice.
+- **Name the need in the reader’s words.** Test the wording against [search evidence](ARTICLE.md#2-choose-the-parts) and read the menu aloud. Keep the distinctive choice visible even when several headings share a topic. Whatever is worth finding gets its own H2 and a stable id.
 - **Each part stands alone.** It holds its source with a reference, what happened, what the reader can say or do, and it tells how its story ends. Read one from the middle with nothing before it.
 - **Help gets its own entry,** with the numbers that work in the reader's country, and a link to it from the opening.
 - Copy, print and download buttons work, or are not there.
