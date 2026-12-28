@@ -20,7 +20,7 @@ Read the examples as editorial demonstrations only. Never copy the same opening 
 
 Use the smallest detail that changes the advice. A family pickup message matters because leaving a group chat could cost someone a ride. A time of day, a dim room or a glowing screen adds little by itself. Avoid telling the reader they feel guilty, exhausted or ashamed. If the feeling is plausible but unconfirmed, leave room for another experience.
 
-Draft two openings privately. One begins with the answer. The other begins with the specific choice or recognizable moment and answers within the same short paragraph. Read both without the title. Keep the one that helps the reader recognize their situation and decide what to do soonest. For comfort, the most useful answer may be a few words they can borrow. Keep enough context to make it honest.
+Draft two openings for the preface privately. One begins with the answer. The other begins with the specific choice or recognizable moment and answers within the same short paragraph. Read both without the title. Keep the one that helps the reader recognize their situation and decide what to do soonest. For comfort, the most useful answer may be a few words they can borrow. Keep enough context to make it honest.
 
 **A generic opening**
 

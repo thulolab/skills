@@ -63,6 +63,8 @@ Revise the affected passage and reread its neighbors. Repeat the whole panel on 
 
 Extend the studio record.json. Keep the existing claims, writer, planted errors, answered findings, search, answer and moment. The following shows shapes only. Supply real observations. Use normal whitespace and exact visible text in excerpts. The checker expects at least 12 characters per reader excerpt and the opening within the first 700 characters of the rendered article.
 
+- **opening** holds the preface's exact words for `what`, `why`, `who` and `trust`. **background** holds `began` and `changed`, or `none` with the reason ([FLOW.md](FLOW.md#open-without-borrowing-attention)).
+
 - **evidence** holds every story and study with its `named`, `standing` and `told` words. The checker looks for them in the article and refuses thin ones ([SOURCES.md](../thulolab-seo/SOURCES.md)).
 - **Parts.** When the record grows past the project's size limit, move whole keys into files named WORK/record-NAME.json, for example `{"claims": []}` in record-claims.json. A list may go on from record-rounds-1.json to record-rounds-2.json. Never keep a key in record.json and in a part.
 - **revision** is the selected page digest from links.py. **links** maps each body target, including a fragment if present, to its exact label, destination revision and a specific reader need.

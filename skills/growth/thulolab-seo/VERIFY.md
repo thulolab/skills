@@ -41,7 +41,8 @@ Everyone below is a fresh agent that did not write the page, under a name of its
 11. **Record** your own part, then prove. `page` is the file from [the results page](ARTICLE.md#1-read-the-results-page), `trends` comes from [the keyword plan](FORECAST.md#save-the-proof), `experiment` from [the organic experiment](GUERRILLA.md#save-the-decision), `evidence` and `links` from [the sources](SOURCES.md#record-them). A page that links outside also needs `--outside-links --page dist/path/index.html`.
    ```json
    { "writer": "", "answer": "exact words near the top", "moment": "exact words that meet the reader",
-     "opening": { "what": "what this is", "why": "why people do it", "who": "who it is for" },
+     "opening": { "what": "what this is", "why": "why people do it", "who": "who it is for", "trust": "who made it and what it rests on" },
+     "background": { "began": "where and when it began", "changed": "how it came to today" },
      "search": { "query": "", "country": "", "language": "", "ranking": [{ "title": "", "site": "full page URL" }], "why": "", "page": "search-page.json", "trends": {}, "experiment": {} },
      "claims": [{ "quote": "", "opened": "", "says": "", "against": "what would prove it wrong, and what you found", "verdict": "confirmed" }],
      "evidence": [{ "kind": "story", "quote": "", "link": "", "who": "", "opened": "", "limits": "" }], "outside": [],

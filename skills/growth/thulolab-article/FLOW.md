@@ -27,7 +27,16 @@ The next paragraph should answer the question created by the previous one. When 
 
 Try an answer first and a recognizable moment first. Use a concrete detail that affects the advice. Reject an opening that could promise anything, tell the reader how they feel, raise fear to sell relief or hide the answer until the end.
 
-Say what this is, why people do it and who it is for before the first instruction. Someone who came from a search hasn’t heard their pastor, their doctor or their friend explain it. Two or three short paragraphs are enough, with a link for the reader who is already past them. Copy the words into `opening` in the record. The check looks for all three before the second heading.
+Write a preface: prose that stands before the first heading. Someone who came from a search hasn’t heard their pastor, their doctor or their friend explain it. A page whose first line is a heading, above all a question, drops them into the middle of a conversation. The preface says four things, in two to four paragraphs:
+
+- **what** this is, with its dates or its size, and the short answer
+- **why** people do it, from the reader's own day
+- **who** it is for, including the one who has never done it
+- **trust**, why they can rely on it: who made the page, what they stand to gain, and which people, studies and documents it rests on. Name real ones. Never claim a credential or an experience nobody has.
+
+Then link the reader in a hurry past it. The first part after the preface tells the background: where the thing comes from, when it began, who kept it and how, and how it came to be what people do now. Open a source for each step, the oldest one you can read. A definition with a date in it is no background. A subject with no past, such as a phone setting, says so in `background.none`.
+
+Copy the words into `opening` and `background` in the record. `check-article.mjs` refuses a page that starts on a heading, a preface under 100 words, and fewer than 250 words before the second heading, with or without a record.
 
 Weak opening for the dinner example
 

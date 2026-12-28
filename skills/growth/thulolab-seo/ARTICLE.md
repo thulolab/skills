@@ -61,9 +61,9 @@ Before the draft, find one true story of a named person in the reader's place, a
 
 ## 3. Open with the context
 
-The first screen tells the reader something they did not know and gives an exit. Two or three sentences of real context, the thing that surprised you when you read the source. Then a link for the one who is in a hurry: "If you just need one, here are six that work."
+The page starts with a preface in prose, before any heading: what this is, why people do it, who it is for, and why they can rely on the page. The first screen tells the reader something they did not know and gives an exit. Give real context, the thing that surprised you when you read the source. Then a link for the one who is in a hurry: "If you just need one, here are six that work."
 
-The first part answers the title's question with its story: what was going on, who said it to whom, and why that matters to the reader now. Four paragraphs is normal. The second is the short answer: a few picks, each with a reason in half a sentence and a link to its part. A page that opens with a definition, or goes straight into a list with a short note under each item, is too thin.
+The first part tells the background: where it comes from, when it began, who said or did it, how it came to today, and why that matters to the reader now. Four paragraphs is normal. The second is the short answer: a few picks, each with a reason in half a sentence and a link to its part. A page that starts on a heading, opens with a definition and nothing more, or goes straight into a list with a short note under each item, is too thin.
 
 ## 4. Say each part
 
