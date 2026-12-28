@@ -6,13 +6,16 @@ const diary = "https://diary.example/basil";
 const trial = "https://trial.example/basil?year=2019&page=2";
 const story = "Ruth Stout lost every pot she watered daily";
 const figure = "A 2019 study found that basil on a bright sill grew twice as fast.";
+const storyTold = { start: story, turn: "she poured every morning because the leaves hung", after: "In August she watered twice in the whole month and picked leaves until the frost." };
+const studyTold = { did: "Wageningen growers set 40 pots of basil on bright and dark sills for six weeks", found: "the bright ones weighed twice as much", short: "It was one kind of basil, and it never went outdoors." };
+const telling = `${story}, and [her diary of that summer](${diary}) says ${storyTold.turn}. The roots went brown and the smell told her why. So she made a rule to push a finger into the soil first, and to walk away if it came out dark. ${storyTold.after}\n\nThe [bright sill trial](${trial}) says why the place matters too. ${studyTold.did}, with the same soil, the same seed and the same cup of water whenever the top went dry, and ${studyTold.found}. ${studyTold.short} So yours may do better or worse on the ledge you have.`;
 const html = (one = "", two = one) => `<main><a class="x"${one} href="${diary}">her diary</a> <a href='${trial.replace("&", "&amp;")}'${two}>trial</a></main>`;
 const backed = ({ page = html(), evidence = (all) => all, links, text = (one) => one } = {}) => ({
-  article: (one) => text(swap("See [pots]", `${story}, and [her diary of that summer](${diary}) says so. The numbers are in [the bright sill trial](${trial}).\n\nSee [pots]`).article(one)),
+  article: (one) => text(swap("See [pots]", `${telling}\n\nSee [pots]`).article(one)),
   record: (record) => {
     record.evidence = evidence([
-      { kind: "story", quote: story, link: diary, who: "Ruth Stout, a gardener", opened: "the diary, June pages", limits: "one gardener and one summer" },
-      { kind: "study", quote: figure, link: trial, who: "the growers of the trial", opened: "the trial report, page 2", limits: "one kind of basil, indoors" },
+      { kind: "story", quote: story, link: diary, who: "Ruth Stout, a gardener", opened: "the diary, June pages", limits: "one gardener and one summer", named: "Ruth Stout", standing: "her own signed diary, printed by a publisher", told: { ...storyTold } },
+      { kind: "study", quote: studyTold.found, link: trial, who: "the growers of the trial", opened: "the trial report, page 2", limits: "one kind of basil, indoors", named: "Wageningen", standing: "the growers' own report from a university", told: { ...studyTold } },
     ]);
     if (links) record.outside = links;
   },
@@ -44,7 +47,7 @@ test("a story or a study nobody can look up is refused", () => {
 });
 
 test("a source far from the words it supports is refused", () => {
-  caught(backed({ text: (one) => one.replace(" The numbers are in", "\n\n## Bright sills\n\nThe numbers are in") }), /do not stand in one part/);
+  caught(backed({ text: (one) => one.replace(`${studyTold.did},`, `The rest is below.\n\n## Bright sills\n\n${studyTold.did},`) }), /do not stand in one part/);
 });
 
 test("a cited source keeps a plain link on the served page", () => {

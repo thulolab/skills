@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -96,6 +96,11 @@ function finish() {
   requireThat(folder && build && url, "Usage: finish.mjs work-folder html-root full-url [SEO source options]");
   const recordPath = join(folder,"record.json");
   const record = read(recordPath);
+  const roundsPath = join(folder,"record-rounds.json");
+  if (existsSync(roundsPath)) {
+    requireThat(!record.rounds,"Keep rounds in record.json or in record-rounds.json, not in both");
+    record.rounds = read(roundsPath).rounds;
+  }
   const draft = join(folder,"article.md");
   const dir = join(folder,"readings");
   const seo = process.env.THULOLAB_SEO_DIR || resolve(here,"../../thulolab-seo");
@@ -135,6 +140,6 @@ function finish() {
   console.log("Article checks passed for " + url + " after " + drafts.length + " rounds. Owner review remains separate.");
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   try { finish(); } catch (error) { console.error(error.message); process.exitCode = 1; }
 }

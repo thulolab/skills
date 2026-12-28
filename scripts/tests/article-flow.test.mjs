@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdirSync, symlinkSync, writeFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { run, article } from "./article-fixture.mjs";
@@ -126,4 +126,29 @@ test("a source outside the site is checked on the page the reader gets", t => {
   assert.doesNotMatch(good.out,/links: |record\.links|not a function/);
   serve(' rel="nofollow"');
   assert.match(finish("--outside-links").out,/diary\.example.*wrong for cited/);
+});
+
+test("a linked skills folder still runs the final check", t => {
+  const {finish,record,write} = fixture(t);
+  assert.equal(finish().code,0);
+  const linked = join(write.folder,"linked");
+  symlinkSync(tools,linked);
+  const start = (...args) => spawnSync("node",[join(linked,"finish.mjs"),...args],{cwd:write.folder,encoding:"utf8"});
+  const usage = start();
+  assert.equal(usage.status,1);
+  assert.match(usage.stderr,/Usage: finish\.mjs/);
+  record.rounds.pop();
+  finish();
+  const refused = start(".","build",url,"--source","source.tsv","--pages","pages.tsv");
+  assert.equal(refused.status,1);
+  assert.match(refused.stderr,/two independent rounds/);
+});
+
+test("rounds may stand in a file of their own, and only in one place", t => {
+  const {finish,record,write} = fixture(t);
+  const {rounds} = record;
+  write("record-rounds.json",{rounds});
+  assert.match(finish().out,/not in both/);
+  delete record.rounds;
+  assert.match(finish().out,/after 2 rounds/);
 });

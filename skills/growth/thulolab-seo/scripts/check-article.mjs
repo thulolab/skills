@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { checkSearch } from "./article-search.mjs";
 import { checkEvidence, vagueLinks } from "./article-evidence.mjs";
+import { toldFaults } from "./article-told.mjs";
 import { checkEditor, checkTask } from "./article-review.mjs";
 import { checkPerson, question } from "./article-person.mjs";
 import { checkListener, checkVoice } from "./article-voice.mjs";
@@ -171,6 +172,7 @@ if (values.record) {
   const inText = (quote) => typeof quote === "string" && quote.trim().length > 11 && body.includes(quote);
   checkSearch(record.search ?? {}, fail, inText, raw);
   checkEvidence({ record, body, outside, page: values.page, fail });
+  for (const fault of toldFaults({ evidence: record.evidence, parts: body.split(/^(?=## )/m) })) fail("evidence", fault);
   if (!inText(record.answer) || body.indexOf(record.answer) > 700) fail("answer", "the exact words that answer the search must stand near the top");
   if (!inText(record.moment)) fail("moment", "the exact words that meet the reader are not in the article");
   const claims = record.claims ?? [];

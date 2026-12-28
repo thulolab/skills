@@ -43,6 +43,10 @@ const pair = (text: string): [string, string] => {
 const many = { type: "string", multiple: true, default: [] as string[] } as const, one = { type: "string" } as const;
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { record: one, check: { type: "boolean" }, lang: one, country: one, query: one, site: one, url: one, property: one, results: one, learned: one, seed: many, page: many, volume: many, covered: many, skipped: many, own: many } });
 const [file] = positionals;
+if (!file) {
+  console.error('usage: search-page.ts article.md --record search-page.json --lang en [--country us --query "words" --results results.json --page URL] [--covered "search=exact words"] [--skipped "search=reason"] [--own "heading=reason"] [--learned "what it changed"] | article.md --record search-page.json --check');
+  process.exit(2);
+}
 
 async function collect(old: Research | null, text: string): Promise<Research> {
   const country = values.country ?? old?.country, query = values.query ?? old?.query;

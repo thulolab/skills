@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { caught, run, swap } from "./article-fixture.mjs";
 import { searchFor } from "../../skills/growth/thulolab-seo/scripts/search-page-lib.ts";
 
+const command = join(import.meta.dirname, "../../skills/growth/thulolab-seo/scripts/search-page.ts");
 const droop = swap("See [pots]", "## Why is my basil drooping?\n\nToo much water. Lift the pot, and if it is heavy, wait.\n\nSee [pots]");
 const part = (heading) => swap("See [pots]", `## ${heading}\n\nLift the pot first.\n\nSee [pots]`);
 
@@ -48,9 +49,15 @@ test("two quotations with nothing between them are refused", () => {
 });
 
 test("the command checks a record and names what is missing", () => {
-  const folder = mkdtempSync(join(tmpdir(), "page-")), file = join(folder, "a.md"), command = join(import.meta.dirname, "../../skills/growth/thulolab-seo/scripts/search-page.ts");
+  const folder = mkdtempSync(join(tmpdir(), "page-")), file = join(folder, "a.md");
   writeFileSync(file, "# A\n");
   const missing = spawnSync("node", [command, file, "--record", join(folder, "none.json"), "--check"], { encoding: "utf8" });
   assert.equal(missing.status, 1);
   assert.match(missing.stderr, /nobody researched this article/);
+});
+
+test("the command without a file explains how to start it", () => {
+  const { status, stderr } = spawnSync("node", [command], { encoding: "utf8" });
+  assert.equal(status, 2);
+  assert.match(stderr, /usage: search-page\.ts article\.md --record/);
 });

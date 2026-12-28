@@ -6,6 +6,8 @@ A page that only gives advice can be written by anyone. What makes a reader trus
 
 Do this after [the results page](ARTICLE.md#1-read-the-results-page) and before the draft. Look for three things:
 
+Take a university, a journal, a newspaper, a public survey or the person's own signed account before a blog that repeats them.
+
 | Kind | What it is | Where to look |
 |---|---|---|
 | `story` | One named person who was where the reader is now, in their own published words | interviews, essays, memoirs, letters, old books in the public domain |
@@ -24,6 +26,8 @@ Never fill a gap with a made-up person or a story "based on" several people. No 
 
 - The story stands in the part it belongs to and changes what the reader does next. A story that only decorates goes out.
 - The answer and the first step come before the study. One study in a part is enough, said as you would tell a friend, with its limit in the same breath.
+- Tell it, do not mention it. A name and a link in one sentence give the reader nothing to judge. Say who, what they did, what happened and where it stops being true for the reader. A source that only backs a detail goes into `outside` as `cited`.
+- Spread them. One named person in a part is enough, and readers lost track when five came close together.
 - Vary it. Story, verse, study, advice in every part sounds like a template, and readers said so.
 - Four parts with something to do beat eleven sources. Cut the one that proves what the part before already proved.
 
@@ -46,8 +50,11 @@ Link the words that name what is there: "a three-week test of using social media
 
 ```json
 "evidence": [
-  { "kind": "story", "quote": "exact words in the article", "link": "https://source/", "who": "who it happened to", "opened": "what was read", "limits": "what it does not show" },
-  { "kind": "study", "quote": "", "link": "", "who": "who measured it, with how many people", "opened": "", "limits": "" }
+  { "kind": "story", "quote": "exact words in the article", "link": "https://source/", "who": "who it happened to", "opened": "what was read", "limits": "what it does not show",
+    "named": "the name as the article gives it", "standing": "who published it, and why a reader can trust them",
+    "told": { "start": "exact words: where they began", "turn": "what went wrong or surprised them", "after": "how it ended" } },
+  { "kind": "study", "quote": "", "link": "", "who": "who measured it, with how many people", "opened": "", "limits": "",
+    "named": "the researcher or the university", "standing": "", "told": { "did": "what how many people did", "found": "what came out", "short": "where it falls short" } }
 ],
 "outside": [{ "link": "https://another/", "relation": "paid" }]
 ```
@@ -60,6 +67,8 @@ With `--outside-links --page dist/path/index.html` added to the last command of 
 
 - a record without a true story, or without a study or figures,
 - a quote that does not stand in the same part as the link to its source,
+- a story or a study told too thinly: nobody named, a step of `told` missing from the article, no number of people, or under 45 words from the first step to the last,
+- a page of 1,500 words or more that tells fewer than three,
 - one source used twice, or a paid one used as evidence,
 - an outside link nobody explained, and one whose words say nothing,
 - a mark on the served page that does not fit the relation, also when a plug-in added it.

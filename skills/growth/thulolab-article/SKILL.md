@@ -19,7 +19,7 @@ Use the sibling [thulolab-seo](../thulolab-seo/SKILL.md) for its research collec
 
 ## 1. Research until a decision changes
 
-Follow [RESEARCH.md](RESEARCH.md) and [the search capture](../thulolab-seo/ARTICLE.md#1-read-the-results-page). Use the target market. Capture listings, questions, related searches, AI topics and original sources. Label unavailable observations. Record first-person evidence separately. Read at least three independent ranking pages and actually try the task each offers.
+Follow [RESEARCH.md](RESEARCH.md) and [the search capture](../thulolab-seo/ARTICLE.md#1-read-the-results-page). Use the target market. Capture listings, questions, related searches, AI topics and original sources. Label unavailable observations. Record first-person evidence separately. Open the stories and studies the article will tell, from sources with a name behind them ([SOURCES.md](../thulolab-seo/SOURCES.md)). Read at least three independent ranking pages and actually try the task each offers.
 
 Give only the provisional title and brief to an independent questioner in a fresh context window. Freeze at least three critical questions before drafting. Preserve the question file across versions. Proceed when you can explain what you observed, what remains an inference, where the best answer fails and what the evidence changed. If the old page already answers better, justify a smaller edit or leave it alone.
 
@@ -35,7 +35,7 @@ Read [VOICE.md](VOICE.md) and the studio [style guide](../thulolab-seo/STYLE.md)
 
 ## 4. Carry the reader through the middle
 
-Write from the evidence in the voice this person needs. Make a difficult choice easier with a worked example, words to use, a comparison or a reason to stop worrying. Vary the shape of the sections. Keep limits beside claims. Read aloud. Follow [the editing passes](FLOW.md#edit-in-passes) until every part earns its place and the ending delivers the opening promise. For an existing article, name the best thing retained and the most important change.
+Write from the evidence in the voice this person needs. Make a difficult choice easier with a worked example, words to use, a comparison or a reason to stop worrying. Vary the shape of the sections. Keep limits beside claims. Tell each story and study in full: who, what they did, what happened, where it falls short. The final command refuses one that is only mentioned. Read aloud. Follow [the editing passes](FLOW.md#edit-in-passes) until every part earns its place and the ending delivers the opening promise. For an existing article, name the best thing retained and the most important change.
 
 ## 5. Close gaps and check every route
 

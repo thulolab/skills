@@ -39,7 +39,7 @@ Use [VERIFY.md](../thulolab-seo/VERIFY.md) for exact prompts, thresholds and for
 - **Listener.** Give the spoken version once. Check both the retelling and where the listener lost the thread. If the qualification disappeared, repair the surrounding explanation.
 - **Intended reader.** Use the studio --ask prompt. Require them to point to the actual answer and the part they could apply. Do not infer connection from compliments.
 
-Perform the blind comparison with an owner-approved reference as described in ARTICLE.md. Compare old and new passages anonymously in both orders. Say which details were lost and why you kept or restored them. If the benchmark is unavailable, report that limit.
+Perform the blind comparison with an owner-approved reference as described in ARTICLE.md, from the second round on and then every second round. Answering each reader's exception slowly turns a voice into a help page, and only this comparison shows it. Compare old and new passages anonymously in both orders. Say which details were lost and why you kept or restored them. If the benchmark is unavailable, report that limit.
 
 ## Revise the cause
 
@@ -55,12 +55,16 @@ Log the exact words, problem, consequence and affected reader. Verify criticisms
 | Link loses the reader | Placement, label or target | Follow the link and return at both widths |
 | Ending repeats the introduction | Promise, example and payoff | Ask what the reader can now do or explain |
 
+Keep a list of the passages that settled a finding, and look for each one after every edit, because a later cut can reopen it. Put a safety exception inside the step it protects. A reader who arrives by a link never saw the setup.
+
 Revise the affected passage and reread its neighbors. Repeat the whole panel on the new build. Match fresh observations to prior issues after the blind task. If the problem persists, carry the same ID forward as open. If new problems appear, assign new IDs. Three stagnant attempts at the same issue mean return to research and narrow or rethink the premise. Stop with an honest blocker when evidence is missing. Never keep sampling to find kinder readers.
 
 ## Record the evidence
 
 Extend the studio record.json. Keep the existing claims, writer, planted errors, answered findings, search, answer and moment. The following shows shapes only. Supply real observations. Use normal whitespace and exact visible text in excerpts. The checker expects at least 12 characters per reader excerpt and the opening within the first 700 characters of the rendered article.
 
+- **evidence** holds every story and study with its `named`, `standing` and `told` words. The checker looks for them in the article and refuses thin ones ([SOURCES.md](../thulolab-seo/SOURCES.md)).
+- **rounds** may stand alone in WORK/record-rounds.json as `{"rounds": []}` when one file grows past the project's size limit. Never keep them in both.
 - **revision** is the selected page digest from links.py. **links** maps each body target, including a fragment if present, to its exact label, destination revision and a specific reader need.
 - **readers** contains one observation per final visitor. Store by, expected, opening, turn, continuedBecause, payoff, tookAway and unresolved. The three excerpts must occur in that order. An empty unresolved list means the visitor has no unresolved substantive concern. Keep preferences and all earlier feedback in the brief.
 - **rounds** is chronological. Each entry has text from --hash, panel with the original reading filenames, findings and retests. Use empty arrays when appropriate. Example of how one issue moves, with the other roles omitted from the illustration below.

@@ -40,6 +40,8 @@ Suppose a manual says a backup runs only while the device is charging. “Back u
 
 A study can establish a narrow finding and leave the reader's practical question open. Say where that happens. A personal account can illuminate a cost or a choice. Return to the reader with the part they can use, without promising the same outcome.
 
+Name who ran it or who it happened to, and stay with them long enough for the reader to judge. One sentence with a link asks for trust and gives no reason for it.
+
 ## Write the awkward part out in full
 
 “Set boundaries” still leaves the reader to compose a difficult message. Offer words they can change. “I’m taking three weeks off the feed. I’ll check our chat after dinner. If pickup changes, please call me.” Check whether the other person can actually use that channel.
