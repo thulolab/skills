@@ -49,7 +49,7 @@ When nobody talks about the subject, `{ "searches": [...], "none": "what was tri
 ## Turn the repeated ones into questions
 
 1. Put the needs in groups. Count threads, not replies.
-2. For each group write the `question` as somebody would type it, short and without the backstory. Three is the least, and there is no prize for ten.
+2. For each group write the `question` as somebody would type it, short and without the backstory. Three is the least, and there is no prize for ten. Pass each as `--seed` and read what Google suggests before you use it as a heading. "Do I have to fast" brings up blood tests, and "do Christians have to fast" brings up our reader.
 3. Answer it under a heading that asks it: in the part it belongs to, or among the questions at the end. The first paragraph answers in 60 words at most, and the replies in the thread tell you what the second has to deal with.
 4. Say what the thread did not know. Check each answer at its source, because a popular reply can be wrong.
 5. Drop a question whose answer is already plain on the page, and one that belongs to another page of ours. Link that page instead.
