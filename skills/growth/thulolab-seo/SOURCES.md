@@ -49,10 +49,12 @@ Link the words that name what is there: "a three-week test of using social media
   { "kind": "story", "quote": "exact words in the article", "link": "https://source/", "who": "who it happened to", "opened": "what was read", "limits": "what it does not show" },
   { "kind": "study", "quote": "", "link": "", "who": "who measured it, with how many people", "opened": "", "limits": "" }
 ],
-"links": [{ "link": "https://another/", "relation": "paid" }]
+"outside": [{ "link": "https://another/", "relation": "paid" }]
 ```
 
 A list of verses, a quiz or a lookup may need neither: `"evidence": { "none": "why this page needs neither" }`.
+
+`outside` lists the other links that leave the site. `links` belongs to [thulolab-article](../thulolab-article/LINKS.md) and holds the links inside it.
 
 With `--outside-links --page dist/path/index.html` added to the last command of [VERIFY.md](VERIFY.md), `check-article.mjs` refuses:
 

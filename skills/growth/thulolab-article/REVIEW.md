@@ -91,6 +91,6 @@ Set BUILD to the actual HTML root and URL to the canonical URL. Include the same
 node "$ARTICLE/scripts/finish.mjs" "$WORK" "$BUILD" "$URL"
 ```
 
-Supported optional arguments are --source (repeatable), --pages, --archive, --replaces, --outside-links, --emergency, --links, --max-depth and --home. Use --links only for a documented site floor. The command checks the round history and current copy, reruns links.py with --review, checks the saved research and runs the studio article verifier. Read every result. Only exit zero plus the final article checks passed line clears these automated checks.
+Supported optional arguments are --source (repeatable), --pages, --archive, --replaces, --outside-links, --emergency, --links, --max-depth and --home. Use --links only for a documented site floor. With --outside-links it also reads the built page, to see the marks on each outside link ([SOURCES.md](../thulolab-seo/SOURCES.md)). The command checks the round history and current copy, reruns links.py with --review, checks the saved research and runs the studio article verifier. Read every result. Only exit zero plus the final article checks passed line clears these automated checks.
 
 Require the project's own checks, browser journeys and source review separately. Follow the studio owner approval rule for readings that go on record. Keep the current status explicit. Verification cannot publish the page or establish that a real visitor finished it.

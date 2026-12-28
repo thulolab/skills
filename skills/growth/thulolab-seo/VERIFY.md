@@ -43,7 +43,7 @@ Everyone below is a fresh agent that did not write the page, under a name of its
    { "writer": "", "answer": "exact words near the top", "moment": "exact words that meet the reader",
      "search": { "query": "", "country": "", "language": "", "ranking": [{ "title": "", "site": "full page URL" }], "why": "", "page": "search-page.json", "trends": {}, "experiment": {} },
      "claims": [{ "quote": "", "opened": "", "says": "", "against": "what would prove it wrong, and what you found", "verdict": "confirmed" }],
-     "evidence": [{ "kind": "story", "quote": "", "link": "", "who": "", "opened": "", "limits": "" }], "links": [],
+     "evidence": [{ "kind": "story", "quote": "", "link": "", "who": "", "opened": "", "limits": "" }], "outside": [],
      "planted": [{ "real": "words in the article", "false": "words in the copy" }],
      "answered": [{ "quote": "a finding you kept", "why": "" }] }
    ```

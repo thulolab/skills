@@ -14,7 +14,7 @@ const backed = ({ page = html(), evidence = (all) => all, links, text = (one) =>
       { kind: "story", quote: story, link: diary, who: "Ruth Stout, a gardener", opened: "the diary, June pages", limits: "one gardener and one summer" },
       { kind: "study", quote: figure, link: trial, who: "the growers of the trial", opened: "the trial report, page 2", limits: "one kind of basil, indoors" },
     ]);
-    if (links) record.links = links;
+    if (links) record.outside = links;
   },
   args: (at) => ["--outside-links", ...(page === null ? [] : ["--page", at("page.html", page)])],
 });

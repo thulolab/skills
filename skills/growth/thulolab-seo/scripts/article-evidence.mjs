@@ -43,7 +43,7 @@ export const evidenceFaults = ({ evidence, links = [], outside, parts }) => {
     if (!Object.hasOwn(RELATIONS, row?.relation)) faults.push(relFault(row?.relation));
     if (cited.includes(row?.link) && row.relation !== "cited") faults.push(`${row.link} is evidence and ${row.relation}. Evidence comes from a source we trust and were not paid to name`);
   }
-  for (const link of new Set(outside)) if (!cited.includes(link) && !links.some((row) => row?.link === link)) faults.push(`nobody said what ${link} is. Add it to evidence, or to links with its relation`);
+  for (const link of new Set(outside)) if (!cited.includes(link) && !links.some((row) => row?.link === link)) faults.push(`nobody said what ${link} is. Add it to evidence, or to outside with its relation`);
   return faults;
 };
 
@@ -61,7 +61,7 @@ export const renderedRels = (html) => {
 export const vagueLinks = (body) => [...body.matchAll(/(?<!!)\[([^\]]*)\]\((https?:[^)\s]+)[^)]*\)/g)].filter(([, text]) => VAGUE.test(text.trim()) || !text.trim()).map(([, text, link]) => `"${text}" does not say what ${link} holds. Link the words that name it`);
 
 export const checkEvidence = ({ record, body, outside, page, fail }) => {
-  const links = record.links ?? [];
+  const links = record.outside ?? [];
   for (const fault of evidenceFaults({ evidence: record.evidence, links, outside, parts: body.split(/^(?=## )/m) })) fail("evidence", fault);
   if (!outside.length) return;
   if (!page || !existsSync(page)) return fail("links", "the page as it is served was not read. Pass its built HTML with --page, because a site can add marks to a link that the text never shows");

@@ -130,7 +130,8 @@ function finish() {
   }
   run("python3",[join(here,"links.py"),build,url,"--review",recordPath,...policy]);
   run(process.execPath,[join(seo,"scripts/search-page.ts"),draft,"--record",record.search.page,"--check"]);
-  run(process.execPath,[checker,draft,"--record",recordPath,"--readings",dir,...options]);
+  const page = join(build,new URL(url).pathname,"index.html");
+  run(process.execPath,[checker,draft,"--record",recordPath,"--readings",dir,...options,...(options.includes("--outside-links") ? ["--page",page] : [])]);
   console.log("Article checks passed for " + url + " after " + drafts.length + " rounds. Owner review remains separate.");
 }
 

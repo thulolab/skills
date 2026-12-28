@@ -21,6 +21,7 @@ function fixture(t) {
     mkdirSync(dirname(path),{recursive:true});
     writeFileSync(path,typeof data === "string" ? data : JSON.stringify(data));
   };
+  write.folder = folder;
   const build = (page,html) => write("build/" + page + "index.html",html);
   build("",'<a href="/basil/#care">Basil care</a>');
   build("basil/",body);
@@ -51,10 +52,10 @@ function fixture(t) {
   record.rounds = [{text,panel,findings:[],retests:[]},{text,panel:second,findings:[],retests:[]}];
   write("rounds/1.md",article);
   write("rounds/2.md",article);
-  const finish = () => {
+  const finish = (...more) => {
     for (const [file,reading] of Object.entries(readers)) write("readings/" + file,reading);
     write("record.json",record);
-    const r = spawnSync("node",[join(tools,"finish.mjs"),".","build",url,"--source","source.tsv","--pages","pages.tsv"],{cwd:folder,encoding:"utf8"});
+    const r = spawnSync("node",[join(tools,"finish.mjs"),".","build",url,"--source","source.tsv","--pages","pages.tsv",...more],{cwd:folder,encoding:"utf8"});
     return {code:r.status,out:r.stdout+r.stderr};
   };
   return {audit,finish,record,readers,build,write};
@@ -107,4 +108,22 @@ test("a stale or repeated reader and an unresolved issue prevent completion", as
   record.readers[0].turn = "Wet roots can rot.";
   record.readers[0].unresolved = ["I still don't know why"];
   assert.match(finish().out,/Resolve and retest/);
+});
+
+test("a source outside the site is checked on the page the reader gets", t => {
+  const {finish,record,readers,write,build,audit} = fixture(t);
+  const diary = "https://diary.example/basil";
+  const told = article.replace("Choose a bright sill.",`Choose a bright sill. Ruth Stout wrote [her diary of that summer](${diary}).`);
+  const shown = rel => body.replace("Choose a bright sill.",`Choose a bright sill. Ruth Stout wrote <a${rel} href="${diary}">her diary of that summer</a>.`);
+  write("article.md",told);
+  const hash = spawnSync("node",[join(tools,"../../thulolab-seo/scripts/check-article.mjs"),"--hash",join(write.folder,"article.md")],{encoding:"utf8"}).stdout.trim();
+  for (const n of [1,2]) { write(`rounds/${n}.md`,told); record.rounds[n-1].text = hash; }
+  for (const [file,reading] of Object.entries(readers)) if (reading.text && !file.startsWith("facts")) reading.text = hash;
+  record.outside = [{link:diary,relation:"cited"}];
+  const serve = rel => { build("basil/",shown(rel)); record.revision = audit().revision; };
+  serve("");
+  const good = finish("--outside-links");
+  assert.doesNotMatch(good.out,/links: |record\.links|not a function/);
+  serve(' rel="nofollow"');
+  assert.match(finish("--outside-links").out,/diary\.example.*wrong for cited/);
 });

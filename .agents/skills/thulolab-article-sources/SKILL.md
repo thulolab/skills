@@ -36,4 +36,4 @@ Then it breaks the code in 13 ways and has to catch each one. A proof that canno
 2. A new relation, flaw, kind or field goes into the lists in `prove.mjs`, with a break of its own.
 3. Run it. When only `CHANGED` is left and the lists describe the code, write the new value below. It is a hash of the content and not a commit, because pull requests here are squashed.
 
-Confirmed content: `45a9e358826d5ce1`
+Confirmed content: `368a64f06f527158`
