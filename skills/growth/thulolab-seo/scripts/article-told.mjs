@@ -26,6 +26,13 @@ export const toldFaults = ({ evidence, parts }) => {
     if (count(telling) < TOLD.words) faults.push(`${name} is told in ${count(telling)} words. A reader needs at least ${TOLD.words} to follow it`);
     if (item.kind !== "story" && !/\d/.test(item.told.did)) faults.push(`${name} does not say how many took part. Put the number into the words of told.did`);
   }
+  const surname = (item) => String(item?.named ?? "").trim().split(/\s+/).at(-1);
+  const names = [...new Set(evidence.map(surname))].filter((name) => name.length > 2);
+  const held = (paragraph, name) => new RegExp(`(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "u").test(paragraph);
+  for (const paragraph of parts.join("\n\n").split(/\n\s*\n/)) {
+    const people = names.filter((name) => held(paragraph.replace(/\]\([^)]*\)/g, "]"), name));
+    if (people.length > 1) faults.push(`"${paragraph.trim().slice(0, 60)}" tells of ${people.join(" and ")} in one paragraph. Finish one before the next, or cut one`);
+  }
   const length = count(parts.join("\n"));
   if (length >= TOLD.long && evidence.length < TOLD.sources) faults.push(`${evidence.length} told in a page of ${length} words. From ${TOLD.long} words on, tell at least ${TOLD.sources} stories and studies`);
   return faults;

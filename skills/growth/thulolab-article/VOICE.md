@@ -42,6 +42,10 @@ A study can establish a narrow finding and leave the reader's practical question
 
 Name who ran it or who it happened to, and stay with them long enough for the reader to judge. One sentence with a link asks for trust and gives no reason for it.
 
+Give a section one idea and at most one story. Start from the reader's own evening and follow the thought to its end. The story comes in when the thought needs it. Facts packed in side by side read like notes, however true and short they are.
+
+Before you rewrite a whole article in a new voice, rewrite one section and show it to the owner. Go on when they say yes.
+
 ## Write the awkward part out in full
 
 “Set boundaries” still leaves the reader to compose a difficult message. Offer words they can change. “I’m taking three weeks off the feed. I’ll check our chat after dinner. If pickup changes, please call me.” Check whether the other person can actually use that channel.

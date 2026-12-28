@@ -51,3 +51,9 @@ test("a long page tells three", () => {
   assert.match(faults(() => {}, long), /2 told in a page of/);
   assert.doesNotMatch(faults((all) => all.push(evidence()[0]), long), /told in a page of/);
 });
+
+test("one paragraph tells of one person", () => {
+  assert.match(faults(() => {}, ([one, two]) => [one, `${two}\n\nStout watered less, and Lin would have told her why.`]), /tells of Stout and Lin in one paragraph/);
+  assert.equal(faults(() => {}, ([one, two]) => [`${one}\n\n${two}`]), "");
+  assert.equal(faults(() => {}, ([one, two]) => [one, `${two}\n\nStout grew her basil on linen.`]), "");
+});

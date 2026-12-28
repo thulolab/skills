@@ -68,6 +68,7 @@ With `--outside-links --page dist/path/index.html` added to the last command of 
 - a record without a true story, or without a study or figures,
 - a quote that does not stand in the same part as the link to its source,
 - a story or a study told too thinly: nobody named, a step of `told` missing from the article, no number of people, or under 45 words from the first step to the last,
+- two people or two studies from `evidence` in one paragraph,
 - a page of 1,500 words or more that tells fewer than three,
 - one source used twice, or a paid one used as evidence,
 - an outside link nobody explained, and one whose words say nothing,
