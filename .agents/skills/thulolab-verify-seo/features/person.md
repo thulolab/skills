@@ -11,13 +11,13 @@ Hold every type of page to what its reader came for:
 
 ## How to get to it (user POV)
 
-Run `check-article.mjs article.md --ask` and give the output to someone new in a clean session. Save the answer as `person-1.json` in the readings folder, add `text`, and run the record command (step 10 of VERIFY.md).
+Run `check-article.mjs article.md --ask` and give the output to someone new in a clean session. Save the answer as `person-1.json` in the readings folder, add the `--hash` result as `text`, and run the record command (step 11 of VERIFY.md).
 
 ## Driving it with verify.py
 
-Run the helper. The log holds three public runs of one page: "accepted" ends with exit 0, "planted" claims help that is not on the page, and "unanswered" gives an answer the page does not hold. The last two end with exit 1 and name `person:`. `question.txt` in the proof folder is what a reader would get for the draft.
+Run the helper. The log holds three public runs of one page: "accepted" ends with exit 0, "planted" claims help that is not on the page, and "unanswered" gives an answer the page does not hold. The last two end with exit 1 and name `person:`. `question.txt` in the proof folder is what a reader would get for the short workshop draft, which has no qualifying parts. The three record runs use the basil fixture.
 
-Then check these tests in the log: "each part shows the reader's own life", "a part without a quotation gives the reader something to use" for topics, plans and comparisons, "a page answers what the reader came for", and "the question names every part". Between them they plant a story with no help, facts with no use, "nothing" as the result, two open decisions, a missing file, the writer as reader and another revision.
+Then check these tests in the log: "each part shows the reader's own life", "a part without a quotation gives the reader something to use" on the basil fixture, "a page answers what the reader came for", and "the question names every part". Between them they plant a story with no help, facts with no use, "nothing" as the result, two open decisions, a missing file, the writer as reader and another revision.
 
 ## Gotchas
 
@@ -27,4 +27,4 @@ A question such as "does this part help you?" gave the same marks to a page an o
 
 Readers find small things to be undecided about on good pages too. That is why one open decision passes and two do not. Do not raise the limit, and read the one that passed.
 
-Quiz questions, three or more numbered answers, a part with only an emergency number and a part under 40 words are skipped. Two numbered answers are not.
+Use the parts printed by `--ask`. A section needs 40 counted words. A quotation marker plus 40 words of the author's own prose triggers `[life]` and distinct `mine` and `helps` excerpts. Other listed parts take `use`. Three bold numbered items or three numbered questions trigger the quiz exclusion. A recognized emergency number anywhere in an unquoted section excludes it.

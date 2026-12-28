@@ -12,6 +12,8 @@ Use the draft command in VERIFY.md with the article under the archive root. Use 
 
 Run the helper. Expect a draft pass without verification, then exit 1 naming `copy.md` after the helper adds a duplicate. The two hashes must match. Check the test named "the archive skips the actual draft" for duplicate files with the same slug.
 
+Read the opening tests too. A draft with H2s needs 100 prose words before the first and 250 across the opening and first section. Check the maker introduction rejection and the ordinary “we” that passes. The record needs four distinct opening excerpts, plus the origin and change before the second H2 or a reason of at least 30 trimmed characters in `background.none`. The short workshop fixture has no H2. Its pass alone misses all of this.
+
 ## Gotchas
 
 A slug cannot identify a file uniquely. Pass `--replaces` for a new version of a live page. Check "a new version may repeat the page it replaces".

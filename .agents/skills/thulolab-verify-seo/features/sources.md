@@ -9,11 +9,13 @@
 
 ## How to get to it (user POV)
 
-Fill `evidence` and `links` in `record.json` as in SOURCES.md, build the site, and run the record command of VERIFY.md with `--outside-links --page dist/path/index.html`.
+Fill `evidence` and `outside` (reserve `links` for internal destinations) in `record.json` as in SOURCES.md, build the site, and run the record command of VERIFY.md with `--outside-links --page dist/path/index.html`.
 
 ## Driving it with verify.py
 
 Run the helper. In the log, `article-evidence.test.mjs` drives the public command with an accepted page and planted faults, and `prove.mjs` of `thulolab-article-sources` ends with "Proved.".
+
+Check `article-told.test.mjs` for the one-sentence mention, incomplete account and two names in one paragraph. Each array entry needs `named`, `standing` and three distinct excerpts spanning at least 45 words in the source section. For a story use `start/turn/after`. For a study or figures use `did/found/short`, including a digit in `did`. At 1,500 words the array needs three entries. A justified `evidence.none` skips this narrative check.
 
 ## Gotchas
 

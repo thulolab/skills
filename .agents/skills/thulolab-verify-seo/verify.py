@@ -46,6 +46,9 @@ See [dates](/dates/), [rooms](/rooms/), [teams](/teams/) and [events](/events/).
     run("node", "--input-type=module", "-e", journey, "planted", code=1, contains='person: "the page" does not say how it helps the reader')
     run("node", "--input-type=module", "-e", journey, "unanswered", code=1, contains="person: the page does not answer what the reader came for")
     (proof / "question.txt").write_text(run("node", cli, str(draft), "--ask", contains="Workshop dates"))
+    run("node", "--test", "scripts/tests/article-opening.test.mjs", contains="a preface that introduces its maker")
+    run("node", "--test", "scripts/tests/article-told.test.mjs", contains="one paragraph tells of one person")
+    run("node", "--test", "scripts/tests/article-flow.test.mjs", contains="a complete two-panel review")
     run("node", "--test", "scripts/tests/article-voice.test.mjs", contains="a part without a quotation gives the reader something to use")
     run("node", "--test", "scripts/tests/article-evidence.test.mjs", contains="a cited source keeps a plain link on the served page")
     run("node", ".agents/skills/thulolab-article-sources/prove.mjs", contains="Proved.")
@@ -54,6 +57,6 @@ See [dates](/dates/), [rooms](/rooms/), [teams](/teams/) and [events](/events/).
     run("node", "--test", "scripts/tests/next-month.test.mjs", contains="January uses prior Decembers")
     run("node", "--test", "scripts/tests/check-article.test.mjs", contains="a new version may repeat the page it replaces")
     run("node", "--test", "scripts/tests/article-readers.test.mjs", contains="an editorial hold outweighs a high score")
-if Path(temp).exists() or not (proof / "run.log").stat().st_size:
+if Path(temp).exists() or any(not (proof / name).stat().st_size for name in ("run.log", "input.md", "question.txt")):
     sys.exit("check cleanup and evidence")
 print("Verified article CLI, scratch removed, evidence retained.")

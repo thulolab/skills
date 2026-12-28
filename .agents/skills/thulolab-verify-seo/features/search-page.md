@@ -2,12 +2,12 @@
 
 ## Sub-features
 
-- each heading matches a recorded search, beyond the page's main phrase,
+- headings match searches beyond the main phrase, with documented original headings allowed up to 20% rounded down or one, whichever is greater,
 - each question, related search and AI answer topic is answered or skipped with a reason,
-- a question from People also ask has its own heading, with the answer in the first paragraph below, 60 words at most,
-- ten forum threads from five searches and three sites, three of them read to the end, each need answered or skipped with a reason,
+- a covered question from People also ask has its own heading, with the answer in the first paragraph below, 60 words at most,
+- ten forum threads from five searches and three sites, five of them read to the end, each need answered or skipped with a reason,
 - three questions taken from the forums, each answered in the first paragraph under a heading that asks it, and a need several threads share is only skipped for another page of ours,
-- the research is at most 30 days old, with five listings and three ranking pages,
+- the research is at most 30 days old, with five listing sites, three external ranking sites, positive demand and a note on what changed,
 - two quotations never touch.
 
 ## How to get to it (user POV)
@@ -20,4 +20,4 @@ Run the helper and read `search-page.test.mjs` in the log. It plants a record wi
 
 ## Gotchas
 
-The tests make no network calls. Google's suggestions, Search Console and the ranking pages are only read when `search-page.ts` collects for a real article. The script cannot tell a real thread, volume or question from a made-up one.
+If five different searches return no threads, record what happened in `forums.none` (40 trimmed characters minimum). Check "a subject nobody talks about". The tests make no network calls. Google's suggestions, Search Console and the ranking pages are only read when `search-page.ts` collects for a real article. The script cannot tell a real thread, volume or question from a made-up one.

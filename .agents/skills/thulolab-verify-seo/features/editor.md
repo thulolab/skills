@@ -16,4 +16,6 @@ Check "adequate scores" for the 90-point minimum, evidence by dimension and the 
 
 ## Gotchas
 
+Check "the final score comes from an editor" for freshness and "boundary scores pass" for the lower limit. Preserve the original brief yourself. The checker sees the latest questions file and cannot reconstruct an overwritten brief.
+
 Earlier editor files without a verdict require the editor to review them. Never fill in a passing verdict on their behalf.
