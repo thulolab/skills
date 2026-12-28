@@ -1,5 +1,6 @@
-const PARTS = [["what", "what this is, in plain words"], ["why", "why people do it or need it"], ["who", "who it is for"], ["trust", "why the reader can rely on it: who made it and what it rests on"]];
+const PARTS = [["what", "what this is, in plain words"], ["why", "why people do it or need it"], ["who", "who it is for"], ["trust", "what it rests on: what happened to people who did it, or what was measured"]];
 const PAST = [["began", "where it comes from and when it began"], ["changed", "how it came to be what people do now"]];
+const MAKER = /\b(?:we|i)(?:[’']re|[’']m| are| am) (?:an? |the )?(?:[\w-]+ ){0,4}(?:studio|team|company|startup|developers?|makers?|app)\b|\bour (?:own )?(?:app|studio|team|company)\b|\bwe(?:[’']re| are) (?:making|building) /i;
 const PREFACE_WORDS = 100;
 const OPENING_WORDS = 250;
 const said = (value, floor = 12) => typeof value === "string" && value.trim().length >= floor;
@@ -18,7 +19,9 @@ export const prefaceFaults = (body) => {
   const [preface, first] = partsOf(body);
   if (!first) return [];
   const before = proseWords(preface);
-  if (!before) return [`starts on the heading "${first.split("\n")[0].slice(3).trim()}". Introduce the subject in prose first: what it is, why people do it, who it is for and what the page rests on`];
+  if (!before) return [`starts on the heading "${first.split("\n")[0].slice(3).trim()}". Introduce the subject in prose first: what it is, why people do it, who it is for and what happened to people who did it`];
+  const maker = MAKER.exec(preface);
+  if (maker) return [`introduces its maker: "${maker[0].trim()}". The preface is about the subject and the reader. Take it out`];
   if (before < PREFACE_WORDS) return [`${before} words before the first heading, the floor is ${PREFACE_WORDS}. That is a lead, not a preface`];
   const both = proseWords(preface + first);
   return both < OPENING_WORDS ? [`${both} words before the second heading, the floor is ${OPENING_WORDS}. Tell the background: where it comes from, when it began, how it came to today`] : [];

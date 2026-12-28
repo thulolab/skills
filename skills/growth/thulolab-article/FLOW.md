@@ -32,7 +32,7 @@ Write a preface: prose that stands before the first heading. Someone who came fr
 - **what** this is, with its dates or its size, and the short answer
 - **why** people do it, from the reader's own day
 - **who** it is for, including the one who has never done it
-- **trust**, why they can rely on it: who made the page, what they stand to gain, and which people, studies and documents it rests on. Name real ones. Never claim a credential or an experience nobody has.
+- **trust**, what the page rests on, told as something the reader wants to know: what happened to people who did it, or what a study counted. Keep the maker out of it. No “we’re a small studio”, no app, no list of sources and no claim to a credential. The check refuses a preface that introduces its maker.
 
 Then link the reader in a hurry past it. The first part after the preface tells the background: where the thing comes from, when it began, who kept it and how, and how it came to be what people do now. Open a source for each step, the oldest one you can read. A definition with a date in it is no background. A subject with no past, such as a phone setting, says so in `background.none`.
 

@@ -6,7 +6,7 @@ import { article, run } from "./article-fixture.mjs";
 const what = "Pinching is taking off the top pair of leaves";
 const why = "so the plant grows wide and doesn’t flower early";
 const who = "You can do it with one pot on a windowsill.";
-const trust = "We asked three growers who lost their first plants to show us how they do it now.";
+const trust = "Three growers who lost their first plants pinch every week now and pick until October.";
 const began = "Growers in Genoa were pinching basil for the market in the 1800s";
 const changed = "and kitchen gardeners copied them once pots were sold in shops.";
 const filler = "The plant keeps two buds under every pair of leaves and wakes them when the top is gone. ".repeat(8).trim();
@@ -38,15 +38,23 @@ test("a preface with next to nothing after it is too shallow", () => {
   assert.match(prefaceFaults(thin).join(), /\d+ words before the second heading/);
 });
 
+test("a preface that introduces its maker is refused, and an ordinary we is not", () => {
+  const having = (line) => prefaceFaults(`${what}, ${why}. ${who} ${line} ${filler}\n\n${history}${how}`);
+  for (const line of ["We’re a small studio making an iPhone app for basil.", "We are building a tool for growers.", "Our app reminds you to pinch."])
+    assert.match(having(line).join(), /introduces its maker/);
+  assert.deepEqual(having("When we are tired we make mistakes, and I’m no better."), []);
+  assert.deepEqual(prefaceFaults(`${page}## What helps\n\nOur app reminds you.\n`), []);
+});
+
 test("a page with no headings has nothing to jump over", () => assert.deepEqual(prefaceFaults("Water basil when the soil feels dry."), []));
 
 test("what, why, who and trust must stand in the preface, not under a heading", () => {
-  assert.match(faults(`${filler}\n\n## What is pinching?\n\n${what}, ${why}. ${who} ${trust}\n\n${history}${how}`), /what this is[\s\S]*why people do it[\s\S]*who it is for[\s\S]*rely on it/);
+  assert.match(faults(`${filler}\n\n## What is pinching?\n\n${what}, ${why}. ${who} ${trust}\n\n${history}${how}`), /what this is[\s\S]*why people do it[\s\S]*who it is for[\s\S]*what it rests on/);
   assert.match(faults(page, {}), /says what this is/);
 });
 
 test("each missing part is named, and one passage cannot stand for two", () => {
-  for (const [part, message] of [["what", /what this is/], ["why", /why people/], ["who", /who it is for/], ["trust", /rely on it/]])
+  for (const [part, message] of [["what", /what this is/], ["why", /why people/], ["who", /who it is for/], ["trust", /what it rests on/]])
     assert.match(faults(page, { ...opening, [part]: "words that stand nowhere" }), message);
   assert.match(faults(page, { ...opening, why: what }), /two parts/);
 });
