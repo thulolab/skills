@@ -1,9 +1,11 @@
-export const RANKING_MIN = 3, LISTINGS_MIN = 5, FRESH_DAYS = 30, OWN_SHARE = 0.2, SEARCH_COVERED = 0.6, HEADING_COVERED = 0.5, QUESTION_COVERED = 0.75, ANSWER_WORDS = 60, QUESTION_PARTS = 3;
+export const RANKING_MIN = 3, LISTINGS_MIN = 5, FRESH_DAYS = 30, OWN_SHARE = 0.2, SEARCH_COVERED = 0.6, HEADING_COVERED = 0.5, QUESTION_COVERED = 0.75, ANSWER_WORDS = 60, QUESTION_PARTS = 3, FORUM_SEARCHES = 5, FORUM_THREADS = 10, FORUM_SITES = 3, FORUM_READ = 3, FORUM_QUESTIONS = 3, NEED_WORDS = 4;
 export const KINDS = ["search-console", "volume", "autocomplete", "people-also-ask", "related"] as const;
 export type Search = { text: string; kind: (typeof KINDS)[number]; count?: number };
 export type Ranking = { url: string; title: string; headings: string[] };
 export type Listing = { title: string; url: string; text: string };
-export type Research = { path: string; site?: string; on: string; country: string; query: string; searches: Search[]; ranking: Ranking[]; learned: string; own: Record<string, string>; listings: Listing[]; answer: string[]; covered: Record<string, string>; skipped: Record<string, string> };
+export type Thread = { title: string; url: string; read: "thread" | "listing"; asks: string; question?: string };
+export type Forums = { searches: string[]; threads?: Thread[]; none?: string };
+export type Research = { forums?: Forums; path: string; site?: string; on: string; country: string; query: string; searches: Search[]; ranking: Ranking[]; learned: string; own: Record<string, string>; listings: Listing[]; answer: string[]; covered: Record<string, string>; skipped: Record<string, string> };
 
 const LITTLE = new Set(`a about after an and are at be being best by do does during for from good how i if in is it its me mean meaning my near of on or our s say says so that the this to us was we were what when where which who why with you your
 al como con cual de del dela dice donde el en es esta este la las lo los mi para pero por que quien se segun si sin sobre son su sus tu un una uno y significa significado
@@ -62,11 +64,35 @@ export function expected(research: Research, text: string): string[] {
   const common = [...sites].filter(([word, on]) => on.size >= 2 && !told([word])).map(([word]) => word);
   const asked = (research.searches ?? []).filter((one) => one.kind === "people-also-ask").map((one) => one.text);
   const related = (research.searches ?? []).filter((one) => one.kind === "related" && !told(words(one.text))).map((one) => one.text);
-  return [...new Set([...asked, ...(research.answer ?? []), ...related, ...common])];
+  const needs = (research.forums?.threads ?? []).map((one) => one.asks?.trim()).filter(Boolean);
+  return [...new Set([...asked, ...(research.answer ?? []), ...needs, ...related, ...common])];
 }
 
 const host = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+function forumProblems(forums: Forums | undefined, site: string, skipped: Record<string, string>): string[] {
+  if (!forums) return ["nobody read what people say to each other. Follow FORUMS.md and add it with --forums"];
+  const out: string[] = [], searches = new Set((forums.searches ?? []).map(fold).filter(Boolean)), threads = forums.threads ?? [];
+  if (searches.size < FORUM_SEARCHES) out.push(`forums needs ${FORUM_SEARCHES} different searches, it has ${searches.size}`);
+  if (!threads.length) return (forums.none ?? "").trim().length < 40 ? [...out, "forums has no threads. Say in none what was tried and what came back"] : out;
+  for (const one of threads) {
+    const asks = fold(one.asks ?? "");
+    if (!host(one.url) || !one.title?.trim() || !["thread", "listing"].includes(one.read)) out.push(`forum thread "${one.title || one.url}" needs its title, its address, and whether the thread or only the listing was read`);
+    else if (host(one.url) === site) out.push(`forum thread ${one.url} is on our own site`);
+    if (asks.split(" ").length < NEED_WORDS) out.push(`forum thread "${one.title}" does not say what the person needs`);
+    else if (fold(one.title ?? "").includes(asks)) out.push(`forum thread "${one.title}" repeats its title in asks. Say in your own words what the person needs`);
+  }
+  const addresses = new Set(threads.map((one) => one.url)).size, sites = new Set(threads.map((one) => host(one.url)).filter(Boolean)).size;
+  if (addresses < FORUM_THREADS || sites < FORUM_SITES) out.push(`forums has ${addresses} threads from ${sites} sites, it needs ${FORUM_THREADS} from ${FORUM_SITES}`);
+  const read = new Set(threads.filter((one) => one.read === "thread").map((one) => one.url)).size, questions = new Set(threads.map((one) => fold(one.question ?? "")).filter(isQuestion)).size;
+  if (read < FORUM_READ) out.push(`${read} forum threads were read to the end, it needs ${FORUM_READ}. A title does not show what the others answered`);
+  if (questions < FORUM_QUESTIONS) out.push(`${questions} questions were taken from the forums, it needs ${FORUM_QUESTIONS}. Put the question a person would type in question`);
+  for (const need of new Set(threads.map((one) => one.asks?.trim()))) {
+    if (need in skipped && new Set(threads.filter((one) => one.asks?.trim() === need).map((one) => one.url)).size > 1 && !/(?:^|\s)\/[\w-]+\//.test(skipped[need])) out.push(`several forum threads ask "${need}" and the article skips it. Answer it, or name the page of ours that does`);
+  }
+  return out;
+}
 
 export function researchProblems(research: Research, path: string, text: string): string[] {
   const out: string[] = [], searches = research.searches ?? [], own = research.own ?? {}, headings = headingsOf(text);
@@ -89,15 +115,17 @@ export function researchProblems(research: Research, path: string, text: string)
   const listings = (research.listings ?? []).filter((one) => host(one.url) && one.title?.trim() && one.text?.trim());
   if (new Set(listings.map((one) => host(one.url))).size < LISTINGS_MIN) out.push(`${listings.length} search results are on file with their title and description as Google shows them, it needs ${LISTINGS_MIN} sites`);
   if (!Array.isArray(research.answer)) out.push("answer must list the topics of Google's AI answer, or be empty when Google showed none");
+  out.push(...forumProblems(research.forums, host(research.site ?? ""), research.skipped ?? {}));
   const covered = research.covered ?? {}, skipped = research.skipped ?? {}, wanted = expected(research, text);
   for (const item of wanted) {
     if (item in covered ? !text.includes(covered[item]) || covered[item].length < 15 : (skipped[item] ?? "").trim().length < 25) out.push(item in covered ? `covered says the article answers "${item}", but those words are not in it` : `people are shown "${item}" and the article does not say where it answers it. Write it in and quote it in covered, or say in skipped why not`);
   }
   const parts = headingsOf(text.replace(/^### .*$/gm, "")), asks = parts.filter(isQuestion), few = Math.max(QUESTION_PARTS, Math.floor(parts.length / 4));
   if (asks.length > few) out.push(`${asks.length} of ${parts.length} parts have a question for a title, so the page reads like a list of searches. Keep ${few}, name the others with a search that is not a question, and answer those questions at the end`);
-  for (const { text: question } of searches.filter((one) => one.kind === "people-also-ask" && one.text in covered && text.includes(covered[one.text]))) {
-    const answers = answerTo(question, text), direct = answers.find((one) => one.includes(covered[question]));
-    if (!answers.length) out.push(`People also ask shows "${question}", and no heading in the article asks it. Give it one, in the text or in the questions at the end`);
+  const questions = [...searches.filter((one) => one.kind === "people-also-ask").map((one) => ({ question: one.text, key: one.text, from: "People also ask shows" })), ...(research.forums?.threads ?? []).filter((one) => one.question?.trim()).map((one) => ({ question: one.question!, key: one.asks.trim(), from: "a forum asks" }))];
+  for (const { question, key, from } of [...new Map(questions.map((one) => [one.from + one.question, one])).values()].filter((one) => one.key in covered && text.includes(covered[one.key]))) {
+    const answers = answerTo(question, text), direct = answers.find((one) => one.includes(covered[key]));
+    if (!answers.length) out.push(`${from} "${question}", and no heading in the article asks it. Give it one, in the text or in the questions at the end`);
     else if (!direct || /^(?:\{\{|>|!|[-*] |\d+\. )/.test(direct)) out.push(`the answer to "${question}" has to stand in the first paragraph under its heading, so that it can be shown on its own`);
     else if (direct.split(/\s+/).length > ANSWER_WORDS) out.push(`the answer to "${question}" has ${direct.split(/\s+/).length} words, Google shows about ${ANSWER_WORDS}. Answer first, then tell the rest`);
   }

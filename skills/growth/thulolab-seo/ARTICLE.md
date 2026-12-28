@@ -22,11 +22,15 @@ Then collect Google's suggestions, the queries the page is already shown for, an
 node <skill>/scripts/search-page.ts article.md --record search-page.json --lang en --country us --query "main search" --results results.json --page https://ranking/page --seed "one search for each part" --volume "searched words=6600" --url https://own.site/page/ --property sc-domain:own.site --site https://own.site
 ```
 
-A volume comes from a keyword tool you opened today. **Done when** you can say what the pages at the top all answer, and what each leaves the reader to guess.
+A volume comes from a keyword tool you opened today.
+
+Then read [what people say to each other](FORUMS.md) about it, in Google's Forums filter (`&udm=18`), and add that with `--forums forums.json`. Do it before choosing the parts.
+
+**Done when** you can say what the pages at the top all answer, what each leaves the reader to guess, and what people ask each other because of it.
 
 ## 2. Choose the parts
 
-Each question and topic from step 1 that helps this reader becomes a part, or a passage in one. So does what no ranking page offers and people clearly need: the words to say, the thing to do tonight.
+Each question, topic and need from step 1 that helps this reader becomes a part, or a passage in one. So does what no ranking page offers and people clearly need: the words to say, the thing to do tonight.
 
 Word each heading like the search it answers, as long as it is true of the part:
 

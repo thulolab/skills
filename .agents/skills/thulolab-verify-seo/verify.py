@@ -49,7 +49,7 @@ See [dates](/dates/), [rooms](/rooms/), [teams](/teams/) and [events](/events/).
     run("node", "--test", "scripts/tests/article-voice.test.mjs", contains="a part without a quotation gives the reader something to use")
     run("node", "--test", "scripts/tests/article-evidence.test.mjs", contains="a cited source keeps a plain link on the served page")
     run("node", ".agents/skills/thulolab-article-sources/prove.mjs", contains="Proved.")
-    run("node", "--test", "scripts/tests/search-page.test.mjs", contains="a heading nobody searches and a question nobody answers are refused")
+    run("node", "--test", "scripts/tests/search-page.test.mjs", contains="questions from a forum are asked and answered on the page")
     run("node", "--test", "scripts/tests/opportunities.test.mjs", contains="protect titles with clicks")
     run("node", "--test", "scripts/tests/next-month.test.mjs", contains="January uses prior Decembers")
     run("node", "--test", "scripts/tests/check-article.test.mjs", contains="a new version may repeat the page it replaces")

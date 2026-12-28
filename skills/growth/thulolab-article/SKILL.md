@@ -19,7 +19,7 @@ Use the sibling [thulolab-seo](../thulolab-seo/SKILL.md) for its research collec
 
 ## 1. Research until a decision changes
 
-Follow [RESEARCH.md](RESEARCH.md) and [the search capture](../thulolab-seo/ARTICLE.md#1-read-the-results-page). Use the target market. Capture listings, questions, related searches, AI topics and original sources. Label unavailable observations. Record first-person evidence separately. Open the stories and studies the article will tell, from sources with a name behind them ([SOURCES.md](../thulolab-seo/SOURCES.md)). Read at least three independent ranking pages and actually try the task each offers.
+Follow [RESEARCH.md](RESEARCH.md) and [the search capture](../thulolab-seo/ARTICLE.md#1-read-the-results-page). Use the target market. Capture listings, questions, related searches, AI topics and original sources, then [what people say to each other](../thulolab-seo/FORUMS.md) in Google's Forums filter. Read the threads, group what the people need, and answer the questions that repeat. Label unavailable observations. Record first-person evidence separately. Open the stories and studies the article will tell, from sources with a name behind them ([SOURCES.md](../thulolab-seo/SOURCES.md)). Read at least three independent ranking pages and actually try the task each offers.
 
 Give only the provisional title and brief to an independent questioner in a fresh context window. Freeze at least three critical questions before drafting. Preserve the question file across versions. Proceed when you can explain what you observed, what remains an inference, where the best answer fails and what the evidence changed. If the old page already answers better, justify a smaller edit or leave it alone.
 

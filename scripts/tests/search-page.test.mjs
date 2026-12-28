@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { caught, run, swap } from "./article-fixture.mjs";
+import { caught, forums, run, swap } from "./article-fixture.mjs";
 import { searchFor } from "../../skills/growth/thulolab-seo/scripts/search-page-lib.ts";
 
 const command = join(import.meta.dirname, "../../skills/growth/thulolab-seo/scripts/search-page.ts");
@@ -46,6 +46,42 @@ test("two quotations with nothing between them are refused", () => {
   const quote = "> Basil likes warm feet and a dry collar.\n>\n> Garden Book, page 12\n\n";
   caught(swap("A 2019 study", quote + "A 2019 study"), /quotes: two quotations with nothing between them/);
   assert.doesNotMatch(run(swap("A 2019 study", "And once more, for the tired:\n\n" + quote + "A 2019 study")).out, /quotes:/);
+});
+
+const heard = (change) => ({ page: { forums: { ...forums, ...change } } });
+const first = (change) => heard({ threads: forums.threads.map((one, index) => (index ? one : { ...one, ...change })) });
+const every = (change) => heard({ threads: forums.threads.map((one, index) => ({ ...one, ...change(index) })) });
+
+test("what people say to each other has to be read", () => {
+  caught({ page: { forums: undefined } }, /search page: nobody read what people say to each other/);
+  caught(heard({ searches: ["Basil dying", "basil dying ", "\"basil\" dying"] }), /forums needs 5 different searches, it has 1/);
+  caught(heard({ threads: forums.threads.slice(0, 8) }), /forums has 8 threads from 3 sites, it needs 10 from 3/);
+  caught(every((index) => ({ url: `https://herbs.example/${index}` })), /12 threads from 1 sites/);
+  caught(every((index) => ({ read: index > 1 ? "listing" : "thread" })), /2 forum threads were read to the end, it needs 3/);
+  caught(first({ read: undefined }), /whether the thread or only the listing was read/);
+  caught({ page: { site: "https://herbs.example" } }, /is on our own site/);
+});
+
+test("what people need in a forum has to be answered", () => {
+  caught(first({ asks: "watering" }), /does not say what the person needs/);
+  caught(first({ title: "Help! My basil is dying again", asks: "my basil is dying again" }), /repeats its title in asks/);
+  caught(first({ asks: "how to save a plant that already rotted" }), /people are shown "how to save a plant that already rotted" and the article does not say/);
+  caught({ page: { skipped: { "how to cut it without killing it": "Another reader has this problem, not ours." } } }, /several forum threads ask "how to cut it without killing it" and the article skips it/);
+});
+
+test("questions from a forum are asked and answered on the page", () => {
+  caught(every(() => ({ question: "Where do I cut basil?" })), /1 questions were taken from the forums, it needs 3/);
+  const asked = first({ question: "Why is my basil drooping?" }).page, covered = { "whether damp soil means waiting": "Too much water." };
+  const searches = [{ text: "grow basil indoors", kind: "volume", count: 900 }, { text: "why is my basil drooping", kind: "autocomplete" }];
+  caught({ page: { ...asked, searches } }, /a forum asks "Why is my basil drooping\?", and no heading in the article asks it/);
+  caught({ page: { ...asked, searches }, ...droop }, /the answer to "Why is my basil drooping\?" has to stand in the first paragraph/);
+  assert.doesNotMatch(run({ page: { ...asked, searches, covered }, ...droop }).out, /search page:/);
+});
+
+test("a subject nobody talks about needs the reason", () => {
+  const silent = (none) => ({ page: { forums: { searches: forums.searches, none } } });
+  caught(silent("nothing"), /forums has no threads/);
+  assert.doesNotMatch(run(silent("Three searches in English and two sites came back with recipes only.")).out, /search page:/);
 });
 
 test("the command checks a record and names what is missing", () => {

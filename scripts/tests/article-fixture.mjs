@@ -23,6 +23,22 @@ A 2019 study found that basil on a bright sill grew twice as fast.
 See [pots](/pots/), [light](/light/), [herbs](/herbs/) and [soil](/soil/).
 `;
 
+const needs = [
+  { asks: "whether damp soil means waiting" },
+  { asks: "how bright the windowsill has to be", question: "How bright should the sill be?" },
+  { asks: "if roots recover once they rot", question: "Will rotten roots recover?" },
+  { asks: "how to cut it without killing it", question: "Where do I cut basil?" },
+];
+export const heard = {
+  covered: { [needs[0].asks]: "If the soil is damp, wait until it dries." },
+  skipped: { [needs[1].asks]: "Our page on light answers this, see /basil-light/ for it", [needs[2].asks]: "Our page on repotting answers this, see /repot-basil/ for it", [needs[3].asks]: "Our page on cutting answers this, see /cut-basil/ for it" },
+};
+
+export const forums = {
+  searches: ["my basil keeps dying", "\"overwatered basil\"", "site:garden.example basil", "basil yellow leaves after:2026-01-01", "is damp soil bad for basil"],
+  threads: Array.from({ length: 12 }, (_, index) => ({ title: `Basil, thread ${index}`, url: `https://${["garden", "herbs", "kitchen"][index % 3]}.example/${index}`, read: "thread", ...needs[index % 4] })),
+};
+
 export const run = (change = {}) => {
   const folder = mkdtempSync(join(tmpdir(), "article-"));
   const at = (name, text) => (writeFileSync(join(folder, name), text), join(folder, name));
@@ -37,10 +53,11 @@ export const run = (change = {}) => {
     claims: ["Water basil when the top", "Wet roots can rot.", "Basil likes warm feet", "A 2019 study found that basil on a bright sill grew twice as fast.", "Choose a bright sill."].map((quote) => ({ quote, opened: "Garden Book page 12", says: "the same, in the same strength", against: "looked for a second study", verdict: "confirmed" })),
     planted: [{ real: "feels dry", false: "feels soaked" }, { real: "twice as fast", false: "ten times as fast" }],
   };
-  record.search.page = at("search-page.json", JSON.stringify({ path: "article.md", on: new Date().toISOString().slice(0, 10), country: "us", query: "grow basil indoors", learned: "They head each part with the words people type, and so does this page.", own: {}, covered: {}, skipped: {}, answer: [],
+  record.search.page = at("search-page.json", JSON.stringify({ path: "article.md", on: new Date().toISOString().slice(0, 10), country: "us", query: "grow basil indoors", learned: "They head each part with the words people type, and so does this page.", own: {}, skipped: {}, answer: [],
     searches: [{ text: "grow basil indoors", kind: "volume", count: 900 }],
     ranking: ["a", "b", "c"].map((site) => ({ url: `https://${site}.example/basil`, title: "Growing basil", headings: ["Water and light"] })),
-    listings: ["a", "b", "c", "d", "e"].map((site) => ({ url: `https://${site}.example/basil`, title: "Growing basil", text: "What the page says" })), ...change.page }));
+    listings: ["a", "b", "c", "d", "e"].map((site) => ({ url: `https://${site}.example/basil`, title: "Growing basil", text: "What the page says" })),
+    forums, ...change.page, covered: { ...heard.covered, ...change.page?.covered }, skipped: { ...heard.skipped, ...change.page?.skipped } }));
   const text = readFileSync(path, "utf8");
   const copy = at("copy.md", record.planted.reduce((all, { real, false: wrong }) => all.replace(real, wrong), text));
   const hashOf = (one) => spawnSync("node", [script, "--hash", one], { encoding: "utf8" }).stdout.trim();

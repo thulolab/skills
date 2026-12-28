@@ -14,13 +14,26 @@ Write two plausible reasons for the same search. Someone searching for a study s
 |---|---|---|
 | Exact page queries and site search, when available | Modifiers, timing, different words for the same need and adjacent pages that already satisfy it | A query cannot tell you someone's motives |
 | Localized search results and ranking pages | Common answers, missing steps, questions repeated across domains and sources everyone relies on | Five pages repeating one study give one study |
-| Authorized reader feedback, public first-person accounts and discussions | What people tried, what got in the way, language for the awkward part, advice they pushed back on | Anecdotes suggest situations. They cannot establish prevalence or treatment effects |
+| Authorized reader feedback, public first-person accounts, and discussions found with [Google's Forums filter](../thulolab-seo/FORUMS.md) | What people tried, what got in the way, language for the awkward part, advice they pushed back on | Anecdotes suggest situations. They cannot establish prevalence or treatment effects |
 | Original passage, paper, official guidance or product documentation | What can be said, the boundary conditions and what would contradict it | Authority in one field does not transfer to another |
 | Actual objects the reader will use | A tracker, calendar, group announcement, device screen, pricing page or printable | Check dates, steps and labels on the thing itself |
 
+### Let the forums ask the questions
+
+Do this in full for each article, following [FORUMS.md](../thulolab-seo/FORUMS.md):
+
+1. Collect many threads, ten at the least, with at least five searches of different kinds. Read at least three to the last reply.
+2. Group what the people need, and count the threads behind each need. Note where the replies disagree and what nobody could answer.
+3. Turn the needs that repeat into questions. Answer each on the page, in the part it belongs to or among the questions at the end, from a source and not from the replies.
+4. Let the strongest one change the plan: the opening, the order of the parts, or a passage nobody else has. If the forums changed nothing, read more of them.
+
+Say in the brief which needs came from where. The page itself never quotes a thread or counts them.
+
+### Search further
+
 Search beyond the head term. Try a plain question, a constraint, a failed attempt and an opposing view in the reader's language. For a study plan, investigate shift work, catching up, conflicting advice about practice tests and the final evening before an exam. These are research leads. Never report them as observed searches until observed. Keep social posts out of the organic ranking sample.
 
-Look for first-person material from independent settings, including a case that challenges the obvious advice. Read the surrounding exchange and any follow-up. Prefer the account of what happened over an outsider's explanation. Use only legitimately accessible, relevant material. Do not contact people, expose sensitive personal details, turn a private story into copy or combine several speakers into a fictional witness. Paraphrase themes in private notes. A personal account appearing in the article needs its own source and permission where appropriate.
+Run the [forum searches](../thulolab-seo/FORUMS.md) for every article, before the questions are frozen. Look for first-person material from independent settings, including a case that challenges the obvious advice. Read the surrounding exchange and any follow-up. Prefer the account of what happened over an outsider's explanation. Use only legitimately accessible, relevant material. Do not contact people, expose sensitive personal details, turn a private story into copy or combine several speakers into a fictional witness. Paraphrase themes in private notes. A personal account appearing in the article needs its own source and permission where appropriate.
 
 If no reliable first-person material is available, record where you looked. Use conditional examples, leave the reader's feelings open and narrow the claim. Never pass off role-play, AI summaries or the writer's intuition as interviews.
 
