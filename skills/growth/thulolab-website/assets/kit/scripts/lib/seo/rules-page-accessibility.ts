@@ -4,13 +4,17 @@ import { type PageRule } from "./rules-page.ts";
 const GENERIC_LINK = /^(click here|here|read more|more|learn more|link|this link|this page|aqui|clique aqui|aqu[ií]|ver m[aá]s|leer m[aá]s|saiba mais|leia mais|hier|mehr|mehr lesen|weiterlesen|ici|en savoir plus|lire la suite|qui|leggi di pi[uù]|tutaj|czytaj wi[eę]cej|h[aä]r|l[aä]s mer)$/i;
 const ALT_PREFIX = /^(image|picture|photo|graphic|screenshot)\s+(of|de|von|di)\b|^(imagen|imagem|bild|image|immagine|obraz|bild|foto)\s+(de|do|da|von|di|of|av)\b/i;
 
+const TAB_STOPS = new Set(["a", "button", "input", "select", "textarea", "summary"]);
+
 export const ACCESSIBILITY_RULES: PageRule[] = [
   {
-    id: "a11y.landmarks", severity: "error", summary: "header, nav, one main, footer; labelled navs; article element on posts",
+    id: "a11y.landmarks", severity: "error", summary: "header, nav, one main that the skip link can focus, footer; labelled navs; article element on posts",
     run(d) {
       const out: string[] = [];
       for (const n of ["header", "nav", "footer"]) if (!d.all(n).length) out.push(`no <${n}> landmark.`);
       if (d.all("main").length !== 1) out.push(`${d.all("main").length} <main> elements, needs one.`);
+      const main = d.all("main")[0];
+      if (main && (main.attrs.get("id") !== "main" || main.attrs.get("tabindex") !== "-1")) out.push('the skip link needs <main id="main" tabindex="-1"> to move the focus to.');
       const navs = d.all("nav");
       if (navs.length > 1 && navs.some((n) => !n.attrs.has("aria-label") && !n.attrs.has("aria-labelledby"))) out.push("more than one <nav> and one has no aria-label.");
       if (isArticle(d) && !d.all("article").length) out.push("article page has no <article> element.");
@@ -72,9 +76,19 @@ export const ACCESSIBILITY_RULES: PageRule[] = [
     },
   },
   {
-    id: "a11y.controls", severity: "error", summary: "buttons, fields, frames, media and tables are labelled; ids unique; fragment links resolve",
+    id: "a11y.controls", severity: "error", summary: "the skip link comes first; buttons, fields, frames, media, regions and tables are labelled; ids unique; fragment links resolve",
     run(d) {
       const out: string[] = [];
+      const first = d.els.find((e) => TAB_STOPS.has(e.name) && e.path.includes("body"));
+      if (first?.attrs.get("href") !== "#main") out.push("the first thing Tab reaches must be the skip link to #main.");
+      const regions = new Set<string>();
+      for (const e of d.els.filter((x) => x.attrs.get("role") === "region")) {
+        const name = e.attrs.get("aria-label") || e.attrs.get("aria-labelledby");
+        if (!name) out.push("a scrolling region has no name.");
+        else if (regions.has(name)) out.push(`two regions are both called “${name}”.`);
+        else regions.add(name);
+      }
+      if (d.all("th").some((t) => !t.text && !d.inside(t).length)) out.push("an empty table heading, which a screen reader reads out as nothing. Use a plain cell.");
       for (const b of d.all("button")) if (!b.text && !b.attrs.has("aria-label") && !b.attrs.has("aria-labelledby")) out.push("<button> has no name.");
       const labels = new Set(d.all("label").map((l) => l.attrs.get("for")).filter(Boolean));
       for (const i of [...d.all("input"), ...d.all("select"), ...d.all("textarea")]) {

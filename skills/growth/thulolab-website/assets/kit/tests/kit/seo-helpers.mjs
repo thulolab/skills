@@ -9,4 +9,4 @@ export const errors = (id, html, url = "/x/") => rule(id).run(new Doc(url, html)
 
 export const GOOD = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bible Verses About Peace: What They Say</title>'
   + '<meta name="description" content="What the Bible says about peace: verses from John, Philippians and Isaiah, what each meant to its first readers, and how to pray them today."><link rel="canonical" href="https://example.test/x/"></head>'
-  + '<body><a href="#main">Skip</a><header></header><nav aria-label="a"></nav><main id="main"><h1>Bible verses about peace</h1><h2>One</h2><h3>Two</h3></main><footer></footer></body></html>';
+  + '<body><a href="#main">Skip</a><header></header><nav aria-label="a"></nav><main id="main" tabindex="-1"><h1>Bible verses about peace</h1><h2>One</h2><h3>Two</h3></main><footer></footer></body></html>';

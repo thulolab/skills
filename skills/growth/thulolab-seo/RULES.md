@@ -45,7 +45,7 @@ What the gate asserts, by rule id. Numbers are house defaults; ids match the stu
 | `links.internal`, `links.external`, `links.articles` | exact URLs, no redirects; external links https, visible and untracked; a guide links to 4+ pages |
 | `perf.html`, `perf.image-*` | HTML under 400 KB, at most 1 blocking script and 2 stylesheets, third-party scripts allowed by the CSP, images within budget |
 | `media.names`, `media.video` | descriptive file names; video has poster, captions and VideoObject |
-| `a11y.*` | landmarks, heading order, alt under 125 characters, width and height on images, named links and controls, visible dates and byline, a table of contents above 1,500 words |
+| `a11y.*` | the skip link to `#main` as the first Tab stop, a `main` that takes the focus, a name of its own for each scrolling region, no empty table heading, landmarks, heading order, alt under 125 characters, width and height on images, named links and controls, visible dates and byline, a table of contents above 1,500 words |
 
 ## Whole site
 

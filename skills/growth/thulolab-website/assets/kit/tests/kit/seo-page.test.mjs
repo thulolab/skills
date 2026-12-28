@@ -131,3 +131,26 @@ test("a link with no text is not named by an image in a later link; an ICO favic
   assert.deepEqual(errors("meta.svg-ico-icon", head('<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/i.svg" type="image/svg+xml">')), []);
   assert.match(errors("meta.svg-ico-icon", head('<link rel="icon" href="/i.png" type="image/png">')).join("\n"), /no SVG icon[\s\S]*no ICO fallback/);
 });
+
+const tabbed = (inside, skip = '<a href="#main">Skip to content</a>', main = '<main id="main" tabindex="-1">') => "<body>" + skip + '<header><a href="/">Home</a></header><nav></nav>' + main + inside + "</main><footer></footer></body>";
+
+test("a11y.controls passes a page whose first Tab stop is the skip link, and a11y.landmarks a main that takes the focus", () => {
+  const page = tabbed('<div role="region" aria-label="Table: Week"></div><div role="region" aria-labelledby="other"></div><table><tr><td></td><th>Week</th></tr></table>');
+  assert.deepEqual(errors("a11y.controls", page), []);
+  assert.deepEqual(errors("a11y.landmarks", page), []);
+});
+
+test("a11y.controls fails a page with no skip link, or with something Tab reaches before it", () => {
+  for (const skip of ["", '<a href="/news/">News</a><a href="#main">Skip</a>', '<button>Menu</button><a href="#main">Skip</a>']) assert.match(errors("a11y.controls", tabbed("", skip)).join("\n"), /first thing Tab reaches/);
+});
+
+test("a11y.landmarks fails a main that the skip link can't move the focus to", () => {
+  for (const main of ['<main id="main">', '<main tabindex="-1">', '<main id="content" tabindex="-1">']) assert.match(errors("a11y.landmarks", tabbed("", undefined, main)).join("\n"), /tabindex="-1"/);
+});
+
+test("a11y.controls fails a region with no name, two regions with one name, and an empty table heading", () => {
+  const out = (inside) => errors("a11y.controls", tabbed(inside)).join("\n");
+  assert.match(out('<div role="region"></div>'), /a scrolling region has no name/);
+  assert.match(out('<div role="region" aria-label="Table"></div><div role="region" aria-label="Table"></div>'), /two regions are both called “Table”/);
+  assert.match(out("<table><tr><th> </th><th>Week</th></tr></table>"), /empty table heading/);
+});
