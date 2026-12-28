@@ -70,3 +70,9 @@ test("a page that is not in the folder is named as missing, not as faulty", opti
   assert.match(stdout + stderr, /no such page in/);
   assert.doesNotMatch(stdout + stderr, /visible h1/);
 });
+
+test("a folded contents list opens before testing its destinations", options, () => {
+  const result = see(page(nav.replace('label="On this page">','label="On this page"><details><summary>Sections</summary>').replace("</nav>","</details></nav>")), "--article", "--widths", "390");
+  assert.equal(result.code, 0, result.out);
+  assert.match(result.out, /checked 4 contents links/);
+});

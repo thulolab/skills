@@ -1,0 +1,4 @@
+interface:
+  display_name: "Thulolab Article"
+  short_description: "Research, revise and verify one article at a time"
+  default_prompt: "Use $thulolab-article to resume or select one article, complete its evidence and review, and stop before publication."

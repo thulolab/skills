@@ -113,6 +113,8 @@ try {
       const visible = node => node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && node.getClientRects().length;
       const heads = [...root.querySelectorAll("h2")].filter(h => !h.closest("nav, aside, footer") && visible(h));
       const nav = root.querySelector("nav[data-toc]");
+      const folded = nav?.querySelector("details:not([open]) > summary");
+      if (folded && visible(folded)) folded.click();
       const faults = [];
       const links = [...(nav ?? root).querySelectorAll('a[href^="#"]')].filter(visible);
       const menus = [...root.querySelectorAll("nav")].filter(one => visible(one) && one.querySelectorAll('a[href^="#"]').length > 2);

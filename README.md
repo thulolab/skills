@@ -36,6 +36,7 @@ The plugin carries hooks only. Its manifest sets `"skills": []`, so the skills n
 | thulolab-sound | model | Sound and haptics, measured and signed off by ear |
 | thulolab-transcribe | model | Transcribe local audio with start and end timestamps for each word |
 | thulolab-aso | model | The growth pipeline, phase by phase |
+| thulolab-article | model | Research, write and review one article, including reader engagement and internal links |
 | thulolab-seo | model | Website SEO and AI answers: audit, write, enforce, publish, verify live |
 | thulolab-verify-seo | model | Repository only. Check changes to the article CLI against accepted and rejected drafts |
 | thulolab-website | model | One kit of site checks, hooks and deploy wiring, installed from here and held against drift |

@@ -194,6 +194,10 @@ test("check-skills", async (t) => {
   };
   const cases = [
     ["accepts the pack", () => {}, 0, /pack ok/],
+    ["checks only the current worktree", (dir) => {
+      write(join(dir, ".claude/worktrees/other/.git"), "gitdir: elsewhere");
+      write(join(dir, ".claude/worktrees/other/skills/growth/other/SKILL.md"), "another checkout");
+    }, 0, /pack ok/],
     ["catches a skill the router dropped", (dir) => edit(dir, router, "thulolab-sound", "sounds"), 1, /router does not mention thulolab-sound/],
     ["catches a user-invoked skill without its slash", (dir) => edit(dir, router, "/thulolab-teardown", "thulolab-teardown"), 1, /write \/thulolab-teardown/],
     ["catches a page the router names that is gone", (dir) => edit(dir, router, "FLOWS.md", "NOFLOWS.md"), 1, /names NOFLOWS\.md/],
