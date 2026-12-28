@@ -63,7 +63,7 @@ Finished means a command exited 0 and you read its output. Pick the row for the 
 | A site change, before merge | the site's own `verify` command (`thulolab-seo`, GATE.md) |
 | A site's copy of the kit | `thulolab-website`: `scripts/install.mjs --check website` |
 | A site change, after deploy | `thulolab-seo`: `scripts/verify-live.mjs` |
-| An article | `thulolab-seo`: `scripts/check-article.mjs --record` |
+| An article, from the reader’s question to the final link and independent review | `thulolab-article` |
 | Changing this skill pack's article checker | `thulolab-verify-seo` in this repository only |
 | A built page | `thulolab-seo`: `scripts/view-page.mjs` |
 | An AI answer audit | `thulolab-seo`: `scripts/check-answers.mjs` |

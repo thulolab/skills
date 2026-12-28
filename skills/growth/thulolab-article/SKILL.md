@@ -1,0 +1,48 @@
+---
+name: thulolab-article
+description: "Research, write and verify one article for a specific reader. Use when planning a guide, rewriting a post, improving hooks or tone, finding where readers leave, auditing internal links, resuming revisions or judging whether an article is ready."
+---
+
+# Finish one article
+
+Choose one URL, one language and one reader with a particular problem. Stay with it until the requested work is done or an identified dependency is missing. Never start the next article automatically. For an audit or plan, stop at the requested deliverable and show which evidence remains uncollected.
+
+The reader's question decides what belongs. Search shows how people ask it. Give a useful answer early. Earn the next minute by helping with the complication that answer brings up. A person who takes the shortcut, gets what they need and leaves has succeeded.
+
+## Start in the project
+
+Read its vocabulary, audience, style, source policy, build instructions and local checks. Find the canonical URL, language and market, editable file, template, related pages, public output and evidence folder. Derive paths from the current project. Use its native tools to expand embeds, translations and quotations. Respect its approval and release process.
+
+If asked for the next article, resume an open brief first. Otherwise pick the strongest unmet reader need using available demand, urgency and potential harm. Say why. Separate translations into their own runs. A rewrite begins with the old page and a note of what is already good. Preserve the original URL, dates, inbound anchors and useful material unless an intentional change has a migration plan.
+
+Use the sibling [thulolab-seo](../thulolab-seo/SKILL.md) for its research collector, editorial audit, scoring, site checks and publication ladder. This skill owns the order, reader decisions and revision loop. Start [the working record](REVIEW.md#prepare). For an existing page capture the [link report](LINKS.md) and old first screen before edits.
+
+## 1. Research until a decision changes
+
+Follow [RESEARCH.md](RESEARCH.md) and [the search capture](../thulolab-seo/ARTICLE.md#1-read-the-results-page). Use the target market. Capture listings, questions, related searches, AI topics and original sources. Label unavailable observations. Record first-person evidence separately. Read at least three independent ranking pages and actually try the task each offers.
+
+Give only the provisional title and brief to an independent questioner in a fresh context window. Freeze at least three critical questions before drafting. Preserve the question file across versions. Proceed when you can explain what you observed, what remains an inference, where the best answer fails and what the evidence changed. If the old page already answers better, justify a smaller edit or leave it alone.
+
+## 2. Plan the reader's path
+
+Follow [FLOW.md](FLOW.md). Choose one main result, the harder exception and what someone in a hurry can take away. Map each critical question to an answer and evidence. Group search variants. Identify one original contribution worth keeping if search traffic vanished tomorrow. Pick internal destinations using [LINKS.md](LINKS.md). Put the strongest objection where a reader would first raise it.
+
+Read the headings alone, then read the proposed first and last sentence of each part. The order should make sense without knowing the target keywords. Remove any section whose absence costs the reader nothing.
+
+## 3. Earn attention on the first screen
+
+Read [VOICE.md](VOICE.md) and the studio [style guide](../thulolab-seo/STYLE.md). Try two openings privately. Show one particular constraint and give the honest answer. Put the useful shortcut within reach. Check the actual mobile screen. A visitor should be able to paraphrase the value and choose a next move without hints. Rewrite the opening if their expectation differs from the title's promise.
+
+## 4. Carry the reader through the middle
+
+Write from the evidence in the voice this person needs. Make a difficult choice easier with a worked example, words to use, a comparison or a reason to stop worrying. Vary the shape of the sections. Keep limits beside claims. Read aloud. Follow [the editing passes](FLOW.md#edit-in-passes) until every part earns its place and the ending delivers the opening promise. For an existing article, name the best thing retained and the most important change.
+
+## 5. Close gaps and check every route
+
+Run [the search gap check](../thulolab-seo/ARTICLE.md#5-close-the-gaps) on the exact review copy. For each gap, supply the passage or explain why it serves another reader. Check the finished page against the site's own rules, original source material and the rendered build. Follow [LINKS.md](LINKS.md) for both directions, descriptive labels, working destinations and the return journey. Preserve before and after results. An unresolved reader need sends you back to the relevant section.
+
+## 6. Repeat independent review until the evidence holds
+
+Follow [REVIEW.md](REVIEW.md) and [the studio review](../thulolab-seo/VERIFY.md). Use fresh context windows and clean sessions for each independent reader. Protect them from writer notes, previous scores, other reviewers and thresholds. Require two complete rounds at minimum, a demonstrated retest for every blocker and a clean final round. Run the combined command in REVIEW.md. Never manufacture observations to fill the record.
+
+Report the chosen URL, what changed for the reader, exact evidence of improvement, before and after link issues, rounds, marks, remaining limitations and next outstanding action. Name simulated readings as such. Owner approval, release and measured results are separate. After an authorized release, follow the SEO ladder and compare equivalent windows, entry queries and device groups. End with this article.

@@ -15,6 +15,7 @@ const fail = (file, message) => failures.push(`${relative(root, file)}: ${messag
 const walk = (dir) =>
   readdirSync(dir).flatMap((entry) => {
     if (skippedDirs.has(entry)) return [];
+    if (dir === join(root, ".claude", "worktrees") && existsSync(join(dir, entry, ".git"))) return [];
     const path = join(dir, entry);
     return statSync(path).isDirectory() ? walk(path) : [path];
   });
