@@ -65,7 +65,21 @@ const gate = ({ evidenceFaults }) => {
   return { count };
 };
 
-const PROPERTIES = { "every link carries the mark its relation calls for": marks, "no page passes without a true story and a measured source that can be looked up": gate };
+const exceptions = ({ evidenceFaults }) => {
+  let count = 0;
+  for (const length of [0, 1, 19, 20, 21]) for (const padding of ["", "  "]) for (const extra of ["absent", "cited", "undeclared"]) {
+    const evidence = { none: padding + "x".repeat(length) + padding };
+    const links = extra === "cited" ? [{ link: EXTRA, relation: "cited" }] : [];
+    const outside = extra === "absent" ? [] : [EXTRA];
+    const accepted = !evidenceFaults({ evidence, links, outside, parts: [] }).length;
+    const expected = length >= 20 && extra !== "undeclared";
+    count++;
+    if (accepted !== expected) return { count, broken: `reason of length ${length}, padding ${padding.length}, extra link ${extra}, accepted ${accepted}` };
+  }
+  return { count };
+};
+
+const PROPERTIES = { "a reason for omitting evidence still requires declared outside links": exceptions, "every link carries the mark its relation calls for": marks, "two evidence records require distinct sources for a story and a study or figures": gate };
 const check = async (text, folder, name) => {
   const file = join(folder, `${name}.mjs`);
   writeFileSync(file, text);
@@ -74,6 +88,9 @@ const check = async (text, folder, name) => {
 };
 
 const BREAKS = [
+  ["a short reason passes", "said(evidence?.none, 20)", "said(evidence?.none, 19)"],
+  ["a sufficient reason fails", "said(evidence?.none, 20)", "said(evidence?.none, 21)"],
+  ["an exception hides an undeclared link", "if (!cited.includes(link) &&", "if (items.length && !cited.includes(link) &&"],
   ["a cited source may carry any mark", ": !marks.length", ": true"],
   ["a paid link needs no mark", 'needs: ["sponsored", "nofollow"]', "needs: []"],
   ["dofollow is accepted", 'const INVENTED = ["dofollow", "follow"]', "const INVENTED = []"],
