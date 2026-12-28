@@ -47,6 +47,8 @@ See [dates](/dates/), [rooms](/rooms/), [teams](/teams/) and [events](/events/).
     run("node", "--input-type=module", "-e", journey, "unanswered", code=1, contains="person: the page does not answer what the reader came for")
     (proof / "question.txt").write_text(run("node", cli, str(draft), "--ask", contains="Workshop dates"))
     run("node", "--test", "scripts/tests/article-voice.test.mjs", contains="a part without a quotation gives the reader something to use")
+    run("node", "--test", "scripts/tests/article-evidence.test.mjs", contains="a cited source keeps a plain link on the served page")
+    run("node", ".agents/skills/thulolab-article-sources/prove.mjs", contains="Proved.")
     run("node", "--test", "scripts/tests/search-page.test.mjs", contains="a heading nobody searches and a question nobody answers are refused")
     run("node", "--test", "scripts/tests/opportunities.test.mjs", contains="protect titles with clicks")
     run("node", "--test", "scripts/tests/next-month.test.mjs", contains="January uses prior Decembers")

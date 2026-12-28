@@ -29,6 +29,7 @@ export const run = (change = {}) => {
   const path = at("article.md", (change.article ?? ((one) => one))(article));
   const record = {
     writer: "writer",
+    evidence: { none: "A watering rule. The Garden Book is quoted and claimed below." },
     search: { experiment: { action: "refresh", url: "https://site.example/basil", basis: "Readers ask when they should stop watering", quote: "If the soil is damp, wait until it dries.", start: "2025-02-01", review: "2025-03-01", metric: "Successful watering decisions" }, query: "grow basil indoors", country: "United States", language: "en", why: "When to skip watering", trends: { mode: "evergreen", check: "No recurring lift", evidence: "Year-round watering queries in site search" }, ranking: ["a", "b", "c"].map((site) => ({ title: "Growing Basil", site: "https://" + site + ".example/basil" })) },
     answer: "Water basil when the top of the soil feels dry",
     moment: "you are probably being too kind to it",
@@ -83,7 +84,7 @@ export const run = (change = {}) => {
   change.readings?.(readings);
   mkdirSync(join(folder, "readings"));
   for (const [name, reading] of Object.entries(readings)) at(join("readings", name), JSON.stringify(reading));
-  const result = spawnSync("node", [script, path, "--readings", join(folder, "readings"), "--record", at("record.json", JSON.stringify(record)), "--source", at("source.tsv", "GB\t12\tBasil likes warm feet and a dry collar."), "--pages", at("pages.tsv", "/pots/\tPots\n/light/\tLight\n/herbs/\tHerbs\n/soil/\tSoil\n")], { encoding: "utf8" });
+  const result = spawnSync("node", [script, path, "--readings", join(folder, "readings"), "--record", at("record.json", JSON.stringify(record)), "--source", at("source.tsv", "GB\t12\tBasil likes warm feet and a dry collar."), "--pages", at("pages.tsv", "/pots/\tPots\n/light/\tLight\n/herbs/\tHerbs\n/soil/\tSoil\n"), ...(change.args?.(at) ?? [])], { encoding: "utf8" });
   return { code: result.status, out: result.stdout + result.stderr };
 };
 export const caught = (change, message) => {

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { checkSearch } from "./article-search.mjs";
+import { checkEvidence, vagueLinks } from "./article-evidence.mjs";
 import { checkEditor, checkTask } from "./article-review.mjs";
 import { checkPerson, question } from "./article-person.mjs";
 import { checkListener, checkVoice } from "./article-voice.mjs";
@@ -20,6 +21,7 @@ const { values, positionals } = parseArgs({
     ask: { type: "boolean" },
     emergency: { type: "boolean" },
     "outside-links": { type: "boolean" },
+    page: { type: "string" },
     links: { type: "string", default: "4" },
     mark: { type: "string", default: "9.25" },
     replaces: { type: "string" },
@@ -28,7 +30,7 @@ const { values, positionals } = parseArgs({
 
 const file = positionals[0];
 if (!file) {
-  console.error("usage: check-article.mjs article.md [--record record.json --readings readings/] [--source text.tsv] [--pages pages.tsv] [--archive folder/of/articles] [--outside-links] [--emergency] | --hash article.md | --ask article.md");
+  console.error("usage: check-article.mjs article.md [--record record.json --readings readings/] [--source text.tsv] [--pages pages.tsv] [--archive folder/of/articles] [--outside-links --page built.html] [--emergency] | --hash article.md | --ask article.md");
   process.exit(2);
 }
 
@@ -78,6 +80,7 @@ const links = [...body.matchAll(/(?<!!)\]\(([^)#\s]+)[^)]*\)/g)].map((match) => 
 const outside = links.filter((link) => /^https?:/.test(link));
 const inside = links.filter((link) => !/^https?:/.test(link));
 if (outside.length && !values["outside-links"]) fail("links", `leaves the site: ${outside.join(", ")}`);
+for (const fault of vagueLinks(body)) fail("links", fault);
 if (new Set(inside).size < Number(values.links)) fail("links", `${new Set(inside).size} pages of the site linked, the floor is ${values.links}`);
 for (const link of new Set(inside.filter((one, index) => inside.indexOf(one) !== index))) fail("links", `${link} is linked twice`);
 if (values.pages) {
@@ -167,6 +170,7 @@ if (values.record) {
   const record = JSON.parse(readFileSync(values.record, "utf8"));
   const inText = (quote) => typeof quote === "string" && quote.trim().length > 11 && body.includes(quote);
   checkSearch(record.search ?? {}, fail, inText, raw);
+  checkEvidence({ record, body, outside, page: values.page, fail });
   if (!inText(record.answer) || body.indexOf(record.answer) > 700) fail("answer", "the exact words that answer the search must stand near the top");
   if (!inText(record.moment)) fail("moment", "the exact words that meet the reader are not in the article");
   const claims = record.claims ?? [];

@@ -38,6 +38,7 @@ The plugin carries hooks only. Its manifest sets `"skills": []`, so the skills n
 | thulolab-aso | model | The growth pipeline, phase by phase |
 | thulolab-article | model | Research, write and review one article, including reader engagement and internal links |
 | thulolab-seo | model | Website SEO and AI answers: audit, write, enforce, publish, verify live |
+| thulolab-article-sources | model | Repository only. Prove the article checker's evidence and outside link rules over every case in scope |
 | thulolab-verify-seo | model | Repository only. Check changes to the article CLI against accepted and rejected drafts |
 | thulolab-website | model | One kit of site checks, hooks and deploy wiring, installed from here and held against drift |
 | thulolab-teardown | you | Map everything one rival app decides for its user |

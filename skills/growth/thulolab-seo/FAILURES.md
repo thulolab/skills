@@ -17,6 +17,7 @@ Each row passed the checks of its day. Observed on two sites, late 2026.
 | A page helped its readers more than the approved one, and all four judges still heard a search engine | six of 18 parts had a typed question for a title | `search-page.ts`: three, or a quarter of the parts |
 | Two verses stood on top of each other and readers lost the thread | each quotation was correct on its own | the `quotes` rule in `check-article.mjs` |
 | Rewritten pages came out as thin as before | every step had a rule, the order of work was in nobody's hands | [ARTICLE.md](ARTICLE.md) and the comparison with an approved page |
+| An owner called a page thin although every reader finished their task | nothing asked for a story that happened or a study, so the page was advice alone | [SOURCES.md](SOURCES.md) and the `evidence` rule in `check-article.mjs` |
 | Merged pages were still listed on home pages | the check looked for addresses, the lists held slugs | look for both |
 | An emergency paragraph at the top frightened two of two test readers | a safety rule was added without a reader | a visitor reads every new rule at work, and `check-article.mjs` looks at the opening |
 | Held pages broke rules on their release day | held pages are not built today | the release-day build in verify |

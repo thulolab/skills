@@ -49,7 +49,11 @@ Nobody can mark a page for that box, and FAQ markup has not been shown since May
 
 Check that nothing shuts you out: no `nosnippet`, `max-snippet:-1`, and in Search Console under Settings, Search generative AI, the site is included. Four weeks after the page is live, open the question again and note who is named.
 
-**Done when** the list of headings alone shows a stranger where their own answer is.
+### Back it with what happened
+
+Before the draft, find one true story of a named person in the reader's place, and one study or set of figures, and open both. [SOURCES.md](SOURCES.md) says where to look, how to tell them and how to link to them. Without them the page is advice anyone could have written. A list of verses or a quiz may need neither, and the record says why.
+
+**Done when** the list of headings alone shows a stranger where their own answer is, and each story and study has a source you read.
 
 ## 3. Open with the context
 
@@ -70,6 +74,8 @@ Put the notes away and say it to the friend who needs it ([STYLE.md](STYLE.md)).
 Vary the order and the length. When every part has the same shape, the reader starts skipping.
 
 Two quotations never stand straight after each other. Say between them who the next one is for or what it adds, join parts of one passage, or make a list to pick from.
+
+The story and the study go where they change what the reader does, after the answer and the first step, not one of each in every part.
 
 Topics from the results page go in as your own sentences. Never take their wording, and open the source for each fact they gave you.
 

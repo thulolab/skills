@@ -33,7 +33,7 @@ Use these times as prompts for a read-through. Choose the opening and edit with 
 
 Keep the design familiar. Order ideas around the task. A lookup gives the value and its limit. A guide gives a result, steps and a way back. A comparison says what flips the choice. An essay can build toward a turn. A reader arriving in distress may need one passage and a way to stop. Never make them finish a story to get it.
 
-Tell stories that happened or are truly old, and open the source: they are often stranger and better than the retelling. Never a made-up person, memory, test or number. Say "imagine" or speak to the reader instead.
+Tell stories that happened or are truly old, and open the source: they are often stranger and better than the retelling. Where to find them and how to link to them is in [SOURCES.md](SOURCES.md). Never a made-up person, memory, test or number. Say "imagine" or speak to the reader instead.
 
 End a section when its question is answered. Continue where a real question remains. Cut a paragraph when nothing would be lost, and one that would still stand if you swapped the subject. Cut repeated setup before cutting useful evidence.
 

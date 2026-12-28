@@ -1,0 +1,3 @@
+interface:
+  display_name: "Prove thulolab article sources"
+  short_description: "Check the evidence and outside link rules over every case in scope"
