@@ -27,6 +27,8 @@ The next paragraph should answer the question created by the previous one. When 
 
 Try an answer first and a recognizable moment first. Use a concrete detail that affects the advice. Reject an opening that could promise anything, tell the reader how they feel, raise fear to sell relief or hide the answer until the end.
 
+Say what this is, why people do it and who it is for before the first instruction. Someone who came from a search hasn’t heard their pastor, their doctor or their friend explain it. Two or three short paragraphs are enough, with a link for the reader who is already past them. Copy the words into `opening` in the record. The check looks for all three before the second heading.
+
 Weak opening for the dinner example
 
 > Hosting a memorable evening can feel overwhelming, but with the right approach anyone can succeed.

@@ -4,6 +4,7 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
+- **thulolab-seo**, **thulolab-article**: a page explains itself before it instructs. The record names the words that say what this is, why people do it and who it is for, and `check-article.mjs` looks for them before the second heading.
 - **thulolab-article**, **thulolab-seo**: a story or a study has to be told, not mentioned. For each entry in `evidence`, `check-article.mjs` looks in the article for the name, the steps of the telling (start, turn, after for a story, did, found, short for a study), the number of people, and 45 words at least. A page of 1,500 words or more tells three. The record also says why each source can be trusted (`standing`). Older records need the new fields.
 - **thulolab-article**: `finish.mjs` runs when it is started through a linked skills folder. Before, it printed nothing and passed. Rounds may stand in `record-rounds.json`. The review page asks for the blind voice comparison every second round, a list of passages that settled a finding, and safety exceptions inside the step they protect. `search-page.ts` prints its usage when started without a file. `view-page.mjs` names a table that hides text behind a sideways scroll on a wide screen.
 - **thulolab-article** guides one article from reader research to a blind reading of the opening, transitions and ending. Its link check traces incoming paths, checks destinations and fragments, and ties the review to the rendered revision. It uses the existing thulolab-seo research and review tools.

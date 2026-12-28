@@ -2,6 +2,7 @@
 import { checkSearch } from "./article-search.mjs";
 import { checkEvidence, vagueLinks } from "./article-evidence.mjs";
 import { toldFaults } from "./article-told.mjs";
+import { openingFaults } from "./article-opening.mjs";
 import { checkEditor, checkTask } from "./article-review.mjs";
 import { checkPerson, question } from "./article-person.mjs";
 import { checkListener, checkVoice } from "./article-voice.mjs";
@@ -175,6 +176,7 @@ if (values.record) {
   for (const fault of toldFaults({ evidence: record.evidence, parts: body.split(/^(?=## )/m) })) fail("evidence", fault);
   if (!inText(record.answer) || body.indexOf(record.answer) > 700) fail("answer", "the exact words that answer the search must stand near the top");
   if (!inText(record.moment)) fail("moment", "the exact words that meet the reader are not in the article");
+  for (const fault of openingFaults({ opening: record.opening, body })) fail("opening", fault);
   const claims = record.claims ?? [];
   if (claims.length < 5) fail("claims", `${claims.length} claims checked, the floor is 5`);
   const bare = (text) => String(text).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "").trim();

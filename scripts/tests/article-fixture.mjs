@@ -33,6 +33,7 @@ export const run = (change = {}) => {
     search: { experiment: { action: "refresh", url: "https://site.example/basil", basis: "Readers ask when they should stop watering", quote: "If the soil is damp, wait until it dries.", start: "2025-02-01", review: "2025-03-01", metric: "Successful watering decisions" }, query: "grow basil indoors", country: "United States", language: "en", why: "When to skip watering", trends: { mode: "evergreen", check: "No recurring lift", evidence: "Year-round watering queries in site search" }, ranking: ["a", "b", "c"].map((site) => ({ title: "Growing Basil", site: "https://" + site + ".example/basil" })) },
     answer: "Water basil when the top of the soil feels dry",
     moment: "you are probably being too kind to it",
+    opening: { what: "Water basil when the top of the soil feels dry", why: "Wet roots can rot.", who: "If yours keeps dying" },
     claims: ["Water basil when the top", "Wet roots can rot.", "Basil likes warm feet", "A 2019 study found that basil on a bright sill grew twice as fast.", "Choose a bright sill."].map((quote) => ({ quote, opened: "Garden Book page 12", says: "the same, in the same strength", against: "looked for a second study", verdict: "confirmed" })),
     planted: [{ real: "feels dry", false: "feels soaked" }, { real: "twice as fast", false: "ten times as fast" }],
   };
