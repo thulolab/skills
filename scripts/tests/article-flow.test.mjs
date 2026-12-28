@@ -152,3 +152,19 @@ test("rounds may stand in a file of their own, and only in one place", t => {
   delete record.rounds;
   assert.match(finish().out,/after 2 rounds/);
 });
+
+test("a long record may stand in numbered parts, joined in order", t => {
+  const {finish,record,write} = fixture(t);
+  const {rounds,claims} = record;
+  delete record.rounds;
+  delete record.claims;
+  write("record-claims.json",{claims});
+  write("record-rounds-2.json",{rounds:rounds.slice(0,1)});
+  write("record-rounds-10.json",{rounds:rounds.slice(1)});
+  assert.match(finish().out,/after 2 rounds/);
+  write("record-rounds-2.json",{rounds:rounds.slice(1)});
+  write("record-rounds-10.json",{rounds:rounds.slice(0,1)});
+  assert.equal(finish().code,1);
+  write("record-rounds-2.json",{rounds:{first:rounds[0]}});
+  assert.match(finish().out,/Only a list can continue/);
+});

@@ -48,7 +48,7 @@ export const checkPerson = ({ person, staff, textHash, body, directory, fail, id
   if (!stands(person.answer, tidy(body.replace(/^(?:> ?|[-*] |\d+\. )/gm, "")))) fail("person", `the page does not answer what the reader came for: "${person.came ?? ""}"`);
   if (!Array.isArray(person.open)) fail("person", "open must be a list, empty when nothing is left undecided");
   else if (person.open.length > OPEN_MAX) for (const one of person.open) fail("person", `the reader cannot decide "${one.decide}" after "${one.quote}". Answer it, or give a way to choose`);
-  const said = new Map((person.parts ?? []).map((one) => [words(String(one.part)), one]));
+  const said = new Map((person.parts ?? []).map((one) => [words(String(one.part).replace(/\s*\[life\]\s*$/, "")), one]));
   for (const { part, own, all, life } of usefulParts(body)) {
     const one = said.get(words(part));
     if (!one) {

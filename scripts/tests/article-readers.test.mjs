@@ -98,3 +98,9 @@ test("the final score comes from an editor who has not scored the page before", 
   const fresh = run({ readings: (all) => { all["editor-2.json"] = { ...all["editor-1.json"], by: "second editor" }; } });
   assert.equal(fresh.code, 0, fresh.out);
 });
+
+test("a reader who copies the prompt's own [life] tag into a part's name has still answered for it", () => {
+  const tagged = (tag) => run({ readings: (all) => { for (const one of all["person-1.json"].parts) one.part += tag; } });
+  assert.equal(tagged(" [life]").code, 0, tagged(" [life]").out);
+  assert.match(tagged(" and soil").out, /nobody answered for/);
+});

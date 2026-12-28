@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -91,16 +92,27 @@ function run(command, args, capture = false) {
   return result.stdout?.trim();
 }
 
+export function joinParts(record, folder) {
+  const own = new Set(Object.keys(record));
+  const parts = readdirSync(folder).filter(name => /^record-[\w-]+\.json$/.test(name)).sort((a,b) => a.localeCompare(b,"en",{numeric:true}));
+  for (const name of parts) for (const [key,value] of Object.entries(read(join(folder,name)))) {
+    requireThat(!own.has(key),`Keep ${key} in record.json or in ${name}, not in both`);
+    const lists = Array.isArray(value) && (!(key in record) || Array.isArray(record[key]));
+    requireThat(lists || !(key in record),`Only a list can continue from one part of the record to the next: ${key} in ${name}`);
+    record[key] = lists ? [...(record[key] ?? []),...value] : value;
+  }
+  return record;
+}
+
 function finish() {
   const [folder, build, url, ...options] = process.argv.slice(2);
   requireThat(folder && build && url, "Usage: finish.mjs work-folder html-root full-url [SEO source options]");
-  const recordPath = join(folder,"record.json");
-  const record = read(recordPath);
-  const roundsPath = join(folder,"record-rounds.json");
-  if (existsSync(roundsPath)) {
-    requireThat(!record.rounds,"Keep rounds in record.json or in record-rounds.json, not in both");
-    record.rounds = read(roundsPath).rounds;
-  }
+  const record = read(join(folder,"record.json"));
+  joinParts(record,folder);
+  const joined = mkdtempSync(join(tmpdir(),"record-"));
+  process.on("exit",() => rmSync(joined,{recursive:true,force:true}));
+  const recordPath = join(joined,"record.json");
+  writeFileSync(recordPath,JSON.stringify(record));
   const draft = join(folder,"article.md");
   const dir = join(folder,"readings");
   const seo = process.env.THULOLAB_SEO_DIR || resolve(here,"../../thulolab-seo");
