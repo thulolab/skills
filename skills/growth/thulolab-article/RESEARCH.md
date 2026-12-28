@@ -22,7 +22,7 @@ Write two plausible reasons for the same search. Someone searching for a study s
 
 Do this in full for each article, following [FORUMS.md](../thulolab-seo/FORUMS.md):
 
-1. Collect many threads, ten at the least, with at least five searches of different kinds. Read at least three to the last reply.
+1. Collect many threads, ten at the least, with at least five searches of different kinds. Read at least five to the last reply. A page of results is not reading.
 2. Group what the people need, and count the threads behind each need. Note where the replies disagree and what nobody could answer.
 3. Turn the needs that repeat into questions. Answer each on the page, in the part it belongs to or among the questions at the end, from a source and not from the replies.
 4. Let the strongest one change the plan: the opening, the order of the parts, or a passage nobody else has. If the forums changed nothing, read more of them.

@@ -36,7 +36,7 @@ export const heard = {
 
 export const forums = {
   searches: ["my basil keeps dying", "\"overwatered basil\"", "site:garden.example basil", "basil yellow leaves after:2026-01-01", "is damp soil bad for basil"],
-  threads: Array.from({ length: 12 }, (_, index) => ({ title: `Basil, thread ${index}`, url: `https://${["garden", "herbs", "kitchen"][index % 3]}.example/${index}`, read: "thread", ...needs[index % 4] })),
+  threads: Array.from({ length: 12 }, (_, index) => ({ title: `Basil, thread ${index}`, url: `https://${["garden", "herbs", "kitchen"][index % 3]}.example/${index}`, read: "thread", posts: 4, replies: "they say to feel the soil before you water", ...needs[index % 4] })),
 };
 
 export const run = (change = {}) => {

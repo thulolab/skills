@@ -1,9 +1,9 @@
-export const RANKING_MIN = 3, LISTINGS_MIN = 5, FRESH_DAYS = 30, OWN_SHARE = 0.2, SEARCH_COVERED = 0.6, HEADING_COVERED = 0.5, QUESTION_COVERED = 0.75, ANSWER_WORDS = 60, QUESTION_PARTS = 3, FORUM_SEARCHES = 5, FORUM_THREADS = 10, FORUM_SITES = 3, FORUM_READ = 3, FORUM_QUESTIONS = 3, NEED_WORDS = 4;
+export const RANKING_MIN = 3, LISTINGS_MIN = 5, FRESH_DAYS = 30, OWN_SHARE = 0.2, SEARCH_COVERED = 0.6, HEADING_COVERED = 0.5, QUESTION_COVERED = 0.75, ANSWER_WORDS = 60, QUESTION_PARTS = 3, FORUM_SEARCHES = 5, FORUM_THREADS = 10, FORUM_SITES = 3, FORUM_READ = 5, FORUM_QUESTIONS = 3, NEED_WORDS = 4, REPLY_WORDS = 6;
 export const KINDS = ["search-console", "volume", "autocomplete", "people-also-ask", "related"] as const;
 export type Search = { text: string; kind: (typeof KINDS)[number]; count?: number };
 export type Ranking = { url: string; title: string; headings: string[] };
 export type Listing = { title: string; url: string; text: string };
-export type Thread = { title: string; url: string; read: "thread" | "listing"; asks: string; question?: string };
+export type Thread = { title: string; url: string; read: "thread" | "listing"; asks: string; question?: string; posts?: number; replies?: string };
 export type Forums = { searches: string[]; threads?: Thread[]; none?: string };
 export type Research = { forums?: Forums; path: string; site?: string; on: string; country: string; query: string; searches: Search[]; ranking: Ranking[]; learned: string; own: Record<string, string>; listings: Listing[]; answer: string[]; covered: Record<string, string>; skipped: Record<string, string> };
 
@@ -80,6 +80,8 @@ function forumProblems(forums: Forums | undefined, site: string, skipped: Record
     const asks = fold(one.asks ?? "");
     if (!host(one.url) || !one.title?.trim() || !["thread", "listing"].includes(one.read)) out.push(`forum thread "${one.title || one.url}" needs its title, its address, and whether the thread or only the listing was read`);
     else if (host(one.url) === site) out.push(`forum thread ${one.url} is on our own site`);
+    if (one.read === "thread" && (!Number.isInteger(one.posts) || one.posts! < 2)) out.push(`forum thread "${one.title}" is marked as read. Write in posts how many posts you read, the first one included, or call it a listing`);
+    if (one.read === "thread" && fold(one.replies ?? "").split(" ").length < REPLY_WORDS) out.push(`forum thread "${one.title}" is marked as read. Say in replies, in your own words, what the others answered`);
     if (asks.split(" ").length < NEED_WORDS) out.push(`forum thread "${one.title}" does not say what the person needs`);
     else if (fold(one.title ?? "").includes(asks)) out.push(`forum thread "${one.title}" repeats its title in asks. Say in your own words what the person needs`);
   }

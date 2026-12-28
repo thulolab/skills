@@ -57,8 +57,12 @@ test("what people say to each other has to be read", () => {
   caught(heard({ searches: ["Basil dying", "basil dying ", "\"basil\" dying"] }), /forums needs 5 different searches, it has 1/);
   caught(heard({ threads: forums.threads.slice(0, 8) }), /forums has 8 threads from 3 sites, it needs 10 from 3/);
   caught(every((index) => ({ url: `https://herbs.example/${index}` })), /12 threads from 1 sites/);
-  caught(every((index) => ({ read: index > 1 ? "listing" : "thread" })), /2 forum threads were read to the end, it needs 3/);
+  caught(every((index) => ({ read: index > 1 ? "listing" : "thread" })), /2 forum threads were read to the end, it needs 5/);
   caught(first({ read: undefined }), /whether the thread or only the listing was read/);
+  caught(first({ posts: undefined }), /is marked as read\. Write in posts how many posts you read/);
+  caught(first({ posts: 1 }), /Write in posts how many posts you read/);
+  caught(first({ replies: "it depends" }), /is marked as read\. Say in replies, in your own words, what the others answered/);
+  assert.doesNotMatch(run(first({ read: "listing", posts: undefined, replies: undefined })).out, /search page:/);
   caught({ page: { site: "https://herbs.example" } }, /is on our own site/);
 });
 

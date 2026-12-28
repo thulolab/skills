@@ -25,16 +25,18 @@ Broad words drift. A result about marketing or diets is noise, so narrow the sea
 
 ## Read
 
-Open the threads you may open, at least three, and read the replies as well: what the others pushed back on, and what the person said afterwards. A site that asks for a sign-in, or that your browser refuses, stays closed. Do not go around it. Then you have the title and the lines Google shows, and `read` says `listing`.
+A results page is not reading. It shows the question and hides the argument. Open the threads and read each from the first post to the last, on every page of it, at least five: what the others pushed back on, and what the person said afterwards. Forums with their own search often hold better threads than Google shows, so search there too.
+
+Some will not open. A site that asks for a sign-in or proof of a person, or that your browser refuses, stays closed. Do not go around it. That thread is a `listing`, and so is one whose replies are cut short. Look for the same worry on a site that opens.
 
 ## Write down what they need
 
 ```json
 { "searches": ["the words as typed", "...", "..."],
-  "threads": [{ "title": "as Google shows it", "url": "https://...", "read": "thread", "asks": "what this person needs, in your own words", "question": "the question somebody would type?" }] }
+  "threads": [{ "title": "as Google shows it", "url": "https://...", "read": "thread", "posts": 13, "replies": "what the others answered, in your own words", "asks": "what this person needs, in your own words", "question": "the question somebody would type?" }] }
 ```
 
-`asks` is a need and not a topic: "wants to join in and does not feel like it", not "motivation". Several threads with one need share the same `asks`. Ten threads from three sites are the least. Never write down a name, and never copy the thread's words into it.
+`asks` is a need and not a topic: "wants to join in and does not feel like it", not "motivation". Several threads with one need share the same `asks`. Ten threads from three sites are the least. `posts` and `replies` are for the threads you read to the end, and the check refuses one marked `thread` without them. Never write down a name, and never copy the thread's words into it.
 
 ```bash
 node <skill>/scripts/search-page.ts article.md --record search-page.json --lang en --forums forums.json

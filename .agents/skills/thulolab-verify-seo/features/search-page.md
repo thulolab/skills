@@ -16,7 +16,7 @@ Follow steps 1 and 5 of ARTICLE.md, then name the file in `search.page` of the r
 
 ## Driving it with verify.py
 
-Run the helper and read `search-page.test.mjs` in the log. It plants a record without forums, repeated searches, too few threads or sites, a need copied from its title, a thread on our own site, an unanswered need, a shared need skipped, a forum question without a heading, a missing file, an old date, no listings, an unsearched heading, an unanswered question, a question without a heading, an answer that comes too late, a false `covered` quote and two touching quotations.
+Run the helper and read `search-page.test.mjs` in the log. It plants a record without forums, repeated searches, too few threads or sites, a thread marked as read without its posts or its replies, a need copied from its title, a thread on our own site, an unanswered need, a shared need skipped, a forum question without a heading, a missing file, an old date, no listings, an unsearched heading, an unanswered question, a question without a heading, an answer that comes too late, a false `covered` quote and two touching quotations.
 
 ## Gotchas
 
