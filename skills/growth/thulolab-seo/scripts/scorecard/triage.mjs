@@ -81,6 +81,7 @@ export function exposureOf(routes, pages) {
   const current = total("current"), previous = total("previous");
   if (current === null && previous === null) return null;
   const seen = rows.filter((r) => r?.current || r?.previous).length;
+  if (!seen) return null;
   return { clicks: Math.max(current ?? 0, previous ?? 0), current, previous, whole: seen === rows.length, coverage: `${pages.listed.join(" and ")} window, ${seen} of ${rows.length} pages have data` };
 }
 

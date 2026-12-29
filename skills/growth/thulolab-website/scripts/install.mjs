@@ -171,7 +171,8 @@ export function install(dir) {
     ...Object.keys(old.files ?? {}).filter((f) => !(f in files)).map((f) => relative(repo, join(site, f))),
     ...Object.keys(old.hooks ?? {}).filter((f) => !(f in hooks)).map((f) => ".githooks/" + f),
   ];
-  const stale = [...new Set(dropped)].filter((f) => existsSync(join(repo, f))).sort();
+  const back = new Set([...Object.keys(files).map((f) => relative(repo, join(site, f))), ...Object.keys(hooks).map((f) => ".githooks/" + f)]);
+  const stale = [...new Set(dropped)].filter((f) => !back.has(f) && existsSync(join(repo, f))).sort();
   for (const f of stale) log.push("stale: " + f + " is no longer in the kit. Delete it.");
   const seeded = [];
   for (const [f, text] of Object.entries(SEEDS)) if (!existsSync(join(site, f))) { mkdirSync(dirname(join(site, f)), { recursive: true }); writeFileSync(join(site, f), text); seeded.push(f); }

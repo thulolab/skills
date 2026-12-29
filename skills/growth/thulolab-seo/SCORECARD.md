@@ -20,7 +20,7 @@ It never gives one score for the whole site, never forecasts rankings or traffic
 | `exceptions` | `{ unit, route, reason, expires }`. An expired one comes back as a task |
 | `types` | page type to path prefixes, for scores by type |
 | `brand.aliases`, `brand.exclude` | whole words in order. `"ambiguous": true` leaves a match unknown |
-| `search.credentials` | `null`, `{ "keychain": "<service>" }` or `{ "env": "<NAME>" }`. The item holds a service account key or an access token with read access. The config itself may hold no secret |
+| `search.credentials` | `null`, `{ "keychain": "<service>" }` or `{ "env": "<NAME>" }`. The item holds a service account key, a `gcloud` application default credentials file or an access token, with read access to Search Console. The config itself may hold no secret |
 | `links.sharedHosts` | hosts where each account belongs to someone else, so one rating never covers the whole host |
 | `answers.buyers` | the ten prompt ids closest to buying, each asked `repeats` more times |
 | `budgets` | prompts and dollars in any 28 days over all audits, dollars per call, retries. All paid calls stay off while `prompts` or `usd` is 0 |

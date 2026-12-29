@@ -15,7 +15,7 @@ import { client, hosts } from "../../skills/growth/thulolab-seo/scripts/scorecar
 import { brandChoice } from "../../skills/growth/thulolab-seo/scripts/scorecard/search-collect.mjs";
 import { inspectionList } from "../../skills/growth/thulolab-seo/scripts/scorecard/search.mjs";
 import { advance, lock, priorFor, saveRun } from "../../skills/growth/thulolab-seo/scripts/scorecard/store.mjs";
-import { rank } from "../../skills/growth/thulolab-seo/scripts/scorecard/triage.mjs";
+import { exposureOf, rank } from "../../skills/growth/thulolab-seo/scripts/scorecard/triage.mjs";
 import { holdsSecret, redactText, Unavailable } from "../../skills/growth/thulolab-seo/scripts/scorecard/util.mjs";
 import { AI_SINCE, BRAND_SINCE, covers } from "../../skills/growth/thulolab-seo/scripts/scorecard/windows.mjs";
 import { fault, gateRows, gateSource, linkRows, makeConfig, NOW, rating, snapshot, unitRow } from "./scorecard-fixture.mjs";
@@ -179,4 +179,10 @@ test("a lock file with no readable holder is not taken over", () => {
   writeFileSync(join(state, "lock"), "");
   assert.equal(lock(state).ok, false);
   assert.equal(readFileSync(join(state, "lock"), "utf8"), "");
+});
+
+test("pages without a search row have unknown clicks, not zero", () => {
+  const pages = { listed: ["current", "previous"], rows: { "/a": { current: { clicks: 1 }, previous: null } } };
+  assert.equal(exposureOf(["/lost/"], pages), null);
+  assert.equal(exposureOf(["/a", "/lost/"], pages).whole, false);
 });

@@ -16,7 +16,7 @@ function scoreLine(c) {
 
 function searchLines(r) {
   const s = r.search, out = [];
-  const count = (m, noun) => (m.value === null ? `${noun} unknown` : `${number(m.value)} ${noun}`);
+  const count = (m, noun) => (m.value === null ? `${noun} unknown` : plural(m.value, noun.slice(0, -1)));
   if (!s) out.push(cols("Search", "no data", reasonOf(r, "search")));
   else out.push(cols("Search", count(s.impressions, "impressions"), count(s.clicks, "clicks"), s.ctr.value === null ? "CTR N/A" : `${pct(100 * s.ctr.value)} CTR`));
   if (r.sources.some((x) => x.source === "ai")) out.push(!r.ai || r.ai.withheld ? cols("  of which Google AI", r.ai?.withheld ? "withheld" : "no data", r.ai?.withheld ?? reasonOf(r, "ai")) : cols("  of which Google AI", count(r.ai.impressions, "impressions"), count(r.ai.clicks, "clicks")));

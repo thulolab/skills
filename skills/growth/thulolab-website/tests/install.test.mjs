@@ -87,6 +87,13 @@ test("a file the kit dropped stays named on every install and check until it is 
   assert.ok(repo);
 });
 
+test("a file that came back to the kit is not named for deletion", () => {
+  const { site } = installed(), lockPath = join(site, "kit.lock.json"), lock = JSON.parse(readFileSync(lockPath, "utf8"));
+  writeFileSync(lockPath, JSON.stringify({ ...lock, stale: ["website/" + Object.keys(lock.files)[0], ".githooks/" + Object.keys(lock.hooks)[0]] }));
+  assert.doesNotMatch(install(site).log.join("\n"), /stale:/);
+  assert.deepEqual(check(site), []);
+});
+
 test("install copies the kit and hooks, seeds state, sets the scripts and the hooks path, and then the check passes", () => {
   const { repo, site } = installed();
   assert.deepEqual(check(site), []);
