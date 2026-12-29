@@ -23,6 +23,26 @@ node "$SEO/scripts/search-page.ts" "$WORK/article.md" --record "$WORK/search-pag
 node "$SEO/scripts/check-article.mjs" "$WORK/article.md" --hash
 ```
 
+For direct quotations, record each one in WORK/quotes.json and run the check. Copy `passage` from the source yourself, with the sentences around the quotation, on the day in `read`.
+
+```json
+{"version":1,"quotes":[{"id":"sleep","quote":"Those who set a limit slept longer ... on work nights.","attribution":"Mara Lind","source":{"url":"https://journal.example/sleep","read":"2026-12-20","passage":"The passage as printed."}}]}
+```
+
+```sh
+node "$ARTICLE/scripts/check-quotes.mjs" "$WORK/article.md" "$WORK/quotes.json"
+```
+
+It treats curly and straight quotation marks, all dashes, the ellipsis character and any run of spaces or line breaks as equal. Every other difference counts. It reports these apart:
+
+- **altered**: a word differs from the passage
+- **omission**: a marked cut, or a quotation that stops early, drops a word such as only, not or may. A person reads both and writes `decision` with `by`, `date` and `reason`
+- **attribution**: nothing beside the quotation says whose words they are
+- **source**: no record, address, day or passage
+- **copied**: nine words in a row from a source, or from a file given with `--against`, outside a verified quotation
+
+Only a verified, attributed quotation is exempt from the copied-text check. The prose around it is not. Take a disputed finding to the owner. The script cannot tell whether the passage was copied faithfully, so the fact reader opens the source. These results stay out of the site scorecard's Content score.
+
 Set N to the next integer starting at 1. Save the hash and a copy before readers begin. Compare the candidate with the snapshot afterwards. If it changed, mark the panel superseded and run again.
 
 ```sh

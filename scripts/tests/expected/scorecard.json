@@ -1,0 +1,180 @@
+[
+ {
+  "id": "technical",
+  "value": 96,
+  "counts": {
+   "checks": 38,
+   "affected": 4
+  },
+  "denominator": 38,
+  "coverage": 1,
+  "reason": null,
+  "evidence": 152,
+  "records": "58dddc06692b"
+ },
+ {
+  "id": "content",
+  "value": 89,
+  "counts": {
+   "checks": 14,
+   "affected": 11
+  },
+  "denominator": 14,
+  "coverage": 1,
+  "reason": null,
+  "evidence": 139,
+  "records": "a7e5a0bbf42b"
+ },
+ {
+  "id": "search.clicks",
+  "value": 1620,
+  "counts": {
+   "current": 1620,
+   "previous": 600
+  },
+  "denominator": null,
+  "coverage": null,
+  "reason": null,
+  "evidence": 2,
+  "records": "1bb3c5ac33e3"
+ },
+ {
+  "id": "search.impressions",
+  "value": 84000,
+  "counts": {
+   "current": 84000,
+   "previous": 40000
+  },
+  "denominator": null,
+  "coverage": null,
+  "reason": null,
+  "evidence": 2,
+  "records": "1bb3c5ac33e3"
+ },
+ {
+  "id": "search.ctr",
+  "value": 0.019286,
+  "counts": {
+   "clicks": 1620,
+   "impressions": 84000
+  },
+  "denominator": 84000,
+  "coverage": null,
+  "reason": null,
+  "evidence": 1,
+  "records": "57dc13ae49ed"
+ },
+ {
+  "id": "ai.clicks",
+  "value": 80,
+  "counts": {
+   "current": 80,
+   "previous": 40
+  },
+  "denominator": null,
+  "coverage": null,
+  "reason": null,
+  "evidence": 2,
+  "records": "66563255e5b8"
+ },
+ {
+  "id": "ai.impressions",
+  "value": 4000,
+  "counts": {
+   "current": 4000,
+   "previous": 2500
+  },
+  "denominator": null,
+  "coverage": null,
+  "reason": null,
+  "evidence": 2,
+  "records": "66563255e5b8"
+ },
+ {
+  "id": "ai.ctr",
+  "value": 0.02,
+  "counts": {
+   "clicks": 80,
+   "impressions": 4000
+  },
+  "denominator": 4000,
+  "coverage": null,
+  "reason": null,
+  "evidence": 1,
+  "records": "1ca32e6c299a"
+ },
+ {
+  "id": "links.google-search-console.good",
+  "value": 0.8,
+  "counts": {
+   "good": 8,
+   "ok": 1,
+   "bad": 1
+  },
+  "denominator": 10,
+  "coverage": 0.217391,
+  "reason": null,
+  "evidence": 10,
+  "records": "e69c92b962c3"
+ },
+ {
+  "id": "answers.chatgpt.retrieved",
+  "value": 0.636364,
+  "counts": {
+   "yes": 14,
+   "observable": 22,
+   "unknown": 18,
+   "planned": 40
+  },
+  "denominator": 22,
+  "coverage": 0.55,
+  "reason": null,
+  "evidence": 22,
+  "records": "14c192f8c311"
+ },
+ {
+  "id": "answers.chatgpt.cited",
+  "value": 0.225,
+  "counts": {
+   "yes": 9,
+   "observable": 40,
+   "unknown": 0,
+   "planned": 40
+  },
+  "denominator": 40,
+  "coverage": 1,
+  "reason": null,
+  "evidence": 40,
+  "records": "fe6409135ef9"
+ },
+ {
+  "id": "answers.chatgpt.named",
+  "value": 0.275,
+  "counts": {
+   "yes": 11,
+   "observable": 40,
+   "unknown": 0,
+   "planned": 40
+  },
+  "denominator": 40,
+  "coverage": 1,
+  "reason": null,
+  "evidence": 40,
+  "records": "fe6409135ef9"
+ },
+ {
+  "id": "answers.chatgpt.recommended",
+  "value": 0.15,
+  "counts": {
+   "yes": 6,
+   "observable": 40,
+   "unknown": 0,
+   "planned": 40
+  },
+  "denominator": 40,
+  "coverage": 1,
+  "reason": null,
+  "evidence": 40,
+  "records": "fe6409135ef9"
+ }
+]

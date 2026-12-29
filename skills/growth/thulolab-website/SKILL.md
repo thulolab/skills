@@ -31,6 +31,14 @@ Done when all hold: `install.mjs --check website` prints PASS, `git config core.
 
 Run `install.mjs website` from the newer pack, then `bun run verify`. Each `stale:` line names a kit or hook file the kit dropped; the lock keeps naming it on every run until it is gone. List them for the owner and delete them on a yes. Done when `--check` prints PASS, no `stale:` line is left and verify exits 0.
 
+## Site scorecard
+
+Install also wires the scorecard of `thulolab-seo` (its SCORECARD.md): `scorecard.mk`, one `include` line in the site's `Makefile`, `seo/scorecard.config.json` and two `.gitignore` lines. Targets the site already has stay. When one has the same name as a scorecard target, install names it and stops, so rename the site's own.
+
+`scripts/scorecard.mjs` in the site finds the installed `thulolab-seo` through `THULOLAB_SEO_DIR`, then the site's, the repo's and the home skill folders. The gate counts for it which pages each check tested, in `check-seo.ts --json`. A new page rule names its unit, category and `applies` in `scripts/lib/seo/units.ts`, and a test fails until it does.
+
+To roll a site back, run `install.mjs website` from the older pack, then remove the `include` line and the files it lists as `stale:` on the owner's yes.
+
 ## Change a kit check
 
 A site commit that edits a kit file fails at pre-commit (`scripts/check-kit.mjs`). The change is made here, once, for every site:

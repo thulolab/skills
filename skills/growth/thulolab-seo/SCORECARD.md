@@ -1,0 +1,116 @@
+# Site scorecard
+
+One report on seven things: what the site gate tested, how much of it passed (Technical and Content), Search Console clicks and impressions, the part of those that came from Google AI, branded demand, linking domains, and recorded AI answers. It keeps private history, says what changed, and lists what to fix first.
+
+It never gives one score for the whole site, never forecasts rankings or traffic, and never edits a page or a baseline. Its exit code is not a release gate. That stays `bun run verify`.
+
+## Set up
+
+1. Install or upgrade the website kit ([thulolab-website](../thulolab-website/SKILL.md#site-scorecard)). It adds the `make` targets, two `.gitignore` lines and `seo/scorecard.config.json`.
+2. Fill the config. `site` is a short id that names the private history folder, so never change it later. A wrong or unknown setting is named and the run stops.
+3. Turn a source off by setting it to `null`: `search`, `brand`, `links` or `answers`. List in `required` the ones without which a run has failed.
+4. Run `make scorecard` from the site root.
+
+| Setting | Meaning |
+|---|---|
+| `owned` | our hosts, with `path` or `segment` where we own only part of one, such as an App Store id |
+| `routes.entries` | pages where visitors start. Reachability counts from here |
+| `routes.intended`, `routes.priority` | pages that must exist, and pages that rank first in the task list and in URL inspection |
+| `routes.deployments` | optional file `{ "version": 1, "deployments": [{ "date", "routes" }] }`. Without it, pages are joined to the current build and the report says so |
+| `exceptions` | `{ unit, route, reason, expires }`. An expired one comes back as a task |
+| `types` | page type to path prefixes, for scores by type |
+| `brand.aliases`, `brand.exclude` | whole words in order. `"ambiguous": true` leaves a match unknown |
+| `search.credentials` | `null`, `{ "keychain": "<service>" }` or `{ "env": "<NAME>" }`. The item holds a service account key or an access token with read access. The config itself may hold no secret |
+| `links.sharedHosts` | hosts where each account belongs to someone else, so one rating never covers the whole host |
+| `answers.buyers` | the ten prompt ids closest to buying, each asked `repeats` more times |
+| `budgets` | prompts, dollars in total, dollars per call, retries. All paid calls stay off while `prompts` or `usd` is 0 |
+| `retention.runs` | `null` keeps every run |
+
+## Run
+
+```sh
+make scorecard
+make scorecard-refresh AUDIT=2027-01-05
+make scorecard-replay RUN=<run-id>
+make scorecard-detail RUN=<run-id> UNIT=meta.description
+```
+
+Each target takes `CONFIG=`, `JSON=1`, `STRICT=1` and `OFFLINE=1`. Detail also takes `TASK=`. `RUN=latest` works. Without the kit, call `node <this skill>/scripts/scorecard.mjs run --site website`; `--help` lists everything.
+
+- **run** builds once, runs the whole gate with its external checks, reads Search Console, and imports links, ratings and audits. It never pays for anything. `OFFLINE=1` reads local exports in place of Search Console, though the site's own external checks still run.
+- **refresh** does the same, collects Claude answers inside the budget, writes paste packs for the other engines, takes in the filled ones, and writes `seo/scorecard/link-review.json`.
+- **replay** works out a stored run again with no network, build or writes. It refuses when this version would give another report.
+- **detail** lists every check, task, page and sample.
+
+Exit 0 is a valid report, even with gate defects. Exit 1 is a failed required source, invalid supplied data, or `STRICT=1` with any configured source not fresh and complete. Exit 2 is a wrong command.
+
+## Supply data by hand
+
+Ready examples are in [assets/scorecard-imports](assets/scorecard-imports): copy `search/` and `links/` to the folders named in the config and `link-ratings.json` to its own path. `rejected.json` lists faulty values and the message each one gets.
+
+**Search.** In Search Console open Performance, choose exactly 28 settled days and export. Do it twice, for the window and for the 28 days before it. For Google AI, export the AI performance report the same way with `"scope": "generativeAi"`. For a brand split, export with the branded filter and the non-branded filter and set `brand` to `branded` and `other`. Beside each set of CSV files put one `<name>.import.json`. Dates are Pacific.
+
+A 0, `~` or `-` in a Google AI export can mean zero or unavailable, so it stays unknown. Add the total shown above the chart as `totals`, or use the API, where a zero is a zero.
+
+**Links.** Export Links, Top linking sites, each month. A feed with `Source URL`, `Target URL` and `Placement` columns goes in `files.links`. Then rate the domains in `link-review.json`:
+
+- **good**: you read the page, and an editor chose to link for a relevant reason
+- **ok**: a legitimate neutral listing
+- **bad**: documented manipulation
+- **unrated**: unknown, or the evidence conflicts
+
+Copy a finished `rating` into `link-ratings.json` with its reason, evidence URL, your name and the date. A rating lasts 180 days, and changed evidence brings the domain back sooner. A site export cannot show where a link sits. A domain missing from a sample is not proof of a lost link. This page asks for no outreach and no disavowal.
+
+**AI answers.** [AEO.md](AEO.md#recorded-audits-for-the-scorecard).
+
+## Read the numbers
+
+```text
+check    = 100 x (1 - failed pages / pages it applies to)
+category = mean of its checks, each with the same weight
+gain     = 100 / checks x sum(pages fully cleared / pages it applies to)
+```
+
+A page counts once per check and known debt counts as failed. Warnings are apart. Accessibility-only, site, PDF and external findings are outside both scores. With 10 of 40 failing one check and 5 of 10 failing another, the scores are 75% and 50%, the category is 62.50%, and clearing either check adds 12.50 or 25 points. Two faults on one page add nothing until both are gone. Never add up the gains of two tasks.
+
+- **matched** compares only pages both builds tested, so a deleted page is no repair. The rest of the change is composition. When the checks themselves changed, there is no comparison.
+- **not scored** means a check crashed or skipped a page. The report names it. It never averages what is left.
+- **Search** totals come from the property and are never summed from pages. Google AI is a part of them.
+- **Brand** unknown is the clicks Google left out of the split. Share is branded / (branded + other).
+- **Linking domains** are good / reviewed out of a sample.
+- **Retrieved** counts only answers whose search trace was seen whole. The rest are unknown.
+
+Equal weights, 28 days, freshness limits, panel sizes and rating expiry are house defaults.
+
+**Fix first** puts confirmed unintended blocks at P0, broken journeys and missing pages at P1, page faults at P2. Within one level: priority pages, clicks at stake, pages reached. Clicks are left out of the order when some pages have no data. An item closes only when a new run tests it and it passes. Lost clicks and missed AI prompts are listed apart, because their cause is not known.
+
+## Schedule
+
+```sh
+make scorecard-schedule
+```
+
+It shows what is due and prints a launchd file and a cron line, and changes nothing. Each day's tick runs the weekly run or the monthly refresh when due and reminds you of the link export. After the owner's yes, `node scripts/scorecard.mjs schedule --install` writes the launchd file and prints the command that starts it. Two runs for one site never overlap: the second one says so and stops. A schedule spends money only when `budgets` allows it.
+
+## When something is missing
+
+Every gap prints its reason and a next step.
+
+| Report says | Do |
+|---|---|
+| no build tested | Fix the build. Work found earlier stays open |
+| `quota` | Run again tomorrow. What was read is kept |
+| `auth` | Give the service account read access to the property |
+| before the start date | Nothing. Google AI data starts on 2026-05-18 and the branded split on 2026-02-21 |
+| stale | Export or collect again. Importing an old file again does not make it fresh |
+| waiting for the paste pack | Fill `responses.json`, then refresh with the same `AUDIT` |
+| another scorecard is running | Wait. The lock of a process that died on this machine is taken over |
+| does not give the same report | The skill changed since. Use the version that made the run, or start a new one |
+
+Runs, history and budgets live outside the checkout in `~/.local/state/thulolab-scorecard/<site>/`, readable only by you. `SCORECARD_HOME` moves them. Every worktree of a site shares them. Imports, ratings and packs under `seo/scorecard/` are ignored by Git. Tokens, addresses and session data are removed from reports and stored runs. Read a report before sharing it: it still shows page addresses and search counts.
+
+## Upgrade
+
+Upgrade both skills together, then the kit. The first run on a kit with new checks shows no matched change, and the one after compares again. To go back, reinstall the kit from the older pack; the release gate and `seo/baseline.json` read the same either way. A stored run replays with the version that made it.
+
+The public suffix list in `assets/public-suffix/` is pinned under MPL-2.0. To renew it, run `scripts/scorecard/pin-suffixes.mjs <list.dat> assets/public-suffix`, then the pack's tests.

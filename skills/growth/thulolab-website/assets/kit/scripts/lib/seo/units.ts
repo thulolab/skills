@@ -99,7 +99,7 @@ const SITE_BLOCKS: Record<string, RegExp> = {
   "site.robots": /is disallowed from the whole site|blocks the indexable page|is blocked\. The policy/,
   "site.headers": /sends noindex and covers the indexable page/,
 };
-const BROKEN_JOURNEYS = new Set(["site.urls-stable", "site.noindex", "site.robots", "site.architecture", "site.sitemap"]);
+const BROKEN_JOURNEYS = new Set(["site.noindex", "site.robots", "site.architecture", "site.sitemap"]);
 
 const isSplit = (shape: PageShape | Record<string, PageShape>): shape is Record<string, PageShape> => typeof (shape as PageShape).applies?.test !== "function";
 

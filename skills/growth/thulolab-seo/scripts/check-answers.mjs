@@ -2,6 +2,8 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { captureProblems, fileText } from "./scorecard/answers-read.mjs";
+import { panelDigest, readPrompts } from "./scorecard/prompts.mjs";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -21,22 +23,7 @@ if (!root) {
 const problems = [];
 const fail = (where, message) => problems.push(`${where}: ${message}`);
 
-const readPrompts = (path) => {
-  const prompts = new Map();
-  let header = null;
-  for (const line of readFileSync(path, "utf8").split("\n")) {
-    if (!line.trim().startsWith("|")) continue;
-    const cells = line.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim());
-    if (cells[0] === "id") header = cells;
-    else if (/^[pb]\d+$/.test(cells[0])) {
-      if (prompts.has(cells[0])) fail(path, `${cells[0]} appears twice`);
-      prompts.set(cells[0], Object.fromEntries((header ?? ["id", "prompt", "type", "words", "lang"]).map((name, index) => [name, cells[index] ?? ""])));
-    }
-  }
-  return prompts;
-};
-
-const prompts = readPrompts(join(root, "prompts.md"));
+const prompts = readPrompts(join(root, "prompts.md"), fail);
 if (!prompts.size) fail("prompts.md", "0 prompts found, so nothing was checked");
 for (const [id, row] of prompts) {
   const needed = id.startsWith("b") ? ["prompt"] : ["prompt", "type", "words", "lang"];
@@ -44,7 +31,7 @@ for (const [id, row] of prompts) {
 }
 
 if (values.since) {
-  for (const [id, row] of readPrompts(values.since)) {
+  for (const [id, row] of readPrompts(values.since, fail)) {
     if (prompts.has(id) && prompts.get(id).prompt !== row.prompt) fail("prompts.md", `${id} was reworded since the last run, so the two runs do not compare`);
   }
 }
@@ -52,6 +39,15 @@ if (values.since) {
 const folder = join(root, values.answers);
 const engines = existsSync(folder) ? readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort() : [];
 if (!engines.length) fail(values.answers, "no engine folders, so no answers were checked");
+
+const auditFile = join(folder, "audit.json");
+const audit = existsSync(auditFile) ? JSON.parse(readFileSync(auditFile, "utf8")) : null;
+const captureOf = new Map((audit?.captures ?? []).map((c) => [c.file, c.id]));
+const excused = new Map((audit?.missing ?? []).filter((m) => m.sample === 1).map((m) => [`${m.engine}/${m.prompt}`, m.reason]));
+if (audit) {
+  if (audit.panel !== panelDigest(prompts, audit.wrapper)) fail("audit.json", "prompts.md changed after this audit was frozen");
+  for (const problem of captureProblems(audit, { prompts, textOf: fileText(folder) })) fail("audit.json", problem);
+}
 
 const counts = {};
 for (const engine of engines) {
@@ -64,7 +60,7 @@ for (const engine of engines) {
   for (const id of prompts.keys()) {
     const file = join(folder, engine, `${id}.md`);
     if (!existsSync(file)) {
-      if (!skipped.has(id)) fail(`${engine}/${id}`, "no answer file and no reason in not-run.md");
+      if (!skipped.has(id) && !excused.get(`${engine}/${id}`)) fail(`${engine}/${id}`, "no answer file and no reason in not-run.md");
       continue;
     }
     const text = readFileSync(file, "utf8");
@@ -73,7 +69,9 @@ for (const engine of engines) {
     if (text.includes("\uFFFD") || /"(?:conversation_id|message_id|mapping)"\s*:/.test(text)) fail(`${engine}/${id}`, "holds raw or corrupt response data");
     if (/\b(?:Bearer\s+[\w-]{20,}|eyJ[\w-]{20,}\.[\w-]{10,})/.test(text)) fail(`${engine}/${id}`, "holds a session token. Remove it before committing");
     const body = text.replace(/\s+/g, " ").trim();
-    if (texts.has(body)) fail(`${engine}/${id}`, `is the same text as ${texts.get(body)}`);
+    const own = captureOf.get(`${engine}/${id}.md`);
+    const apart = own && captureOf.get(`${engine}/${texts.get(body)}.md`) && own !== captureOf.get(`${engine}/${texts.get(body)}.md`);
+    if (texts.has(body) && !apart) fail(`${engine}/${id}`, `is the same text as ${texts.get(body)}`);
     texts.set(body, id);
   }
 }

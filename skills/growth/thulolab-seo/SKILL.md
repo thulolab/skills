@@ -13,6 +13,7 @@ Thresholds here are house defaults from two studio sites, dated December 2026. L
 
 | Request | Read, then do |
 |---|---|
+| "How is the site doing?", a weekly report, what to fix first, linking domains, branded demand | [SCORECARD.md](SCORECARD.md) |
 | Google rankings changed, AI citation is missing or wrong, or preview settings need review | [SEARCH.md](SEARCH.md) |
 | "How do we show up in ChatGPT or Claude?", a monthly AI answer rerun | [AEO.md](AEO.md) |
 | Guerrilla SEO, quick wins, underperforming pages, organic experiments | [GUERRILLA.md](GUERRILLA.md) |

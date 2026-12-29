@@ -1,0 +1,111 @@
+{
+  "search": [
+    {
+      "change": {
+        "scope": "both"
+      },
+      "because": "scope must be one of"
+    },
+    {
+      "change": {
+        "property": "sc-domain:other.com"
+      },
+      "because": "property is sc-domain:other.com"
+    },
+    {
+      "change": {
+        "country": "usa"
+      },
+      "because": "Export again with the same filters"
+    },
+    {
+      "change": {
+        "aggregation": "byPage"
+      },
+      "because": "aggregation must be byProperty"
+    },
+    {
+      "change": {
+        "dataState": "all"
+      },
+      "because": "dataState must be final"
+    },
+    {
+      "change": {
+        "window": {
+          "start": "2026-12-01",
+          "end": "2026-12-25"
+        }
+      },
+      "because": "window must be exactly 28 days"
+    },
+    {
+      "change": {
+        "exportedAt": "2026-12-25T09:00:00Z"
+      },
+      "because": "ends on or after the export day"
+    },
+    {
+      "change": {
+        "files": {
+          "pages": "Pages.csv"
+        }
+      },
+      "because": "files.dates is needed"
+    },
+    {
+      "change": {
+        "totals": {
+          "clicks": 1
+        }
+      },
+      "because": "the days add up to"
+    }
+  ],
+  "links": [
+    {
+      "change": {
+        "provider": ""
+      },
+      "because": "provider is missing"
+    },
+    {
+      "change": {
+        "property": "sc-domain:other.com"
+      },
+      "because": "property"
+    },
+    {
+      "change": {
+        "files": {}
+      },
+      "because": "needs files.sites or files.links"
+    }
+  ],
+  "ratings": [
+    {
+      "change": {
+        "placement": "boilerplate"
+      },
+      "because": "good needs evidence of an editorial link"
+    },
+    {
+      "change": {
+        "evidenceUrl": ""
+      },
+      "because": "needs an evidenceUrl"
+    },
+    {
+      "change": {
+        "reviewer": ""
+      },
+      "because": "reviewer is missing"
+    },
+    {
+      "change": {
+        "owner": "Acme"
+      },
+      "because": "owner needs an ownerEvidence URL"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "kind": "search",
+  "property": "sc-domain:example.com",
+  "scope": "overall",
+  "type": "web",
+  "country": null,
+  "device": null,
+  "aggregation": "byProperty",
+  "dataState": "final",
+  "brand": null,
+  "window": {
+    "start": "2026-11-28",
+    "end": "2026-12-25"
+  },
+  "exportedAt": "2026-12-29T09:00:00Z",
+  "files": {
+    "dates": "Dates.csv",
+    "pages": "Pages.csv",
+    "queries": "Queries.csv"
+  }
+}

@@ -1,0 +1,87 @@
+import { analyzeAnswers } from "./answers.mjs";
+import { configured, typeOf } from "./config.mjs";
+import { aged, metric, POLICY, SCHEMA, SUPPORTED_POLICIES, validateEnvelope } from "./contract.mjs";
+import { analyzeLinks, nextLinkHistory } from "./links.mjs";
+import { navigation, publication } from "./navigation.mjs";
+import { byType, CATEGORIES, category, comparable, gain, matched, restrict, stableTypes, unitsOf } from "./score.mjs";
+import { analyzeAi, analyzeBrand, analyzeSearch } from "./search.mjs";
+import { buildTasks, settle } from "./triage.mjs";
+import { InvalidData } from "./util.mjs";
+
+const usable = (e) => !!e && ["complete", "partial"].includes(e.status);
+const shown = (e) => usable(e) || e?.status === "stale";
+export const TOP = 3;
+
+function scores(gate, prior, config) {
+  const units = unitsOf(gate), before = prior ? unitsOf(prior.rows) : null, refusal = comparable(prior?.rows, gate);
+  const typeNow = (r) => typeOf(config, r), typeThen = (r) => typeOf({ types: prior?.types ?? {} }, r);
+  return {
+    units, categories: Object.fromEntries(CATEGORIES.map((name) => {
+      const now = category(units, name);
+      const change = before && !refusal ? matched(before, units, name) : { raw: null, matched: null, reason: refusal };
+      let types = byType(units, name, typeNow).map((t) => ({ type: t.type, value: t.value, status: t.status, checks: t.checks, affected: t.affected.length }));
+      let reclassified = [];
+      if (before && !refusal) {
+        const { moved, keep } = stableTypes(units, before, typeNow, typeThen);
+        reclassified = moved;
+        types = types.map((t) => { const only = (list) => restrict(list, (r) => keep(r) && typeNow(r) === t.type); const m = matched(only(before), only(units), name); return { ...t, matched: m.matched, reason: m.reason }; });
+      }
+      const ids = now.units.flatMap((u) => u.evidence);
+      return [name, { ...now, types, reclassified, change, metric: metric({ unit: "percent", value: now.value, counts: { checks: now.checks, affected: now.affected.length }, denominator: now.checks, coverage: now.checks && now.value !== null ? 1 : null, evidence: ids, comparison: { value: change.matched, raw: change.raw, reason: change.reason }, reason: now.value === null ? now.reasons[0] : null }) }];
+    })),
+  };
+}
+
+function drops(search, index) {
+  if (!search?.pages) return [];
+  const seen = new Map((index ?? []).map((i) => [i.url, i]));
+  const found = [...search.pages.losses.map((l) => ({ ...l, lost: -l.change, basis: "both counts are known" })), ...search.pages.unproved.filter((l) => l.previous && l.current === null).map((l) => ({ ...l, lost: l.previous, basis: "no row now, which proves neither zero nor removal from the index" }))];
+  return found.sort((a, b) => b.lost - a.lost || (a.page < b.page ? -1 : 1)).map((l) => ({ ...l, inspection: [...seen].find(([url]) => { try { return decodeURI(new URL(url).pathname) === l.page; } catch { return false; } })?.[1] ?? null }));
+}
+
+function misses(answers) {
+  const groups = new Map();
+  for (const l of answers?.lostBuyers ?? []) {
+    const key = l.fix ? `fix ${l.fix.id}` : l.reason ? "left on purpose" : "no fix yet";
+    const at = groups.get(key) ?? { plan: key, fix: l.fix, prompts: new Set(), losses: [] };
+    at.prompts.add(l.prompt);
+    at.losses.push({ engine: l.engine, prompt: l.prompt, loss: l.loss, capture: l.capture, reason: l.reason });
+    groups.set(key, at);
+  }
+  return [...groups.values()].map((g) => ({ ...g, prompts: [...g.prompts].sort() })).sort((a, b) => b.prompts.length - a.prompts.length || (a.plan < b.plan ? -1 : 1));
+}
+
+export function analyze(snapshot) {
+  if (snapshot.schema !== SCHEMA) throw new InvalidData(`the run has schema ${snapshot.schema}, this version reads ${SCHEMA}`);
+  if (!SUPPORTED_POLICIES.has(snapshot.policy.version)) throw new InvalidData(`the run was scored with policy ${snapshot.policy.version}, this version supports ${[...SUPPORTED_POLICIES].join(", ")}`);
+  const { config, clock, prior } = snapshot, today = clock.slice(0, 10);
+  const wanted = configured(config);
+  const limit = { search: config.freshness.search, ai: config.freshness.search, brand: config.freshness.search, index: config.freshness.search, links: config.freshness.links, answers: config.freshness.answers };
+  const sources = Object.fromEntries(snapshot.sources.map((e) => [e.source, limit[e.source] ? aged(validateEnvelope(e), limit[e.source], clock) : validateEnvelope(e)]));
+  for (const e of Object.values(sources)) if (e.site !== config.site) throw new InvalidData(`source ${e.source} belongs to ${e.site}, not ${config.site}`);
+  const gate = usable(sources.gate) ? sources.gate.rows : null;
+  const scored = gate ? scores(gate, prior.gate, config) : { units: [], categories: Object.fromEntries(CATEGORIES.map((name) => [name, { category: name, value: null, status: "unavailable", checks: 0, units: [], affected: [], types: [], reasons: [sources.gate.reasons[0].text], change: { matched: null, raw: null, reason: "this build was not tested" }, metric: metric({ unit: "percent", value: null, reason: sources.gate.reasons[0].text }) }])) };
+  const context = { config, inventories: snapshot.deployments ?? [], gate };
+  const search = shown(sources.search) ? analyzeSearch(sources.search.rows, context) : null;
+  const ai = shown(sources.ai) ? analyzeAi(sources.ai.rows, shown(sources.search) ? sources.search.rows : null, context) : null;
+  const brand = shown(sources.brand) && shown(sources.search) ? analyzeBrand(sources.brand.rows, sources.search.rows, config) : null;
+  const links = shown(sources.links) ? analyzeLinks(sources.links.rows, { config, now: clock, prior: prior.links }) : null;
+  const answers = shown(sources.answers) ? analyzeAnswers(sources.answers.rows, prior.answers) : null;
+  const pub = gate ? publication(gate, config) : null;
+  const fresh = usable(sources.answers) ? answers : null;
+  const { tasks, excepted, expired } = buildTasks({ gate, units: scored.units, pub, pages: usable(sources.search) ? search.pages : null, answers: fresh, config, today, date: sources.gate?.observedAt ?? clock });
+  const settled = settle(tasks, prior.ledger, { gate, units: scored.units, pub, answers: fresh, today });
+  const gaps = wanted.filter((s) => sources[s]?.status !== "complete").concat(sources.index && sources.index.status !== "complete" ? ["index"] : []).map((s) => ({ source: s, status: sources[s]?.status ?? "unavailable", reasons: sources[s]?.reasons ?? [{ code: "not-collected", text: "nothing was collected", recovery: "Run make scorecard." }] }));
+  if (ai?.withheld) gaps.push({ source: "ai", status: "invalid", reasons: [{ code: "reconcile", text: `Google AI figures are withheld: ${ai.withheld}`, recovery: "Compare both totals in Search Console for the same dates, then collect again." }] });
+  for (const [key, s] of [["clicks", brand?.clicks.current], ["impressions", brand?.impressions.current]]) if (s?.reason && s.unknown === null) gaps.push({ source: "brand", status: "invalid", reasons: [{ ...s.reason, text: `${key}: ${s.reason.text}` }] });
+  const whole = { schema: SCHEMA, policy: POLICY, run: snapshot.run, site: config.site, origin: config.origins[0], clock, status: gaps.length ? "partial" : "complete" };
+  return {
+    ...whole, sources: snapshot.sources.map((e) => { const s = sources[e.source]; return { source: s.source, provider: s.provider, scope: s.scope, window: s.window, observedAt: s.observedAt, collectedAt: s.collectedAt, method: s.method, inputDigest: s.inputDigest, status: s.status }; }),
+    gate: gate ? { verdict: gate.verdict, status: sources.gate.status, build: gate.build, pages: gate.routes.length, totals: gate.totals, external: gate.external.map(({ name, outcome }) => ({ name, outcome })), completed: gate.units.filter((u) => !u.crashes.length && u.checked > 0).length, crashed: gate.units.filter((u) => u.crashes.length).map((u) => u.id), warnings: gate.findings.filter((f) => f.severity === "warn").length } : { verdict: null, status: sources.gate.status, reason: sources.gate.reasons[0].text },
+    categories: scored.categories, publication: pub, navigation: gate ? navigation(gate, config.routes.entries) : null, search, ai, brand, links, answers,
+    tasks, batch: gate ? { top: gain(scored.units, tasks.slice(0, TOP).flatMap((t) => t.findings)), all: gain(scored.units, tasks.flatMap((t) => t.findings)) } : null,
+    exceptions: { used: excepted.length, expired }, closed: settled.closed, superseded: settled.superseded, carried: settled.carried,
+    drops: usable(sources.search) ? drops(search, sources.index?.rows) : [], misses: misses(fresh), gaps,
+    next: { ledger: settled.ledger, links: links && usable(sources.links) ? nextLinkHistory(links, prior.links) : prior.links ?? null },
+  };
+}

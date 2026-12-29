@@ -1,0 +1,44 @@
+example.com   Dec 29 build   Gate FAIL   Report partial
+Technical        96%   +2 pp matched   38 checks
+Content          89%   -1 pp matched   14 checks
+Search           84,000 impressions   1,620 clicks   1.93% CTR
+  of which Google AI   4,000 impressions   80 clicks
+Brand clicks     150   Other 1,350   Unknown 120   Google   92.59% covered
+Linking domains  8 good / 10 reviewed / 46 sampled   36 pending
+Prompt audit     ChatGPT   retrieved 14/22 (18 unknown)   cited 9/40   named 11/40   recommended 6/40
+
+Fix first
+P0  /pricing   Unexpected noindex   214 prior clicks   Remove, rebuild and verify live.
+P1  /old-guide   Broken from 3 pages   Update 1 navigation target and recheck all 3.
+P2  Descriptions   10/40 fail, 2 known   +1.79 content points if all clear.
+51 more tasks. All of them: make scorecard-detail RUN=20261229T120000Z-abcdef
+
+Lost clicks to look into (cause not known)
+  /pricing   214 to 12   index status not checked
+
+Buyer prompts an assistant answered without recommending us
+  4 prompts   no fix yet   p07, p08, p09, p10
+
+Changes against the window or run before
+  Clicks: 600 to 1,620, +170%
+  Impressions: 40,000 to 84,000, +110%
+  CTR: +0.43 pp
+  Google AI clicks: 40 to 80, +100%
+  Google AI impressions: 2,500 to 4,000, +60%
+  Brand clicks: 120 to 150, brand share 10% (-10 pp)
+  Technical: repairs +2, regressions 0, raw +2 pp
+  Content: repairs 0, regressions -1, raw -1 pp
+
+Sources
+  Gate          complete, observed Dec 29, scope full, fixture
+  Search        complete, observed Dec 29, 2026-11-28 to 2026-12-25, scope overall, fixture
+  Google AI     complete, observed Dec 29, 2026-11-28 to 2026-12-25, scope generativeAi, fixture
+  Brand         complete, observed Dec 29, 2026-11-28 to 2026-12-25, scope overall, fixture
+  Links         complete, observed Dec 20, scope sample, fixture
+  Prompt audit  partial, observed Dec 20, scope frozen-panel, fixture
+  Brand classifier: native
+  Pages joined to the current build, used as a proxy
+
+Missing or incomplete
+  Prompt audit (partial): 20 planned answers were not captured: repeats wait for the paste pack
+    Next: Answer the paste packs, then run make scorecard-refresh with the same AUDIT.

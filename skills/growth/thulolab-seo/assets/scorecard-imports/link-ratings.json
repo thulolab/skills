@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "ratings": [
+    {
+      "scope": {
+        "domain": "example.org"
+      },
+      "rating": "good",
+      "placement": "editorial",
+      "reason": "A review that compares four apps and links to the pricing page",
+      "evidenceUrl": "https://news.example.org/four-apps",
+      "reviewer": "ana",
+      "date": "2026-12-21"
+    },
+    {
+      "scope": {
+        "domain": "example.net"
+      },
+      "rating": "ok",
+      "placement": "boilerplate",
+      "reason": "A plain listing in a directory",
+      "evidenceUrl": "https://directory.example.net/apps",
+      "reviewer": "ana",
+      "date": "2026-12-21"
+    }
+  ]
+}

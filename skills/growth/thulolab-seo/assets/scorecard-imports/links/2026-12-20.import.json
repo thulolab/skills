@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "kind": "links",
+  "provider": "google-search-console",
+  "property": "sc-domain:example.com",
+  "observedAt": "2026-12-20",
+  "files": {
+    "sites": "Top linking sites.csv"
+  }
+}
