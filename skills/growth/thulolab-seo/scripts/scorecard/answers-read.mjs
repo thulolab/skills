@@ -171,7 +171,7 @@ export function collectAnswers({ config, base, now }) {
     if (read.pending) reasons.push(reason("unreviewed", `named and recommended are pending: ${read.pending}`, "Have a reviewer read every answer in a fresh context window, then have someone else check five labels."));
     const unlabelled = read.pending ? 0 : captures.filter((c) => !read.labels[c.id]).length;
     if (unlabelled) reasons.push(reason("unlabelled", `${unlabelled} answers have no label`, "Label them in review.json."));
-    if (conflicts.length) reasons.push(reason("conflicts", `${conflicts.length} labels disagree and count as unknown`, "Read the answer again and record the outcome under resolutions in review.json."));
+    if (conflicts.length) reasons.push(reason("conflicts", `${conflicts.length === 1 ? "1 label disagrees and counts" : `${conflicts.length} labels disagree and count`} as unknown`, "Read the answer again and record the outcome under resolutions in review.json."));
     if (config.answers.buyers.length !== 10) reasons.push(reason("buyers", `${config.answers.buyers.length} buyer prompts are chosen, the method uses 10`, "Choose ten prompts closest to buying before the next audit."));
     const times = captures.map((c) => c.capturedAt).sort(byText);
     const rows = { audit: audit.audit, panel: audit.panel, wrapper: audit.wrapper, prompts: [...prompts.values()], buyers: config.answers.buyers, repeats: config.answers.repeats, engines: audit.engines, captures, missing: audit.missing ?? [], reviewer: read.reviewer, conflicts, facts: facts.list, fixes: fixes.fixes, excuses: fixes.reasons };

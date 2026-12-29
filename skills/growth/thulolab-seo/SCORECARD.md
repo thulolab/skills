@@ -111,6 +111,6 @@ Runs, history and budgets live outside the checkout in `~/.local/state/thulolab-
 
 ## Upgrade
 
-Upgrade both skills together, then the kit. The first run on a kit with new checks shows no matched change, and the one after compares again. To go back, reinstall the kit from the older pack; the release gate and `seo/baseline.json` read the same either way. A stored run replays with the version that made it.
+Upgrade both skills together, then the kit. The first run on a kit with new checks shows no matched change, and the one after compares again. To go back, reinstall the kit from the older pack, delete the files it names and take `include scorecard.mk` out of the Makefile; the release gate and `seo/baseline.json` read the same either way. A stored run replays with the version that made it.
 
 The public suffix list in `assets/public-suffix/` is pinned under MPL-2.0. To renew it, run `scripts/scorecard/pin-suffixes.mjs <list.dat> assets/public-suffix`, then the pack's tests.

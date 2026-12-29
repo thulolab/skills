@@ -12,7 +12,7 @@ import { definitions, due } from "./schedule.mjs";
 import { analyzeSearch, inspectionList } from "./search.mjs";
 import { collectSearch, inspectUrls } from "./search-collect.mjs";
 import { advance, listRuns, loadRun, lock, newRunId, priorFor, prune, readHistory, saveRun, stateFor, writeHistory } from "./store.mjs";
-import { digest, InvalidData, isDate, pacificDate, readJson, UsageError, writeJson, writeWhole } from "./util.mjs";
+import { digest, InvalidData, isDate, pacificDate, readJson, stable, UsageError, writeJson, writeWhole } from "./util.mjs";
 
 const HELD = (holder) => `another scorecard for this site is running${holder ? ` (process ${holder.pid} since ${holder.since})` : ""}`;
 
@@ -67,7 +67,7 @@ async function underLock(o, config, state, say, failed = false) {
   const inventories = deployments(config, o.site);
   const sources = await gather({ config, site: o.site, now, run, offline: o.offline, say });
   const history = readHistory(state);
-  const snapshot = { schema: SCHEMA, policy: POLICY, run, site: config.site, clock: new Date().toISOString(), config, sources, deployments: inventories, prior: priorFor(state, history, sources) };
+  const snapshot = JSON.parse(stable({ schema: SCHEMA, policy: POLICY, run, site: config.site, clock: new Date().toISOString(), config, sources, deployments: inventories, prior: priorFor(state, history, sources) }));
   const report = analyze(snapshot);
   saveRun(state, { ...snapshot, reportDigest: digest(report) });
   const code = failed ? 1 : exitCode(report, config, o.strict);

@@ -233,3 +233,14 @@ test("detail refuses an unknown task in every format", () => {
   for (const args of [["--task", "T00000000"], ["--unit", "no.such"]]) assert.equal(s.go("detail", "--run", "latest", "--json", ...args).status, 2, args.join(" "));
   assert.match(s.go("detail", "--run", "latest").stdout, /Outside both scores/);
 });
+
+test("a run that closed a shared fault replays to the same report", () => {
+  const gone = (p) => ({ ...p, body: (p.body ?? "") + GONE }), many = ["/verses/", "/verses-calm/", "/verses-rest/"].map((url) => ({ url, title: `Example page about ${url.replaceAll("/", "")}` }));
+  const s = site([gone(HOME), ...many.map(gone)]);
+  s.go("run");
+  for (const p of [HOME, ...many]) s.draw(p);
+  const last = s.go("run", "--json"), again = s.go("replay", "--run", "latest", "--json");
+  assert.ok(last.json.closed.length >= 4);
+  assert.equal(again.status, 0, again.stderr);
+  assert.equal(again.stdout, last.stdout);
+});

@@ -18,7 +18,7 @@ function blockers(gate, date) {
 }
 
 const missingPages = (pub, date) => pub.missing.map((route) => ({
-  id: taskId("missing", route), tier: 0, kind: "availability", unit: "publication", title: route, what: "Intended page is not in the build", fix: "Check whether it answers live, then restore it or record it as retired.",
+  id: taskId("missing", route), tier: 0, kind: "availability", unit: "publication", title: route, what: "Intended page is not in the build", fix: "Check whether it answers live, then restore it, record it as retired, or take it out of the config.",
   members: [`publication|${route}`], routes: [route], findings: [], known: 0, edits: null, owner: "site owner", examples: [], evidenceDate: date, rerun: ["node scripts/build.mjs", "make scorecard"],
 }));
 
