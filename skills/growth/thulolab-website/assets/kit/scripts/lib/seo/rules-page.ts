@@ -1,8 +1,9 @@
 import { type Doc } from "./doc.ts";
-import { pathLang, sitePath, type SiteCtx } from "./context.ts";
+import { sitePath, type SiteCtx } from "./context.ts";
 import { ALLOWED_HOSTS, CONFIG } from "../../../site/lib/site-config.ts";
 import type { Severity } from "./types.ts";
-import { fold, words, significant, BARE, isArticle } from "./rules-page-helpers.ts";
+import { APPLIES, longWords, translations } from "./applies.ts";
+import { fold, words, significant, isArticle } from "./rules-page-helpers.ts";
 import { HEAD_RULES } from "./rules-page-head.ts";
 import { SOCIAL_RULES } from "./rules-page-social.ts";
 import { ACCESSIBILITY_RULES } from "./rules-page-accessibility.ts";
@@ -39,8 +40,8 @@ export const PAGE_RULES: PageRule[] = [
   },
   {
     id: "content.keywords", severity: "error", summary: "the title's keyword is in the H1 and the first 150 words; no word dominates the page",
-    run(d) {
-      if (BARE(d) || d.metaContent("name", "robots")?.includes("noindex")) return [];
+    run(d, c) {
+      if (!APPLIES.indexed.test(d, c)) return [];
       const out: string[] = [];
       const first = new Set(words(d.mainText).slice(0, 150));
       const tw = significant(d.all("title")[0]?.text ?? "");
@@ -49,10 +50,9 @@ export const PAGE_RULES: PageRule[] = [
       const stem = (w: string) => w.slice(0, 5);
       const heads = d.els.filter((e) => (e.name === "h2" || e.name === "h3") && d.inMain(e)).map((e) => new Set(words(e.text).map(stem)));
       if (isArticle(d) && tw.length && heads.length && !heads.some((h) => tw.some((w) => h.has(stem(w))))) out.push(`no H2 or H3 contains one of the title's keywords (${tw.slice(0, 4).join(", ")}).`);
-      const all = words(d.mainText).filter((w) => w.length >= 6);
-      if (all.length >= 300) {
+      if (APPLIES.longText.test(d, c)) {
         const freq = new Map<string, number>();
-        for (const w of all) freq.set(w, (freq.get(w) ?? 0) + 1);
+        for (const w of longWords(d)) freq.set(w, (freq.get(w) ?? 0) + 1);
         const [top, n] = [...freq].sort((a, b) => b[1] - a[1])[0];
         if (n / words(d.mainText).length > 0.05) out.push(`"${top}" is ${((n / words(d.mainText).length) * 100).toFixed(1)}% of the words (${n}); the ceiling is 5%. Vary the wording.`);
       }
@@ -61,8 +61,8 @@ export const PAGE_RULES: PageRule[] = [
   },
   {
     id: "content.readability", severity: "error", summary: "articles keep sentences and paragraphs readable",
-    run(d) {
-      if (!isArticle(d)) return [];
+    run(d, c) {
+      if (!APPLIES.article.test(d, c)) return [];
       const out: string[] = [];
       const ps = d.els.filter((e) => e.name === "p" && d.inMain(e));
       for (const p of ps) if (words(p.text).length > 160) out.push(`a paragraph is ${words(p.text).length} words: "${p.text.slice(0, 50)}...". Split it.`);
@@ -77,24 +77,18 @@ export const PAGE_RULES: PageRule[] = [
     id: "i18n.pages", severity: "error", summary: "translated pages translate their title and description and stay in their language folder",
     run(d, c) {
       const out: string[] = [];
-      const lang = pathLang(d.url);
       const t = d.all("title")[0]?.text, desc = d.metaContent("name", "description");
-      for (const l of d.links("alternate")) {
-        const code = l.attrs.get("hreflang") ?? "";
-        const path = sitePath(l.attrs.get("href") ?? "");
-        if (!path || code === "x-default" || code === lang || path === d.url) continue;
-        const other = c.docs.get(path);
-        if (!other) continue;
-        if (pathLang(path) !== lang && other.all("title")[0]?.text === t && t) out.push(`title is identical to the ${code} page ${path}; translate it.`);
-        if (pathLang(path) !== lang && other.metaContent("name", "description") === desc && desc) out.push(`description is identical to the ${code} page ${path}; translate it.`);
+      for (const [code, path, other] of translations(d, c)) {
+        if (other.all("title")[0]?.text === t && t) out.push(`title is identical to the ${code} page ${path}; translate it.`);
+        if (other.metaContent("name", "description") === desc && desc) out.push(`description is identical to the ${code} page ${path}; translate it.`);
       }
       return out;
     },
   },
   {
     id: "analytics.tags", severity: "error", summary: "every indexable page loads the analytics scripts",
-    run(d) {
-      if (BARE(d)) return [];
+    run(d, c) {
+      if (!APPLIES.canonical.test(d, c)) return [];
       const srcs = d.all("script").map((s) => s.attrs.get("src") ?? "");
       const out: string[] = [];
       for (const [src, label] of Object.entries(CONFIG.analytics)) if (!srcs.some((s) => s.endsWith(src))) out.push(`${src} (${label}) is not loaded.`);
@@ -103,8 +97,8 @@ export const PAGE_RULES: PageRule[] = [
   },
   {
     id: "trust.footer", severity: "error", summary: "every indexable page links to Privacy and Support in the footer",
-    run(d) {
-      if (BARE(d)) return [];
+    run(d, c) {
+      if (!APPLIES.canonical.test(d, c)) return [];
       const links = d.all("a").filter((a) => a.path.includes("footer")).map((a) => a.attrs.get("href") ?? "").filter((href) => sitePath(href) || ALLOWED_HOSTS.test(href));
       const out: string[] = [];
       for (const [label, re] of [["Privacy", /\/privacy\/?$/], ["Support", /\/support\/?$/]] as const) if (!links.some((l) => re.test(l))) out.push(`footer has no link to ${label}.`);

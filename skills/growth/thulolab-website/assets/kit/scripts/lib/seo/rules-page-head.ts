@@ -1,7 +1,8 @@
 import { ldNodes, typesOf } from "./doc.ts";
 import { diskPath, imageInfo } from "./assets.ts";
 import { pathLang, SITE, sitePath } from "./context.ts";
-import { significant, ABSOLUTE, BARE } from "./rules-page-helpers.ts";
+import { APPLIES, languageLinks } from "./applies.ts";
+import { significant, ABSOLUTE } from "./rules-page-helpers.ts";
 import { type PageRule } from "./rules-page.ts";
 
 const ROBOTS_TOKENS = /^(index|noindex|follow|nofollow|all|none|noarchive|nosnippet|noimageindex|notranslate|unavailable_after:.*|max-snippet:-?\d+|max-image-preview:(none|standard|large)|max-video-preview:-?\d+)$/i;
@@ -41,8 +42,8 @@ export const HEAD_RULES: PageRule[] = [
   },
   {
     id: "meta.title", severity: "error", summary: "title 10 to 60 characters, trimmed, shares a keyword with the H1",
-    run(d) {
-      if (BARE(d)) return [];
+    run(d, c) {
+      if (!APPLIES.canonical.test(d, c)) return [];
       const t = d.all("title")[0]?.text ?? "";
       const out: string[] = [];
       if ([...t].length > 60) out.push(`title is ${[...t].length} characters, the limit is 60.`);
@@ -56,8 +57,8 @@ export const HEAD_RULES: PageRule[] = [
   },
   {
     id: "meta.description", severity: "error", summary: "description 120 to 155 characters, differs from the title",
-    run(d) {
-      if (BARE(d)) return [];
+    run(d, c) {
+      if (!APPLIES.canonical.test(d, c)) return [];
       const m = d.meta("name", "description");
       if (m.length !== 1) return [`has ${m.length} meta descriptions, needs exactly one.`];
       const text = m[0].attrs.get("content") ?? "";
@@ -70,11 +71,11 @@ export const HEAD_RULES: PageRule[] = [
   },
   {
     id: "meta.canonical", severity: "error", summary: "one absolute self-referencing canonical, no tracking parameters",
-    run(d) {
-      if (BARE(d) && d.metaContent("name", "robots")?.includes("noindex")) return [];
-      const c = d.links("canonical");
-      if (c.length !== 1) return [`has ${c.length} canonical links, needs exactly one.`];
-      const href = c[0].attrs.get("href") ?? "";
+    run(d, c) {
+      if (!APPLIES.needsCanonical.test(d, c)) return [];
+      const tags = d.links("canonical");
+      if (tags.length !== 1) return [`has ${tags.length} canonical links, needs exactly one.`];
+      const href = tags[0].attrs.get("href") ?? "";
       const out: string[] = [];
       if (!ABSOLUTE.test(href)) out.push(`canonical ${href} is not an absolute https URL.`);
       if (/[?#]|utm_|fbclid|gclid/.test(href)) out.push(`canonical ${href} carries a query, fragment or tracking parameter.`);
@@ -100,8 +101,8 @@ export const HEAD_RULES: PageRule[] = [
   },
   {
     id: "meta.robots-limits", severity: "error", summary: "indexable pages allow large image previews and full snippets",
-    run(d) {
-      if (BARE(d) || d.metaContent("name", "robots")?.includes("noindex")) return [];
+    run(d, c) {
+      if (!APPLIES.indexed.test(d, c)) return [];
       const r = (d.metaContent("name", "robots") ?? "").toLowerCase();
       const need = ["max-image-preview:large", "max-snippet:-1", "max-video-preview:-1"].filter((t) => !r.includes(t));
       return need.length ? [`robots meta lacks ${need.join(", ")}. Add <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"> in site/layouts/Base.astro.`] : [];
@@ -110,7 +111,7 @@ export const HEAD_RULES: PageRule[] = [
   {
     id: "meta.hreflang", severity: "error", summary: "hreflang has a self link, x-default, valid codes and absolute URLs",
     run(d) {
-      const alts = d.links("alternate").filter((l) => l.attrs.has("hreflang"));
+      const alts = languageLinks(d);
       if (!alts.length) return [];
       const out: string[] = [];
       const codes = alts.map((l) => l.attrs.get("hreflang")!);
@@ -130,7 +131,7 @@ export const HEAD_RULES: PageRule[] = [
   {
     id: "meta.icons", severity: "error", summary: "icon, 180 x 180 apple-touch-icon and theme-color present and served",
     run(d, c) {
-      if (BARE(d)) return [];
+      if (!APPLIES.canonical.test(d, c)) return [];
       const out: string[] = [];
       const icons = d.links("icon");
       if (!icons.length) out.push("no <link rel=icon>.");
@@ -148,8 +149,8 @@ export const HEAD_RULES: PageRule[] = [
   },
   {
     id: "meta.svg-ico-icon", severity: "error", summary: "an SVG icon and an ICO favicon are declared",
-    run(d) {
-      if (BARE(d)) return [];
+    run(d, c) {
+      if (!APPLIES.canonical.test(d, c)) return [];
       const icons = d.links("icon").concat(d.links("shortcut")).map((l) => ({ type: (l.attrs.get("type") ?? "").toLowerCase(), href: (l.attrs.get("href") ?? "").split("?")[0].toLowerCase() }));
       const out: string[] = [];
       if (!icons.some((i) => i.type.includes("svg") || i.href.endsWith(".svg"))) out.push('no SVG icon: add <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">.');
@@ -160,7 +161,7 @@ export const HEAD_RULES: PageRule[] = [
   {
     id: "meta.manifest", severity: "error", summary: "web app manifest linked and served",
     run(d, c) {
-      if (BARE(d)) return [];
+      if (!APPLIES.canonical.test(d, c)) return [];
       const m = d.links("manifest")[0];
       if (!m) return ['no <link rel="manifest">. Add site.webmanifest and link it in site/layouts/Base.astro.'];
       return c.serves(m.attrs.get("href") ?? "") ? [] : [`manifest ${m.attrs.get("href")} is not served.`];
@@ -169,7 +170,7 @@ export const HEAD_RULES: PageRule[] = [
   {
     id: "meta.feed-links", severity: "error", summary: "RSS and Atom feeds are advertised in the head",
     run(d, c) {
-      if (BARE(d)) return [];
+      if (!APPLIES.canonical.test(d, c)) return [];
       const alts = d.links("alternate").filter((l) => /rss|atom/.test(l.attrs.get("type") ?? ""));
       const out: string[] = [];
       for (const [label, type] of [["RSS", "application/rss+xml"], ["Atom", "application/atom+xml"]]) {
@@ -183,8 +184,8 @@ export const HEAD_RULES: PageRule[] = [
   },
   {
     id: "meta.hints", severity: "error", summary: "color-scheme, referrer and format-detection hints in the head",
-    run(d) {
-      if (BARE(d)) return [];
+    run(d, c) {
+      if (!APPLIES.canonical.test(d, c)) return [];
       const out: string[] = [];
       if (!d.meta("name", "color-scheme").length) out.push('no <meta name="color-scheme" content="light dark">.');
       if (!d.meta("name", "referrer").length) out.push('no <meta name="referrer" content="strict-origin-when-cross-origin">.');

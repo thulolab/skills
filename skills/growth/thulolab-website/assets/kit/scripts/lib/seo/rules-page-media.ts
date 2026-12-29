@@ -1,12 +1,13 @@
 import { ldNodes, typesOf, type Doc } from "./doc.ts";
 import { diskPath, imageInfo } from "./assets.ts";
 import { sitePath, type SiteCtx } from "./context.ts";
+import { contentImages, localImages } from "./applies.ts";
 import { isArticle, show } from "./rules-page-helpers.ts";
 import { type PageRule } from "./rules-page.ts";
 
 function imageFindings(d: Doc, c: SiteCtx): ["loading" | "format" | "ratio", string][] {
   const out: ["loading" | "format" | "ratio", string][] = [];
-  const imgs = d.all("img").filter((i) => d.inMain(i) && !/^(https?:)?\/\//.test(i.attrs.get("src") ?? "") && !(Number(i.attrs.get("width")) > 0 && Number(i.attrs.get("width")) < 200) && !(i.attrs.get("src") ?? "").endsWith(".svg"));
+  const imgs = contentImages(d);
   imgs.forEach((img, n) => {
     const p = sitePath(img.attrs.get("src") ?? "");
     const lazy = img.attrs.get("loading") === "lazy";
@@ -71,9 +72,8 @@ export const MEDIA_RULES: PageRule[] = [
     id: "media.names", severity: "error", summary: "image filenames are lowercase words, not camera or tool names",
     run(d) {
       const out: string[] = [];
-      for (const img of d.all("img")) {
+      for (const img of localImages(d)) {
         const src = img.attrs.get("src") ?? "";
-        if (/^(https?:)?\/\/|^data:/.test(src)) continue;
         const name = decodeURIComponent(src.split("?")[0].split("/").pop() ?? "");
         if (!name) continue;
         const stem = name.replace(/\.[a-z0-9]+$/i, "");

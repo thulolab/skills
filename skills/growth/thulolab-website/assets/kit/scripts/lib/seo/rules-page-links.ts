@@ -1,6 +1,7 @@
 import { type El } from "./doc.ts";
 import { pathLang, sitePath } from "./context.ts";
-import { isArticle, show } from "./rules-page-helpers.ts";
+import { APPLIES } from "./applies.ts";
+import { show } from "./rules-page-helpers.ts";
 import { type PageRule } from "./rules-page.ts";
 import { ALLOWED_HOSTS, CONFIG } from "../../../site/lib/site-config.ts";
 
@@ -41,7 +42,7 @@ export const LINKS_RULES: PageRule[] = [
   {
     id: "links.articles", severity: "error", summary: "articles link to 4+ internal pages, to related articles and to the app; outside links only to our own hosts",
     run(d, c) {
-      if (!isArticle(d)) return [];
+      if (!APPLIES.article.test(d, c)) return [];
       const out: string[] = [];
       const inside = (a: El) => a.path.slice(a.path.indexOf("main"));
       const all = d.all("a").filter((a) => d.inMain(a) && !inside(a).includes("header") && !a.path.includes("footer"));

@@ -1,3 +1,4 @@
+import { APPLIES, jumpLinks } from "./applies.ts";
 import { isArticle, wordCount, show } from "./rules-page-helpers.ts";
 import { type PageRule } from "./rules-page.ts";
 
@@ -103,9 +104,9 @@ export const ACCESSIBILITY_RULES: PageRule[] = [
       const ids = new Map<string, number>();
       for (const e of d.els) { const id = e.attrs.get("id"); if (id) ids.set(id, (ids.get(id) ?? 0) + 1); }
       for (const [id, n] of ids) if (n > 1) out.push(`id="${id}" is used ${n} times.`);
-      for (const a of d.all("a")) {
+      for (const a of jumpLinks(d)) {
         const h = a.attrs.get("href") ?? "";
-        if (h.startsWith("#") && h.length > 1 && !ids.has(decodeURIComponent(h.slice(1)))) out.push(`jump link ${h} has no element with that id.`);
+        if (!ids.has(decodeURIComponent(h.slice(1)))) out.push(`jump link ${h} has no element with that id.`);
       }
       for (const e of d.els) if (Number(e.attrs.get("tabindex")) > 0) out.push(`tabindex="${e.attrs.get("tabindex")}" on <${e.name}> breaks the keyboard order.`);
       for (const e of d.els) if (e.attrs.get("role") && e.name === "a" && !e.attrs.has("href")) out.push("role on <a> without href.");
@@ -114,8 +115,8 @@ export const ACCESSIBILITY_RULES: PageRule[] = [
   },
   {
     id: "a11y.article-meta", severity: "error", summary: "articles show a published date, an updated date when changed, and a byline",
-    run(d) {
-      if (!isArticle(d)) return [];
+    run(d, c) {
+      if (!APPLIES.article.test(d, c)) return [];
       const out: string[] = [];
       const times = d.all("time").filter((t) => t.attrs.has("datetime"));
       const pub = d.metaContent("property", "article:published_time"), mod = d.metaContent("property", "article:modified_time");
@@ -127,8 +128,8 @@ export const ACCESSIBILITY_RULES: PageRule[] = [
   },
   {
     id: "a11y.toc", severity: "error", summary: "articles over 1500 words have a table of contents with working jump links",
-    run(d) {
-      if (!isArticle(d) || wordCount(d) <= 1500) return [];
+    run(d, c) {
+      if (!APPLIES.longArticle.test(d, c)) return [];
       const jumps = d.all("a").filter((a) => (a.attrs.get("href") ?? "").startsWith("#") && a.attrs.get("href") !== "#main" && d.inMain(a));
       return jumps.length >= 3 ? [] : [`${wordCount(d)} words and ${jumps.length} in-page links. Add a table of contents (3 or more jump links to H2 ids).`];
     },

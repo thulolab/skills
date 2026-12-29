@@ -2,7 +2,7 @@ import { ldNodes, typesOf, type Doc } from "./doc.ts";
 import { diskPath, imageInfo } from "./assets.ts";
 import { SITE, sitePath } from "./context.ts";
 import { ISO, ABSOLUTE, BARE, isArticle, wordCount } from "./rules-page-helpers.ts";
-import { OTHER_LANGS } from "../../../site/lib/site-config.ts";
+import { APPLIES, isHome } from "./applies.ts";
 import { type PageRule } from "./rules-page.ts";
 
 const OG_TYPES = new Set(["website", "article"]);
@@ -20,7 +20,7 @@ export const SOCIAL_RULES: PageRule[] = [
   {
     id: "social.open-graph", severity: "error", summary: "complete Open Graph set with a real 1200 x 630 absolute image and article tags",
     run(d, c) {
-      if (BARE(d) || d.metaContent("name", "robots")?.includes("noindex")) return [];
+      if (!APPLIES.indexed.test(d, c)) return [];
       const out: string[] = [];
       const og = (k: string) => d.metaContent("property", "og:" + k);
       for (const k of ["type", "title", "description", "url", "site_name", "locale", "image", "image:width", "image:height", "image:alt"]) if (!og(k)) out.push(`missing og:${k}.`);
@@ -55,8 +55,8 @@ export const SOCIAL_RULES: PageRule[] = [
   },
   {
     id: "social.twitter", severity: "error", summary: "complete X card: type, site, creator, title, description, image, alt",
-    run(d) {
-      if (BARE(d) || d.metaContent("name", "robots")?.includes("noindex")) return [];
+    run(d, c) {
+      if (!APPLIES.indexed.test(d, c)) return [];
       const out: string[] = [];
       const card = d.metaContent("name", "twitter:card");
       if (!card) out.push("missing twitter:card.");
@@ -93,13 +93,13 @@ export const SOCIAL_RULES: PageRule[] = [
   },
   {
     id: "jsonld.entities", severity: "error", summary: "pages carry WebPage-family schema, Organization publisher with logo, WebSite on home pages, BreadcrumbList below",
-    run(d) {
-      if (BARE(d) || d.metaContent("name", "robots")?.includes("noindex")) return [];
+    run(d, c) {
+      if (!APPLIES.indexed.test(d, c)) return [];
       const nodes = ldNodes(d), kinds = new Set(nodes.flatMap(typesOf));
       const out: string[] = [];
       const pageKinds = ["WebPage", "CollectionPage", "ContactPage", "AboutPage", "Blog", "BlogPosting", "Article", "MobileApplication", "ItemList", "FAQPage", "HowTo"];
       if (!pageKinds.some((k) => kinds.has(k))) out.push("no page-level schema (WebPage, CollectionPage, Blog, BlogPosting, ...).");
-      if (["/", ...OTHER_LANGS.map((l) => "/" + l + "/")].includes(d.url) && !kinds.has("WebSite")) out.push("home page has no WebSite schema.");
+      if (isHome(d) && !kinds.has("WebSite")) out.push("home page has no WebSite schema.");
       if (!kinds.has("Organization")) out.push("no Organization schema (publisher identity).");
       for (const n of nodes) if (typesOf(n).includes("Organization")) {
         const logo = n.logo as any;
@@ -114,7 +114,7 @@ export const SOCIAL_RULES: PageRule[] = [
   {
     id: "jsonld.article", severity: "error", summary: "BlogPosting complete and matching the page: headline, dates, image array, author, publisher, language, words",
     run(d, c) {
-      if (!isArticle(d)) return [];
+      if (!APPLIES.article.test(d, c)) return [];
 
       const n = ldNodes(d).find((x) => typesOf(x).some((t) => /^(BlogPosting|Article|NewsArticle)$/.test(t)) && x.mainEntityOfPage !== undefined)
         ?? ldNodes(d).find((x) => typesOf(x).includes("BlogPosting") && x.url === SITE + d.url);

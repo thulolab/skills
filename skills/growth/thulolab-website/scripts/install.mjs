@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SKILL = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -25,6 +25,7 @@ export const SCRIPTS = {
   "verify:release": "node scripts/verify-release.mjs",
   "seo:crawl": "node scripts/seo-crawl.ts",
   "seo:live-indexing": "node scripts/check-live-indexing.ts",
+  scorecard: "node scripts/scorecard.mjs run",
   schedule: "node scripts/schedule.ts",
   verify: "bun run check:kit && bun run build && bun run check:seo:coverage && bun run check:seo && bun run test && bun run verify:release",
 };
@@ -44,6 +45,43 @@ const SEEDS = {
   "seo/published-urls.txt": "",
   "tools/data/sitemap-lastmod.json": "{}\n",
 };
+
+const MAKE_INCLUDE = "include scorecard.mk";
+const IGNORED = ["/seo/scorecard/", "/seo/scorecard.local.json"];
+const linesOf = (path) => (existsSync(path) ? readFileSync(path, "utf8").split("\n") : []);
+const targetsOf = (lines) => new Set(lines.flatMap((line) => /^([\w./ -]+?)\s*::?(?![=:])/.exec(line)?.[1].split(/\s+/) ?? []));
+const makefileOf = (site) => ["GNUmakefile", "makefile", "Makefile"].map((name) => join(site, name)).find((path) => existsSync(path) && readdirSync(site).includes(basename(path))) ?? join(site, "Makefile");
+const includesScorecard = (lines) => lines.some((line) => /^-?include\s+(\S+\s+)*scorecard\.mk(\s|$)/.test(line));
+
+export function makeProblems(site) {
+  const path = makefileOf(site), lines = linesOf(path);
+  const own = targetsOf(lines), ours = targetsOf(linesOf(join(KIT, "scorecard.mk")).filter((line) => !line.startsWith(".")));
+  const clash = [...ours].filter((name) => own.has(name));
+  if (clash.length) return [basename(path) + " already has the target " + clash.join(", ") + ". Rename it, then run install.mjs again. Until then use node scripts/scorecard.mjs."];
+  return includesScorecard(lines) ? [] : [basename(path) + " does not include scorecard.mk. Run install.mjs again."];
+}
+
+const appendLines = (path, wanted) => {
+  const have = linesOf(path), add = wanted.filter((line) => !have.includes(line));
+  if (!add.length) return false;
+  const text = existsSync(path) ? readFileSync(path, "utf8") : "";
+  writeFileSync(path, text + (text && !text.endsWith("\n") ? "\n" : "") + add.join("\n") + "\n");
+  return true;
+};
+
+function wireScorecard(site, config) {
+  const log = [];
+  if (appendLines(join(site, ".gitignore"), IGNORED)) log.push("added the private scorecard folder to .gitignore");
+  const own = join(site, "seo/scorecard.config.json");
+  if (!existsSync(own)) {
+    const starter = readJson(join(SEO_ASSETS, "scorecard.config.example.json"));
+    writeJson(own, { ...starter, site: config.name, origins: [config.origin], owned: [{ host: new URL(config.origin).host }], property: "sc-domain:" + new URL(config.origin).host.replace(/^www\./, "") });
+    log.push("seeded seo/scorecard.config.json. Fill in the property, brand names and page types.");
+  }
+  const path = makefileOf(site);
+  if (!includesScorecard(linesOf(path)) && !makeProblems(site)[0]?.includes("already has the target")) { appendLines(path, [MAKE_INCLUDE]); log.push("added the scorecard targets to " + basename(path)); }
+  return { log, problems: makeProblems(site) };
+}
 
 const sha = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
 const walk = (root, dir = root) => readdirSync(dir).filter((n) => n !== ".DS_Store").flatMap((n) => {
@@ -101,7 +139,7 @@ export function check(dir) {
     }
     for (const f of Object.keys(locked)) if (!(f in want) && existsSync(join(to, f))) out.push(relative(repo, join(to, f)) + " is no longer in the " + label + ". Delete it.");
   }
-  out.push(...missingDispatchers(repo));
+  out.push(...missingDispatchers(repo), ...makeProblems(site));
   for (const f of lock.stale ?? []) if (existsSync(join(repo, f))) out.push(f + " is no longer in the kit. Delete it.");
   const pkgPath = join(site, "package.json");
   const scripts = existsSync(pkgPath) ? readJson(pkgPath).scripts ?? {} : {};
@@ -159,8 +197,10 @@ export function install(dir) {
   writeJson(join(site, LOCK), stale.length ? { files, hooks, stale } : { files, hooks });
   const perWorktree = spawnSync("git", ["config", "--type=bool", "--get", "extensions.worktreeConfig"], { cwd: repo, encoding: "utf8" }).stdout.trim() === "true";
   spawnSync("git", ["config", ...(perWorktree ? ["--worktree"] : []), "core.hooksPath", ".githooks"], { cwd: repo });
-  const dispatchers = missingDispatchers(repo);
-  if (dispatchers.length) return { code: 1, log: [...log, ...dispatchers] };
+  const scorecard = wireScorecard(site, readJson(configPath));
+  log.push(...scorecard.log);
+  const blocked = [...missingDispatchers(repo), ...scorecard.problems];
+  if (blocked.length) return { code: 1, log: [...log, ...blocked] };
   return { code: 0, log };
 }
 

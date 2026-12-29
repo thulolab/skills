@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { pathLang, sitePath } from "./context.ts";
 import { type Hit, type SiteRule } from "./rules-site.ts";
 import { read } from "./rules-site-helpers.ts";
+import { hopsFrom, pageLinks } from "./link-graph.ts";
 import { CONFIG, ORIGIN_PATTERN, OTHER_LANGS } from "../../../site/lib/site-config.ts";
 
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -86,18 +87,7 @@ export const DISCOVERY_RULES: SiteRule[] = [
     id: "site.architecture", severity: "error", summary: "every indexable page is within 4 clicks of home, none is a duplicate H1 or near-duplicate title",
     run(c) {
       const out: Hit[] = [];
-      const edges = new Map<string, Set<string>>();
-      for (const [u, d] of c.docs) {
-        const set = new Set<string>();
-        for (const a of d.all("a")) { const p = sitePath(a.attrs.get("href") ?? ""); if (p) { const q = p.split("#")[0].split("?")[0]; if (c.pages.has(q)) set.add(q); } }
-        edges.set(u, set);
-      }
-      const depth = new Map<string, number>([["/", 0]]);
-      const queue = ["/"];
-      while (queue.length) {
-        const u = queue.shift()!;
-        for (const v of edges.get(u) ?? []) if (!depth.has(v)) { depth.set(v, depth.get(u)! + 1); queue.push(v); }
-      }
+      const depth = hopsFrom(pageLinks(c), ["/"]);
       for (const u of c.indexable) {
         const dd = depth.get(u);
         if (dd === undefined) out.push([u, "not reachable by links from the home page."]);

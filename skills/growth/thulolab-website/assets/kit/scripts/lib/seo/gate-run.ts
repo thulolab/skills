@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { MANUAL_GROUPS } from "./coverage.ts";
@@ -13,6 +12,9 @@ import { PDF_RULES } from "./rules-pdf.ts";
 import { web, SEO, type Baseline, readJson, serialize, entries, git } from "./gate-files.ts";
 import { manualFindings } from "./gate-coverage.ts";
 import { options } from "./gate-options.ts";
+import { Evidence, writeWhole } from "./gate-evidence.ts";
+import { buildIdentity } from "./build-identity.ts";
+import { EXTERNAL_SECONDS, runExternal, type ExternalResult } from "./gate-external.ts";
 import { CONFIG } from "../../../site/lib/site-config.ts";
 
 const EXTERNAL_RUNS: [name: string, script: string, args: string[]][] = [
@@ -35,6 +37,8 @@ export async function runChecks(o: ReturnType<typeof options>, stdinText: string
   const changed = scoped ? changedFiles({ base: o.base, stdin: o["files-from-stdin"] }, stdinText) : [];
   if (scoped && !changed.length) { console.log("seo: nothing changed."); return 0; }
 
+  const startedAt = new Date().toISOString();
+  const build = o.json ? buildIdentity() : null;
   const loadStart = performance.now();
   const ctx: SiteCtx = loadContext();
   const loadSeconds = (performance.now() - loadStart) / 1000;
@@ -44,6 +48,7 @@ export async function runChecks(o: ReturnType<typeof options>, stdinText: string
   const sources = scoped || SOURCE_RULES.some((r) => want(r.id)) ? loadSources(web) : [];
   const scope = scoped ? scopeOf(changed, sources, ctx) : null;
 
+  const evidence = new Evidence();
   const findings: Finding[] = [];
   const push = (rule: string, severity: Severity, where: string, message: string) => findings.push({ rule, severity, where, message });
   const ran = new Map<string, number>();
@@ -55,9 +60,9 @@ export async function runChecks(o: ReturnType<typeof options>, stdinText: string
     ran.set(rule.id, 0);
     for (const [url, d] of ctx.docs) {
       if (scope && !scope.pages.has(url)) continue;
-      bump(rule.id);
-      let msgs: string[];
-      try { msgs = await clock(rule.id, () => rule.run(d, ctx)); } catch (e) { msgs = ["rule crashed: " + (e as Error).message]; }
+      let msgs: string[], crash: string | null = null;
+      try { msgs = await clock(rule.id, () => rule.run(d, ctx)); } catch (e) { crash = "rule crashed: " + (e as Error).message; msgs = [crash]; }
+      if (evidence.page(rule.id, d, ctx, msgs, crash)) bump(rule.id);
       for (const m of msgs) push(rule.id, rule.severity, url, m);
     }
   }
@@ -78,6 +83,7 @@ export async function runChecks(o: ReturnType<typeof options>, stdinText: string
       for (const m of await clock(rule.id, () => rule.run(s, sources, ctx))) push(rule.id, rule.severity, s.path, m);
     }
   }
+  for (const [id, n] of ran) if (!PAGE_RULES.some((r) => r.id === id)) evidence.native(id, n);
   const manual = !scope && !only && !o["skip-manual"] ? manualFindings() : [];
   findings.push(...manual);
 
@@ -153,22 +159,21 @@ export async function runChecks(o: ReturnType<typeof options>, stdinText: string
   if (scope && debt.length) console.log(`\nnote: ${debt.length} known gaps in what you changed (seo/baseline.json). Fix one and delete its entry when you touch it.`);
   console.log(`\n${failing.length ? "FAIL" : "PASS"}: ${failing.length} errors, ${debt.length} known gaps, ${warns.length} warnings.`);
   if (o.timing) console.log(`timing: load ${loadSeconds.toFixed(1)} s; slowest rules: ` + [...spent].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id, ms]) => `${id} ${(ms / 1000).toFixed(1)} s`).join(", "));
-  if (o.json) writeFileSync(o.json, JSON.stringify({ failing, debt, warns }, null, 1));
-
   let status = failing.length ? 1 : 0;
+  let external: ExternalResult[] = [];
   if (o["with-ext"]) {
-    const runs = EXTERNAL_RUNS.map(([name, script, args]) => new Promise<{ name: string; code: number; out: string }>((done) => {
-      const child = spawn(process.execPath, [resolve(web, "scripts", script), ...args], { cwd: web, stdio: ["ignore", "pipe", "pipe"] });
-      const chunks: Buffer[] = [];
-      child.stdout.on("data", (c: Buffer) => chunks.push(c));
-      child.stderr.on("data", (c: Buffer) => chunks.push(c));
-      child.on("close", (code) => done({ name, code: code ?? 1, out: Buffer.concat(chunks).toString("utf8") }));
-    }));
-    for (const { name, code, out } of await Promise.all(runs)) {
+    const seconds = Number(o["ext-timeout"] ?? EXTERNAL_SECONDS);
+    external = await Promise.all(EXTERNAL_RUNS.map(([name, script, args]) => runExternal(name, process.execPath, [resolve(web, "scripts", script), ...args], web, seconds)));
+    for (const { name, code, out } of external) {
       process.stdout.write(`\n== ${name}\n${out}`);
       console.log(`${code ? "FAIL" : "PASS"}  ext:${name}`);
       if (code) status = 1;
     }
+  }
+  if (o.json && build) {
+    const mode = { scoped, rules: o.rule ?? [], skipManual: !!o["skip-manual"], noBaseline: !!o["no-baseline"], withExt: !!o["with-ext"] };
+    const report = evidence.report({ runId: o["run-id"] ?? "", mode, ctx, sources: loadSources(web), findings, stale, tolerated, build, buildAfter: buildIdentity(), startedAt, external });
+    writeWhole(o.json, { failing, debt, warns, evidence: report });
   }
   return status;
 }
