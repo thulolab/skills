@@ -150,7 +150,10 @@ export function collectAnswers({ config, base, now }) {
     if (wrong.length) throw new InvalidData(`${name}: ${wrong.join("; ")}`);
     const reasons = [], conflicts = [...read.conflicts];
     const have = new Set(audit.captures.map(keyOf)), excused = new Map((audit.missing ?? []).map((m) => [keyOf(m), m.reason]));
-    const plan = planned(Object.keys(audit.engines), prompts, config.answers.buyers, config.answers.repeats);
+    const started = new Set([...audit.captures, ...(audit.missing ?? [])].map((c) => c.engine));
+    const idle = config.answers.engines.filter((e) => !started.has(e));
+    if (idle.length) reasons.push(reason("engine-not-run", `${idle.join(", ")} ${idle.length > 1 ? "have" : "has"} no answers in this audit`, "Run make scorecard-refresh, or take the engine out of answers.engines."));
+    const plan = planned([...started], prompts, config.answers.buyers, config.answers.repeats);
     const silent = plan.filter((p) => !have.has(keyOf(p)) && !excused.has(keyOf(p)));
     if (silent.length) throw new InvalidData(`${name}: ${silent.length} answers have no capture and no reason, first ${keyOf(silent[0])}`);
     const captures = audit.captures.map((c) => {

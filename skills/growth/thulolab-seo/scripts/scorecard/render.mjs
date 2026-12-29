@@ -61,7 +61,8 @@ function changeLines(r) {
   if (r.ai && !r.ai.withheld) { moved("Google AI clicks", r.ai.clicks); moved("Google AI impressions", r.ai.impressions); }
   const b = r.brand?.clicks;
   if (b && b.branded.value !== null) out.push(`  Brand clicks: ${number(b.branded.previous)} to ${number(b.current.branded)}, brand share ${b.current.share === null ? "N/A" : pct(100 * b.current.share)}${b.share.value === null ? "" : ` (${signed(b.share.value)} pp)`}`);
-  for (const name of CATEGORIES) { const c = r.categories[name]?.change; if (c && c.matched !== null) out.push(`  ${TITLE[name]}: repairs ${signed(c.repairs)}, regressions ${signed(c.regressions)}, raw ${signed(c.raw)} pp${c.entrants.length || c.departures.length ? `, ${plural(c.entrants.length, "page")} newly tested and ${c.departures.length} no longer tested` : ""}`); }
+  for (const name of CATEGORIES) { const c = r.categories[name]?.change; if (c && c.matched !== null) out.push(`  ${TITLE[name]}: repairs ${signed(c.repairs)}, regressions ${signed(c.regressions)}, raw ${signed(c.raw)} pp${c.entrants.length || c.departures.length ? `, ${plural(c.entrants.length, "page")} newly tested by a check and ${c.departures.length} no longer` : ""}`); }
+  if (r.pageChanges && r.pageChanges.added.length + r.pageChanges.removed.length) out.push(`  Pages: ${r.pageChanges.added.length} added, ${r.pageChanges.removed.length} removed`);
   for (const e of r.answers?.engines ?? []) if (e.comparison.reason === null) out.push(`  ${NAMES[e.engine] ?? e.engine} since ${e.comparison.since}: ` + Object.entries(e.comparison.measures).map(([m, c]) => `${m} +${c.gained.length} -${c.lost.length} of ${c.joint}`).join(", "));
   return out.length ? ["", "Changes against the window or run before", ...out] : [];
 }
@@ -75,7 +76,7 @@ export function renderReport(r) {
     lines.push("Fix first", ...r.tasks.slice(0, 3).map(taskLine));
     const more = r.tasks.length - Math.min(3, r.tasks.length);
     lines.push(more ? `${plural(more, "more task")}. All of them: make scorecard-detail RUN=${r.run}` : `Every task and finding: make scorecard-detail RUN=${r.run}`);
-  } else lines.push(g.verdict && g.status === "complete" ? `No task is open. ${plural(g.completed, "check")} completed on ${plural(g.pages, "page")}.` : "No task is listed, and the run is not complete, so this does not show that the site is clean.", `Details: make scorecard-detail RUN=${r.run}`);
+  } else lines.push(r.status === "complete" && !r.carried.length ? `No task is open. ${plural(g.completed, "check")} completed on ${plural(g.pages, "page")}.` : "No task is listed, and the run is not complete, so this does not show that the site is clean.", `Details: make scorecard-detail RUN=${r.run}`);
   if (r.carried.length) lines.push(`${plural(r.carried.length, "earlier item")} could not be checked again and ${r.carried.length === 1 ? "stays" : "stay"} open.`);
   if (r.closed.length) lines.push(`${plural(r.closed.length, "item")} closed after a new test.`);
   if (r.drops.length) lines.push("", "Lost clicks to look into (cause not known)", ...r.drops.slice(0, 3).map((d) => `  ${d.page}   ${number(d.previous)} to ${d.current === null ? "no row" : number(d.current)}   ${d.inspection ? d.inspection.coverage ?? d.inspection.verdict : "index status not checked"}`));
@@ -97,13 +98,16 @@ export function renderDetail(r, { task, unit } = {}) {
     for (const u of own) out.push(`  ${u.value === null ? "incomplete" : pct(u.value).padEnd(10)} ${u.unit}   ${u.passed} pass, ${u.failed} fail of ${u.eligible}   known ${u.known}, new ${u.fresh}, mixed ${u.mixed}${u.warned ? `, ${plural(u.warned, "warning")}` : ""}   ${u.condition}`);
     out.push("");
   }
+  const others = (task ? [] : r.gate.others ?? []).filter((u) => !unit || u.unit === unit);
+  if (others.length) out.push("Outside both scores", ...others.map((u) => `  ${(u.crashed ? "crashed" : !u.checked ? "not run" : u.failed ? `${u.failed} fail` : "pass").padEnd(10)} ${u.unit}   ${u.exclusion}   checked ${u.checked}   ${u.condition}`), "");
+  if (!task) for (const x of (r.gate.external ?? []).filter((x) => !unit || unit === "external." + x.name)) out.push(`  ${x.outcome.padEnd(10)} external.${x.name}`);
   for (const t of tasks) {
     out.push(`${t.id}   ${taskLine(t)}`, `  owner ${t.owner}   evidence ${day(t.evidenceDate)}   edits ${t.edits ?? "unknown"} (${t.editsBasis ?? "not grouped"})   ${plural(t.routes.length, "page")}`);
     if (t.kind === "batch") out.push(`  check: ${t.condition}`);
     if (t.exposure) out.push(`  clicks: ${t.exposure.previous ?? "unknown"} before, ${t.exposure.current ?? "unknown"} now, ${t.exposure.coverage}${t.exposureRanked ? "" : ", not used for order"}`);
-    if (t.routes.length) out.push(`  pages: ${(task ? t.routes : t.routes.slice(0, 5)).join(" ")}${!task && t.routes.length > 5 ? ` and ${t.routes.length - 5} more` : ""}`);
+    if (t.routes.length) out.push(`  pages: ${t.routes.join(" ")}`);
     for (const e of t.examples) out.push(`  example: ${e}`);
-    if (task) out.push(`  findings: ${t.findings.join(" ") || "none"}`);
+    out.push(`  findings: ${t.findings.join(" ") || "none"}`);
     out.push(`  check again: ${t.rerun.join(", then ")}`);
   }
   if ((task || unit) && !tasks.length && out.length <= 2) return null;
@@ -116,11 +120,14 @@ function sampleLines(r) {
   for (const p of r.links?.providers ?? []) {
     out.push(`${p.provider}: review queue`, ...p.queue.map((q) => `  ${q.domain}   ${q.targets ?? "unknown"} targets   ${q.why}${q.last ? `, last ${q.last}` : ""}   fingerprint ${q.fingerprint}`));
     const c = p.changes;
+    out.push(...p.domains.filter((d) => d.rating).map((d) => `  ${d.rating.padEnd(5)} ${d.domain}   ${d.placement}   ${d.targetCount ?? "unknown"} targets`));
     out.push(c.reason ? `  changes: ${c.reason}` : `  first seen ${c.firstSeen.length}, returned ${c.returned.length}, absent from this sample ${c.absent.length} (not proof of loss), ratings changed ${c.transitions.length}`);
   }
   for (const e of r.answers?.engines ?? []) out.push(`${NAMES[e.engine] ?? e.engine}: branded prompts ${["retrieved", "cited", "named", "recommended"].map((m) => measure(m, e.branded[m])).join(", ")}`, `  repeats agreeing: ${Object.entries(e.agreement).map(([m, a]) => `${m} ${a.agree}/${a.pairs}`).join(", ")}`, `  outside fresh discovery: ${e.outside.length}`);
+  for (const c of r.answers?.samples ?? []) out.push(`  ${c.engine} ${c.prompt} sample ${c.sample}   retrieved ${c.retrieved}, cited ${c.cited}, named ${c.named}, recommended ${c.recommended}   ${c.id}   ${c.file}`);
   if (r.navigation) out.push(`Navigation: ${r.navigation.orphans.length} pages without a link, ${r.navigation.islands.length} linked only from unreachable pages, ${r.navigation.fragments.length} jump links to a missing part`);
   if (r.publication) out.push(`Publication: ${r.publication.missing.length} intended pages missing, ${r.publication.unknown.length} built pages whose intent is not recorded${r.publication.unknown.length ? ": " + r.publication.unknown.slice(0, 10).join(" ") : ""}, ${r.publication.historical.length} once listed and gone`);
+  for (const x of r.exceptions.open) out.push(`Excepted, still failing: ${x.member} since ${x.since}`);
   for (const x of r.exceptions.expired) out.push(`Exception expired ${x.expires}: ${x.unit} ${x.route}`);
   for (const x of [...r.carried.map((c) => ["open, not checked again", c]), ...r.superseded.map((c) => ["superseded", c])]) out.push(`${x[0]}: ${x[1].task} ${x[1].member} since ${x[1].since}`);
   return out;

@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 import { analyze } from "./analyze.mjs";
 import { collectAnswers } from "./answers-read.mjs";
 import { refreshAnswers } from "./answers-collect.mjs";
+import { WINDOW } from "./budget.mjs";
 import { configured, loadConfig } from "./config.mjs";
 import { missing, POLICY, reason, SCHEMA } from "./contract.mjs";
 import { collectGate } from "./gate-collect.mjs";
@@ -61,7 +62,7 @@ export async function runScorecard(o, say) {
   try { return await underLock(o, config, state, say); } finally { held.release(); }
 }
 
-async function underLock(o, config, state, say) {
+async function underLock(o, config, state, say, failed = false) {
   const now = new Date().toISOString(), run = newRunId(now, [config.site, process.pid, process.hrtime.bigint().toString()]);
   const inventories = deployments(config, o.site);
   const sources = await gather({ config, site: o.site, now, run, offline: o.offline, say });
@@ -69,11 +70,13 @@ async function underLock(o, config, state, say) {
   const snapshot = { schema: SCHEMA, policy: POLICY, run, site: config.site, clock: new Date().toISOString(), config, sources, deployments: inventories, prior: priorFor(state, history, sources) };
   const report = analyze(snapshot);
   saveRun(state, { ...snapshot, reportDigest: digest(report) });
+  const code = failed ? 1 : exitCode(report, config, o.strict);
   const next = advance(history, snapshot, report);
+  if (code === 0) next.jobs = { ...history.jobs, ...Object.fromEntries((o.jobs ?? []).map((id) => [id, now])) };
   writeHistory(state, next);
   const gone = prune(state, config.retention.runs, next);
   if (gone.length) say(`removed ${gone.length} runs past the retention limit`);
-  return { code: exitCode(report, config, o.strict), report };
+  return { code, report };
 }
 
 function openAudit(config, site, now) {
@@ -89,6 +92,7 @@ export async function refreshScorecard(o, say) {
   if (!held.ok) return { code: 1, error: HELD(held.holder) + ". Try again when it ends." };
   try {
     const notes = [];
+    let failed = false;
     if (config.answers) {
       const audit = o.audit ?? openAudit(config, o.site, new Date().toISOString());
       try {
@@ -96,17 +100,17 @@ export async function refreshScorecard(o, say) {
         notes.push(`Audit ${audit}: ${got.captured} answers recorded, ${got.missing} missing, $${got.committed.toFixed(2)} committed.`, ...got.packs.map((p) => `Paste pack to fill in: ${p}`));
       } catch (error) {
         if (!(error instanceof InvalidData)) throw error;
+        failed = true;
         notes.push(`Audit ${audit} was not refreshed: ${error.message}`);
       }
     }
-    const out = await underLock(o, config, state, say);
+    const out = await underLock(o, config, state, say, failed);
     if (out.report.links) {
       const path = join(o.site, "seo/scorecard/link-review.json");
       const queue = out.report.links.providers.flatMap((p) => p.queue.map((q) => ({ provider: p.provider, why: q.why, targets: q.targets, hosts: q.hosts, sources: q.sources, rating: { scope: { domain: q.domain }, rating: "", placement: "unknown", reason: "", evidenceUrl: "", reviewer: "", date: "", fingerprint: q.fingerprint } })));
       writeJson(path, { version: 1, run: out.report.run, queue });
       notes.push(`Link review queue: ${queue.length} domains in ${path}`);
     }
-    if (notes.some((n) => n.includes("was not refreshed"))) out.code = 1;
     return { ...out, notes };
   } finally { held.release(); }
 }
@@ -128,19 +132,21 @@ export async function scheduleScorecard(o, script, say) {
   const jobs = due(history.jobs, now, links), plan = jobs.map((j) => `${j.due ? "due now " : "not due "} ${j.id.padEnd(16)} every ${j.every} days, last ${j.last ?? "never"}: ${j.what}`);
   if (!o.tick) {
     const d = definitions({ site: config.site, folder: resolve(o.site), script, config: path, state });
-    if (!o.install) return { code: 0, text: [...plan, "", "Nothing was installed or run. Paid calls allowed by the config: " + (config.budgets.prompts > 0 && config.budgets.usd > 0 ? `${config.budgets.prompts} prompts, $${config.budgets.usd}` : "none"), "", `launchd (${d.path}):`, d.plist, "cron:", d.cron, ""].join("\n") };
+    if (!o.install) return { code: 0, text: [...plan, "", "Nothing was installed or run. Paid calls allowed by the config: " + (config.budgets.prompts > 0 && config.budgets.usd > 0 ? `${config.budgets.prompts} prompts and $${config.budgets.usd} in any ${WINDOW} days` : "none"), "", `launchd (${d.path}):`, d.plist, "cron:", d.cron, ""].join("\n") };
     writeWhole(d.path, d.plist, 0o644);
     return { code: 0, text: `Wrote ${d.path}. Start it with: launchctl bootstrap gui/$(id -u) ${d.path}\n` };
   }
   if (o["dry-run"]) return { code: 0, text: plan.join("\n") + "\n" };
-  const mark = (id) => writeHistory(state, (({ jobs: old, ...rest }) => ({ ...rest, jobs: { ...old, [id]: now } }))(readHistory(state)));
+  const remind = () => {
+    const held = lock(state);
+    if (!held.ok) return;
+    try { const h = readHistory(state); writeHistory(state, { ...h, jobs: { ...h.jobs, "link-export": now } }); } finally { held.release(); }
+  };
   const wanted = new Set(jobs.filter((j) => j.due).map((j) => j.id)), done = [];
-  if (wanted.has("link-export")) { done.push(`Reminder: ${jobs.find((j) => j.id === "link-export").what}`); mark("link-export"); }
+  if (wanted.has("link-export")) { done.push(`Reminder: ${jobs.find((j) => j.id === "link-export").what}`); remind(); }
   const command = wanted.has("monthly-refresh") ? refreshScorecard : wanted.has("weekly-run") ? runScorecard : null;
   if (!command) return { code: 0, text: [...done, "Nothing else is due."].join("\n") + "\n" };
-  const out = await command(o, say);
+  const out = await command({ ...o, jobs: command === refreshScorecard ? ["weekly-run", "monthly-refresh"] : ["weekly-run"] }, say);
   if (out.error) return { code: 0, text: [...done, `Skipped: ${out.error}`].join("\n") + "\n" };
-  mark("weekly-run");
-  if (command === refreshScorecard) mark("monthly-refresh");
   return { ...out, notes: [...done, ...(out.notes ?? [])] };
 }

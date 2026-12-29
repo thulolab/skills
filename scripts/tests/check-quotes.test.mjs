@@ -60,3 +60,12 @@ test("the command exits 0, 1 and 2", () => {
   assert.equal(run("x", { quotes: [] }).status, 2);
   assert.equal(spawnSync(process.execPath, [script]).status, 2);
 });
+
+test("the record must hold the whole quotation, and only that quotation is exempt", () => {
+  const short = "We followed forty people for a month.", long = `${short} It proved that limits always work.`;
+  assert.ok(kinds(check(`Mara Lind wrote: "${long}"`, [quote(short)])).includes("altered"));
+  assert.deepEqual(kinds(check(`Mara Lind wrote that ${short}`, [quote(short)])), ["altered"]);
+  const words = "Those who set a limit slept twenty minutes longer, but only on work nights.";
+  const twice = check(`Mara Lind wrote: "${words}"\n\n${words}`, [quote(words)]);
+  assert.ok(kinds(twice).length > 0);
+});

@@ -23,7 +23,7 @@ It never gives one score for the whole site, never forecasts rankings or traffic
 | `search.credentials` | `null`, `{ "keychain": "<service>" }` or `{ "env": "<NAME>" }`. The item holds a service account key or an access token with read access. The config itself may hold no secret |
 | `links.sharedHosts` | hosts where each account belongs to someone else, so one rating never covers the whole host |
 | `answers.buyers` | the ten prompt ids closest to buying, each asked `repeats` more times |
-| `budgets` | prompts, dollars in total, dollars per call, retries. All paid calls stay off while `prompts` or `usd` is 0 |
+| `budgets` | prompts and dollars in any 28 days over all audits, dollars per call, retries. All paid calls stay off while `prompts` or `usd` is 0 |
 | `retention.runs` | `null` keeps every run |
 
 ## Run
@@ -40,7 +40,7 @@ Each target takes `CONFIG=`, `JSON=1`, `STRICT=1` and `OFFLINE=1`. Detail also t
 - **run** builds once, runs the whole gate with its external checks, reads Search Console, and imports links, ratings and audits. It never pays for anything. `OFFLINE=1` reads local exports in place of Search Console, though the site's own external checks still run.
 - **refresh** does the same, collects Claude answers inside the budget, writes paste packs for the other engines, takes in the filled ones, and writes `seo/scorecard/link-review.json`.
 - **replay** works out a stored run again with no network, build or writes. It refuses when this version would give another report.
-- **detail** lists every check, task, page and sample.
+- **detail** lists every check, task, page and sample. Splits of AI answers by prompt type and words are in `JSON=1`.
 
 Exit 0 is a valid report, even with gate defects. Exit 1 is a failed required source, invalid supplied data, or `STRICT=1` with any configured source not fresh and complete. Exit 2 is a wrong command.
 
@@ -59,7 +59,7 @@ A 0, `~` or `-` in a Google AI export can mean zero or unavailable, so it stays 
 - **bad**: documented manipulation
 - **unrated**: unknown, or the evidence conflicts
 
-Copy a finished `rating` into `link-ratings.json` with its reason, evidence URL, your name and the date. A rating lasts 180 days, and changed evidence brings the domain back sooner. A site export cannot show where a link sits. A domain missing from a sample is not proof of a lost link. This page asks for no outreach and no disavowal.
+Copy a finished `rating` into `link-ratings.json` with its `fingerprint`, reason, evidence URL, your name and the date. A rating lasts 180 days, and changed evidence brings the domain back sooner. A site export cannot show where a link sits. A domain missing from a sample is not proof of a lost link. This page asks for no outreach and no disavowal.
 
 **AI answers.** [AEO.md](AEO.md#recorded-audits-for-the-scorecard).
 
@@ -82,7 +82,7 @@ A page counts once per check and known debt counts as failed. Warnings are apart
 
 Equal weights, 28 days, freshness limits, panel sizes and rating expiry are house defaults.
 
-**Fix first** puts confirmed unintended blocks at P0, broken journeys and missing pages at P1, page faults at P2. Within one level: priority pages, clicks at stake, pages reached. Clicks are left out of the order when some pages have no data. An item closes only when a new run tests it and it passes. Lost clicks and missed AI prompts are listed apart, because their cause is not known.
+**Fix first** puts unintended blocks and intended pages missing from the build at P0, broken links, lost addresses and wrong facts at P1, page faults at P2. Within one level: priority pages, clicks at stake, pages reached. Clicks are left out of the order when some pages have no data. An item closes only when a new run tests it and it passes. An excepted fault stays open under Exceptions, and one whose page is gone is superseded. Lost clicks and missed AI prompts are listed apart, because their cause is not known.
 
 ## Schedule
 
@@ -99,7 +99,7 @@ Every gap prints its reason and a next step.
 | Report says | Do |
 |---|---|
 | no build tested | Fix the build. Work found earlier stays open |
-| `quota` | Run again tomorrow. What was read is kept |
+| `quota` | Wait 15 minutes and run again. What was read is kept |
 | `auth` | Give the service account read access to the property |
 | before the start date | Nothing. Google AI data starts on 2026-05-18 and the branded split on 2026-02-21 |
 | stale | Export or collect again. Importing an old file again does not make it fresh |

@@ -75,7 +75,7 @@ function wireScorecard(site, config) {
   const own = join(site, "seo/scorecard.config.json");
   if (!existsSync(own)) {
     const starter = readJson(join(SEO_ASSETS, "scorecard.config.example.json"));
-    writeJson(own, { ...starter, site: config.name, origins: [config.origin], owned: [{ host: new URL(config.origin).host }], property: "sc-domain:" + new URL(config.origin).host.replace(/^www\./, "") });
+    writeJson(own, { ...starter, site: config.name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^[^a-z0-9]+/, ""), origins: [config.origin], owned: [{ host: new URL(config.origin).host }], property: "sc-domain:" + new URL(config.origin).host.replace(/^www\./, "") });
     log.push("seeded seo/scorecard.config.json. Fill in the property, brand names and page types.");
   }
   const path = makefileOf(site);

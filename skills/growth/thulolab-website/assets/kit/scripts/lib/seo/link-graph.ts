@@ -55,32 +55,35 @@ function follow(from: string, retired: Record<string, string>): { to: string | n
 
 export function linkGraph(c: SiteCtx, retired = retiredTargets(c.web)): LinkGraph {
   const out: LinkGraph = { edges: [], selfLinks: 0, broken: [], redirects: [], fragments: [] };
-  for (const [source, targets] of pageLinks(c)) for (const target of targets) {
-    if (source === target) out.selfLinks++;
-    else out.edges.push([source, target]);
-  }
+  const pageAt = (path: string): string | null => (c.pages.has(path) ? path : c.pages.has(decoded(path) ?? "") ? decoded(path) : null);
   const ids = new Map<string, Set<string>>();
   const idsOf = (url: string): Set<string> => {
     if (!ids.has(url)) ids.set(url, new Set((c.docs.get(url)?.els ?? []).flatMap((e) => [e.attrs.get("id"), e.name === "a" ? e.attrs.get("name") : undefined]).filter((v): v is string => !!v)));
     return ids.get(url)!;
   };
-  for (const [source, d] of c.docs) for (const a of d.all("a")) {
-    const path = sitePath(a.attrs.get("href") ?? "");
-    if (!path) continue;
-    const target = cleanPath(path);
-    if (!target) continue;
-    const edge: Edge = { source, target, element: show(a), region: regionOf(a) };
-    if (c.pages.has(target)) {
-      const raw = path.includes("#") ? path.slice(path.indexOf("#") + 1) : "";
-      const fragment = decoded(raw);
-      if (raw && !raw.startsWith(":~:") && (fragment === null || !idsOf(target).has(fragment))) out.fragments.push({ ...edge, fragment: raw });
-      continue;
+  for (const [source, d] of c.docs) {
+    const linked = new Set<string>();
+    for (const a of d.all("a")) {
+      const path = sitePath(a.attrs.get("href") ?? "");
+      if (!path) continue;
+      const written = cleanPath(path), page = pageAt(written), target = page ?? written;
+      if (!target) continue;
+      const edge: Edge = { source, target, element: show(a), region: regionOf(a) };
+      if (page !== null) {
+        linked.add(page);
+        const raw = path.includes("#") ? path.slice(path.indexOf("#") + 1) : "";
+        const fragment = decoded(raw);
+        if (raw && !raw.startsWith(":~:") && (fragment === null || !idsOf(target).has(fragment))) out.fragments.push({ ...edge, fragment: raw });
+        continue;
+      }
+      if (retired[target]) { out.redirects.push({ ...edge, ...follow(target, retired), via: "retired", countedBy: null }); continue; }
+      if (decoded(target) !== null && c.serves(target)) continue;
+      const twin = target.endsWith("/") ? target.slice(0, -1) : target + "/";
+      if (pageAt(twin) !== null) out.redirects.push({ ...edge, to: pageAt(twin), hops: 1, loop: false, via: "slash", countedBy: "links.internal" });
+      else out.broken.push(edge);
     }
-    if (retired[target]) { out.redirects.push({ ...edge, ...follow(target, retired), via: "retired", countedBy: null }); continue; }
-    if (decoded(target) !== null && c.serves(target)) continue;
-    const twin = target.endsWith("/") ? target.slice(0, -1) : target + "/";
-    if (c.pages.has(twin)) out.redirects.push({ ...edge, to: twin, hops: 1, loop: false, via: "slash", countedBy: "links.internal" });
-    else out.broken.push(edge);
+    out.selfLinks += Number(linked.delete(source));
+    for (const target of linked) out.edges.push([source, target]);
   }
   return out;
 }

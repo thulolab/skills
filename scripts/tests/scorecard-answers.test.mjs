@@ -202,3 +202,48 @@ test("the prompt reaches claude on stdin from an empty folder, with a cost cap",
   assert.deepEqual(readdirSync(dir).sort(), ["claude", "seen.json"]);
   assert.match((await askClaude("x", 1, join(dir, "none"))).outcome, /did not start/);
 });
+
+const PAID = { prompts: 99, usd: 99, usdPerCall: 0.5, retries: 0 };
+const auditOf = (h) => JSON.parse(readFileSync(join(h.dir, "answers-2026-12-20/audit.json"), "utf8"));
+const said = (n) => ({ ok: true, text: `${WORDS} Password: choose-long-ones ${n}`, usd: 0.1, model: "m", outcome: "answered", trace: { complete: true, urls: [] } });
+
+test("a paid refresh that stops leaves an audit that can be read and resumed", async () => {
+  const h = home({ engines: ["claude"], budgets: PAID });
+  let n = 0;
+  await assert.rejects(refresh(h, { ask: async () => { if (++n > 3) throw new Error("power cut"); return said(n); } }), /power cut/);
+  const later = () => collectAnswers({ config: h.config, base: h.base, now: new Date(Date.now() + 1000).toISOString() }), half = later();
+  assert.equal(half.status, "partial", half.reasons[0].text);
+  assert.equal(half.rows.captures.length, 3);
+  assert.equal(auditOf(h).missing.length, 37);
+  await refresh(h, { ask: async () => said(++n) });
+  const whole = later();
+  assert.deepEqual([whole.rows.captures.length, whole.rows.missing.length], [39, 1], "the call that was cut off may have been charged, so it is not bought again");
+});
+
+test("a claude that does not start is tried once and costs nothing", async () => {
+  const h = home({ engines: ["claude"], budgets: PAID });
+  let n = 0;
+  const out = await refresh(h, { ask: async () => { n++; return { ok: false, usd: 0, outcome: "did not start: ENOENT" }; } });
+  assert.deepEqual([n, out.committed, out.captured], [1, 0, 0]);
+});
+
+test("pasted claude answers are never mixed with paid ones", async () => {
+  const h = home({ engines: ["claude"] });
+  await refresh(h);
+  edit(packOf(h).replace("chatgpt", "claude"), (pack) => { pack.settings.signedIn = true; Object.assign(pack.responses[0], { text: WORDS, capturedAt: "2026-12-20T10:00:00Z" }); });
+  await refresh(h);
+  h.config.budgets = PAID;
+  let n = 0;
+  await refresh(h, { ask: async () => said(++n) });
+  assert.deepEqual([n, auditOf(h).captures.length, auditOf(h).engines.claude.method], [0, 1, "paste"]);
+});
+
+test("an answer already pasted is kept when the plan no longer asks for it", async () => {
+  const h = home({ repeats: 1 });
+  await refresh(h);
+  edit(packOf(h), (pack) => { pack.settings.signedIn = false; Object.assign(pack.responses.at(-1), { text: WORDS, capturedAt: "2026-12-20T10:00:00Z" }); });
+  h.config.answers.repeats = 0;
+  await refresh(h);
+  assert.ok(JSON.parse(readFileSync(packOf(h), "utf8")).responses.some((r) => r.text === WORDS));
+  assert.equal(auditOf(h).captures.length, 1);
+});

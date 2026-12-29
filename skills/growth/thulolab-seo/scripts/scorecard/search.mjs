@@ -131,5 +131,5 @@ export function analyzeBrand(brandRows, search, config) {
 
 export function inspectionList(search, config) {
   const ranked = [...config.routes.priority, ...(search?.pages?.losses ?? []).map((l) => l.page), ...(search?.pages?.unproved ?? []).filter((l) => l.previous && l.current === null).map((l) => l.page)];
-  return [...new Set(ranked)].filter((page) => page.startsWith("/")).slice(0, config.search.inspect).map((route) => config.origins[0] + encodeURI(route));
+  return [...new Set(ranked)].filter((page) => page.startsWith("/")).slice(0, config.search.inspect).map((route) => config.origins[0] + encodeURI(route).replace(/%25([0-9A-Fa-f]{2})/g, "%$1"));
 }

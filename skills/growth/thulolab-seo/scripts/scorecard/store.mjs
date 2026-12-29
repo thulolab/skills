@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
@@ -41,16 +41,22 @@ export const writeHistory = (state, history) => writeJson(join(state, "history.j
 const observed = (e) => (e.source === "gate" && e.rows ? digest([e.rows.build.output, e.rows.build.inputs, e.rows.registry.digest, e.rows.findings.map((f) => [f.id, f.tolerated])]) : digest(e.rows));
 const earlier = (entries, e) => entries.filter((x) => (!e || x.digest !== observed(e)) && (!e?.observedAt || x.observedAt < e.observedAt)).at(-1) ?? null;
 export function priorFor(state, history, sources) {
+  const lost = {};
   const of = (name) => sources.find((s) => s.source === name);
   const load = (name) => {
     const entry = earlier(history[name], of(name));
     if (!entry) return null;
-    const run = loadRun(state, entry.run);
+    let run;
+    try { run = loadRun(state, entry.run); } catch (error) {
+      if (!(error instanceof InvalidData) && !(error instanceof UsageError)) throw error;
+      lost[name] = `the earlier run ${entry.run} is missing or damaged`;
+      return null;
+    }
     return { rows: run.sources.find((s) => s.source === name).rows, types: run.config.types, run: entry.run };
   };
-  const gate = load("gate");
+  const gate = load("gate"), answers = load("answers");
   const { graph: _graph, external: _external, publication: _publication, ...slim } = gate?.rows ?? {};
-  return { gate: gate && { rows: slim, types: gate.types, run: gate.run }, answers: load("answers")?.rows ?? null, links: history.links, ledger: history.ledger };
+  return { gate: gate && { rows: slim, types: gate.types, run: gate.run }, answers: answers?.rows ?? null, links: history.links, ledger: history.ledger, ...(Object.keys(lost).length ? { lost } : {}) };
 }
 
 export function advance(history, snapshot, report) {
@@ -58,8 +64,8 @@ export function advance(history, snapshot, report) {
   for (const name of ["gate", "answers"]) {
     const e = snapshot.sources.find((s) => s.source === name), last = history[name].at(-1);
     if (e?.status !== "complete" || report.sources.find((s) => s.source === name).status !== "complete") continue;
-    if (history[name].some((x) => x.digest === observed(e)) || (last && last.observedAt >= e.observedAt)) continue;
-    next[name] = [...history[name], { run: snapshot.run, observedAt: e.observedAt, digest: observed(e) }];
+    if (last && (last.digest === observed(e) || last.observedAt > e.observedAt)) continue;
+    next[name] = [...history[name].slice(0, last?.observedAt === e.observedAt ? -1 : undefined), { run: snapshot.run, observedAt: e.observedAt, digest: observed(e) }];
   }
   next.links = report.next.links;
   next.ledger = report.next.ledger;
@@ -75,21 +81,28 @@ export function prune(state, keep, history) {
 }
 
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };
+const holderOf = (path) => { try { return JSON.parse(readFileSync(path, "utf8")); } catch { return null; } };
+const exclusive = (from, to) => { try { linkSync(from, to); return true; } catch (e) { if (e.code === "EEXIST") return false; throw e; } };
+const olderThan = (path, ms) => { try { return Date.now() - statSync(path).mtimeMs > ms; } catch { return false; } };
+const drop = (path) => { try { unlinkSync(path); } catch (e) { if (e.code !== "ENOENT") throw e; } };
+const isDead = (holder) => holder !== null && holder.host === hostname() && !alive(holder.pid);
+
 export function lock(state) {
-  const path = join(state, "lock"), mine = `${path}.${process.pid}`;
+  const path = join(state, "lock"), mine = `${path}.${process.pid}`, guard = `${path}.takeover`;
   writeFileSync(mine, JSON.stringify({ pid: process.pid, host: hostname(), since: new Date().toISOString() }), { mode: 0o600 });
-  const take = () => { try { linkSync(mine, path); return true; } catch (e) { if (e.code === "EEXIST") return false; throw e; } };
   try {
-    if (!take()) {
-      const holder = readJsonOr(path, null);
-      if (!holder || holder.host !== hostname() || alive(holder.pid)) return { ok: false, holder };
-      const dead = `${path}.dead-${process.pid}`;
-      try { renameSync(path, dead); } catch (e) { if (e.code !== "ENOENT") throw e; }
-      const moved = readJsonOr(dead, null);
-      if (moved && moved.pid !== holder.pid) { try { linkSync(dead, path); } catch (e) { if (e.code !== "EEXIST") throw e; } }
-      if (moved) unlinkSync(dead);
-      if (!take()) return { ok: false, holder: readJsonOr(path, null) };
+    if (!exclusive(mine, path)) {
+      const holder = holderOf(path);
+      if (!isDead(holder)) return { ok: false, holder };
+      if (!exclusive(mine, guard)) {
+        if (olderThan(guard, 60000)) drop(guard);
+        return { ok: false, holder: null };
+      }
+      try {
+        if (isDead(holderOf(path))) drop(path);
+        if (!exclusive(mine, path)) return { ok: false, holder: holderOf(path) };
+      } finally { drop(guard); }
     }
-  } finally { unlinkSync(mine); }
-  return { ok: true, release() { if (readJsonOr(path, null)?.pid === process.pid) unlinkSync(path); } };
+  } finally { drop(mine); }
+  return { ok: true, release() { if (holderOf(path)?.pid === process.pid) drop(path); } };
 }

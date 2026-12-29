@@ -67,3 +67,15 @@ test("the site finds the skill in its own folders, or in the one it is given, an
   assert.equal(chosen.stdout, "override\n");
   assert.ok(existsSync(join(site, "scorecard.mk")));
 });
+
+test("a site's own variables, environment and first target are left alone", () => {
+  const { site, repo } = makeSite([{ url: "/" }]);
+  fakeSkill(repo);
+  put(site, "Makefile", "NAME = web\nSITE = $(NAME)-site\nshow:\n\t@echo $(SITE)\ninclude scorecard.mk\n");
+  assert.equal(make(site, "show").stdout, "web-site\n");
+  const env = { PATH: process.env.PATH, HOME: join(site, "nowhere"), RUN: "leaked", JSON: "1" };
+  const args = JSON.parse(spawnSync("make", ["scorecard"], { cwd: site, encoding: "utf8", env }).stdout);
+  assert.ok(!args.some((a) => a.includes("leaked") || a === "--json" || a.includes("web-site")), args.join(" "));
+  put(site, "Makefile", "include scorecard.mk\nfirst:\n\t@echo first\n");
+  assert.equal(make(site).stdout, "first\n");
+});

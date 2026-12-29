@@ -151,7 +151,8 @@ export function registryProblems(units: Unit[] = registry(), rules: RuleInfo[] =
 export const registryDigest = (units: Unit[] = registry()): string =>
   createHash("sha256").update(JSON.stringify(units.map((u) => [u.id, u.version, u.rule, u.severity, u.category, u.exclusion, u.applies?.name ?? null, u.claims?.source ?? null]).sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1)))).digest("hex").slice(0, 16);
 
-const bare = (message: string): string => message.replace(/^<[^>]*>\s*/, "");
+export const LEADING_TAG = /^<(?:"[^"]*"|[^>"])*>\s*/;
+const bare = (message: string): string => message.replace(LEADING_TAG, "");
 export const unitOf = (units: Unit[], message: string): Unit | null => {
   if (units.length === 1) return units[0];
   const text = bare(message);

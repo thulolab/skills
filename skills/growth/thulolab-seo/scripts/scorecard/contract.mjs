@@ -1,4 +1,4 @@
-import { ageInDays, digest, InvalidData, isDate, isMoment } from "./util.mjs";
+import { ageInDays, digest, InvalidData, isDate, isMoment, redact } from "./util.mjs";
 
 export const SCHEMA = 1;
 export const POLICY = { version: 1, scoring: 1, search: 1, classifier: 1, links: 1, answers: 1, triage: 1 };
@@ -8,7 +8,8 @@ export const SOURCES = ["gate", "search", "ai", "brand", "index", "links", "answ
 
 export const reason = (code, text, recovery) => ({ code, text, recovery });
 
-export function envelope({ source, site, provider, scope, window = null, collectedAt, observedAt, method, status = "complete", reasons = [], rows }) {
+export function envelope({ source, site, provider, scope, window = null, collectedAt, observedAt, method, status = "complete", reasons: gaps = [], rows: raw }) {
+  const rows = redact(raw), reasons = redact(gaps);
   const out = { schema: SCHEMA, source, site, provider, scope, window, collectedAt, observedAt, method, policy: POLICY.version, inputDigest: digest({ source, site, provider, scope, window, observedAt, rows }), status, reasons, rows };
   validateEnvelope(out);
   return out;

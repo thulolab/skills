@@ -2,6 +2,7 @@ import { gain } from "./score.mjs";
 import { byText, digest, plural, sum } from "./util.mjs";
 
 const SHARED = ["nav", "header", "footer"];
+const PAGE = /^\/(?:[^.]*|.*\/)$/;
 const taskId = (...parts) => "T" + digest(parts, 8);
 const unique = (list) => [...new Set(list)];
 const memberOf = (f) => `${f.unit}|${f.route ?? f.where}|${digest(f.kind, 6)}`;
@@ -79,14 +80,15 @@ export function exposureOf(routes, pages) {
   const total = (p) => (pages.listed.includes(p) ? sum(rows.map((r) => r?.[p]?.clicks ?? 0)) : null);
   const current = total("current"), previous = total("previous");
   if (current === null && previous === null) return null;
-  return { clicks: Math.max(current ?? 0, previous ?? 0), current, previous, coverage: `${pages.listed.join("+")} ${rows.filter((r) => r?.current || r?.previous).length === rows.length ? "every page seen" : "some pages have no row"}` };
+  const seen = rows.filter((r) => r?.current || r?.previous).length;
+  return { clicks: Math.max(current ?? 0, previous ?? 0), current, previous, whole: seen === rows.length, coverage: `${pages.listed.join(" and ")} window, ${seen} of ${rows.length} pages have data` };
 }
 
 export function rank(tasks) {
   const ordered = [];
   for (const tier of [0, 1, 2]) {
     const own = tasks.filter((t) => t.tier === tier);
-    const even = new Set(own.map((t) => t.exposure?.coverage ?? "none")).size <= 1;
+    const even = own.every((t) => t.exposure?.whole);
     own.sort((a, b) => Number(b.critical) - Number(a.critical) || (even ? (b.exposure?.clicks ?? 0) - (a.exposure?.clicks ?? 0) : 0) || b.routes.length - a.routes.length || byText(a.id, b.id));
     ordered.push(...own.map((t) => ({ ...t, exposureRanked: even && t.exposure !== null })));
   }
@@ -95,15 +97,15 @@ export function rank(tasks) {
 
 export function buildTasks({ gate, units, pub, pages, answers, config, today, date }) {
   const live = config.exceptions.filter((e) => e.expires >= today);
-  const excepted = [], allowed = (unit, route) => live.some((e) => e.unit === unit && e.route === route);
-  const view = gate && { ...gate, findings: gate.findings.filter((f) => { const out = allowed(f.unit, f.route ?? f.where); if (out) excepted.push(f.id); return !out; }) };
+  const excepted = [], held = new Set(), allowed = (unit, route) => live.some((e) => e.unit === unit && e.route === route);
+  const view = gate && { ...gate, findings: gate.findings.filter((f) => { const out = allowed(f.unit, f.route ?? f.where); if (out) { excepted.push(f.id); held.add(memberOf(f)); } return !out; }) };
   const all = [...(view ? [...blockers(view, date), ...missingPages(pub, date), ...lostAddresses(pub, date), ...brokenLinks(view, date), ...redirectChains(view, date), ...batches(view, units, date), ...externals(view, date)] : []), ...wrongFacts(answers, date)];
   const tasks = all.map((t) => ({ ...t, critical: t.routes.some((r) => config.routes.priority.includes(r)), exposure: exposureOf(t.routes, pages), gain: gate && t.findings.length ? gain(units, t.findings) : null }));
-  return { tasks: rank(tasks), excepted, expired: config.exceptions.filter((e) => e.expires < today) };
+  return { tasks: rank(tasks), excepted, held, expired: config.exceptions.filter((e) => e.expires < today) };
 }
 
-export function settle(tasks, ledger, { gate, units, pub, answers, today }) {
-  const open = new Set(tasks.flatMap((t) => t.members)), out = { closed: [], superseded: [], carried: [], ledger: {} };
+export function settle(tasks, ledger, { gate, units, answers, today, held }) {
+  const open = new Set(tasks.flatMap((t) => t.members)), out = { closed: [], superseded: [], carried: [], excepted: [], ledger: {} };
   for (const t of tasks) {
     const old = ledger?.[t.id];
     out.ledger[t.id] = { title: `${t.title} ${t.what}`, tier: t.tier, openedAt: old?.openedAt ?? today, members: Object.fromEntries(t.members.map((m) => [m, old?.members[m] ?? today])) };
@@ -111,6 +113,7 @@ export function settle(tasks, ledger, { gate, units, pub, answers, today }) {
   const built = new Set(gate?.routes.map((r) => r.route) ?? []), byId = new Map((gate?.units ?? []).map((u) => [u.id, u])), sound = new Map(units.map((u) => [u.id, u]));
   const verdict = (member) => {
     const [unit, a] = member.split("|");
+    if (held.has(member)) return "excepted";
     if (unit === "fact") return answers ? "superseded" : "carried";
     if (!gate) return "carried";
     if (unit === "link") return !built.has(a) ? "superseded" : "closed";
@@ -120,15 +123,15 @@ export function settle(tasks, ledger, { gate, units, pub, answers, today }) {
     const u = byId.get(unit);
     if (!u) return "superseded";
     if (u.crashes.length || sound.get(unit)?.reasons.length) return "carried";
+    if (PAGE.test(a) && !built.has(a)) return "superseded";
     if (!a.startsWith("/") || u.predicate === null) return u.checked > 0 ? "closed" : "carried";
-    if (!built.has(a)) return "superseded";
     return u.evaluated.some((i) => gate.routes[i].route === a) ? "closed" : "superseded";
   };
   for (const [id, old] of Object.entries(ledger ?? {})) for (const [member, since] of Object.entries(old.members)) {
     if (open.has(member)) continue;
     const to = verdict(member);
     out[to].push({ task: id, title: old.title, member, since });
-    if (to !== "carried") continue;
+    if (!["carried", "excepted"].includes(to)) continue;
     out.ledger[id] ??= { ...old, members: {} };
     out.ledger[id].members[member] = since;
   }

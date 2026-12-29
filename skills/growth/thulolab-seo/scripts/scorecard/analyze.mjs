@@ -12,11 +12,13 @@ const usable = (e) => !!e && ["complete", "partial"].includes(e.status);
 const shown = (e) => usable(e) || e?.status === "stale";
 export const TOP = 3;
 
-function scores(gate, prior, config) {
-  const units = unitsOf(gate), before = prior ? unitsOf(prior.rows) : null, refusal = comparable(prior?.rows, gate);
+function scores(gate, prior, config, lost) {
+  const units = unitsOf(gate), before = prior ? unitsOf(prior.rows) : null, refusal = prior || !lost ? comparable(prior?.rows, gate) : lost;
   const typeNow = (r) => typeOf(config, r), typeThen = (r) => typeOf({ types: prior?.types ?? {} }, r);
+  const was = new Set(prior?.rows.routes.map((r) => r.route)), is = new Set(gate.routes.map((r) => r.route));
+  const pages = { added: prior ? [...is].filter((r) => !was.has(r)) : [], removed: [...was].filter((r) => !is.has(r)) };
   return {
-    units, categories: Object.fromEntries(CATEGORIES.map((name) => {
+    units, pages, categories: Object.fromEntries(CATEGORIES.map((name) => {
       const now = category(units, name);
       const change = before && !refusal ? matched(before, units, name) : { raw: null, matched: null, reason: refusal };
       let types = byType(units, name, typeNow).map((t) => ({ type: t.type, value: t.value, status: t.status, checks: t.checks, affected: t.affected.length }));
@@ -60,7 +62,7 @@ export function analyze(snapshot) {
   const sources = Object.fromEntries(snapshot.sources.map((e) => [e.source, limit[e.source] ? aged(validateEnvelope(e), limit[e.source], clock) : validateEnvelope(e)]));
   for (const e of Object.values(sources)) if (e.site !== config.site) throw new InvalidData(`source ${e.source} belongs to ${e.site}, not ${config.site}`);
   const gate = usable(sources.gate) ? sources.gate.rows : null;
-  const scored = gate ? scores(gate, prior.gate, config) : { units: [], categories: Object.fromEntries(CATEGORIES.map((name) => [name, { category: name, value: null, status: "unavailable", checks: 0, units: [], affected: [], types: [], reasons: [sources.gate.reasons[0].text], change: { matched: null, raw: null, reason: "this build was not tested" }, metric: metric({ unit: "percent", value: null, reason: sources.gate.reasons[0].text }) }])) };
+  const scored = gate ? scores(gate, prior.gate, config, prior.lost?.gate) : { units: [], pages: null, categories: Object.fromEntries(CATEGORIES.map((name) => [name, { category: name, value: null, status: "unavailable", checks: 0, units: [], affected: [], types: [], reasons: [sources.gate.reasons[0].text], change: { matched: null, raw: null, reason: "this build was not tested" }, metric: metric({ unit: "percent", value: null, reason: sources.gate.reasons[0].text }) }])) };
   const context = { config, inventories: snapshot.deployments ?? [], gate };
   const search = shown(sources.search) ? analyzeSearch(sources.search.rows, context) : null;
   const ai = shown(sources.ai) ? analyzeAi(sources.ai.rows, shown(sources.search) ? sources.search.rows : null, context) : null;
@@ -69,18 +71,18 @@ export function analyze(snapshot) {
   const answers = shown(sources.answers) ? analyzeAnswers(sources.answers.rows, prior.answers) : null;
   const pub = gate ? publication(gate, config) : null;
   const fresh = usable(sources.answers) ? answers : null;
-  const { tasks, excepted, expired } = buildTasks({ gate, units: scored.units, pub, pages: usable(sources.search) ? search.pages : null, answers: fresh, config, today, date: sources.gate?.observedAt ?? clock });
-  const settled = settle(tasks, prior.ledger, { gate, units: scored.units, pub, answers: fresh, today });
+  const { tasks, excepted, held, expired } = buildTasks({ gate, units: scored.units, pub, pages: usable(sources.search) ? search.pages : null, answers: fresh, config, today, date: sources.gate?.observedAt ?? clock });
+  const settled = settle(tasks, prior.ledger, { gate, units: scored.units, answers: fresh, today, held });
   const gaps = wanted.filter((s) => sources[s]?.status !== "complete").concat(sources.index && sources.index.status !== "complete" ? ["index"] : []).map((s) => ({ source: s, status: sources[s]?.status ?? "unavailable", reasons: sources[s]?.reasons ?? [{ code: "not-collected", text: "nothing was collected", recovery: "Run make scorecard." }] }));
   if (ai?.withheld) gaps.push({ source: "ai", status: "invalid", reasons: [{ code: "reconcile", text: `Google AI figures are withheld: ${ai.withheld}`, recovery: "Compare both totals in Search Console for the same dates, then collect again." }] });
   for (const [key, s] of [["clicks", brand?.clicks.current], ["impressions", brand?.impressions.current]]) if (s?.reason && s.unknown === null) gaps.push({ source: "brand", status: "invalid", reasons: [{ ...s.reason, text: `${key}: ${s.reason.text}` }] });
   const whole = { schema: SCHEMA, policy: POLICY, run: snapshot.run, site: config.site, origin: config.origins[0], clock, status: gaps.length ? "partial" : "complete" };
   return {
     ...whole, sources: snapshot.sources.map((e) => { const s = sources[e.source]; return { source: s.source, provider: s.provider, scope: s.scope, window: s.window, observedAt: s.observedAt, collectedAt: s.collectedAt, method: s.method, inputDigest: s.inputDigest, status: s.status }; }),
-    gate: gate ? { verdict: gate.verdict, status: sources.gate.status, build: gate.build, pages: gate.routes.length, totals: gate.totals, external: gate.external.map(({ name, outcome }) => ({ name, outcome })), completed: gate.units.filter((u) => !u.crashes.length && u.checked > 0).length, crashed: gate.units.filter((u) => u.crashes.length).map((u) => u.id), warnings: gate.findings.filter((f) => f.severity === "warn").length } : { verdict: null, status: sources.gate.status, reason: sources.gate.reasons[0].text },
-    categories: scored.categories, publication: pub, navigation: gate ? navigation(gate, config.routes.entries) : null, search, ai, brand, links, answers,
+    gate: gate ? { verdict: gate.verdict, status: sources.gate.status, build: gate.build, pages: gate.routes.length, totals: gate.totals, external: gate.external.map(({ name, outcome }) => ({ name, outcome })), completed: gate.units.filter((u) => !u.crashes.length && u.checked > 0).length, crashed: gate.units.filter((u) => u.crashes.length).map((u) => u.id), others: gate.units.filter((u) => !u.category).map((u) => ({ unit: u.id, exclusion: u.exclusion, condition: u.condition, checked: u.checked, crashed: u.crashes.length > 0, failed: gate.findings.filter((f) => f.unit === u.id && f.severity === "error").length })), warnings: gate.findings.filter((f) => f.severity === "warn").length } : { verdict: null, status: sources.gate.status, reason: sources.gate.reasons[0].text },
+    categories: scored.categories, pageChanges: scored.pages, publication: pub, navigation: gate ? navigation(gate, config.routes.entries) : null, search, ai, brand, links, answers,
     tasks, batch: gate ? { top: gain(scored.units, tasks.slice(0, TOP).flatMap((t) => t.findings)), all: gain(scored.units, tasks.flatMap((t) => t.findings)) } : null,
-    exceptions: { used: excepted.length, expired }, closed: settled.closed, superseded: settled.superseded, carried: settled.carried,
+    exceptions: { used: excepted.length, open: settled.excepted, expired }, closed: settled.closed, superseded: settled.superseded, carried: settled.carried,
     drops: usable(sources.search) ? drops(search, sources.index?.rows) : [], misses: misses(fresh), gaps,
     next: { ledger: settled.ledger, links: links && usable(sources.links) ? nextLinkHistory(links, prior.links) : prior.links ?? null },
   };

@@ -51,29 +51,50 @@ function edges(passage, { at, end }) {
 const dated = (d) => typeof d === "string" && /^\d{4}-\d\d-\d\d$/.test(d) && !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d);
 const linked = (u) => { try { return ["http:", "https:"].includes(new URL(u).protocol); } catch { return false; } };
 
+const tail = (text) => text.replace(/^"|"$/g, "").replace(/[.,]$/, "");
+const same = (a, b) => tail(a) === tail(b);
+
+function spansOf(raw, block) {
+  if (/^\s*>/.test(raw)) {
+    const end = /\s-\s?[^-]{2,80}$/.exec(block)?.index ?? block.length;
+    return [{ from: 0, to: end, text: block.slice(0, end) }];
+  }
+  return [...block.matchAll(/"([^"]+)"/g)].map((m) => ({ from: m.index, to: m.index + m[0].length, text: m[1] }));
+}
+
 export function checkQuotes(article, record, { against = [], today = new Date().toISOString().slice(0, 10) } = {}) {
-  const blocks = article.split(/\n\s*\n/).map((b) => plain(unmark(b))), findings = [], verified = [], recorded = [];
+  const raws = article.split(/\n\s*\n/), blocks = raws.map((b) => plain(unmark(b))), findings = [];
+  const spans = blocks.flatMap((block, at) => spansOf(raws[at], block).map((s) => ({ ...s, at, ok: false, known: false })));
   const add = (kind, quote, text) => findings.push({ kind, quote, text });
+  let verified = 0;
   for (const q of record.quotes) {
-    const quote = plain(unmark(q.quote ?? "")), before = findings.length, block = quote ? blocks.findIndex((b) => locate(quote, b) !== -1) : -1;
-    recorded.push(quote);
-    if (block === -1) { add("altered", q.id, "the article does not hold this quotation word for word"); continue; }
-    const words = plain(q.attribution ?? "");
-    if (!words || !blocks.slice(Math.max(0, block - 1), block + 2).some((b) => locate(words, b.replace(quote, " ")) !== -1)) add("attribution", q.id, "no words beside the quotation say whose it is");
+    const quote = plain(unmark(q.quote ?? "")), before = findings.length, own = quote ? spans.filter((s) => same(s.text, quote)) : [];
+    if (!own.length) { add("altered", q.id, "no quotation in the article holds exactly these words"); continue; }
+    for (const s of own) {
+      s.known = true;
+      const words = plain(q.attribution ?? ""), near = blocks.slice(Math.max(0, s.at - 1), s.at + 2).map((b, i) => (i === s.at - Math.max(0, s.at - 1) ? b.slice(0, s.from) + " " + b.slice(s.to) : b));
+      if (!words || !near.some((b) => locate(words, b) !== -1)) add("attribution", q.id, "no words beside the quotation say whose it is");
+    }
     const { url, read, passage } = q.source ?? {};
     if (!linked(url) || !dated(read) || read > today || !passage?.trim()) { add("source", q.id, "the source needs its URL, the day it was read and the passage around the quotation"); continue; }
-    const whole = plain(passage), got = compare(quote, whole);
+    const whole = plain(passage), exact = compare(quote, whole), got = exact.altered === undefined ? exact : compare(tail(quote), whole);
     if (got.altered !== undefined) { add("altered", q.id, `the source passage differs at "${got.altered}"`); continue; }
     const left = [...got.gaps, ...edges(whole, got)].filter((t) => QUALIFIER.test(t)), decided = q.decision?.by && dated(q.decision.date) && q.decision.reason;
     if (!decided) {
       for (const t of left) add("omission", q.id, `left out "${t.trim()}", which can change the meaning. A person decides`);
       for (const t of got.inserted ?? []) add("omission", q.id, `"${t}" in brackets is not in the source. A person decides`);
     }
-    if (findings.length === before) verified.push(quote);
+    if (findings.length > before) continue;
+    verified++;
+    for (const s of own) s.ok = true;
   }
-  for (const b of blocks) for (const [, span] of b.matchAll(/"([^"]+)"/g)) if (wordsOf(span).length >= SHORTEST && !recorded.some((r) => r.includes(span) || span.includes(r.replace(/^"|"$/g, "")))) add("source", null, `"${span}" is in quotation marks and has no record`);
-  article.split(/\n\s*\n/).forEach((raw, i) => { if (/^\s*>/.test(raw) && !recorded.some((r) => blocks[i].includes(r))) add("source", null, `the block quotation "${blocks[i].slice(0, 60)}" has no record`); });
-  const prose = blocks.map((b) => verified.reduce((t, q) => t.replaceAll(q, " \u0000 "), b)).flatMap((b) => b.split("\u0000")).map(wordsOf);
+  for (const s of spans) if (!s.known && wordsOf(s.text).length >= SHORTEST) add("source", null, `"${s.text.slice(0, 80)}" is quoted and has no record`);
+  const prose = blocks.flatMap((block, at) => {
+    const parts = [];
+    let from = 0;
+    for (const s of spans.filter((s) => s.at === at && s.ok)) { parts.push(block.slice(from, s.from)); from = s.to; }
+    return [...parts, block.slice(from)].map(wordsOf);
+  });
   for (const [name, text] of [...record.quotes.filter((q) => q.source?.passage).map((q) => [q.source.url, q.source.passage]), ...against]) {
     const source = wordsOf(text), runs = new Set(source.map((_, i) => source.slice(i, i + COPIED).join(" ")).slice(0, Math.max(0, source.length - COPIED + 1)));
     for (const words of prose) for (let i = 0; i + COPIED <= words.length; i++) if (runs.has(words.slice(i, i + COPIED).join(" "))) {
@@ -83,7 +104,7 @@ export function checkQuotes(article, record, { against = [], today = new Date().
       i = end - 1;
     }
   }
-  return { findings: findings.filter((f, i) => findings.findIndex((g) => g.kind === f.kind && g.text === f.text && g.quote === f.quote) === i), verified: verified.length };
+  return { findings: findings.filter((f, i) => findings.findIndex((g) => g.kind === f.kind && g.text === f.text && g.quote === f.quote) === i), verified };
 }
 
 function main() {

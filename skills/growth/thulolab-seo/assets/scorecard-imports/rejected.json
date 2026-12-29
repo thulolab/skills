@@ -43,7 +43,7 @@
       "change": {
         "exportedAt": "2026-12-25T09:00:00Z"
       },
-      "because": "ends on or after the export day"
+      "because": "the last day Google had settled at the export"
     },
     {
       "change": {

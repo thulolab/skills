@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { InvalidData, isDate, readJson, UsageError } from "./util.mjs";
 import { phraseKey } from "./brand.mjs";
+import { cleanHost } from "./domains.mjs";
 
 export const CONFIG_VERSION = 1;
 const DEFAULT_FRESHNESS = { search: 7, links: 35, answers: 35, ratings: 180 };
@@ -25,7 +26,7 @@ export function configProblems(c) {
   const known = (value, keys, at) => { for (const k of Object.keys(value ?? {})) if (!keys.includes(k)) out.push(`${at}${k} is not a setting. Known: ${keys.join(", ")}`); };
   if (!c || typeof c !== "object" || Array.isArray(c)) return ["the config is not an object"];
   if (c.version !== CONFIG_VERSION) return [`version is ${JSON.stringify(c.version)}, this version reads ${CONFIG_VERSION}`];
-  for (const path of secretPaths(c)) out.push(`${path} looks like a credential. Keep it in the Keychain or a CI secret and name it in search.credentials`);
+  for (const path of secretPaths({ ...c, types: null })) out.push(`${path} looks like a credential. Keep it in the Keychain or a CI secret and name it in search.credentials`);
   known(c, ["version", "site", "origins", "owned", "property", "language", "routes", "exceptions", "types", "brand", "search", "links", "answers", "budgets", "retention", "freshness", "required"], "");
   need(isText(c.site) && /^[a-z0-9][a-z0-9._-]*$/.test(c.site), "site must be a short id of lowercase letters, digits, dots, dashes or underscores");
   need(isList(c.origins, isOrigin) && c.origins.length, "origins must list at least one origin such as https://example.com");
@@ -86,7 +87,7 @@ export function configProblems(c) {
   known(c.freshness, Object.keys(DEFAULT_FRESHNESS), "freshness.");
   for (const key of Object.keys(DEFAULT_FRESHNESS)) need(Number.isInteger(c.freshness?.[key]) && c.freshness[key] > 0, `freshness.${key} must be a number of days`);
   need(isList(c.required, (s) => ["gate", "search", "ai", "brand", "links", "answers"].includes(s)), "required must list sources from gate, search, ai, brand, links, answers");
-  for (const s of c.required ?? []) if (["search", "links", "answers", "brand"].includes(s) && !c[s]) out.push(`required names ${s}, which this config turns off`);
+  for (const s of c.required ?? []) if (!configured(c).includes(s)) out.push(`required names ${s}, which this config turns off`);
   return out;
 }
 
@@ -97,6 +98,9 @@ export function loadConfig(site, given) {
   const config = readJson(path);
   const problems = configProblems(config);
   if (problems.length) throw new InvalidData(`${path}:\n  ${problems.join("\n  ")}`);
+  const plainHost = (h) => cleanHost(h) ?? h.toLowerCase();
+  config.owned = config.owned.map((o) => ({ ...o, host: plainHost(o.host) }));
+  if (config.links) config.links.sharedHosts = config.links.sharedHosts.map(plainHost);
   return { config, path, base: site, folder: dirname(path) };
 }
 

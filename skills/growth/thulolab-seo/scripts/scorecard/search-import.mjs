@@ -12,7 +12,7 @@ const ZERO_OR_NOT = "zero or unavailable";
 
 export function manifests(folder, kind) {
   if (!existsSync(folder)) return [];
-  return readdirSync(folder).filter((name) => name.endsWith(".import.json")).sort().map((name) => ({ path: join(folder, name), folder, ...readJson(join(folder, name)) })).filter((m) => m.kind === kind);
+  return readdirSync(folder).filter((name) => name.endsWith(".import.json")).sort().map((name) => ({ ...readJson(join(folder, name)), path: join(folder, name), folder })).filter((m) => m.kind === kind);
 }
 
 export function readPart(m, name) {
@@ -60,7 +60,8 @@ export function readSearchImport(m, config, now) {
   if (![undefined, null, "branded", "other"].includes(m.brand)) bad("brand must be null, branded or other");
   if (!isDate(m.window?.start) || !isDate(m.window?.end) || daysBetween(m.window.start, m.window.end) !== WINDOW_DAYS - 1) bad(`window must be exactly ${WINDOW_DAYS} days`);
   if (!isMoment(m.exportedAt) || Date.parse(m.exportedAt) > Date.parse(now)) bad("exportedAt must be the time of the export, and not in the future");
-  if (m.window.end >= pacificDate(isDate(m.exportedAt) ? m.exportedAt + "T12:00:00Z" : m.exportedAt)) bad("the window ends on or after the export day");
+  const lastFinal = addDays(pacificDate(isDate(m.exportedAt) ? m.exportedAt + "T12:00:00Z" : m.exportedAt), -config.search.lagDays);
+  if (m.window.end > lastFinal) bad(`the window ends after ${lastFinal}, the last day Google had settled at the export`);
   if (!m.files?.dates) bad("files.dates is needed, because it proves the window and gives the property total");
   const ai = m.scope === "generativeAi";
   const days = table(m, m.files.dates, ["Date"], "date", ai).rows.sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -75,11 +76,18 @@ export function readSearchImport(m, config, now) {
     if (!unclear.length) {
       total[key] = sum(days.map((d) => d[key]));
       if (stated !== undefined && count(String(stated), `${at} totals.${key}`) !== total[key]) bad(`totals.${key} is ${stated}, the days add up to ${total[key]}`);
-    } else if (stated !== undefined && !UNCLEAR.has(String(stated).trim())) total[key] = count(String(stated), `${at} totals.${key}`);
+    } else if (stated !== undefined && !UNCLEAR.has(String(stated).trim())) {
+      total[key] = count(String(stated), `${at} totals.${key}`);
+      const known = sum(days.map((d) => d[key] ?? 0));
+      if (total[key] < known) bad(`totals.${key} is ${stated}, the days that can be read already add up to ${known}`);
+    }
     else { total[key] = null; reasons.push(reason("unclear-cells", `${key}: ${unclear.length} of ${days.length} days show 0, ~ or -, which means ${ZERO_OR_NOT}`, "Read the same window through the API, or add the total shown above the chart to totals in the import file.")); }
   }
+  if (total.clicks !== null && total.impressions !== null && total.clicks > total.impressions) bad("totals has more clicks than impressions");
   const part = (key, names) => (m.files[key === "url" ? "pages" : "queries"] ? table(m, m.files[key === "url" ? "pages" : "queries"], names, key, ai) : null);
-  return { scope: m.scope, brand: m.brand ?? null, window: m.window, exportedAt: m.exportedAt, observedAt: earlier(m.exportedAt, addDays(m.window.end, config.search.lagDays) + "T23:59:59Z"), days, total, reasons, pages: part("url", ["Top pages", "Page"]), queries: ai ? null : part("query", ["Top queries", "Query"]) };
+  const pages = part("url", ["Top pages", "Page"]), vague = pages?.rows.filter((r) => r.unclear).length;
+  if (vague) reasons.push(reason("unclear-cells", `pages: ${vague} of ${pages.rows.length} rows show 0, ~ or -, which means ${ZERO_OR_NOT}`, "Read the same window through the API."));
+  return { scope: m.scope, brand: m.brand ?? null, window: m.window, exportedAt: m.exportedAt, observedAt: earlier(m.exportedAt, addDays(m.window.end, config.search.lagDays) + "T23:59:59Z"), days, total, reasons, pages, queries: ai ? null : part("query", ["Top queries", "Query"]) };
 }
 
 const earlier = (a, b) => (Date.parse(isDate(a) ? a + "T23:59:59Z" : a) <= Date.parse(b) ? a : b);

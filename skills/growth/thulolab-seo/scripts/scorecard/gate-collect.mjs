@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { envelope, missing, reason } from "./contract.mjs";
-import { digest, InvalidData, plural, readJson, redact, redactText, Unavailable } from "./util.mjs";
+import { digest, InvalidData, plural, readJson, redactText, Unavailable } from "./util.mjs";
 
 export const EVIDENCE_SCHEMA = 1;
 const MINUTES = 45;
@@ -14,11 +14,15 @@ function step(site, args, say) {
     const child = spawn(process.execPath, args, { cwd: site, stdio: ["ignore", "pipe", "pipe"] });
     const out = [];
     const errors = [];
-    const timer = setTimeout(() => child.kill("SIGKILL"), MINUTES * 60000);
+    const finish = (code, signal) => { clearTimeout(timer); say(`${args[0]} ended with ${code ?? signal}`); done({ code, signal, out: Buffer.concat(out).toString("utf8"), errors: Buffer.concat(errors).toString("utf8") }); };
+    const timer = setTimeout(() => {
+      child.kill("SIGKILL");
+      setTimeout(() => { finish(null, "SIGKILL"); child.stdout.destroy(); child.stderr.destroy(); }, 1000).unref();
+    }, MINUTES * 60000);
     child.stdout.on("data", (c) => out.push(c));
     child.stderr.on("data", (c) => errors.push(c));
     child.on("error", (e) => { clearTimeout(timer); fail(new Unavailable("spawn", `${args[0]} did not start: ${e.code}`, "Check the Node installation.")); });
-    child.on("close", (code, signal) => { clearTimeout(timer); say(`${args[0]} ended with ${code ?? signal}`); done({ code, signal, out: Buffer.concat(out).toString("utf8"), errors: Buffer.concat(errors).toString("utf8") }); });
+    child.on("close", finish);
   });
 }
 const lastLines = (r) => redactText((r.errors.trim() || r.out.trim()).split("\n").slice(-4).join(" / ")).slice(0, 400);
@@ -77,7 +81,7 @@ export async function collectGate({ config, site, now, run, say }) {
     if (crashed.length) reasons.push(reason("check-crashed", `${plural(crashed.length, "check")} could not test every page: ${crashed.slice(0, 3).map((u) => u.id).join(", ")}`, `Run ${crashed[0].verify} and fix the error it names.`));
     if (evidence.registry.problems.length) reasons.push(reason("registry", `the check list has faults: ${evidence.registry.problems[0]}`, "Fix scripts/lib/seo/units.ts in the kit."));
     const { run: _run, startedAt: _started, finishedAt: _finished, ...facts } = evidence;
-    const rows = redact({ ...facts, verdict: gate.code === 0 ? "PASS" : "FAIL", totals: { failing: failing.length, debt: debt.length, warns: warns.length } });
+    const rows = { ...facts, verdict: gate.code === 0 ? "PASS" : "FAIL", totals: { failing: failing.length, debt: debt.length, warns: warns.length } };
     return envelope({ ...basis, observedAt: evidence.finishedAt, method: "full gate with external checks", status: reasons.length ? "partial" : "complete", reasons, rows });
   } catch (error) {
     if (error instanceof Unavailable) return missing(basis, "unavailable", [reason(error.code, error.message, error.recovery)]);

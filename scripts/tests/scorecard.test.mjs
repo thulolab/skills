@@ -200,7 +200,7 @@ test("the schedule shows its plan without acting, and a tick runs what is due on
   assert.equal(plan.status, 0, plan.stderr);
   assert.match(plan.stdout, /due now\s+weekly-run[\s\S]*due now\s+monthly-refresh[\s\S]*link-export/);
   assert.match(plan.stdout, /Nothing was installed or run\. Paid calls allowed by the config: none/);
-  assert.match(plan.stdout, /15 7 \* \* \* '/);
+  assert.match(plan.stdout, /15 7 \* \* \* PATH='.*' SCORECARD_HOME='.*state' '/);
   assert.equal(runsOf(s).length, 0);
   assert.match(s.go("schedule", "--tick", "--dry-run").stdout, /due now/);
   assert.equal(s.go("schedule", "--tick").status, 0);
@@ -218,4 +218,18 @@ test("a run never pays, whatever the budget says, and old runs go only when aske
   for (let i = 0; i < 3; i++) assert.equal(s.go("run").status, 0);
   assert.ok(!existsSync(calls));
   assert.ok(runsOf(s).length <= 3);
+});
+
+test("a scheduled run that fails stays due", () => {
+  const s = site();
+  put(s.site, "scripts/build.mjs", "process.exit(3);");
+  assert.equal(s.go("schedule", "--tick").status, 1);
+  assert.match(s.go("schedule").stdout, /due now\s+weekly-run/);
+});
+
+test("detail refuses an unknown task in every format", () => {
+  const s = site();
+  s.go("run");
+  for (const args of [["--task", "T00000000"], ["--unit", "no.such"]]) assert.equal(s.go("detail", "--run", "latest", "--json", ...args).status, 2, args.join(" "));
+  assert.match(s.go("detail", "--run", "latest").stdout, /Outside both scores/);
 });

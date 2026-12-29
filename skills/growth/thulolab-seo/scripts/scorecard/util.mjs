@@ -51,19 +51,20 @@ export const sum = (list) => list.reduce((a, b) => a + b, 0);
 export const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 const SECRETS = [
-  [/\b(Bearer|Basic)\s+[\w+/=.~-]{12,}/gi, "$1 [redacted]"],
+  [/\b(bearer|basic|Bearer|Basic|BEARER|BASIC)\s+(?=[\w+/=.~-]*(?:\d|[a-z][A-Z]|=)|[\w+/=.~-]{20})[\w+/=.~-]{12,}/g, "$1 [redacted]"],
   [/\beyJ[\w-]{10,}\.[\w-]{5,}(?:\.[\w-]*)?/g, "[redacted token]"],
   [/\bya29\.[\w.-]{10,}/g, "[redacted token]"],
-  [/\b(?:sk|pk|rk)-[\w-]{16,}/g, "[redacted key]"],
+  [/\b(?:sk|pk|rk)-(?=[\w-]*\d)(?=[\w-]*[A-Z])[\w-]{16,}/g, "[redacted key]"],
   [/\bAIza[\w-]{30,}/g, "[redacted key]"],
   [/\bgh[pousr]_\w{20,}/g, "[redacted key]"],
   [/\b1\/\/[\w-]{20,}/g, "[redacted token]"],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g, "[redacted key]"],
-  [/\b((?:access|refresh|id|session|auth|api)[_-]?(?:token|key|secret)|client_secret|password|cookie|session_id)("?\s*[:=]\s*"?)[^\s"&,}]{6,}/gi, "$1$2[redacted]"],
+  [/\b((?:access|refresh|id|session|auth|api)[_-]?(?:token|key|secret)|client_secret|session_id)("?\s*[:=]\s*"?)[^\s"&,}]{6,}/gi, "$1$2[redacted]"],
+  [/\b(password|cookie)("?\s*[:=]\s*"?)[^\s"&,}]{6,}/gi, "$1$2[redacted]"],
   [/\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g, "[redacted email]"],
 ];
 export const redactText = (text) => SECRETS.reduce((out, [pattern, to]) => out.replace(pattern, to), text);
-export const holdsSecret = (text) => SECRETS.slice(0, -1).some(([pattern]) => new RegExp(pattern.source, pattern.flags.replace("g", "")).test(text));
+export const holdsSecret = (text) => SECRETS.slice(0, -2).some(([pattern]) => new RegExp(pattern.source, pattern.flags.replace("g", "")).test(text));
 export function redact(value) {
   if (typeof value === "string") return redactText(value);
   if (Array.isArray(value)) return value.map(redact);

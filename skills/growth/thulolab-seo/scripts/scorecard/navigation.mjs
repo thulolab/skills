@@ -27,7 +27,8 @@ export function navigation(gate, entries) {
 export function publication(gate, config) {
   const p = gate.publication, built = new Set(gate.routes.map((r) => r.route));
   const intended = new Set([...config.routes.intended, ...p.known.filter((r) => !r.includes("*")), ...p.sources.filter((s) => !s.held).map((s) => s.route)]);
-  const settled = (r) => built.has(r) || p.retired[r];
+  const served = new Set(p.known.filter((r) => !p.unserved.includes(r)));
+  const settled = (r) => built.has(r) || served.has(r) || p.retired[r];
   return {
     intended: intended.size,
     missing: [...intended].filter((r) => !settled(r)).sort(byText),

@@ -68,5 +68,5 @@ export function analyzeAnswers(rows, prior) {
       unbranded: allOf(plain, primary), branded: allOf(branded, primary), splits: splits(plain, primary, byId), agreement: agreement(own.filter((c) => c.context === "fresh" && c.prompt.startsWith("p")), primary), comparison: compareAudits(rows, prior, engine),
     };
   });
-  return { audit: rows.audit, prompts: { unbranded: plain.length, branded: branded.length, buyers: rows.buyers.length }, reviewer: rows.reviewer, engines, lostBuyers, facts: rows.facts, conflicts: rows.conflicts, missing: rows.missing };
+  return { audit: rows.audit, prompts: { unbranded: plain.length, branded: branded.length, buyers: rows.buyers.length }, reviewer: rows.reviewer, engines, samples: rows.captures.map(({ id, engine, prompt, sample, retrieved, cited, named, recommended, file }) => ({ id, engine, prompt, sample, retrieved, cited, named, recommended, file })), lostBuyers, facts: rows.facts, conflicts: rows.conflicts, missing: rows.missing };
 }

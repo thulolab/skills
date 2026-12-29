@@ -56,14 +56,15 @@ async function main() {
   for (const note of out.notes ?? []) say(note);
   if (!out.report) { process.stdout.write(options.json ? JSON.stringify({ text: redactText(out.text) }) + "\n" : redactText(out.text)); return out.code; }
   const { next: _next, ...report } = out.report;
+  const known = (r) => (!options.task || r.tasks.some((t) => t.id === options.task)) && (!options.unit || renderDetail(r, { unit: options.unit }) !== null);
+  if (out.detail && !known(report)) throw new UsageError(`this run has no ${options.task ? `task ${options.task}` : `check ${options.unit}`}`);
   if (options.json) {
     const only = (t) => (!options.task || t.id === options.task) && (!options.unit || t.unit === options.unit);
     process.stdout.write(JSON.stringify(redact({ ...report, figures: figures(report), tasks: report.tasks.filter(only) }), null, 2) + "\n");
     return out.code;
   }
   const shown = out.detail ? renderDetail(report, options) : renderReport(report);
-  if (shown === null) throw new UsageError(`this run has no ${options.task ? `task ${options.task}` : `check ${options.unit}`}`);
-  process.stdout.write(shown);
+  process.stdout.write(shown ?? "Nothing in this run matches both filters.\n");
   return out.code;
 }
 

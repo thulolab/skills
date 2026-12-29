@@ -2,15 +2,26 @@ import { existsSync } from "node:fs";
 import { basename, join } from "node:path";
 import { envelope, missing, reason } from "./contract.mjs";
 import { column, count } from "./csv.mjs";
+import { ownsUrl } from "./config.mjs";
 import { cleanHost, registrable, suffixVersion } from "./domains.mjs";
 import { manifests, readPart } from "./search-import.mjs";
 import { ageInDays, byText, digest, InvalidData, isMoment, readJson } from "./util.mjs";
 
+const scopeOf = ({ domain, host, source }) => {
+  if (source) return address(source) && { source: address(source) };
+  const clean = cleanHost(domain ?? host);
+  return clean && (domain ? { domain: clean } : { host: clean });
+};
 export const RATINGS = ["good", "ok", "bad", "unrated"];
 export const PLACEMENTS = ["editorial", "comment", "paid", "boilerplate", "mixed", "unknown"];
 const EDITORIAL = ["editorial", "mixed"];
 
 const ownedHost = (config, host) => config.owned.some((o) => !o.path && !o.segment && (host === o.host || host.endsWith("." + o.host)));
+
+const address = (text) => {
+  const full = /^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : "https://" + text;
+  try { return new URL(full).href; } catch { return null; }
+};
 
 function rowsOf(m, config) {
   const name = m.files?.sites ?? m.files?.links;
@@ -22,9 +33,11 @@ function rowsOf(m, config) {
   return rows.map((row, i) => {
     const where = `${name} line ${i + 2}`;
     const clean = cleanHost(row[host]);
+    const from = source && row[source].trim() ? address(row[source].trim()) : null;
+    if (source && row[source].trim() && !from) throw new InvalidData(`${where} has a source that is not a web address`);
     const kind = placement ? row[placement].trim().toLowerCase() || "unknown" : "unknown";
     if (!PLACEMENTS.includes(kind)) throw new InvalidData(`${where} has the placement ${kind}. Use one of ${PLACEMENTS.join(", ")}`);
-    return { original: row[host].trim(), host: clean, domain: clean ? registrable(clean) ?? clean : null, owned: !!clean && ownedHost(config, clean), source: source && row[source].trim() ? row[source].trim() : null, target: target && row[target].trim() ? row[target].trim() : null, linkingPages: pages ? count(row[pages], where) : null, targetPages: targets ? count(row[targets], where) : null, placement: kind };
+    return { original: row[host].trim(), host: clean, domain: clean ? registrable(clean) ?? clean : null, owned: !!clean && (ownedHost(config, clean) || (from !== null && ownsUrl(config, from))), source: from, target: target && row[target].trim() ? row[target].trim() : null, linkingPages: pages ? count(row[pages], where) : null, targetPages: targets ? count(row[targets], where) : null, placement: kind };
   });
 }
 
@@ -38,17 +51,19 @@ export function groupDomains(rows) {
   }
   return [...out.values()].map((d) => {
     for (const key of ["hosts", "sources", "targets", "placements"]) d[key].sort(byText);
-    return { ...d, targetCount: d.targets.length || d.targetPages, fingerprint: digest([d.domain, d.hosts, d.sources, d.targets], 16) };
+    return { ...d, targetCount: d.targets.length || d.targetPages, fingerprint: digest([d.domain, d.hosts, d.sources, d.targets, d.placements], 16) };
   }).sort((a, b) => byText(a.domain, b.domain));
 }
 
-export function ratingProblems(r) {
+export function ratingProblems(r, now = null) {
   const out = [];
   const scopes = ["domain", "host", "source"].filter((k) => typeof r.scope?.[k] === "string");
   if (scopes.length !== 1) out.push("scope must name one domain, host or source URL prefix");
+  else if (scopeOf(r.scope) === null) out.push("scope is not a host or a web address");
   if (!RATINGS.includes(r.rating)) out.push(`rating must be one of ${RATINGS.join(", ")}`);
   if (!PLACEMENTS.includes(r.placement)) out.push(`placement must be one of ${PLACEMENTS.join(", ")}`);
   if (!isMoment(r.date)) out.push("date is missing");
+  else if (now && ageInDays(r.date, now) < 0) out.push("date is in the future");
   for (const key of ["reviewer", "reason"]) if (typeof r[key] !== "string" || !r[key].trim()) out.push(`${key} is missing`);
   if (["good", "ok", "bad"].includes(r.rating) && !/^https?:\/\//.test(r.evidenceUrl ?? "")) out.push(`a ${r.rating} rating needs an evidenceUrl`);
   if (r.rating === "good" && !EDITORIAL.includes(r.placement)) out.push("good needs evidence of an editorial link, so placement must be editorial or mixed");
@@ -56,13 +71,13 @@ export function ratingProblems(r) {
   return out;
 }
 
-export function readRatings(path) {
+export function readRatings(path, now) {
   if (!existsSync(path)) return [];
   const file = readJson(path);
   if (file.version !== 1 || !Array.isArray(file.ratings)) throw new InvalidData(`${path} must be { version: 1, ratings: [] }`);
-  const problems = file.ratings.flatMap((r, i) => ratingProblems(r).map((p) => `rating ${i + 1} (${Object.values(r.scope ?? {})[0] ?? "no scope"}): ${p}`));
+  const problems = file.ratings.flatMap((r, i) => ratingProblems(r, now).map((p) => `rating ${i + 1} (${Object.values(r.scope ?? {})[0] ?? "no scope"}): ${p}`));
   if (problems.length) throw new InvalidData(`${path}:\n  ${problems.join("\n  ")}`);
-  return file.ratings;
+  return file.ratings.map((r) => ({ ...r, scope: scopeOf(r.scope) }));
 }
 
 export function collectLinks({ config, base, now }) {
@@ -76,6 +91,8 @@ export function collectLinks({ config, base, now }) {
       if (m.property !== config.property) throw new InvalidData(`${basename(m.path)}: property is ${m.property}, the config has ${config.property}`);
       if (!isMoment(m.observedAt) || ageInDays(m.observedAt, now) < 0) throw new InvalidData(`${basename(m.path)}: observedAt must be the export time, and not in the future`);
     }
+    const dated = all.map((m) => `${m.provider} on ${m.observedAt}`), twice = dated.find((d, i) => dated.indexOf(d) !== i);
+    if (twice) throw new InvalidData(`two import files describe ${twice}. Keep one, or merge their rows`);
     const newest = new Map();
     for (const m of all) if (!newest.has(m.provider) || newest.get(m.provider).observedAt < m.observedAt) newest.set(m.provider, m);
     const providers = [...newest.values()].sort((a, b) => byText(a.provider, b.provider)).map((m) => {
@@ -83,7 +100,7 @@ export function collectLinks({ config, base, now }) {
       return { provider: m.provider, observedAt: m.observedAt, records: rows.length, domains: groupDomains(rows), owned: [...new Set(rows.filter((r) => r.owned).map((r) => r.host))].sort(byText), unresolved: rows.filter((r) => !r.host).map((r) => r.original) };
     });
     const oldest = providers.map((p) => p.observedAt).sort()[0];
-    return envelope({ ...basis, provider: providers.map((p) => p.provider).join("+"), observedAt: oldest, method: `import, public suffix list ${suffixVersion()}`, rows: { providers, ratings: readRatings(join(base, config.links.ratings)) } });
+    return envelope({ ...basis, provider: providers.map((p) => p.provider).join("+"), observedAt: oldest, method: `import, public suffix list ${suffixVersion()}`, rows: { providers, ratings: readRatings(join(base, config.links.ratings), now) } });
   } catch (error) {
     if (!(error instanceof InvalidData)) throw error;
     return missing(basis, "invalid", [reason("invalid-import", error.message, "Correct the file and run again.")]);

@@ -39,3 +39,11 @@ test("a build that changes during the run is reported", () => {
   assert.equal(gate(site).json.evidence.buildUnchanged, true);
   assert.deepEqual(readdirSync(join(site, "..")).filter((name) => name.includes(".partial")), []);
 });
+
+test("a check whose own child keeps the pipe open still ends at the limit", () => {
+  const { site } = makeSite([HOME]);
+  const code = 'require("child_process").spawn(process.execPath, ["-e", "setTimeout(() => {}, 9000)"], { stdio: "inherit" }); setInterval(() => {}, 1000)';
+  const out = inside(site, `const { runExternal } = await import("./scripts/lib/seo/gate-external.ts"); const at = Date.now(); const got = await runExternal("x", process.execPath, ["-e", ${JSON.stringify(code)}], ".", 1); console.log(JSON.stringify({ ...got, took: Date.now() - at })); process.exit(0);`);
+  assert.equal(out.outcome, "timeout");
+  assert.ok(out.took < 6000, String(out.took));
+});

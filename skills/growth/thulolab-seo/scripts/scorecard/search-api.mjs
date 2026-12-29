@@ -4,6 +4,7 @@ import { digest, redactText, Unavailable } from "./util.mjs";
 
 const PAGE = 25000;
 const MAX_ROWS = 250000;
+const GOOGLE_CAP = 50000;
 const SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
 const LIVE = { search: "https://www.googleapis.com", inspect: "https://searchconsole.googleapis.com", token: "https://oauth2.googleapis.com" };
 
@@ -40,7 +41,7 @@ export async function accessToken(secret, at = hosts(), send = fetch) {
     : { grant_type: "refresh_token", client_id: key.client_id, client_secret: key.client_secret, refresh_token: key.refresh_token };
   const reply = await send(at.token + "/token", { method: "POST", body: new URLSearchParams(form), signal: AbortSignal.timeout(30000) }).catch((e) => { throw offline(e); });
   if (!reply.ok) throw new Unavailable("auth", `Google refused the credential (HTTP ${reply.status})`, "Sign in again or replace the stored credential.");
-  return (await reply.json()).access_token;
+  return (await reply.json().catch((e) => { throw offline(e); })).access_token;
 }
 
 const offline = (error) => new Unavailable("network", `Google did not answer: ${redactText(error.cause?.code ?? error.name ?? "network error")}`, "Check the connection and run again, or use --offline with exports.");
@@ -62,7 +63,7 @@ export function client({ property, token, at = hosts(), send = fetch }) {
   const post = async (url, body) => {
     const reply = await send(url, { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) }).catch((e) => { throw offline(e); });
     if (!reply.ok) throw await failure(reply);
-    return reply.json();
+    return reply.json().catch((e) => { throw offline(e); });
   };
   const read = async (request) => {
     const body = { scope: "overall", dataState: "final", aggregationType: "auto", ...request };
@@ -76,7 +77,7 @@ export function client({ property, token, at = hosts(), send = fetch }) {
       if (page.length < PAGE) break;
     }
     log.push({ scope: body.scope, dimensions: body.dimensions ?? [], start: body.startDate, end: body.endDate, rows: rows.length });
-    return { rows, truncated: rows.length >= MAX_ROWS, aggregation: first.responseAggregationType ?? null, firstIncomplete: first.metadata?.first_incomplete_date ?? first.metadata?.firstIncompleteDate ?? null };
+    return { rows, truncated: rows.length >= GOOGLE_CAP, aggregation: first.responseAggregationType ?? null, firstIncomplete: first.metadata?.first_incomplete_date ?? first.metadata?.firstIncompleteDate ?? null };
   };
   return {
     log,

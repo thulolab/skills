@@ -13,7 +13,7 @@ import { kindOf } from "./kind.ts";
 import { linkGraph, retiredTargets } from "./link-graph.ts";
 import { NOINDEX_OK } from "./rules-site.ts";
 import type { Finding } from "./types.ts";
-import { registry, registryDigest, registryProblems, unitOf, type Unit } from "./units.ts";
+import { LEADING_TAG, registry, registryDigest, registryProblems, unitOf, type Unit } from "./units.ts";
 
 export const EVIDENCE_SCHEMA = 1;
 
@@ -21,7 +21,7 @@ type Tally = { eligible: Set<string>; evaluated: Set<string>; skipped: Map<strin
 export type RunMode = { scoped: boolean; rules: string[]; skipManual: boolean; noBaseline: boolean; withExt: boolean };
 
 const digest = (...parts: string[]): string => createHash("sha256").update(parts.join("\0")).digest("hex").slice(0, 16);
-const leading = (message: string): string => /^<[^>]*>/.exec(message)?.[0] ?? "";
+const leading = (message: string): string => LEADING_TAG.exec(message)?.[0].trimEnd() ?? "";
 const targetOf = (element: string): string | null => /\b(?:href|src)="([^"]*)"/.exec(element)?.[1] ?? null;
 
 export class Evidence {
@@ -56,6 +56,7 @@ export class Evidence {
       if (crash) tally.crashes.push({ route: d.url, error: crash });
       else tally.evaluated.add(d.url);
     }
+    if (crash && !applied) for (const u of units) this.tallies.get(u.id)!.crashes.push({ route: d.url, error: crash });
     for (const message of crash ? [] : messages) {
       const u = unitOf(units, message);
       if (!u) for (const each of units) this.tallies.get(each.id)!.crashes.push({ route: d.url, error: "no single unit claims the message: " + message });
@@ -115,7 +116,7 @@ export class Evidence {
       findings: this.findings(input.findings, input.stale, input.tolerated, byRoute, new Set(routes)),
       publication: {
         sources: sources.filter((s) => s.url).map((s) => ({ route: s.url, path: s.path, held: held.has(s.url) })),
-        known: CONFIG.knownRoutes, noindex: NOINDEX_OK, retired: retiredTargets(ctx.web),
+        known: CONFIG.knownRoutes, unserved: CONFIG.knownRoutes.filter((r) => !r.includes("*") && !ctx.serves(r)), noindex: NOINDEX_OK, retired: retiredTargets(ctx.web),
         historical: existsSync(published) ? readFileSync(published, "utf8").split("\n").filter(Boolean) : [],
       },
       graph: linkGraph(ctx),

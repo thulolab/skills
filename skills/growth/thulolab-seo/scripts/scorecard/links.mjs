@@ -4,31 +4,37 @@ import { ageInDays, byText, stable } from "./util.mjs";
 const JUDGED = ["good", "ok", "bad"];
 const newestFirst = (a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
 
+const under = (url, prefix) => url === prefix || (url.startsWith(prefix) && (/[/?#]$/.test(prefix) || /[/?#]/.test(url[prefix.length])));
+
 function covering(domain, ratings) {
-  return ratings.filter((r) => (r.scope.domain ? r.scope.domain === domain.domain : r.scope.host ? domain.hosts.includes(r.scope.host) : domain.sources.some((s) => s.startsWith(r.scope.source))));
+  return ratings.filter((r) => (r.scope.domain ? r.scope.domain === domain.domain : r.scope.host ? domain.hosts.includes(r.scope.host) : domain.sources.some((s) => under(s, r.scope.source))));
+}
+
+function verdict(ratings, { now, expiry, fingerprint = null }) {
+  const [last] = [...ratings].sort(newestFirst);
+  if (ratings.some((r) => r.date === last.date && r.rating !== last.rating)) return { why: "two ratings of the same day disagree" };
+  if (last.rating === "unrated") return { why: "reviewed and left unrated: " + last.reason };
+  if (ageInDays(last.date, now) >= expiry) return { why: "the rating expired" };
+  if (fingerprint && last.fingerprint && last.fingerprint !== fingerprint) return { why: "the evidence changed since the rating" };
+  return { rating: last.rating };
 }
 
 function judge(domain, ratings, { shared, now, expiry }) {
-  const own = covering(domain, ratings);
-  const onShared = shared(domain);
-  const whole = own.filter((r) => r.scope.domain).sort(newestFirst);
-  const tenants = own.filter((r) => !r.scope.domain);
-  const usable = onShared ? [] : whole.length ? whole : domain.hosts.length === 1 ? tenants.filter((r) => r.scope.host).sort(newestFirst) : [];
-  const last = usable[0];
-  const state = (status, why, rating = null) => ({ status, why, rating, last: last?.rating ?? null, tenants: tenants.map((r) => ({ scope: r.scope, rating: r.rating, date: r.date })) });
-  if (!last) {
-    if (onShared && domain.sources.length && domain.sources.every((s) => tenants.some((r) => (r.scope.source ? s.startsWith(r.scope.source) : new URL(s).hostname === r.scope.host)))) return state("tenant-rated", "every page seen on this shared host has its own rating");
-    return state("pending", onShared && whole.length ? "a rating of a whole shared host counts for no tenant" : "never rated");
+  const own = covering(domain, ratings), onShared = shared(domain);
+  const whole = own.filter((r) => r.scope.domain), tenants = own.filter((r) => !r.scope.domain);
+  const usable = onShared ? [] : whole.length ? whole : domain.hosts.length === 1 ? tenants.filter((r) => r.scope.host) : [];
+  const state = (status, why, rating = null) => ({ status, why, rating, last: [...usable].sort(newestFirst)[0]?.rating ?? null, tenants: tenants.map((r) => ({ scope: r.scope, rating: r.rating, date: r.date })) });
+  if (usable.length) {
+    const { rating, why } = verdict(usable, { now, expiry, fingerprint: domain.fingerprint });
+    return rating ? state("rated", null, rating) : state("pending", why);
   }
-  if (usable.some((r) => r.date === last.date && r.rating !== last.rating)) return state("pending", "two ratings of the same day disagree");
-  if (last.rating === "unrated") return state("pending", "reviewed and left unrated: " + last.reason);
-  if (ageInDays(last.date, now) >= expiry) return state("pending", "the rating expired");
-  if (last.fingerprint && last.fingerprint !== domain.fingerprint) return state("pending", "the evidence changed since the rating");
-  return state("rated", null, last.rating);
+  const settled = (url) => { const of = tenants.filter((r) => r.scope.source && under(url, r.scope.source)); return of.length > 0 && !!verdict(of, { now, expiry }).rating; };
+  if (onShared && domain.sources.length && domain.sources.every(settled)) return state("tenant-rated", "every page seen on this shared host has its own rating");
+  return state("pending", onShared && whole.length ? "a rating of a whole shared host counts for no tenant" : tenants.length ? "only a part of it has a rating" : "never rated");
 }
 
 export function analyzeLinks(rows, { config, now, prior }) {
-  const shared = (d) => d.hosts.some((h) => config.links.sharedHosts.some((s) => h === s || h.endsWith("." + s)));
+  const shared = (d) => d.hosts.some((h) => config.links.sharedHosts.some((s) => h === s || (h.endsWith("." + s) && !d.domain.endsWith("." + s))));
   const providers = rows.providers.map((p) => {
     const domains = p.domains.map((d) => ({ ...d, ...judge(d, rows.ratings, { shared, now, expiry: config.freshness.ratings }), placement: placementOf(d, covering(d, rows.ratings)), owner: covering(d, rows.ratings).sort(newestFirst).find((r) => r.owner)?.owner ?? null }));
     const n = (rating) => domains.filter((d) => d.rating === rating).length;

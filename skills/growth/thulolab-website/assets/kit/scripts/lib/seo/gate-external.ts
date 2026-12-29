@@ -17,12 +17,17 @@ export function runExternal(name: string, command: string, args: string[], cwd: 
       clearTimeout(timer);
       done({ name, code, outcome, signal, out: Buffer.concat(chunks).toString("utf8") + extra });
     };
-    const timer = setTimeout(() => { late = true; child.kill("SIGKILL"); }, seconds * 1000);
+    const stopped = () => settle(1, "timeout", "SIGKILL", `${name} ran past ${seconds} seconds and was stopped.\n`);
+    const timer = setTimeout(() => {
+      late = true;
+      child.kill("SIGKILL");
+      setTimeout(() => { stopped(); child.stdout.destroy(); child.stderr.destroy(); }, 1000).unref();
+    }, seconds * 1000);
     child.stdout.on("data", (c: Buffer) => chunks.push(c));
     child.stderr.on("data", (c: Buffer) => { chunks.push(c); errors.push(c); });
     child.on("error", (e) => settle(1, "spawn-error", null, `${name} did not start: ${e.message}\n`));
     child.on("close", (code, signal) => {
-      if (late) return settle(1, "timeout", signal, `${name} ran past ${seconds} seconds and was stopped.\n`);
+      if (late) return stopped();
       if (code === 0) return settle(0, "pass", signal);
       const crashed = code === null || UNCAUGHT.test(Buffer.concat(errors).toString("utf8"));
       settle(code ?? 1, crashed ? "crash" : "violations", signal);

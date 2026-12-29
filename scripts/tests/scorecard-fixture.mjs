@@ -33,7 +33,7 @@ export function gateRows(units, findings, more = {}) {
   return {
     schema: 1, mode: { scoped: false, rules: [], skipManual: false, noBaseline: false, withExt: true }, build: { site: SITE, origin: ORIGIN, commit: "c0ffee", dirty: false, inputs: "in", output: "out" + digest(findings, 6), files: 100 }, buildUnchanged: true, registry: { digest: "registry-1", problems: [] },
     routes: ROUTES.map((route) => ({ route, source: null, title: route, type: null, lang: "en", canonical: ORIGIN + route, noindex: false })), units, findings,
-    publication: { sources: ROUTES.map((route) => ({ route, path: route, held: false })), known: ["/"], noindex: {}, retired: {}, historical: [] },
+    publication: { sources: ROUTES.map((route) => ({ route, path: route, held: false })), known: ["/"], unserved: [], noindex: {}, retired: {}, historical: [] },
     graph: { edges: ROUTES.slice(1).map((r) => ["/", r]), selfLinks: 0, broken: [], redirects: [], fragments: [] }, external: [{ name: "check-site", code: 0, outcome: "pass", signal: null, tail: "" }], verdict: findings.length ? "FAIL" : "PASS", totals: { failing: findings.length, debt: 0, warns: 0 }, ...more,
   };
 }

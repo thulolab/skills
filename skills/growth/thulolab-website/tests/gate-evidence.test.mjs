@@ -152,3 +152,26 @@ test("the plain gate result keeps its shape and its exit code", () => {
   assert.ok(page({ url: "/" }).includes("<main"));
   assert.equal(urlFile("/a/"), "dist/a/index.html");
 });
+
+test("a rule that crashes on a page its predicate leaves out is still a crash", () => {
+  const { site } = makeSite([HOME, A, B]);
+  const file = join(site, "scripts/lib/seo/rules-page-accessibility.ts"), source = readFileSync(file, "utf8");
+  const planted = source.replace(/(id: "a11y\.images"[\s\S]*?run[^{]*\{)/, '$1 throw new Error("planted"); ');
+  assert.notEqual(planted, source);
+  put(site, "scripts/lib/seo/rules-page-accessibility.ts", planted);
+  const { json } = gate(site);
+  assert.ok(unit(json, "a11y.images.alt").crashes.length > 0);
+});
+
+test("an encoded link to a page the site has is not broken", () => {
+  const { site } = makeSite([{ ...HOME, body: HOME.body + '<a href="/caf%C3%A9/">Coffee guide</a>' }, A, B, { url: "/caf\u00e9/", title: "Coffee example page to read" }]);
+  const { graph } = gate(site).json.evidence;
+  assert.deepEqual(graph.broken, []);
+  assert.ok(graph.edges.some(([from, to]) => from === "/" && to === "/caf\u00e9/"));
+});
+
+test("a sign inside an attribute does not end the element", () => {
+  const { site } = makeSite([HOME]);
+  const out = inside(site, 'const { LEADING_TAG } = await import("./scripts/lib/seo/units.ts"); console.log(JSON.stringify(LEADING_TAG.exec(\'<img alt="a > b" src="/x.png"> has no size\')[0].trim()));');
+  assert.equal(out, '<img alt="a > b" src="/x.png">');
+});
