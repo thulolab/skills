@@ -10,6 +10,8 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import parts
 FAMILY = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 CORPUS = Path(sys.argv[2])
 PUBS = sorted(p.name for p in (ROOT / "ledger").iterdir() if p.is_dir())
@@ -18,7 +20,7 @@ FETCHED_BY_PAGE = {"DE212024000601U1", "US12536233B1", "US12737353B1", "US127835
 
 def rows(pub, name):
     path = ROOT / "ledger" / pub / f"{name}.jsonl"
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [json.loads(line) for line in parts.read(path).splitlines() if line.strip()]
 
 
 def cell(value):
@@ -117,9 +119,33 @@ TABLES = {
     "unclear_rows": unclear_rows,
     "text_check": text_check,
 }
+def render(name):
+    body = TABLES[name]()
+    titles = {
+        "algorithms": "Algorithm index",
+        "contradictions": "Contradictions",
+        "prior": "Corrections to earlier research",
+        "unresolved": "Open points",
+    }
+    if name not in titles:
+        return body
+    first, second, *rows = body.replace("](patents/", "](../patents/").splitlines()
+    header = f"# {titles[name]}\n\n{first}\n{second}\n".encode("utf-8")
+    records = [(line + "\n").encode("utf-8") for line in rows]
+    blocks = list(parts.chunks(records, header))
+    files = parts.write(ROOT / "tables" / f"{name}.md", blocks)
+    links = []
+    start = 1
+    for path, block in zip(files, blocks):
+        end = start + block.count(b"\n") - header.count(b"\n") - 1
+        links.append(f"- [{titles[name]}, rows {start} to {end}](tables/{path.name})")
+        start = end + 1
+    return "\n".join(links)
+
+
 for report in sorted(ROOT.glob("*.md")):
     text = report.read_text(encoding="utf-8")
-    new = re.sub(r"(<!-- table:(\w+) -->\n).*?(<!-- end:\2 -->)", lambda m: f"{m[1]}\n{TABLES[m[2]]()}\n\n{m[3]}", text, flags=re.S)
+    new = re.sub(r"(<!-- table:(\w+) -->\n).*?(<!-- end:\2 -->)", lambda m: f"{m[1]}\n{render(m[2])}\n\n{m[3]}", text, flags=re.S)
     if new != text:
         report.write_text(new, encoding="utf-8")
         print("filled", report.name)

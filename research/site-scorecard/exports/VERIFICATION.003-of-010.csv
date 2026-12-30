@@ -1,0 +1,120 @@
+publication,pdf_page,printed_ref,content,opened_image,zoomed,text_compared,status,notes
+US11714871B2,11,cols 5-6,"Definitions, drawing descriptions, detailed description start",True,False,False,verified_original,
+US11714871B2,12,cols 7-8,"Client device, network, server",True,False,False,verified_original,
+US11714871B2,13,cols 9-10,"Server, access routes, FIG. 2, routines, start of feature list",True,False,False,verified_original,
+US11714871B2,14,cols 11-12,"Definition of each feature, normalization, predictive algorithms and weights",True,False,False,verified_original,
+US11714871B2,15,cols 13-14,"Raw score, Function 1, training selection, Function 2, assessor calibration, upward example",True,True,False,verified_original,Functions 1 and 2 transcribed from 400 dpi crops
+US11714871B2,16,cols 15-16,"Downward example, method 700 steps 702 to 706",True,False,False,verified_original,
+US11714871B2,17,cols 17-18,"Steps 708 and 710, repeated Function 2, claims 1 to 5 start",True,True,True,verified_original,"repeated Function 2 and claims 4, 5 zoomed"
+US11714871B2,18,cols 19-20,Claims 5 to 18 and end marker,True,True,True,verified_original,"claim 5 variables, claims 13 and 14 zoomed"
+US11720576B1,1,Cover,"Roblox, Alyea et al., appl. 17/107,270 filed Nov 30 2020, continuation of 15/686,590 (now 10,853,375), 5 day adjustment, terminal disclaimer, abstract, 20 claims, 7 sheets",True,False,False,verified_original,
+US11720576B1,2,Sheet 1 of 7,FIG. 1 system architecture,True,False,False,verified_original,
+US11720576B1,3,Sheet 2 of 7,"FIG. 2 search engine: aggregator, score generator, results generator",True,False,False,verified_original,
+US11720576B1,4,Sheet 3 of 7,FIG. 3 developer interface with model search and workspace,True,True,False,verified_original,
+US11720576B1,5,Sheet 4 of 7,FIG. 4 results for Tycoon with ten game cards,True,True,False,ambiguous_original,Some player count digits degraded
+US11720576B1,6,Sheet 5 of 7,FIG. 5 flowchart for generating scores,True,False,False,verified_original,
+US11720576B1,7,Sheet 6 of 7,FIG. 6 flowchart for determining results,True,False,False,verified_original,
+US11720576B1,8,Sheet 7 of 7,FIG. 7 computer system,True,False,False,verified_original,
+US11720576B1,9,cols 1-2,"Field, background, drawings list, overview of scoring by returned and selected and played counts",True,False,False,verified_original,
+US11720576B1,10,cols 3-4,"Network, data store, platform, games, game engine",True,False,False,verified_original,
+US11720576B1,11,cols 5-6,"Game objects, characters, creator module",True,False,False,verified_original,
+US11720576B1,12,cols 7-8,"Search engine, keyword similarity, clients, messaging",True,False,False,verified_original,
+US11720576B1,13,cols 9-10,"Privacy, historical data, both counts, play threshold and retention",True,False,False,verified_original,
+US11720576B1,14,cols 11-12,"Filtering, scores, Wilson interval and example, weighting, first and second multitudes, merging",True,False,False,verified_original,
+US11720576B1,15,cols 13-14,"Default score, similarity scaling, sampling, probabilities example, FIGS. 3 to 5",True,False,False,verified_original,
+US11720576B1,16,cols 15-16,"Flow 515 and 600, computer system",True,False,False,verified_original,
+US11720576B1,17,cols 17-18,"Boilerplate, claims 1 to 6 start",True,False,True,verified_original,
+US11720576B1,18,cols 19-20,Claims 6 end to 20,True,False,True,verified_original,
+US12174903B1,1,Cover,"Poulis et al., Seekr, appl. 18/582,111 filed Feb 20 2024, continuation of 18/220,437 filed Jul 11 2023, abstract, representative FIG. 2, 21 claims, 10 sheets",True,False,False,verified_original,
+US12174903B1,2,Cover page 2,Cited US documents and six academic references on truthfulness and hallucination,True,False,False,verified_original,
+US12174903B1,3,Sheet 1 of 10,"FIG. 1 system: client devices, network, server with search, scoring and interface engines, storage",True,False,False,verified_original,
+US12174903B1,4,Sheet 2 of 10,"FIG. 2 method: crawl, score, display",True,False,False,verified_original,
+US12174903B1,5,Sheet 3 of 10,"FIG. 3 scoring back end with detectors, manual domain transparency store, decision engine, training loop",True,True,False,verified_original,Small in figure text is blurred; labels resolved with the description
+US12174903B1,6,Sheet 4 of 10,FIG. 4 landing page with news cards and per article scores,True,False,False,ambiguous_original,Individual card score digits mostly illegible
+US12174903B1,7,Sheet 5 of 10,FIG. 5 news results with score and filter panel,True,True,False,verified_original,
+US12174903B1,8,Sheet 6 of 10,"FIG. 6 score factor panel for a Taiwan Strait article, 7.9",True,True,False,verified_original,
+US12174903B1,9,Sheet 7 of 10,FIG. 7 politics results with quality score and lean label per card and filter panel,True,False,False,verified_original,
+US12174903B1,10,Sheet 8 of 10,"FIG. 8 factor panel with political view scale, 7.9, no site disclosure factor",True,False,False,verified_original,
+US12174903B1,11,Sheet 9 of 10,FIG. 9 table of detector and domain transparency outputs,True,True,False,ambiguous_original,Glyphs for type_of_work and diversity degraded
+US12174903B1,12,Sheet 10 of 10,FIG. 10 stacked models: probabilistic principle detectors into an ordinal quality model,True,False,False,verified_original,
+US12174903B1,13,cols 1-2,"Priority, field, background, brief description of drawings, system context",True,False,False,verified_original,
+US12174903B1,14,cols 3-4,"Benefits, FIG. 1 system, FIG. 2 method, start of FIG. 3 scoring engine, expert teaching",True,False,False,verified_original,
+US12174903B1,15,cols 5-6,"Model architectures, sentence level scoring, tree ensemble, pipeline, training, feedback types, detector list",True,False,False,verified_original,
+US12174903B1,16,cols 7-8,"Domain transparency engine, decision engine, interfaces, FIG. 6 factors, worked Reuters example with final 1.6",True,False,False,verified_original,
+US12174903B1,17,cols 9-10,Boilerplate on implementations and computer readable media,True,False,False,verified_original,
+US12174903B1,18,cols 11-12,"Boilerplate end, claims 1 to 8 and claim 9 start",True,False,True,verified_original,
+US12174903B1,19,cols 13-14,Claim 9 end and claims 10 to 21,True,False,True,verified_original,
+US12189697B2,1,"Cover, page 1","US 12,189,697 B2 bibliographic data: filed 2023-06-15, provisional 63/442,447, prior publication US 2024/0256615 A1, classes, abstract, 19 claims, 13 sheets, representative drawing (FIG. 2)",True,False,False,verified_original,
+US12189697B2,2,Page 2,"Continued references cited: two US publications (Yuan, Zhang) and the PCT/US24/10976 search report",True,False,False,verified_original,
+US12189697B2,3,Sheet 1 of 13,"FIG. 1: computing system, search engine modules, generative model, five data stores, client over network",True,False,False,verified_original,
+US12189697B2,4,Sheet 2 of 13,"FIG. 2: message sequence 202 to 214 between client, search engine and generative model",True,False,False,verified_original,
+US12189697B2,5,Sheet 3 of 13,"FIG. 3: results page for Chicago query with conversation pane, two follow-ups, no citation shown",True,False,False,verified_original,
+US12189697B2,6,Sheet 4 of 13,FIG. 4: message sequence 402 to 414 built around an instant answer,True,True,False,verified_original,300 or 200 dpi re-render
+US12189697B2,7,Sheet 5 of 13,FIG. 5: stock price instant answer with embedded conversational input and reply,True,False,False,verified_original,
+US12189697B2,8,Sheet 6 of 13,"FIG. 6: FIG. 1 system plus web server, webpage, browser with generative model interface",True,False,False,verified_original,
+US12189697B2,9,Sheet 7 of 13,FIG. 7: message sequence 702 to 714 with page content sent to the model,True,False,False,verified_original,
+US12189697B2,10,Sheet 8 of 13,FIG. 8: email webpage with conversation pane answering a holiday question,True,False,False,verified_original,
+US12189697B2,11,Sheet 9 of 13,FIG. 9: Babe Ruth page with conversation pane answering 342 home runs,True,True,False,verified_original,300 or 200 dpi re-render
+US12189697B2,12,Sheet 10 of 13,FIG. 10: classifier and generative models 1 to N,True,False,False,verified_original,
+US12189697B2,13,Sheet 11 of 13,FIG. 11: flowchart 1102 to 1116 for search-grounded output,True,False,False,verified_original,
+US12189697B2,14,Sheet 12 of 13,FIG. 12: flowchart 1202 to 1210 for output from presented content,True,False,False,verified_original,
+US12189697B2,15,Sheet 13 of 13,FIG. 13: generic computing device 1300,True,False,False,verified_original,
+US12189697B2,16,cols 1-2,"Priority claim, background on search engine and generative model limits, wrong-answer examples, summary start: search information given to the model in the prompt",True,False,False,verified_original,
+US12189697B2,17,cols 3-4,"Summary: model-written queries, follow-up query for missing data, browser page content in prompt, source identification for fact checking, drawing descriptions FIG. 1 and 2",True,False,False,verified_original,
+US12189697B2,18,cols 5-6,"Drawing descriptions FIG. 3 to 13, definitions, grounding defined, system 100 and data stores",True,False,True,verified_original,text.md spot check of system 106 slip only
+US12189697B2,19,cols 7-8,"Data stores, dialog history, search engine modules, SERP constructor JSON for prompts, start of FIG. 2 flow",True,False,True,verified_original,text.md spot check of module 125 slip only
+US12189697B2,20,cols 9-10,"Engine query expansion, priority rule for what reaches the model, top three example, optional second query, staleness prediction, citations",True,False,True,verified_original,text.md spot check of priority rule and citation sentences
+US12189697B2,21,cols 11-12,"Third query inputs, direct-to-model entry, FIG. 3 walkthrough, prompt size limit with first in first out and relevance scores",True,False,True,verified_original,text.md spot check of repeated item 4 and first in first out
+US12189697B2,22,cols 13-14,"Relevance threshold then first in first out, FIG. 4 and 5 flows, N of 3, 5 or 10, context limited to instant answer",True,False,True,verified_original,text.md spot check of device 402 slip and N values
+US12189697B2,23,cols 15-16,"Context limit after instant answer, FIG. 6 and 7: page content, 7000 token example, several queries per data store",True,False,True,verified_original,text.md spot check of 7000 tokens
+US12189697B2,24,cols 17-18,"FIG. 8 email and FIG. 9 baseball examples, generated queries, confidence indication, FIG. 10 classifier and model variants",True,False,True,verified_original,text.md spot check of window 902
+US12189697B2,25,cols 19-20,"Model routing by complexity, topic, token size and output acceptability; methodology preamble",True,False,True,verified_original,text.md spot check of model 102 slip
+US12189697B2,26,cols 21-22,"FIG. 11 and 12 methods, entity-based shorter query, citations, computing device and media boilerplate",True,False,True,verified_original,text.md spot check of step 1206 and 1208 slips
+US12189697B2,27,cols 23-24,Media boilerplate and numbered examples A1 to A13 and B1 to B3,True,False,True,verified_original,text.md spot check of A12 cross-reference
+US12189697B2,28,cols 25-26,"Examples B4 to D1, claims 1 to 12 and the start of claim 13",True,False,True,verified_original,claims compared with claims.json
+US12189697B2,29,cols 27-28,Rest of claim 13 and claims 14 to 19,True,False,True,verified_original,claims compared with claims.json
+US12298986B2,1,Front page,"Bibliographic data: patent 12,298,986 B2, May 13 2025, appl. 18/521,443 filed Nov 28 2023, prior pub US 2024/0095252 A1, terminal disclaimer, abstract, 18 claims, 21 sheets, representative FIG. 1",True,False,False,verified_original,Inventor residence printed as 'Shanghi' for JinYu Lou
+US12298986B2,2,Page 2,"Parent chain back to 13/570,043 (Aug 8 2012, Pat. 9,390,174); US and foreign references; EESR, ISR and literature citations",True,False,False,verified_original,
+US12298986B2,3,Page 3,"Remaining non patent literature (Freebase Parallax, TripIt, MINIPAR, hypernym learning) and listed parent applications",True,False,False,verified_original,
+US12298986B2,4,Sheet 1 of 21,"FIG. 1 data flow: query 102 into processing block 106, two way links to data structure 104 and webpages 110, output search results 108",True,False,False,verified_original,
+US12298986B2,5,Sheet 2 of 21,"FIG. 2 generic results page with query box, search button and SearchResult1 to 12",True,False,False,verified_original,
+US12298986B2,6,Sheet 3 of 21,FIG. 3 map view for 'Largest Cities in the U.S.' with star icons of different sizes and view selector icons 308 to 316,True,False,False,verified_original,Numeral 322 labels two different stars
+US12298986B2,7,Sheet 4 of 21,FIG. 4A presidents timeline 1800 to 2000 and FIG. 4B 'US Presidents after 1950' timeline 1950 to 2010,True,False,False,verified_original,
+US12298986B2,8,Sheet 5 of 21,"FIG. 5 gallery view for 'Thriller Films' showing count 2354, 3 rows of 6 movie placeholders and a scrollbar",True,False,False,verified_original,
+US12298986B2,9,Sheet 6 of 21,"FIG. 6 bar chart for 'Tallest Skyscraper', 8 buildings, y axis 400m to 800m",True,False,False,verified_original,
+US12298986B2,10,Sheet 7 of 21,"FIG. 7 query 'How Tall is the Empire State Building?' mapped to type Skyscraper, property list, and property to view rules",True,False,False,verified_original,
+US12298986B2,11,Sheet 8 of 21,"FIG. 8 generic graph: nodes 802 to 808, edges 810 to 820 including a double edge and a self loop",True,False,False,verified_original,
+US12298986B2,12,Sheet 9 of 21,"FIG. 9 knowledge graph for George Washington with birth date, gender, assumed office date and Is a edges",True,False,False,verified_original,Numerals 928 and 930 each label two different elements
+US12298986B2,13,Sheet 10 of 21,"FIG. 10 knowledge graph of U.S. states and cities, including California population 37,691,912",True,False,False,verified_original,Numeral 1020 labels two different edges
+US12298986B2,14,Sheet 11 of 21,FIG. 11 flowchart 1102 to 1110 for choosing a presentation technique,True,False,False,verified_original,
+US12298986B2,15,Sheet 12 of 21,FIG. 12 modifier parsing stages 1210 to 1240,True,False,False,verified_original,Box 1242 misspells modifier as 'modifer'
+US12298986B2,16,Sheet 13 of 21,"FIG. 13 dependency labels nn, root, prep, pobj for 'Tom Hanks movies in 2010'",True,False,False,verified_original,
+US12298986B2,17,Sheet 14 of 21,"FIG. 14 phrase tree with Movies root, Tom Hanks and 2010 leaves, 'In' edge 1406",True,False,False,verified_original,
+US12298986B2,18,Sheet 15 of 21,"FIG. 15 query tree: type Film, Film Performed By to Tom Hanks, Release Date to 2010",True,False,False,verified_original,
+US12298986B2,19,Sheet 16 of 21,"FIG. 16 flowchart 1602 to 1612: parse, map to graph, topology, phrase tree, query tree, retrieve",True,False,False,verified_original,
+US12298986B2,20,Sheet 17 of 21,FIG. 17 flowchart 1702 to 1712: modifying concept to ranking property to ranking,True,False,False,verified_original,
+US12298986B2,21,Sheet 18 of 21,"FIG. 18 table of modifying concepts: explicit or implicit by objective or subjective, with examples of each",True,False,False,verified_original,
+US12298986B2,22,Sheet 19 of 21,"FIG. 19 flowchart 1902 to 1906: identify modifier, determine ranking rule, rank",True,False,False,verified_original,
+US12298986B2,23,Sheet 20 of 21,"FIG. 20 network diagram: user device, remote servers, search engine 2022, database 2024",True,False,False,verified_original,
+US12298986B2,24,Sheet 21 of 21,FIG. 21 user device block diagram with input/output and processing components,True,False,False,verified_original,
+US12298986B2,25,cols 1-2,"Cross reference to parent chain, background (lists of text links), summary of method, system and medium aspects; brief figure description starts",True,False,False,verified_original,
+US12298986B2,26,cols 3-4,"Brief description of FIGS. 2 to 21; FIG. 1 flow of query, data structure, webpages (hyperlink count rankings at col 4 lines 60 to 65); knowledge graph basics",True,False,False,verified_original,
+US12298986B2,27,cols 5-6,"Modifying concepts explicit or implicit, query tree, sorting property, entity and entity reference definitions, ranked property list, presentation technique selection",True,False,False,verified_original,
+US12298986B2,28,cols 7-8,"FIG. 2 list view contents and FIG. 3 map view: global popularity index to pick Paris France, popularity or other parameters for Jupiter",True,False,False,verified_original,
+US12298986B2,29,cols 9-10,"Map view variations, FIG. 4A timeline: entity types, property lists, selection of presented elements by popularity and co-occurrence of topics in web results",True,False,False,verified_original,
+US12298986B2,30,cols 11-12,"Filters and facets, FIG. 4B timeline, FIG. 5 gallery with movie poster property and count, start of FIG. 6 chart",True,False,False,verified_original,
+US12298986B2,31,cols 13-14,"FIG. 6 chart, FIG. 7 ranked properties mapped to presentation types, ranking of properties by popularity and search history, start of knowledge graph",True,False,False,verified_original,
+US12298986B2,32,cols 15-16,"FIG. 8 graph structure, entity nodes, entity type nodes, domains as groups of entity types, schema, literals, triples and mediator nodes",True,False,False,verified_original,
+US12298986B2,33,cols 17-18,"Disambiguation and differentiation aliases, unique identifiers, node attributes, edges and schema, start of FIG. 9",True,False,False,verified_original,
+US12298986B2,34,cols 19-20,"FIG. 9 and FIG. 10 narratives, separate graphs, implementation, FIG. 11 steps 1102",True,False,False,verified_original,
+US12298986B2,35,cols 21-22,"Entity reference parsing, choice among several entities by global popularity score, ranked property list construction, steps 1106 to 1110",True,False,False,verified_original,
+US12298986B2,36,cols 23-24,"Presentation on devices, FIG. 12 modifier split and root node annotation, FIG. 13 dependency parse, start of FIG. 14",True,False,False,verified_original,
+US12298986B2,37,cols 25-26,"FIG. 14 phrase tree, FIG. 15 query tree, popularity based entity choice, query tree scoring by relationship and property popularity, FIG. 16 step 1602",True,False,False,verified_original,
+US12298986B2,38,cols 27-28,"FIG. 16 steps 1602 to 1612: partitioning, node matching, topology, phrase tree, query tree, retrieval",True,False,False,verified_original,
+US12298986B2,39,cols 29-30,"FIG. 17 steps 1702 to 1710: modifying concept identification including implicit, ranking property from type and superlative pairs, direction; FIG. 18 explicit objective",True,False,False,verified_original,
+US12298986B2,40,cols 31-32,"Range intent, 'by' property, implicit objective by type or property, subjective superlative, quality scores, soft properties, co-occurrence equations 1 and 2",True,True,True,verified_original,Equations checked on 400 dpi crop and against text.md [0154] to [0156]
+US12298986B2,41,cols 33-34,"Normalization note, implicit subjective: single role, multiple role weighted combination, N:N multiplication by co-occurrence; steps 1712 and 1902 to 1906",True,False,False,verified_original,
+US12298986B2,42,cols 35-36,FIG. 20 network system and connection types; start of FIG. 21 user device,True,False,False,verified_original,
+US12298986B2,43,cols 37-38,"User device display, touchscreen, button, accelerometer, GPS, camera and audio equipment",True,False,False,verified_original,
+US12298986B2,44,cols 39-40,"Processor, memory, communication controller, power supply, closing statement, claims 1 to 7 (claim 7 starts)",True,False,False,verified_original,Claims compared with claims.json
+US12298986B2,45,cols 41-42,Claims 7 (end) to 18,True,False,False,verified_original,Claims compared with claims.json

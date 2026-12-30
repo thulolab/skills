@@ -11,6 +11,8 @@ import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import parts
 WORK = Path(sys.argv[1])
 SIZE, WINDOW = 12, 200
 HEADER = r"(?i)U\.?S\.? ?patent|^US \d|^\d+$|Page \d|Sheet|et al|Int\. ?Cl|CPC|A1$|\bB[12]\b|DE 21|EP 4|PATENT"
@@ -31,19 +33,19 @@ for folder in sorted((WORK / "vis").iterdir()):
     claims = json.loads((source / "claims.json").read_text(encoding="utf-8"))
     reference = norm((source / "text.md").read_text(encoding="utf-8") + " " + " ".join(str(c["text"]) for c in claims))
     known, seen = grams(reference), set()
-    ledger = [json.loads(line) for line in (ROOT / "ledger" / pub / "pages.jsonl").read_text(encoding="utf-8").splitlines()]
-    figures = {json.loads(line)["pdf_page"] for line in (ROOT / "ledger" / pub / "figures.jsonl").read_text(encoding="utf-8").splitlines()}
+    ledger = [json.loads(line) for line in parts.read(ROOT / "ledger" / pub / "pages.jsonl").splitlines()]
+    figures = {json.loads(line)["pdf_page"] for line in parts.read(ROOT / "ledger" / pub / "figures.jsonl").splitlines()}
     drawings = figures | {r["pdf_page"] for r in ledger if re.search(r"[Ss]heet\s*\d+\s*(?:of|/)", r["printed_ref"] + r["content"])}
     pages = lines = found = 0
     for path in sorted(folder.glob("*.json")):
         number = int(re.search(r"\d+", path.stem)[0])
         hits, lost = 0, []
         for row in json.loads(path.read_text(encoding="utf-8")):
-            parts = grams(norm(row["t"]))
-            if len(parts) < 3:
+            tokens = grams(norm(row["t"]))
+            if len(tokens) < 3:
                 continue
-            seen |= parts
-            if len(parts & known) / len(parts) >= 0.6:
+            seen |= tokens
+            if len(tokens & known) / len(tokens) >= 0.6:
                 hits += 1
             else:
                 lost.append(row["t"])

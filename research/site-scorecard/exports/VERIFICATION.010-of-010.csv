@@ -1,0 +1,67 @@
+publication,pdf_page,printed_ref,content,opened_image,zoomed,text_compared,status,notes
+US9031929B1,10,cols 11-12,Claims 5 to the start of 29,True,False,True,verified_original,
+US9031929B1,11,cols 13-14,Rest of claim 29 to claim 48 and end marks,True,False,True,verified_original,
+US9195944B1,1,cover,"Front page: Ofitserov, Google, appl 13/775,728 filed 2013-02-25, provisional 61/602,922 of 2012-02-24, issued 2015-11-24, 236-day adjustment, US and non-patent references, abstract, representative FIG. 1",True,False,True,verified_original,
+US9195944B1,2,Sheet 1 of 2,"FIG. 1 search system with index database 122, engines 120 and 152, site scoring engine 140, site data 150",True,False,True,verified_original,
+US9195944B1,3,Sheet 2 of 2,"FIG. 2 process 200: obtain visit durations (202), determine score (204) containing disregard (206) and type adjustment (208)",True,False,True,verified_original,
+US9195944B1,4,cols 1-2,"Cross reference, background, summary of duration-based site score, optional features (sources, discard, cap, type weights, proportion rule, user model), advantages, drawing list",True,False,True,verified_original,
+US9195944B1,5,cols 3-4,"System description, site data with click to return durations, click definition and type-dependent minimum, cap values, other visit data sources, alternative duration definitions",True,False,True,verified_original,
+US9195944B1,6,cols 5-6,"Time windows, central tendency choices, capping, user model and suspicious data filtering, minimum time, type weighting, site definitions, per-resource variant, ranking and indexing use",True,False,True,verified_original,
+US9195944B1,7,cols 7-8,Implementation boilerplate and the start of claim 1,True,False,True,verified_original,
+US9195944B1,8,cols 9-10,"Rest of claim 1, claims 2 to 18 and the start of claim 19",True,False,True,verified_original,
+US9195944B1,9,cols 11-12,"Rest of claim 19, claims 20 to 27, end mark",True,False,True,verified_original,
+US9684697B1,1,Front page,"Bibliography: title Ranking Search Results, Panda, Ofitserov, Zhu, Google, filed 2012-12-31, provisional 61/583,596 of 2012-01-05, 147 day term adjustment, references cited, abstract, 38 claims and 6 sheets, cover copy of FIG. 3",True,False,False,verified_original,
+US9684697B1,2,Front page 2,"Other publications cited by examiner: Magento new versus returning customers report, C reference manual, Patterson and Hennessy",True,False,False,verified_original,
+US9684697B1,3,Sheet 1 of 6,FIG. 1 search system block diagram,True,False,False,verified_original,
+US9684697B1,4,Sheet 2 of 6,"FIG. 2 process 200, steps 202 to 210",True,False,False,verified_original,
+US9684697B1,5,Sheet 3 of 6,"FIG. 3 process 300, repeat click fraction steps 302 to 308",True,False,False,verified_original,
+US9684697B1,6,Sheet 4 of 6,"FIG. 4 process 400, deliberate visit steps 402 to 408",True,False,False,verified_original,
+US9684697B1,7,Sheet 5 of 6,"FIG. 5 process 500, duration and query metric steps 502 to 506",True,False,False,verified_original,
+US9684697B1,8,Sheet 6 of 6,"FIG. 6 process 600, decisions 602, 604, 606 and outcomes 608, 610, 612",True,False,False,verified_original,
+US9684697B1,9,cols 1-2,"Cross reference, background, summary of the method, summary forms of f1, f2 (printed with label k) and f3 over thresholds T1 and T2",True,True,True,verified_original,Equation and label lines compared with text.md
+US9684697B1,10,cols 3-4,"Summary: smoothing g, unique and repeat clicks, RCF, M_RCF, DVF, three blend forms, second sigmoid condition, start of duration and query metric",True,True,True,verified_original,Equation lines compared with text.md
+US9684697B1,11,cols 5-6,"Summary: duration definition, GS equation, M equation, advantages, drawing descriptions, start of detailed description of FIG. 1",True,True,True,verified_original,Equation lines compared with text.md
+US9684697B1,12,cols 7-8,"Address based groups, FIG. 2 steps, unique click counting by cookie or login, minimum viewing time option, start of repeat click definition",True,False,False,verified_original,"Prose read on image, not diffed against text.md"
+US9684697B1,13,cols 9-10,"Same query text and different session rules, one repeat per user, RCF, sigmoid base values, FIG. 4 deliberate visits and DVF, average blend",True,True,True,verified_original,Equation and parameter lines compared with text.md
+US9684697B1,14,cols 11-12,"Weighted blend, second sigmoid, FIG. 5 duration cap values, group query metric constants a b c, protection factor PF, M, start of FIG. 6",True,True,True,verified_original,Equation and parameter lines compared with text.md
+US9684697B1,15,cols 13-14,"FIG. 6 text: navigational test, T1 example 0.65, f1, T2 example 10, f2, g, product below one fallback",True,True,True,verified_original,Equation lines compared with text.md
+US9684697B1,16,cols 15-16,"Generic hardware and software boilerplate, then start of claim 1",True,False,False,verified_original,"Boilerplate read on image, not diffed"
+US9684697B1,17,cols 17-18,"Claim 1 remainder, claims 2 to 7, start of claim 8",True,False,True,verified_original,Claims compared with claims.json
+US9684697B1,18,cols 19-20,"Claim 8 remainder, claims 9 to 17, start of claim 18",True,False,True,verified_original,Claims compared with claims.json
+US9684697B1,19,cols 21-22,"Claim 18 remainder, claims 19 to 26, start of claim 27",True,False,True,verified_original,Parallel claims checked by token diff and on image
+US9684697B1,20,cols 23-24,"Claim 27 remainder, claims 28 to 34, most of claim 35",True,False,True,verified_original,Parallel claims checked by token diff and on image
+US9684697B1,21,cols 25-26,"Claim 35 end, claims 36 to 38",True,False,True,verified_original,Parallel claims checked by token diff and on image
+US9691083B2,1,cover (page 1),"Bibliographic data: BrightEdge, appl. 13/934,109 filed 2013-07-02, continuation of 12/854,644 (now US8478700), prior pub. US2013/0332278, term adjustment 976 days, first reference list, abstract, FIG. 5 reproduction, 20 claims, 5 sheets.",True,False,False,verified_original,
+US9691083B2,2,Page 2,"Continued references: US and WO documents, Taiwan office action and allowance, search report, SEO and search advertising literature.",True,False,False,verified_original,
+US9691083B2,3,Sheet 1 of 5,FIG. 1 system block diagram and FIG. 2 six step flow 200 to 250.,True,False,False,verified_original,
+US9691083B2,4,Sheet 2 of 5,FIG. 3 opportunity identification flow 300 to 320.,True,False,False,verified_original,
+US9691083B2,5,Sheet 3 of 5,"FIG. 4 rotated keyword table: 25 rows with Avg. Rank, Visits, Conversions, Conversion Rate, Total Value.",True,True,False,verified_original,"Rendered at 600 dpi, rotated, all 25 rows read."
+US9691083B2,6,Sheet 4 of 5,FIG. 5 forecasting flow 500 to 530 and FIG. 6 bubble chart of rank against search volume.,True,True,False,verified_original,
+US9691083B2,7,Sheet 5 of 5,"FIG. 7 goal conversion dashboard: rank and visit charts, summary totals, seven weekly rows.",True,True,False,verified_original,Table print is degraded; weekly values were cross checked by arithmetic (rate and 10 dollars per conversion).
+US9691083B2,8,cols 1-2,"Cross reference, field and background (referral header limits), summary of three examples, drawing list.",True,False,False,verified_original,
+US9691083B2,9,cols 3-4,"Data sources (internal, third party, external), FIG. 1 components, deep index engine scoring position and crawling results.",True,False,False,verified_original,
+US9691083B2,10,cols 5-6,"Deep index and correlator incorporations (12/436,704 and 12/574,069), FIG. 2 steps, FIG. 3 correlated variables, second page or worse example.",True,False,False,verified_original,
+US9691083B2,11,cols 7-8,"Opportunity thresholds, competitor weakness, paid search targeting, spikes, FIG. 5 forecast steps, position traffic statement, cost regression, FIGS. 6 and 7, boilerplate.",True,False,False,verified_original,
+US9691083B2,12,cols 9-10,"End of description, claims 1 to 14 (claim 14 continues).",True,False,True,verified_original,"Claims compared with claims.json, no difference found; description text not compared with text.md."
+US9691083B2,13,cols 11-12,"Claim 14 end, claims 15 to 20, end mark.",True,False,True,verified_original,"Claims compared with claims.json, no difference found."
+US9760641B1,1,cover page,"Bibliography (Appl. 14/709,159, filed May 11, 2015, continuation of 13/535,308 now US 9,031,929, provisional 61/583,602, 73 day adjustment), references, abstract, 24 claims and 3 sheets count, representative FIG. 3",True,False,True,verified_original,
+US9760641B1,2,Sheet 1 of 3,"FIG. 1 search system drawing with user, client device, network, search system, engines, index database and site data",True,False,False,verified_original,
+US9760641B1,3,Sheet 2 of 3,"FIG. 2 flowchart of the unique query process, steps 202 to 206",True,False,False,verified_original,
+US9760641B1,4,Sheet 3 of 3,"FIG. 3 flowchart of the user selection process, steps 302 to 306",True,False,False,verified_original,
+US9760641B1,5,cols 1-2,"Continuation statement, background, summary of the unique query aspect and the user selection aspect",True,False,True,verified_original,
+US9760641B1,6,cols 3-4,"End of summary, drawing descriptions, system, database and engine definitions, site query categorization by label, term and navigational inference",True,False,True,verified_original,
+US9760641B1,7,cols 5-6,"Uniqueness rules, association by selection, six ratio forms (S/U, S-T/U and max form set inline; three stacked), parameter values, start of site definitions",True,True,True,verified_original,Formulas zoomed at 600 dpi; S-T/U has no parentheses or fraction bar; power list prints 0.0.6
+US9760641B1,8,cols 7-8,"Site definitions, ranking use, FIG. 3 selection process and user selection definition, start of generic computing text",True,False,True,verified_original,
+US9760641B1,9,cols 9-10,Generic computing text and the first part of claim 1,True,False,True,verified_original,
+US9760641B1,10,cols 11-12,"End of claim 1, claims 2 to 17, most of claim 18",True,False,True,verified_original,
+US9760641B1,11,cols 13-14,"End of claim 18, claims 19 to 24, end marks",True,False,True,verified_original,
+US9767157B2,1,Cover (B2 front page),"Patent 9,767,157, date 2017-09-19, Panda listed first, term adjustment 892 days, first block of cited US documents including examiner-cited 8,442,984 (Pennock), abstract, 9 claims and 3 sheets, representative FIG. 3",True,False,False,verified_original,
+US9767157B2,2,Front page 2,Remaining cited US documents and PCT/US2014/022776 search report and preliminary report,True,False,False,verified_original,
+US9767157B2,3,Sheet 1 of 3,FIG. 1 system diagram with numerals 102 to 152,True,False,False,verified_original,
+US9767157B2,4,Sheet 2 of 3,FIG. 2 fitting flow 200 to 214,True,False,False,verified_original,
+US9767157B2,5,Sheet 3 of 3,FIG. 3 prediction flow 302 to 312,True,False,False,verified_original,
+US9767157B2,6,cols 1-2,"Background, summary with optional features, brief description, system description up to query handling",True,False,False,verified_original,
+US9767157B2,7,cols 3-4,"Indexing and ranking engines; n-grams, rare cutoff, page counts, buckets, baseline scores, bucket averages, neutral exclusion, lookup, aggregation, start of weights",True,False,False,verified_original,
+US9767157B2,8,cols 5-6,"Single-domain discount, top-N share, smoothing equation, thresholds, alpha, minimum phrase count, generic computer text",True,True,False,verified_original,Equation legible at page resolution and matches the 600 dpi crop taken from the application
+US9767157B2,9,cols 7-8,"Generic text, use on page, paragraph, sentence or query, claims 1 to 3",True,False,True,verified_original,
+US9767157B2,10,cols 9-10,Claims 4 to 9,True,False,True,verified_original,

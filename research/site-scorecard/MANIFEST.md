@@ -61,7 +61,7 @@ Status is what Google Patents showed on 29 December 2026. It is not a legal opin
 Three things explain how the counts work.
 
 - **Claim entries are not active claims.** They include one grouped cancellation in US20200394200A1 (1 to 20), one in US20230394086A1 (1 to 50), single cancelled entries, and two different claims both numbered 3 in US20230350956A1.
-- **Sheets are not figures.** 467 sheets carry a printed "Sheet n of N". The other four are the unnumbered drawings of EP4841478A1. Twenty Siteimprove sheets continue a figure from the sheet before, so [FIGURES.csv](FIGURES.csv) lists them as `continued`.
+- **Sheets are not figures.** 467 sheets carry a printed "Sheet n of N". The other four are the unnumbered drawings of EP4841478A1. Twenty Siteimprove sheets continue a figure from the sheet before, so [Figures](exports/README.md#figures) lists them as `continued`.
 - **Five US downloads had been cut short.** US12536233B1, US12737353B1, US12783591B1, US20250315609A1 and US20260119564A1 were fetched again page by page from DEPATISnet, as was the German record. All 26 sheets of US12783591B1 are present, numbered 1 to 26 with no gap.
 
 ## Publications outside the 37
@@ -81,5 +81,5 @@ Other family members seen but not read: US11720613B2, US12013887B2, US12158907B1
 ## Where things are
 
 - One report for each publication: `patents/<number>.md`. Row-level data: `ledger/<number>/`. Recalculation: `calc/<number>.py`.
-- Merged ledgers: [CLAIMS.csv](CLAIMS.csv), [FIGURES.csv](FIGURES.csv), [VERIFICATION.csv](VERIFICATION.csv).
+- Merged ledgers: [Claims](exports/README.md#claims), [Figures](exports/README.md#figures), [Verification](exports/README.md#verification).
 - Page images sit in the session's scratch folder. `tools/fetch_depatis.py` and `tools/build_corpus.py` rebuild them.

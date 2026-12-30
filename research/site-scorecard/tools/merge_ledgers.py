@@ -1,11 +1,15 @@
 """Merge the per-publication ledgers into CLAIMS.csv, FIGURES.csv and VERIFICATION.csv, and print the totals."""
 import csv
+import io
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import parts
 SETS = {
     "CLAIMS.csv": ("claims", ["publication", "uid", "entry", "claim_number", "kind", "parents", "required_elements", "scoring_implications", "scorecard_relationship", "figures_equations", "page_ref", "status", "notes"]),
     "FIGURES.csv": ("figures", ["publication", "uid", "figure", "sheet", "pdf_page", "components_labels", "inputs_outputs", "sequence", "decisions", "values", "description_relation", "claims_relation", "ambiguities", "status"]),
@@ -15,7 +19,7 @@ SETS = {
 
 def rows(pub, name):
     path = ROOT / "ledger" / pub / f"{name}.jsonl"
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()] if path.exists() else []
+    return [json.loads(line) for line in parts.read(path).splitlines() if line.strip()]
 
 
 def flat(value):
@@ -31,20 +35,32 @@ def continuation_sheets(pub):
             yield {"uid": f"{pub}:sheet:{hit[1]}", "figure": "continued", "sheet": hit[1], "pdf_page": row["pdf_page"], "components_labels": row["content"], "description_relation": "continuation sheet, described in the row of the figure it continues", "status": row["status"]}
 
 
+def csv_row(values):
+    handle = io.StringIO(newline="")
+    csv.writer(handle, lineterminator="\n").writerow(values)
+    return handle.getvalue().encode("utf-8")
+
+
 pubs = sorted(p.name for p in (ROOT / "ledger").iterdir() if p.is_dir())
+index = ["# Research exports", "", "Each part includes its header. Read parts in order. To combine them, keep the first header only."]
 for target, (name, columns) in SETS.items():
-    count, states = 0, Counter()
-    with (ROOT / target).open("w", newline="", encoding="utf-8") as handle:
-        out = csv.writer(handle)
-        out.writerow(columns)
-        for pub in pubs:
-            extra = list(continuation_sheets(pub)) if name == "figures" else []
-            for row in rows(pub, name) + extra:
-                row["publication"] = pub
-                out.writerow([flat(row.get(column, "")) for column in columns])
-                count += 1
-                states[row.get("status")] += 1
+    states = Counter()
+    records = []
+    for pub in pubs:
+        extra = list(continuation_sheets(pub)) if name == "figures" else []
+        for row in rows(pub, name) + extra:
+            row["publication"] = pub
+            records.append(csv_row([flat(row.get(column, "")) for column in columns]))
+            states[row.get("status")] += 1
+    count = len(records)
+    files = parts.write(ROOT / "exports" / target, parts.chunks(records, csv_row(columns)))
+    index.extend(["", f"## {Path(target).stem.title()}", "", "| Part | First publication | Last publication | Rows |", "|---|---|---|---:|"])
+    for path in files:
+        with path.open(encoding="utf-8", newline="") as handle:
+            ids = [row["publication"] for row in csv.DictReader(handle)]
+        index.append(f"| [{path.name}]({path.name}) | {ids[0]} | {ids[-1]} | {len(ids)} |")
     print(target, count, dict(states))
+(ROOT / "exports" / "README.md").write_text("\n".join(index) + "\n", encoding="utf-8")
 for name in ("equations", "examples", "issues"):
     found = [row for pub in pubs for row in rows(pub, name)]
     key = {"equations": "status", "examples": "match", "issues": "type"}[name]

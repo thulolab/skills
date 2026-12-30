@@ -10,6 +10,8 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import parts
 WORK = Path("/private/tmp/claude-501/s/806894080661/scratchpad")
 STATUS = {"verified_original", "verified_html", "translation_dependent", "ocr_dependent", "ambiguous_original", "missing", "unverified"}
 FIELDS = {
@@ -26,11 +28,11 @@ HEADINGS = ["## 1. Identity", "## 2. Purpose", "## 3. Algorithms", "## 4. Claims
 
 def load(pub, name, fail):
     path = ROOT / "ledger" / pub / f"{name}.jsonl"
-    if not path.exists():
+    if not parts.files(path):
         fail(f"{name}.jsonl is missing")
         return []
     rows = []
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for number, line in enumerate(parts.read(path).splitlines(), 1):
         if not line.strip():
             continue
         try:

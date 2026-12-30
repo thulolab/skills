@@ -3,6 +3,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import parts
 KINDS = {"e": "equations", "i": "issues", "x": "examples", "f": "figures", "c": "claims", "p": "pages"}
 
 
@@ -10,12 +12,12 @@ def apply_rows(rows):
     for uid, change in rows.items():
         publication, tail = uid.rsplit("-", 1)
         path = ROOT / "ledger" / publication / f"{KINDS[tail[0]]}.jsonl"
-        lines = [json.loads(line) for line in path.read_text().splitlines()]
+        lines = [json.loads(line) for line in parts.read(path).splitlines()]
         hits = [row for row in lines if row["uid"] == uid]
         if len(hits) != 1:
             sys.exit(f"{uid}: expected one row, found {len(hits)}")
         hits[0].update(change)
-        path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in lines))
+        parts.write_lines(path, "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in lines))
 
 
 def apply_text(edits):

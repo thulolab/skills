@@ -1,0 +1,102 @@
+publication,pdf_page,printed_ref,content,opened_image,zoomed,text_compared,status,notes
+US12783591B1,35,cols 9-10,"Industry Rank object, earlier patent quotations, Q(w,x,y,z) and AX to DX samples, Cholti glyphs",True,False,False,verified_original,
+US12783591B1,36,cols 11-12,"Quoted pipeline: organizing environment, AX BX CX DX analysis, result limits 1,024 to 10,000, Site rank as sum of Top n, Top 32 basis",True,False,False,verified_original,
+US12783591B1,37,cols 13-14,"W_Rank Basis table by page rank 0 to 10, search limits, Q(x,y,z), geodata and corporate multipliers, lower limit rule, American Civil War example",True,True,False,verified_original,W_Rank table re-rendered at 300 dpi; W_Rank table re-rendered at 300 dpi
+US12783591B1,38,cols 15-16,"Q(x) counter rule, Hot algorithm (x,y,z), Cold algorithm (w,x,y,z), 0.01 to 1.00 filter, Codex patent quotes and definitions",True,False,False,verified_original,
+US12783591B1,39,cols 17-18,"Glyph and Super Glyph definitions, Mass levels A to E with result counts, six significant difference levels with factorial formulas, partition definitions",True,True,True,verified_original,formulas zoomed later; level formulas and Mass list re-rendered at 300 dpi; level formulas and Mass list re-rendered at 300 dpi
+US12783591B1,40,cols 19-20,"Hot and cold, set association, relevancy and likelihood analysis steps, cherry picking, quoted claims of 8,868,535",True,False,False,verified_original,
+US12783591B1,41,cols 21-22,"More quoted claims, Site Rank definition, AX mass table a to i with Logic_N_Basis values",True,True,True,verified_original,Ax mass table re-rendered at 250 dpi; Ax mass table re-rendered at 250 dpi
+US12783591B1,42,cols 23-24,"BX, CX, DX mass tables with 1 to 5 independent variables, Industry_ID example, fuzzy supersite text",True,True,True,verified_original,"Bx, Cx, Dx tables re-rendered at 250 dpi; Bx, Cx, Dx tables re-rendered at 250 dpi"
+US12783591B1,43,cols 25-26,"Term definitions, Optimizer pipeline, shopping cart, evolving fuzzy system quotation, metadata",True,False,False,verified_original,
+US12783591B1,44,cols 27-28,"Advertisement subsystem, quoted 7,809,659 claim text, pyramid layers with estimated matches, CORE list sizes, six signature variables",True,True,False,verified_original,"pyramid layer counts re-rendered at 300 dpi: 1010, 106, 104, 102 have no superscript; pyramid layer counts re-rendered at 300 dpi: 1010, 106, 104, 102 have no superscript"
+US12783591B1,45,cols 29-30,"Quoted 8,386,456 claim, P(Q) and P(~Q) redundancy, [BX] and [CX] samples conditional probabilities",True,False,False,verified_original,
+US12783591B1,46,cols 31-32,"P(((Q+|A)|B)|C), raw keyword value 0 to 15, 16/802,526 method steps, [AX][BX][CX] with environment sizes",True,False,False,verified_original,
+US12783591B1,47,cols 33-34,"[DX][EX] samples, nested probabilities, simple/hybrid/complex layers, culling rules",True,False,False,verified_original,
+US12783591B1,48,cols 35-36,"Commercial geospatial example, first preferred embodiment, Rules 1 to 17 including response time shares",True,False,False,verified_original,
+US12783591B1,49,cols 37-38,"Rules 18 to 38: environment definitions, natural variant thresholds, sqrt samples, 80/90/95 percent thresholds",True,False,False,verified_original,
+US12783591B1,50,cols 39-40,"Rules 38 to 60: notifications, size tables by searchable environment, quality partition cutoffs",True,True,False,verified_original,Rule 43 re-rendered at 250 dpi: prints 210; Rule 43 re-rendered at 250 dpi: prints 210
+US12783591B1,51,cols 41-42,"Rules 60 to 82: market value to quality partition, count distinct Super Site >6, W_RANK, W_CHANGE, figure list",True,False,False,verified_original,
+US12783591B1,52,cols 43-44,"FIG. 26 listing, figure descriptions for FIGS. 1 to 5",True,False,False,verified_original,
+US12783591B1,53,cols 45-46,"Scripted algorithm 630, FIGS. 6 to 12 descriptions including crawl, hyperlink counting, quality partition steps",True,False,False,verified_original,
+US12783591B1,54,cols 47-48,"FIGS. 12 to 17 descriptions, navigational and data mining nodes, link database, P(Q) to P(Q+)",True,False,False,verified_original,
+US12783591B1,55,cols 49-50,"FIGS. 17 to 21 descriptions, VVV layers, simplified SQRT samples",True,False,False,verified_original,
+US12783591B1,56,cols 51-52,"FIGS. 21 to 25 descriptions, WOW scripts",True,False,False,verified_original,
+US12783591B1,57,cols 53-54,"FIG. 25 and 26 descriptions, P(~Q) process, Cherry Picking, monitor and reactive modes",True,False,False,verified_original,
+US12783591B1,58,cols 55-56,"Proactive and dialogue modes, expert system Rules 101 to 115",True,False,False,verified_original,
+US12783591B1,59,cols 57-58,"Rules 116 to 131: AY/BY scripts, P(Q|R), top n limits, factorial reductions for n=100",True,True,True,verified_original,Rules 128 and 129 re-rendered at 250 dpi; Rules 128 and 129 re-rendered at 250 dpi
+US12783591B1,60,cols 59-60,"Rules 132 to 139, list of elements 100 to 270",True,False,False,verified_original,
+US12783591B1,61,cols 61-62,"List of elements 275 to 950, claim 1 first part",True,False,True,verified_original,
+US12783591B1,62,cols 63-64,"Claim 1 remainder, claims 2 to 6, start of 7",True,False,True,verified_original,
+US12783591B1,63,cols 65-66,"Claim 7 remainder, claims 8 to 12",True,False,True,verified_original,
+US12783591B1,64,cols 67-68,"Claims 13 to 20, end of specification",True,False,True,verified_original,
+US12792646B1,1,Front page,"Bibliography: patent 12,792,646 B1 of 10 Nov 2026, appl. 19/086,936 filed 21 Mar 2025, provisional 63/722,239 of 19 Nov 2024, eight inventors, first cited references, abstract, FIG. 3 thumbnail",True,False,False,verified_original,
+US12792646B1,2,Page 2 references,"Remaining US patent references and two non-patent papers, examiner marks",True,False,False,verified_original,
+US12792646B1,3,Sheet 1 of 8,FIG. 1 environment with modification engine 160 split into schema engine 161 and engine 162,True,False,False,verified_original,
+US12792646B1,4,Sheet 2 of 8,"FIG. 2 training data normalization, segmentation and indexing",True,False,False,verified_original,
+US12792646B1,5,Sheet 3 of 8,FIG. 3 match decision with refrain branch and schema selection,True,False,False,verified_original,
+US12792646B1,6,Sheet 4 of 8,FIG. 4 edit distance procedure and threshold,True,False,False,verified_original,
+US12792646B1,7,Sheet 5 of 8,FIG. 5 two schemas with opposite source type priority and fallback,True,False,False,verified_original,
+US12792646B1,8,Sheet 6 of 8,FIG. 6A quotes request answered with a code repository link and a complaint,True,False,False,verified_original,
+US12792646B1,9,Sheet 7 of 8,FIG. 6B same request answered with a literary work link,True,False,False,verified_original,
+US12792646B1,10,Sheet 8 of 8,"FIG. 7 computing device, rotated drawing",True,False,False,verified_original,
+US12792646B1,11,cols 1-2,"Background with Einstein quotes example, summary, schema prioritization, code versus factual query, Hamlet example",True,False,False,verified_original,
+US12792646B1,12,cols 3-4,"Word cloud and voice versus text variants, drawing list, FIG. 1 client device",True,False,False,verified_original,
+US12792646B1,13,cols 5-6,"Rendering, context and implied input engines, engines of system 120",True,False,False,verified_original,
+US12792646B1,14,cols 7-8,"Databases, model types, overall flow, schema factors (request, content, metadata), start of FIG. 2 text",True,False,False,verified_original,
+US12792646B1,15,cols 9-10,"Normalization, data kinds, word boundaries, segment length, six-word example, index metadata",True,False,False,verified_original,
+US12792646B1,16,cols 11-12,"Bloom filter and hash alternatives, generation, matching, schema selection at blocks 356 to 362",True,False,True,verified_original,Opt-out phrase checked against text.md
+US12792646B1,17,cols 13-14,"Modify and render, refrain branch, FIG. 4 normalization, comparison, edit distance, first worked example",True,False,False,verified_original,
+US12792646B1,18,cols 15-16,"Second worked example, tunable threshold, hash limits, FIG. 5 schema choice by request type and content type",True,True,True,verified_original,Column 15 zoomed at 300 dpi; 0.0375 located in text.md
+US12792646B1,19,cols 17-18,"Schema by content type and by metadata (API, device, interface), first and second schema priority and fallback",True,False,False,verified_original,
+US12792646B1,20,cols 19-20,"Schema authorship (developer, heuristic, third party), extra types, per-segment schemas, other modifications, FIG. 6A walkthrough",True,False,False,verified_original,
+US12792646B1,21,cols 21-22,"FIG. 6B walkthrough, FIG. 7 hardware, privacy controls",True,False,False,verified_original,
+US12792646B1,22,cols 23-24,"Statement implementations: system form, request type schemas and priority orders, content type schemas",True,False,False,verified_original,
+US12792646B1,23,cols 25-26,"Statement implementations: content type and metadata schemas, normalization and segmentation of training data",True,False,False,verified_original,
+US12792646B1,24,cols 27-28,"Statement implementations: edit distance as a function of edits and length, hashing, rendering, boilerplate, start of claim 1",True,False,False,verified_original,
+US12792646B1,25,cols 29-30,Claims 1 (end) to 7 and claim 8 (start),True,False,True,verified_original,"Claims compared with claims.json, no differences seen"
+US12792646B1,26,cols 31-32,Claims 8 (end) to 14 and claim 15 (start),True,False,True,verified_original,"Claims compared with claims.json, no differences seen"
+US12792646B1,27,cols 33-34,Claim 15 (end) to claim 20,True,False,True,verified_original,"Claims compared with claims.json, no differences seen"
+US20120117061A1,1,Front page,"Bibliography: Domain Expertise Determination, White, Dumais, Teevan, Microsoft, filed 2012-01-16 as continuation of 12/246,046 (US 8,122,021), abstract, cover copy of FIG. 1",True,False,False,verified_original,"Drawing or cover, legible at full size"
+US20120117061A1,2,Sheet 1 of 3,FIG. 1 system 100 components 102 to 118,True,False,False,verified_original,"Drawing or cover, legible at full size"
+US20120117061A1,3,Sheet 2 of 3,FIG. 2 process 200 search using expertise level,True,False,False,verified_original,"Drawing or cover, legible at full size"
+US20120117061A1,4,Sheet 3 of 3,FIG. 3 process 300 browsing with session log and branchiness,True,False,False,verified_original,"Drawing or cover, legible at full size"
+US20120117061A1,5,p. 1 [0001]-[0017],"Cross reference, background physician versus patient, summary, behaviour of experts and novices, ranking direction, permissions, meaning of technical domain",True,False,True,verified_original,Read on image; text.md consulted for spelling and paragraph order only
+US20120117061A1,6,p. 2 [0017]-[0030],"Domain examples, web browser definition, media boilerplate, FIG. 1 overview, expert or non expert or continuum, ways to use the level",True,False,True,verified_original,Read on image; text.md consulted for spelling and paragraph order only
+US20120117061A1,7,p. 3 [0030]-[0044],"Monitor system modes, per domain levels, cinnamon and Mars examples, storing levels, query lexicon, ALS versus Lou Gehrig",True,False,True,verified_original,Read on image; text.md consulted for spelling and paragraph order only
+US20120117061A1,8,p. 4 [0044]-[0058],"Lexicon ratings combined by average or maximum, branchiness, 30 minute session definition, site choice signals, expert site database",True,False,True,verified_original,Read on image; text.md consulted for spelling and paragraph order only
+US20120117061A1,9,p. 5 [0058]-[0075],"Site rating by visitors, keywords, links, static or dynamic, page to second level domain granularity, permissions, FIG. 2 overview",True,False,True,verified_original,Read on image; text.md consulted for spelling and paragraph order only
+US20120117061A1,10,p. 6 [0075]-[0091],"Lexicon phrase rating, result sorting, query rewriting, storing and updating with exponentially weighted moving average, FIG. 3 overview",True,False,True,verified_original,Read on image; text.md consulted for spelling and paragraph order only
+US20120117061A1,11,"p. 7 [0091]-[0106], claim 1 start","FIG. 3 walkthrough, bookmark versus results, keyword and database site ratings, branchiness, session length, claim 1 first part",True,False,True,verified_original,Claims compared with claims.json
+US20120117061A1,12,p. 8 claims 1-20,Claim 1 end and claims 2 to 20,True,False,True,verified_original,Claims compared with claims.json
+US20130046584A1,1,front page,"Front page: title Page Reporting, inventors, BrightEdge assignee, application 13/587,455 filed Aug 16 2012, provisional 61/524,253 (Aug 16 2011), classes, abstract, representative drawing (FIG. 1 network)",True,False,False,verified_original,cover read on page image
+US20130046584A1,2,Sheet 1 of 30,"FIG. 1 block diagram: Group Engine 140, Correlator 130, Web Server 110, Deep Engine Index 120 around Network 150",True,False,False,verified_original,drawing sheet read on page image
+US20130046584A1,3,Sheet 2 of 30,"FIG. 2 five step flow, steps 200 to 240, with the typo Optomize in step 240",True,False,False,verified_original,drawing sheet read on page image
+US20130046584A1,4,Sheet 3 of 30,"FIG. 3 page trend stacked bars for positions 1-30 and latest period counts 66, 4, 2, 107",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,5,Sheet 4 of 30,"FIG. 4 keyword and page combination report, counts 66, 4, 2, 97, All Pages selected",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,6,Sheet 5 of 30,"FIG. 5 unique keyword rank report, counts 66, 4, 2, 107, week versus week date fields",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,7,Sheet 6 of 30,"FIG. 6 page details table: 15 URL rows with keyword counts by position band and change, Show filter dropdown of 13 options, 986 entries",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,8,Sheet 7 of 30,"FIG. 7 All Page Types view: Sports, Kitchen, Gardening, Baby rows with counts and up and down deltas",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,9,Sheet 8 of 30,"FIG. 8 Sports page type selected: counts 25, 18, 22, 92 with deltas",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,10,Sheet 9 of 30,FIG. 9 Page Types Setup menu with two setup links: closed loop analytics and page reporting,True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,11,Sheet 10 of 30,"FIG. 10 Create Page Type step 1 of 2: unique name of at most 50 characters, value Kitchen",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,12,Sheet 11 of 30,FIG. 11 step 2: manual page URL entry rows and collapsed Add Page Rules; header still says Step 1 Of 2,True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,13,Sheet 12 of 30,"FIG. 12 URL pattern rules: Contains include rule (required), optional exclude rule, case sensitivity radio",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,14,Sheet 13 of 30,FIG. 13 Page Types explanation text: custom types as a reporting dimension for goal conversion,True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,15,Sheet 14 of 30,"FIG. 14 Edit Page Type Kitchen: URL list with Date Added, 14 of 55 entries shown",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,16,Sheet 15 of 30,"FIG. 15 Top 25 Pages To Focus On by search volume: six rows with volume, page authority, rank, keywords, recommendation count",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,17,Sheet 16 of 30,"FIG. 16 focus sort menu: by Revenue, Traffic Visits, Search Volume, Page Authority",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,18,Sheet 17 of 30,FIG. 17 View All Pages for NBA Athletes: same URLs as FIG. 15 with different volume and authority values,True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,19,Sheet 18 of 30,"FIG. 17A expanded page row: three prioritized target keywords, managed flag, volume and rank, set by system",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,20,Sheet 19 of 30,"FIG. 18 recommendation distribution pie, issue type tiles, one High impact title recommendation, Assign Selected As Task",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,21,Sheet 20 of 30,"FIG. 19 recommendation list of five rows with High, Medium, Low impact levels",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,22,Sheet 21 of 30,"FIG. 20 View All Pages table, same values as FIG. 17",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,23,Sheet 22 of 30,"FIG. 21 single page recommendations by category with impact bars, Unassigned status, Dismiss and Take Action",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,24,Sheet 23 of 30,FIG. 22 on-page recommendations for title and meta description with current page profile and replacement text box,True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,25,Sheet 24 of 30,FIG. 23 same screen with full meta description and replacement meta description box,True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,26,Sheet 25 of 30,"FIG. 24 top 10 ranking pages popup for primary keyword with ranks 1 to 3, URLs and titles",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,27,Sheet 26 of 30,"FIG. 25 internal link Quick Wins: eight linking pages by authority, anchor text, keyword flag No, 38 entries",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,28,Sheet 27 of 30,FIG. 26 competitive overview: my page at rank 17 against ten ranking pages over nine signals,True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,29,Sheet 28 of 30,FIG. 27 competitive details: on-page fields of my page and ranks 1 and 2,True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,30,Sheet 29 of 30,"FIG. 28 extended comparison: on-page, internal links, off-page and social rows",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,31,Sheet 30 of 30,"FIG. 29 method flow steps 302 to 310: audit, determine, provide, assign task, implement in CMS",True,True,False,verified_original,drawing sheet read on page image and on a rotated 300 dpi render
+US20130046584A1,32,"printed page 1, col. 1-2","[0001]-[0019]: priority claim, background (scale of pages and keywords), summary, list of drawings, start of channels list",True,False,False,verified_original,read on page image

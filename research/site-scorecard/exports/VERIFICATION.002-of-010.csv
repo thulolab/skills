@@ -1,0 +1,122 @@
+publication,pdf_page,printed_ref,content,opened_image,zoomed,text_compared,status,notes
+US10055467B1,3,Sheet 1 of 6,FIG. 1 search system with client device and score modification engine.,True,False,True,verified_original,
+US10055467B1,4,Sheet 2 of 6,FIG. 2 five step flow 202 to 210.,True,False,True,verified_original,
+US10055467B1,5,Sheet 3 of 6,FIG. 3 repeat click fraction flow 302 to 308.,True,False,True,verified_original,
+US10055467B1,6,Sheet 4 of 6,FIG. 4 deliberate visit flow 402 to 408.,True,False,True,verified_original,
+US10055467B1,7,Sheet 5 of 6,FIG. 5 duration and query metric flow 502 to 506.,True,False,True,verified_original,
+US10055467B1,8,Sheet 6 of 6,FIG. 6 navigational and two threshold decision flow 602 to 612.,True,False,True,verified_original,
+US10055467B1,9,cols 1-2,"Cross reference, background, summary of adjustment method, navigational bypass, stacked f1 and f2 (with f3).",True,True,True,verified_original,
+US10055467B1,10,cols 3-4,"Summary of f3, smoothing g, unique and repeat clicks, RCF, M_RCF, deliberate visits, DVF, four combination formulas.",True,True,True,verified_original,
+US10055467B1,11,cols 5-6,"Summary of average duration, group-specific query metric GS, M with surface sigmoid, advantages, drawing list, system description.",True,True,True,verified_original,
+US10055467B1,12,cols 7-8,"Group definitions, FIG. 2 steps, unique click counting and click criteria including minimum viewing time.",True,False,True,verified_original,
+US10055467B1,13,cols 9-10,"Repeat click rules, session criterion, RCF, sigmoid base values, FIG. 4 deliberate visits, DVF, mean combination.",True,True,True,verified_original,
+US10055467B1,14,cols 11-12,"DVF range, other combinations, weighted and protected forms, FIG. 5 duration cap values, GS constants a, b, c, protection factor and M.",True,True,True,verified_original,
+US10055467B1,15,cols 13-14,"FIG. 6 navigational test with URL term example, threshold examples 0.65 and 10, f1, f2, g, fallback.",True,True,True,verified_original,
+US10055467B1,16,cols 15-16,"Hardware, interaction, client server and scope boilerplate only; no scoring content.",True,False,True,verified_original,Read in full.
+US10055467B1,17,cols 17-18,"Claims 1 to 5 (system), claim 6 and start of 7 (method), with stacked f1, f2 and the g definition mixing f1 and f3.",True,True,True,verified_original,
+US10055467B1,18,cols 19-20,"Rest of claim 7, claims 8 to 10 (method), claim 11 and claims 12 to 14 (medium), with repeated formulas.",True,False,True,verified_original,
+US10055467B1,19,cols 21-22,"Claim 15 only, the medium smoothing function, and end mark.",True,True,True,verified_original,
+US10146876B2,1,Cover,"Bibliographic data: Rama et al., iQuanti, appl. 14/709,631 filed May 12 2015, prior publication US 2016/0335354 A1, 428 day term adjustment, cited US documents, abstract, representative FIG. 9A, 19 claims and 13 sheets",True,False,False,verified_original,
+US10146876B2,2,Sheet 1 of 13,"FIG. 1 method flowchart, steps 102 to 112",True,False,False,verified_original,
+US10146876B2,3,Sheet 2 of 13,"FIG. 2 flow from four variable groups through scoring, correlation, probability curve, change calculation and prediction (202 to 224)",True,False,False,verified_original,
+US10146876B2,4,Sheet 3 of 13,FIG. 3 scatter of average predicted probability against organic ranking 0 to 50,True,True,False,verified_original,Y axis labels skip 0.27 on evenly spaced gridlines
+US10146876B2,5,Sheet 4 of 13,"FIG. 4 hardware system 400 with computing device, internet and two search engines",True,False,False,verified_original,
+US10146876B2,6,Sheet 5 of 13,"FIG. 5 pizza search results X, Y, U, Z feeding statistical model and simulation interface",True,False,False,verified_original,
+US10146876B2,7,Sheet 6 of 13,FIG. 6 empty subject table headings 606 to 618 with Add New Subject,True,False,False,verified_original,
+US10146876B2,8,Sheet 7 of 13,"FIG. 7 new subject dialog with theme selection and edit, delete, report menu",True,False,False,verified_original,
+US10146876B2,9,Sheet 8 of 13,"FIG. 8 subject table with current and what if score, rank, traffic, conversion",True,True,False,verified_original,
+US10146876B2,10,Sheet 9 of 13,FIG. 9A on-page density table with competitor density popup,True,True,False,verified_original,
+US10146876B2,11,Sheet 10 of 13,"FIG. 9B off-page tab column headings only, no data rows",True,False,False,verified_original,
+US10146876B2,12,Sheet 11 of 13,"FIG. 9C technical tab: page size, site map, robot.txt with current, industry standard, target",True,True,False,verified_original,
+US10146876B2,13,Sheet 12 of 13,FIG. 9D social tab: six engagement counts with targets,True,True,False,ambiguous_original,Comments current value and tweets target are illegible at native 300 dpi
+US10146876B2,14,Sheet 13 of 13,FIG. 9E summary of current and new category scores,True,False,False,verified_original,
+US10146876B2,15,cols 1-2,"Field, background on SEO variables and social signals, summary including variable lists and historical data model",True,False,False,verified_original,
+US10146876B2,16,cols 3-4,"Summary continued, brief description of drawings, start of detailed description with variable definitions",True,False,False,verified_original,
+US10146876B2,17,cols 5-6,"Steps 106 to 112, individual, category and competition scoring, statistical model, FIG. 2 to FIG. 4 description",True,False,False,verified_original,
+US10146876B2,18,cols 7-8,"FIG. 5 worked example (234 to 360, rank 32 to 30), FIG. 6 to FIG. 9E descriptions",True,False,False,verified_original,
+US10146876B2,19,cols 9-10,End of description and claims 1 to 18 (claim 18 continues),True,False,True,verified_original,
+US10146876B2,20,col 11,End of claim 18 and claim 19,True,False,True,verified_original,
+US10970294B2,1,front page,"Title, Siteimprove A/S, inventor Jamshidi, appl 16/866219 filed 2020-05-04, pub US 2020/0394200 A1, continuation chain, abstract, 24 claims 38 sheets, representative drawing (FIG. 13 excerpt)",True,False,False,verified_original,
+US10970294B2,2,page 2,"Continuation of 16/124145 (2018-09-06), provisionals 62/570653 and 62/555015, further Int. Cl., cited US documents and other publications",True,False,False,verified_original,citation page
+US10970294B2,3,Sheet 1 of 38,"FIG. 1 SEO score dashboard: 62/100, +0.8, Technical 87, Content 45, Usability 62, issue gains +3.8p +2.1p +1.2p, trend Dec to May",True,False,False,verified_original,
+US10970294B2,4,Sheet 2 of 38,"FIG. 2 generic scoring tree with Boolean 0|1 sub-characteristics, child mean times weight, sums and weighted parent formula",True,False,False,verified_original,
+US10970294B2,5,Sheet 3 of 38,"FIG. 3 SEO node fed by Content SEO Best Practices, External, Technical SEO",True,False,False,verified_original,
+US10970294B2,6,Sheet 4 of 38,"FIG. 4 content tree: Quality 1 x 0.8, Usability 0.5 x 0.2, node 0.9",True,False,False,verified_original,
+US10970294B2,7,Sheet 5 of 38,"FIG. 5 external tree: Links 0 x 0.7, .EDU 1 x 0.3, node 0.3",True,False,False,verified_original,
+US10970294B2,8,Sheet 6 of 38,"FIG. 6 technical tree: Server 0.25 x 0.6, Domain 1 x 0.4, node 0.55",True,False,False,verified_original,
+US10970294B2,9,Sheet 7 of 38,"FIG. 7 SEO rollup: 0.9x0.3, 0.3x0.2, 0.55x0.3, total 0.495, weights sum 0.8",True,False,False,verified_original,content weight 0.3 sits in a white patch box unlike the other weight cells
+US10970294B2,10,Sheet 8 of 38,"FIG. 8 DCI rollup: SEO 0.495x0.4, Accessibility 0.8x0.2, QA 0.9x0.4, DCI 0.718",True,False,False,verified_original,
+US10970294B2,11,Sheet 9 of 38,"FIG. 9 DCI table of weights 0.4 0.2 0.4 and weighted scores, final 0.718",True,False,False,verified_original,
+US10970294B2,12,Sheet 10 of 38,"FIG. 10A left half: navigation, DCI 86.0/100, QA 95.7/100, next-issue messages, 30 day visits 88,277",True,False,False,verified_original,
+US10970294B2,13,Sheet 11 of 38,"FIG. 10A continued: Accessibility 87.9, SEO 74.4, response panel, 43 active policies",True,False,False,verified_original,
+US10970294B2,14,Sheet 12 of 38,FIG. 10B DCI overview with sub-scores and ten ranked issues with points you can gain,True,False,False,verified_original,reference numerals 1004 and 1006 sit on swapped categories relative to FIG. 10A
+US10970294B2,15,Sheet 13 of 38,FIG. 10B continued: DCI progress chart 10/9 to 10/10/2017 and ten fixed issues with points already gained,True,False,False,verified_original,
+US10970294B2,16,Sheet 14 of 38,"FIG. 11A SEO overview: Technical 71.5, Content 75.1, User Experience 85.5, Mobile 74.5, SEO 74.4, five issues with difficulty dots and gains",True,True,False,verified_original,difficulty dots zoomed: boldness marks the level
+US10970294B2,17,Sheet 15 of 38,"FIG. 11A continued: SEO progress chart, five fixed issues with points already gained, re-crawl button",True,False,False,verified_original,
+US10970294B2,18,Sheet 16 of 38,"FIG. 11B SEO score breakdown upper half: Content, Meta Content, Meta Descriptions, Meta Titles rows with scores",True,False,False,verified_original,
+US10970294B2,19,Sheet 17 of 38,"FIG. 11B continued: uniqueness, content quality, readability, freshness and link rows with scores",True,True,False,verified_original,trailing digits of six scores hidden under a black redaction box; leading values legible
+US10970294B2,20,Sheet 18 of 38,"FIG. 11C left half: SEO issues view, overall 74.42, technical 71.52, content 75.14, issue counts, sort options, issue names",True,False,False,verified_original,
+US10970294B2,21,Sheet 19 of 38,"FIG. 11C continued: user experience 85.45, mobile 74.5, occurrences, difficulty, category, points to gain and gained",True,True,False,verified_original,difficulty dots zoomed
+US10970294B2,22,Sheet 20 of 38,"FIG. 12A QA overview: Content Quality 90.7, Freshness 99.3, Security 100, User Experience 95.9, QA 95.7, five issues",True,False,False,verified_original,
+US10970294B2,23,Sheet 21 of 38,FIG. 12A continued: QA progress chart and five fixed issues with 7.00 to 3.50 points already gained,True,False,False,verified_original,
+US10970294B2,24,Sheet 22 of 38,"FIG. 12B QA breakdown upper half: Content Quality, Misspellings, Readability, Freshness rows and scores",True,False,False,verified_original,header strip blacked out
+US10970294B2,25,Sheet 23 of 38,"FIG. 12B continued: freshness, security, user experience, broken links, documents, image size, pages with broken links",True,False,False,verified_original,
+US10970294B2,26,Sheet 24 of 38,"FIG. 13A accessibility overview: four sub-scores, 87.9, conformance legend, editor tab, five issues with gains",True,False,False,verified_original,
+US10970294B2,27,Sheet 25 of 38,"FIG. 13A continued: progress chart, webmaster and developer role tabs, five fixed issues at 0.82 points",True,False,False,verified_original,
+US10970294B2,28,Sheet 26 of 38,"FIG. 13B accessibility score breakdown upper half: WCAG 2.0, errors, level A checks and scores",True,False,False,verified_original,
+US10970294B2,29,Sheet 27 of 38,"FIG. 13B continued: level A check names with scores, duplicated last row",True,False,False,verified_original,
+US10970294B2,30,Sheet 28 of 38,"FIG. 14A system: scoring system with scores, code and weights stores, network, website server, client devices",True,False,False,verified_original,
+US10970294B2,31,Sheet 29 of 38,FIG. 14B DCI service flow and table of qa node scores as comma decimals,True,False,False,verified_original,
+US10970294B2,32,Sheet 30 of 38,FIG. 14B continued: QA health score weight outline with readability formulas and thresholds,True,True,False,verified_original,zoomed to confirm Image Size (1) and Document Type (1) are printed without a decimal point
+US10970294B2,33,Sheet 31 of 38,FIG. 15A scoring method steps 1502 to 1528,True,False,False,verified_original,
+US10970294B2,34,Sheet 32 of 38,"FIG. 15B multi-site comparison, ranking, machine learning and suggested fixes steps 1552 to 1568",True,False,False,verified_original,
+US10970294B2,35,Sheet 33 of 38,"FIG. 16 QA weight tree with page level, links, images, documents, security, quality, freshness",True,False,False,verified_original,
+US10970294B2,36,Sheet 34 of 38,FIG. 17A technical SEO weight tree at 0.45 with all leaves,True,True,False,verified_original,zoomed both halves
+US10970294B2,37,Sheet 35 of 38,FIG. 17B content SEO weight tree at 0.25 with title and description length thresholds,True,True,False,verified_original,zoomed duplicate and basics branches
+US10970294B2,38,Sheet 36 of 38,"FIG. 17C user experience weight tree at 0.1: visuals 0.6, other 0.1, navigation 0.3",True,False,False,verified_original,
+US10970294B2,39,Sheet 37 of 38,FIG. 17D mobile node weight 0.15 with eight unweighted leaves,True,False,False,verified_original,
+US10970294B2,40,Sheet 38 of 38,FIG. 18 generic computing devices 1800 and 1850,True,False,False,verified_original,
+US10970294B2,41,cols 1-2,"cross-reference chain, background, summary: method, optional sub-score features, server system elements",True,False,False,verified_original,
+US10970294B2,42,cols 3-4,"summary: client GUI, float and Boolean base scores, DOM trees, database, ranking, fixes and improvements, sub-score definitions",True,False,False,verified_original,
+US10970294B2,43,cols 5-6,"advantages, brief description of FIGS 1 to 18, bounded scores for consistency",True,False,False,verified_original,
+US10970294B2,44,cols 7-8,"DCI concept, FIG 1 interface numerals 140 to 148, FIG 2 to 4 description, Boolean and numeric sub-characteristics",True,False,False,verified_original,text numerals for FIG. 1 differ from drawing; prints 140 where 100 is meant
+US10970294B2,45,cols 9-10,"FIG. 4 to 9 arithmetic in prose, weights need not sum to 1.0, DCI dashboard numerals, benchmark markers, 0 to 100 range",True,False,False,verified_original,
+US10970294B2,46,cols 11-12,"QA, SEO, accessibility definitions, Boolean versus percentage checks, SEO example weights 45 25 10 20 percent",True,False,False,verified_original,
+US10970294B2,47,cols 13-14,"difficulty ranking, breakdown UIs, QA example weights 35 10 45 10 percent, accessibility standards and errors versus warnings",True,False,False,verified_original,
+US10970294B2,48,cols 15-16,"accessibility weights 50 30 10 and code validation 10, page level weighting, role tabs, crawl, render, store and timestamp",True,False,False,verified_original,
+US10970294B2,49,cols 17-18,"FIG. 14B misspellings example, scoring steps, base level float or Boolean, points to gain and difficulty",True,False,False,verified_original,
+US10970294B2,50,cols 19-20,"ranking and machine learning, FIG. 16 and 17 hierarchies, normalized instance counts, computing device description",True,False,False,verified_original,
+US10970294B2,51,cols 21-22,computing device hardware boilerplate and software implementation statements,True,False,False,verified_original,
+US10970294B2,52,cols 23-24,"closing boilerplate, different order statement, claim 1 and claim 2",True,False,True,verified_original,claims compared with claims.json
+US10970294B2,53,cols 25-26,claims 3 to 10 and most of claim 11 including role subsets,True,False,True,verified_original,claims compared with claims.json
+US10970294B2,54,cols 27-28,"end of claim 11, claims 12 to 17, claim 18 first part",True,False,True,verified_original,claims compared with claims.json
+US10970294B2,55,cols 29-30,"end of claim 18, claims 19 to 24, end of document",True,False,True,verified_original,claims compared with claims.json; no certificate of correction in this file
+US11354342B2,1,cover,"Title, Google LLC, inventors Carbune and Gonnet Anders, appl. 16/608,628, PCT/US2018/056483 filed Oct 18 2018, 371 date Oct 25 2019, WO2020/081082, prior publication US 2020/0349181 A1, grant Jun 7 2022, PTA 239 days, abstract, 16 claims, 6 sheets, FIG. 5 as front figure",True,False,False,verified_original,
+US11354342B2,2,page 2,"Remaining classifications and cited references: patent documents and Yang (feature selection), Habibi (conversation recommendation), ISR and written opinion",True,False,False,verified_original,
+US11354342B2,3,Sheet 1 of 6,"FIG. 1 environment: client device 105, remote computer 110, user document database 140",True,False,False,verified_original,
+US11354342B2,4,Sheet 2 of 6,FIG. 2 assistant dialog with turns 201 to 204,True,False,False,verified_original,
+US11354342B2,5,Sheet 3 of 6,FIG. 3 search results page 300 with four references 301 to 304,True,False,False,verified_original,
+US11354342B2,6,Sheet 4 of 6,"FIG. 4 viewed and not viewed sets 400, 401a, 401b, 402a, 402b",True,False,False,verified_original,
+US11354342B2,7,Sheet 5 of 6,FIG. 5 flowchart steps 505 to 525,True,False,False,verified_original,
+US11354342B2,8,Sheet 6 of 6,"FIG. 6 computing device 610 and subsystems, drawn rotated",True,False,False,verified_original,
+US11354342B2,9,cols 1-2,"Background on redundant documents; Summary: score definition, model inputs, first and second sets, ranking and re-ranking",True,False,True,verified_original,
+US11354342B2,10,cols 3-4,"Summary continued: alternative representations, search results demotion and exclusion, assistant method, access method, TTS information element method",True,False,True,verified_original,
+US11354342B2,11,cols 5-6,"TTS method end, processors, brief description of drawings, start of detailed description of FIG. 1 and client device",True,False,True,verified_original,col 6 prints remote computer 1110 where 110 is meant
+US11354342B2,12,cols 7-8,"Assistant dialog sessions, audio redundancy rationale, search engine 120 scoring, FIG. 2 walkthrough",True,False,True,verified_original,
+US11354342B2,13,cols 9-10,"FIG. 3 search results, user document database 140, FIG. 4 set updates, per-session persistence, no score when nothing viewed, four document example",True,False,True,verified_original,
+US11354342B2,14,cols 11-12,"Four document example end, pair input <d1,d2>, training and labels, user rating collection, semantic vectors and autoencoder, curators",True,False,True,verified_original,col 12 lines 17-24 swap 402a and 402b against FIG. 4
+US11354342B2,15,cols 13-14,"n+m input layout with zero padding, re-ranking with prior scores, promotion, demotion and removal, FIG. 5 steps 505 to 515",True,True,True,verified_original,"col 14 line 5 prints Document 1l, a stray letter"
+US11354342B2,16,cols 15-16,"Score range 0.00 to 1.00, steps 520 and 525, adjusting search scores, error message information element example, FIG. 6 start",True,False,True,verified_original,col 16 line 47 says third document where the second is meant
+US11354342B2,17,cols 17-18,"FIG. 6 hardware, privacy controls, closing boilerplate, claim 1 start",True,False,True,verified_original,
+US11354342B2,18,cols 19-20,"Claim 1 end, claims 2 to 13 and claim 14 preamble",True,False,True,verified_original,
+US11354342B2,19,cols 21-22,"Claim 14 body, claims 15 and 16, end mark",True,False,True,verified_original,
+US11714871B2,1,cover,"Bibliography, priority RU2020142447, six cited references, abstract, FIG. 7 reproduced",True,False,False,verified_original,
+US11714871B2,2,Sheet 1 of 7,FIG. 1 system,True,False,False,verified_original,
+US11714871B2,3,Sheet 2 of 7,FIG. 2 result page with a cooking query,True,False,False,verified_original,
+US11714871B2,4,Sheet 3 of 7,FIG. 3 three routines and data packets,True,False,False,verified_original,
+US11714871B2,5,Sheet 4 of 7,FIG. 4 leave-one-out feature prediction and weights,True,False,False,verified_original,
+US11714871B2,6,Sheet 5 of 7,"FIG. 5 scatter, trend curve, point above the curve",True,False,False,verified_original,
+US11714871B2,7,Sheet 6 of 7,FIG. 6 point below the curve,True,False,False,verified_original,
+US11714871B2,8,Sheet 7 of 7,FIG. 7 method flowchart,True,False,False,verified_original,
+US11714871B2,9,cols 1-2,"Priority, field, background, two prior publications, summary start",True,False,False,verified_original,
+US11714871B2,10,cols 3-4,Summary embodiments with both formulas and visitors defined as monthly return rate,True,True,True,verified_original,

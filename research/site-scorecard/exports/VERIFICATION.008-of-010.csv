@@ -1,0 +1,103 @@
+publication,pdf_page,printed_ref,content,opened_image,zoomed,text_compared,status,notes
+US20260119564A1,25,Sheet 24 of 46,FIG. 10A desktop left rail of attraction themes beside ordinary results for Things to do in SF,True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,26,Sheet 25 of 46,"FIG. 10B Golden Gate Bridge theme selected: thematic cards, sub-query chips, one ordinary result",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,27,Sheet 26 of 46,"FIGS. 11A, 11B stripped screw themes as collapsible rows, collapsed and expanded",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,28,Sheet 27 of 46,"FIGS. 12A, 12B Moving to Denver page before and after selecting Neighborhoods",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,29,Sheet 28 of 46,"FIG. 13 credit card points: two theme groups, topics and card names, with cards and sub-query chips",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,30,Sheet 29 of 46,"FIG. 14A allergies page: informational block, category list 1431, theme list, ordinary results",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,31,Sheet 30 of 46,"FIG. 14B same page with Allergic reactions selected, empty thematic result boxes",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,32,Sheet 31 of 46,FIG. 15 wildfire causes page with overview block and theme list,True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,33,Sheet 32 of 46,FIG. 16 family vacation ideas: map image and place-name themes beside results,True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,34,Sheet 33 of 46,"FIG. 17 vegetarian meals query: burger image, theme list showing place names (apparently copied from FIG. 16), recipes",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,35,Sheet 34 of 46,FIG. 18 phone layout with dish-name theme buttons overlaid on an image,True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,36,Sheet 35 of 46,FIG. 19 sentence citing 100 web results with two underlined theme links,True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,37,Sheet 36 of 46,"FIGS. 20A, 20B theme list with per-theme article counts 2071 and the drill-down view",True,True,False,verified_original,Drawing sheet; text.md holds no drawing content to compare; article counts zoomed from DEPATISnet single page
+US20260119564A1,38,Sheet 37 of 46,"FIG. 21 industry filter chips, theme buttons and a Now showing results for line",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,39,Sheet 38 of 46,"FIG. 22 theme cards each with one lead passage, source and a count of more related results",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,40,Sheet 39 of 46,FIG. 23 More about rail with dated passage cards and ordinary result below,True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,41,Sheet 40 of 46,FIG. 24 six theme tiles above dated passage cards,True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,42,Sheet 41 of 46,"FIG. 25 Denver knowledge panel 2577, three theme cards with expand 2579 and search 2581 buttons",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,43,Sheet 42 of 46,FIG. 26 Sort by rail with Neighborhoods active and a breadcrumb heading,True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,44,Sheet 43 of 46,FIG. 27 themes labelled Result sorted by relevance with expand and search buttons (Denver chips inside a toothpaste page),True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,45,Sheet 44 of 46,FIG. 28A Highlight results that talk about: game-title themes,True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,46,Sheet 45 of 46,FIG. 28B deathcycle theme expanded to four dated source cards,True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,47,Sheet 46 of 46,"FIG. 29 flowchart 2900 with three steps 2902, 2904, 2906",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,48,"p. 1, [0001]-[0020]","Continuation statement, background, summary with method, apparatus and medium aspects, brief description of FIGS. 1A-1M",True,False,False,verified_original,
+US20260119564A1,49,"p. 2, [0021]-[0052]","Brief description of FIGS. 2-29; start of detailed description: top X selection, phrase by language model, ranking by prominence or relevance, ways of showing themes",True,False,False,verified_original,
+US20260119564A1,50,"p. 3, [0052]-[0058]","Selectable themes, second query and sub-themes, passage summaries with context inputs, clustering with centroid or similarity choice, system components",True,False,False,verified_original,
+US20260119564A1,51,"p. 4, [0058]-[0064]","Query handling, ranking signals, knowledge graph contrast, breadth value trigger and minimum theme count suppression, result selector",True,False,True,verified_original,text.md compared for [0063] only
+US20260119564A1,52,"p. 5, [0064]-[0072]","Top X values, theme generator, example theme lists, phrase length limit, theme ranker signals, mapping documents to themes",True,False,True,verified_original,text.md compared for [0064] only
+US20260119564A1,53,"p. 6, [0072]-[0079]","Document subsets per theme, multi-theme membership, display options, FIG. 1B-1C account, passage choice differing from snippet, suggested queries and answer module",True,False,True,verified_original,text.md compared for [0072] only
+US20260119564A1,54,"p. 7, [0079]-[0085]","Sub-query composition, recursive sub-themes, language model summaries, header-based summaries and header regularization, contextual inputs",True,False,False,verified_original,
+US20260119564A1,55,"p. 8, [0086]-[0093]","Index-time or query-time summaries, cluster result data with document IDs, centroid picks for 172-1 to 172-3, distinct document ranking, multimodal inputs",True,False,True,verified_original,text.md compared for [0088]-[0091]
+US20260119564A1,56,"p. 9, [0093]-[0101]","Image and video textual descriptions, FIGS. 1K-1M account, server hardware",True,False,False,verified_original,
+US20260119564A1,57,"p. 10, [0101]-[0110]","Client device, operating system, browser, FIGS. 2, 3A, 3B account with short and long theme phrases",True,False,False,verified_original,
+US20260119564A1,58,"p. 11, [0111]-[0120]","FIGS. 4A-8B account: interleaved themes, filters regenerating themes, menu object",True,False,False,verified_original,
+US20260119564A1,59,"p. 12, [0121]-[0128]","FIGS. 8C-11B account: pop-over menu, scroll-to-theme, More button, collapsible cards",True,False,False,verified_original,
+US20260119564A1,60,"p. 13, [0129]-[0138]","FIGS. 12A-17 account: theme lists, topic and product groups, map and image panels",True,False,False,verified_original,
+US20260119564A1,61,"p. 14, [0138]-[0145]","FIGS. 18-23 account: document counts per theme, top ranked result per card, filters",True,False,False,verified_original,
+US20260119564A1,62,"p. 15, [0145]-[0153]","FIGS. 23-29 account: single result for some themes, expand and in-theme search controls, flowchart operations",True,False,False,verified_original,
+US20260119564A1,63,"p. 16, [0154]-[0168]","Operation 2906 and numbered aspects for method and apparatus, including centroid and distinct-document ranking aspects",True,False,False,verified_original,
+US20260119564A1,64,"p. 17, [0169]-[0179] and claim 1","Remaining aspects, computing boilerplate, claim 1 up to the arrange step",True,False,True,verified_original,claims compared with claims.json
+US20260119564A1,65,"p. 18, claims 1-15","Claims 1 (end) to 15, with claims 6 and 14 printed as canceled",True,False,True,verified_original,claims compared with claims.json
+US20260119564A1,66,"p. 19, claims 15-22",Claims 15 (end) to 22 and end of publication; no correction or citation pages follow,True,False,True,verified_original,claims compared with claims.json
+US20260390542A1,1,Front page,"Bibliography: Google LLC, inventor Carver, appl. 19/226,838, filed 3 Jun 2025, published 3 Dec 2026, CPC codes, abstract, representative drawing (flow 300, blocks 352 to 364)",True,False,False,verified_original,
+US20260390542A1,2,Sheet 1 of 8,"FIG. 1 environment: client device 110, search systems 190, network 199, responsive content system 120 and its databases",True,False,False,verified_original,
+US20260390542A1,3,Sheet 2 of 8,"FIG. 2 method 200: normalize training data, find word boundary, fixed-length segment, index with source metadata",True,False,False,verified_original,
+US20260390542A1,4,Sheet 3 of 8,"FIG. 3 method 300: input, generate, match, choose source, modify, render",True,False,False,verified_original,
+US20260390542A1,5,Sheet 4 of 8,"FIG. 4 method 400: normalize response, word boundary, compare, count edits, divide, threshold, match 464",True,False,False,verified_original,
+US20260390542A1,6,Sheet 5 of 8,"FIG. 5 method 500: modify decision and four rules (omit, link, truncate, regenerate)",True,True,False,verified_original,"Zoomed at 250 dpi; block 558 reads omit, which conflicts with [0081]"
+US20260390542A1,7,Sheet 6 of 8,FIG. 6A: plane crash dialog where link 1 points to last year's crash and the user complains,True,False,False,verified_original,
+US20260390542A1,8,Sheet 7 of 8,FIG. 6B: same question answered with link 2 chosen from context,True,False,False,verified_original,
+US20260390542A1,9,Sheet 8 of 8,"FIG. 7 generic computing device 710, rotated drawing",True,False,False,verified_original,
+US20260390542A1,10,"p. 1, [0001] to start of [0006]","Background (citation rigidity, hobbyist blog versus authoritative paper example) and summary opening",True,False,False,verified_original,
+US20260390542A1,11,"p. 2, [0006] to [0013]","Quantum example, user documents, RAG queries, contextual relevance instruction, dialog context, pecuniary interest, metadata and search quality score inputs",True,False,True,verified_original,Compared [0011] to [0012] with text.md
+US20260390542A1,12,"p. 3, [0013] to [0024]","Obtaining source content, rule by source type, quality-threshold subset, request types, attribution model choice, drawing descriptions",True,False,False,verified_original,
+US20260390542A1,13,"p. 4, [0025] to [0033]","FIG. 1 client device, networks, input engines, context engine data",True,False,False,verified_original,
+US20260390542A1,14,"p. 5, [0033] to [0039]","Implied queries, engines and databases of system 120, start of model types",True,False,False,verified_original,
+US20260390542A1,15,"p. 6, [0039] to [0044]","Model families, overall flow, additional data kinds, training data normalization and word boundaries",True,False,False,verified_original,
+US20260390542A1,16,"p. 7, [0045] to [0052]","Fixed segment length, index with metadata, six-word prima facie example, Bloom filter and hash alternatives, offline and online processing",True,False,False,verified_original,
+US20260390542A1,17,"p. 8, [0052] to [0059]","Latency parallelism, method 300 input, generation, matching including a stray opt-out content phrase, model-based source choice",True,False,True,verified_original,Compared [0056] with text.md
+US20260390542A1,18,"p. 9, [0059] to [0066]","Highest-probability source, quality subset, modify, render (cites block 362), single-source skip, method 400 normalization",True,False,True,verified_original,Compared [0062] with text.md
+US20260390542A1,19,"p. 10, [0067] to [0076]","Edit distance definition, divisor, two 80-character worked examples, tunable threshold",True,True,True,verified_original,Zoomed at 300 dpi; [0071] to [0072] compared with text.md
+US20260390542A1,20,"p. 11, [0076] to [0082]","Hash limitation, method 500, source types, first and second rules (link, link plus license)",True,False,True,verified_original,Compared [0081] with text.md
+US20260390542A1,21,"p. 12, [0082] to [0088]","Truncation at N, regeneration choices, temperature and decoding changes, N and M banding with ellipsis variants",True,False,True,verified_original,"Compared [0083], [0084], [0088] with text.md"
+US20260390542A1,22,"p. 13, [0089] to [0093]",FIGS. 6A and 6B walkthrough of the plane crash dialog,True,False,False,verified_original,
+US20260390542A1,23,"p. 14, [0094] to [0104]","FIG. 7 hardware, privacy controls, start of statement-style implementations",True,False,False,verified_original,
+US20260390542A1,24,"p. 15, [0105] to [0121]","Statement implementations: user content, search, dialog, pecuniary interest, metadata, content retrieval, rules",True,False,False,verified_original,
+US20260390542A1,25,"p. 16, [0121] to [0132] and claim 1","Truncation, subset and context statements, model options, closing boilerplate, claim 1",True,False,True,verified_original,Claim 1 compared with claims.json
+US20260390542A1,26,"p. 17, claims 2 to 16",Dependent claims 2 to 15 and start of claim 16,True,False,True,verified_original,"Claims compared with claims.json, no differences seen"
+US20260390542A1,27,"p. 18, claims 16 to 20","Claims 16 to 18, independent method claim 19 and medium claim 20",True,False,True,verified_original,"Claims compared with claims.json, no differences seen"
+US7533092B2,1,cover,"Front page: Berkhin, Gyongyi, Pedersen; Yahoo!; appl 11/198,471 filed 2005-08-04, issued 2009-05-12; prior publication US 2006/0095416 A1; provisional 60/623,295; 323-day adjustment; abstract; representative FIG. 1",True,False,True,verified_original,
+US7533092B2,2,cover page 2,"Continued references: further US publications, spam and TrustRank literature, PCT search report citation",True,False,False,verified_original,
+US7533092B2,3,Sheet 1 of 3,"FIG. 1 network 10 with clients, user interface devices, Internet 40, servers",True,False,True,verified_original,
+US7533092B2,4,Sheet 2 of 3,"FIG. 2 client 120, content servers, search server 160 with spider, database cylinder (page index, web spam metric, seed set), search tool, seed set generator, spam detector",True,False,True,verified_original,
+US7533092B2,5,Sheet 3 of 3,"FIG. 3A simple spam farm and FIG. 3B farm with backlinks, each with target S, pages 1, 2, 3, m and a dashed outside inlink",True,False,True,verified_original,
+US7533092B2,6,cols 1-2,"Cross references, background on web spam and inlinks, summary: effective mass, two measures, seed set and outlink metric",True,False,True,verified_original,
+US7533092B2,7,cols 3-4,"Drawing list, definitions of PageRank, TrustRank, links, web site, spam farm; overview of effective mass and demotion; network",True,False,True,verified_original,
+US7533092B2,8,cols 5-6,"Client system and search server system description, introduction of link-based spam detector 180",True,False,True,verified_original,
+US7533092B2,9,cols 7-8,"Spam detector, seed set generator, TrustRank and teleportation, host and site graph variants, FIG. 3A and 3B, Equation 1 and variable definitions",True,True,True,verified_original,Equation 1 cropped from a 600 dpi render
+US7533092B2,10,cols 9-10,"PageRank p and TrustRank t, Equations 2 to 6, detection steps A to E with threshold eta, seed set features, Equation 7",True,True,True,verified_original,Equations 2 to 7 cropped from a 600 dpi render
+US7533092B2,11,cols 11-12,"Equation 7 variables, Inverse PageRank, human editor, seed steps A to E, claims 1 to 5 and start of claim 6",True,False,True,verified_original,
+US7533092B2,12,cols 13-14,"Rest of claim 6, claims 7 to 10, end mark",True,False,True,verified_original,
+US7562304B2,1,front page (54)-(57),"Bibliography: title, inventors Dixon and Pinckney, McAfee, appl 11/342,320 filed Jan 26 2006, granted Jul 14 2009, two provisionals (May 3 and Jun 16 2005), 332 day adjustment, terminal disclaimer, abstract, 47 claims and 30 sheets, representative drawing of a sign-on form popup 1100",True,False,False,verified_original,
+US7562304B2,2,Page 2 references cited,"Continuation of US and foreign patent citations (includes US 6,285,999 Page on p1), office action list in sibling applications 11/281,963 and 11/342,250 etc.",True,False,False,verified_original,
+US7562304B2,3,Sheet 1 of 30,"FIG. 1 architecture: clients, servers, reputation server and data, reputation service host modules, protection products",True,False,False,verified_original,
+US7562304B2,4,Sheet 2 of 30,"FIG. 2 user paths: address, search (results, recommend, sponsor), provide information, to site then related site",True,False,False,verified_original,
+US7562304B2,5,Sheet 3 of 30,"FIG. 3 client, reputation server and web server over a network",True,False,False,verified_original,
+US7562304B2,6,Sheet 4 of 30,"FIG. 4 internet request flow with reputation analysis, warning and restrict-access branches",True,False,False,verified_original,
+US7562304B2,7,Sheet 5 of 30,FIG. 5 information request flow with warning before providing information,True,False,False,verified_original,
+US7562304B2,8,Sheet 6 of 30,FIG. 6 browser screenshot with toolbar icon and status bar text Website Trusted,True,False,False,verified_original,
+US7562304B2,9,Sheet 7 of 30,"FIG. 7 InfiniTrust Report popup: go ahead and use this web site, OK and Options",True,False,False,verified_original,
+US7562304B2,10,Sheet 8 of 30,"FIG. 8 InfiniTrust Alert popup recommending against a program download, safe alternatives link, download anyway link",True,False,False,verified_original,
+US7562304B2,11,Sheet 9 of 30,FIG. 9 bingo site with an info bar saying InfiniTrust has restricted what this website can do,True,False,False,verified_original,
+US7562304B2,12,Sheet 10 of 30,FIG. 10 title bar badge: protected by InfiniTrust,True,False,False,verified_original,
+US7562304B2,13,Sheet 11 of 30,"FIG. 11 bank sign-on form with popup: we have analyzed it, safe to enter info into this form",True,False,False,verified_original,
+US7562304B2,14,Sheet 12 of 30,"FIG. 12 warning strongly recommending no submission, Cancel Submit, ignore and never-show options",True,False,False,verified_original,
+US7562304B2,15,Sheet 13 of 30,"FIG. 13 download warning: tests show the software contains adware, certified adware-free alternatives, download anyway",True,False,False,verified_original,
+US7562304B2,16,Sheet 14 of 30,"FIG. 14 site warning: tests show this site distributes adware, alternatives button, ignore and never-show",True,False,False,verified_original,
+US7562304B2,17,Sheet 15 of 30,"FIG. 15 decoy site warning: probably not where you intended to go, alternatives button",True,False,False,verified_original,
+US7562304B2,18,Sheet 16 of 30,"FIG. 16 shopping warning: unsafe to shop here, leave this site button",True,False,False,verified_original,
+US7562304B2,19,Sheet 17 of 30,FIG. 17 personal information misuse warning with leave site and get disposable email buttons,True,False,False,verified_original,
+US7562304B2,20,Sheet 18 of 30,"FIGS. 18, 19, 20 electronic commerce system, central processing and network facilities, link to computing services",True,False,False,verified_original,
+US7562304B2,21,Sheet 19 of 30,FIG. 21A select computing service loop with fourteen access and facilitation branches,True,False,False,verified_original,

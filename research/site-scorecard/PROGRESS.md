@@ -1,6 +1,6 @@
 # Progress checkpoint
 
-**The review is finished.** Start at [HANDOFF.md](HANDOFF.md). To confirm the state, run `python3 -I tools/check_pub.py`, which reports `problems 0` for all 37 publications. Assignments and rules are in [tools/READING-BRIEF.md](tools/READING-BRIEF.md).
+**The review is finished.** Start at [HANDOFF.md](HANDOFF.md). To confirm the state, run `python3 -IB tools/check_pub.py`, which reports `problems 0` for all 37 publications. Assignments and rules are in [tools/READING-BRIEF.md](tools/READING-BRIEF.md).
 
 ## State
 
@@ -9,16 +9,23 @@
 - First reading: one reader per batch, writing `ledger/<publication>/`, `calc/<publication>.py` and `patents/<publication>.md`. Complete.
 - Second reading: four new readers, writing `review/<publication>.jsonl`. Complete. Their corrections are in `review/applied/`.
 
+## Numbered files
+
+Read `claims.001-of-002.jsonl` and `claims.002-of-002.jsonl` as one ledger in that order. The same convention applies to reviews, generated Markdown tables and [CSV exports](exports/README.md). Keep the header once when combining CSV parts. Each part ends at a complete record.
+
+Run these commands from `research/site-scorecard/`. After adding a new ledger or review, run `python3 -IB tools/parts.py` before rebuilding. For corrections to existing ledgers use `tools/apply_review.py` with a corrections file keyed by row ID. Keep the numbered set complete. The readers reject a missing part or a mix of numbered and unnumbered files.
+
 ## Rerun the checks
 
 | Command | Proves |
 |---|---|
-| `python3 -I tools/check_pub.py` | Every page, claim and sheet has a row |
-| `python3 -I tools/audit_opened.py <transcript folder>` | Every page image was opened, from the session's own records |
+| `python3 -IB tools/test_parts.py` | Checks byte limits, record boundaries, missing parts, rewrites and reproducible CSV exports |
+| `python3 -IB tools/check_pub.py` | Every page, claim and sheet has a row |
+| `python3 -IB tools/audit_opened.py <transcript folder>` | Every page image was opened, from the session's own records |
 | `python3 -I calc/<publication>.py` | The recalculated numbers |
-| `python3 -I tools/merge_ledgers.py` | Rebuilds the three CSV files and prints the totals |
-| `python3 -I tools/build_reports.py <family file> <corpus folder>` | Rebuilds the generated tables |
-| `python3 -I tools/review_totals.py` | The second reading counts below |
+| `python3 -IB tools/merge_ledgers.py` | Rebuilds the CSV parts and index and prints the totals |
+| `python3 -IB tools/build_reports.py <family file> <corpus folder>` | Rebuilds the generated tables |
+| `python3 -IB tools/review_totals.py` | The second reading counts below |
 
 ## Batches
 

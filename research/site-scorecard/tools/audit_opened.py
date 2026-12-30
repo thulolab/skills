@@ -10,6 +10,8 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import parts
 WORK = Path("/private/tmp/claude-501/s/806894080661/scratchpad")
 opened = defaultdict(set)
 for transcript in Path(sys.argv[1]).glob("a*.output"):
@@ -38,7 +40,7 @@ total = seen = claimed = 0
 for folder in sorted((WORK / "pages").iterdir()):
     pub, pages = folder.name, {int(p.stem[2:]) for p in folder.glob("p-*.png")}
     ledger = ROOT / "ledger" / pub / "pages.jsonl"
-    rows = {json.loads(l)["pdf_page"] for l in ledger.read_text(encoding="utf-8").splitlines() if l.strip()} if ledger.exists() else set()
+    rows = {json.loads(l)["pdf_page"] for l in parts.read(ledger).splitlines() if l.strip()} if parts.files(ledger) else set()
     total, seen, claimed = total + len(pages), seen + len(pages & opened[pub]), claimed + len(rows)
     print(f"{pub}: pages {len(pages)}, image reads {len(pages & opened[pub])}, ledger rows {len(rows)}, claimed without a read {sorted(rows - opened[pub])}, never read {sorted(pages - opened[pub]) if len(opened[pub]) else 'all'}")
 print(f"TOTAL pages {total}, image reads {seen}, ledger rows {claimed}")

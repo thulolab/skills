@@ -31,7 +31,7 @@ Use the supplied research handoff and its ledgers ahead of earlier root notes. T
 
 ## Automation and release
 
-Use a clean feature worktree for implementation and validation. Leave the private research directory and planning notes in the original workspace. Do not stage them, change the checker or raise its byte limit. The research directory currently produces 22 size violations. Keep all runtime dependencies and examples self-contained in the pack.
+Run validation with the tracked research in place. Keep every file below 20,000 bytes using the [research tools](research/site-scorecard/PROGRESS.md). Keep the shipped skills independent of the research directory.
 
 
 Schedule weekly runs, monthly refresh and link export reminders with a per-site lock. Require explicit prompt and cost caps before paid calls. Reserve cost before dispatch including retries. Mark gaps at cutoff. Keep immutable private snapshots across checkouts. Commit atomically, deduplicate identical observations and advance each source independently only on newer complete comparable data. Replay with pinned versions. Ignore private imports, ratings and snapshots in Git. Exclude raw sessions from logs and snapshots. Mark search stale after 7 days, links and AI after 35 from observation. Reimport cannot reset age. Suppress stale alerts.

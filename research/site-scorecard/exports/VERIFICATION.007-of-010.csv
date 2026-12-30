@@ -1,0 +1,124 @@
+publication,pdf_page,printed_ref,content,opened_image,zoomed,text_compared,status,notes
+US20230394086A1,10,Sheet 9 of 14,FIG. 9 display generator showing results with weighted icon order.,True,False,False,verified_original,
+US20230394086A1,11,Sheet 10 of 14,FIG. 10 metadata generation flow 1002 to 1014.,True,False,False,verified_original,
+US20230394086A1,12,Sheet 11 of 14,FIG. 11 segment flow 1102 to 1112.,True,False,False,verified_original,
+US20230394086A1,13,Sheet 12 of 14,FIG. 12 query processing flow 1202 to 1214.,True,False,False,verified_original,
+US20230394086A1,14,Sheet 13 of 14,FIG. 13 translation flow 1302 to 1308.,True,False,False,verified_original,
+US20230394086A1,15,Sheet 14 of 14,FIG. 14 table of example emojis 1401 to 1415.,True,False,False,verified_original,
+US20230394086A1,16,page 1,"Background [0001], summary [0002] to [0009]: reactions, counts 6000 and 4000, comment mapping with weights 0.4 and 0.6, factors.",True,False,False,verified_original,
+US20230394086A1,17,page 2,"Summary [0009] to [0015]: closeness and statistical factors, portions, storage, query processing, ranking example, translation.",True,False,False,verified_original,
+US20230394086A1,18,page 3,"Summary [0015] to [0018] and drawing list [0019] to [0032]: per emoji weighting, scenes and genres, transitive closeness match.",True,False,False,verified_original,
+US20230394086A1,19,page 4,"Detailed description [0033] to [0042]: content definition, FIG. 1 and FIG. 2 walkthroughs.",True,False,False,verified_original,
+US20230394086A1,20,page 5,"[0042] to [0047]: fuzzy matching, ranking example, sum and normalize, FIG. 3 hardware.",True,False,False,verified_original,
+US20230394086A1,21,page 6,"[0047] to [0053]: client server options, I/O, FIG. 4, factors and statistics.",True,False,False,verified_original,
+US20230394086A1,22,page 7,"[0054] to [0060]: storage, FIGS. 5 to 7, scenes, closeness, start of the weighted score example.",True,False,False,verified_original,
+US20230394086A1,23,page 8,"[0060] to [0066]: equations for P and S, FIG. 8 translation, FIG. 9 display, FIG. 10 start.",True,True,True,verified_original,Equations compared with text.md at 600 dpi.
+US20230394086A1,24,page 9,"[0066] to [0072], canceled claims 1 to 50, claim 51 start.",True,False,True,verified_original,Claims compared with claims.json.
+US20230394086A1,25,page 10,Claims 51 to 70.,True,False,True,verified_original,Claims compared with claims.json.
+US20240338396A1,1,cover,"Application publication Oct 10 2024, appl. 18/657,447 filed May 7 2024, continuation chain back to 16/608,628 (Pat. 11,354,342) and PCT/US2018/056483, abstract, FIG. 1 reproduced",True,False,False,verified_original,
+US20240338396A1,2,Sheet 1 of 6,"FIG. 1 environment with client device, remote computer and user document database",True,False,False,verified_original,
+US20240338396A1,3,Sheet 2 of 6,FIG. 2 assistant dialog turns 201 to 204,True,False,False,verified_original,
+US20240338396A1,4,Sheet 3 of 6,FIG. 3 four search result references,True,False,False,verified_original,
+US20240338396A1,5,Sheet 4 of 6,FIG. 4 Not Viewed and Viewed boxes 400 to 402b,True,False,False,verified_original,
+US20240338396A1,6,Sheet 5 of 6,FIG. 5 steps 505 to 525,True,False,False,verified_original,
+US20240338396A1,7,Sheet 6 of 6,FIG. 6 computing device 610,True,False,False,verified_original,
+US20240338396A1,8,p. 1 [0001]-[0008],"Background and start of Summary: score definition, inputs, first and second sets",True,False,True,verified_original,
+US20240338396A1,9,p. 2 [0008]-[0016],"Re-ranking, representations, search results exclusion, assistant and access methods",True,False,True,verified_original,
+US20240338396A1,10,p. 3 [0017]-[0029],"TTS information element method, processors, drawing list, FIG. 1 and client device",True,False,True,verified_original,[0028] prints remote computer 1110
+US20240338396A1,11,p. 4 [0029]-[0036],"Speech input, dialog sessions, audio redundancy, search engine 120",True,False,True,verified_original,
+US20240338396A1,12,p. 5 [0036]-[0043],"FIG. 2 and 3 walkthrough, user document database 140, FIG. 4 updates and session persistence",True,False,True,verified_original,
+US20240338396A1,13,p. 6 [0044]-[0051],"Cold state, four document example, pair model <d1,d2>, training labels, plugin questions, flagged inputs",True,False,True,verified_original,[0051] swaps 402a and 402b against FIG. 4
+US20240338396A1,14,p. 7 [0051]-[0059],"Semantic vectors, curators, n+m inputs, re-ranking, demotion and removal",True,False,True,verified_original,"[0059] prints Document 1, correcting the grant parent's stray letter"
+US20240338396A1,15,p. 8 [0060]-[0068],"FIG. 5 steps, 0.00 to 1.00 range, score adjustment, error message element example",True,False,True,verified_original,
+US20240338396A1,16,p. 9 [0068]-[0078],"Third element speech example, FIG. 6 hardware, privacy start",True,False,True,verified_original,[0070] says third document where second is meant
+US20240338396A1,17,p. 10 [0078]-[0080],"Privacy end, closing text, claims 1 to 10",True,False,True,verified_original,
+US20240338396A1,18,p. 11,Claims 11 to 20 and end mark,True,False,True,verified_original,
+US20250315609A1,1,Cover,"Bibliographic data: Kosslyn et al., Google LLC, Appl. No. 18/625,861, filed Apr 3 2024, pub Oct 9 2025, CPC G06F 40/20, abstract, representative drawing (FIG. 2)",True,False,False,verified_original,
+US20250315609A1,2,Sheet 1 of 33,FIG. 1 tuning loop 10,True,False,False,verified_original,
+US20250315609A1,3,Sheet 2 of 33,FIG. 2 tuning with soft prompt 200,True,False,False,verified_original,
+US20250315609A1,4,Sheet 3 of 33,FIG. 3 tuning method 300,True,False,False,verified_original,
+US20250315609A1,5,Sheet 4 of 33,"FIG. 4 generation, outline and augmentation system 400",True,False,False,verified_original,
+US20250315609A1,6,Sheet 5 of 33,FIG. 5 news article structure 500,True,False,False,verified_original,
+US20250315609A1,7,Sheet 6 of 33,FIG. 6A source against untuned output,True,True,False,verified_original,Zoomed from the embedded 2560x3300 image
+US20250315609A1,8,Sheet 7 of 33,FIG. 6B source against journalist rewrite,True,True,False,verified_original,Zoomed from the embedded 2560x3300 image
+US20250315609A1,9,Sheet 8 of 33,FIG. 6C source against tuned output,True,True,False,verified_original,Zoomed from the embedded 2560x3300 image
+US20250315609A1,10,Sheet 9 of 33,FIG. 7 generation method 700,True,False,False,verified_original,
+US20250315609A1,11,Sheet 10 of 33,FIG. 8 press release tuning method 800,True,False,False,verified_original,
+US20250315609A1,12,Sheet 11 of 33,FIG. 9 layered model stack 900,True,False,False,verified_original,
+US20250315609A1,13,Sheet 12 of 33,FIG. 10 model tuning against prompt tuning 1000,True,False,False,verified_original,
+US20250315609A1,14,Sheet 13 of 33,FIG. 11 outline editing interface 1100,True,False,False,verified_original,
+US20250315609A1,15,Sheet 14 of 33,FIG. 12A fundraising email 1210,True,False,False,verified_original,
+US20250315609A1,16,Sheet 15 of 33,FIG. 12B newsletter 1250,True,False,False,verified_original,
+US20250315609A1,17,Sheet 16 of 33,FIG. 13 two outline pipelines 1300,True,False,False,verified_original,
+US20250315609A1,18,Sheet 17 of 33,FIG. 14 mark-up interface with verbatim tag 1400,True,True,False,verified_original,Zoomed from the embedded 2560x3300 image
+US20250315609A1,19,Sheet 18 of 33,FIG. 15 candidate selection with seven signal values 1500,True,False,False,verified_original,
+US20250315609A1,20,Sheet 19 of 33,FIG. 16 serving infrastructure with filter and rank 1600,True,True,False,verified_original,Zoomed from the embedded 2560x3300 image
+US20250315609A1,21,Sheet 20 of 33,FIG. 17A mobile news alert 1702,True,False,False,verified_original,
+US20250315609A1,22,Sheet 21 of 33,FIG. 17B draft with verification toggle 1704,True,False,False,verified_original,
+US20250315609A1,23,Sheet 22 of 33,FIG. 17C interview recording and pull quotes 1706,True,False,False,verified_original,
+US20250315609A1,24,Sheet 23 of 33,FIG. 17D photo picker 1708,True,False,False,verified_original,
+US20250315609A1,25,Sheet 24 of 33,FIG. 17E relevant context with sources 1710,True,True,False,verified_original,Zoomed from the embedded 2560x3300 image
+US20250315609A1,26,Sheet 25 of 33,FIG. 17F publish menu 1712,True,False,False,verified_original,
+US20250315609A1,27,Sheet 26 of 33,FIG. 17G Spanish translation with source chip 1714,True,False,False,verified_original,
+US20250315609A1,28,Sheet 27 of 33,FIG. 17H final story with sources 1716,True,False,False,verified_original,
+US20250315609A1,29,Sheet 28 of 33,FIG. 18 evaluate and select method 1800,True,False,False,verified_original,
+US20250315609A1,30,Sheet 29 of 33,FIG. 19 threshold subset method 1900,True,False,False,verified_original,
+US20250315609A1,31,Sheet 30 of 33,FIG. 20 select then outline method 2000,True,False,False,verified_original,
+US20250315609A1,32,Sheet 31 of 33,FIG. 21A computing system 100,True,False,False,verified_original,
+US20250315609A1,33,Sheet 32 of 33,FIG. 21B per-application models 90,True,False,False,verified_original,
+US20250315609A1,34,Sheet 33 of 33,FIG. 21C central intelligence layer 92,True,False,False,verified_original,
+US20250315609A1,35,Page 1,"[0001]-[0008] field, background (hallucinations), summary of system aspect: candidates, signals, selection, routing, outline",True,False,False,verified_original,
+US20250315609A1,36,Page 2,"[0009]-[0016] method and media aspects, grounding, attribution and verbatim metric statements, API, user parameters",True,False,False,verified_original,
+US20250315609A1,37,Page 3,[0017]-[0046] brief description of drawings and opening of detailed description with signal list,True,False,False,verified_original,
+US20250315609A1,38,Page 4,"[0047]-[0055] outline flow, publisher use, hallucination and plagiarism concerns, domain thresholds, training data consent",True,False,False,verified_original,
+US20250315609A1,39,Page 5,"[0055]-[0064] computational benefit, FIG. 1 tuning system, dataset, loss function signals including reasoning behind arguments",True,False,False,verified_original,
+US20250315609A1,40,Page 6,"[0065]-[0072] FIG. 2 tuning, first loss function, soft prompts",True,False,False,verified_original,
+US20250315609A1,41,Page 7,"[0073]-[0082] second loss function, outline and augmentation, signal tuning, domain thresholds",True,False,False,verified_original,
+US20250315609A1,42,Page 8,"[0083]-[0090] FIG. 3 steps 302 to 306: publication types, inverted pyramid, stylistic characteristics, loss",True,False,False,verified_original,
+US20250315609A1,43,Page 9,"[0090]-[0096] loss terms for grounding, appropriateness, length, recitation, attribution, verbatim; second loss; outline and augmentation; FIG. 4",True,False,False,verified_original,
+US20250315609A1,44,Page 10,"[0096]-[0109] FIG. 4 system, FIG. 5 structure, FIGS. 6A to 6C comparisons, FIG. 7 intro",True,False,False,verified_original,
+US20250315609A1,45,Page 11,"[0109]-[0115] FIG. 7 steps: root and peripheral sources, hierarchy of information, outline editing",True,False,False,verified_original,
+US20250315609A1,46,Page 12,"[0115]-[0125] updated item, source suggestions, FIG. 8 steps, verbatim N-word span rule begins",True,False,False,verified_original,
+US20250315609A1,47,Page 13,"[0125]-[0140] verbatim uniqueness example, recitation and attribution penalties, FIGS. 9 to 11",True,False,False,verified_original,
+US20250315609A1,48,Page 14,"[0140]-[0149] outline UI, email, newsletter, outline pipelines, mark-up interface, candidate selection system",True,False,False,verified_original,
+US20250315609A1,49,Page 15,"[0149]-[0161] signal definitions, evaluation datasets, filter and rank, FIG. 16 infrastructure, eight candidates, FIGS. 17A-17B",True,False,False,verified_original,
+US20250315609A1,50,Page 16,"[0162]-[0173] FIGS. 17C to 17H narrative, FIG. 18 steps 1802 to 1806",True,False,False,verified_original,
+US20250315609A1,51,Page 17,"[0173]-[0185] signals, thresholds that differ per signal, hallucination removal, ranking, publishing, FIG. 19 intro",True,False,False,verified_original,
+US20250315609A1,52,Page 18,"[0185]-[0195] FIG. 19 steps: grounding, attribution and verbatim metrics, threshold subset",True,False,False,verified_original,
+US20250315609A1,53,Page 19,"[0196]-[0206] FIG. 20 steps, deterministic or learned thresholds, ranking engine API, FIG. 21A",True,False,False,verified_original,
+US20250315609A1,54,Page 20,"[0206]-[0215] hardware, model types, soft prompts per publisher",True,False,False,verified_original,
+US20250315609A1,55,Page 21,"[0215]-[0228] soft prompt cost, model families, data types, server, prompt library",True,False,False,verified_original,
+US20250315609A1,56,Page 22,"[0228]-[0240] prompt templates, ranking engine 144, training system, loss types, consent",True,False,False,verified_original,
+US20250315609A1,57,Page 23,"[0240]-[0250] rights and permissions, anti-plagiarism, generic training loop, accuracy precision recall named only as a profile",True,False,False,verified_original,
+US20250315609A1,58,Page 24,"[0250]-[0258] generative and vision language models, 30 second buffer, sequence models with citations",True,False,False,verified_original,
+US20250315609A1,59,Page 25,"[0258]-[0271] tokenization, prediction layers, transformers, personalization",True,False,False,verified_original,
+US20250315609A1,60,Page 26,"[0272]-[0280] model trainer, network, generic input and output task lists",True,False,False,verified_original,
+US20250315609A1,61,Page 27,"[0280]-[0287] generic sensor, vision, speech, completion, instruction and question tasks",True,False,False,verified_original,
+US20250315609A1,62,Page 28,"[0287]-[0299] generation tasks, FIGS. 21B and 21C",True,False,False,verified_original,
+US20250315609A1,63,Page 29 (claims),[0299]-[0300] closing paragraphs; claims 1 to 9 and start of 10,True,False,True,verified_original,Claim text compared with claims.json
+US20250315609A1,64,Page 30 (claims),Claims 10 (end) to 19,True,False,True,verified_original,Claim text compared with claims.json
+US20250315609A1,65,Page 31 (claims),Claim 20 and end marks,True,False,True,verified_original,Claim text compared with claims.json
+US20260119564A1,1,cover,"Cover: title Thematic Search, inventors, appl. 18/965,609 filed Dec. 2 2024, continuation of 18/318,585 now Pat. 12,158,907, classification, abstract and the FIG. 1A representative drawing",True,False,True,verified_original,
+US20260119564A1,2,Sheet 1 of 46,"FIG. 1A system 100: server, search engine 104, thematic search engine 120, client browser; theme 130a/b/c document groups",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,3,Sheet 2 of 46,"FIG. 1B phone UI with three theme carousels and a callout of result parts title 146, passage 145, source 144",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,4,Sheet 3 of 46,"FIG. 1C desktop page for Moving to Denver: theme list, documents under Neighborhoods, sub-query chip, People also ask, ordinary result",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,5,Sheet 4 of 46,"FIG. 1D two-query flow: selecting theme 130a issues sub-query 142-2, yields results 118-2 and sub-theme data 138-2",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,6,Sheet 5 of 46,"FIG. 1E theme generator: language model 128 summarizes passages into descriptions 166-1 to 166-N, clustering engine 170, cluster groups 172, themes 130",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,7,Sheet 6 of 46,FIG. 1F responsive document with two passages under numbered subheadings about hiring a contractor,True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,8,Sheet 7 of 46,"FIG. 1G three clusters 172-1 to 172-3 holding descriptions 166-1 to 166-9, each with centroid 174",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,9,Sheet 8 of 46,FIG. 1H three clusters with literal summary strings and bracketed document IDs 176,True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,10,Sheet 9 of 46,FIG. 1I five ranking signals feeding theme ranker 134 and ranked list 140,True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,11,Sheet 10 of 46,"FIG. 1J text, image and video result sets merged into per-theme thematic results",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,12,Sheet 11 of 46,FIG. 1K calorie deficit theme with four bracket-tagged results including a video,True,True,False,verified_original,Drawing sheet; text.md holds no drawing content to compare; zoomed from DEPATISnet single page at 300 dpi
+US20260119564A1,13,Sheet 12 of 46,FIG. 1L Flexbox and Position absolute themes for a CSS centering query,True,True,False,verified_original,Drawing sheet; text.md holds no drawing content to compare; zoomed from DEPATISnet single page at 300 dpi
+US20260119564A1,14,Sheet 13 of 46,"FIG. 1M Thor, The hulk and Captain Marvel themes for a superhero query",True,True,False,verified_original,Drawing sheet; text.md holds no drawing content to compare; zoomed from DEPATISnet single page at 300 dpi
+US20260119564A1,15,Sheet 14 of 46,FIG. 2 desktop Dive into a topic list for a kickboxing query with three passage cards and two ordinary results,True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,16,Sheet 15 of 46,FIG. 3A phone results page for getting social followers with theme chips on top,True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,17,Sheet 16 of 46,"FIG. 3B continuation of FIG. 3A with three theme sections, two cards each, More and sub-query chips",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,18,Sheet 17 of 46,"FIGS. 4A, 4B, 4C themes interleaved within an ordinary result feed, with an explanatory sentence about top web results",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,19,Sheet 18 of 46,"FIG. 5 best milk query: list snippet, sentence citing top 20 results, Soy milk theme section and a sub-query chip",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,20,Sheet 19 of 46,FIG. 6 allergy knowledge panel plus top-20 sentence and symptoms theme (query box still reads What is the best milk),True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,21,Sheet 20 of 46,FIG. 7 main Soy milk result followed by collapsed theme rows,True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,22,Sheet 21 of 46,"FIGS. 8A, 8B toothpaste query with filter chips, theme sections with a mention-frequency line and a theme jump list",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare
+US20260119564A1,23,Sheet 22 of 46,"FIGS. 8C, 8D pop-over theme menu with icon 821, and theme buttons placed near the top of the page",True,True,False,verified_original,Drawing sheet; text.md holds no drawing content to compare; zoomed from DEPATISnet single page at 300 dpi
+US20260119564A1,24,Sheet 23 of 46,"FIGS. 9A, 9B, 9C stripped screw themes, More button 927 expanding results, People also ask",True,False,False,verified_original,Drawing sheet; text.md holds no drawing content to compare

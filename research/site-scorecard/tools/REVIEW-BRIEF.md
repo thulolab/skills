@@ -1,5 +1,7 @@
 # Second reader brief
 
+For a numbered ledger or review, read every part in order. [File layout and validation](../PROGRESS.md#numbered-files).
+
 Goal: catch errors in the first reader's ledgers before a planner relies on them. You did not write them. Treat every row as a claim to test, not a fact.
 
 ## Files

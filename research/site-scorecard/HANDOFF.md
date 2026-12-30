@@ -66,9 +66,9 @@ All 102 corrections are listed in [CONTRADICTIONS.md](CONTRADICTIONS.md).
 
 The second readers did not repeat every row. 306 claim entries, nearly all dependent claims, and 225 figure rows rest on one reading plus the machine text comparison, so a wrong character in a minor drawing label could remain.
 
-## The repository check fails while this folder is here
+## Reading the files
 
-`node scripts/check-skills.mjs` limits every file to 20,000 bytes, and several ledgers and generated tables are larger. The checker was not changed. Either move `research/` out of the repository or exclude it in the checker's `skippedDirs`.
+[CSV exports](exports/README.md) list the publication range for each part. Large ledgers and tables use numbered parts in reading order. See [PROGRESS.md](PROGRESS.md) to check or rebuild them.
 
 ## Reports
 
@@ -84,5 +84,5 @@ The second readers did not repeat every row. 306 claim entries, nearly all depen
 | [CROSS-PATENT-SYNTHESIS.md](CROSS-PATENT-SYNTHESIS.md) | Twenty topics compared |
 | [RECOMMENDATIONS.md](RECOMMENDATIONS.md) | Changes, exclusions and tests |
 | [UNVERIFIED.md](UNVERIFIED.md) | Every open item |
-| [CLAIMS.csv](CLAIMS.csv), [FIGURES.csv](FIGURES.csv), [VERIFICATION.csv](VERIFICATION.csv) | Row by row records |
+| [Claims](exports/README.md#claims), [Figures](exports/README.md#figures), [Verification](exports/README.md#verification) | Row by row records |
 | [PROGRESS.md](PROGRESS.md) | How to rerun the checks |

@@ -27,7 +27,7 @@ Ordered by how much each matters. Section numbers are the plan's.
 | 4 | Say why the design differs from the Siteimprove grants | Plain text is not the main difference. Having no combined score is. Keep that, and add no filter by role | [CLAIM-MAPPING.md](CLAIM-MAPPING.md) |
 | 5 | Record the start date of `brandedClassification` | It starts on 21 February 2026 and needs a top-level property with enough volume. An older comparison window has no data, which is not zero | API page |
 | 6 | Check quotes against their source in the article review | A quote should match word for word. A copied-text check would flag that same quote unless it is exempt | US20250315609A1 [0125], [0126] |
-| 7 | Replace the "Evidence limits" paragraph | It says labels and symbols could not be verified exactly. They now are, apart from the rows in [UNVERIFIED.md](UNVERIFIED.md) | [VERIFICATION.csv](VERIFICATION.csv) |
+| 7 | Replace the "Evidence limits" paragraph | It says labels and symbols could not be verified exactly. They now are, apart from the rows in [UNVERIFIED.md](UNVERIFIED.md) | [Verification](exports/README.md#verification) |
 
 ## Correct in the earlier research
 
@@ -76,4 +76,5 @@ These come from faults found in the patents. Inputs are invented.
 
 1. **Should Google AI impressions join the headline report?** Recommended: yes, as counts beside the recorded prompts. For example, a site could earn 4,000 AI Overview impressions in a month while a 40-prompt sample finds it cited twice.
 2. **Should a lawyer look at the Siteimprove siblings before release?** Recommended: yes. The pack is public, and the two grants are listed as active.
-3. **Should this research stay in the repository?** See the note on the repository check in [HANDOFF.md](HANDOFF.md).
+
+The research now fits the repository limit. See the [export index](exports/README.md).
