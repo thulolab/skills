@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { analyze } from "../../skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs";
 import { classifier, classifyQueries, split } from "../../skills/growth/thulolab-seo/scripts/scorecard/brand.mjs";
 import { configProblems } from "../../skills/growth/thulolab-seo/scripts/scorecard/config.mjs";
+import { exitCode } from "../../skills/growth/thulolab-seo/scripts/scorecard/commands.mjs";
 import { renderReport } from "../../skills/growth/thulolab-seo/scripts/scorecard/render.mjs";
 import { change } from "../../skills/growth/thulolab-seo/scripts/scorecard/search.mjs";
 import { client, hosts, readCredential, requestKey } from "../../skills/growth/thulolab-seo/scripts/scorecard/search-api.mjs";
@@ -89,6 +90,7 @@ test("windows before a start date give a reason and no zero", async () => {
   assert.equal(brandless.ai.status, "unavailable");
   assert.equal(brandless.brand.rows.native.previous, null);
   const both = analyze(snapshot([gateSource(goldenGate(), { observedAt: old, collectedAt: old }), ...Object.values(brandless)], { config: live, clock: old }));
+  assert.match(renderReport(both), /Brand clicks.*aliases/);
   assert.match(both.brand.method, /^aliases-v1-/);
   assert.notEqual(both.brand.clicks.previous, null);
 });
@@ -109,6 +111,8 @@ test("absent rows, an unsupported scope and measured zeros stay different", asyn
 
 test("AI above the total, or aggregated another way, is withheld and the total stays", async () => {
   const above = report(await collect(google((b) => (b.scope === "generativeAi" && !b.dimensions ? reply(200, { rows: [row([], [1700, 90000])], responseAggregationType: "byProperty" }) : null))));
+  assert.equal(exitCode(above, live, false), 1);
+  assert.equal(above.sources.find((s) => s.source === "ai").status, "invalid");
   assert.match(above.ai.withheld, /more than the/);
   assert.equal(above.ai.clicks.value, null);
   assert.equal(above.search.clicks.value, 1620);
@@ -222,4 +226,30 @@ test("importing an old window today does not make it fresh", async () => {
   assert.equal(r.sources.find((s) => s.source === "search").status, "stale");
   assert.equal(r.search.clicks.value, 10);
   assert.deepEqual(r.drops, []);
+});
+
+test("a damaged subset export leaves overall search intact", async () => {
+  for (const [source, extra] of [["ai", { scope: "generativeAi" }], ["brand", { brand: "other" }]]) {
+    const { base, ...sources } = await load([...pair("overall"), { total: [1, 20], drop: 1, extra }]);
+    const r = report(sources, offline);
+    assert.equal(r.search?.clicks.value, 1620);
+    assert.equal(sources[source].status, "invalid");
+    assert.equal(exitCode(r, offline, false), 1);
+  }
+});
+
+test("impossible previous brand impressions fail the run but leave current counts", async () => {
+  const { base, ...sources } = await load([...pair("overall"), ...branded("branded", [1, 10], [2, 40000]), ...branded("other", [3, 20], [4, 10])]);
+  const r = report(sources, offline);
+  assert.equal(r.brand.clicks.current.branded, 1);
+  assert.equal(r.brand.impressions.share.value, null);
+  assert.match(r.gaps.find((g) => g.source === "brand")?.reasons[0].text ?? "", /previous.*impressions/);
+  assert.equal(exitCode(r, offline, false), 1);
+  const old = snapshot([gateSource(goldenGate()), ...Object.values(sources)], { config: offline });
+  old.policy = { ...old.policy, search: 1 };
+  const replay = analyze(old);
+  assert.equal(replay.policy.search, 1);
+  assert.equal(replay.status, "partial");
+  assert.equal(replay.sources.find((s) => s.source === "brand").status, "complete");
+  assert.equal(exitCode(replay, offline, false), 0);
 });

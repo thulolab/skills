@@ -53,11 +53,11 @@ export function classifyQueries(rows, brand, language) {
   return out;
 }
 
-export function split(total, branded, other) {
+export function split(total, branded, other, unit = "clicks") {
   const none = (code, text, recovery) => ({ total, branded, other, unknown: null, share: null, coverage: null, reason: reason(code, text, recovery) });
   if (total === null) return none("no-total", "the property total is missing", "Collect the property total for the same window and filters.");
   if (branded === null || other === null) return none("missing-class", "one brand class was not measured, which is not the same as zero", "Use a classifier that reports both classes, or add brand aliases.");
   const unknown = total - branded - other;
-  if (unknown < 0) return none("negative-residual", `brand and other clicks add up to ${branded + other}, more than the total ${total}`, "Check that the split and the total use the same property, dates and filters.");
+  if (unknown < 0) return none("negative-residual", `brand and other ${unit} add up to ${branded + other}, more than the total ${total}`, "Check that the split and the total use the same property, dates and filters.");
   return { total, branded, other, unknown, share: ratio(branded, branded + other), coverage: ratio(branded + other, total), reason: total === 0 ? reason("no-traffic", "the total is a measured zero, so no share exists", "Nothing to fix. Wait for traffic.") : null };
 }

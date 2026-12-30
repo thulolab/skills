@@ -1,5 +1,5 @@
 import { classifyQueries, split } from "./brand.mjs";
-import { metric, ratio } from "./contract.mjs";
+import { metric, POLICY, ratio } from "./contract.mjs";
 import { brandChoice } from "./search-collect.mjs";
 import { byText, stable, sum } from "./util.mjs";
 
@@ -106,7 +106,7 @@ function withhold(out, why) {
   return { ...out, clicks: blank("clicks"), impressions: blank("impressions"), ctr: blank("ratio"), pages: null, withheld: why, compared: false };
 }
 
-export function analyzeBrand(brandRows, search, config) {
+export function analyzeBrand(brandRows, search, config, policy = POLICY.search) {
   const choice = brandChoice(brandRows, search.queries, config.brand.aliases.length > 0);
   if (!choice) return null;
   let method = choice.method;
@@ -118,7 +118,7 @@ export function analyzeBrand(brandRows, search, config) {
     return [p, found];
   }));
   const of = (key) => {
-    const at = Object.fromEntries(PERIODS.map((p) => [p, classes[p] ? split(search.totals[p][key], classes[p].branded[key], classes[p].other[key]) : null]));
+    const at = Object.fromEntries(PERIODS.map((p) => [p, classes[p] ? split(search.totals[p][key], classes[p].branded[key], classes[p].other[key], policy === 1 ? "clicks" : key) : null]));
     const now = at.current, then = at.previous, whole = (s) => s && s.unknown !== null;
     const why = !then ? "the previous window cannot be split the same way" : !whole(now) || !whole(then) ? "one of the two splits is not valid" : null;
     return {

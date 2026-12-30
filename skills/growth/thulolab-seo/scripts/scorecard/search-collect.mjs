@@ -74,7 +74,15 @@ async function fromApi(config, now, api) {
 }
 
 function fromImports(config, now, base) {
-  const read = manifests(join(base, config.search.imports), "search").map((m) => readSearchImport(m, config, now));
+  const read = [], invalid = { ai: [], brand: [] };
+  for (const m of manifests(join(base, config.search.imports), "search")) {
+    const subset = m.scope === "generativeAi" ? "ai" : config.brand && m.scope === "overall" && ["branded", "other"].includes(m.brand) ? "brand" : null;
+    try { read.push(readSearchImport(m, config, now)); }
+    catch (error) {
+      if (!subset || !(error instanceof InvalidData)) throw error;
+      invalid[subset].push(reason("invalid-export", error.message, "Correct the import file or export again."));
+    }
+  }
   const unknown = read.filter((i) => i.scope === "unknown").length;
   const overall = pairOf(read, "overall");
   if (!overall.current) throw new Unavailable("no-export", `${config.search.imports} holds no export of the whole property`, "Export the performance report for 28 final days and describe it as in SCORECARD.md.");
@@ -95,7 +103,7 @@ function fromImports(config, now, base) {
   const ai = aiPair.current ? block(aiPair, "generativeAi", "Google AI") : { rows: null, reasons: [!covers(AI_SINCE, windows.current) ? early("current") : reason("no-export", `no Google AI export covers ${windows.current.start} to ${windows.current.end}`, "Export the AI performance report for the same 28 days.")] };
   const sets = { branded: aligned("overall", "branded"), other: aligned("overall", "other") };
   const exports = Object.fromEntries(PERIODS.map((p) => [p, sets.branded[p] && sets.other[p] ? { branded: sets.branded[p].total, other: sets.other[p].total } : null]));
-  return { windows, overall: main, ai, brand: { rows: { native: { current: null, previous: null }, exports }, reasons: [] }, method: "search-console-export", observedAt: overall.current.observedAt };
+  return { invalid, windows, overall: main, ai, brand: { rows: { native: { current: null, previous: null }, exports }, reasons: [] }, method: "search-console-export", observedAt: overall.current.observedAt };
 }
 
 export function brandChoice(brandRows, queries, hasAliases) {
@@ -122,6 +130,7 @@ export async function collectSearch({ config, base, now, offline, connect }) {
   }
   const window = got.windows.current;
   const make = (source, scope, part) => {
+    if (got.invalid?.[source]?.length) return missing({ ...envelopeBase(config, now, source, scope), window, method: got.method }, "invalid", got.invalid[source]);
     const reasons = part.reasons;
     if (part.rows === null) return missing({ ...envelopeBase(config, now, source, scope), window, method: got.method }, "unavailable", reasons.length ? reasons : [reason("no-data", "nothing was returned", "Run again.")]);
     return envelope({ ...envelopeBase(config, now, source, scope), window, observedAt: got.observedAt, method: got.method, status: state(part), reasons, rows: part.rows });

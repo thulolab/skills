@@ -57,6 +57,8 @@ export function analyze(snapshot) {
   if (snapshot.schema !== SCHEMA) throw new InvalidData(`the run has schema ${snapshot.schema}, this version reads ${SCHEMA}`);
   if (!SUPPORTED_POLICIES.has(snapshot.policy.version)) throw new InvalidData(`the run was scored with policy ${snapshot.policy.version}, this version supports ${[...SUPPORTED_POLICIES].join(", ")}`);
   const { config, clock, prior } = snapshot, today = clock.slice(0, 10);
+  const legacy = snapshot.policy.search === 1;
+  if (!legacy && snapshot.policy.search !== POLICY.search) throw new InvalidData(`unsupported search policy ${snapshot.policy.search}`);
   const wanted = configured(config);
   const limit = { search: config.freshness.search, ai: config.freshness.search, brand: config.freshness.search, index: config.freshness.search, links: config.freshness.links, answers: config.freshness.answers };
   const sources = Object.fromEntries(snapshot.sources.map((e) => [e.source, limit[e.source] ? aged(validateEnvelope(e), limit[e.source], clock) : validateEnvelope(e)]));
@@ -66,17 +68,30 @@ export function analyze(snapshot) {
   const context = { config, inventories: snapshot.deployments ?? [], gate };
   const search = shown(sources.search) ? analyzeSearch(sources.search.rows, context) : null;
   const ai = shown(sources.ai) ? analyzeAi(sources.ai.rows, shown(sources.search) ? sources.search.rows : null, context) : null;
-  const brand = shown(sources.brand) && shown(sources.search) ? analyzeBrand(sources.brand.rows, sources.search.rows, config) : null;
+  const brand = shown(sources.brand) && shown(sources.search) ? analyzeBrand(sources.brand.rows, sources.search.rows, config, snapshot.policy.search) : null;
   const links = shown(sources.links) ? analyzeLinks(sources.links.rows, { config, now: clock, prior: prior.links }) : null;
   const answers = shown(sources.answers) ? analyzeAnswers(sources.answers.rows, prior.answers) : null;
   const pub = gate ? publication(gate, config) : null;
   const fresh = usable(sources.answers) ? answers : null;
   const { tasks, excepted, held, expired } = buildTasks({ gate, units: scored.units, pub, pages: usable(sources.search) ? search.pages : null, answers: fresh, config, today, date: sources.gate?.observedAt ?? clock });
   const settled = settle(tasks, prior.ledger, { gate, units: scored.units, answers: fresh, today, held });
+  if (!legacy) {
+    const flag = (name, status, problem) => {
+      const source = sources[name];
+      sources[name] = { ...source, status: status === "invalid" || source.status === "complete" ? status : source.status, reasons: [...source.reasons, problem] };
+    };
+    if (ai?.withheld) flag("ai", "invalid", { code: "reconcile", text: `Google AI figures are withheld: ${ai.withheld}`, recovery: "Compare both totals in Search Console for the same dates, then collect again." });
+    for (const period of ["current", "previous"]) for (const key of ["clicks", "impressions"]) {
+      const split = brand?.[key][period];
+      if (split?.reason && split.unknown === null) flag("brand", split.reason.code === "negative-residual" ? "invalid" : "partial", { ...split.reason, text: `${period} ${key}: ${split.reason.text}` });
+    }
+  }
   const gaps = wanted.filter((s) => sources[s]?.status !== "complete").concat(sources.index && sources.index.status !== "complete" ? ["index"] : []).map((s) => ({ source: s, status: sources[s]?.status ?? "unavailable", reasons: sources[s]?.reasons ?? [{ code: "not-collected", text: "nothing was collected", recovery: "Run make scorecard." }] }));
-  if (ai?.withheld) gaps.push({ source: "ai", status: "invalid", reasons: [{ code: "reconcile", text: `Google AI figures are withheld: ${ai.withheld}`, recovery: "Compare both totals in Search Console for the same dates, then collect again." }] });
-  for (const [key, s] of [["clicks", brand?.clicks.current], ["impressions", brand?.impressions.current]]) if (s?.reason && s.unknown === null) gaps.push({ source: "brand", status: "invalid", reasons: [{ ...s.reason, text: `${key}: ${s.reason.text}` }] });
-  const whole = { schema: SCHEMA, policy: POLICY, run: snapshot.run, site: config.site, origin: config.origins[0], clock, status: gaps.length ? "partial" : "complete" };
+  if (legacy) {
+    if (ai?.withheld) gaps.push({ source: "ai", status: "invalid", reasons: [{ code: "reconcile", text: `Google AI figures are withheld: ${ai.withheld}`, recovery: "Compare both totals in Search Console for the same dates, then collect again." }] });
+    for (const [key, s] of [["clicks", brand?.clicks.current], ["impressions", brand?.impressions.current]]) if (s?.reason && s.unknown === null) gaps.push({ source: "brand", status: "invalid", reasons: [{ ...s.reason, text: `${key}: ${s.reason.text}` }] });
+  }
+  const whole = { schema: SCHEMA, policy: legacy ? snapshot.policy : POLICY, run: snapshot.run, site: config.site, origin: config.origins[0], clock, status: gaps.length ? "partial" : "complete" };
   return {
     ...whole, sources: snapshot.sources.map((e) => { const s = sources[e.source]; return { source: s.source, provider: s.provider, scope: s.scope, window: s.window, observedAt: s.observedAt, collectedAt: s.collectedAt, method: s.method, inputDigest: s.inputDigest, status: s.status }; }),
     gate: gate ? { verdict: gate.verdict, status: sources.gate.status, build: gate.build, pages: gate.routes.length, totals: gate.totals, external: gate.external.map(({ name, outcome }) => ({ name, outcome })), completed: gate.units.filter((u) => !u.crashes.length && u.checked > 0).length, crashed: gate.units.filter((u) => u.crashes.length).map((u) => u.id), others: gate.units.filter((u) => !u.category).map((u) => ({ unit: u.id, exclusion: u.exclusion, condition: u.condition, checked: u.checked, crashed: u.crashes.length > 0, failed: gate.findings.filter((f) => f.unit === u.id && f.severity === "error").length })), warnings: gate.findings.filter((f) => f.severity === "warn").length } : { verdict: null, status: sources.gate.status, reason: sources.gate.reasons[0].text },

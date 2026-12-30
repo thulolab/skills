@@ -64,6 +64,7 @@ export function readSearchImport(m, config, now) {
   if (m.window.end > lastFinal) bad(`the window ends after ${lastFinal}, the last day Google had settled at the export`);
   if (!m.files?.dates) bad("files.dates is needed, because it proves the window and gives the property total");
   const ai = m.scope === "generativeAi";
+  if (ai && m.brand != null) bad("a Google AI export cannot carry a brand filter");
   const days = table(m, m.files.dates, ["Date"], "date", ai).rows.sort((a, b) => (a.date < b.date ? -1 : 1));
   const want = datesIn(m.window);
   const absent = want.filter((d) => !days.some((row) => row.date === d));

@@ -23,7 +23,7 @@ function searchLines(r) {
   if (r.sources.some((x) => x.source === "brand")) {
     const b = r.brand?.clicks.current;
     if (!b || b.unknown === null) out.push(cols("Brand clicks", "unknown", b?.reason?.text ?? reasonOf(r, "brand")));
-    else out.push(cols("Brand clicks", number(b.branded), `Other ${number(b.other)}`, `Unknown ${number(b.unknown)}`, "Google", b.coverage === null ? "coverage N/A" : `${pct(100 * b.coverage)} covered`));
+    else out.push(cols("Brand clicks", number(b.branded), `Other ${number(b.other)}`, `Unknown ${number(b.unknown)}`, r.brand.method === "native" ? "Google" : r.brand.method === "exports" ? "filtered exports" : "local aliases", b.coverage === null ? "coverage N/A" : `${pct(100 * b.coverage)} covered`));
   }
   return out;
 }
