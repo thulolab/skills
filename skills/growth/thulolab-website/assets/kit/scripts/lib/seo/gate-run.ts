@@ -15,6 +15,8 @@ import { options } from "./gate-options.ts";
 import { Evidence, writeWhole } from "./gate-evidence.ts";
 import { buildIdentity } from "./build-identity.ts";
 import { EXTERNAL_SECONDS, runExternal, type ExternalResult } from "./gate-external.ts";
+import { largeNewGroups } from "./page-groups.ts";
+import { listArticles } from "../../../site/lib/release.ts";
 import { CONFIG } from "../../../site/lib/site-config.ts";
 
 const EXTERNAL_RUNS: [name: string, script: string, args: string[]][] = [
@@ -90,6 +92,9 @@ export async function runChecks(o: ReturnType<typeof options>, stdinText: string
   if (o["write-urls"]) {
     const urls = [...ctx.indexable, ...ctx.pdfs.map((f) => f.slice(ctx.root.length))];
     const known = existsSync(SEO("published-urls.txt")) ? readFileSync(SEO("published-urls.txt"), "utf8").split("\n").filter(Boolean) : [];
+    const large = largeNewGroups(ctx.indexable, known, listArticles(web).map((a) => a.path), readJson<Record<string, string>>("page-groups.json", {}), CONFIG.editorial.newPages);
+    for (const [folder, n] of large) console.error(`FAIL: ${n} new pages in ${folder}, the limit is ${CONFIG.editorial.newPages}. Publish a few, wait until Google shows them, then record the owner's yes and that evidence for ${folder} in seo/page-groups.json.`);
+    if (large.length) return 1;
     const all = [...new Set([...known, ...urls])].sort();
     writeFileSync(SEO("published-urls.txt"), all.join("\n") + "\n");
     console.log(`wrote seo/published-urls.txt (${all.length} URLs)`);

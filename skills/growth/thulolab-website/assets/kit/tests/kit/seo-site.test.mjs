@@ -94,6 +94,15 @@ test("site.urls-stable fails a published URL that disappeared and a new URL nobo
   assert.equal(await run("site.urls-stable", retired), "");
 });
 
+test("site.urls-stable accepts a page that is online and hidden on purpose, not one hidden by mistake", async () => {
+  const noindex = '<meta name="robots" content="noindex">';
+  const c = site({ "seo/published-urls.txt": "/\n/oops/\n/waitlist/joined/\n" }, { "/": page("Home"), "/waitlist/joined/": page("Thanks", noindex), "/oops/": page("Oops", noindex) });
+  const out = await run("site.urls-stable", c);
+  assert.doesNotMatch(out, /joined/);
+  assert.match(out, /\/oops\/: was published and is gone/);
+  assert.match(await run("site.urls-stable", site({ "seo/published-urls.txt": "/\n/waitlist/joined/\n" }, { "/": page("Home") })), /\/waitlist\/joined\/: was published and is gone/);
+});
+
 test("site.trust, site.architecture, site.feeds, site.discovery and site.errors fail an empty site", async () => {
   const bare = site({}, { "/": page("Home"), "/orphan/": page("Orphan", "", "Home") });
   assert.match(await run("site.trust", bare), /no About us page[\s\S]*no Privacy policy page/);

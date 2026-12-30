@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { BODY, context, make, messages } from "./content-helpers.mjs";
 import {
   EDITORIAL_RULES, GUIDE_MIN_WORDS, MAX_PER_DAY, MAX_SHARED_HEADING, VERSE_PAGE_MIN_WORDS,
-  boilerplate, depth, duplicateText, editorial, freshness, overlap, pace,
+  boilerplate, depth, duplicateText, editorial, freshness, overlap, pace, weekPace,
 } from "../../scripts/lib/content-editorial.ts";
 import { ownWords } from "../../scripts/lib/content-text.ts";
 
@@ -85,6 +85,19 @@ test("pace: days before the rule began are history", () => {
   assert.deepEqual(pages.flatMap((p) => messages(rule, p, pages)), []);
   const later = pages.map((_, i) => make("l" + String(i).padStart(2, "0"), BODY, { published: "2026-12-25", updated: "2026-12-25" }));
   assert.equal(later.flatMap((p) => messages(rule, p, later)).length, 1);
+});
+
+test("pace: a third article in one week is reported once, and translations count as one", () => {
+  const on = (slug, published, alternates = "") => make(slug, BODY, { published, updated: published, alternates });
+  const hits = (pages) => pages.flatMap((p) => messages(weekPace, p, pages));
+  const two = [on("a", "2027-03-01"), on("b", "2027-03-07")];
+  const pair = two.map((p) => p.path).join(" es=");
+  assert.deepEqual(hits(two), []);
+  assert.deepEqual(hits([...two, on("next-week", "2027-03-08")]), []);
+  const three = hits([...two, on("c", "2027-03-03")]);
+  assert.equal(three.length, 1);
+  assert.match(three[0], /3 articles are published in the week of 2027-03-01, the limit is 2/);
+  assert.deepEqual(hits([on("a", "2027-03-01", "en=" + pair), on("b", "2027-03-02", "en=" + pair), on("c", "2027-03-03")]), []);
 });
 
 test("freshness: a page untouched for 18 months is refused", () => {

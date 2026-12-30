@@ -12,7 +12,7 @@ test("the daily limit is the one the content check enforces", () => assert.equal
 
 test("10,000 queued articles go out at most N a day, oldest day first, with no gaps", () => {
   const queued = Array.from({ length: 10000 }, (_, i) => art("a" + String(i).padStart(5, "0"), "queue"));
-  const out = plan(queued, "2027-01-01", 8);
+  const out = plan(queued, "2027-01-01", 8, Infinity);
   const perDay = new Map();
   for (const [, day] of out) perDay.set(day, (perDay.get(day) ?? 0) + 1);
   assert.equal(out.length, 10000);
@@ -24,7 +24,7 @@ test("10,000 queued articles go out at most N a day, oldest day first, with no g
 
 test("days already holding dated pages only take what is left", () => {
   const dated = Array.from({ length: 6 }, (_, i) => art("d" + i, "2027-01-01"));
-  const out = plan([...dated, ...["q1", "q2", "q3", "q4"].map((s) => art(s, "queue"))], "2027-01-01", 8);
+  const out = plan([...dated, ...["q1", "q2", "q3", "q4"].map((s) => art(s, "queue"))], "2027-01-01", 8, Infinity);
   assert.deepEqual(out.map(([a, d]) => a.slug + "@" + d), ["q1@2027-01-01", "q2@2027-01-01", "q3@2027-01-02", "q4@2027-01-02"]);
 });
 
@@ -35,9 +35,19 @@ test("a page and its queued alternate share a day, even when that means moving o
     art("es-b", "queue", { lang: "es", path: "/es/b/", alternates: "en=/b/ es=/es/b/" }),
   ];
   assert.deepEqual(queueGroups(items).map((g) => g.length), [1, 1, 1, 1, 1, 1, 1, 2]);
-  const out = Object.fromEntries(plan(items, "2027-01-01", 8).map(([a, d]) => [a.path, d]));
+  const out = Object.fromEntries(plan(items, "2027-01-01", 8, Infinity).map(([a, d]) => [a.path, d]));
   assert.equal(out["/b/"], "2027-01-02");
   assert.equal(out["/es/b/"], "2027-01-02");
+});
+
+test("no more than the weekly limit of articles goes out from Monday to Sunday, a translation riding along free", () => {
+  const items = [
+    art("a", "2027-01-05"),
+    art("b", "queue", { path: "/b/", alternates: "en=/b/ es=/es/b/" }),
+    art("c", "queue"), art("d", "queue"), art("e", "queue"),
+    art("es-b", "queue", { lang: "es", path: "/es/b/", alternates: "en=/b/ es=/es/b/" }),
+  ];
+  assert.deepEqual(plan(items, "2027-01-05", 8, 2).map(([a, d]) => a.slug + "@" + d), ["b@2027-01-05", "es-b@2027-01-05", "c@2027-01-11", "d@2027-01-11", "e@2027-01-18"]);
 });
 
 test("schedule writes published, updated and updated_text into the queued files only", () => {

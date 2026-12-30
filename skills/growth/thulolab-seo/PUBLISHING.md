@@ -2,13 +2,35 @@
 
 ## Scheduling
 
-- A finished page that waits its turn carries `published: queue`. The scheduler gives each a date: file name order, language versions together, at most 8 a day counting pages already dated. The build refuses a page that still says queue.
+- A finished page that waits its turn carries `published: queue`. The scheduler gives each a date: file name order, language versions together, at most 2 articles a week (translations counted as one) and 8 pages a day, counting pages already dated. The build refuses a page that still says queue.
 - Preview with `--dry-run`, then commit the dates. The daily build (`thulolab-website`, DEPLOY.md) publishes each page on its day.
 - With `release.reviews` set (`thulolab-website`, CONFIG.md), a dated page also waits for its review, and the rest of the site still deploys. A page that passes after its date gets a new one, so its date stays true.
 - Links to a page that is still waiting render as text and become links on its day.
 - Dates are true. A batch written today is spread over coming days, never back-dated.
 - A page tied to an app release is dated after that release. When the release slips, move the schedule with `shift-release --from <date> --days <n> --dry-run`, read the list, then run it.
 - `lastmod` and `dateModified` change only when the page's content changed. The build keeps a content hash per page. Observed: 78 URLs sharing one date told crawlers nothing.
+
+## A new group of pages
+
+One template that makes many pages (a page per verse, city or product) starts small.
+
+1. Publish up to 10 pages of the group. `--write-urls` refuses more in one folder.
+2. Wait until Search Console shows people seeing them, not only that they are indexed.
+3. Ask the owner, then record the yes and the numbers for that folder in `seo/page-groups.json`, as folder to reason.
+
+Observed on one site: 622 verse pages made two thirds of everything Google had indexed and earned no click in five weeks.
+
+## Taking pages out of search
+
+Hide a page before deleting it. Hidden pages stay online for shared links, pins and the app, and come back by removing one line.
+
+1. Take each page's age from the day it went live, not from the first day of the report. A page under four weeks old is too new to judge.
+2. Check visits as well as search views. Pages with no search views can still be opened from social posts.
+3. List the page with its reason in `noindexPages` (`thulolab-website`, CONFIG.md). The same list has to drive the robots tag, the sitemap and the hreflang links: a hidden page names no translation and no page names a hidden one.
+4. Redirect only when another page answers the same need. Google treats a redirect to an unrelated page as a missing page.
+5. Write down the date and the weekly search views, and compare four weeks later. Google has to visit each page again before it goes.
+
+Low traffic alone does not prove low quality, and removing pages may not bring a site back. Tell the owner so before they choose.
 
 ## Deploys
 
@@ -44,4 +66,4 @@ Read through the REST API with `gcloud auth application-default print-access-tok
 ## Directories and badges
 
 - Submissions need the owner's yes, and the owner signs in first. Use the current screenshots and the settled store name.
-- Some directories check for a badge link in the raw HTML. Hiding such a link from visitors can count as link spam to search engines, so show it plainly on a partners page. When the owner chooses to hide one anyway, record the decision and exempt only that URL from the hidden-link rule.
+- Some directories check for a badge link in the raw HTML. Hiding such a link from visitors can count as link spam to search engines, so show it plainly on a partners page. Never hide one: a directory that insists on a hidden badge is not worth the listing. Observed: 13 hidden badge links went live two days before a site lost most of its Google views. The cause was never proven, and the links could not be ruled out.

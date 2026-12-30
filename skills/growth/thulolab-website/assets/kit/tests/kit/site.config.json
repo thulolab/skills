@@ -77,6 +77,8 @@
       "md.pace": "2026-12-20"
     },
     "perDay": 8,
+    "perWeek": 2,
+    "newPages": 10,
     "faqHeadings": [
       "questions",
       "preguntas frecuentes"

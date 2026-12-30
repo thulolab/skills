@@ -4,6 +4,7 @@ import {
 import { pyRound } from "../../site/lib/py-text.ts";
 import type { Ctx, Pair, Rule } from "./content-types.ts";
 import { ALLOWED_HOSTS, CONFIG, HOST } from "../../site/lib/site-config.ts";
+import { groupOf, mondayOf } from "../../site/lib/release.ts";
 
 const E = CONFIG.editorial;
 const QUOTE = new RegExp("^\\{\\{(?:" + E.quoteShortcode + ") (.+?\\d+:[\\d-]+)");
@@ -11,6 +12,7 @@ const REFERENCE = Object.entries(E.referenceMatch).map(([field, pattern]): [stri
 export const GUIDE_MIN_WORDS = CONFIG.editorial.guideWords;
 export const VERSE_PAGE_MIN_WORDS = CONFIG.editorial.referenceWords;
 export const MAX_PER_DAY = E.perDay;
+export const MAX_PER_WEEK = E.perWeek;
 export const MAX_SHARED_HEADING = E.sharedHeading;
 export const ALLOWED_SHARED_HEADINGS = new Set(E.allowedHeadings);
 export const MAX_SHARED_OPENINGS = E.sharedOpenings;
@@ -188,6 +190,18 @@ export function pace(src: any, ctx: Ctx): Pair[] {
   return [];
 }
 
+export function weekPace(src: any, ctx: Ctx): Pair[] {
+  const day = src.meta.published;
+  if (!ISO_RE.test(day ?? "")) return [];
+  const week = mondayOf(day);
+  const same = ctx.sources.filter((s: any) => ISO_RE.test(s.meta.published ?? "") && mondayOf(s.meta.published) === week);
+  const groups = new Set(same.map((s: any) => groupOf(s)));
+  if (groups.size > MAX_PER_WEEK && same.map((s: any) => s.path).sort()[0] === src.path) {
+    return [[src.path, src.path + ": " + groups.size + " articles are published in the week of " + week + ", the limit is " + MAX_PER_WEEK + " (translations count as one). Move some to later weeks."]];
+  }
+  return [];
+}
+
 export function freshness(src: any, ctx: Ctx): Pair[] {
   const updated = src.meta.updated ?? "";
   if (!ISO_RE.test(updated)) return [];
@@ -231,6 +245,7 @@ const RULES: Rule[] = [
   { id: "md.duplicate-text", summary: "no page shares over " + pyRound(100 * MAX_OVERLAP) + "% of its " + SHINGLE + "-word runs with another page", check: duplicateText },
   { id: "md.overlap", summary: "two pages do not quote the same passages, unless the pair is in seo/overlap-reviewed.json", check: overlap },
   { id: "md.pace", summary: "no more than " + MAX_PER_DAY + " pages share one publish day", check: pace },
+  { id: "md.pace-week", summary: "no more than " + MAX_PER_WEEK + " articles go out in one week, translations counted as one", check: weekPace },
   { id: "md.freshness", summary: "no page goes " + MAX_AGE_DAYS + " days without an update", check: freshness },
   { id: "md.editorial", summary: "no dashes, no stock AI phrases, outside links only to our hosts and Apple Support, a link to another page", check: editorial },
 ];

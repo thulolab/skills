@@ -19,7 +19,7 @@ What the gate asserts, by rule id. Numbers are house defaults; ids match the stu
 | `md.boilerplate` | no heading on more than 6 pages; under 10% of long paragraphs open like another page's |
 | `md.duplicate-text` | under 15% of a page's 7-word runs appear in another page |
 | `md.overlap` | two pages do not quote the same 2+ passages when that is half of the shorter page, unless the pair was reviewed |
-| `md.pace` | at most 8 pages share a publish day |
+| `md.pace`, `md.pace-week` | at most 8 pages share a publish day, and at most 2 articles a week, translations counted as one |
 | `md.freshness` | updated within 365 days |
 | `md.editorial` | no em or en dash, no stock AI phrase, outside links only to allowed hosts, a link to another page |
 
@@ -58,7 +58,7 @@ What the gate asserts, by rule id. Numbers are house defaults; ids match the stu
 | `site.unique-meta` | no two indexable pages share a title or description |
 | `site.architecture` | every page within 3 clicks of home, with an inbound link |
 | `site.noindex` | only pages on the allow-list are noindex |
-| `site.urls`, `site.urls-stable` | short lower-case words; a published URL never vanishes without a redirect |
+| `site.urls`, `site.urls-stable` | short lower-case words; a published URL never vanishes without a redirect. A page on the noindex allow-list still counts as online |
 | `site.headers`, `site.errors`, `site.config` | security and cache headers; a real 404 page; no forced language redirect |
 | `site.assets`, `site.entities`, `site.trust` | minified files in budget; one Organization identity; about, contact and editorial pages linked from home |
 | `pdf.files`, `pdf.metadata`, `pdf.lang` | PDFs named, titled, tagged with a language, under 5 MB, linked from a page |

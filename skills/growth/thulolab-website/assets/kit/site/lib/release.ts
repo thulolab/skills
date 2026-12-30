@@ -30,6 +30,15 @@ export interface Listed {
   reviewed: boolean;
 }
 
+export function mondayOf(day: string): string {
+  const date = new Date(day + "T00:00:00Z");
+  date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+  return date.toISOString().slice(0, 10);
+}
+
+export const groupOf = (article: { path: string; meta: Record<string, string> }): string =>
+  [article.path, ...(article.meta.alternates ?? "").split(/\s+/).map((pair) => pair.split("=")[1]).filter(Boolean)].sort()[0];
+
 export const isOut = (article: Listed, now: string = today()): boolean => article.reviewed && isReleased(article.published, now);
 
 function reviewGate(root: string): (rel: string, published: string) => boolean {

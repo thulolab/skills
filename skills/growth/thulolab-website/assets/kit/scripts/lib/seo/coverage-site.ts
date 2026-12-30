@@ -24,7 +24,7 @@ export const SITE_MAP: [string, string, Ref[]][] = [
   ["13.1", "13.2", [R("site.discovery"), M("search-console")]], ["13.3", "13.3", [M("search-console")]], ["13.4", "13.4", [R("site.sitemap")]], ["13.5", "13.14", [M("search-console")]],
   ["13.15", "13.16", [R("site.robots")]], ["13.17", "13.19", [M("search-console")]],
 
-  ["14.1", "14.1", [M("content-review")]], ["14.2", "14.3", [C("md.frontmatter"), C("md.pace"), C("site.release")]], ["14.4", "14.5", [C("md.freshness")]], ["14.6", "14.6", [X("check-site"), C("md.links")]],
+  ["14.1", "14.1", [M("content-review")]], ["14.2", "14.3", [C("md.frontmatter"), C("md.pace"), C("md.pace-week"), C("site.release")]], ["14.4", "14.5", [C("md.freshness")]], ["14.6", "14.6", [X("check-site"), C("md.links")]],
   ["14.7", "14.9", [M("content-review")]], ["14.10", "14.10", [R("site.architecture")]], ["14.11", "14.13", [X("check-content"), C("md.depth"), C("md.boilerplate")]], ["14.14", "14.14", [R("site.architecture"), C("md.overlap")]],
   ["14.15", "14.16", [M("architecture-review")]], ["14.17", "14.17", [R("site.urls-stable")]], ["14.18", "14.18", [R("jsonld.article"), R("site.sitemap")]],
   ["14.19", "14.20", [NA("git history is the revision history, and a branch, a pull request and the pre-commit checks are the approval workflow")]],

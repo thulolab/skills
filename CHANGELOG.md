@@ -4,6 +4,8 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
+- **thulolab-website**, **thulolab-seo**: a site grows at a pace people can take in. `md.pace-week` and the scheduler allow 2 articles a week, translations counted as one, and `--write-urls` refuses more than 10 new pages in one folder until `seo/page-groups.json` holds a reason. A site that upgrades adds `editorial.perWeek` and `editorial.newPages` to `site.config.json`. PUBLISHING.md says how to take pages out of search without deleting them, and `site.urls-stable` no longer calls a page on the noindex allow-list gone. Directory badges are never hidden.
+
 - The scorecard research in `research/site-scorecard/` now fits the pack file limit. Its tools split large ledgers, CSV exports and report tables at record boundaries.
 
 - The router now distinguishes site scorecards, Google AI traffic, recorded answer audits, article edits, website kit repairs, App Store listings and Pinterest. Each scorecard finding points to the next check or skill.

@@ -43,7 +43,7 @@ const MAP: [string, string, Ref[]][] = [
 
   ["23.1", "23.1", [C("md.depth")]], ["23.2", "23.2", [C("content.length")]], ["23.3", "23.3", [C("md.frontmatter"), C("md.article-body")]], ["23.4", "23.4", [C("md.article-body"), C("content.keywords")]],
   ["23.5", "23.5", [C("md.boilerplate")]], ["23.6", "23.6", [C("md.duplicate-text")]], ["23.7", "23.7", [C("md.overlap")]], ["23.8", "23.8", [C("md.readiness"), C("content.readability")]],
-  ["23.9", "23.9", [C("md.freshness")]], ["23.10", "23.10", [C("md.pace")]], ["23.11", "23.11", [C("md.readiness"), C("content.markdown-leak")]],
+  ["23.9", "23.9", [C("md.freshness")]], ["23.10", "23.10", [C("md.pace"), C("md.pace-week")]], ["23.11", "23.11", [C("md.readiness"), C("content.markdown-leak")]],
 
   ["24.1", "24.1", [C("md.editorial")]], ["24.2", "24.3", [X("check-site")]], ["24.4", "24.4", [C("md.editorial"), C("links.external")]], ["24.5", "24.5", [M("content-review")]],
 

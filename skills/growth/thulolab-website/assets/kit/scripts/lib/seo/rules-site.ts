@@ -135,6 +135,7 @@ const more: SiteRule[] = [
       for (const u of known) {
         if (c.pages.has(u) && c.indexable.has(u)) continue;
         if (waiting.has(u)) continue;
+        if (c.pages.has(u) && NOINDEX_OK[u]) continue;
         if (u.endsWith(".pdf") && existsSync(diskPath(c.root, u))) continue;
         if (!gone[u]) out.push([u, "was published and is gone. Restore it, or add it to seo/retired-urls.json with its replacement (and a redirect) or a reason for the 410."]);
       }

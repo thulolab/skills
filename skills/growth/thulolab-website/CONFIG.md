@@ -60,6 +60,8 @@ Environment variables, each `<envPrefix>_<NAME>`: `TODAY` (pin the release clock
 | `editorial.quoteShortcode` | the shortcode whose references the overlap rule compares |
 | `editorial.from` | rule id to date: the rule holds pages published from that day |
 | `editorial.perDay` | most articles released on one day |
+| `editorial.perWeek` | most articles released from Monday to Sunday, translations counted as one. House default 2 |
+| `editorial.newPages` | most new pages one folder may gain at a time without a reason in `seo/page-groups.json`. House default 10 |
 | `editorial.faqHeadings` | headings that open a question section |
 | `editorial.sharedHeading`, `editorial.allowedHeadings` | most articles that may share a heading, and headings that are exempt |
 | `editorial.sharedOpenings`, `editorial.duplicateText` | largest share of openings, and of word runs, two articles may have in common |

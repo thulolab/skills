@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { listArticles, type Listed } from "../site/lib/release.ts";
-import { MAX_PER_DAY } from "./lib/content-editorial.ts";
+import { groupOf, mondayOf } from "../site/lib/release.ts";
+import { MAX_PER_DAY, MAX_PER_WEEK } from "./lib/content-editorial.ts";
 import { addDays, updatedText } from "./shift-release.ts";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -22,15 +23,20 @@ export function queueGroups(articles: Listed[]): Listed[][] {
   return groups;
 }
 
-export function plan(articles: Listed[], from: string, perDay: number = MAX_PER_DAY): [Listed, string][] {
+export function plan(articles: Listed[], from: string, perDay: number = MAX_PER_DAY, perWeek: number = MAX_PER_WEEK): [Listed, string][] {
   if (!ISO.test(from)) throw new Error("not a date: " + from);
   const used = new Map<string, number>();
-  for (const a of articles) if (ISO.test(a.published)) used.set(a.published, (used.get(a.published) ?? 0) + 1);
+  const weeks = new Map<string, Set<string>>();
+  const inWeek = (day: string) => weeks.get(mondayOf(day)) ?? weeks.set(mondayOf(day), new Set()).get(mondayOf(day))!;
+  for (const a of articles) if (ISO.test(a.published)) { used.set(a.published, (used.get(a.published) ?? 0) + 1); inWeek(a.published).add(groupOf(a)); }
   const out: [Listed, string][] = [];
   let day = from;
   for (const group of queueGroups(articles)) {
     if (group.length > perDay) throw new Error(group.map((g) => g.path).join(", ") + " are alternates of one page but more than " + perDay + " pages, the daily limit.");
-    while ((used.get(day) ?? 0) + group.length > perDay) day = addDays(day, 1);
+    const name = groupOf(group[0]);
+    const weekFull = () => !inWeek(day).has(name) && inWeek(day).size >= perWeek;
+    while (weekFull() || (used.get(day) ?? 0) + group.length > perDay) day = weekFull() ? addDays(mondayOf(day), 7) : addDays(day, 1);
+    inWeek(day).add(name);
     used.set(day, (used.get(day) ?? 0) + group.length);
     for (const a of group) out.push([a, day]);
   }
@@ -65,5 +71,5 @@ if (import.meta.main) {
   const planned = schedule(process.cwd(), from, dry);
   for (const [path, day] of planned) console.log(day + "  " + path);
   const last = planned.at(-1)?.[1];
-  console.log((dry ? "Would date " : "Dated ") + planned.length + " queued articles, at most " + MAX_PER_DAY + " pages a day" + (last ? ", the last on " + last : "") + ".");
+  console.log((dry ? "Would date " : "Dated ") + planned.length + " queued articles, at most " + MAX_PER_DAY + " pages a day and " + MAX_PER_WEEK + " articles a week" + (last ? ", the last on " + last : "") + ".");
 }
