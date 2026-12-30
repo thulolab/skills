@@ -76,12 +76,17 @@ The Claude plugin's hooks already refuse blanket staging, `--no-verify`, merges,
 | Situation | Run |
 |---|---|
 | Release, screenshots, icon, review notes, a rejection | `thulolab-ship` |
-| Keywords, listing, localization, monthly growth pass, channels | `thulolab-aso` |
+| App Store keywords, listing, localization or the monthly growth pass | `thulolab-aso` |
+| Website health, what changed, what to fix first, branded searches or linking domains | `thulolab-seo` (SCORECARD.md). Run `make scorecard` in the site |
+| Clicks or impressions from AI Overviews and AI Mode | `thulolab-seo` (SCORECARD.md). Google AI is part of Search |
+| Choose topics or find gaps in site coverage | `thulolab-seo` (FORECAST.md and COVERAGE.md) |
+| Research, write, edit or review a single guide | `thulolab-article` |
 | Search evidence, other site pages, SEO checks and indexing | `thulolab-seo` |
 | Which pins earn clicks, what rivals pin, what will trend in six months, pin designs | `thulolab-pinterest` |
 | Rendered layout and interactions, site kit, hooks and deploy wiring | `thulolab-website` |
-| "How do we show up in ChatGPT or Claude?" | `thulolab-seo` (AEO.md) |
-| Words that serve both the store and the site | `thulolab-aso` owns the listing, `thulolab-seo` the pages |
+| AEO, prompt audits, citations, mentions or recommendations in AI answers | `thulolab-seo` (AEO.md) |
+| A wrong Google citation, indexing issue or search preview | `thulolab-seo` (SEARCH.md) |
+| Words that serve both the store and the site | `thulolab-aso` owns the listing, `thulolab-article` the guide, `thulolab-seo` the other pages |
 
 ## Fix and improve
 

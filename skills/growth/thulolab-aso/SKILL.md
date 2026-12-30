@@ -1,6 +1,6 @@
 ---
 name: thulolab-aso
-description: "Growth pipeline for iOS apps, run against each app's own marketing/ state. Use when doing keyword research, choosing the words for a listing or its localizations, running the monthly growth pass, starting marketing for a new app, or working social, video and sticker channels."
+description: "App Store optimization and monthly growth reviews for iOS apps. Use when researching App Store keywords, choosing listing copy or localizations, starting marketing for an app, running the monthly growth pass, or working social, video and sticker channels."
 ---
 
 # Thulolab growth pipeline
@@ -12,6 +12,10 @@ Set two variables once per session:
 - `COPILOT_DIR`: the folder of the `ios-aso-copilot` skill (for example `.agents/skills/ios-aso-copilot`). Call the Skill tool with `ios-aso-copilot` (if installed) for collect, export, due, ledger and judge; this skill adds only what that one lacks. When it is not installed, tell the owner and skip the steps that need its scripts.
 
 Tools are MCP servers named `mcp__<server>__<tool>` (respectaso, chrome-devtools, firecrawl, clarity, gsc, zernio, producthunt, plus openseo and a Pinterest worker when installed). Confirm a server is connected with a tool search before its first call.
+
+## Choose the surface
+
+Start here for App Store search or a monthly growth review. For website keywords or traffic, use [SEO](../thulolab-seo/SKILL.md#route). For a recommendation in an assistant, start with [AEO](../thulolab-seo/AEO.md). Bring listing work back here with the prompt, storefront, cited listing and disputed wording. For pin performance use [Pinterest](../thulolab-pinterest/SKILL.md). A site-only request can skip marketing setup.
 
 ## Resume
 

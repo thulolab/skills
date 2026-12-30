@@ -4,6 +4,12 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
+- The [scorecard research](research/site-scorecard/HANDOFF.md) now fits the pack file limit. Its tools split large ledgers, CSV exports and report tables at record boundaries.
+
+- The router now distinguishes site scorecards, Google AI traffic, recorded answer audits, article edits, website kit repairs, App Store listings and Pinterest. Each scorecard finding points to the next check or skill.
+
+- **thulolab-seo** now keeps valid search totals when an AI or brand export fails, identifies the brand classifier in the headline and rejects inconsistent counts in either period. Saved scorecards retain their original search policy.
+
 - **thulolab-pinterest** (new): Pinterest judged by outbound clicks. It ranks an account's pins by layout, reads rival pins by saves per month and lists the heavily saved ones that have no link, forecasts six months from last year's rising lists checked against Google Trends, and builds image-first samples for the owner to pick from. `pinterest_read.py` does the counting and `collect.js` holds the browser functions. Its `links` command exits 1 on a target page that is not live.
 - **thulolab-seo**: a row for articles left behind when a site moves to another repo, and the command that finds them.
 - **thulolab-seo**: new site scorecard ([SCORECARD.md](skills/growth/thulolab-seo/SCORECARD.md)). `make scorecard` reports what the gate tested, Technical and Content scores, search and Google AI traffic, branded demand, linking domains and recorded AI answers, with the first three things to fix. `scorecard-refresh`, `-replay`, `-detail` and `-schedule` go with it. It has no combined site score and no forecast. Paid answers need a budget in the config.

@@ -1,11 +1,13 @@
 ---
 name: thulolab-pinterest
-description: "Pinterest for an app's website, judged by outbound clicks: read which pins earned them, find demand rivals leave without a link, forecast topics six months ahead, build image-first samples. Use when analysing a Pinterest account, planning or designing pins, or asking what will trend on Pinterest or Google."
+description: "Pinterest for an app's website. Use when analyzing Pinterest outbound clicks, judging rival pins, forecasting Pinterest topics with Google Trends, or planning and designing pins."
 ---
 
 # Pinterest, judged by outbound clicks
 
 An **outbound click** is a person leaving Pinterest for the app's site. Every ranking below sorts by it. Impressions and saves explain a result; they never replace it.
+
+Keep pin outbound clicks separate from [search traffic](../thulolab-seo/SCORECARD.md). If the destination fails to deliver what the pin promised, send the pin, target URL and missing answer to [Article](../thulolab-article/SKILL.md) for a guide or [SEO](../thulolab-seo/CONTENT.md) for another page. Send a broken interaction to [Website](../thulolab-website/SKILL.md).
 
 Two ideas carry the method:
 

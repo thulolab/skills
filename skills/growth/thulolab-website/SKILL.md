@@ -1,6 +1,6 @@
 ---
 name: thulolab-website
-description: "Website kit for studio Astro sites on Cloudflare: install it, upgrade it, change its checks, and hold every site's copy against drift. Use when testing a rendered guide's layout and interactions, installing or upgrading the kit, changing a kit check, adding a rule only one site needs, wiring a site deploy or the shared cron, or when check-kit or install.mjs --check fails."
+description: "Studio Astro sites on Cloudflare. Use when testing rendered layout or interactions, installing or upgrading the website kit, restoring missing scorecard targets, changing shared or site-specific checks, fixing kit drift or wiring deployments and cron."
 ---
 
 # thulolab website kit
@@ -32,6 +32,8 @@ Done when all hold: `install.mjs --check website` prints PASS, `git config core.
 Run `install.mjs website` from the newer pack, then `bun run verify`. Each `stale:` line names a kit or hook file the kit dropped; the lock keeps naming it on every run until it is gone. List them for the owner and delete them on a yes. Done when `--check` prints PASS, no `stale:` line is left and verify exits 0.
 
 ## Site scorecard
+
+Use this skill when the site lacks a target, the kit has drifted or a check tested the wrong pages. For report setup, interpretation and priority use [SEO scorecard](../thulolab-seo/SCORECARD.md). When many URLs fail, confirm they share a source before editing a template. Rebuild, verify the site and check the affected URLs again.
 
 Install also wires the scorecard of `thulolab-seo` (its SCORECARD.md): `scorecard.mk`, one `include` line in the site's `Makefile`, `seo/scorecard.config.json` and two `.gitignore` lines. Targets the site already has stay. When one has the same name as a scorecard target, install names it and stops, so rename the site's own.
 

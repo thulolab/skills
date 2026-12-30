@@ -44,6 +44,8 @@ Each target takes `CONFIG=`, `JSON=1`, `STRICT=1` and `OFFLINE=1`. Detail also t
 
 Exit 0 is a valid report, even with gate defects. Exit 1 is a failed required source, invalid supplied data, or `STRICT=1` with any configured source not fresh and complete. Exit 2 is a wrong command.
 
+An invalid Google AI or brand export leaves valid web totals visible. Check both windows if a subset exceeds its total. The affected source is invalid and the command exits 1. Missing evidence alone leaves a gap. The brand line names Google, filtered exports or local aliases. Older saved runs replay with their original reconciliation rules.
+
 ## Supply data by hand
 
 Ready examples are in [assets/scorecard-imports](assets/scorecard-imports): copy `search/` and `links/` to the folders named in the config and `link-ratings.json` to its own path. `rejected.json` lists faulty values and the message each one gets.
@@ -76,13 +78,28 @@ A page counts once per check and known debt counts as failed. Warnings are apart
 - **matched** compares only pages both builds tested, so a deleted page is no repair. The rest of the change is composition. When the checks themselves changed, there is no comparison.
 - **not scored** means a check crashed or skipped a page. The report names it. It never averages what is left.
 - **Search** totals come from the property and are never summed from pages. Google AI is a part of them.
-- **Brand** unknown is the clicks Google left out of the split. Share is branded / (branded + other).
+- **Brand** unknown covers omitted queries and anything the chosen classifier could not resolve. Share is branded / (branded + other).
 - **Linking domains** are good / reviewed out of a sample.
-- **Retrieved** counts only answers whose search trace was seen whole. The rest are unknown.
+- **Retrieved** is yes when a trace shows our page. Only a complete trace can establish no. Otherwise retrieval is unknown.
 
 Equal weights, 28 days, freshness limits, panel sizes and rating expiry are house defaults.
 
 **Fix first** puts unintended blocks and intended pages missing from the build at P0, broken links, lost addresses and wrong facts at P1, page faults at P2. Within one level: priority pages, clicks at stake, pages reached. Clicks are left out of the order when some pages have no data. An item closes only when a new run tests it and it passes. An excepted fault stays open under Exceptions, and one whose page is gone is superseded. Lost clicks and missed AI prompts are listed apart, because their cause is not known.
+
+## Route a finding
+
+For an existing report, run `make scorecard-detail RUN=<run-id>` in the site directory. Add `TASK=<task-id>` for a specific fix. Carry the run ID, affected URLs, evidence and expected result to the person or skill doing the work. For a report-only request, stop after identifying the next action.
+
+| Finding | Next step |
+|---|---|
+| A check crashed, a target is missing or many pages share faulty markup | [Website](../thulolab-website/SKILL.md#site-scorecard) checks the kit or shared template. Confirm the common source before grouping edits. |
+| One guide has an unclear title, missing evidence or weak internal links | [Article](../thulolab-article/SKILL.md#which-skill-leads) reviews the passage in context. A passing Content score alone cannot settle accuracy or usefulness. |
+| A product page fails or a URL is missing from search | [Page guidance](CONTENT.md) for copy, [Search](SEARCH.md) for indexing and [live checks](LIVE.md) for deployed behavior |
+| Clicks dropped or the brand split changed | Compare dates, classifier, coverage and affected URLs first. Investigate [search opportunities](GUERRILLA.md) before proposing a rewrite. |
+| Linking domains need ratings | Review placement and evidence in the [link sample](#supply-data-by-hand). A missing sample row cannot prove a link was lost. |
+| An assistant omitted the app or gave a wrong answer | [AEO](AEO.md#6-fixes) checks the saved answer and its sources. Route a listing error to [ASO](../thulolab-aso/SKILL.md) with the storefront and wording. |
+
+After an authorized site edit, follow the [verification ladder](SKILL.md#verification-ladder) and rerun `make scorecard`. Compare the original affected URLs. Verify the deployed page separately. For an answer change, record the [re-ask date](AEO.md#re-ask).
 
 ## Schedule
 

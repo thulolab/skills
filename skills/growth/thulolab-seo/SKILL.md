@@ -1,11 +1,11 @@
 ---
 name: thulolab-seo
-description: "SEO and AEO for an app's website: audit AI answers, close keyword gaps, write pages, enforce a checklist gate, publish, submit to indexes and verify live. Use when finding low-cost organic opportunities, planning next month’s keywords with Google Trends, writing or changing site pages, auditing ChatGPT or Claude visibility, setting up SEO checks or IndexNow, or checking a site deploy."
+description: "Website SEO, site scorecards and AI answer audits (AEO). Use when prioritizing fixes, reporting search and Google AI traffic, branded queries or backlinks, checking citations and recommendations, planning web keywords, changing non-article pages, setting up SEO checks, publishing, submitting to indexes or verifying a deploy."
 ---
 
 # thulolab SEO and AEO
 
-A page earns traffic only after four things hold in order: it is **built right**, it is **indexed**, it is **retrieved** by the search an assistant runs, and it is **recommended** in the answer. Find the first one that fails and work there. More pages do not help a site whose existing pages are not retrieved.
+For a site-wide question, start with the [scorecard](SCORECARD.md). For one known problem, go straight to its row below. AEO means checking what assistants answer. Search traffic, index status and recorded answers each need their own evidence.
 
 Thresholds here are house defaults from two studio sites, dated December 2026. Lines marked observed come from one or two sites and small samples. The site repo's own config wins.
 
@@ -14,18 +14,20 @@ Thresholds here are house defaults from two studio sites, dated December 2026. L
 | Request | Read, then do |
 |---|---|
 | "How is the site doing?", a weekly report, what to fix first, linking domains, branded demand | [SCORECARD.md](SCORECARD.md) |
-| Google rankings changed, AI citation is missing or wrong, or preview settings need review | [SEARCH.md](SEARCH.md) |
-| "How do we show up in ChatGPT or Claude?", a monthly AI answer rerun | [AEO.md](AEO.md) |
+| Google rankings changed, a Google citation is missing or wrong, or preview settings need review | [SEARCH.md](SEARCH.md) |
+| How much traffic came from Google AI Overviews and AI Mode? | [SCORECARD.md](SCORECARD.md#read-the-numbers). Report the subset once. |
+| Does an assistant cite, name or recommend us? Is its answer accurate? | [AEO.md](AEO.md). Check recorded answers first. |
+| Scorecard target missing, shared rule broken or rendered layout wrong | [Website kit](../thulolab-website/SKILL.md) |
+| App Store search or listing change | [ASO](../thulolab-aso/SKILL.md) |
 | Guerrilla SEO, quick wins, underperforming pages, organic experiments | [GUERRILLA.md](GUERRILLA.md) |
 | Plan upcoming demand, research keywords or schedule seasonal content | [FORECAST.md](FORECAST.md), then [COVERAGE.md](COVERAGE.md) |
 | "Do our pages cover our keywords?" | [COVERAGE.md](COVERAGE.md) |
-| Edit an article’s copy, tone or structure | [thulolab-article](../thulolab-article/SKILL.md#which-skill-leads) |
-| Write, rewrite or deepen an article, review its flow or audit its internal links | [thulolab-article](../thulolab-article/SKILL.md) leads one article. It uses [ARTICLE.md](ARTICLE.md) for search and [VERIFY.md](VERIFY.md) for independent review. |
+| Write or edit a guide, review its voice or audit internal links | [Article](../thulolab-article/SKILL.md#which-skill-leads) leads. Use [ARTICLE.md](ARTICLE.md) for search evidence. |
 | Add true stories, case studies or research, or decide `nofollow` for an outside link | [SOURCES.md](SOURCES.md) |
 | Find what people really ask, in forums | [FORUMS.md](FORUMS.md) |
 | Change another kind of page | [CONTENT.md](CONTENT.md), then [VERIFY.md](VERIFY.md), then steps 1 to 3 below |
 | Judge a finished article | [Combined review](../thulolab-article/REVIEW.md) including [independent checks](VERIFY.md) |
-| Set up or change the checks on a site | [GATE.md](GATE.md), rule list in [RULES.md](RULES.md) |
+| Decide what a site check should enforce | [GATE.md](GATE.md), rule list in [RULES.md](RULES.md) |
 | Schedule pages, deploys, IndexNow, Bing | [PUBLISHING.md](PUBLISHING.md) |
 | A deploy went out, or the monthly technical pass | [LIVE.md](LIVE.md) |
 | Something passed every check and was still wrong | [FAILURES.md](FAILURES.md) |

@@ -15,6 +15,8 @@ Use `thulolab-article` for article copy. Use `thulolab-seo` for the checklist ga
 
 ## AI assistant visibility (monthly)
 
+Check the latest [site report](../thulolab-seo/SCORECARD.md) and [recorded audit](../thulolab-seo/AEO.md#recorded-audits-for-the-scorecard) before collecting. Reuse a matching audit and record its date, engine, market, prompt set and coverage in the monthly report. Keep Google AI traffic separate from prompt outcomes. Use the procedure below for a separate ChatGPT series only when needed. Never pool runs with different prompts or settings.
+
 Use a fixed prompt list in `ai-visibility.md`. Phrase prompts the way a customer asks, never naming the app except the branded ones at the end.
 
 For each prompt, word for word, with the chrome-devtools MCP (`mcp__chrome-devtools__*`):

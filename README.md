@@ -21,6 +21,22 @@ Claude plugin, once per machine:
 
 The plugin carries hooks only. Its manifest sets `"skills": []`, so the skills never load twice: they come from `npx skills add`.
 
+## Which growth skill should I use?
+
+Start with the result you want. For a mixed request, follow the finding to the skill that owns the fix.
+
+| I want to... | Start with |
+|---|---|
+| See what changed and what to fix first | [SEO scorecard](skills/growth/thulolab-seo/SCORECARD.md). Run `make scorecard` in the site directory |
+| Understand a search drop, indexing or a wrong Google citation | [SEO](skills/growth/thulolab-seo/SKILL.md#route) |
+| Measure Google AI clicks and impressions | [Scorecard](skills/growth/thulolab-seo/SCORECARD.md#read-the-numbers). These are included in Search |
+| See whether assistants find, cite, name or recommend the app | [AEO](skills/growth/thulolab-seo/AEO.md), part of `thulolab-seo` |
+| Pick the next topics or spot missing pages | [SEO coverage](skills/growth/thulolab-seo/COVERAGE.md) |
+| Write, fact-check or improve one guide | [Article](skills/growth/thulolab-article/SKILL.md#which-skill-leads) |
+| Fix a layout, interaction, shared check or missing scorecard command | [Website](skills/growth/thulolab-website/SKILL.md) |
+| Improve an App Store listing or run the monthly growth review | [ASO](skills/growth/thulolab-aso/SKILL.md) |
+| Plan pins or understand outbound clicks | [Pinterest](skills/growth/thulolab-pinterest/SKILL.md) |
+
 ## Skills
 
 | Skill | Invoked by | For |
@@ -37,7 +53,7 @@ The plugin carries hooks only. Its manifest sets `"skills": []`, so the skills n
 | thulolab-transcribe | model | Transcribe local audio with start and end timestamps for each word |
 | thulolab-aso | model | The growth pipeline, phase by phase |
 | thulolab-article | model | Article copy, voice, context, internal links and independent review for one reader |
-| thulolab-seo | model | Search evidence, site checks, AI answers, publishing and live verification |
+| thulolab-seo | model | Site scorecard, SEO, AI answer audits (AEO), publishing and live verification |
 | thulolab-article-sources | model | Repository only. Prove the article checker's evidence and outside link rules over every case in scope |
 | thulolab-verify-seo | model | Repository only. Check changes to the article CLI against accepted and rejected drafts |
 | thulolab-pinterest | model | Pinterest judged by outbound clicks: own pins, rivals, a six month forecast, image-first samples |

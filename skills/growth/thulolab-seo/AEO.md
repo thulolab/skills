@@ -1,6 +1,8 @@
 # AI answer audit
 
-Call the Skill tool with `openaeo:openaeo` for the audit method (prompt set, scoring, competitors, site checks, fix list). Without it, install the plugin or tell the owner. This page is what our runs add.
+Use this part of [thulolab-seo](SKILL.md) for what an assistant actually said. For clicks and impressions from Google AI Overviews and AI Mode, use the [scorecard](SCORECARD.md#read-the-numbers). A traffic change alone tells you nothing about a particular answer.
+
+For a supplied answer, inspect the wording, citations and dated sources directly. Report what the sources support and what is wrong or unresolved, then stop. For a trend, read the last comparable [recorded audit](#recorded-audits-for-the-scorecard). For a new panel, call the Skill tool with `openaeo:openaeo` for the audit method. If unavailable, report that gap. Keep existing evidence usable.
 
 Work in `aeo/` in the site repo: `prompts.md`, `answers-<date>/<engine>/<id>.md`, `results.json`, `accuracy.md`, `competitors.md`, `searches.md`, `fixes/NN-<slug>.md`, `report.md`.
 
@@ -63,7 +65,9 @@ Record four things per answer, never merged into one number:
 | Named | the answer mentions the app |
 | Recommended | the answer tells the reader to use it |
 
-**Retrieved is the leading number.** Observed on one app: recommended in 12 of 14 answers where the search returned the app's page, and in 1 of 36 where it did not. Fix retrieval before wording.
+Report each measure over the primary answers where it could be observed. Show unknowns separately. A trace showing our page proves retrieval. Only a complete trace can establish absence. With 14 hits, 8 confirmed misses and 18 incomplete traces without a hit, report 14/22 retrieved and 18 unknown. A visible citation alone cannot prove retrieval.
+
+Observed on one app: recommended in 12 of 14 answers where the search returned the app's page, and in 1 of 36 where it did not. When traces show a retrieval problem, investigate page availability and indexing before rewriting.
 
 Label each lost answer once: not in the running, open ground (no app recommended), cited not picked, named not picked, wrong facts. Have a fresh-context agent label from the answer files alone, then check 5 of its labels against the text yourself. An app the assistant invented is not a recommendation.
 
@@ -98,7 +102,7 @@ Each fix gets `fixes/NN-<slug>.md`: the prompts it targets, the evidence, what t
 Usual order (house default):
 1. Homepage and `llms.txt` state in text what the app does, who it is for, free limits, price terms and availability.
 2. Indexing of pages that already answer a lost prompt. When a page exists and no engine returns it, check Bing's crawl date first ([PUBLISHING.md](PUBLISHING.md#bing)).
-3. One page per lost buyer prompt ([CONTENT.md](CONTENT.md#buyer-question-pages)).
+3. Group buyer prompts by the question they ask. Check [existing coverage](COVERAGE.md) first. Improve the page that already answers it. For a genuine gap, use [Article](../thulolab-article/SKILL.md) for a guide or [site pages](CONTENT.md) for a product page. Send layout and interaction faults to [Website](../thulolab-website/SKILL.md).
 4. Third-party pages the engines returned: directories, roundups, a video, a disclosed forum answer. Each one needs the owner's yes.
 
 Informational articles that target no lost prompt wait until the next measurement.

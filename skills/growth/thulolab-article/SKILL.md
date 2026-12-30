@@ -23,6 +23,9 @@ If asked for the next article, resume an open brief first. Otherwise pick the st
 |---|---|
 | Review the words or rewrite one guide | [Voice](VOICE.md) and [flow](FLOW.md). For a review, show the passage, the difficulty and a possible revision. Say what the revision preserves. |
 | Review a preview for copy and layout | Match the [rendered page](../thulolab-website/SKILL.md#review-a-rendered-guide) to its source. Edit here, then retest the reader's route there. |
+| Choose a topic across the site or investigate a drop | Start with [SEO](../thulolab-seo/SKILL.md#route). Bring back a URL, reader question, market and evidence. |
+| A [scorecard task](../thulolab-seo/SCORECARD.md#route-a-finding) points to this guide | Read its affected URLs and failing condition. Fix the wording here. Send a repeated template defect to [Website](../thulolab-website/SKILL.md). |
+| An assistant misquotes a guide | Compare the [recorded answer](../thulolab-seo/AEO.md#4-wrong-facts) with the exact passage and dated source. Edit the guide only if its text needs correction or clarification. |
 | Check search demand, source records, site rules or indexing | [SEO](../thulolab-seo/SKILL.md) owns those checks. |
 | Decide whether this revision clears review | [Review](REVIEW.md) ties the independent readings, build, search and links to one revision. |
 
