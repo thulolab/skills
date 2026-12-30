@@ -4,7 +4,7 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
-- The [scorecard research](research/site-scorecard/HANDOFF.md) now fits the pack file limit. Its tools split large ledgers, CSV exports and report tables at record boundaries.
+- The scorecard research in `research/site-scorecard/` now fits the pack file limit. Its tools split large ledgers, CSV exports and report tables at record boundaries.
 
 - The router now distinguishes site scorecards, Google AI traffic, recorded answer audits, article edits, website kit repairs, App Store listings and Pinterest. Each scorecard finding points to the next check or skill.
 
