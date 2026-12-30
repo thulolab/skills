@@ -1,0 +1,13 @@
+{"rows":{
+"US12783591B1-x01":{"recalculated":"equal to C(X,6); C(305,6) = 1,064,089,721,800, printed as 1 trillion"},
+"US12783591B1-i03":{"type":"ambiguity","description":"Like and dislike feedback appears in claims 4 and 14 but no such wording was found in the description. A trending multiplier is described (col 15) without likes. This is a possible support gap, not a conflict."},
+"US12783591B1-i12":{"location":"FIGS 12, 13, 14, 15, 16 vs cols 46 to 48","description":"Reference numerals in the text differ from the drawings for FIGS 12 to 16. FIG. 11 agrees (840 to 843)."},
+"US12783591B1-x09":{"recalculated":"monotonic; the prose says below 5 attenuates and above 6 gains, and the table gives 6 a multiplier of 2"},
+"US12783591B1-i08":{"type":"ambiguity","description":"The text says ranks below 5 attenuate and above 6 gain, and is silent on 6 itself. The table gives 6 a multiplier of 2."},
+"US12783591B1-i15":{"type":"ambiguity","description":"Both COLD and HOT objects are skipped from further calculation although HOT is called relevant. A relevant object may simply need no more work; the text does not say."},
+"EP4841478A1-i04":{"type":"ambiguity","description":"[0097] says the query meets a threshold. [0099] gives higher than a threshold as an example. Equality is not settled."}
+},"text":[
+["patents/EP4841478A1.md","- Grouping is per account, one account at a time ([0017], [0081]);","- Evaluation may cover all groups in one account or across several ([0081]), and eligibility is set per account ([0017]);"],
+["patents/US12536233B1.md","- Every figure with a search surface shows sponsored results.","- FIGS. 4, 5 and 6 show sponsored items on the search surface. FIG. 7's search screen shows none, only the generated page is marked Sponsored."],
+["patents/US12783591B1.md","step numerals differ between drawings and text for FIGS 11 to 16;","step numerals differ between drawings and text for FIGS 12 to 16;"]
+]}

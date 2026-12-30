@@ -1,0 +1,47 @@
+{"publication": "US8682892B1", "uid": "US8682892B1-e01", "kind": "equation", "page": "10", "verdict": "confirmed", "first_reader_said": "M=IL/RQ", "page_shows": "same, col 8", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-e02", "kind": "equation", "page": "10", "verdict": "confirmed", "first_reader_said": "NM=M-m/m", "page_shows": "printed NM=M-m/m, no parentheses", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-e03", "kind": "equation", "page": "10", "verdict": "confirmed", "first_reader_said": "statistic list", "page_shows": "same list in col 8", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-e04", "kind": "equation", "page": "11", "verdict": "confirmed", "first_reader_said": "f1=T1+(IS-T1)*M/IS", "page_shows": "printed with parentheses only around IS-T1; summary col 2 prints f= without subscript", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-e05", "kind": "equation", "page": "13", "verdict": "confirmed", "first_reader_said": "claim 11 f1", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-e06", "kind": "equation", "page": "11", "verdict": "confirmed", "first_reader_said": "f2=f1/log_T2(IS)*g(f1)", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-e07", "kind": "equation", "page": "13", "verdict": "confirmed", "first_reader_said": "f2=f3/log_T2(IS)*g(f3)", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-e08", "kind": "equation", "page": "13", "verdict": "confirmed", "first_reader_said": "f3 expression", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-e09", "kind": "equation", "page": "11", "verdict": "confirmed", "first_reader_said": "g=(1-f)/1-P above Q", "page_shows": "same in col 3, col 9, claim 14; P never defined", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-e10", "kind": "equation", "page": "11", "verdict": "confirmed", "first_reader_said": "fallback f2=f1", "page_shows": "same, col 9", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-e11", "kind": "equation", "page": "11", "verdict": "confirmed", "first_reader_said": "factor one", "page_shows": "col 9 lines 11-15", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-e12", "kind": "equation", "page": "11", "verdict": "ambiguous", "first_reader_said": "branch order", "page_shows": "figure and col 9 use below; claims use does not exceed and exceeds", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-e13", "kind": "equation", "page": "9", "verdict": "confirmed", "first_reader_said": "multiply", "page_shows": "col 6 and claim 7", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-e14", "kind": "equation", "page": "10", "verdict": "confirmed", "first_reader_said": "count variants", "page_shows": "at most one, total, logarithm, non-decreasing", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-e15", "kind": "equation", "page": "9", "verdict": "confirmed", "first_reader_said": "independence rules", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-e16", "kind": "equation", "page": "10", "verdict": "confirmed", "first_reader_said": "unique cookie or login", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-c001", "kind": "claim", "page": "12", "verdict": "confirmed", "first_reader_said": "independent method", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-c023", "kind": "claim", "page": "14", "verdict": "confirmed", "first_reader_said": "independent system", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-c035", "kind": "claim", "page": "14", "verdict": "confirmed", "first_reader_said": "independent medium", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-c011", "kind": "claim", "page": "13", "verdict": "confirmed", "first_reader_said": "T1 < IS <= T2, f1", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-c012", "kind": "claim", "page": "13", "verdict": "confirmed", "first_reader_said": "IS > T2, f2 with f3", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-c013", "kind": "claim", "page": "13", "verdict": "confirmed", "first_reader_said": "f3 formula", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-c014", "kind": "claim", "page": "13", "verdict": "confirmed", "first_reader_said": "g formula on claim 12", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-c010", "kind": "claim", "page": "13", "verdict": "confirmed", "first_reader_said": "IS <= T1 unchanged", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-c021", "kind": "claim", "page": "13", "verdict": "confirmed", "first_reader_said": "ratio", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-c022", "kind": "claim", "page": "14", "verdict": "confirmed", "first_reader_said": "partition normalization", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-c009", "kind": "claim", "page": "13", "verdict": "confirmed", "first_reader_said": "not navigational", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-c046", "kind": "claim", "page": "15", "verdict": "confirmed", "first_reader_said": "medium mirror of 22", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-i01", "kind": "issue", "page": "11", "verdict": "confirmed", "first_reader_said": "printed f1 rises with IS, text says falls", "page_shows": "both printed", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-i02", "kind": "issue", "page": "10", "verdict": "confirmed", "first_reader_said": "NM reduces to M-1", "page_shows": "printed form as stated", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-i03", "kind": "issue", "page": "11", "verdict": "confirmed", "first_reader_said": "P undefined", "page_shows": "no definition found", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-i04", "kind": "issue", "page": "11", "verdict": "confirmed", "first_reader_said": "precedence open", "page_shows": "fallback text reads product as divisor", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-i05", "kind": "issue", "page": "2", "verdict": "confirmed", "first_reader_said": "f= in summary", "page_shows": "printed", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-i06", "kind": "issue", "page": "6", "verdict": "confirmed", "first_reader_said": "boundary conflict", "page_shows": "FIG. 5 below vs claims exceed", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-i07", "kind": "issue", "page": "10", "verdict": "confirmed", "first_reader_said": "no zero or cap rule", "page_shows": "none found", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-i08", "kind": "issue", "page": "11", "verdict": "confirmed", "first_reader_said": "no values", "page_shows": "none found", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-i09", "kind": "issue", "page": "11", "verdict": "confirmed", "first_reader_said": "log base domain unstated", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-i10", "kind": "issue", "page": "13", "verdict": "confirmed", "first_reader_said": "claim 14 depends on 12", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-i11", "kind": "issue", "page": "9", "verdict": "confirmed", "first_reader_said": "wwww and missing word factor", "page_shows": "both printed", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-i12", "kind": "issue", "page": "16", "verdict": "confirmed", "first_reader_said": "Mountian View corrected", "page_shows": "certificate July 1, 2014", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-f1", "kind": "figure", "page": "2", "verdict": "confirmed", "first_reader_said": "system diagram", "page_shows": "same, no arrow between 130 and 140", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-f2", "kind": "figure", "page": "3", "verdict": "confirmed", "first_reader_said": "202-210", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-f3", "kind": "figure", "page": "4", "verdict": "confirmed", "first_reader_said": "302-306", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-f4", "kind": "figure", "page": "5", "verdict": "confirmed", "first_reader_said": "402, 404", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1-f5", "kind": "figure", "page": "6", "verdict": "confirmed", "first_reader_said": "502-512 routing", "page_shows": "same", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1:report:1", "kind": "report", "page": "14", "verdict": "confirmed", "first_reader_said": "claims 5 to 14 have no system or medium twin", "page_shows": "24-34 and 36-46 mirror 2-4 and 15-22", "note": ""}
+{"publication": "US8682892B1", "uid": "US8682892B1:report:2", "kind": "report", "page": "9", "verdict": "confirmed", "first_reader_said": "nofollow handling not disclosed", "page_shows": "no mention in text", "note": ""}

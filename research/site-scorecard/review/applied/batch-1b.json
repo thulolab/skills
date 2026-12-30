@@ -1,0 +1,6 @@
+{"rows":{},"text":[
+["patents/US20200394200A1.md","It also reproduces and SEO duplicate titles 1.90.","The same rule gives 1.90 for SEO duplicate titles."],
+["patents/US10970294B2.md","page levels .1/.3/.6 for level 1, 2, 3+.","page levels .1/.3/.6 for level 1, 2, 3+, printed on the share of pages WITH a broken link (a failing share, so the screenshots only work if it is inverted)."],
+["patents/US10970294B2.md","This reproduces 1.68, 0.72, 0.84, 0.56, 0.44, 7.00, 5.40, 4.05, 3.50 and 3.15.","This reproduces 1.68, 0.72, 0.44, 7.00 and 3.50 from FIG. 16 weights alone. The values 0.84, 0.56, 5.40 and 4.05 also need lower weights from FIG. 14B. It gives 3.15 in the SEO screen."],
+["patents/US20250315609A1.md","- Claim 11: adds journalism dataset and mandatory threshold subset before choosing.","- Claim 11: makes the threshold subset mandatory before choosing. Its journalism dataset is close to the news article training already required by claim 1."]
+]}

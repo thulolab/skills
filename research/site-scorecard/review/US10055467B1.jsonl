@@ -1,0 +1,58 @@
+{"publication": "US10055467B1", "uid": "US10055467B1-e01", "kind": "equation", "page": "3", "verdict": "confirmed", "first_reader_said": "stacked (T1+(IS-T1)*M)/IS", "page_shows": "same at col 2 line 39, col 13, claims 4, 9, 14", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e02", "kind": "equation", "page": "15", "verdict": "confirmed", "first_reader_said": "f1/(log_T2(IS)*g(f1)) stacked", "page_shows": "same; summary col 2 uses f3", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e03", "kind": "equation", "page": "10", "verdict": "confirmed", "first_reader_said": "T1(IS-T1)*M over IS", "page_shows": "col 3 top has no plus sign", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e04", "kind": "equation", "page": "10", "verdict": "confirmed", "first_reader_said": "g piecewise, stacked second branch", "page_shows": "same in col 3 and col 14; P undefined", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e05", "kind": "equation", "page": "17", "verdict": "confirmed", "first_reader_said": "g(f1) conditioned on f3", "page_shows": "same in claims 5, 10, 15", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e06", "kind": "equation", "page": "15", "verdict": "confirmed", "first_reader_said": "f2=f1 if product below one", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e07", "kind": "equation", "page": "10", "verdict": "confirmed", "first_reader_said": "RCF=RC/UC", "page_shows": "same, col 3 and col 9", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e08", "kind": "equation", "page": "10", "verdict": "confirmed", "first_reader_said": "M_RCF=S_RCF(RCF)", "page_shows": "same; base (0, 0.50]", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e09", "kind": "equation", "page": "10", "verdict": "confirmed", "first_reader_said": "DVF=DV/SRV", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e10", "kind": "equation", "page": "10", "verdict": "confirmed", "first_reader_said": "mean of sigmoids", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e11", "kind": "equation", "page": "15", "verdict": "confirmed", "first_reader_said": "navigational factor one", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e12", "kind": "equation", "page": "12", "verdict": "confirmed", "first_reader_said": "multiply", "page_shows": "col 8 and claims 2, 7, 12", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e13", "kind": "equation", "page": "14", "verdict": "confirmed", "first_reader_said": "weighted min", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e14", "kind": "equation", "page": "14", "verdict": "confirmed", "first_reader_said": "protected min", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e15", "kind": "equation", "page": "14", "verdict": "confirmed", "first_reader_said": "sum at least 1 if RCF>=T", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e16", "kind": "equation", "page": "14", "verdict": "confirmed", "first_reader_said": "max(s-a,0)*b/q^c", "page_shows": "same, col 5 and col 12; constants match", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e17", "kind": "equation", "page": "14", "verdict": "confirmed", "first_reader_said": "PF surface sigmoid", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e18", "kind": "equation", "page": "14", "verdict": "confirmed", "first_reader_said": "M=M_RCF,DVF+PF", "page_shows": "same; col 5 writes the surface sigmoid", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e19", "kind": "equation", "page": "14", "verdict": "confirmed", "first_reader_said": "capped duration statistic", "page_shows": "same caps", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-e20", "kind": "equation", "page": "15", "verdict": "confirmed", "first_reader_said": "thresholds 0.65 and 10", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-x01", "kind": "example", "page": "13", "verdict": "confirmed", "first_reader_said": "base 0.1 keeps at least 10 percent", "page_shows": "col 10 text as stated", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-x02", "kind": "example", "page": "15", "verdict": "confirmed", "first_reader_said": "falls only for M<1", "page_shows": "recomputed: f1 = M + T1(1-M)/IS", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-x03", "kind": "example", "page": "14", "verdict": "confirmed", "first_reader_said": "constant ranges", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-x04", "kind": "example", "page": "14", "verdict": "confirmed", "first_reader_said": "duration caps", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-x05", "kind": "example", "page": "13", "verdict": "confirmed", "first_reader_said": "sigmoid in [base,1]", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-x06", "kind": "example", "page": "14", "verdict": "confirmed", "first_reader_said": "fractions and weights", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-x07", "kind": "example", "page": "15", "verdict": "confirmed", "first_reader_said": "URL substring navigational", "page_shows": "col 13 example", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-c001", "kind": "claim", "page": "17", "verdict": "confirmed", "first_reader_said": "independent system", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-c006", "kind": "claim", "page": "17", "verdict": "confirmed", "first_reader_said": "independent method", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-c011", "kind": "claim", "page": "18", "verdict": "confirmed", "first_reader_said": "independent medium", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-c004", "kind": "claim", "page": "17", "verdict": "confirmed", "first_reader_said": "f1 and f2", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-c009", "kind": "claim", "page": "18", "verdict": "confirmed", "first_reader_said": "f1 and f2", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-c014", "kind": "claim", "page": "18", "verdict": "confirmed", "first_reader_said": "f1 and f2", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-c005", "kind": "claim", "page": "17", "verdict": "confirmed", "first_reader_said": "g on claim 2", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-c010", "kind": "claim", "page": "18", "verdict": "confirmed", "first_reader_said": "g on claim 7", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-c015", "kind": "claim", "page": "19", "verdict": "confirmed", "first_reader_said": "g on claim 12", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-c002", "kind": "claim", "page": "17", "verdict": "confirmed", "first_reader_said": "multiply", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-c007", "kind": "claim", "page": "18", "verdict": "confirmed", "first_reader_said": "multiply", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-c012", "kind": "claim", "page": "18", "verdict": "confirmed", "first_reader_said": "multiply", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-i01", "kind": "issue", "page": "10", "verdict": "confirmed", "first_reader_said": "plus missing in f3", "page_shows": "missing in print", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-i02", "kind": "issue", "page": "17", "verdict": "confirmed", "first_reader_said": "g mixes f1 and f3", "page_shows": "printed", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-i03", "kind": "issue", "page": "17", "verdict": "confirmed", "first_reader_said": "g claims lack antecedent", "page_shows": "claims 2, 7, 12 recite no smoothing function", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-i04", "kind": "issue", "page": "17", "verdict": "confirmed", "first_reader_said": "f2 uses f1 outside its band", "page_shows": "printed", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-i05", "kind": "issue", "page": "10", "verdict": "confirmed", "first_reader_said": "P undefined", "page_shows": "no definition", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-i06", "kind": "issue", "page": "14", "verdict": "confirmed", "first_reader_said": "M can exceed 1", "page_shows": "uncapped sum", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-i07", "kind": "issue", "page": "14", "verdict": "confirmed", "first_reader_said": "no sigmoid formula", "page_shows": "none found", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-i08", "kind": "issue", "page": "15", "verdict": "confirmed", "first_reader_said": "equality routing differs", "page_shows": "below vs exceeds", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-i09", "kind": "issue", "page": "17", "verdict": "confirmed", "first_reader_said": "navigational search query vs to the resource", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-i10", "kind": "issue", "page": "12", "verdict": "confirmed", "first_reader_said": "wwww; factor vs fraction", "page_shows": "both printed", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-i11", "kind": "issue", "page": "13", "verdict": "confirmed", "first_reader_said": "window subset assumption", "page_shows": "windows optional", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-f1", "kind": "figure", "page": "3", "verdict": "confirmed", "first_reader_said": "system diagram", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-f2", "kind": "figure", "page": "4", "verdict": "confirmed", "first_reader_said": "202-210", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-f3", "kind": "figure", "page": "5", "verdict": "confirmed", "first_reader_said": "302-308", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-f4", "kind": "figure", "page": "6", "verdict": "confirmed", "first_reader_said": "402-408, factor wording", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-f5", "kind": "figure", "page": "7", "verdict": "confirmed", "first_reader_said": "502-506", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1-f6", "kind": "figure", "page": "8", "verdict": "confirmed", "first_reader_said": "602-612", "page_shows": "same", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1:report:1", "kind": "report", "page": "17", "verdict": "confirmed", "first_reader_said": "no claim recites clicks, visits, duration or GS", "page_shows": "claims 1-15 read", "note": ""}
+{"publication": "US10055467B1", "uid": "US10055467B1:report:2", "kind": "report", "page": "17", "verdict": "confirmed", "first_reader_said": "parent claims contain no navigational wording", "page_shows": "no occurrence in parent claims.json", "note": ""}

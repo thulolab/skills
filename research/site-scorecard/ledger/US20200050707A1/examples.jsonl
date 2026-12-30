@@ -1,0 +1,1 @@
+{"uid": "US20200050707A1-x01", "location": "p.6 [0056]", "inputs": "threshold 0.8; similarities 0.79 (A) and 0.5 (B)", "patent_result": "skip assigning either classification", "recalculated": "0.79 < 0.8 and 0.5 < 0.8, so neither", "match": "yes", "script": "calc/US20200050707A1.py", "notes": "Only numeric worked example."}

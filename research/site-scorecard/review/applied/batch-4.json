@@ -1,0 +1,9 @@
+{"rows":{
+"US12737353B1-c015":{"required_elements":"Standalone system claim: supercomputer clusters scanning the Internet; per-cluster crawlers; search engine; link database assigning a unique content and ranking to each non-duplicate supersite, website and page; historical profile per user; input turned into a search pattern or natural variants; output of highest value pages and sites in order; input field; topological semantics (i) category, (ii) likelihood constructs from the First Variance sample of the top (n), (iii) keyword associations, (iv) Second Variance sample, (v) transitivity constructs from the Third Variance sample that gain factor content value; unrequested suggestions. It has none of claim 1's assisted, smart and personal layers, so no removal, distance or history adjustment"},
+"US12737353B1-c017":{"required_elements":"Adds: identify a smart input pattern and set the device GPS as the centre point for direction map objects; pages beyond X miles treated as irrelevant; inside X miles, site rank probability scaled by proximity, by content value probability and by trending value probability; ordered output"},
+"US12737353B1-e08":{"notes":"Rounding direction inconsistent: mostly up, down for 181, 14,142 and SQRT(10)=3"},
+"US12737353B1-e11":{"notes":"No value between 1 and 10 trillion. Rules 40 to 44 use a cut of 3, rules 45 to 48 a cut of 4 and rule 49 a cut of 5; rule 70 exempts 6+ from removal"},
+"US12737353B1-x21":{"location":"col 6 lines 20-28 bandwidth analogy"}
+},"text":[
+["patents/US12737353B1.md","Claim 15 adds the supersite level and the three-sample topological semantics.","Claim 15 names the supersite level and the three-sample topological semantics, and has none of claim 1's three layers or their adjustments."]
+]}

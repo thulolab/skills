@@ -1,0 +1,8 @@
+{"rows":{
+"US10146876B2-f2":{"ambiguities":"Box 210 scores per search term and web page pair; the description of FIG. 5 says the same"},
+"US20260119564A1-i08":{"type":"ambiguity","description":"The flowchart and summary aspects (phrases, arrange by themes) are broader than the printed claims, which require prompting a language model"},
+"US20260119564A1-i10":{"type":"ambiguity","description":"Themes are shown with counts 3, 2, 5, 4, 2, so this drawing is not in count order. [0091] lists the distinct document count as one optional signal"},
+"US20260119564A1-i02":{"type":"ambiguity","description":"The named summaries 166-3, 166-4 and 166-6 are drawn farthest from their centroid dots, while [0090] offers the closest to the centroid as one of two rules. Nothing says the sketch is to scale or which rule it shows"}
+},"text":[
+["patents/US20260119564A1.md","- Contradictions: [0091] \"five results\" against four in 1H; [0090] centroid picks against the drawing in 1G (the named summaries are the farthest from their centroids); mock-up","- Contradictions: [0091] \"five results\" against four in 1H. Apparent mismatch: the summaries [0090] names are drawn farthest from their centroids in 1G, though the sketch may not be to scale. Also mock-up"]
+]}

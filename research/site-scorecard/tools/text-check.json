@@ -1,0 +1,261 @@
+[
+ {
+  "pub": "DE212024000601U1",
+  "body_pages": 49,
+  "lines": 5153,
+  "found": 5065,
+  "uncovered": 0
+ },
+ {
+  "pub": "EP4841478A1",
+  "body_pages": 20,
+  "lines": 1996,
+  "found": 1909,
+  "uncovered": 0
+ },
+ {
+  "pub": "US10055467B1",
+  "body_pages": 13,
+  "lines": 1173,
+  "found": 1104,
+  "uncovered": 0
+ },
+ {
+  "pub": "US10146876B2",
+  "body_pages": 7,
+  "lines": 673,
+  "found": 641,
+  "uncovered": 0
+ },
+ {
+  "pub": "US10970294B2",
+  "body_pages": 17,
+  "lines": 1899,
+  "found": 1801,
+  "uncovered": 0
+ },
+ {
+  "pub": "US11354342B2",
+  "body_pages": 13,
+  "lines": 1352,
+  "found": 1295,
+  "uncovered": 0
+ },
+ {
+  "pub": "US11714871B2",
+  "body_pages": 11,
+  "lines": 1272,
+  "found": 1240,
+  "uncovered": 0
+ },
+ {
+  "pub": "US11720576B1",
+  "body_pages": 11,
+  "lines": 1280,
+  "found": 1236,
+  "uncovered": 0
+ },
+ {
+  "pub": "US12174903B1",
+  "body_pages": 9,
+  "lines": 917,
+  "found": 830,
+  "uncovered": 0
+ },
+ {
+  "pub": "US12189697B2",
+  "body_pages": 16,
+  "lines": 1757,
+  "found": 1716,
+  "uncovered": 0
+ },
+ {
+  "pub": "US12298986B2",
+  "body_pages": 24,
+  "lines": 2734,
+  "found": 2601,
+  "uncovered": 0
+ },
+ {
+  "pub": "US12536233B1",
+  "body_pages": 17,
+  "lines": 1958,
+  "found": 1884,
+  "uncovered": 0
+ },
+ {
+  "pub": "US12737353B1",
+  "body_pages": 36,
+  "lines": 3922,
+  "found": 3652,
+  "uncovered": 0
+ },
+ {
+  "pub": "US12783591B1",
+  "body_pages": 38,
+  "lines": 4284,
+  "found": 4086,
+  "uncovered": 0
+ },
+ {
+  "pub": "US12792646B1",
+  "body_pages": 19,
+  "lines": 2151,
+  "found": 2094,
+  "uncovered": 0
+ },
+ {
+  "pub": "US20120117061A1",
+  "body_pages": 9,
+  "lines": 958,
+  "found": 944,
+  "uncovered": 0
+ },
+ {
+  "pub": "US20130046584A1",
+  "body_pages": 12,
+  "lines": 1303,
+  "found": 1286,
+  "uncovered": 0
+ },
+ {
+  "pub": "US20140280011A1",
+  "body_pages": 6,
+  "lines": 589,
+  "found": 576,
+  "uncovered": 0
+ },
+ {
+  "pub": "US20200050707A1",
+  "body_pages": 13,
+  "lines": 1499,
+  "found": 1482,
+  "uncovered": 0
+ },
+ {
+  "pub": "US20200394200A1",
+  "body_pages": 19,
+  "lines": 2168,
+  "found": 2128,
+  "uncovered": 0
+ },
+ {
+  "pub": "US20230350956A1",
+  "body_pages": 10,
+  "lines": 1091,
+  "found": 1075,
+  "uncovered": 0
+ },
+ {
+  "pub": "US20230394086A1",
+  "body_pages": 11,
+  "lines": 1251,
+  "found": 1236,
+  "uncovered": 0
+ },
+ {
+  "pub": "US20240338396A1",
+  "body_pages": 12,
+  "lines": 1350,
+  "found": 1322,
+  "uncovered": 0
+ },
+ {
+  "pub": "US20250315609A1",
+  "body_pages": 32,
+  "lines": 3807,
+  "found": 3792,
+  "uncovered": 0
+ },
+ {
+  "pub": "US20260119564A1",
+  "body_pages": 20,
+  "lines": 2362,
+  "found": 2340,
+  "uncovered": 0
+ },
+ {
+  "pub": "US20260390542A1",
+  "body_pages": 19,
+  "lines": 2276,
+  "found": 2264,
+  "uncovered": 0
+ },
+ {
+  "pub": "US7533092B2",
+  "body_pages": 9,
+  "lines": 849,
+  "found": 769,
+  "uncovered": 0
+ },
+ {
+  "pub": "US7562304B2",
+  "body_pages": 42,
+  "lines": 5065,
+  "found": 4951,
+  "uncovered": 0
+ },
+ {
+  "pub": "US8442984B1",
+  "body_pages": 9,
+  "lines": 1006,
+  "found": 968,
+  "uncovered": 0
+ },
+ {
+  "pub": "US8682892B1",
+  "body_pages": 11,
+  "lines": 1096,
+  "found": 1048,
+  "uncovered": 0
+ },
+ {
+  "pub": "US9002832B1",
+  "body_pages": 8,
+  "lines": 781,
+  "found": 752,
+  "uncovered": 0
+ },
+ {
+  "pub": "US9031929B1",
+  "body_pages": 8,
+  "lines": 859,
+  "found": 824,
+  "uncovered": 0
+ },
+ {
+  "pub": "US9195944B1",
+  "body_pages": 7,
+  "lines": 716,
+  "found": 673,
+  "uncovered": 0
+ },
+ {
+  "pub": "US9684697B1",
+  "body_pages": 15,
+  "lines": 1466,
+  "found": 1391,
+  "uncovered": 0
+ },
+ {
+  "pub": "US9691083B2",
+  "body_pages": 8,
+  "lines": 740,
+  "found": 664,
+  "uncovered": 0
+ },
+ {
+  "pub": "US9760641B1",
+  "body_pages": 8,
+  "lines": 833,
+  "found": 798,
+  "uncovered": 0
+ },
+ {
+  "pub": "US9767157B2",
+  "body_pages": 7,
+  "lines": 685,
+  "found": 634,
+  "uncovered": 0
+ }
+]
