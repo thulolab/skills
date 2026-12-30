@@ -89,6 +89,15 @@ test("a feed is asked only of pages in a language that has one, and a mail templ
   assert.doesNotMatch(run.stdout, /^\/de\/: does not advertise/m);
 });
 
+test("a feed holds every released article except the hidden ones", async () => {
+  const { feedMembers } = await import("../../scripts/check-site.ts");
+  const check = (...listed) => feedMembers("/rss.xml", new Set(listed), ["/a/", "/b/", "/shut/"], "en", { "/shut/": "weak" });
+  assert.deepEqual(check("/a/", "/b/"), []);
+  assert.deepEqual(check("/a/"), ["/rss.xml: misses released page /b/"]);
+  assert.match(check("/a/", "/b/", "/shut/").join(), /lists \/shut\/, which is hidden from search/);
+  assert.match(check("/a/", "/b/", "/other/").join(), /\/other\/, which is not a released en article/);
+});
+
 test("a heading written as HTML counts for heading levels", async () => {
   const { headings } = await import("../../scripts/lib/content-text.ts");
   const { make } = await import("./content-helpers.mjs");

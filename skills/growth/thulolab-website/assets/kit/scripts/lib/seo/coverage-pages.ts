@@ -53,9 +53,9 @@ export const PAGES_MAP: [string, string, Ref[]][] = [
   ["7.19", "7.19", [M("architecture-review")]], ["7.20", "7.20", [R("site.urls"), R("site.architecture")]], ["7.21", "7.21", [M("architecture-review")]],
   ["7.22", "7.22", [NA("no listing is paginated; each hub lists every page on one page")]],
 
-  ["8.1", "8.4", [M("live-crawl")]], ["8.1", "8.1", [R("site.headers")]], ["8.5", "8.5", [R("meta.canonical")]], ["8.6", "8.8", [R("site.errors"), R("site.config"), M("live-crawl")]],
+  ["8.1", "8.4", [M("live-crawl")]], ["8.1", "8.1", [R("site.headers")]], ["8.5", "8.5", [R("meta.canonical")]], ["8.6", "8.8", [R("site.errors"), R("site.config"), R("site.redirects"), M("live-crawl")]],
   ["8.9", "8.9", [R("site.errors"), M("live-crawl")]], ["8.10", "8.10", [NA("no page has been permanently removed yet; site.urls-stable fails the day one is, and then a 410 or redirect is chosen")]],
-  ["8.11", "8.11", [R("site.errors")]], ["8.12", "8.13", [M("live-crawl")]], ["8.14", "8.14", [R("site.robots")]], ["8.15", "8.15", [R("site.noindex")]], ["8.16", "8.16", [R("site.robots")]],
+  ["8.11", "8.11", [R("site.errors")]], ["8.12", "8.13", [R("site.redirects"), M("live-crawl")]], ["8.14", "8.14", [R("site.robots")]], ["8.15", "8.15", [R("site.noindex")]], ["8.16", "8.16", [R("site.robots")]],
   ["8.17", "8.17", [R("site.sitemap")]], ["8.18", "8.18", [M("live-crawl")]], ["8.19", "8.19", [R("a11y.links")]], ["8.20", "8.20", [M("live-crawl")]], ["8.21", "8.21", [X("check-content"), M("live-crawl")]],
   ["8.22", "8.22", [R("html.structure"), M("live-crawl")]], ["8.23", "8.24", [R("meta.canonical"), R("links.internal"), R("site.config")]], ["8.25", "8.26", [NA("no pagination and no faceted navigation: URLs carry no filters")]],
   ["8.27", "8.28", [R("site.sitemap"), R("site.urls")]], ["8.29", "8.29", [M("live-crawl")]], ["8.30", "8.30", [X("check-content")]], ["8.31", "8.31", [R("site.errors")]],

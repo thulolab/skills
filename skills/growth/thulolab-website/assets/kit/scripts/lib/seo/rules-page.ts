@@ -9,6 +9,7 @@ import { SOCIAL_RULES } from "./rules-page-social.ts";
 import { ACCESSIBILITY_RULES } from "./rules-page-accessibility.ts";
 import { LINKS_RULES } from "./rules-page-links.ts";
 import { MEDIA_RULES } from "./rules-page-media.ts";
+import { POLICY_RULES } from "./rules-page-policy.ts";
 
 export type PageRule = { id: string; severity: Severity; summary: string; run(d: Doc, c: SiteCtx): string[] };
 
@@ -18,6 +19,7 @@ export const PAGE_RULES: PageRule[] = [
   ...ACCESSIBILITY_RULES,
   ...LINKS_RULES,
   ...MEDIA_RULES,
+  ...POLICY_RULES,
   {
     id: "content.structure", severity: "error", summary: "exactly one H1, inside main; articles have a 25-word intro before the first H2 and at least 2 H2s",
     run(d) {

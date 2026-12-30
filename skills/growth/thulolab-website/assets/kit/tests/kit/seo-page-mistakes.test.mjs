@@ -57,9 +57,10 @@ const PLANTED = {
   "content.readability": [articlePage().replace("<h1>One</h1>", "<h1>One</h1><p>" + Array(200).fill("word").join(" ") + ".</p>"), /a paragraph is 200 words/],
   "i18n.pages": [GOOD, null],
   "analytics.tags": [GOOD, /GA4\) is not loaded/],
+  "security.policy": [withHead("", '<p onclick="go()">x</p>'), /onclick on <p> never runs/],
   "trust.footer": [GOOD, /no link to Privacy/],
 };
-const pageCtx = { ...ctx, root: assets, serves: (p) => !p.startsWith("/missing") };
+const pageCtx = { ...ctx, root: assets, headersText: "/*\n  Content-Security-Policy: default-src 'self'\n", serves: (p) => !p.startsWith("/missing") };
 
 test("every page rule has a planted mistake that it reports", () => {
   for (const r of PAGE_RULES) {

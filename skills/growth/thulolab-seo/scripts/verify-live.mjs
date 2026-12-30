@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 
 const { values, positionals } = parseArgs({
@@ -8,11 +9,13 @@ const { values, positionals } = parseArgs({
     expect: { type: "string", multiple: true, default: [] },
     every: { type: "string", default: "15" },
     blocked: { type: "string", multiple: true, default: [] },
+    also: { type: "string", multiple: true, default: [] },
+    moved: { type: "string" },
   },
 });
 
 if (!positionals[0]) {
-  console.error("usage: verify-live.mjs https://site [--path /changed]... [--expect '/changed=new sentence']... [--every 15] [--blocked GPTBot]...");
+  console.error("usage: verify-live.mjs https://site [--path /changed]... [--expect '/changed=new sentence']... [--every 15] [--blocked GPTBot]... [--also https://other-address]... [--moved seo/retired-urls.json]");
   process.exit(2);
 }
 
@@ -136,6 +139,43 @@ if (!pages.length) fail("pages", "0 pages to check, so nothing was verified");
 const queue = [...pages];
 await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await checkPage(queue.shift()); }));
 
+const permanent = [301, 308];
+const oneStep = async (from, to) => {
+  const { status, headers, error } = await get(from);
+  if (!status) return fail(from, `no answer (${error})`);
+  if (!permanent.includes(status)) return fail(from, `answered ${status}, wanted one 301 or 308 to ${to}`);
+  const landed = new URL(headers.get("location") ?? "", from).href;
+  if (landed !== new URL(to).href) fail(from, `redirects to ${landed}, wanted ${to} in one step`);
+};
+
+const home = new URL(site);
+const probe = pages[0] ? new URL(pages[0]).pathname : "/";
+const others = values.also.map((address) => new URL(address).origin);
+if (home.protocol === "https:") {
+  others.push(`http://${home.host}`);
+  const twin = home.hostname.startsWith("www.") ? home.hostname.slice(4) : home.hostname.split(".").length === 2 ? `www.${home.hostname}` : "";
+  if (twin && (await get(`https://${twin}/`)).status) others.push(`https://${twin}`);
+}
+await Promise.all([...new Set(others)].map((origin) => oneStep(origin + probe, site + probe)));
+
+const sent = (await get(site + probe)).headers;
+const guards = ["Content-Security-Policy", "X-Content-Type-Options", "Referrer-Policy", "Permissions-Policy", ...(home.protocol === "https:" ? ["Strict-Transport-Security"] : [])];
+for (const name of guards) if (!sent.get(name)) fail(site + probe, `the live answer has no ${name} header. Check that public/_headers was deployed`);
+
+const retired = values.moved ? Object.entries(JSON.parse(readFileSync(values.moved, "utf8"))) : [];
+const moves = retired.map(([from, note]) => [from, String(note).match(/^(?:(?:merged into|moved to|replaced by|redirects? to)\s+)?((?:https:\/\/|\/)\S*?)[.,;]?$/i)?.[1]]);
+await Promise.all(Array.from({ length: 4 }, async () => {
+  while (moves.length) {
+    const [from, to] = moves.shift();
+    const old = new URL(from, site).href;
+    if (!to) { if ((await get(old)).status === 200) fail(old, "is retired and still answers 200"); continue; }
+    const target = new URL(to, site).href;
+    await oneStep(old, target);
+    const { status } = await get(target);
+    if (status !== 200) fail(old, `was moved to ${target}, which answers ${status || "nothing"}`);
+  }
+}));
+
 const invented = await get(`${site}/verify-live-no-such-page-${Date.now()}`);
 if (invented.status !== 404) fail("404", `an invented path answered ${invented.status}, wanted 404`);
 
@@ -144,4 +184,4 @@ if (problems.length) {
   console.error(`\n${problems.length} problem(s) on ${pages.length} pages of ${unique.length} in the sitemap`);
   process.exit(1);
 }
-console.log(`live ok: ${changed.length} changed and ${pages.length - changed.length} sampled pages of ${unique.length} in the sitemap`);
+console.log(`live ok: ${changed.length} changed and ${pages.length - changed.length} sampled pages of ${unique.length} in the sitemap, ${new Set(others).size} other addresses, ${retired.length} retired URLs`);

@@ -2,8 +2,11 @@ import { APPLIES, jumpLinks } from "./applies.ts";
 import { isArticle, wordCount, show } from "./rules-page-helpers.ts";
 import { type PageRule } from "./rules-page.ts";
 
-const GENERIC_LINK = /^(click here|here|read more|more|learn more|link|this link|this page|aqui|clique aqui|aqu[ií]|ver m[aá]s|leer m[aá]s|saiba mais|leia mais|hier|mehr|mehr lesen|weiterlesen|ici|en savoir plus|lire la suite|qui|leggi di pi[uù]|tutaj|czytaj wi[eę]cej|h[aä]r|l[aä]s mer)$/i;
+const GENERIC_LINK = /^(click here|here|read more|more|learn more|link|this link|this page|aqui|clique aqui|aqu[ií]|ver m[aá]s|leer m[aá]s|saiba mais|leia mais|hier|mehr|mehr lesen|weiterlesen|ici|en savoir plus|lire la suite|qui|leggi di pi[uù]|tutaj|czytaj wi[eę]cej|h[aä]r|l[aä]s mer|mehr erfahren|hier klicken|m[aá]s informaci[oó]n|haz clic aqu[ií]|cliquez ici|clicca qui|scopri di pi[uù]|kliknij tutaj|dowiedz si[eę] wi[eę]cej|klik hier|lees meer|여기|더 ?보기)$/i;
 const ALT_PREFIX = /^(image|picture|photo|graphic|screenshot)\s+(of|de|von|di)\b|^(imagen|imagem|bild|image|immagine|obraz|bild|foto)\s+(de|do|da|von|di|of|av)\b/i;
+
+const ALT_EMPTY = /^(image|photo|picture|img|untitled|screenshot|banner|logo|icon|graphic|thumbnail|imagen|foto|fotograf[ií]a|imagem|captura de pantalla|bild|grafik|symbol|capture d'écran|ic[oô]ne|immagine|schermata|obraz|zdj[eę]cie|ikona|sk[aä]rmbild|afbeelding|이미지|사진)$/i;
+const ALT_TOOL = /^(img|dsc|pxl|frame|group|rectangle|artboard|screenshot|screen shot|untitled)[\s_-]*\d[\w\s.:-]*$/i;
 
 const TAB_STOPS = new Set(["a", "button", "input", "select", "textarea", "summary"]);
 
@@ -51,6 +54,7 @@ export const ACCESSIBILITY_RULES: PageRule[] = [
           if ([...alt].length > 125) out.push(`${show(img)} alt is ${[...alt].length} characters, the limit is 125.`);
           if (ALT_PREFIX.test(alt.trim())) out.push(`${show(img)} alt starts "${alt.split(" ").slice(0, 2).join(" ")}". Screen readers already say it is an image.`);
           if (alt && /\.(png|jpe?g|webp|svg|gif)$/i.test(alt.trim())) out.push(`${show(img)} alt is a file name.`);
+          if (ALT_EMPTY.test(alt.trim()) || ALT_TOOL.test(alt.trim())) out.push(`${show(img)} alt "${alt.trim()}" does not say what the picture shows.`);
         }
         if (!img.attrs.has("width") || !img.attrs.has("height")) out.push(`${show(img)} has no width and height (layout shift).`);
         if (!src && !img.attrs.has("srcset")) out.push("<img> without src.");

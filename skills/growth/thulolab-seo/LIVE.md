@@ -8,12 +8,12 @@ The build passing says nothing about what visitors and crawlers receive.
 2. **The live pages.** Name each changed URL with a sentence that is new in it:
 
    ```bash
-   node .agents/skills/thulolab-seo/scripts/verify-live.mjs https://<site> --expect "/<path>=<new sentence>" --every 15
+   node .agents/skills/thulolab-seo/scripts/verify-live.mjs https://<site> --expect "/<path>=<new sentence>" --every 15 --moved website/seo/retired-urls.json
    ```
 
-   It checks the changed URLs and every 15th sitemap URL: 200 with no redirect, title, one h1, a canonical naming itself, translations that are published, no noindex in the page or header, text present without JavaScript, JSON-LD that parses, and the sentence. For the site it checks robots.txt against 11 crawlers, sitemap duplicates and hosts, and that an invented path answers 404. A crawler the owner blocks on purpose is passed with `--blocked <name>`.
+   It checks the changed URLs and every 15th sitemap URL: 200 with no redirect, title, one h1, a canonical naming itself, translations that are published, no noindex in the page or header, text present without JavaScript, JSON-LD that parses, and the sentence. For the site it checks robots.txt against 11 crawlers, sitemap duplicates and hosts, and that an invented path answers 404. It also follows the addresses beside the site: `http`, `www` or its opposite, and each `--also <origin>` answer one permanent redirect to the same page. It reads the security headers the site really sends. A crawler the owner blocks on purpose is passed with `--blocked <name>`.
 
-3. **Each removed or renamed URL**: one 301 straight to its replacement.
+3. **Each removed or renamed URL**: `--moved` follows every line of `seo/retired-urls.json` and wants one 301 straight to a page that answers 200. Leave it out on a site without that file.
 4. **Sitemap and feeds** list the new pages with today's date and none that wait.
 5. **The index job's log** names the URLs it sent.
 

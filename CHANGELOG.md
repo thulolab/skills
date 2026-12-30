@@ -4,6 +4,8 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
+- **thulolab-website**, **thulolab-seo**: checks taken from a reading of eight open source Astro SEO kits. `site.hidden-lists` refuses a hidden page in `llms.txt` or a feed. `site.redirects` follows each retired address to a page that is built, live today and open to search. `security.policy` names code, styles and files that the site's own Content-Security-Policy blocks. Existing rules now also catch a translation link to a hidden page, a JSON-LD `@id` that nothing on the page describes, a cut-off description, an alt text such as "image" or `IMG_1234`, and vague link words in more languages. `retired-urls.json` may say `"merged into /page/"`. `verify-live.mjs` checks http and www redirects, the security headers really sent, `--also` addresses and `--moved` retired ones. A site that upgrades fixes what these find or adopts it into its baseline.
+
 - **thulolab-website**, **thulolab-seo**: a site grows at a pace people can take in. `md.pace-week` and the scheduler allow 2 articles a week, translations counted as one, and `--write-urls` refuses more than 10 new pages in one folder until `seo/page-groups.json` holds a reason. A site that upgrades adds `editorial.perWeek` and `editorial.newPages` to `site.config.json`. PUBLISHING.md says how to take pages out of search without deleting them, and `site.urls-stable` no longer calls a page on the noindex allow-list gone. Directory badges are never hidden.
 
 - The scorecard research in `research/site-scorecard/` now fits the pack file limit. Its tools split large ledgers, CSV exports and report tables at record boundaries.

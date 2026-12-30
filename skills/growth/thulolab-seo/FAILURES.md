@@ -45,5 +45,7 @@ Each row passed the checks of its day. Observed on two sites, late 2026.
 | A site moved to another repo, and four articles written in the old one that week never came across. One of the best-placed pages returned 404 | the build checks the pages it has, not the pages Google still sends people to | `thulolab-pinterest`: `pinterest_read.py links` over Search Console's page list |
 | 553 generated pages were indexed for weeks and nobody saw them in search | the limit was per day and only for articles | `md.pace-week`, and a stop on more than 10 new pages in one folder |
 | A page hidden from search on purpose was reported as deleted | the guard read the sitemap as the list of pages online | `site.urls-stable` looks at the built page and the noindex allow-list |
+| A merged article sent its readers to a page that was held for two more months, so they got a 404 | the page existed in the source, and the live check skipped redirects whose target was not built | `site.redirects`, and `verify-live.mjs --moved` |
+| Pages hidden from search were still handed to assistants and feed readers | hiding changed the page and the sitemap, and nothing read `llms.txt` or the feeds against the list | `site.hidden-lists` |
 
 Add a row whenever something slips, in the same PR as the rule that now catches it.

@@ -91,6 +91,7 @@ export const PAGE_UNITS: Record<string, PageShape | Record<string, PageShape>> =
   "content.readability": content(A.article),
   "i18n.pages": content(A.translated),
   "analytics.tags": outside("operations", A.canonical),
+  "security.policy": outside("operations", A.every),
   "trust.footer": technical(A.canonical),
 };
 

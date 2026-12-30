@@ -14,7 +14,7 @@ export const DISCOVERY_RULES: SiteRule[] = [
     id: "site.feeds", severity: "error", summary: "RSS and Atom feeds and a web manifest exist, parse and cover every English article",
     run(c) {
       const out: Hit[] = [];
-      const articles = [...c.docs.entries()].filter(([u, d]) => !OTHER_LANGS.some((l) => u.startsWith("/" + l + "/")) && d.metaContent("property", "og:type") === "article").length;
+      const articles = [...c.docs.entries()].filter(([u, d]) => c.indexable.has(u) && !OTHER_LANGS.some((l) => u.startsWith("/" + l + "/")) && d.metaContent("property", "og:type") === "article").length;
       for (const [label, path, root] of [["RSS", "/rss.xml", "<rss"], ["Atom", "/atom.xml", "<feed"]] as const) {
         const f = resolve(c.root, path.slice(1));
         if (!existsSync(f)) { out.push([path, `${label} feed missing. Add site/pages/${path.slice(1)}.ts that lists every article.`]); continue; }

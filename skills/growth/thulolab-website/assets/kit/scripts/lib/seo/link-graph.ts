@@ -32,17 +32,19 @@ export function hopsFrom(edges: Map<string, Set<string>>, entries: string[]): Ma
   return depth;
 }
 
+const REPLACED = /^(?:merged into|moved to|replaced by|redirects? to)\s+(?=\/|https:)/i;
+
 export function retiredTargets(web: string): Record<string, string> {
   const file = resolve(web, "seo/retired-urls.json");
   if (!existsSync(file)) return {};
   const all: Record<string, unknown> = JSON.parse(readFileSync(file, "utf8"));
   return Object.fromEntries(Object.entries(all).flatMap(([from, to]) => {
-    const path = typeof to === "string" ? sitePath(to.trim()) : null;
+    const path = typeof to === "string" ? sitePath(to.trim().replace(REPLACED, "").replace(/[.,;]$/, "")) : null;
     return path && !/\s/.test(path) ? [[from, path]] : [];
   }));
 }
 
-function follow(from: string, retired: Record<string, string>): { to: string | null; hops: number; loop: boolean } {
+export function follow(from: string, retired: Record<string, string>): { to: string | null; hops: number; loop: boolean } {
   const seen = new Set([from]);
   let at = from;
   while (retired[at]) {

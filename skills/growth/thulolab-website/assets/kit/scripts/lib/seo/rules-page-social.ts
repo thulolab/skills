@@ -87,6 +87,8 @@ export const SOCIAL_RULES: PageRule[] = [
         if (typeof n.url === "string" && !ABSOLUTE.test(n.url)) out.push(`JSON-LD url "${n.url}" is not absolute https.`);
       }
       for (const [id, n] of ids) if (n > 1 && !/#organization$/.test(id)) out.push(`JSON-LD @id "${id}" is defined ${n} times on the page.`);
+      const named = new Set(ldNodes(d).filter((n) => typeof n["@id"] === "string" && Object.keys(n).length === 1).map((n) => String(n["@id"])));
+      for (const id of named) if (!ids.has(id)) out.push(`JSON-LD points at "${id}", which no block on the page describes.`);
       out.push(...ldDates(d));
       return out;
     },

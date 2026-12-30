@@ -1,0 +1,71 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const script = join(import.meta.dirname, "../../skills/growth/thulolab-seo/scripts/verify-live.mjs");
+
+const run = (args) =>
+  new Promise((resolve) => {
+    execFile(process.execPath, args, { encoding: "utf8" }, (error, stdout, stderr) => resolve({ code: error ? error.code : 0, out: stdout + stderr }));
+  });
+
+const temp = (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "verify-live-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  return dir;
+};
+
+test("verify-live", async (t) => {
+  const cases = [
+    ["accepts a sound site", {}, [], 0, /live ok: 0 changed and 2 sampled/],
+    ["finds the new sentence", {}, ["--expect", "/a=Fresh words & more"], 0, /1 changed/],
+    ["catches an old page still served", {}, ["--expect", "/a=Tomorrow"], 1, /does not say "Tomorrow"/],
+    ["catches a changed page missing from the sitemap", {}, ["--path", "/hidden"], 1, /hidden: is not in the sitemap/],
+    ["catches noindex in a header", { header: "noindex" }, [], 1, /X-Robots-Tag/],
+    ["catches noindex in the page", { meta: '<meta content="noindex" name="robots">' }, [], 1, /meta tag/],
+    ["catches a wrong canonical", { canonical: "/other" }, [], 1, /canonical names/],
+    ["catches a translation that is not published yet", { meta: '<link rel="alternate" hreflang="es" href="/es-later">' }, [], 1, /names a es version/],
+    ["accepts a published translation", { meta: '<link rel="alternate" hreflang="es" href="/b">' }, [], 0, /live ok/],
+    ["catches a page empty without JavaScript", { text: "" }, [], 1, /characters of text/],
+    ["catches broken JSON-LD", { meta: '<script type="application/ld+json">{bad</script>' }, [], 1, /does not parse/],
+    ["catches a blocked bot", { robots: "User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nAllow: /\n" }, [], 1, /blocks GPTBot/],
+    ["accepts a bot the owner blocks", { robots: "User-agent: GPTBot\nDisallow: /\n" }, ["--blocked", "GPTBot"], 0, /live ok/],
+    ["catches a missing page that answers 200", { missing: 200 }, [], 1, /404: an invented path answered 200/],
+    ["fails on an empty sitemap", { empty: true }, [], 1, /0 pages to check/],
+    ["catches a security header that was not deployed", { bare: true }, [], 1, /has no Content-Security-Policy header/],
+    ["accepts another address that redirects in one step", { twin: [301, ""] }, ["--also", "TWIN"], 0, /1 other addresses/],
+    ["catches another address that answers itself", {}, ["--also", "TWIN"], 1, /answered 200, wanted one 301 or 308/],
+    ["catches a temporary redirect", { twin: [302, ""] }, ["--also", "TWIN"], 1, /answered 302, wanted one 301/],
+    ["catches a redirect to the wrong page", { twin: [301, "/b"] }, ["--also", "TWIN"], 1, /wanted .*\/a in one step/],
+    ["accepts a retired URL that leads to its new page", { moves: { "/old": "/b", "/gone": "nobody read it" } }, ["--moved", "FILE"], 0, /2 retired URLs/],
+    ["catches a retired URL that leads to a missing page", { moves: { "/old": "merged into /later" } }, ["--moved", "FILE"], 1, /moved to .*\/later, which answers 404/],
+    ["catches a retired URL with no redirect", { moves: { "/old": "/b" }, forgot: true }, ["--moved", "FILE"], 1, /old: answered 404, wanted one 301/],
+  ];
+  await Promise.all(cases.map(([name, site, args, code, pattern]) => t.test(name, async (t) => {
+    const server = createServer((request, response) => {
+      const origin = `http://${request.headers.host}`;
+      if (site.twin && request.headers.host.startsWith("localhost")) { response.writeHead(site.twin[0], { location: `http://127.0.0.1:${server.address().port}${site.twin[1] || request.url}` }); return response.end(); }
+      const target = site.forgot ? undefined : site.moves?.[request.url]?.match(/\/\S+$/)?.[0];
+      if (target) { response.writeHead(301, { location: target }); return response.end(); }
+      if (!site.bare) for (const name of ["content-security-policy", "x-content-type-options", "referrer-policy", "permissions-policy"]) response.setHeader(name, "x");
+      if (request.url === "/robots.txt") return response.end(`${site.robots ?? "User-agent: *\nAllow: /\n"}\nSitemap: ${origin}/sitemap.xml\n`);
+      if (request.url === "/sitemap.xml") return response.end(`<urlset>${site.empty ? "" : ["/a", "/b"].map((path) => `<url><loc>${origin}${path}</loc></url>`).join("")}</urlset>`);
+      if (!["/a", "/b", "/hidden"].includes(request.url)) { response.statusCode = site.missing ?? 404; return response.end("none"); }
+      response.setHeader("content-type", "text/html");
+      if (site.header) response.setHeader("x-robots-tag", site.header);
+      response.end(`<title>Page</title>${site.meta ?? ""}<link rel="canonical" href="${origin}${site.canonical ?? request.url}"><h1>Page</h1><p>${site.text ?? `Fresh words &amp; more. ${"Plain text. ".repeat(40)}`}</p>`);
+    });
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    t.after(() => server.close());
+    const moved = join(temp(t), "retired-urls.json");
+    if (site.moves) writeFileSync(moved, JSON.stringify(site.moves));
+    const filled = args.map((arg) => (arg === "TWIN" ? `http://localhost:${server.address().port}` : arg === "FILE" ? moved : arg));
+    const result = await run([script, `http://127.0.0.1:${server.address().port}`, "--every", "1", ...filled]);
+    assert.equal(result.code, code, result.out);
+    assert.match(result.out, pattern);
+  })));
+});

@@ -28,14 +28,14 @@ What the gate asserts, by rule id. Numbers are house defaults; ids match the stu
 | Rule | Holds |
 |---|---|
 | `html.structure`, `html.lang` | doctype, charset first in head, viewport; `lang` matches URL, `og:locale` and JSON-LD |
-| `meta.title`, `meta.description` | lengths as above; the title shares a keyword with the h1; the description differs from the title |
+| `meta.title`, `meta.description` | lengths as above; the title shares a keyword with the h1; the description differs from the title and does not end in "..." |
 | `meta.canonical` | one absolute canonical pointing at the page itself, no parameters |
 | `meta.robots`, `meta.robots-limits` | valid directives; indexable pages allow full snippets and large images |
-| `meta.hreflang` | self link, x-default, valid codes, absolute URLs, and every alternate links back |
+| `meta.hreflang` | self link, x-default, valid codes, absolute URLs, every alternate links back, and none is hidden from search |
 | `meta.icons`, `meta.svg-ico-icon`, `meta.manifest`, `meta.feed-links`, `meta.hints` | icons, manifest, feeds, theme and referrer hints declared and served |
 | `meta.no-duplicates` | each single-valued tag appears once |
 | `social.open-graph`, `social.twitter` | full set, with a real 1200 x 630 absolute image and its alt text |
-| `jsonld.syntax`, `jsonld.entities`, `jsonld.article` | parses, required properties, stable ids, ISO dates; `dateModified` equals the sitemap's lastmod; headline, author and dates match the page |
+| `jsonld.syntax`, `jsonld.entities`, `jsonld.article` | parses, required properties, stable ids, each `@id` pointed at is described on the page, ISO dates; `dateModified` equals the sitemap's lastmod; headline, author and dates match the page |
 | `jsonld.faq`, `jsonld.honest` | every question and answer, rating and breadcrumb in the markup is visible on the page or built |
 | `content.length` | 600 to 5,000 words in main on a guide, 100 to 10,000 on a hub |
 | `content.structure` | one h1 inside main, 2+ h2, no skipped or repeated h2 |
@@ -45,7 +45,8 @@ What the gate asserts, by rule id. Numbers are house defaults; ids match the stu
 | `links.internal`, `links.external`, `links.articles` | exact URLs, no redirects; external links https, visible and untracked; a guide links to 4+ pages |
 | `perf.html`, `perf.image-*` | HTML under 400 KB, at most 1 blocking script and 2 stylesheets, third-party scripts allowed by the CSP, images within budget |
 | `media.names`, `media.video` | descriptive file names; video has poster, captions and VideoObject |
-| `a11y.*` | the skip link to `#main` as the first Tab stop, a `main` that takes the focus, a name of its own for each scrolling region, no empty table heading, landmarks, heading order, alt under 125 characters, width and height on images, named links and controls, visible dates and byline, a table of contents above 1,500 words |
+| `a11y.*` | the skip link to `#main` as the first Tab stop, a `main` that takes the focus, a name of its own for each scrolling region, no empty table heading, landmarks, heading order, alt under 125 characters that says more than "image" or `IMG_1234`, width and height on images, named links and controls, visible dates and byline, a table of contents above 1,500 words |
+| `security.policy` | the Content-Security-Policy in `_headers` lets the page run: inline scripts, handlers and styles it blocks, and pictures, frames, media, fonts and style sheets from hosts it does not name |
 
 ## Whole site
 
@@ -55,6 +56,8 @@ What the gate asserts, by rule id. Numbers are house defaults; ids match the stu
 | `site.sitemap` | exactly the indexable pages and their images, canonical, unique, with a true date per page |
 | `site.release` | a page waiting for its date is not built, linked, listed or fed |
 | `site.feeds`, `site.discovery` | feeds parse and list only released pages; `llms.txt`, the IndexNow key file and Bing verification are present and agree |
+| `site.hidden-lists` | `llms.txt` and the feeds name no page that is hidden from search |
+| `site.redirects` | each address in `seo/retired-urls.json` goes in one step to a page that is built, live today and open to search; at most 3 go to the home page |
 | `site.unique-meta` | no two indexable pages share a title or description |
 | `site.architecture` | every page within 3 clicks of home, with an inbound link |
 | `site.noindex` | only pages on the allow-list are noindex |

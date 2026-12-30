@@ -66,6 +66,7 @@ export const HEAD_RULES: PageRule[] = [
       const n = [...text].length;
       if (n < 120 || n > 155) out.push(`meta description is ${n} characters; write 120 to 155 so Google shows it whole and it says what the page offers.`);
       if (text.trim() === (d.all("title")[0]?.text ?? "")) out.push("meta description repeats the title.");
+      if (/(\.{3}|…|\[…\])$/.test(text.trim())) out.push("meta description ends in an ellipsis, so it was cut from longer text. Write a whole sentence.");
       return out;
     },
   },
@@ -110,7 +111,7 @@ export const HEAD_RULES: PageRule[] = [
   },
   {
     id: "meta.hreflang", severity: "error", summary: "hreflang has a self link, x-default, valid codes and absolute URLs",
-    run(d) {
+    run(d, c) {
       const alts = languageLinks(d);
       if (!alts.length) return [];
       const out: string[] = [];
@@ -120,6 +121,8 @@ export const HEAD_RULES: PageRule[] = [
         const code = l.attrs.get("hreflang")!, href = l.attrs.get("href") ?? "";
         if (code !== "x-default" && !/^[a-z]{2}(-([A-Z]{2}|\d{3}))?$/.test(code)) out.push(`hreflang "${code}" is not a valid language code.`);
         if (!ABSOLUTE.test(href)) out.push(`hreflang ${code} href ${href} is not absolute https.`);
+        const target = sitePath(href);
+        if (target && c.pages.has(target) && !c.indexable.has(target) && c.indexable.has(d.url)) out.push(`hreflang ${code} names ${target}, which is hidden from search.`);
       }
       if (!codes.includes("x-default")) out.push("no hreflang x-default link.");
       const self = alts.find((l) => l.attrs.get("href") === SITE + d.url);

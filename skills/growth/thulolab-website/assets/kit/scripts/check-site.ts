@@ -18,6 +18,15 @@ import { CONFIG, ORIGIN_PATTERN } from "../site/lib/site-config.ts";
 
 const PAGE_CHECKS: ((doc: Doc, raw: string) => string[])[] = await Promise.all(CONFIG.pageChecks.map(async (p) => (await import(pathToFileURL(resolve(ROOT, p)).href)).default));
 
+export function feedMembers(path: string, listed: Set<string>, released: string[], lang: string, hidden: Record<string, string> = CONFIG.noindexPages): string[] {
+  const own = new Set(released);
+  return [
+    ...released.filter((p) => !listed.has(p) && !Object.hasOwn(hidden, p)).map((p) => path + ": misses released page " + p),
+    ...[...listed].filter((p) => !own.has(p)).map((p) => path + ": lists " + p + ", which is not a released " + lang + " article."),
+    ...[...listed].filter((p) => own.has(p) && Object.hasOwn(hidden, p)).map((p) => path + ": lists " + p + ", which is hidden from search."),
+  ];
+}
+
 type DocMap = Record<string, Doc>;
 
 function sitemapsByLanguage(root: string, errors: string[]): string {
@@ -220,7 +229,7 @@ function main(): number {
   }
 
   for (const [lang, feed] of CONFIG.feeds.map((l) => [l, l === "en" ? ["/rss.xml", "/atom.xml"] : ["/" + l + "/rss.xml", "/" + l + "/atom.xml"]]) as [string, string[]][]) {
-    const expected = new Set(released.filter((a) => (a.lang ?? "en") === lang).map((a) => a.path));
+    const own = released.filter((a) => (a.lang ?? "en") === lang).map((a) => a.path);
     for (const kind of ["rss", "atom"]) {
       const path = feed[kind === "rss" ? 0 : 1];
       const file = join(root, path.replace(/^\/+/, ""));
@@ -232,11 +241,8 @@ function main(): number {
       const urls = feedLinks(xml, kind === "atom").map(pathOf);
       const listed = new Set(urls);
       for (const heldPath of heldPaths) if (listed.has(heldPath)) problems.push(path + ": lists held page " + heldPath);
-      for (const p of expected) if (!listed.has(p)) problems.push(path + ": misses released page " + p);
-      for (const p of listed) {
-        if (!expected.has(p)) problems.push(path + ": lists " + p + ", which is not a released " + lang + " article.");
-        else if (!existsSync(htmlFile(root, p))) problems.push(path + ": lists " + p + ", which is not built.");
-      }
+      problems.push(...feedMembers(path, listed, own, lang));
+      for (const p of listed) if (own.includes(p) && !existsSync(htmlFile(root, p))) problems.push(path + ": lists " + p + ", which is not built.");
     }
   }
 

@@ -2,7 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFile, execFileSync } from "node:child_process";
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
-import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -105,43 +104,6 @@ test("check-answers", async (t) => {
     write(join(dir, "before.md"), "| p01 | best lamp apps | best | category | en |\n");
     assert.match((await run(process.execPath, [script, dir, "--since", join(dir, "before.md")])).out, /p01 was reworded/);
   });
-});
-
-test("verify-live", async (t) => {
-  const script = skill("growth/thulolab-seo/scripts/verify-live.mjs");
-  const cases = [
-    ["accepts a sound site", {}, [], 0, /live ok: 0 changed and 2 sampled/],
-    ["finds the new sentence", {}, ["--expect", "/a=Fresh words & more"], 0, /1 changed/],
-    ["catches an old page still served", {}, ["--expect", "/a=Tomorrow"], 1, /does not say "Tomorrow"/],
-    ["catches a changed page missing from the sitemap", {}, ["--path", "/hidden"], 1, /hidden: is not in the sitemap/],
-    ["catches noindex in a header", { header: "noindex" }, [], 1, /X-Robots-Tag/],
-    ["catches noindex in the page", { meta: '<meta content="noindex" name="robots">' }, [], 1, /meta tag/],
-    ["catches a wrong canonical", { canonical: "/other" }, [], 1, /canonical names/],
-    ["catches a translation that is not published yet", { meta: '<link rel="alternate" hreflang="es" href="/es-later">' }, [], 1, /names a es version/],
-    ["accepts a published translation", { meta: '<link rel="alternate" hreflang="es" href="/b">' }, [], 0, /live ok/],
-    ["catches a page empty without JavaScript", { text: "" }, [], 1, /characters of text/],
-    ["catches broken JSON-LD", { meta: '<script type="application/ld+json">{bad</script>' }, [], 1, /does not parse/],
-    ["catches a blocked bot", { robots: "User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nAllow: /\n" }, [], 1, /blocks GPTBot/],
-    ["accepts a bot the owner blocks", { robots: "User-agent: GPTBot\nDisallow: /\n" }, ["--blocked", "GPTBot"], 0, /live ok/],
-    ["catches a missing page that answers 200", { missing: 200 }, [], 1, /404: an invented path answered 200/],
-    ["fails on an empty sitemap", { empty: true }, [], 1, /0 pages to check/],
-  ];
-  await Promise.all(cases.map(([name, site, args, code, pattern]) => t.test(name, async (t) => {
-    const server = createServer((request, response) => {
-      const origin = `http://${request.headers.host}`;
-      if (request.url === "/robots.txt") return response.end(`${site.robots ?? "User-agent: *\nAllow: /\n"}\nSitemap: ${origin}/sitemap.xml\n`);
-      if (request.url === "/sitemap.xml") return response.end(`<urlset>${site.empty ? "" : ["/a", "/b"].map((path) => `<url><loc>${origin}${path}</loc></url>`).join("")}</urlset>`);
-      if (!["/a", "/b", "/hidden"].includes(request.url)) { response.statusCode = site.missing ?? 404; return response.end("none"); }
-      response.setHeader("content-type", "text/html");
-      if (site.header) response.setHeader("x-robots-tag", site.header);
-      response.end(`<title>Page</title>${site.meta ?? ""}<link rel="canonical" href="${origin}${site.canonical ?? request.url}"><h1>Page</h1><p>${site.text ?? `Fresh words &amp; more. ${"Plain text. ".repeat(40)}`}</p>`);
-    });
-    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-    t.after(() => server.close());
-    const result = await run(process.execPath, [script, `http://127.0.0.1:${server.address().port}`, "--every", "1", ...args]);
-    assert.equal(result.code, code, result.out);
-    assert.match(result.out, pattern);
-  })));
 });
 
 test("check-handback", async (t) => {
