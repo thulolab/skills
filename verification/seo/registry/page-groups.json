@@ -49,7 +49,7 @@
         "outsideApproval",
         "cohort"
       ],
-      "confirmed": "64815d5400770e33e4d9dfd7d3f16a6414e25959d05eec6a4a14502fe24a3686"
+      "confirmed": "0d8e15ac2e8bdff92229811ef0b42b6e2a99abe1b5ec6f987ce2b782bd53248d"
     },
     {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-record.ts",
@@ -59,7 +59,7 @@
         "recordRelease",
         "groupsAt"
       ],
-      "confirmed": "34807525b7793ad1e5590eb369bf41105ff3c6d202b49fc803718fed6ce7e779"
+      "confirmed": "2e0b29c8e9e66d93bed36911b95d2651ae2cf8b1351d5afc70dd5abc7389c83f"
     },
     {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-verdict.ts",
@@ -67,20 +67,21 @@
         "judge",
         "lostRecords"
       ],
-      "confirmed": "b4451b913cb8ce68bd2d0795cf016774d8f33c8f0efcaca26ae52f7c7022d637"
+      "confirmed": "2d8961b75f4d7929b9e7931202c505d08f046bafbe9d3f76324d1f1feae27662"
     },
     {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-kept.ts",
       "symbols": [
         "lostSince"
-      ]
+      ],
+      "confirmed": "ff7668e235686ce33c0f68c8221453c9a01f61e31dad44107385136eecd64571"
     },
     {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-start.ts",
       "symbols": [
         "startRecord"
       ],
-      "confirmed": "a0d9db5e8e7d4fd87de499e02994447995323ed001e528dbc3dd60746589cbc7"
+      "confirmed": "99af46c00937678283ce4e892d99fffddc6427a504253a41a55633c8f170f799"
     },
     {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/rules-site-groups.ts",
@@ -94,7 +95,7 @@
       "symbols": [
         "runChecks"
       ],
-      "confirmed": "20600ee97cea6d0102342473b775cf5b2f6361810720e279623d22b5d9609404"
+      "confirmed": "1444cc0b09f0017f48eddf49977085da03c015b44225a4b22fdd0223b4d5c820"
     },
     {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/page-groups.ts",
@@ -105,7 +106,7 @@
         "open",
         "certify"
       ],
-      "confirmed": "cb0c43072bc3e831898c13d802607b9cf947188209b5ffc21b4548e07fff19ea"
+      "confirmed": "b2db580c550501aff0ba1e3adfdb8dbbc0446956c77d678919c2547646ab39b1"
     }
   ],
   "mutations": "mutations/page-groups.json",
@@ -246,5 +247,12 @@
       "mutation": "new-group-without-a-person"
     }
   ],
-  "syncCommit": "3235d94"
+  "syncCommit": "0b0e9c0dae64462091f509c111e33b60cdd8d1f1",
+  "sourceDigest": "a7fe20d18e58557d2b5b7daee90fb96906928fb7f936e48ace231a2857fb8477",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record the rules gained the named person who opens a group, folders named in an approval, dated entries in the ledger of pages, evidence that starts after the pages were recorded, and a certificate of its own. Every rule of the specification was compared line by line with the decision in the kit and with the reader of the shipped checker, and they ask the same questions in the same order. The proof run verified 177 items with no error, and the comparison passed with each of its 32 planted faults noticed. No property, case or limit was taken away, and opening a group became stricter. Read again after that: new lines, groups and approvals take the earlier of the local and the UTC day, and a lemma says that a recorded line keeps its day."
+  }
 }
