@@ -17,6 +17,7 @@
   "skills/growth/thulolab-seo/scripts/check-answers.mjs": {"stdout": true, "outputs": ["answers.verdict"]},
   "skills/growth/thulolab-seo/scripts/check-article.mjs": {"stdout": true, "outputs": ["article.check"]},
   "skills/growth/thulolab-seo/scripts/index-loss.py": {"stdout": true, "outputs": ["live.index-loss"]},
+  "skills/growth/thulolab-seo/scripts/index-snapshot.mjs": {"file": 1, "stdout": true, "outputs": ["live.index-readings"]},
   "skills/growth/thulolab-seo/scripts/next-month.py": {"stdout": true, "outputs": ["research.outlook"]},
   "skills/growth/thulolab-seo/scripts/opportunities.py": {"stdout": true, "outputs": ["research.opportunities", "research.title-eligibility"]},
   "skills/growth/thulolab-seo/scripts/scorecard.mjs": {"stdout": true, "outputs": ["scorecard.report"]},

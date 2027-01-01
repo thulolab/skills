@@ -59,7 +59,7 @@
       "id": "live.indexing-sample",
       "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/search-collect.mjs", "entry": "export async function inspectUrls"},
       "writes": ["the index source inside the run"],
-      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs", "skills/growth/thulolab-seo/LIVE.md"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs", "skills/growth/thulolab-seo/scripts/index-snapshot.mjs", "skills/growth/thulolab-seo/LIVE.md"],
       "owner": "thulolab-seo",
       "properties": [
         {"promise": "the sample and its gaps are named", "class": "TESTED", "target": "CERTIFIED"},
@@ -68,6 +68,21 @@
       "trusted": ["the URL Inspection API"],
       "tests": ["scripts/tests/scorecard-search.test.mjs"],
       "acceptance": {"pending": "stage 11"}
+    },
+    {
+      "id": "live.index-readings",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/index-snapshot.mjs", "entry": "const files = "},
+      "writes": ["baseline.json, current.json and changes.json in a new folder"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/index-loss.py", "skills/growth/thulolab-seo/scripts/certify.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "dates, order, scope and gaps are checked before the readings are compared", "class": "CERTIFIED"},
+        {"promise": "the readings hold what the stored runs hold", "class": "TESTED"},
+        {"promise": "Google showed these counts and states on these days", "class": "EVIDENCED"}
+      ],
+      "trusted": ["Search Console", "the stored scorecard runs", "the person who types the counts, removals and events"],
+      "tests": ["scripts/tests/seo-index-snapshot.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind index-loss --bundle <folder>"}
     },
     {
       "id": "live.index-loss",

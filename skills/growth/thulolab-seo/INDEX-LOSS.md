@@ -21,6 +21,12 @@ One folder holds the comparison, such as `seo/index/2027-01/`. `baseline.json` i
 - **traffic**: whole weeks, the same number in both files, one period after the other.
 - **changes.json** holds what the site did: `{"removed": [{"url", "date", "reason"}], "events": [{"date", "topic", "what"}], "recovery": null}`. List a page as removed only when somebody took it out of search on purpose. Topics: `deploy`, `sitemap`, `canonical`, `robots`, `noindex`, `errors`, `manual-action`, `security`, `move`, `google-update`, `season`, `other`.
 
+With two stored scorecard runs, this writes the three files. Type the index counts, dates, removals and events yourself:
+
+```sh
+node "$SKILL/scripts/index-snapshot.mjs" --site . --from <older-run-id> --out seo/index/2027-01
+```
+
 ## Decide
 
 ```sh
