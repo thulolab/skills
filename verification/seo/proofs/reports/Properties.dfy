@@ -40,6 +40,16 @@ module ReportProperties {
     if piece.Typed? || piece.Signed? { PlainIsBare(piece.text); }
   }
 
+  lemma PlainHoldsNone(text: string)
+    requires Plain(text)
+    ensures forall c :: c in text ==> !Figure(c) && c != '/' && c != '@'
+    ensures forall i :: 0 <= i < |text| - 1 && text[i] == '.' ==> !Letter(text[i + 1])
+    ensures forall w :: w in Words(text, 0, 0) ==> Lowered(w) !in NumberWords && Lowered(w) !in DayWords && Lowered(w) !in PromiseWords && Lowered(w) !in ResultWords
+  {
+    hide NumberWords, DayWords, PromiseWords, ResultWords, MonthNames;
+    PlainIsBare(text);
+  }
+
   lemma RPT02_TypedWordsHoldNoFigureAddressOrPromise(q: Request, told: seq<string>, at: nat, place: nat)
     requires Acceptable(q, told) && at < |Written(q)| && place < |Written(q)[at]| && Written(q)[at][place].Typed?
     ensures forall c :: c in Written(q)[at][place].text ==> !Figure(c) && c != '/' && c != '@'
@@ -48,9 +58,11 @@ module ReportProperties {
   {
     Kept(q, told);
     EveryPieceHasItsPlace(q);
+    hide *;
+    reveal LinesSane, LineSane, Sane;
     assert LineSane(q, Written(q)[at]);
     assert Sane(q, Written(q)[at][place]);
-    PlainIsBare(Written(q)[at][place].text);
+    PlainHoldsNone(Written(q)[at][place].text);
   }
 
   lemma RPT03_ATemplateAddsNoFigureOrPromise(q: Request, told: seq<string>, f: Fact, i: nat)

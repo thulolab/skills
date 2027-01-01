@@ -55,6 +55,53 @@ module ReportPieces {
     reveal Recorded();
   }
 
+  lemma LabelsAreBare()
+    ensures Bare("- ") && Bare(" [") && Bare("] ") && Bare(", ") && Bare(": ") && Bare(" Blocks: ") && Bare(" Next: ")
+    ensures Bare("CERTIFIED") && Bare("EVIDENCED") && Bare("TESTED") && Bare("JUDGED") && Bare("UNKNOWN")
+  {
+  }
+
+  lemma AdviceLabelsAreBare()
+    ensures Bare(": rejected: ") && Bare(": done: ") && Bare("  - Reason: ") && Bare("  - Do: ") && Bare("  - Measure: ")
+    ensures Bare("  - Review: ") && Bare("  - Review: overdue since ") && Bare("  - Evidence: ") && Bare(", judgement ")
+  {
+  }
+
+  lemma SourceLabelsAreBare()
+    ensures Bare(", as of ") && Bare(", certificate ")
+    ensures Bare(", without a reading day, certified on ")
+  {
+  }
+
+  lemma TitlesAreBare()
+    ensures Bare("## What the records show") && Bare("## Recommendations")
+    ensures Bare("## Judgements, not facts") && Bare("## Not known") && Bare("## Sources")
+  {
+  }
+
+  lemma NoticeIsBare()
+    ensures Bare("# Report for ") && Bare("Numbers, dates and addresses come from ") && Bare("the certified records under Sources. ")
+    ensures Bare("CERTIFIED beside advice means that ") && Bare("a checked rule chose it. ") && Bare("Whether it is worth following ") && Bare("is a judgement.")
+  {
+  }
+
+  lemma SignatureIsBare()
+    ensures Bare("Advice and opinions: written by ") && Bare(", read for hidden claims by ") && Bare(".")
+  {
+  }
+
+  lemma SectionSane(q: Request, title: string, lines: seq<Line>)
+    requires Bare(title) && LinesSane(q, lines)
+    ensures LinesSane(q, Section(title, lines))
+  {
+    hide Bare;
+    if lines != [] {
+      var head: seq<Line> := [[], [Fixed(title)], []];
+      assert LinesSane(q, head);
+      Stacks(q, head, lines);
+    }
+  }
+
   lemma Letters()
     ensures forall c: char :: Writes(c) ==> !Figure(c)
   {
@@ -210,6 +257,10 @@ module ReportPieces {
     requires Holds(Sound, q, []) && a.id in IdsOf(q) && AdviceComplete(q, a) && AdviceBacked(q, a) && AdvicePlain(a)
     ensures LinesSane(q, AdviceLines(q, a))
   {
+    hide Bare, Quiet, Spoken, Plain;
+    LabelsAreBare();
+    AdviceLabelsAreBare();
+    assert Plain(a.decision) && Plain(a.reason) && Plain(a.action) && Plain(a.measure);
     Identified(q);
     var k :| 0 <= k < |a.evidence| && About(q, a, a.evidence[k]);
     ShownIsRecorded(q, a.evidence[k]);
@@ -235,7 +286,9 @@ module ReportPieces {
     requires forall i :: 0 <= i < |opinions| ==> opinions[i].id in IdsOf(q) && Plain(opinions[i].text)
     ensures LinesSane(q, OpinionLines(opinions))
   {
+    hide Bare, Quiet, Spoken, Plain;
     if opinions != [] {
+      LabelsAreBare();
       var first: Line := [Fixed("- "), Ref(opinions[0].id), Fixed(" ["), Fixed("JUDGED"), Fixed("] "), Typed(opinions[0].text)];
       assert LineSane(q, first);
       OpinionLinesPlain(q, opinions[1..]);
@@ -294,7 +347,9 @@ module ReportPieces {
     requires forall i :: 0 <= i < |doubts| ==> doubts[i].id in IdsOf(q) && Plain(doubts[i].text) && Plain(doubts[i].blocks) && Plain(doubts[i].next)
     ensures LinesSane(q, DoubtLines(doubts))
   {
+    hide Bare, Quiet, Spoken, Plain;
     if doubts != [] {
+      LabelsAreBare();
       var d := doubts[0];
       var first: Line := [Fixed("- "), Ref(d.id), Fixed(" ["), Fixed("UNKNOWN"), Fixed("] "), Typed(d.text), Fixed(" Blocks: "), Typed(d.blocks), Fixed(" Next: "), Typed(d.next)];
       assert LineSane(q, first);
@@ -308,6 +363,9 @@ module ReportPieces {
     requires s in q.sources && s.id in IdsOf(q)
     ensures LineSane(q, SourceLine(s))
   {
+    hide Bare;
+    LabelsAreBare();
+    SourceLabelsAreBare();
     forall text | text in [s.kind, s.asOf.text, s.digest] ensures Recorded(q, text) { FromSource(q, s, text); }
   }
 
@@ -330,7 +388,22 @@ module ReportPieces {
     requires Holds(ReadTwice, q, [])
     ensures LinesSane(q, Head(q))
   {
+    hide Bare, Quiet;
     FromHead(q);
+    LabelsAreBare();
+    NoticeIsBare();
+    SignatureIsBare();
+    var notice: seq<Line> := [[Fixed("# Report for "), Value(q.site), Fixed(", "), Value(q.today.text)], [],
+      [Fixed("Numbers, dates and addresses come from "), Fixed("the certified records under Sources. "), Fixed("CERTIFIED beside advice means that "), Fixed("a checked rule chose it. "), Fixed("Whether it is worth following "), Fixed("is a judgement.")]];
+    assert LinesSane(q, notice);
+    if Opines(q) {
+      var signed: seq<Line> := [[], [Fixed("Advice and opinions: written by "), Signed(q.writer), Fixed(", read for hidden claims by "), Signed(q.reader), Fixed(".")]];
+      assert LinesSane(q, signed);
+      Stacks(q, notice, signed);
+      assert Head(q) == notice + signed;
+    } else {
+      assert Head(q) == notice;
+    }
   }
 
   lemma EveryPieceHasItsPlace(q: Request)
@@ -348,5 +421,33 @@ module ReportPieces {
     assert q.sources[0..] == q.sources;
     DoubtLinesPlain(q, q.doubts);
     SourceLinesFromRecords(q, 0);
+    Assembled(q);
+  }
+
+  lemma Assembled(q: Request)
+    requires LinesSane(q, Head(q)) && LinesSane(q, FactLines(q, q.facts, false)) && LinesSane(q, FactLines(q, q.facts, true))
+    requires LinesSane(q, AllAdvice(q, q.advice)) && LinesSane(q, OpinionLines(q.opinions)) && LinesSane(q, AllGaps(q.sources))
+    requires LinesSane(q, DoubtLines(q.doubts)) && LinesSane(q, SourceLines(q.sources))
+    ensures LinesSane(q, Written(q))
+  {
+    hide Bare, LinesSane, Section, Head, FactLines, AllAdvice, OpinionLines, AllGaps, DoubtLines, SourceLines;
+    TitlesAreBare();
+    var facts := Section("## What the records show", FactLines(q, q.facts, false));
+    var advice := Section("## Recommendations", AllAdvice(q, q.advice));
+    var judged := Section("## Judgements, not facts", FactLines(q, q.facts, true) + OpinionLines(q.opinions));
+    var open := Section("## Not known", AllGaps(q.sources) + DoubtLines(q.doubts));
+    var sources := Section("## Sources", SourceLines(q.sources));
+    SectionSane(q, "## What the records show", FactLines(q, q.facts, false));
+    SectionSane(q, "## Recommendations", AllAdvice(q, q.advice));
+    Stacks(q, FactLines(q, q.facts, true), OpinionLines(q.opinions));
+    SectionSane(q, "## Judgements, not facts", FactLines(q, q.facts, true) + OpinionLines(q.opinions));
+    Stacks(q, AllGaps(q.sources), DoubtLines(q.doubts));
+    SectionSane(q, "## Not known", AllGaps(q.sources) + DoubtLines(q.doubts));
+    SectionSane(q, "## Sources", SourceLines(q.sources));
+    Stacks(q, Head(q), facts);
+    Stacks(q, Head(q) + facts, advice);
+    Stacks(q, Head(q) + facts + advice, judged);
+    Stacks(q, Head(q) + facts + advice + judged, open);
+    Stacks(q, Head(q) + facts + advice + judged + open, sources);
   }
 }
