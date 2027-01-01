@@ -58,6 +58,13 @@ test("verify-live", async (t) => {
     ["refuses an expected sentence that is empty", {}, ["--expect", "/a="], 2, /--expect "\/a=" must be/],
     ["refuses an expected sentence without a path", {}, ["--expect", "Fresh words"], 2, /--expect "Fresh words" must be/],
     ["refuses a changed page on another site", {}, ["--path", "https://other.test/a"], 2, /is not an address on/],
+    ["catches a move it cannot read", { moves: { "/old": "merged into /b on 3 May" }, forgot: true }, ["--moved", "FILE"], 1, /old: its note "merged into \/b on 3 May" cannot be read/],
+    ["catches a move that names no address", { moves: { "/old": "merged into the sleep guide" }, forgot: true }, ["--moved", "FILE"], 1, /cannot be read/],
+    ["catches a retired URL without a reason", { moves: { "/old": "" } }, ["--moved", "FILE"], 1, /old: has no new address and no reason/],
+    ["catches a retired URL that answers a server error", { moves: { "/old": "nobody read it" }, missing: 500 }, ["--moved", "FILE"], 1, /old: is retired and answered 500, wanted 404 or 410/],
+    ["catches an empty record of retired URLs", { moves: {} }, ["--moved", "FILE"], 1, /holds 0 retired URLs/],
+    ["catches a record of retired URLs that is not there", {}, ["--moved", "FILE"], 1, /retired-urls.json: cannot be read: ENOENT/],
+    ["catches a record of retired URLs that is a list", { moves: ["/old"] }, ["--moved", "FILE"], 1, /must be one object/],
     ["catches a retired URL with no redirect", { moves: { "/old": "/b" }, forgot: true }, ["--moved", "FILE"], 1, /old: answered 404, wanted one 301/],
   ];
   await Promise.all(cases.map(([name, site, args, code, pattern]) => t.test(name, async (t) => {

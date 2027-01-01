@@ -196,13 +196,31 @@ const sent = (await get(site + probe)).headers;
 const guards = ["Content-Security-Policy", "X-Content-Type-Options", "Referrer-Policy", "Permissions-Policy", ...(home.protocol === "https:" ? ["Strict-Transport-Security"] : [])];
 for (const name of guards) if (!sent.get(name)) fail(site + probe, `the live answer has no ${name} header. Check that public/_headers was deployed`);
 
-const retired = values.moved ? Object.entries(JSON.parse(readFileSync(values.moved, "utf8"))) : [];
-const moves = retired.map(([from, note]) => [from, String(note).match(/^(?:(?:merged into|moved to|replaced by|redirects? to)\s+)?((?:https:\/\/|\/)\S*?)[.,;]?$/i)?.[1]]);
+const readRetired = (path) => {
+  let record;
+  try { record = JSON.parse(readFileSync(path, "utf8")); } catch (error) { fail(path, `cannot be read: ${error.code ?? error.message}`); return []; }
+  if (!record || typeof record !== "object" || Array.isArray(record)) { fail(path, "must be one object of old address and note"); return []; }
+  if (!Object.keys(record).length) fail(path, "holds 0 retired URLs, so no redirect was checked. Leave --moved out when nothing is retired");
+  return Object.entries(record);
+};
+const retired = values.moved ? readRetired(values.moved) : [];
+const moves = retired.flatMap(([from, value]) => {
+  const note = typeof value === "string" ? value.trim() : "";
+  const to = note.match(/^(?:(?:merged into|moved to|replaced by|redirects? to)\s+)?((?:https?:\/\/|\/)\S*?)[.,;]?$/i)?.[1];
+  if (!note) fail(from, "has no new address and no reason in the record of retired URLs");
+  else if (!to && /\b(?:merged into|moved to|replaced by|redirects? to)\b|(?:^|\s)\/\S|https?:\/\//i.test(note)) fail(from, `its note ${JSON.stringify(note)} cannot be read, so its redirect was not checked. Write "moved to /new-address" and nothing after it`);
+  else return [[from, to]];
+  return [];
+});
 await Promise.all(Array.from({ length: 4 }, async () => {
   while (moves.length) {
     const [from, to] = moves.shift();
     const old = new URL(from, site).href;
-    if (!to) { if ((await get(old)).status === 200) fail(old, "is retired and still answers 200"); continue; }
+    if (!to) {
+      const { status } = await get(old);
+      if (![404, 410].includes(status)) fail(old, `is retired and answered ${status || "nothing"}, wanted 404 or 410`);
+      continue;
+    }
     const target = new URL(to, site).href;
     await oneStep(old, target);
     const { status } = await get(target);
