@@ -16,10 +16,10 @@ Use the site's article source or generate a review copy at WORK/article.md. Pres
 
 ## Before every panel
 
-Run the project's build and verification, the draft rules, the search checker and [the link checks](LINKS.md). Use real project paths for the source, page list, archive and replaced article as applicable. Use the same options each time. Verify quotations and attributions at their original locations. For each search gap keep either the exact answer or a reader-specific reason to leave it out.
+Run the project's build and verification, the draft rules, the search checker and [the link checks](LINKS.md). Use real project paths for the source, page list, archive and replaced article as applicable. Use the same options each time. Set PAGES to the page list: the search checker looks up each page of ours that a skipped need is left to. Verify quotations and attributions at their original locations. For each search gap keep either the exact answer or a reader-specific reason to leave it out.
 
 ```sh
-node "$SEO/scripts/search-page.ts" "$WORK/article.md" --record "$WORK/search-page.json" --check
+node "$SEO/scripts/search-page.ts" "$WORK/article.md" --record "$WORK/search-page.json" --check --pages "$PAGES"
 node "$SEO/scripts/check-article.mjs" "$WORK/article.md" --hash
 ```
 

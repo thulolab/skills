@@ -82,6 +82,8 @@ export function sharedRun(text: string, other: string): string {
   return said.slice(0, 1 - COPIED_WORDS).map((_, i) => said.slice(i, i + COPIED_WORDS).join(" ")).find((run) => own.includes(` ${run} `)) ?? "";
 }
 
+export const pagesNamed = (why: string): string[] => [...why.matchAll(/(?:^|\s)((?:\/[\w-]+)+\/)/g)].map((match) => match[1]);
+
 function forumProblems(forums: Forums | undefined, site: string, skipped: Record<string, string>, pages?: Set<string>): string[] {
   if (!forums) return ["nobody read what people say to each other. Follow FORUMS.md and add it with --forums"];
   const out: string[] = [], searches = new Set((forums.searches ?? []).map(fold).filter(Boolean)), threads = forums.threads ?? [];
@@ -106,7 +108,7 @@ function forumProblems(forums: Forums | undefined, site: string, skipped: Record
   if (questions < FORUM_QUESTIONS) out.push(`${questions} questions were taken from the forums, it needs ${FORUM_QUESTIONS}. Put the question a person would type in question`);
   for (const need of new Set(threads.map((one) => one.asks?.trim()))) {
     if (!(need in skipped) || new Set(threads.filter((one) => one.asks?.trim() === need).map((one) => one.url)).size < 2) continue;
-    const named = [...skipped[need].matchAll(/(?:^|\s)((?:\/[\w-]+)+\/)/g)].map((match) => match[1]);
+    const named = pagesNamed(skipped[need]);
     if (named.length && pages && !named.some((page) => pages.has(page))) out.push(`the article leaves "${need}" to ${named.join(" and ")}, which is not in the list of pages`);
     if (!named.length) out.push(`several forum threads ask "${need}" and the article skips it. Answer it, or name the page of ours that does`);
   }

@@ -128,6 +128,26 @@ test("a need is only left to a page that exists", () => {
   assert.doesNotMatch(run({ page: { skipped: { [need]: "Our page on cutting answers this, see /cut-basil/ for it" } } }).out, /search page:/);
 });
 
+test("the search page command looks up the page a skipped need is left to", () => {
+  let record;
+  const need = "how to cut it without killing it";
+  const check = (place, ...more) => {
+    run({ page: { skipped: { [need]: `Our page on cutting answers this, see ${place} for it` } }, record: (one) => { record = one.search.page; } });
+    const folder = dirname(record);
+    const { status, stdout, stderr } = spawnSync("node", [command, join(folder, "article.md"), "--record", record, "--check", ...more.map((one) => (one.startsWith("--") ? one : join(folder, one)))], { encoding: "utf8" });
+    return { code: status, out: stdout + stderr };
+  };
+  const sound = check("/cut-basil/", "--pages", "pages.tsv");
+  assert.equal(sound.code, 0, sound.out);
+  assert.doesNotMatch(sound.out, /not checked/);
+  const lost = check("/nowhere/", "--pages", "pages.tsv");
+  assert.equal(lost.code, 1, lost.out);
+  assert.match(lost.out, /to \/nowhere\/, which is not in the list of pages/);
+  const unread = check("/nowhere/");
+  assert.equal(unread.code, 0, unread.out);
+  assert.match(unread.out, /not checked: whether our pages named in skipped exist, --pages is missing/);
+});
+
 test("words an article shares with a forum record are pointed out", () => {
   const replies = "they say that damp soil and wet roots can rot if the soil is damp";
   const copied = run(first({ replies }));

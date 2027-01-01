@@ -67,7 +67,7 @@ Use [the article voice](../thulolab-article/VOICE.md) for wording and [source re
 
 ## 5. Close the gaps
 
-Run step 1's command again with only `article.md`, `--record` and `--lang`. It prints each heading with its search, then what Google shows and the article never mentions. Write in what helps, and point to it with `--covered "item=exact words"`. Say why for the rest with `--skipped "item=why"`. Skip what belongs to another reader, never what you found hard.
+Run step 1's command again with only `article.md`, `--record`, `--lang` and `--pages pages.tsv`, the list of our pages. It prints each heading with its search, then what Google shows and the article never mentions. Write in what helps, and point to it with `--covered "item=exact words"`. Say why for the rest with `--skipped "item=why"`. Skip what belongs to another reader, never what you found hard.
 
 **Done when** it prints `search page: complete`.
 

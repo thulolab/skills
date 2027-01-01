@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { FRESH_DAYS, fold, headingsOf, researchProblems, searchFor, words, type Forums, type Listing, type Ranking, type Research, type Search } from "./search-page-lib.ts";
+import { FRESH_DAYS, fold, headingsOf, pagesNamed, researchProblems, searchFor, words, type Forums, type Listing, type Ranking, type Research, type Search } from "./search-page-lib.ts";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const plain = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&#(?:x([0-9a-f]+)|(\d+));/gi, (_, hex, dec) => String.fromCodePoint(hex ? parseInt(hex, 16) : Number(dec))).replace(/&amp;/g, "&").replace(/&quot;/g, "\"").replace(/&nbsp;/g, " ").replace(/&(?:apos|rsquo|lsquo);/g, "'").replace(/&[rl]dquo;/g, "\"").replace(/\s+/g, " ").trim();
@@ -42,10 +42,10 @@ const pair = (text: string): [string, string] => {
   return [text.slice(0, at).trim(), text.slice(at + 1).trim()];
 };
 const many = { type: "string", multiple: true, default: [] as string[] } as const, one = { type: "string" } as const;
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { record: one, check: { type: "boolean" }, lang: one, country: one, query: one, site: one, url: one, property: one, results: one, forums: one, learned: one, seed: many, page: many, volume: many, covered: many, skipped: many, own: many } });
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { record: one, check: { type: "boolean" }, lang: one, country: one, query: one, site: one, url: one, property: one, results: one, forums: one, learned: one, seed: many, page: many, volume: many, covered: many, skipped: many, own: many, pages: one } });
 const [file] = positionals;
 if (!file) {
-  console.error('usage: search-page.ts article.md --record search-page.json --lang en [--country us --query "words" --results results.json --forums forums.json --page URL] [--covered "search=exact words"] [--skipped "search=reason"] [--own "heading=reason"] [--learned "what it changed"] | article.md --record search-page.json --check');
+  console.error('usage: search-page.ts article.md --record search-page.json --lang en [--country us --query "words" --results results.json --forums forums.json --page URL] [--covered "search=exact words"] [--skipped "search=reason"] [--own "heading=reason"] [--learned "what it changed"] | article.md --record search-page.json --check [--pages pages.tsv]');
   process.exit(2);
 }
 
@@ -81,9 +81,11 @@ try {
     const match = searchFor(heading, research.searches, research.query);
     console.log(`${match ? "ok " : "-- "} ${heading}${match ? `   <- ${match.text}${match.count ? ` (${match.count})` : ""}` : ""}`);
   }
-  const wrong = researchProblems(research, file, text), age = (Date.parse(today()) - Date.parse(research.on)) / 86400000;
+  const pages = values.pages ? new Set(readFileSync(values.pages, "utf8").split("\n").map((line) => line.split("\t")[0].trim())) : undefined;
+  const wrong = researchProblems(research, file, text, pages), age = (Date.parse(today()) - Date.parse(research.on)) / 86400000;
   if (!(age >= 0 && age <= FRESH_DAYS)) wrong.push(`the research is dated ${research.on}, it must be from the last ${FRESH_DAYS} days`);
   console.log(wrong.length ? "\nSTILL MISSING\n  - " + wrong.join("\n  - ") : "\nsearch page: complete");
+  if (!pages && Object.values(research.skipped ?? {}).some((why) => pagesNamed(why).length)) console.log("not checked: whether our pages named in skipped exist, --pages is missing");
   process.exitCode = wrong.length ? 1 : 0;
 } catch (error) {
   console.error("error: " + (error as Error).message);
