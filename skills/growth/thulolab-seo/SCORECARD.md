@@ -124,6 +124,8 @@ Every gap prints its reason and a next step.
 | another scorecard is running | Wait. The lock of a process that died on this machine is taken over |
 | does not give the same report | The skill changed since. Use the version that made the run, or start a new one |
 
+Each run's file starts with its place in the order it was stored, and `--run latest` is the one with the highest place, whatever the clock said. Runs from before places existed keep their ids. If two of those share their last second and nothing stored after them, `latest` says the order is unknown and names both. Pruning keeps the newest `retention.runs` and every run a comparison may still need.
+
 Runs, history and budgets live outside the checkout in `~/.local/state/thulolab-scorecard/<site>/`, readable only by you. `SCORECARD_HOME` moves them. Every worktree of a site shares them. Imports, ratings and packs under `seo/scorecard/` are ignored by Git. Tokens, addresses and session data are removed from reports and stored runs. Read a report before sharing it: it still shows page addresses and search counts.
 
 ## Upgrade

@@ -1,11 +1,12 @@
-import { chmodSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { linkSync, mkdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
-import { gunzipSync, gzipSync } from "node:zlib";
-import { digest, InvalidData, readJsonOr, stable, UsageError, writeJson, writeWhole } from "./util.mjs";
+import { doomedRuns, loadRun, removeRun, storedRuns } from "./runs.mjs";
+import { digest, InvalidData, readJsonOr, UsageError, writeJson } from "./util.mjs";
+
+export { latestRun, listRuns, loadRun, newRunId, readRunFile, saveRun } from "./runs.mjs";
 
 const HISTORY = { version: 1, gate: [], answers: [], links: null, ledger: null, jobs: {} };
-const RUN = /^\d{8}T\d{6}(\d{3})?Z-[0-9a-f]{6}$/;
 
 export function stateFor(site, env = process.env) {
   const root = env.SCORECARD_HOME || join(env.XDG_STATE_HOME || join(homedir(), ".local/state"), "thulolab-scorecard");
@@ -13,27 +14,6 @@ export function stateFor(site, env = process.env) {
   mkdirSync(join(path, "runs"), { recursive: true, mode: 0o700 });
   return path;
 }
-
-export const newRunId = (now, seed) => `${now.replace(/[-:.]/g, "")}-${digest(seed, 6)}`;
-const runFile = (state, run) => join(state, "runs", `${run}.json.gz`);
-
-export function saveRun(state, snapshot) {
-  const path = runFile(state, snapshot.run);
-  if (existsSync(path)) throw new InvalidData(`run ${snapshot.run} is already stored, and a stored run never changes`);
-  writeWhole(path, gzipSync(stable({ digest: digest(snapshot), snapshot })), 0o400);
-  return path;
-}
-
-export function loadRun(state, run) {
-  if (!RUN.test(run)) throw new UsageError(`${JSON.stringify(run)} is not a run id. Runs here: ${listRuns(state).slice(-5).join(", ") || "none"}`);
-  const path = runFile(state, run);
-  if (!existsSync(path)) throw new UsageError(`no run ${run}. Runs here: ${listRuns(state).slice(-5).join(", ") || "none"}`);
-  let stored;
-  try { stored = JSON.parse(gunzipSync(readFileSync(path)).toString("utf8")); } catch { throw new InvalidData(`run ${run} is damaged and cannot be read`); }
-  if (digest(stored.snapshot) !== stored.digest) throw new InvalidData(`run ${run} was changed after it was stored`);
-  return stored.snapshot;
-}
-export const listRuns = (state) => readdirSync(join(state, "runs")).filter((f) => f.endsWith(".json.gz")).map((f) => f.slice(0, -8)).sort();
 
 export const readHistory = (state) => ({ ...HISTORY, ...readJsonOr(join(state, "history.json"), {}) });
 export const writeHistory = (state, history) => writeJson(join(state, "history.json"), history);
@@ -72,12 +52,13 @@ export function advance(history, snapshot, report) {
   return next;
 }
 
-export function prune(state, keep, history) {
-  if (keep === null) return [];
+export function retain(state, keep, history, remove = (run) => removeRun(state, run)) {
   const needed = new Set([...history.gate.slice(-2), ...history.answers.slice(-2)].map((e) => e.run));
-  const old = listRuns(state).slice(0, -keep).filter((run) => !needed.has(run));
-  for (const run of old) { chmodSync(runFile(state, run), 0o600); unlinkSync(runFile(state, run)); }
-  return old;
+  const gone = doomedRuns(storedRuns(state), keep, needed).map((e) => e.run), stays = (e) => !gone.includes(e.run);
+  const kept = { ...history, gate: history.gate.filter(stays), answers: history.answers.filter(stays) };
+  writeHistory(state, kept);
+  gone.forEach(remove);
+  return { history: kept, gone };
 }
 
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };

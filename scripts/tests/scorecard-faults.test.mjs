@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { analyze } from "../../skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs";
 import { budget } from "../../skills/growth/thulolab-seo/scripts/scorecard/budget.mjs";
 import { configProblems } from "../../skills/growth/thulolab-seo/scripts/scorecard/config.mjs";
@@ -14,9 +15,9 @@ import { renderReport } from "../../skills/growth/thulolab-seo/scripts/scorecard
 import { client, hosts } from "../../skills/growth/thulolab-seo/scripts/scorecard/search-api.mjs";
 import { brandChoice } from "../../skills/growth/thulolab-seo/scripts/scorecard/search-collect.mjs";
 import { inspectionList } from "../../skills/growth/thulolab-seo/scripts/scorecard/search.mjs";
-import { advance, listRuns, loadRun, lock, newRunId, priorFor, prune, saveRun } from "../../skills/growth/thulolab-seo/scripts/scorecard/store.mjs";
+import { advance, listRuns, loadRun, lock, newRunId, priorFor, retain, saveRun } from "../../skills/growth/thulolab-seo/scripts/scorecard/store.mjs";
 import { exposureOf, rank } from "../../skills/growth/thulolab-seo/scripts/scorecard/triage.mjs";
-import { holdsSecret, redactText, Unavailable } from "../../skills/growth/thulolab-seo/scripts/scorecard/util.mjs";
+import { digest, holdsSecret, redactText, stable, Unavailable } from "../../skills/growth/thulolab-seo/scripts/scorecard/util.mjs";
 import { AI_SINCE, BRAND_SINCE, covers } from "../../skills/growth/thulolab-seo/scripts/scorecard/windows.mjs";
 import { fault, gateRows, gateSource, linkRows, makeConfig, NOW, rating, snapshot, unitRow } from "./scorecard-fixture.mjs";
 
@@ -197,15 +198,15 @@ test("runs stored in the same second keep the order they were stored in", () => 
   }
   assert.deepEqual(listRuns(state), runs);
   assert.equal(loadRun(state, listRuns(state).at(-1)).run, runs.at(-1));
-  assert.deepEqual(prune(state, 3, { gate: [], answers: [] }), runs.slice(0, -3));
+  assert.deepEqual(retain(state, 3, { gate: [], answers: [] }).gone, runs.slice(0, -3));
   assert.deepEqual(listRuns(state), runs.slice(-3));
 });
 
-test("a run stored under the older name still loads and sorts by its second", () => {
+test("runs from before places were kept still load and sort by their second", () => {
   const state = folder(), old = "20261229T120000Z-ffffff";
   mkdirSync(join(state, "runs"));
   const before = newRunId("2026-12-29T11:59:59.999Z", "a"), after = newRunId("2026-12-29T12:00:01.000Z", "b");
-  for (const run of [after, old, before]) saveRun(state, { run });
+  for (const run of [after, old, before]) writeFileSync(join(state, "runs", `${run}.json.gz`), gzipSync(stable({ digest: digest({ run }), snapshot: { run } })));
   assert.deepEqual(listRuns(state), [before, old, after]);
   assert.equal(loadRun(state, old).run, old);
 });

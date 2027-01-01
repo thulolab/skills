@@ -28,7 +28,7 @@ function site(pages = [HOME, A, B], more = {}) {
 const runsOf = (s) => readdirSync(join(s.state, "runs")).sort();
 const shape = (s) => readdirSync(s.state, { recursive: true }).sort().map((f) => { try { return [f, digest(readFileSync(join(s.state, f), "latin1"))]; } catch { return [f, "folder"]; } });
 const rewrite = (s, fn, seal = true) => {
-  const name = runsOf(s).at(-1), path = join(s.state, "runs", name), stored = JSON.parse(gunzipSync(readFileSync(path)));
+  const name = runsOf(s).filter((f) => f.endsWith(".json.gz")).at(-1), path = join(s.state, "runs", name), stored = JSON.parse(gunzipSync(readFileSync(path)));
   fn(stored.snapshot);
   if (seal) stored.digest = digest(stored.snapshot);
   chmodSync(path, 0o600);

@@ -1,0 +1,91 @@
+import { chmodSync, readdirSync, readFileSync, unlinkSync } from "node:fs";
+import { join } from "node:path";
+import { gunzipSync, gzipSync } from "node:zlib";
+import { byText, digest, InvalidData, stable, UsageError, writeWhole } from "./util.mjs";
+
+const RUN = /^\d{8}T\d{6}(?:\d{3})?Z-[0-9a-f]{6}$/;
+const FILE = /^(?:(\d{9})-)?(\d{8}T\d{6}(?:\d{3})?Z-[0-9a-f]{6})\.json\.gz$/;
+const LAST_PLACE = 999999999;
+const secondOf = (run) => run.slice(0, 15);
+
+export const newRunId = (now, seed) => `${now.replace(/[-:.]/g, "")}-${digest(seed, 6)}`;
+
+export const inCommitOrder = (list) => [...list].sort((a, b) => {
+  if (a.sequence === null && b.sequence === null) return byText(a.run, b.run);
+  if (a.sequence === null || b.sequence === null) return a.sequence === null ? -1 : 1;
+  return a.sequence - b.sequence;
+});
+
+export const nextPlace = (list) => 1 + Math.max(0, ...list.map((e) => e.sequence ?? 0));
+
+export function doomedRuns(list, keep, needed) {
+  if (keep === null || list.length <= keep) return [];
+  const ordered = inCommitOrder(list), first = ordered[ordered.length - keep];
+  const unsure = (e) => e.sequence === null && first.sequence === null && secondOf(e.run) === secondOf(first.run);
+  return ordered.slice(0, -keep).filter((e) => !needed.has(e.run) && !unsure(e));
+}
+
+export function storedRuns(state) {
+  const files = readdirSync(join(state, "runs")).filter((file) => file.endsWith(".json.gz")), strange = files.find((file) => !FILE.test(file));
+  if (strange) throw new InvalidData(`${strange} is not named like a stored run. A newer copy of the skill may have written it: update this one, or move the file out of ${join(state, "runs")}`);
+  const list = files.map((file) => FILE.exec(file)).map(([file, sequence, run]) => ({ file, run, sequence: sequence ? Number(sequence) : null }));
+  for (const key of ["run", "sequence"]) {
+    const seen = new Map();
+    for (const e of list) {
+      if (e[key] === null) continue;
+      if (seen.has(e[key])) throw new InvalidData(`${seen.get(e[key])} and ${e.file} claim the same ${key === "run" ? "run" : "place"}. Move the one that does not belong out of ${join(state, "runs")}`);
+      seen.set(e[key], e.file);
+    }
+  }
+  return inCommitOrder(list);
+}
+export const listRuns = (state) => storedRuns(state).map((e) => e.run);
+
+export const readRunFile = (path) => readFileSync(path);
+
+function open(state, entry, read = readRunFile) {
+  const bytes = read(join(state, "runs", entry.file));
+  let stored;
+  try { stored = JSON.parse(gunzipSync(bytes).toString("utf8")); } catch { throw new InvalidData(`run ${entry.run} is damaged and cannot be read`); }
+  if (digest(stored.snapshot) !== stored.digest || stored.snapshot.run !== entry.run) throw new InvalidData(`run ${entry.run} was changed after it was stored`);
+  return stored.snapshot;
+}
+
+export function saveRun(state, snapshot) {
+  const list = storedRuns(state), place = nextPlace(list);
+  if (!RUN.test(snapshot.run)) throw new InvalidData(`${JSON.stringify(snapshot.run)} is not a run id`);
+  if (list.some((e) => e.run === snapshot.run)) throw new InvalidData(`run ${snapshot.run} is already stored, and a stored run never changes`);
+  if (place > LAST_PLACE) throw new InvalidData("no place is left for another run");
+  const path = join(state, "runs", `${String(place).padStart(9, "0")}-${snapshot.run}.json.gz`);
+  writeWhole(path, gzipSync(stable({ digest: digest(snapshot), snapshot })), 0o400);
+  return path;
+}
+
+export function loadRun(state, run) {
+  const list = storedRuns(state), here = list.slice(-5).map((e) => e.run).join(", ") || "none";
+  if (!RUN.test(run)) throw new UsageError(`${JSON.stringify(run)} is not a run id. Runs here: ${here}`);
+  const entry = list.find((e) => e.run === run);
+  if (!entry) throw new UsageError(`no run ${run}. Runs here: ${here}`);
+  return open(state, entry);
+}
+
+function lastOf(state, list, read) {
+  const last = list.at(-1);
+  if (!last) throw new UsageError("no run is stored yet. Runs here: none");
+  const tied = last.sequence === null ? list.filter((e) => secondOf(e.run) === secondOf(last.run)) : [last];
+  const found = tied.map((e) => open(state, e, read)).sort((a, b) => byText(b.clock, a.clock));
+  if (found.length > 1 && found[0].clock === found[1].clock) throw new InvalidData(`the order of the newest runs is unknown, because an older version stored them in the same second. Name one: ${tied.map((e) => e.run).join(", ")}`);
+  return found[0];
+}
+
+export function latestRun(state, read = readRunFile) {
+  for (let left = 5; ; left -= 1) {
+    try { return lastOf(state, storedRuns(state), read); } catch (error) { if (error.code !== "ENOENT" || !left) throw error; }
+  }
+}
+
+export function removeRun(state, run) {
+  const entry = storedRuns(state).find((e) => e.run === run), path = join(state, "runs", entry.file);
+  chmodSync(path, 0o600);
+  unlinkSync(path);
+}

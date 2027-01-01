@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, writeSync } from "node:fs";
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 export class UsageError extends Error {}
@@ -23,8 +23,11 @@ export function writeWhole(path, data, mode = 0o600) {
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
   const partial = `${path}.partial-${process.pid}`;
   const file = openSync(partial, "w", mode);
-  try { writeSync(file, data); fsyncSync(file); } finally { closeSync(file); }
+  try { writeFileSync(file, data); fsyncSync(file); } finally { closeSync(file); }
   renameSync(partial, path);
+  if (process.platform === "win32") return;
+  const folder = openSync(dirname(path), "r");
+  try { fsyncSync(folder); } finally { closeSync(folder); }
 }
 export const writeJson = (path, value, mode) => writeWhole(path, JSON.stringify(value, null, 2) + "\n", mode);
 export function readJson(path, what = path) {

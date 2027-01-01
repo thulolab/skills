@@ -4,6 +4,8 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
+- **thulolab-seo**: two scorecard runs stored in the same second now replay in the order they were stored. Before, `--run latest` picked the wrong one about half the time, and a limit on kept runs could delete one of the newest. Stored runs need no migration: old files keep their names and ids, and new ones start with a place number. An older copy of the skill cannot read the new files, so update every project that shares a state folder. When old runs share their last second, `latest` asks you to name one.
+
 - **thulolab-seo**: the opportunity list can be certified. `certify.mjs` binds the list to its two exports and refuses a changed page, count, class, order or period, a stale or hand-made certificate, and a checker that is not the released one. The checker's rules are proved with Dafny in this repo and need only Node and Python 3.9 on a user's machine. ASSURANCE.md says which claims may be called verified. Existing lists keep working: certify them again from the original exports.
 
 - **thulolab-website**: no PDF goes in a sitemap. With `sitemap.layout` `by-language` the kit listed every PDF, while each PDF names the page that offers it as its canonical, so a crawl of one site counted 1,540 sitemap errors. `site.sitemap` and `check-site` now refuse a PDF there. A site that upgrades rebuilds and loses its `sitemap-<lang>-pdf.xml` files.

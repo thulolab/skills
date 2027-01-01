@@ -11,7 +11,7 @@ import { collectLinks } from "./links-import.mjs";
 import { definitions, due } from "./schedule.mjs";
 import { analyzeSearch, inspectionList } from "./search.mjs";
 import { collectSearch, inspectUrls } from "./search-collect.mjs";
-import { advance, listRuns, loadRun, lock, newRunId, priorFor, prune, readHistory, saveRun, stateFor, writeHistory } from "./store.mjs";
+import { advance, latestRun, loadRun, lock, newRunId, priorFor, readHistory, retain, saveRun, stateFor, writeHistory } from "./store.mjs";
 import { digest, InvalidData, isDate, pacificDate, readJson, stable, UsageError, writeJson, writeWhole } from "./util.mjs";
 
 const HELD = (holder) => `another scorecard for this site is running${holder ? ` (process ${holder.pid} since ${holder.since})` : ""}`;
@@ -73,8 +73,7 @@ async function underLock(o, config, state, say, failed = false) {
   const code = failed ? 1 : exitCode(report, config, o.strict);
   const next = advance(history, snapshot, report);
   if (code === 0) next.jobs = { ...history.jobs, ...Object.fromEntries((o.jobs ?? []).map((id) => [id, now])) };
-  writeHistory(state, next);
-  const gone = prune(state, config.retention.runs, next);
+  const { gone } = retain(state, config.retention.runs, next);
   if (gone.length) say(`removed ${gone.length} runs past the retention limit`);
   return { code, report };
 }
@@ -117,7 +116,7 @@ export async function refreshScorecard(o, say) {
 
 function stored(o) {
   if (!o.run) throw new UsageError("name a run with --run. The last line of every report shows its id");
-  const { config } = loadConfig(o.site, o.config), state = stateFor(config.site), snapshot = loadRun(state, o.run === "latest" ? listRuns(state).at(-1) ?? "" : o.run);
+  const { config } = loadConfig(o.site, o.config), state = stateFor(config.site), snapshot = o.run === "latest" ? latestRun(state) : loadRun(state, o.run);
   const { reportDigest, ...inputs } = snapshot, report = analyze(inputs);
   if (digest(report) !== reportDigest) throw new InvalidData(`run ${snapshot.run} does not give the same report with this version of the skill. Use the version that made it, or start a new run`);
   return { report, config: snapshot.config };
