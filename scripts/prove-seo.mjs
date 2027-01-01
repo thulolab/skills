@@ -92,7 +92,7 @@ const checkRetired = (area, model) => {
   console.log(`${area}: the retired design in ${model.spec} still breaks ${model.breaks}`);
 };
 
-const unlisted = (entry) => sources(entry).flatMap((path) => [...readFileSync(join(home, path), "utf8").matchAll(/^include "(.+)"$/gm)].map(([, name]) => join(dirname(path), name))).find((path) => !sources(entry).includes(path));
+const unlisted = (entry) => sources(entry).flatMap((path) => [...readFileSync(join(home, path), "utf8").matchAll(/^include "(.+)"$/gm)].map(([, name]) => join(dirname(path), name))).find((path) => ![entry, ...reused(entry)].flatMap(sources).includes(path));
 const base = (entry) => entry.kernel.home ? join(root, entry.kernel.home) : scripts;
 
 const verify = (base, entry, only = []) => run(dafny, ["verify", "--verification-time-limit", "30", ...only, ...sources(entry).map((path) => join(base, path))]);
