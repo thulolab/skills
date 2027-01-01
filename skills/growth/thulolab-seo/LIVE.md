@@ -24,11 +24,11 @@ The build passing says nothing about what visitors and crawlers receive.
    | one crawler refused | `--blocked <name>` |
    | search kept, AI training declined ([Cloudflare](SEARCH.md#who-may-crawl) writes it for Training: Disallow) | `--training declined` |
 
-   The run also asks for robots.txt and the changed pages under each allowed crawler's name, on this site only. A refusal fails: the edge stops that crawler, or stops strangers who use its name. Read its verified requests in the CDN's security log, or run the live test in URL Inspection, and pass `--edge-read <name>` only after you saw it get in.
+   The run also asks for robots.txt under each allowed crawler's name, on this site only, and for the changed pages as Googlebot, Bingbot and Applebot. The other crawlers are asked for one page. A refusal fails: the edge stops that crawler, or stops strangers who use its name. Read its verified requests in the CDN's security log, or run the live test in URL Inspection, and pass `--edge-read <name>` only after you saw it get in.
 
 3. **Each removed or renamed URL**: `--moved` follows every line of `seo/retired-urls.json` and wants one 301 or 308 straight to a page that answers 200, or a 404 or 410 when the note gives a reason and no address. Write a move as `moved to /new-address` and nothing after it. Leave the flag out on a site without that file.
 4. **Sitemap and feeds** list the new pages with today's date and none that wait.
-5. **The index job's log** names the URLs it sent. A green job that sent none is a failure.
+5. **The index job's log** names the URLs it sent. A green job that sent none had nothing due. When you did change a page, find out why: its `lastmod` is not today, or that day's text was accepted before.
 
 Done when `verify-live.mjs` exits 0 and its last lines, with the page counts and what stays unknown, are in the PR or report.
 

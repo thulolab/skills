@@ -34,7 +34,7 @@ The baseline lets an old site adopt the gate without fixing everything first. It
 - `node scripts/check-seo.ts --write-baseline --by "<name>"` runs once, at adoption, and so does `check-content.ts --write-baseline --by "<name>"`. A second run is refused. A rule the kit added or changed later can be adopted once more the same way, and only that rule opens.
 - A new fault fails even when another was fixed and the total stayed equal. So does the same fault on another page, and one more of it on the same page. A changed number in a known message is not new.
 - A fixed fault is an error until `--prune-baseline` takes it out (on the checker that printed the message), so a fix cannot quietly come undone. Pages waiting for their date keep their entries.
-- `--baseline-vs <ref>` fails when the file gained anything, lost an adoption or is gone, when git does not have `<ref>`, or when the record of released pages lost a line or an approval. It runs in the commit hook and on every PR. A CI checkout has to fetch the base branch.
+- `--baseline-vs <ref>` fails when the file gained anything, lost an adoption or is gone, when git does not have `<ref>`, or when the record of released pages lost a line or an approval was changed. It runs in the commit hook and on every PR. A CI checkout has to fetch the base branch.
 - A rule that crashed is never recorded or excused. A partial or crashed run cannot write or prune.
 - Manual tasks, `site.page-groups` and `site.public-pages` never enter the baseline.
 
@@ -44,7 +44,7 @@ The dash rule gives one message for a whole page, so one dash swapped for anothe
 
 ## Manual tasks
 
-Each entry holds `checked` (date), `by` and `note` (where the result is). A missing, future or stale date fails the full run; `_graceUntil` gives a new site one dated grace period. PR runs pass `--skip-manual`, so a stale date blocks the main branch and the weekly run, not someone's page.
+Each entry holds `checked` (date), `by` and `note` (where the result is). A missing or stale date fails the full run, and so does one after tomorrow. Tomorrow passes, because the run counts days in UTC and your day may have started earlier. `_graceUntil` gives a new site one dated grace period. PR runs pass `--skip-manual`, so a stale date blocks the main branch and the weekly run, not someone's page.
 
 | Every | Group | The work |
 |---|---|---|
@@ -89,7 +89,7 @@ Trust it on two conditions:
 ## Hooks and CI
 
 - `core.hooksPath` points at `.githooks`, and a unit test fails when it does not.
-- **Pre-commit**: source rules on staged pages, then `--baseline-vs HEAD`. Changing the checker code checks every page.
+- **Pre-commit**: the kit check, then the staged site built and checked whole, then `--baseline-vs HEAD`. With nothing of the site staged, the middle part is skipped.
 - **Pre-push**: quoted source text and `--coverage`.
 - **PR**: build, coverage, baseline growth against the base, the gate, unit tests.
 - **Main and weekly**: everything including manual dates, so a task that goes stale fails without a commit.

@@ -42,7 +42,7 @@ Some will not open. A site that asks for a sign-in or proof of a person, or that
 node <skill>/scripts/search-page.ts article.md --record search-page.json --lang en --forums forums.json
 ```
 
-Each `asks` then has to be answered, like a question from People also ask: `--covered "need=exact words from the article"`, or `--skipped "need=why it belongs elsewhere"`. A need that came up in more than one thread may only be skipped by naming the page of ours that answers it, such as `/basil-light/`. `check-article.mjs` looks that address up in `--pages`.
+Each `asks` then has to be answered, like a question from People also ask: `--covered "need=exact words from the article"`, or `--skipped "need=why it belongs elsewhere"`. A need that came up in more than one thread may only be skipped by naming the page of ours that answers it, such as `/basil-light/`. `search-page.ts` and `check-article.mjs` look that address up in `--pages`.
 
 When five distinct searches return no threads, give at least 40 trimmed characters explaining the result in `{ "searches": [...], "none": "what was tried and what came back" }`.
 

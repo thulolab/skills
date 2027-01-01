@@ -76,6 +76,10 @@ test("manual: dated entries", () => {
   assert.ok(state.manualFindings(every, "2026-12-21").some(([, m]) => m.includes('no "by"')));
   every["keyword-research"] = { checked: "2027-05-01", by: "x" };
   assert.ok(state.manualFindings(every, "2026-12-21").some(([, m]) => m.includes("in the future")));
+  every["keyword-research"] = { checked: "2026-12-22", by: "x" };
+  assert.deepEqual(state.manualFindings(every, "2026-12-21"), [], "east of Greenwich the day starts before the UTC day does");
+  every["keyword-research"] = { checked: "2026-12-23", by: "x" };
+  assert.ok(state.manualFindings(every, "2026-12-21").some(([, m]) => m.includes("in the future")));
 });
 
 test("manual: unknown group", () => {
