@@ -9,9 +9,9 @@
   "policyDigest": "62b9005d5d7780197f811960655bd12e3fc49973129c1ffc3cf7b72ff34d03a0",
   "checker": {
     "version": "1.0.0",
-    "digest": "abf861366cd7f54e5842f01a9e947581bb48b2f247c9ccd2630ce10cbad3588a",
+    "digest": "95d47faef0a574868080724914f67ed26b1ccb3afd5b3948db574c45182cf6b7",
     "files": {
-      "assurance/bundles.mjs": "0f55360d9cf7adbd6df2c18c6731c1f2b9ffb037a8ebfc8bd2a5b405e2879105",
+      "assurance/bundles.mjs": "a8c5fad9bfb51075079af5ce622b8cbe093ed4868f441670cd1ea6b415b42ef2",
       "assurance/forecast.py": "84736455aee407599984d7e234cb0995565d70364fc96ce27841ade9ad0ba63a",
       "assurance/kernel/forecast/ForecastChecker.py": "d561064512ad61f26b113002a6a783ca41f1d3fd420dd8dd289840335c36ddb4",
       "assurance/kernel/forecast/ForecastPolicy.py": "8097408f98fbf483d27243346051beb6aad1a58c3ced4686dc7bc24235ceff8a",

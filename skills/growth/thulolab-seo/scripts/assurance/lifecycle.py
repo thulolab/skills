@@ -102,14 +102,14 @@ class Reader:
         found = self.saved(f"{rung}.json")
         if found is None:
             return None
-        with_keys(found, ("rung", "command", "code", "source", "commit", "output", "at"), f"{rung}.json")
+        with_keys(found, ("rung", "command", "code", "source", "commit", "output", "at", *(("build",) if "build" in found else ())), f"{rung}.json")
         need(found["rung"] == rung, f"{rung}.json is the record of another rung")
         return types.Run_Run(found["code"] == 0, self.at("source", found["source"]), self.at("commit", found["commit"]), self.at("output", found["output"]), moment(found["at"])), found
 
     def build(self, settled):
         if settled is None or settled["output"] is None:
             return None
-        folder = self.bundle / "../builds" / settled["output"][:12]
+        folder = self.bundle / "../builds" / filled(settled.get("build", settled["output"][:12]), "the folder of the build")
         release, rules = read_any(folder / "release.json"), read_any(folder / "policy.json")
         made = release["build"]
         page = next((one for one in release["pages"] if one["url"] == self.path), None)

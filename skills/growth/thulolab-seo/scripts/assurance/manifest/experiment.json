@@ -9,9 +9,9 @@
   "policyDigest": "ff2ca750c37da4cca79d5be548cfae55cbaaa3adceaadd0c1f6de0d67f4d56e3",
   "checker": {
     "version": "1.0.0",
-    "digest": "892b566f987e539bb3f2483e0bde1d56e15851ad433188dc678874fa1577e90a",
+    "digest": "ba7a8749decd327a256c0951a27ff6c786e989072777dadd5fb3f8f01858ec0e",
     "files": {
-      "assurance/bundles.mjs": "0f55360d9cf7adbd6df2c18c6731c1f2b9ffb037a8ebfc8bd2a5b405e2879105",
+      "assurance/bundles.mjs": "a8c5fad9bfb51075079af5ce622b8cbe093ed4868f441670cd1ea6b415b42ef2",
       "assurance/experiments.py": "d40649a23dac13ba3fa2d6adac0b2fee33052447361c35d114d3b48228521ad8",
       "assurance/kernel/experiments/ExperimentChecker.py": "5768ffb3b52a26b807420cc090ef59fb6daa2bfd3b5ab1548ca8190478a9885d",
       "assurance/kernel/experiments/ExperimentPolicy.py": "09474ce9dc39ff1dc26598014dbdb58384afc0dc8ea81c2873af5753e23759b7",

@@ -9,10 +9,10 @@
   "policyDigest": "ae3ff46a7e1139e46154dd5201c417cb5dfff64e01129f8194e99333b756c564",
   "checker": {
     "version": "1.0.0",
-    "digest": "9ed77d8ebdeb8177d549fe473e10efad6c4a96c0ca0512545a5bc5c072d1a01b",
+    "digest": "c6a174a93af95bc97dc1d0c698e4a6b0b2eee7c19eea288a4c95364b2c4541c3",
     "files": {
       "assurance/briefs.py": "8c1e2fccadfe9c2a5b3f08b17fb15531d3d06856c5416742e3cac877d6e53439",
-      "assurance/bundles.mjs": "0f55360d9cf7adbd6df2c18c6731c1f2b9ffb037a8ebfc8bd2a5b405e2879105",
+      "assurance/bundles.mjs": "a8c5fad9bfb51075079af5ce622b8cbe093ed4868f441670cd1ea6b415b42ef2",
       "assurance/kernel/briefs/BriefChecker.py": "e27c5c7caad623896acb13db3be566bdda6300f657fba7bb3ea4e34947ef8e56",
       "assurance/kernel/briefs/BriefPolicy.py": "e5401fac843f81447bc302d3bd1a2bd5718778c590558f23687797488c65bc5a",
       "assurance/kernel/briefs/module_.py": "70d59cdfbbb4baa79fa51fe00b3b80982ffd9e662dcaa751e3dae3fe3f0157d0",

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFile, execFileSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -31,6 +31,49 @@ write("release.json", { build: { commit: git("rev-parse", "HEAD"), dirty: git("s
 execFileSync(process.execPath, [process.env.CERTIFY, "issue", "--kind", "public-pages", "--bundle", "seo/public-pages", "--site", "127.0.0.1", "--run", "one"]);
 `;
 
+const project = (root, origin) => {
+  put(join(root, "bin/verify.mjs"), VERIFY);
+  put(join(root, "bin/bun"), `#!/bin/sh\nexec "${process.execPath}" "${join(root, "bin/verify.mjs")}"\n`);
+  chmodSync(join(root, "bin/bun"), 0o755);
+  put(join(root, "scripts/check-staged.ts"), "process.exit(0);\n");
+  put(join(root, ".gitignore"), "bin\ndist\nseo\n.logs\n");
+  put(join(root, "content/plan.md"), "First words.\n");
+  const git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.test", ...args], { cwd: root, encoding: "utf8" }).trim();
+  git("init", "-q");
+  return { git, env: { ...process.env, PATH: join(root, "bin") + delimiter + process.env.PATH, ORIGIN: origin, CERTIFY: join(source, "certify.mjs") } };
+};
+
+test("a page settles after the commit, when the build itself stayed the same", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "seo-settle-"));
+  t.after(() => rmSync(root, { recursive: true }));
+  const { env, git } = project(root, "http://127.0.0.1:9");
+  const tool = (name, step, ...args) => spawnSync(process.execPath, [TOOL, step, "--page", join(root, "seo/lifecycle", name), "--site", root, ...args], { cwd: root, env, encoding: "utf8" });
+  const settled = (name) => JSON.parse(readFileSync(join(root, "seo/lifecycle", name, "lifecycle.json"), "utf8")).rungs.find(({ rung }) => rung === "settled").state;
+  for (const name of ["plan", "other"]) tool(name, "start", "--url", "http://127.0.0.1:9/plan/", "--source", "content/plan.md", "--by", "ana", "--skip", "answered=no prompt");
+  git("add", "content", "scripts", ".gitignore");
+  for (const name of ["plan", "other"]) assert.equal(tool(name, "staged").status, 0);
+  git("commit", "-qm", "one", "--", "scripts", ".gitignore");
+  assert.match(tool("plan", "settled").stdout, /OPEN settled: the build holds changes nobody committed/);
+  git("commit", "-qm", "two");
+  const clean = tool("plan", "settled");
+  assert.equal(clean.status, 0, clean.stdout + clean.stderr);
+  assert.equal(tool("other", "settled").status, 0);
+  git("commit", "-qm", "the records", "--allow-empty");
+  const later = tool("plan", "settled");
+  assert.equal(later.status, 0, later.stdout + later.stderr);
+  const check = certifier()("check", "--kind", "lifecycle", "--bundle", join(root, "seo/lifecycle/other"), "--site", "127.0.0.1");
+  assert.equal(check.status, 0, check.stderr);
+  tool("other", "report");
+  assert.equal(settled("other"), "done");
+  const kept = join(root, "seo/lifecycle/builds", JSON.parse(readFileSync(join(root, "seo/lifecycle/plan/settled.json"), "utf8")).build, "certificate.json");
+  put(kept, { ...JSON.parse(readFileSync(kept, "utf8")), checker: {} });
+  assert.equal(tool("plan", "settled").status, 0, "a stale copy is replaced");
+  put(join(root, "content/notes.md"), "Not in the build.\n");
+  assert.match(tool("plan", "settled").stdout, /OPEN settled: the build holds changes nobody committed/);
+  tool("other", "report");
+  assert.equal(settled("other"), "done");
+});
+
 test("one page climbs from its first draft to the index job, and a new text starts again", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "seo-journey-")), served = { html: "" };
   const server = createServer((request, response) => {
@@ -45,19 +88,11 @@ test("one page climbs from its first draft to the index job, and a new text star
   await new Promise((done) => server.listen(0, "127.0.0.1", done));
   t.after(() => { server.close(); rmSync(root, { recursive: true }); });
   const origin = `http://127.0.0.1:${server.address().port}`, url = `${origin}/plan/`, record = join(root, "seo/lifecycle/plan");
-  put(join(root, "bin/verify.mjs"), VERIFY);
-  put(join(root, "bin/bun"), `#!/bin/sh\nexec "${process.execPath}" "${join(root, "bin/verify.mjs")}"\n`);
-  chmodSync(join(root, "bin/bun"), 0o755);
-  put(join(root, "scripts/check-staged.ts"), "process.exit(0);\n");
-  put(join(root, ".gitignore"), "bin\ndist\nseo\n.logs\n");
-  put(join(root, "content/plan.md"), "First words.\n");
-  const env = { ...process.env, PATH: join(root, "bin") + delimiter + process.env.PATH, ORIGIN: origin, CERTIFY: join(source, "certify.mjs") };
-  const git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.test", ...args], { cwd: root, encoding: "utf8" }).trim();
+  const { env, git } = project(root, origin);
   const tool = (step, ...args) => new Promise((done) => execFile(process.execPath, [TOOL, step, "--page", record, "--site", root, ...args], { cwd: root, env: { ...env, ...(served.broken ? { BROKEN: "1" } : {}) }, encoding: "utf8" }, (error, stdout, stderr) => done({ code: error ? error.code : 0, out: stdout + stderr })));
   const report = () => JSON.parse(readFileSync(join(record, "lifecycle.json"), "utf8"));
   const passes = async (rung, ...step) => { const answer = await tool(...step); assert.equal(answer.code, 0, answer.out); assert.equal(report().reached, rung, answer.out); return answer.out; };
   const fails = async (pattern, ...step) => { const answer = await tool(...step); assert.equal(answer.code, 1, answer.out); assert.match(answer.out, pattern); };
-  git("init", "-q");
 
   assert.match((await tool("start", "--url", url, "--source", "content/plan.md", "--by", "ana")).out, /name the prompts/);
   assert.match((await tool("start", "--url", url, "--source", "content/plan.md", "--by", "ana", "--skip", "deployed=no host", "--prompt", "x")).out, /must be submitted, indexed or answered/);

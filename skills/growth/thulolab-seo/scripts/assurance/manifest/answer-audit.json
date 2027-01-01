@@ -9,10 +9,10 @@
   "policyDigest": "adeb62d123e9a5df2dec32c225e18504a3fd5feccb812cbc6f864c068003bfbe",
   "checker": {
     "version": "1.0.0",
-    "digest": "4cb6da26b1652969ab6f3e6593e1bda1f45dde2f6caadad49f22ba7b6e612502",
+    "digest": "2778ede8c9e62878d66b132a093e4e7cfbf6e8ec0e65e86458bdc800f2f36ae6",
     "files": {
       "assurance/answers.py": "528b9229f732df5196bb9e3cbfb2a31d4c505f0bb785afa418479440697694e2",
-      "assurance/bundles.mjs": "0f55360d9cf7adbd6df2c18c6731c1f2b9ffb037a8ebfc8bd2a5b405e2879105",
+      "assurance/bundles.mjs": "a8c5fad9bfb51075079af5ce622b8cbe093ed4868f441670cd1ea6b415b42ef2",
       "assurance/kernel/answer-audit/AnswerChecker.py": "7da28766d71478dcece1ef2861b9fb5b1ae474b80a8da581a7767028404d7796",
       "assurance/kernel/answer-audit/AnswerCounts.py": "e82fc37397701f3518cb9dc82f4a7052e24e671ddb63037c24afe2ace22f41ec",
       "assurance/kernel/answer-audit/AnswerDues.py": "e6cfc944cd1d665554a3661db7eb014f84f17f8143c6140a7dd011c435903706",

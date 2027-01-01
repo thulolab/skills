@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { buildFolder } from "./assurance/bundles.mjs";
 
 const here = import.meta.dirname;
 const RUNGS = ["staged", "settled", "seen", "deployed", "submitted", "indexed", "answered"];
@@ -99,7 +100,7 @@ const ran = (rung, command, code, more) => ({ rung, command: command.join(" "), 
 const buildOf = () => {
   const settled = existsSync(at("settled.json")) ? readJson(at("settled.json")) : null;
   need(settled?.output, "run settled first. This step is for a certified build");
-  const { build, pages } = readJson(join(bundle, "../builds", settled.output.slice(0, 12), "release.json"));
+  const { build, pages } = readJson(join(bundle, buildFolder(settled), "release.json"));
   const file = pages.find(({ url }) => url === pathOf(page()))?.file;
   need(file, `the certified build does not hold ${pathOf(page())}`);
   return { file, digest: build.files.find(({ path }) => path === file).sha256 };
@@ -142,9 +143,10 @@ const steps = {
     if (code) return save("settled.json", record);
     need(record.source === before, "a source changed while verify ran. Run settled again");
     need(existsSync(join(from, "certificate.json")), "verify left no certificate in seo/public-pages. Add certify:pages to it");
-    const { build, pages } = readJson(join(from, "release.json")), kept = join(bundle, "../builds", build.output.slice(0, 12));
-    if (!existsSync(join(kept, "certificate.json"))) cpSync(from, kept, { recursive: true });
-    save("settled.json", { ...record, commit: build.commit, output: build.output });
+    const { build, pages } = readJson(join(from, "release.json")), made = { ...record, commit: build.commit, output: build.output, build: [build.output.slice(0, 12), build.commit.slice(0, 12), ...(build.dirty ? ["dirty"] : [])].join("-") };
+    const kept = join(bundle, buildFolder(made));
+    if (spawnSync(process.execPath, [own("certify.mjs"), "check", "--kind", "public-pages", "--bundle", kept]).status !== 0) cpSync(from, kept, { recursive: true });
+    save("settled.json", made);
     const file = pages.find(({ url }) => url === pathOf(page()))?.file;
     if (file) copyFileSync(join(site, o.dist ?? "dist", file), at("built.html"));
   },

@@ -17,11 +17,13 @@ export const articleFiles = (bundle) => ({
 const BELOW = /^(?:\.\.\/){0,8}[^./\\][^\\]*$/;
 const EVIDENCE = ["staged", "settled", "look", "seen", "deployment", "live", "submission", "index", "answers"];
 
+export const buildFolder = ({ build, output }) => `../builds/${build ?? output.slice(0, 12)}`;
+
 export const lifecycleFiles = (bundle) => {
   const page = read(join(bundle, "page.json")), held = Object.fromEntries(EVIDENCE.map((name) => [name, read(join(bundle, `${name}.json`))]));
   const from = (folder, on, property, ...names) => (folder ? [{ on, folder, property, names: [...names, "certificate.json"] }] : []);
   const rests = [
-    ...from(typeof held.settled?.output === "string" && `../builds/${held.settled.output.slice(0, 12)}`, "public-pages", "SEO-LIF-004", "release.json", "policy.json"),
+    ...from(typeof held.settled?.output === "string" && buildFolder(held.settled), "public-pages", "SEO-LIF-004", "release.json", "policy.json"),
     ...from(page?.article, "article", "SEO-LIF-005", "verdict.json"),
     ...from(page?.schedule, "schedule", "SEO-LIF-008", "release-plan.json"),
     ...from(held.index?.readings, "index-loss", "SEO-LIF-011", "current.json"),
