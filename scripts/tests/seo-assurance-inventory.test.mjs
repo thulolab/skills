@@ -61,8 +61,12 @@ test("a second write in a registered file is refused", (t) => {
 
 test("a write call imported under another name is refused", (t) => {
   const root = copy(t);
-  put(root, `${SCRIPTS}/quiet.mjs`, 'import { writeFileSync as keep } from "node:fs";\nkeep("out.json", "{}");\n');
-  refused(root, /quiet\.mjs: imports a write, network or process call under another name/);
+  for (const code of ['import { writeFileSync as keep } from "node:fs";\nkeep("out.json", "{}");\n', 'import fs from "node:fs";\nconst { writeFileSync: keep } = fs;\nkeep("out.json", "{}");\n']) {
+    put(root, `${SCRIPTS}/quiet.mjs`, code);
+    refused(root, /quiet\.mjs: imports a write, network or process call under another name/);
+  }
+  put(root, `${SCRIPTS}/quiet.mjs`, 'import fs from "node:fs";\nconst keep = fs.appendFileSync;\nkeep("out.json", "{}");\n');
+  refused(root, /quiet\.mjs: makes output and is not registered/);
 });
 
 test("a helper with no effect needs no entry", (t) => {
@@ -101,6 +105,7 @@ test("a deleted producer and a producer without its entry are refused", (t) => {
 const FAULTS = {
   "a command whose script does not exist": [(entry) => { entry.acceptance.command = "node scripts/not-there.mjs"; }, /runs scripts\/not-there\.mjs, which does not exist/],
   "a command with an option its script never reads": [(entry) => { entry.acceptance.command += " --magic"; }, /passes --magic, which .* never reads/],
+  "a kit test, which only an installed site can run": [(entry) => { entry.acceptance.command = `node --test ${KIT}/tests/kit/hooks.test.mjs`; }, /the kit's tests run only inside an installed site/],
   "a certificate kind that does not exist": [(entry) => { entry.acceptance.command = entry.acceptance.command.replace("--kind opportunities", "--kind rivals"); }, /must name a certificate kind that exists: opportunities/],
   "a class outside the six": [(entry) => { entry.properties[0].class = "VERIFIED"; }, /has the class "VERIFIED"\. Use one of PROVED/],
   "a property without a class": [(entry) => { delete entry.properties[0].class; }, /has the class undefined/],

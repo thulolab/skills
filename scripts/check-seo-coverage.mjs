@@ -4,8 +4,8 @@ import { parseArgs } from "node:util";
 
 const { values } = parseArgs({ options: { root: { type: "string", default: join(import.meta.dirname, "..") }, final: { type: "boolean" } } });
 const root = resolve(values.root);
-const GROWTH = "skills/growth";
-const SCANNED = [`${GROWTH}/thulolab-seo/scripts`, `${GROWTH}/thulolab-article/scripts`, `${GROWTH}/thulolab-website/scripts`, ...["scripts", "integrations", "tools", "site"].map((name) => `${GROWTH}/thulolab-website/assets/kit/${name}`)];
+const GROWTH = "skills/growth", KIT = `${GROWTH}/thulolab-website/assets/kit`;
+const SCANNED = [`${GROWTH}/thulolab-seo/scripts`, `${GROWTH}/thulolab-article/scripts`, `${GROWTH}/thulolab-website/scripts`, ...["scripts", "integrations", "tools", "site"].map((name) => `${KIT}/${name}`)];
 const PROVED_BY_TRANSLATION = `${GROWTH}/thulolab-seo/scripts/assurance/kernel`;
 const CERTIFY = `${GROWTH}/thulolab-seo/scripts/certify.mjs`;
 const OUTPUTS = "verification/seo/outputs", SURFACES = "verification/seo/surfaces.json", REGISTRY = "verification/seo/registry";
@@ -14,9 +14,9 @@ const NEEDS_CERTIFICATE = ["PROVED", "CERTIFIED"];
 const LAST_STAGE = 22;
 const CODE = [".mjs", ".js", ".cjs", ".ts", ".mts", ".py", ".sh"];
 
-const WRITES = "writeFile|appendFile|copyFile|cp|rename|symlink|link|unlink|rm|rmdir|truncate";
+const WRITES = "write|writeFile|appendFile|copyFile|cp|rename|symlink|link|unlink|rm|rmdir|truncate";
 const NODE = {
-  file: new RegExp(`(?<!function )\\b(?:(?:${WRITES})Sync|writeFile|appendFile|copyFile|createWriteStream|writeWhole|writeJson)\\s*\\(|\\bBun\\.write\\(`, "g"),
+  file: new RegExp(`(?<!function )\\b(?:(?:${WRITES})Sync|writeFile|appendFile|copyFile|createWriteStream|writeWhole|writeJson)\\s*\\(|=\\s*(?:\\w+\\.)?(?:${WRITES})Sync\\b(?!\\s*\\()|\\bBun\\.write\\(`, "g"),
   network: /(?<![.\w])fetch\s*\(|=\s*fetch\b|\bnew WebSocket\(|from "node:(?:https?|http2|tls|dgram)"|\bcreateConnection\(/g,
   process: /(?<![.\w])(?:spawn|exec|execFile|fork)(?:Sync)?\s*\(|child_process"\)?\.\w+\(/g,
   stdout: /\bconsole\.(?:log|error|warn|info)\b|\bprocess\.(?:stdout|stderr)\.write\b/g,
@@ -28,7 +28,7 @@ const PYTHON = {
   stdout: /\bprint\(|\bsys\.(?:stdout|stderr)\.write\(|\bjson\.dump\(/g,
 };
 const SHELL = { file: />>?\s*["$\w./]|\b(?:cp|mv|rm|tee|install)\s/g, network: /\b(?:curl|wget)\s/g, process: /\b(?:node|bun|python3)\s/g, stdout: /\b(?:echo|printf)\s/g };
-const RENAMED = new RegExp(`import \\{[^}]*\\b(?:(?:${WRITES})(?:Sync)?|fetch|spawn(?:Sync)?|exec(?:File)?(?:Sync)?)\\s+as\\s+\\w+`);
+const RENAMED = new RegExp(`import \\{[^}]*\\b(?:(?:${WRITES})(?:Sync)?|fetch|spawn(?:Sync)?|exec(?:File)?(?:Sync)?)\\s+as\\s+\\w+|\\b(?:${WRITES})Sync:\\s*\\w+`);
 
 const problems = [];
 const fail = (where, message) => problems.push(`${where}: ${message}`);
@@ -81,7 +81,7 @@ const checkCommand = (where, label, command, kinds) => {
   const words = command.split(/\s+/), script = words.slice(1).find((word) => !word.startsWith("-"));
   if (!["node", "python3", "sh"].includes(words[0]) || !script) return fail(where, `${label} must run one script of this repository with node, python3 or sh, not "${command}"`);
   if (!isFile(script)) return fail(where, `${label} runs ${script}, which does not exist`);
-  if (words[1] === "--test") return;
+  if (words[1] === "--test") return script.startsWith(`${KIT}/`) ? fail(where, `${label} runs ${script}, and the kit's tests run only inside an installed site`) : undefined;
   const read = [...imports(script)].map(text).join("\n");
   for (const flag of words.slice(words.indexOf(script) + 1).filter((word) => word.startsWith("--"))) if (!read.includes(flag) && !new RegExp(`["']?\\b${flag.slice(2)}\\b["']?\\s*[:\\]]`).test(read)) fail(where, `${label} passes ${flag}, which ${script} never reads`);
   const kind = words[words.indexOf("--kind") + 1];
