@@ -96,6 +96,31 @@ test("what people need in a forum has to be answered", () => {
   caught({ page: { skipped: { "how to cut it without killing it": "Another reader has this problem, not ours." } } }, /several forum threads ask "how to cut it without killing it" and the article skips it/);
 });
 
+test("a forum thread says when it was written and when it was read", () => {
+  caught(first({ readOn: undefined }), /needs readOn, the day you opened it/);
+  caught(first({ readOn: "2026-02-31" }), /needs readOn/);
+  caught(first({ readOn: "2999-01-01" }), /needs readOn/);
+  caught(first({ date: undefined }), /needs date, when its first post was written/);
+  caught(first({ date: "last spring" }), /needs date/);
+  caught(first({ date: "2026-12", readOn: "2026-11-30" }), /was read on 2026-11-30, before it was written/);
+  assert.doesNotMatch(run(first({ date: "2026", readOn: "2026-11-30" })).out, /search page:/);
+  assert.doesNotMatch(run(first({ read: "listing", posts: undefined, replies: undefined, date: undefined })).out, /search page:/);
+});
+
+test("a need is only left to a page that exists", () => {
+  const need = "how to cut it without killing it";
+  caught({ page: { skipped: { [need]: "Our page on cutting answers this, see /nowhere/ for it" } } }, /the article leaves "how to cut it without killing it" to \/nowhere\/, which is not in the list of pages/);
+  assert.doesNotMatch(run({ page: { skipped: { [need]: "Our page on cutting answers this, see /cut-basil/ for it" } } }).out, /search page:/);
+});
+
+test("words an article shares with a forum record are pointed out", () => {
+  const replies = "they say that damp soil and wet roots can rot if the soil is damp";
+  const copied = run(first({ replies }));
+  assert.equal(copied.code, 0, copied.out);
+  assert.match(copied.out, /^look: "wet roots can rot if the soil is" also stands in the forum record of "Basil, thread 0"/m);
+  assert.doesNotMatch(run().out, /forum record/);
+});
+
 test("questions from a forum are asked and answered on the page", () => {
   caught(every(() => ({ question: "Where do I cut basil?" })), /1 questions were taken from the forums, it needs 3/);
   const asked = first({ question: "Why is my basil drooping?" }).page, covered = { "whether damp soil means waiting": "Too much water." };

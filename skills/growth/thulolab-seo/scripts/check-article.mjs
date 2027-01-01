@@ -88,10 +88,8 @@ if (outside.length && !values["outside-links"]) fail("links", `leaves the site: 
 for (const fault of vagueLinks(body)) fail("links", fault);
 if (new Set(inside).size < Number(values.links)) fail("links", `${new Set(inside).size} pages of the site linked, the floor is ${values.links}`);
 for (const link of new Set(inside.filter((one, index) => inside.indexOf(one) !== index))) fail("links", `${link} is linked twice`);
-if (values.pages) {
-  const known = new Set(readFileSync(values.pages, "utf8").split("\n").map((line) => line.split("\t")[0].trim()));
-  for (const link of new Set(inside)) if (!known.has(link)) fail("links", `${link} is not in ${values.pages}`);
-}
+const known = values.pages ? new Set(readFileSync(values.pages, "utf8").split("\n").map((line) => line.split("\t")[0].trim())) : undefined;
+for (const link of new Set(inside)) if (known && !known.has(link)) fail("links", `${link} is not in ${values.pages}`);
 
 const title = field("seo_title") || field("title");
 if (!title || title.length > 60) fail("title", `${title.length} characters, keep 1 to 60`);
@@ -178,7 +176,7 @@ let readers = [];
 if (given) {
   const record = given;
   const inText = (quote) => typeof quote === "string" && quote.trim().length > 11 && body.includes(quote);
-  checkSearch(record.search ?? {}, fail, inText, { path: file, text: raw });
+  checkSearch(record.search ?? {}, fail, inText, { path: file, text: raw, pages: known });
   checkEvidence({ record, body, outside, page: values.page, fail });
   for (const fault of toldFaults({ evidence: record.evidence, parts: body.split(/^(?=## )/m) })) fail("evidence", fault);
   if (!inText(record.answer) || body.indexOf(record.answer) > 700) fail("answer", "the exact words that answer the search must stand near the top");

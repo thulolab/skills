@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { KINDS } from "./assurance/kinds.mjs";
-import { FRESH_DAYS, researchProblems } from "./search-page-lib.ts";
+import { FRESH_DAYS, researchProblems, sharedRun } from "./search-page-lib.ts";
 
 const text = value => typeof value === "string" && value.trim();
 const domain = value => {
@@ -59,7 +59,11 @@ const checkPage = (search, fail, article) => {
   if (!text(search.page) || !existsSync(search.page)) return fail("search page", "nobody recorded what the results page shows. Make it with search-page.ts and name the file in search.page");
   const research = JSON.parse(readFileSync(search.page, "utf8"));
   if (!recent(research.on)) fail("search page", `the research is dated ${research.on}, it must be from the last ${FRESH_DAYS} days`);
-  for (const problem of researchProblems(research, article.path, article.text)) fail("search page", problem);
+  for (const problem of researchProblems(research, article.path, article.text, article.pages)) fail("search page", problem);
+  for (const thread of research.forums?.threads ?? []) {
+    const run = [thread.title, thread.asks, thread.replies].map(said => sharedRun(article.text, String(said ?? ""))).find(Boolean);
+    if (run) console.log(`look: "${run}" also stands in the forum record of "${thread.title}". Say it in your own words`);
+  }
 };
 
 export const checkSearch = (search, fail, inText, article) => {

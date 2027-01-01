@@ -33,16 +33,16 @@ Some will not open. A site that asks for a sign-in or proof of a person, or that
 
 ```json
 { "searches": ["the words as typed", "...", "..."],
-  "threads": [{ "title": "as Google shows it", "url": "https://...", "read": "thread", "posts": 13, "replies": "what the others answered, in your own words", "asks": "what this person needs, in your own words", "question": "the question somebody would type?" }] }
+  "threads": [{ "title": "as Google shows it", "url": "https://...", "read": "thread", "date": "2025-03", "readOn": "2026-12-20", "posts": 13, "replies": "what the others answered, in your own words", "asks": "what this person needs, in your own words", "question": "the question somebody would type?" }] }
 ```
 
-`asks` is a need and not a topic: "wants to join in and does not feel like it", not "motivation". Several threads with one need share the same `asks`. Ten threads from three sites are the least. `posts` and `replies` are for the threads you read to the end, and the check refuses one marked `thread` without them. Never write down a name, and never copy the thread's words into it.
+`asks` is a need and not a topic: "wants to join in and does not feel like it", not "motivation". Several threads with one need share the same `asks`. Ten threads from three sites are the least. `posts` and `replies` are for the threads you read to the end, and the check refuses one marked `thread` without them. `date` is when its first post was written, as far as the page shows it: a year, a month or a day. `readOn` is the day you opened it, and a listing needs it too. Never write down a name, and never copy the thread's words into it. No script compares the record with the thread. `check-article.mjs` only prints `look:` when the article repeats eight words in a row from the record.
 
 ```bash
 node <skill>/scripts/search-page.ts article.md --record search-page.json --lang en --forums forums.json
 ```
 
-Each `asks` then has to be answered, like a question from People also ask: `--covered "need=exact words from the article"`, or `--skipped "need=why it belongs elsewhere"`. A need that came up in more than one thread may only be skipped by naming the page of ours that answers it.
+Each `asks` then has to be answered, like a question from People also ask: `--covered "need=exact words from the article"`, or `--skipped "need=why it belongs elsewhere"`. A need that came up in more than one thread may only be skipped by naming the page of ours that answers it, such as `/basil-light/`. `check-article.mjs` looks that address up in `--pages`.
 
 When five distinct searches return no threads, give at least 40 trimmed characters explaining the result in `{ "searches": [...], "none": "what was tried and what came back" }`.
 

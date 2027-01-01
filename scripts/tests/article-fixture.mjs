@@ -36,7 +36,7 @@ export const heard = {
 
 export const forums = {
   searches: ["my basil keeps dying", "\"overwatered basil\"", "site:garden.example basil", "basil yellow leaves after:2026-01-01", "is damp soil bad for basil"],
-  threads: Array.from({ length: 12 }, (_, index) => ({ title: `Basil, thread ${index}`, url: `https://${["garden", "herbs", "kitchen"][index % 3]}.example/${index}`, read: "thread", posts: 4, replies: "they say to feel the soil before you water", ...needs[index % 4] })),
+  threads: Array.from({ length: 12 }, (_, index) => ({ title: `Basil, thread ${index}`, url: `https://${["garden", "herbs", "kitchen"][index % 3]}.example/${index}`, read: "thread", date: "2025-06", readOn: "2026-11-30", posts: 4, replies: "they say to feel the soil before you water", ...needs[index % 4] })),
 };
 
 export const run = (change = {}) => {
@@ -103,7 +103,7 @@ export const run = (change = {}) => {
   change.readings?.(readings);
   mkdirSync(join(folder, "readings"));
   for (const [name, reading] of Object.entries(readings)) at(join("readings", name), JSON.stringify(reading));
-  const result = spawnSync("node", [script, path, "--readings", join(folder, "readings"), "--record", at("record.json", JSON.stringify(record)), "--source", at("source.tsv", "GB\t12\tBasil likes warm feet and a dry collar."), "--pages", at("pages.tsv", "/pots/\tPots\n/light/\tLight\n/herbs/\tHerbs\n/soil/\tSoil\n"), ...(change.args?.(at) ?? [])], { encoding: "utf8" });
+  const result = spawnSync("node", [script, path, "--readings", join(folder, "readings"), "--record", at("record.json", JSON.stringify(record)), "--source", at("source.tsv", "GB\t12\tBasil likes warm feet and a dry collar."), "--pages", at("pages.tsv", "/pots/\tPots\n/light/\tLight\n/herbs/\tHerbs\n/soil/\tSoil\n/basil-light/\tLight for basil\n/repot-basil/\tRepotting\n/cut-basil/\tCutting\n"), ...(change.args?.(at) ?? [])], { encoding: "utf8" });
   return { code: result.status, out: result.stdout + result.stderr };
 };
 export const caught = (change, message) => {
