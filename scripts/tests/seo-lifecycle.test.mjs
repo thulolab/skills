@@ -111,7 +111,7 @@ test("a held page stops before the pictures", (t) => {
   const s = scene(t);
   files((w) => {
     const drop = (list, key = (one) => one.url) => list.filter((one) => key(one) !== "/basil/");
-    w.policy.articles[0].released = false;
+    Object.assign(w.policy.articles[0], { released: false, recorded: "2026-12-11" });
     w.policy.articles[0].translations = null;
     w.policy.articles[1].translations = null;
     w.policy.retired = w.policy.retired.filter(({ to }) => to !== "/basil/").concat({ from: "/old/", to: "/es/calma/" });

@@ -3,7 +3,7 @@
   "owner": "website",
   "specification": {
     "id": "SEO-PUB",
-    "version": 1
+    "version": 2
   },
   "checkerVersion": "1.0.0",
   "policy": "specifications/public-pages/Policy.dfy",
@@ -54,7 +54,8 @@
     "dafny-python-translation",
     "python-runtime",
     "sha256",
-    "published-list"
+    "published-list",
+    "recorded-days"
   ],
   "properties": [
     {
@@ -122,11 +123,12 @@
     },
     {
       "id": "SEO-PUB-006",
-      "promise": "A retired address has one answer, leads in one step to an open page or has a recorded reason, and no published address is lost",
+      "promise": "A retired address has one answer, leads in one step to an open page or has a recorded reason, no published address is lost, and an article recorded as live never goes back to waiting",
       "lemmas": [
         "PUB06_ARetiredAddressTakesOneStep",
         "PUB06_EachRetiredAddressHasOneAnswer",
-        "PUB06_NoPublishedAddressIsLost"
+        "PUB06_NoPublishedAddressIsLost",
+        "PUB06_ALivePageNeverWaitsAgain"
       ],
       "mutation": "a-chain-of-redirects"
     },

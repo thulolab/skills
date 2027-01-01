@@ -100,9 +100,23 @@
   {
     "id": "a-published-address-is-lost",
     "file": "specifications/public-pages/Policy.dfy",
-    "find": "p.published[i] in v.answered || p.published[i] in v.held",
+    "find": "p.published[i] in v.answered || (p.published[i] in v.held && p.published[i] !in v.live)",
     "replace": "true",
     "caughtBy": "PUB06_NoPublishedAddressIsLost"
+  },
+  {
+    "id": "a-live-page-waits-again",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": " && p.published[i] !in v.live)",
+    "replace": ")",
+    "caughtBy": "PUB06_ALivePageNeverWaitsAgain"
+  },
+  {
+    "id": "a-page-is-live-a-day-late",
+    "file": "specifications/public-pages/View.dfy",
+    "find": "p.articles[i].recorded.n <= p.today",
+    "replace": "p.articles[i].recorded.n < p.today",
+    "caughtBy": "PUB06_ALivePageNeverWaitsAgain"
   },
   {
     "id": "a-canonical-to-no-page",

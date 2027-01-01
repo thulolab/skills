@@ -186,7 +186,7 @@ class default__:
                 return default__.MoveOk(p, r, v, i)
         if True:
             if source0_.is_PublishedKept:
-                return ((((p).published)[i]) in ((v).answered)) or ((((p).published)[i]) in ((v).held))
+                return ((((p).published)[i]) in ((v).answered)) or (((((p).published)[i]) in ((v).held)) and ((((p).published)[i]) not in ((v).live)))
         if True:
             if source0_.is_CanonicalsSound:
                 return default__.CanonicalOk(v, ((r).pages)[i])

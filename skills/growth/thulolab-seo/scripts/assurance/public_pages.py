@@ -27,7 +27,7 @@ RULES = {
     "NoneWaiting": ("SEO-PUB-002", "An article that waits for its date is built"),
     "ReleasedBuilt": ("SEO-PUB-002", "A released article is not built"),
     "MovesOneStep": ("SEO-PUB-006", "A retired address does not lead in one step to an open page"),
-    "PublishedKept": ("SEO-PUB-006", "A published address is gone without a replacement or a reason"),
+    "PublishedKept": ("SEO-PUB-006", "A published address is gone, or its article waits again, without a replacement or a reason"),
     "CanonicalsSound": ("SEO-PUB-004", "The canonical link does not name the page itself, or names a page that does not exist"),
     "AlternatesSound": ("SEO-PUB-005", "A language link is listed twice, leaves the page itself out, or leads to a page that is missing, hidden or in another language"),
     "Reciprocal": ("SEO-PUB-005", "A translation does not link back with the same list"),
@@ -133,9 +133,10 @@ def read_world(rules, built):
         return site.Move_Move(number[text(row["from"], "from")], end)
 
     def article(row):
-        record(row, ("url", "lang", "released", "translations"), "each article")
+        record(row, ("url", "lang", "released", "recorded", "translations"), "each article")
+        day = site.Day_Undated() if row["recorded"] is None else site.Day_Dated(ordinal(text(row["recorded"], "recorded")))
         said = site.Said_Nothing() if row["translations"] is None else site.Said_These(numbered(row["translations"], "translations"))
-        return site.Article_Article(number[text(row["url"], "url")], number[text(row["lang"], "lang")], flag(row["released"], "released"), said, pages.get(row["url"], -1))
+        return site.Article_Article(number[text(row["url"], "url")], number[text(row["lang"], "lang")], flag(row["released"], "released"), day, said, pages.get(row["url"], -1))
 
     def plan(row):
         record(row, ("path", "lang"), "each feed")

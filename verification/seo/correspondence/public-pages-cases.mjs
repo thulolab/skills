@@ -17,7 +17,7 @@ export const sound = () => seal({
   policy: {
     origin: "https://site.example", home: "/", day: "2026-12-10", hidden: { "/404": "the error page", "/thanks/": "nothing to rank for" }, services: ["/api/ask"],
     published: ["/", "/calm/", "/es/calma/", "/later/", "/old/", "/thanks/"], retired: [{ from: "/gone/", to: null }, { from: "/old/", to: "/calm/" }],
-    articles: [{ url: "/calm/", lang: "en", released: true, translations: ["/es/calma/"] }, { url: "/es/calma/", lang: "es", released: true, translations: ["/calm/"] }, { url: "/later/", lang: "en", released: false, translations: null }],
+    articles: [{ url: "/calm/", lang: "en", released: true, recorded: "2026-12-01", translations: ["/es/calma/"] }, { url: "/es/calma/", lang: "es", released: true, recorded: null, translations: ["/calm/"] }, { url: "/later/", lang: "en", released: false, recorded: "2026-12-11", translations: null }],
     feeds: [{ path: "/es/rss.xml", lang: "es" }, { path: "/rss.xml", lang: "en" }], required: { Article: ["headline", "author"] },
   },
   release: {
@@ -50,7 +50,7 @@ export const FAULTS = {
   "a blank reason": ["HiddenListed", (w) => { w.policy.hidden["/thanks/"] = "  "; }],
   "a listed page built open": ["HiddenListed", (w) => { w.policy.hidden["/calm/"] = "private"; }],
   "a waiting page is built": ["NoneWaiting", (w) => { add(w, page("/later/")); listed(w, "/later/"); at(w, "/").links.push("/later/"); }],
-  "a released page is missing": ["ReleasedBuilt", (w) => { w.policy.articles.push({ url: "/new/", lang: "fr", released: true, translations: null }); }],
+  "a released page is missing": ["ReleasedBuilt", (w) => { w.policy.articles.push({ url: "/new/", lang: "fr", released: true, recorded: null, translations: null }); }],
   "an address retired twice": ["MovesOneStep", (w) => { w.policy.retired.push({ from: "/old/", to: "/" }); }],
   "a redirect chain": ["MovesOneStep", (w) => { w.policy.retired.push({ from: "/older/", to: "/old/" }); }],
   "a redirect loop": ["MovesOneStep", (w) => { w.policy.retired.push({ from: "/round/", to: "/round/" }); }],
@@ -60,6 +60,8 @@ export const FAULTS = {
   "a retired page still built": ["MovesOneStep", (w) => { add(w, page("/old/")); listed(w, "/old/"); at(w, "/").links.push("/old/"); }],
   "a retired file still built": ["MovesOneStep", (w) => { w.policy.retired.push({ from: "/plan.pdf", to: null }); w.release.build.files.push({ path: "plan.pdf", sha256: sha("plan") }); }],
   "a published page is gone": ["PublishedKept", (w) => { w.policy.published.push("/lost/"); }],
+  "a live article was given a later date": ["PublishedKept", (w) => { w.policy.articles[2].recorded = "2026-12-09"; }],
+  "a page that went live today waits": ["PublishedKept", (w) => { w.policy.articles[2].recorded = w.policy.day; }],
   "a canonical to another page": ["CanonicalsSound", (w) => { at(w, "/calm/").canonicals = ["/"]; }],
   "a canonical to no page": ["CanonicalsSound", (w) => { at(w, "/calm/").canonicals = ["/kalm/"]; }],
   "two canonicals": ["CanonicalsSound", (w) => { at(w, "/calm/").canonicals.push("/calm/"); }],
@@ -103,6 +105,8 @@ export const FAULTS = {
 };
 
 const HARMLESS = {
+  "a published article with no recorded day": (w) => { w.policy.articles[2].recorded = null; },
+  "a live article whose address was retired": (w) => { w.policy.articles[2].recorded = "2026-12-01"; w.policy.retired.splice(1, 0, { from: "/later/", to: null }); },
   "an article that says nothing of translations": (w) => { for (const a of w.policy.articles) a.translations = null; },
   "a hidden page with its own canonical": (w) => { at(w, "/thanks/").canonicals = ["/thanks/"]; },
   "a hidden page behind a robots rule": (w) => { at(w, "/thanks/").blocked = ["*"]; },

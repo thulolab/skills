@@ -7,6 +7,7 @@ import { type SiteCtx } from "./context.ts";
 import type { Severity } from "./types.ts";
 import { CONFIG } from "../../../site/lib/site-config.ts";
 import { heldUrls } from "../../../site/lib/release.ts";
+import { misplaced } from "./article-days.ts";
 import { read } from "./rules-site-helpers.ts";
 import { CRAWL_RULES } from "./rules-site-crawl.ts";
 import { DISCOVERY_RULES } from "./rules-site-discovery.ts";
@@ -136,7 +137,8 @@ const more: SiteRule[] = [
       const out: Hit[] = [];
       const known = new Set(read(list).split("\n").filter(Boolean));
       for (const u of c.indexable) if (!known.has(u)) out.push([u, "is a new URL not yet recorded. Run node scripts/check-seo.ts --write-urls and commit seo/published-urls.txt: from then on it may not disappear."]);
-      const waiting = heldUrls(c.web);
+      const waiting = heldUrls(c.web), { back, stale } = misplaced(c.web, gone);
+      out.push(...back, ...stale);
       for (const u of known) {
         if (c.pages.has(u) && c.indexable.has(u)) continue;
         if (waiting.has(u)) continue;

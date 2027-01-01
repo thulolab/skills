@@ -204,6 +204,15 @@ module PublicProperties {
     Item(PublishedKept, p, r, i);
   }
 
+  lemma PUB06_ALivePageNeverWaitsAgain(p: Policy, r: Release, i: int, k: int)
+    requires Acceptable(p, r) && 0 <= i < |p.published| && 0 <= k < |p.articles|
+    requires p.articles[k].url == p.published[i] && p.articles[k].recorded.Dated? && p.articles[k].recorded.n <= p.today
+    ensures p.published[i] in Built(r) + r.assets + MovedFrom(p)
+  {
+    Item(PublishedKept, p, r, i);
+    assert p.published[i] in Live(p);
+  }
+
   lemma PUB07_AFeedHoldsExactlyItsReleasedArticles(p: Policy, r: Release, f: int, url: int)
     requires Acceptable(p, r) && 0 <= f < |p.feeds|
     ensures exists k :: 0 <= k < |r.feeds| && r.feeds[k].path == p.feeds[f].path && (url in r.feeds[k].entries <==> exists i :: 0 <= i < |p.articles| && p.articles[i].released && p.articles[i].lang == p.feeds[f].lang && p.articles[i].url == url && url in Public(r))

@@ -54,6 +54,17 @@ class default__:
             return _dafny.Set(coll0_)
         return iife0_()
     @staticmethod
+    def Live(p):
+        def iife0_():
+            coll0_ = _dafny.Set()
+            compr_0_: int
+            for compr_0_ in _dafny.IntegerRange(0, len((p).articles)):
+                d_0_i_: int = compr_0_
+                if ((((0) <= (d_0_i_)) and ((d_0_i_) < (len((p).articles)))) and (((((p).articles)[d_0_i_]).recorded).is_Dated)) and ((((((p).articles)[d_0_i_]).recorded).n) <= ((p).today)):
+                    coll0_ = coll0_.union(_dafny.Set([(((p).articles)[d_0_i_]).url]))
+            return _dafny.Set(coll0_)
+        return iife0_()
+    @staticmethod
     def MovedFrom(p):
         def iife0_():
             coll0_ = _dafny.Set()
@@ -80,21 +91,21 @@ class default__:
         d_0_built_ = default__.Built(r)
         d_1_public_ = default__.Public(r)
         d_2_moved_ = default__.MovedFrom(p)
-        return View_View(d_0_built_, d_1_public_, default__.Listed(r), default__.Held(p), d_2_moved_, default__.Stories(p, d_1_public_), (d_0_built_) | ((r).assets), ((d_0_built_) | ((r).assets)) | (d_2_moved_))
+        return View_View(d_0_built_, d_1_public_, default__.Listed(r), default__.Held(p), default__.Live(p), d_2_moved_, default__.Stories(p, d_1_public_), (d_0_built_) | ((r).assets), ((d_0_built_) | ((r).assets)) | (d_2_moved_))
 class View:
     @classmethod
     def default(cls, ):
-        return lambda: View_View(_dafny.Set({}), _dafny.Set({}), _dafny.Set({}), _dafny.Set({}), _dafny.Set({}), _dafny.Set({}), _dafny.Set({}), _dafny.Set({}))
+        return lambda: View_View(_dafny.Set({}), _dafny.Set({}), _dafny.Set({}), _dafny.Set({}), _dafny.Set({}), _dafny.Set({}), _dafny.Set({}), _dafny.Set({}), _dafny.Set({}))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_View(self) -> bool:
         return isinstance(self, View_View)
-class View_View(View, NamedTuple('View', [('built', Any), ('public', Any), ('listed', Any), ('held', Any), ('moved', Any), ('stories', Any), ('served', Any), ('answered', Any)])):
+class View_View(View, NamedTuple('View', [('built', Any), ('public', Any), ('listed', Any), ('held', Any), ('live', Any), ('moved', Any), ('stories', Any), ('served', Any), ('answered', Any)])):
     def __dafnystr__(self) -> str:
-        return f'PublicView.View.View({_dafny.string_of(self.built)}, {_dafny.string_of(self.public)}, {_dafny.string_of(self.listed)}, {_dafny.string_of(self.held)}, {_dafny.string_of(self.moved)}, {_dafny.string_of(self.stories)}, {_dafny.string_of(self.served)}, {_dafny.string_of(self.answered)})'
+        return f'PublicView.View.View({_dafny.string_of(self.built)}, {_dafny.string_of(self.public)}, {_dafny.string_of(self.listed)}, {_dafny.string_of(self.held)}, {_dafny.string_of(self.live)}, {_dafny.string_of(self.moved)}, {_dafny.string_of(self.stories)}, {_dafny.string_of(self.served)}, {_dafny.string_of(self.answered)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, View_View) and self.built == __o.built and self.public == __o.public and self.listed == __o.listed and self.held == __o.held and self.moved == __o.moved and self.stories == __o.stories and self.served == __o.served and self.answered == __o.answered
+        return isinstance(__o, View_View) and self.built == __o.built and self.public == __o.public and self.listed == __o.listed and self.held == __o.held and self.live == __o.live and self.moved == __o.moved and self.stories == __o.stories and self.served == __o.served and self.answered == __o.answered
     def __hash__(self) -> int:
         return super().__hash__()
 class Rule:

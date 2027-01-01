@@ -3,28 +3,26 @@
   "kind": "seo.public-pages",
   "specification": {
     "id": "SEO-PUB",
-    "version": 1,
-    "digest": "35173c0c33b0c74234254f3183372260fa11975aaca84cb1526063c2494c4aac"
+    "version": 2,
+    "digest": "75dee0074bd39b16a1fa18ad46ac0f71df512b4d1cad87e9c216e0dff98fafd1"
   },
-  "policyDigest": "018ed622ff9de0a903fe31148f32069d449a3db9c2578664a7e7ec5536c0840e",
+  "policyDigest": "bd6f61d281ee5025d26f98a2374567bd1933d7a8682281dfe358842e87256adc",
   "checker": {
     "version": "1.0.0",
-    "digest": "a1cb54f196f7bd39d1bf8e2d587aee9571d8400a5b22444b11d38a31f7ff9ec1",
+    "digest": "9d2cd430b3c925080a151aaf85b958961b34cc7710684792c7ec58cc9b8d91c5",
     "files": {
-      "assurance/bundles.mjs": "ef43613c320f39868efcab835742ccf4c7ae9f65a8f2d74f33c679894f420241",
+      "assurance/bundles.mjs": "842720b80ed5735c70aadafded899c37c03da751db383c3624a097ccaa087289",
       "assurance/kernel/public-pages/PublicChecker.py": "db1377c403499ea6ab8e79e071e5a76e80d138831b1affc27ccdd61bedb8d296",
-      "assurance/kernel/public-pages/PublicPolicy.py": "0443c2407435f4a90e8442015978d2af45021b3c37106cf692ea902f8e399c45",
-      "assurance/kernel/public-pages/PublicSite.py": "1aa6d4b947bd9afe3ccf4a8265aa013a0e6d563040877dd8ea8d6283ed778af5",
-      "assurance/kernel/public-pages/PublicView.py": "4ac65ce18a12d15afd71949052982ac3c81d9e8e04d22722f593c88ec6a2ded6",
+      "assurance/kernel/public-pages/PublicPolicy.py": "ad45ba9ef3a70563083f596cba864a428507ab1d1673923a757e9202ef249acc",
+      "assurance/kernel/public-pages/PublicSite.py": "a1ed1f3f3839c7afae78174f8f8931814d33e732c216ef2ef925722b97b19548",
+      "assurance/kernel/public-pages/PublicView.py": "84056534f820163cb294d3d138c58b62eaadb83528b84da0db8f7da4b84cfa27",
       "assurance/kernel/public-pages/module_.py": "43a708483d5724209c92994239ac91588e3350774b0a1acd54da74cb2c5b4b75",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "18e9121ae8a99194e895aee4047cf2644f14fc7087ab1996490b66825c5bbff4",
-      "assurance/public_pages.py": "740c3c977884f33ec5a1de6b6f9fa9607363baabe38ae968d80d29efe1fbcea9",
+      "assurance/kinds.mjs": "d87e6af3881e6d7cdd5b7f545c5a43bec533bc7d658653e715fa3b85b771459e",
+      "assurance/public_pages.py": "deb54a5f41f27306c0e886e5a99adc25708ebb778b61c682e56a12a7b18256f5",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
-      "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
-      "assurance/yeses.mjs": "dfe1a23071ece36a219aca558a2db6f68de8194a58adbe57a468df9db4de9560",
-      "certify.mjs": "a83d6237b20d0b41aad271fc6284fc344e57a031bd4bca1be906b11a04692d25"
+      "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
     }
   },
   "properties": [

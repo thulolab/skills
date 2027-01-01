@@ -150,17 +150,17 @@ class Page_Page(Page, NamedTuple('Page', [('url', Any), ('file', Any), ('hidden'
 class Article:
     @classmethod
     def default(cls, ):
-        return lambda: Article_Article(int(0), int(0), False, Said.default()(), int(0))
+        return lambda: Article_Article(int(0), int(0), False, Day.default()(), Said.default()(), int(0))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Article(self) -> bool:
         return isinstance(self, Article_Article)
-class Article_Article(Article, NamedTuple('Article', [('url', Any), ('lang', Any), ('released', Any), ('translations', Any), ('at', Any)])):
+class Article_Article(Article, NamedTuple('Article', [('url', Any), ('lang', Any), ('released', Any), ('recorded', Any), ('translations', Any), ('at', Any)])):
     def __dafnystr__(self) -> str:
-        return f'PublicSite.Article.Article({_dafny.string_of(self.url)}, {_dafny.string_of(self.lang)}, {_dafny.string_of(self.released)}, {_dafny.string_of(self.translations)}, {_dafny.string_of(self.at)})'
+        return f'PublicSite.Article.Article({_dafny.string_of(self.url)}, {_dafny.string_of(self.lang)}, {_dafny.string_of(self.released)}, {_dafny.string_of(self.recorded)}, {_dafny.string_of(self.translations)}, {_dafny.string_of(self.at)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Article_Article) and self.url == __o.url and self.lang == __o.lang and self.released == __o.released and self.translations == __o.translations and self.at == __o.at
+        return isinstance(__o, Article_Article) and self.url == __o.url and self.lang == __o.lang and self.released == __o.released and self.recorded == __o.recorded and self.translations == __o.translations and self.at == __o.at
     def __hash__(self) -> int:
         return super().__hash__()
 class Move:

@@ -11,6 +11,8 @@ import { CONFIG, ORIGIN, ORIGIN_PATTERN, BUILT_PREFIX, WORKER_PATHS } from "../.
 import { isOut, listArticles, today } from "../../../site/lib/release.ts";
 import { languageLinks, NOINDEX_OK } from "./applies.ts";
 import { diskPath } from "./assets.ts";
+import { recordedDays } from "./article-days.ts";
+import { pageKey } from "./page-groups-record.ts";
 import { builtFiles, deployedRoot, digestOf } from "./build-identity.ts";
 import { pathLang, type SiteCtx } from "./context.ts";
 import { isRefused, WELCOME } from "./crawlers.ts";
@@ -117,12 +119,12 @@ function pagesOf(c: SiteCtx, links: Map<string, string[]>, built: string): Publi
 }
 
 function articlesOf(web: string): Article[] {
-  const day = today();
+  const day = today(), days = recordedDays(web);
   return listArticles(web).flatMap((a) => {
     const released = isOut(a, day);
     if (released && a.meta.draft === "yes") return [];
     const declared = a.meta.alternates?.split(/\s+/).map((pair) => pair.split("=")[1]).filter(Boolean);
-    return [{ url: a.path, lang: a.lang, released, translations: declared ? unique(declared).filter((url) => url !== a.path) : null }];
+    return [{ url: a.path, lang: a.lang, released, recorded: days?.get(pageKey(a.path)) ?? null, translations: declared ? unique(declared).filter((url) => url !== a.path) : null }];
   }).sort((a, b) => (a.url < b.url ? -1 : 1));
 }
 
@@ -156,7 +158,7 @@ export function readPublic(loaded: SiteCtx): { policy: Policy; release: Release;
     counted,
     policy: {
       origin: ORIGIN, home: HOME, day: today(), hidden: NOINDEX_OK, services: unique(named.filter((url) => !c.pages.has(url) && WORKER_PATHS.test(url))),
-      published: unique(published), retired, articles, feeds: plans, required: REQUIRED,
+      published: unique([...published, ...articles.filter((a) => a.recorded !== null).map((a) => a.url)]), retired, articles, feeds: plans, required: REQUIRED,
     },
     release: {
       build: {

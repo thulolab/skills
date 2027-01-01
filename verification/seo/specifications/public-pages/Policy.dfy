@@ -131,7 +131,7 @@ module PublicPolicy {
     case NoneWaiting => r.pages[i].url !in v.held
     case ReleasedBuilt => p.articles[i].released ==> 0 <= p.articles[i].at < |r.pages| && r.pages[p.articles[i].at].url == p.articles[i].url
     case MovesOneStep => MoveOk(p, r, v, i)
-    case PublishedKept => p.published[i] in v.answered || p.published[i] in v.held
+    case PublishedKept => p.published[i] in v.answered || (p.published[i] in v.held && p.published[i] !in v.live)
     case CanonicalsSound => CanonicalOk(v, r.pages[i])
     case AlternatesSound => AlternatesOk(p, r, r.pages[i])
     case Reciprocal => ReciprocalOk(r, r.pages[i])

@@ -13,7 +13,7 @@ module PublicSite {
 
   datatype Page = Page(url: int, file: int, hidden: bool, code: int, canonicals: seq<int>, alternates: seq<Alternate>, links: set<int>, via: int, depth: int, blocked: int, unread: int, nodes: seq<Node>, claims: seq<Claim>, refs: set<int>)
 
-  datatype Article = Article(url: int, lang: int, released: bool, translations: Said, at: int)
+  datatype Article = Article(url: int, lang: int, released: bool, recorded: Day, translations: Said, at: int)
 
   datatype Move = Move(from: int, end: End)
 

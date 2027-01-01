@@ -2,7 +2,7 @@ export type Alternate = { language: string; url: string };
 export type Claim = { field: string; says: string; shows: string[] };
 export type Data = { unread: number; nodes: { type: string; fields: string[] }[]; claims: Claim[]; refs: string[] };
 export type PublicPage = { url: string; file: string; hidden: boolean; language: string; canonicals: string[]; alternates: Alternate[]; links: string[]; via: string | null; depth: number | null; blocked: string[]; data: Data };
-export type Article = { url: string; lang: string; released: boolean; translations: string[] | null };
+export type Article = { url: string; lang: string; released: boolean; recorded: string | null; translations: string[] | null };
 export type Retired = { from: string; to: string | null };
 export type Policy = { origin: string; home: string; day: string; hidden: Record<string, string>; services: string[]; published: string[]; retired: Retired[]; articles: Article[]; feeds: { path: string; lang: string }[]; required: Record<string, string[]> };
 export type Build = { commit: string | null; dirty: boolean; output: string | null; prefix: string; files: { path: string; sha256: string }[] };
@@ -10,12 +10,13 @@ export type Release = { build: Build; unread: string[]; pages: PublicPage[]; sit
 type Found = [where: string, message: string] | null;
 type World = {
   p: Policy; r: Release; counted: string;
-  at: Map<string, PublicPage>; open: Set<string>; assets: Set<string>; served: Set<string>; listed: Set<string>; held: Set<string>; moved: Set<string>;
+  at: Map<string, PublicPage>; open: Set<string>; assets: Set<string>; served: Set<string>; listed: Set<string>; held: Set<string>; live: Map<string, string>; moved: Set<string>;
 };
 export type Fault = { rule: string; at: number; where: string; message: string };
 
 const EVERYONE = "x-default";
 const DAY_MS = 86400000;
+export const BACK = "Give it its date back or review its text again. To take the page away, add it to seo/retired-urls.json.";
 
 function dayOf(text: string): number | null {
   const at = /^\d{4}-\d{2}-\d{2}$/.test(text) && text >= "0001" ? Date.parse(text) : NaN;
@@ -97,7 +98,7 @@ const CHECKS: Record<string, (w: World) => Found[]> = {
   NoneWaiting: (w) => pagesOf(w, ({ url }) => w.held.has(url) ? "is built before its date or its review." : null),
   ReleasedBuilt: (w) => w.p.articles.map(({ url, released }) => !released || w.at.has(url) ? null : [url, "is released and is not built."]),
   MovesOneStep: (w) => w.p.retired.map((move, i) => moveFault(w, move, i)),
-  PublishedKept: (w) => w.p.published.map((url) => w.served.has(url) || w.moved.has(url) || w.held.has(url) ? null : [url, "was published and is gone. Restore it, or add it to seo/retired-urls.json with its replacement or a reason."]),
+  PublishedKept: (w) => w.p.published.map((url) => w.served.has(url) || w.moved.has(url) || (w.held.has(url) && !w.live.has(url)) ? null : [url, w.held.has(url) ? "is live since " + w.live.get(url) + " in seo/released-pages.txt, and its article now waits for its date or its review. " + BACK : "was published and is gone. Restore it, or add it to seo/retired-urls.json with its replacement or a reason."]),
   CanonicalsSound: (w) => pagesOf(w, ({ url, hidden, canonicals }) => {
     if (!hidden) return canonicals.length === 1 && canonicals[0] === url ? null : canonicals.length ? "its canonical is " + canonicals.join(", ") + ", not the page itself." : "has no canonical.";
     const lost = canonicals.find((to) => to !== url && !w.open.has(to));
@@ -134,7 +135,8 @@ export function judge(p: Policy, r: Release, counted: string): Fault[] {
   const assets = new Set([...p.services, ...r.build.files.filter(({ path }) => path.startsWith(r.build.prefix) && !path.endsWith(".html")).map(({ path }) => "/" + path.slice(r.build.prefix.length))]);
   const w: World = {
     p, r, counted, at, assets, open: new Set(r.pages.filter((page) => !page.hidden).map((page) => page.url)), served: new Set([...at.keys(), ...assets]),
-    listed: new Set(r.sitemap.map((e) => e.url)), held: new Set(p.articles.filter((a) => !a.released).map((a) => a.url)), moved: new Set(p.retired.map((m) => m.from)),
+    listed: new Set(r.sitemap.map((e) => e.url)), held: new Set(p.articles.filter((a) => !a.released).map((a) => a.url)),
+    live: new Map(p.articles.flatMap((a) => (a.recorded !== null && a.recorded <= p.day ? [[a.url, a.recorded]] : []))), moved: new Set(p.retired.map((m) => m.from)),
   };
   return Object.entries(CHECKS).flatMap(([rule, check]) => check(w).flatMap((found, i) => (found ? [{ rule, at: i, where: found[0], message: found[1] }] : [])));
 }
