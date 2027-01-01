@@ -92,7 +92,7 @@
       "symbols": [
         "analyze"
       ],
-      "confirmed": "9e0972ff1301fa1d47d6279d42e6e8abc00076c967e6242ea54d573d9cbe9203"
+      "confirmed": "885d56812940b2d055e5c7a5864e4a4d99cefbd98c5af8fd7fa6e152c238f54e"
     },
     {
       "file": "skills/growth/thulolab-seo/scripts/scorecard/search.mjs",
@@ -104,7 +104,7 @@
         "analyzeAi",
         "analyzeBrand"
       ],
-      "confirmed": "52c997b566d2a5ad1c4311f2b23725a463415e595b88ddd0bb9cc9c6b7841da5"
+      "confirmed": "d809890af369f58d6341eded1e0628650c7caa66110afc0b5cb35b45086c2ce4"
     },
     {
       "file": "skills/growth/thulolab-seo/scripts/scorecard/brand.mjs",
@@ -135,7 +135,7 @@
         "baseline",
         "watchIndex"
       ],
-      "confirmed": "f1270d9c061e645eebcb6593dbd4846778ea2c6c05f85f518699b75d6e9a2d41"
+      "confirmed": "7d950daab5e9084886626b07c5b5244b7aa5fca73177b56776a6a8d71bf20f54"
     },
     {
       "file": "skills/growth/thulolab-seo/scripts/index-snapshot.mjs",
@@ -143,7 +143,7 @@
         "stateOf",
         "trafficOf"
       ],
-      "confirmed": "d8f326b597756e764de2d3e6a4f2356352122db802197fb1ce3dfb2b4a9f71a8"
+      "confirmed": "9122c85cf4d798e18c70f526986ac279b6a38085bf3935595968b5fd5485bc45"
     }
   ],
   "mutations": "mutations/scorecard.json",
@@ -398,5 +398,12 @@
       "mutation": "changed-after-the-seal"
     }
   ],
-  "syncCommit": "da5a1a9"
+  "syncCommit": "89dc53577ce8f49dee20ce6b2350d8c57de91a5b",
+  "sourceDigest": "bd4a6298cb6501e61100df00f31729fded29f9db860dfecc47e2b42f23592184",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record the rules also cover the tier of a task, the list of drops, missing parts of the report, the seal of the run, the last day each page was seen in the index and the count of pages nobody inspected. I read scoring, tasks, closing of old work, search, brand, links and the index watch against these rules, and the readers that rebuild the question from the stored run. Each new rule has a lemma and a broken variant, and all earlier broken variants are still there. One promise became narrower: the first date of open work is kept while it stays in the same task, because the code starts a new date when work moves to another task, and the page on areas says so. Read again after that: the lemmas on scores, half tested builds, changes and gains now cover the technical part as well as the content, with broken variants."
+  }
 }
