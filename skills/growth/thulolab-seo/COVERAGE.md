@@ -7,8 +7,8 @@ Before proposing more pages, [screen existing opportunities](GUERRILLA.md#find-a
 ## Steps
 
 1. **Collect phrases** after [checking seasonal opportunities](FORECAST.md), each with source and date: tracked keywords, Search Console queries of the last 28 days, and the phrases assistants searched while answering (`aeo/searches.md`). Done when each source has a count.
-2. **Normalise.** Lower-case, fold accents, strip punctuation, collapse spaces, on both phrases and page text. Keep language with each phrase.
-3. **Match exactly** against the built pages, not the sources, and only indexable ones. Three results: in the head (title, h1 or description), body only, nowhere. Done when the three add up to the phrase count.
+2. **Put them in one file.** List each source in `sources.json` with its market, its file and its row count, then `python3 "$SKILL/scripts/coverage.py" collect sources.json > phrases.csv`. Leave `value` empty when nobody measured it: unknown is not zero.
+3. **Match** against the built pages, not the sources. `python3 "$SKILL/scripts/coverage.py" match phrases.csv dist --site example.com > coverage.json` ignores case, accents and punctuation, and reads only indexable pages in the phrase's language. Three results: in the head (title, h1 or description), body only, nowhere. `coverage.py draft` lists every phrase with its demand, ready for a decision.
 4. **Sort the misses.**
 
    | Class | Meaning | Do |

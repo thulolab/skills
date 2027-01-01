@@ -181,6 +181,20 @@
       ],
       "trusted": ["product evidence and the reviewer"],
       "acceptance": {"pending": "stage 12"}
+    },
+    {
+      "id": "research.coverage-match",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/coverage.py", "entry": "def match"},
+      "writes": ["phrases.csv, coverage.json and a draft of decisions.json on stdout"],
+      "consumers": ["skills/growth/thulolab-seo/COVERAGE.md"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "each phrase is in the head, the body or nowhere on the indexable pages of its language", "class": "TESTED"},
+        {"promise": "a page that could not be read is named", "class": "TESTED"}
+      ],
+      "trusted": ["the build is the one that is live"],
+      "tests": ["scripts/tests/seo-coverage-match.test.mjs"],
+      "acceptance": {"command": "node --test scripts/tests/seo-coverage-match.test.mjs"}
     }
   ]
 }
