@@ -79,7 +79,7 @@ const shaped = (kind, bundle) => {
 
 const judge = (asked, entry, bundle, record) => {
   const kind = shaped(asked, bundle);
-  const base = kind.rests && resting(kind.rests, bundle, record.site);
+  const bases = [kind.rests ?? []].flat().map((rest) => resting(rest, bundle, record.site));
   const names = [...kind.inputs, kind.output];
   const bytes = Object.fromEntries(names.map((name) => [name, readBytes(join(bundle, name), "unavailable", "bundle", kind.fix)]));
   const inputs = [...kind.inputs];
@@ -87,13 +87,13 @@ const judge = (asked, entry, bundle, record) => {
     inputs.push(`${kind.lists}.json`);
     bytes[inputs.at(-1)] = listing(join(bundle, kind.lists), kind.fix);
   }
-  const home = mkdtempSync(join(tmpdir(), "seo-certify-")), dir = join(home, "bundle");
+  const home = mkdtempSync(join(tmpdir(), "seo-certify-")), dir = join(home, ...Array(8).fill("up"), "bundle");
   try {
     for (const name of Object.keys(bytes)) {
       mkdirSync(dirname(join(dir, name)), { recursive: true });
       writeFileSync(join(dir, name), bytes[name]);
     }
-    const answer = spawnSync("python3", ["-I", "-B", ...kind.command(dir, record, base)], { encoding: "utf8", timeout: 300000, maxBuffer: 1 << 24 });
+    const answer = spawnSync("python3", ["-I", "-B", ...kind.command(dir, record, ...bases)], { encoding: "utf8", timeout: 300000, maxBuffer: 1 << 24 });
     let verdict;
     try {
       verdict = JSON.parse(answer.stdout);
@@ -102,7 +102,7 @@ const judge = (asked, entry, bundle, record) => {
     }
     const agreed = { accepted: 0, rejected: 1, malformed: 2 }[verdict.verdict];
     if (answer.error || agreed === undefined || agreed !== answer.status) throw new Refusal("crashed", "checker", `The checker did not finish: ${answer.error?.message ?? (answer.stderr?.trim().split("\n").at(-1) || `exit ${answer.status}`)}`, "It needs Python 3.9 or newer as python3.");
-    if (agreed === 2) throw new Refusal("malformed", "record", verdict.message.replaceAll(dir + "/", "").replaceAll(home + "/", "../"), kind.fix);
+    if (agreed === 2) throw new Refusal("malformed", "record", verdict.message.replaceAll(dir + "/", "").replaceAll(dirname(dir) + "/", "../"), kind.fix);
     if (agreed === 1) throw new Refusal("rejected", verdict.property, verdict.message, kind.fix);
   } finally {
     rmSync(home, { recursive: true });

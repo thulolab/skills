@@ -14,6 +14,25 @@ export const articleFiles = (bundle) => ({
   inputs: ["article.md", "record.json", "search-page.json", ...names(bundle, /^(?:record-[\w-]+|quotes)\.json$/), ...names(join(bundle, "readings"), /\.json$/).map((name) => `readings/${name}`), ...names(join(bundle, "rounds"), /^\d+\.md$/).map((name) => `rounds/${name}`)],
 });
 
+const BELOW = /^(?:\.\.\/){0,8}[^./\\][^\\]*$/;
+const EVIDENCE = ["staged", "settled", "look", "seen", "deployment", "live", "submission", "index", "answers"];
+
+export const lifecycleFiles = (bundle) => {
+  const page = read(join(bundle, "page.json")), held = Object.fromEntries(EVIDENCE.map((name) => [name, read(join(bundle, `${name}.json`))]));
+  const from = (folder, on, property, ...names) => (folder ? [{ on, folder, property, names: [...names, "certificate.json"] }] : []);
+  const rests = [
+    ...from(typeof held.settled?.output === "string" && `../builds/${held.settled.output.slice(0, 12)}`, "public-pages", "SEO-LIF-004", "release.json", "policy.json"),
+    ...from(page?.article, "article", "SEO-LIF-005", "verdict.json"),
+    ...from(page?.schedule, "schedule", "SEO-LIF-008", "release-plan.json"),
+    ...from(held.index?.readings, "index-loss", "SEO-LIF-011", "current.json"),
+    ...from(held.answers?.audit, "answer-audit", "SEO-LIF-012", "answer-audit.json"),
+  ];
+  const sources = (Array.isArray(page?.sources) ? page.sources : []).map((path) => `${page.root}/${path}`);
+  const inputs = ["page.json", ...names(bundle, /\.json$/).filter((name) => EVIDENCE.includes(name.slice(0, -5))), ...new Set(sources), ...rests.flatMap(({ folder, names: files }) => files.map((name) => `${folder}/${name}`))];
+  const far = inputs.find((path) => !BELOW.test(path) || path.replace(/^(?:\.\.\/)+/, "").includes(".."));
+  return far ? { inputs: ["page.json"], fault: `${far} must be a path from the record, at most eight folders up.` } : { inputs, rests };
+};
+
 export const answerFiles = (bundle) => {
   const captures = read(join(bundle, "audit.json"))?.captures, since = read(join(bundle, "answer-audit.json"))?.since;
   const files = Array.isArray(captures) ? captures.map((one) => one?.file).filter((file) => /^[a-z0-9-]+\/[\w-]+\.md$/.test(file)) : [];

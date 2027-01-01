@@ -75,11 +75,11 @@
       "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/indexnow.ts", "skills/growth/thulolab-website/assets/kit/integrations/sitemap-by-language.ts"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "a date moves only when the page's words changed", "class": "TESTED", "target": "CERTIFIED"}
+        {"promise": "a date moves only when the page's words changed", "class": "TESTED"}
       ],
       "trusted": ["the committed state file"],
       "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/sitemap-dates.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/sitemap-by-language.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/sitemap-release-days.test.mjs"],
-      "acceptance": {"pending": "stage 16"}
+      "acceptance": {"command": "node --test skills/growth/thulolab-website/tests/kit-tests.test.mjs"}
     },
     {
       "id": "publishing.build",

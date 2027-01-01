@@ -11,6 +11,8 @@ The build passing says nothing about what visitors and crawlers receive.
    node .agents/skills/thulolab-seo/scripts/verify-live.mjs https://<site> --expect "/<path>=<new sentence>" --every 15 --moved website/seo/retired-urls.json
    ```
 
+   Add `--same "/<path>=dist/<path>/index.html"` to fail when the host serves another build than yours, and `--record <file>` to keep the result. [LIFECYCLE.md](LIFECYCLE.md) passes both.
+
    It checks the changed URLs and every 15th sitemap URL: 200 with no redirect, title, one h1, a canonical naming itself, translations that are published, no noindex in the page or header, text present without JavaScript, JSON-LD that parses, and the sentence. For the site it checks each sitemap file, sitemap duplicates and hosts, and that an invented path answers 404. It also follows the addresses beside the site: `http`, `www` or its opposite, and each `--also <origin>` answer one permanent redirect to the same page. It reads the security headers the site really sends.
 
    A run that names no changed URL is refused. Anything it could not read is a failure with its name: a page that is not HTML, a sitemap part, a retired note, a sample size. Name a file that is not a page with `--file /llms.txt`. `--path` without `--expect` proves that the page answers, not that the new text is on it.
@@ -26,7 +28,7 @@ The build passing says nothing about what visitors and crawlers receive.
 
 3. **Each removed or renamed URL**: `--moved` follows every line of `seo/retired-urls.json` and wants one 301 or 308 straight to a page that answers 200, or a 404 or 410 when the note gives a reason and no address. Write a move as `moved to /new-address` and nothing after it. Leave the flag out on a site without that file.
 4. **Sitemap and feeds** list the new pages with today's date and none that wait.
-5. **The index job's log** names the URLs it sent.
+5. **The index job's log** names the URLs it sent. A green job that sent none is a failure.
 
 Done when `verify-live.mjs` exits 0 and its last lines, with the page counts and what stays unknown, are in the PR or report.
 

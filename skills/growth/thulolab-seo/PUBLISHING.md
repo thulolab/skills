@@ -70,6 +70,8 @@ Workers Builds, preview namespaces, proving a production build and the shared cr
 7. The record (`seo/indexnow.json` unless `--record` names another file) holds each URL accepted and each one still waiting. The next run sends the waiting ones again and skips a change already accepted, unless you pass `--again`. Keep the file between runs, in the job's cache or in git. Without it a refused URL is lost.
 8. A whole-site send is a one-off backfill at most: run it with `--dry-run`, read the count, get the owner's yes.
 
+A page changed twice on one day keeps one date in the sitemap, so the second text is skipped as already accepted. Send it with `--again`.
+
 Done when the job's log shows the day's URLs and a 200 or 202, and `waiting` in the record is empty.
 
 ## Bing

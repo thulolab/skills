@@ -1,5 +1,4 @@
 import argparse
-import hashlib
 import re
 import sys
 from pathlib import Path
@@ -8,6 +7,7 @@ from urllib.parse import urlsplit
 here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here / "kernel/article-records")]
 
+from article_text import digest, heads, split
 from reading import UNREADABLE, Malformed, Names, answer, filled, flat, fraction, items, listed, need, ordinal, read_any, read_json, sealed, with_keys
 import ArticleChecker as checker
 import ArticleTypes as types
@@ -29,21 +29,6 @@ WHY = {
 ROLES = {"editor": types.Role_Editor, "facts": types.Role_Facts, "person": types.Role_Person, "listener": types.Role_Listener, "visitor": types.Role_Visitor}
 RATINGS = ("promise", "coverage", "evidence", "explanation", "payoff", "limits", "contribution", "economy")
 READY = "ready for the owner"
-
-
-def split(raw):
-    parts = re.match(r"---\n([\s\S]*?)\n---\n([\s\S]*)$", raw)
-    return (parts.group(1), parts.group(2)) if parts else ("", raw)
-
-
-def heads(front):
-    found = [re.search(rf'^{name}: *"?(.*?)"?$', front, re.M) for name in ("title", "seo_title", "description")]
-    return [one.group(1) if one else "" for one in found]
-
-
-def digest(raw):
-    front, body = split(raw)
-    return hashlib.sha256(("\n".join(heads(front)) + "\n" + body.strip()).encode("utf-8")).hexdigest()[:16]
 
 
 def typed(text):

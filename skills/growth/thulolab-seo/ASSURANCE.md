@@ -30,6 +30,7 @@ Put the output and the files it came from in one folder, under the names below. 
 | `schedule` | `articles.json`, `release-plan.json`, both written by `schedule.ts` or `shift-release.ts` | [PUBLISHING.md](PUBLISHING.md#scheduling) |
 | `scorecard`, `history`, `spending` | made by the scorecard itself, never by hand | [SCORECARD.md](SCORECARD.md#certificates) |
 | `answer-audit` | an `answers-<date>/` folder with `answer-audit.json`. `check-answers.mjs --certify` fills it and issues | [AEO.md](AEO.md#recorded-audits-for-the-scorecard) |
+| `lifecycle` | `seo/lifecycle/<page>/` with `page.json`, one file for each rung and `lifecycle.json`. `lifecycle.mjs` writes it and issues | [LIFECYCLE.md](LIFECYCLE.md) |
 | `article` | the work folder of one article with `verdict.json`. `finish.mjs` fills it and issues | [REVIEW.md](../thulolab-article/REVIEW.md#finish) |
 
 ```sh
@@ -39,7 +40,7 @@ node "$SKILL/scripts/certify.mjs" explain --bundle "$BUNDLE"
 node "$SKILL/scripts/certify.mjs" check-all --root seo/
 ```
 
-For a report made with `--check-title`, add `--target` with the same URL to `issue`. For an outlook made with `--as-of`, pass the same date. An experiment rests on its list: when the list goes stale, so does the experiment. An answer audit that names an earlier one rests on it in the same way. `check-article.mjs` refuses a seasonal claim or a title test without its certificate. It needs Node and Python 3.9 or newer, nothing else.
+For a report made with `--check-title`, add `--target` with the same URL to `issue`. For an outlook made with `--as-of`, pass the same date. An experiment rests on its list: when the list goes stale, so does the experiment. An answer audit that names an earlier one, and a lifecycle with its build, verdict, dates, index reading and audit, rest on theirs in the same way. `check-article.mjs` refuses a seasonal claim or a title test without its certificate. It needs Node and Python 3.9 or newer, nothing else.
 
 `check` runs the checker again and compares every field, so a certificate that only says CERTIFIED is worth nothing. Any changed input, output or checker makes it stale.
 

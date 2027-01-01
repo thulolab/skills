@@ -38,6 +38,11 @@
 | schedule-correspondence | `release-plan.ts` plans and judges as the proved rule does beyond the cases compared | 11,596 plans compared by `prove-seo.mjs schedule`, 14 planted faults. The shipped checker judges each real plan again |
 | public-pages-correspondence | `public-pages.ts` finds what the proved rule finds beyond the cases compared | 4,344 releases that reach all 22 rules, 36 planted faults. The shipped checker judges each certified release again |
 | public-pages-reader | `public-pages-read.ts` reads the built HTML, sitemaps, feeds, redirects, headers and robots file as they are | 28 faults planted in the files of a built site. `--check` reads the build a second time and compares |
+| ladder-recorder | `lifecycle.mjs` writes down the command, its exit code, the text and the build as they were | a journey from draft to submission with a failed verify, an older page on the host and a changed text |
+| outside-observations | the host, Google and the index job showed what was written down, and the deployment ended at that moment | `verify-live.mjs` reads the page itself. The deployment, the crawl and the canonical are typed |
+| owner-release-yes | the owner really said the yes that `authorised` holds | none. LIFECYCLE.md says never to write one for them |
+| no-older-build | nobody puts an older build live between the deployment and a later submission or crawl | none. The mutant `an-older-build-goes-live-again` shows that the claim fails without it |
+| page-sources | `page.json` names every file that holds the words of the page | none. A shared layout is not followed |
 | release-correspondence | `release.ts` decides as the proved rule does beyond the cases compared | every site of up to two articles in a small world, 10 planted faults |
 | article-adapter | the front matter, `alternates`, the review file and the limits are read as they are | kit tests with queued, undated, impossible and unreviewed articles |
 | one-person-recovers | one person runs `--recover` at a time, and nobody saves an article in the instant between the check and the write | none |

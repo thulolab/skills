@@ -1,0 +1,201 @@
+{
+  "kind": "seo.lifecycle",
+  "owner": "seo",
+  "specification": {
+    "id": "SEO-LIF",
+    "version": 1
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/lifecycle/Policy.dfy",
+  "support": [
+    "specifications/lifecycle/Types.dfy",
+    "specifications/lifecycle/Record.dfy"
+  ],
+  "checker": "specifications/lifecycle/Checker.dfy",
+  "proofs": [
+    "proofs/lifecycle/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "LifecycleTypes.py",
+      "LifecycleRecord.py",
+      "LifecyclePolicy.py",
+      "LifecycleChecker.py"
+    ],
+    "folder": "lifecycle"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/bundles.mjs",
+    "assurance/lifecycle.py",
+    "assurance/article_text.py",
+    "assurance/reading.py"
+  ],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/lifecycle.mjs",
+      "symbols": [
+        "steps",
+        "judge"
+      ],
+      "confirmed": "8ae0e40d1ee19fbfea678618ae6597ae46107336fd4a7a051e504af3febb90d2"
+    }
+  ],
+  "mutations": "mutations/lifecycle.json",
+  "assumptions": [
+    "json-adapter",
+    "calendar-ordinals",
+    "interned-names",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256",
+    "tlc-explores-all",
+    "ladder-recorder",
+    "outside-observations",
+    "owner-release-yes",
+    "no-older-build",
+    "page-sources"
+  ],
+  "properties": [
+    {
+      "id": "SEO-LIF-001",
+      "promise": "A rung is done only on its own passed record",
+      "lemmas": [
+        "LIF01_ADoneRungHasItsOwnRecord"
+      ]
+    },
+    {
+      "id": "SEO-LIF-002",
+      "promise": "Every earlier rung is done, or out of scope, and the highest rung named is the last one done",
+      "lemmas": [
+        "LIF02_EveryEarlierRungIsPassedOrLeftOut",
+        "LIF02_TheHighestRungIsTheLastOneDone"
+      ]
+    },
+    {
+      "id": "SEO-LIF-003",
+      "promise": "A changed source takes every rung down",
+      "lemmas": [
+        "LIF03_AChangedSourceTakesEveryRungDown",
+        "LIF03_ARungAboveTheBuildRestsOnThisText"
+      ]
+    },
+    {
+      "id": "SEO-LIF-004",
+      "promise": "From settled on, the build is the one verify made, from a commit without uncommitted changes",
+      "lemmas": [
+        "LIF04_TheBuildIsCommittedAndTheOneThatRan"
+      ]
+    },
+    {
+      "id": "SEO-LIF-005",
+      "promise": "An article has a certified verdict on this exact text and address",
+      "lemmas": [
+        "LIF05_AnArticleHasAVerdictOnThisText"
+      ]
+    },
+    {
+      "id": "SEO-LIF-006",
+      "promise": "The pictures somebody judged are of this build",
+      "lemmas": [
+        "LIF06_ThePicturesAreOfThisBuild"
+      ]
+    },
+    {
+      "id": "SEO-LIF-007",
+      "promise": "A production build of this commit ran, and the live page read as this build's page after it",
+      "lemmas": [
+        "LIF07_TheLivePageIsThisBuild"
+      ]
+    },
+    {
+      "id": "SEO-LIF-008",
+      "promise": "A held page is never seen, deployed or later, and none goes live before its planned date",
+      "lemmas": [
+        "LIF08_AHeldPageIsNotOut"
+      ]
+    },
+    {
+      "id": "SEO-LIF-009",
+      "promise": "The owner said yes to this text before its release, and before its submission",
+      "lemmas": [
+        "LIF09_TheOwnerSaidYesFirst"
+      ]
+    },
+    {
+      "id": "SEO-LIF-010",
+      "promise": "This address was accepted after the text went live, and nothing waits",
+      "lemmas": [
+        "LIF10_ThisAddressWasSentAfterItWentLive"
+      ]
+    },
+    {
+      "id": "SEO-LIF-011",
+      "promise": "Google shows this address as indexed, as its own canonical, from a crawl after the text went live",
+      "lemmas": [
+        "LIF11_TheIndexHoldsThisTextAtThisAddress"
+      ]
+    },
+    {
+      "id": "SEO-LIF-012",
+      "promise": "Every prompt was asked again 14 days or more after the release, and the citations are counted apart from the answers",
+      "lemmas": [
+        "LIF12_EveryPromptWasAskedAgain",
+        "LIF12_AnAnswerIsNotACitation"
+      ]
+    },
+    {
+      "id": "SEO-LIF-013",
+      "promise": "Only submitted, indexed and answered can be out of scope, with a reason, and never count as done",
+      "lemmas": [
+        "LIF13_ALeftOutRungHasAReasonAndIsNeverDone",
+        "LIF13_ThePageSaysWhetherAssistantsAreAsked"
+      ]
+    },
+    {
+      "id": "SEO-LIF-014",
+      "promise": "The record is of this site and holds nothing from after the day of the certificate",
+      "lemmas": [
+        "LIF14_TheRecordIsOfThisSiteAndNotFromTomorrow"
+      ]
+    },
+    {
+      "id": "SEO-LIF-015",
+      "promise": "An open index or answer rung names the day it is due",
+      "lemmas": [
+        "LIF15_AWaitingRungHasItsDay"
+      ]
+    },
+    {
+      "id": "SEO-LIF-016",
+      "promise": "One verdict follows from the records, and it is accepted",
+      "lemmas": [
+        "LIF16_OneVerdictFollowsAndItIsAccepted"
+      ]
+    },
+    {
+      "id": "SEO-LIF-017",
+      "promise": "While no older build goes live again, a certificate that stands says deployed, submitted or indexed only when the host, the submission and the crawl had this text",
+      "rules": [
+        "DeployedIsTrue",
+        "SubmittedIsTrue",
+        "IndexedIsTrue"
+      ]
+    }
+  ],
+  "syncCommit": "c7808ee",
+  "models": [
+    {
+      "spec": "models/lifecycle/Ladder.tla",
+      "config": "models/lifecycle/Ladder.cfg",
+      "states": 228754,
+      "rules": [
+        "DeployedIsTrue",
+        "SubmittedIsTrue",
+        "IndexedIsTrue"
+      ]
+    }
+  ]
+}

@@ -3,17 +3,18 @@
     {
       "id": "live.deploy-report",
       "producer": {"path": "skills/growth/thulolab-seo/scripts/verify-live.mjs", "entry": "live ok"},
-      "writes": ["the live verdict on stdout"],
-      "consumers": ["site owner", "skills/growth/thulolab-seo/LIVE.md"],
+      "writes": ["the live verdict on stdout, and live.json with --record"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/LIVE.md", "skills/growth/thulolab-seo/scripts/lifecycle.mjs"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "the report names the sites and pages it read and none failed", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "for the page of a lifecycle record, a production build of this commit ran, and the live page read afterwards is that build's page", "class": "CERTIFIED"},
+        {"promise": "the report names the sites and pages it read and none failed", "class": "TESTED"},
         {"promise": "what the site answered", "class": "EVIDENCED"}
       ],
-      "trusted": ["the network", "the host"],
-      "tests": ["scripts/tests/verify-live.test.mjs"],
+      "trusted": ["the network", "the host", "who wrote down the deployment"],
+      "tests": ["scripts/tests/verify-live.test.mjs", "scripts/tests/seo-lifecycle-journey.test.mjs"],
       "check": "node skills/growth/thulolab-seo/scripts/verify-live.mjs <origin> --path <path>",
-      "acceptance": {"pending": "stage 16"}
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind lifecycle --bundle <folder>"}
     },
     {
       "id": "live.crawl",
@@ -22,13 +23,12 @@
       "consumers": ["site owner", "skills/growth/thulolab-seo/LIVE.md"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "an unread sitemap or a page limit is named and fails", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "an unread sitemap or a page limit is named and fails", "class": "TESTED"},
         {"promise": "what each page answered", "class": "EVIDENCED"}
       ],
       "trusted": ["the host"],
       "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/live-crawl.test.mjs"],
-      "check": "node skills/growth/thulolab-website/assets/kit/scripts/seo-crawl.ts",
-      "acceptance": {"pending": "stage 16"}
+      "acceptance": {"command": "node skills/growth/thulolab-website/assets/kit/scripts/seo-crawl.ts"}
     },
     {
       "id": "live.indexing-check",
@@ -37,27 +37,27 @@
       "consumers": ["site owner"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "no sampled page is closed to search, and an empty sample is refused", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "no sampled page is closed to search, and an empty sample is refused", "class": "TESTED"},
         {"promise": "what each page answered", "class": "EVIDENCED"}
       ],
       "trusted": ["the host"],
       "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/live-crawl.test.mjs"],
-      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-live-indexing.ts",
-      "acceptance": {"pending": "stage 16"}
+      "acceptance": {"command": "node skills/growth/thulolab-website/assets/kit/scripts/check-live-indexing.ts"}
     },
     {
       "id": "live.indexnow",
       "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/indexnow.ts", "entry": "async function send"},
       "writes": ["addresses sent to IndexNow, seo/indexnow.json and the log"],
-      "consumers": ["Bing and other IndexNow engines", "site owner"],
+      "consumers": ["Bing and other IndexNow engines", "site owner", "skills/growth/thulolab-seo/scripts/lifecycle.mjs"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "each changed address is sent once, a refusal fails the job and waits for the next run", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "for the page of a lifecycle record, this address was accepted after its text went live, with the owner's yes, and nothing waits", "class": "CERTIFIED"},
+        {"promise": "each changed address is sent once, a refusal fails the job and waits for the next run", "class": "TESTED"},
         {"promise": "the endpoint accepted it", "class": "EVIDENCED"}
       ],
       "trusted": ["the IndexNow endpoints"],
-      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/indexnow.test.mjs"],
-      "acceptance": {"pending": "stage 16"}
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/indexnow.test.mjs", "scripts/tests/seo-lifecycle.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind lifecycle --bundle <folder>"}
     },
     {
       "id": "live.indexing-sample",
@@ -108,16 +108,21 @@
     },
     {
       "id": "live.ladder",
-      "producer": {"path": "skills/growth/thulolab-seo/SKILL.md", "entry": "## Verification ladder"},
-      "writes": ["how far a change has been checked"],
-      "consumers": ["site owner"],
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/lifecycle.mjs", "entry": "const judge = "},
+      "writes": ["seo/lifecycle/<page>/ with one file for each rung, lifecycle.json and its certificate, and the certified build beside it"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/scripts/certify.mjs", "skills/growth/thulolab-seo/LIFECYCLE.md", "skills/growth/thulolab-seo/SKILL.md"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "no step is claimed before the one under it", "class": "UNKNOWN", "target": "PROVED"},
-        {"promise": "each step names its evidence", "class": "UNKNOWN", "target": "CERTIFIED"}
+        {"promise": "no rung is done before every earlier one is done or out of scope, for every record", "class": "PROVED"},
+        {"promise": "each rung of this page is done only on its own record for this text and build, and a changed source takes them all down", "class": "CERTIFIED"},
+        {"promise": "a rung nobody can reach is out of scope with a reason and never counts as done", "class": "CERTIFIED"},
+        {"promise": "each step records what its command did and refuses one it cannot record", "class": "TESTED"},
+        {"promise": "what the host, Google and the engines showed", "class": "EVIDENCED"},
+        {"promise": "the pictures look right", "class": "JUDGED"}
       ],
-      "trusted": ["the evidence of each step"],
-      "acceptance": {"pending": "stage 16"}
+      "trusted": ["who writes down the deployment, the crawl and the owner's yes", "the list of source files", "the JSON adapter", "Python, Dafny and SHA-256"],
+      "tests": ["scripts/tests/seo-lifecycle.test.mjs", "scripts/tests/seo-lifecycle-journey.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind lifecycle --bundle <folder>"}
     },
     {
       "id": "live.recommendations",

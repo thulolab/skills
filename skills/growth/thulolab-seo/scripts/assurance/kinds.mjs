@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { answerFiles, articleFiles } from "./bundles.mjs";
+import { answerFiles, articleFiles, lifecycleFiles } from "./bundles.mjs";
 
 const here = import.meta.dirname;
 const SEARCH_CONSOLE = "that Search Console exported these numbers, and that the file readers understood them";
@@ -162,6 +162,17 @@ export const KINDS = {
     covers: (report) => `Covers audit ${report.audit}, ${report.first} to ${report.last}: ${report.prompts.length} prompts, ${report.engines.map(({ engine, models }) => `${engine} (${models.map((model) => model ?? "model not shown").join(", ") || "no answer"})`).join(", ")}, ${report.lost.length} lost buyer prompts, $${(report.spent / 1e6).toFixed(2)} charged. ${report.since ? `Compared with ${report.since}: ${report.changes.map(({ engine, refused }) => `${engine} ${refused ? `not compared, the ${refused} changed` : "compared"}`).join(", ")}` : "Not compared with an earlier audit"}.`,
     trusts: "that the saved answers, links and traces are what each engine showed, that the terms are the owner's, that the reviewer and the second reader are two fresh people, and that each source says what was copied from it",
     unclaimed: "that an engine will answer the same way again, that a label is right, or that a fix will work",
+  },
+  lifecycle: {
+    id: "seo.lifecycle",
+    shape: lifecycleFiles,
+    output: "lifecycle.json",
+    future: "SEO-LIF-014",
+    fix: "Run lifecycle.mjs report on this folder. It works the rungs out again and issues a new certificate.",
+    command: (dir, record) => [join(here, "lifecycle.py"), dir, "--as-of", record.asOf, "--site", record.site],
+    covers: (report) => `Covers ${report.url}, source ${report.source.slice(0, 12)}${report.output ? `, commit ${report.commit.slice(0, 12)}, build ${report.output.slice(0, 12)}` : ""}. Highest rung: ${report.reached ?? "none"}. Open: ${report.rungs.filter(({ state }) => state !== "done" && state !== "out-of-scope").map(({ rung, due }) => (due ? `${rung} from ${due}` : rung)).join(", ") || "none"}. Out of scope: ${report.outOfScope.map(({ rung, reason }) => `${rung} (${reason})`).join(", ") || "none"}.${report.citations ? ` The site was cited in ${report.citations.cited} of ${report.citations.answers} answers.` : ""}`,
+    trusts: "that each command ran as recorded, that the host, Google and the engines showed what was written down, that the owner said yes, that page.json names every source of the page, and that nobody put an older build live in between",
+    unclaimed: "that the page is live or indexed now, that a layout it shares is unchanged, that it will rank, or that an answer that did not cite it ever will",
   },
   article: {
     id: "seo.article",

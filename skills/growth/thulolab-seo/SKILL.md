@@ -38,13 +38,14 @@ The scorecard and the site's checks need Node 22.18 or a later 22, or Node 24.2 
 | Judge a finished article | [Combined review](../thulolab-article/REVIEW.md) including [independent checks](VERIFY.md) |
 | Decide what a site check should enforce | [GATE.md](GATE.md), rule list in [RULES.md](RULES.md) |
 | Schedule pages, deploys, IndexNow, Bing | [PUBLISHING.md](PUBLISHING.md) |
+| How far is this page or article, and what comes next? | [LIFECYCLE.md](LIFECYCLE.md) |
 | A deploy went out, or the monthly technical pass | [LIVE.md](LIVE.md) |
 | Certify an output, or say how sure a claim is | [ASSURANCE.md](ASSURANCE.md) |
 | Something passed every check and was still wrong | [FAILURES.md](FAILURES.md) |
 
 ## Verification ladder
 
-Every site change climbs the rungs in order. A rung is passed when its command exits 0 and you have read its output.
+Every site change climbs the rungs in order. A rung is passed when its command exits 0 and you have read its output. For a page or an article, [LIFECYCLE.md](LIFECYCLE.md) records each rung and refuses one that its evidence does not carry.
 
 1. **Staged.** The pre-commit hook runs the source rules on the staged pages and refuses a baseline that grew. While drafting, run only this rung.
 2. **Settled.** Once the text is final, run the site's whole `verify` command once: quoted source text, build, page checks, checklist coverage, the gate, unit tests, then the release-day build ([GATE.md](GATE.md#the-verify-command)). Read the counts: the gate must name a page count above zero.
@@ -54,7 +55,7 @@ Every site change climbs the rungs in order. A rung is passed when its command e
 6. **Indexed.** One to four weeks later, URL Inspection in Search Console and Bing's crawl date for the same URLs.
 7. **Answered.** On the page's re-ask date, ask its prompts again, word for word, run `check-answers.mjs`, and write the result beside the reason the page was built ([AEO.md](AEO.md#re-ask)).
 
-Report the highest rung reached and name the rungs still waiting, with their dates. For a held page, record the release prerequisite. A merge alone proves neither deployment nor a visible page.
+Report what `lifecycle.mjs report` prints: the highest rung, the open ones with their dates, and those out of scope with their reason. A merge alone proves neither deployment nor a visible page.
 
 ## Always in force
 

@@ -1,0 +1,359 @@
+[
+  {
+    "id": "a-failed-staged-check-passes",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if !q.staged.value.passed then Lacks(DidNotPass)\n    ",
+    "replace": "",
+    "caughtBy": "LIF01_ADoneRungHasItsOwnRecord"
+  },
+  {
+    "id": "a-changed-source-keeps-its-staged-check",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if q.staged.value.source != q.source then Lacks(OtherText)",
+    "replace": "else if false then Lacks(OtherText)",
+    "caughtBy": "LIF03_AChangedSourceTakesEveryRungDown"
+  },
+  {
+    "id": "a-failed-verify-passes",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "if !run.passed then Lacks(DidNotPass)\n      else if",
+    "replace": "if",
+    "caughtBy": "LIF01_ADoneRungHasItsOwnRecord"
+  },
+  {
+    "id": "a-changed-source-keeps-its-build",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "if run.source != q.source then Lacks(OtherText)\n      else if",
+    "replace": "if",
+    "caughtBy": "LIF03_ARungAboveTheBuildRestsOnThisText"
+  },
+  {
+    "id": "the-run-made-another-build",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "run.commit != build.commit || run.output != build.output",
+    "replace": "run.commit != build.commit",
+    "caughtBy": "LIF04_TheBuildIsCommittedAndTheOneThatRan"
+  },
+  {
+    "id": "the-run-was-on-another-commit",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "run.commit != build.commit || run.output != build.output",
+    "replace": "run.output != build.output",
+    "caughtBy": "LIF04_TheBuildIsCommittedAndTheOneThatRan"
+  },
+  {
+    "id": "uncommitted-changes-pass",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if build.dirty then Lacks(Uncommitted)\n    ",
+    "replace": "",
+    "caughtBy": "LIF04_TheBuildIsCommittedAndTheOneThatRan"
+  },
+  {
+    "id": "an-article-needs-no-verdict",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "build.article && (q.verdict.None? || q.verdict.value != Verdict(q.url, q.text))",
+    "replace": "false",
+    "caughtBy": "LIF05_AnArticleHasAVerdictOnThisText"
+  },
+  {
+    "id": "a-verdict-on-another-text-passes",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "q.verdict.value != Verdict(q.url, q.text)",
+    "replace": "q.verdict.value.url != q.url",
+    "caughtBy": "LIF05_AnArticleHasAVerdictOnThisText"
+  },
+  {
+    "id": "pictures-with-faults-pass",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if !q.look.value.passed then Lacks(DidNotPass)\n    ",
+    "replace": "",
+    "caughtBy": "LIF01_ADoneRungHasItsOwnRecord"
+  },
+  {
+    "id": "pictures-of-another-build-pass",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if q.build.value.file != Some(q.look.value.file) then Lacks(OtherBuild)\n    ",
+    "replace": "",
+    "caughtBy": "LIF06_ThePicturesAreOfThisBuild"
+  },
+  {
+    "id": "judged-before-the-pictures",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if q.look.value.judged < q.look.value.taken then Lacks(TooEarly)\n    ",
+    "replace": "",
+    "caughtBy": "LIF01_ADoneRungHasItsOwnRecord"
+  },
+  {
+    "id": "a-held-page-is-seen",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "function OwnSeen(q: Record): State\n  {\n    if q.build.Some? && q.build.value.held then Lacks(HeldBack)\n    else if",
+    "replace": "function OwnSeen(q: Record): State\n  {\n    if",
+    "caughtBy": "LIF08_AHeldPageIsNotOut"
+  },
+  {
+    "id": "a-page-goes-live-before-its-date",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if q.plan.Some? && out.at < q.plan.value then Lacks(HeldBack)\n      ",
+    "replace": "",
+    "caughtBy": "LIF08_AHeldPageIsNotOut"
+  },
+  {
+    "id": "a-preview-is-a-deployment",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "if !out.production then Lacks(Preview)\n      else if",
+    "replace": "if",
+    "caughtBy": "LIF07_TheLivePageIsThisBuild"
+  },
+  {
+    "id": "another-commit-was-deployed",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "if out.commit != build.commit then Lacks(OtherBuild)\n      else if",
+    "replace": "if",
+    "caughtBy": "LIF07_TheLivePageIsThisBuild"
+  },
+  {
+    "id": "another-address-was-read",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "if live.url != q.url then Lacks(OtherAddress)\n      else if",
+    "replace": "if",
+    "caughtBy": "LIF07_TheLivePageIsThisBuild"
+  },
+  {
+    "id": "compared-with-another-build",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if build.file != Some(live.file) then Lacks(OtherBuild)\n      ",
+    "replace": "",
+    "caughtBy": "LIF07_TheLivePageIsThisBuild"
+  },
+  {
+    "id": "the-host-serves-the-previous-text",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if !live.same then Lacks(OtherText)\n      ",
+    "replace": "",
+    "caughtBy": "LIF07_TheLivePageIsThisBuild"
+  },
+  {
+    "id": "a-failed-live-check-passes",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if !live.passed then Lacks(DidNotPass)\n      ",
+    "replace": "",
+    "caughtBy": "LIF01_ADoneRungHasItsOwnRecord"
+  },
+  {
+    "id": "read-before-the-deployment",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if live.at < out.at then Lacks(TooEarly)\n      ",
+    "replace": "",
+    "caughtBy": "LIF07_TheLivePageIsThisBuild"
+  },
+  {
+    "id": "released-without-a-yes",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if !Allowed(q, Release, out.at) then Lacks(NoYes)\n      ",
+    "replace": "",
+    "caughtBy": "LIF09_TheOwnerSaidYesFirst"
+  },
+  {
+    "id": "a-yes-to-another-text",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": " && q.yeses[i].source == q.source",
+    "replace": "",
+    "caughtBy": "LIF09_TheOwnerSaidYesFirst"
+  },
+  {
+    "id": "a-yes-to-something-else",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "q.yeses[i].act == act && ",
+    "replace": "",
+    "caughtBy": "LIF09_TheOwnerSaidYesFirst"
+  },
+  {
+    "id": "a-yes-afterwards",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": " && q.yeses[i].at <= at",
+    "replace": "",
+    "caughtBy": "LIF09_TheOwnerSaidYesFirst"
+  },
+  {
+    "id": "submitted-without-a-yes",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if !Allowed(q, Submit, sent.at) then Lacks(NoYes)\n      ",
+    "replace": "",
+    "caughtBy": "LIF09_TheOwnerSaidYesFirst"
+  },
+  {
+    "id": "another-address-was-sent",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "if sent.url != q.url then Lacks(OtherAddress)\n      else if",
+    "replace": "if",
+    "caughtBy": "LIF10_ThisAddressWasSentAfterItWentLive"
+  },
+  {
+    "id": "a-waiting-address-counts-as-sent",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "if sent.waiting then Lacks(StillWaiting)\n      else if",
+    "replace": "if",
+    "caughtBy": "LIF10_ThisAddressWasSentAfterItWentLive"
+  },
+  {
+    "id": "a-refusal-counts-as-sent",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if !sent.accepted then Lacks(DidNotPass)\n      ",
+    "replace": "",
+    "caughtBy": "LIF01_ADoneRungHasItsOwnRecord"
+  },
+  {
+    "id": "sent-before-it-was-live",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if !Since(q, sent.at) then Lacks(TooEarly)\n      ",
+    "replace": "",
+    "caughtBy": "LIF10_ThisAddressWasSentAfterItWentLive"
+  },
+  {
+    "id": "not-indexed-counts-as-indexed",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if !reading.indexed then Lacks(NotIndexed)\n      ",
+    "replace": "",
+    "caughtBy": "LIF01_ADoneRungHasItsOwnRecord"
+  },
+  {
+    "id": "google-chose-another-address",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if reading.canonical != q.url then Lacks(OtherAddress)\n      ",
+    "replace": "",
+    "caughtBy": "LIF11_TheIndexHoldsThisTextAtThisAddress"
+  },
+  {
+    "id": "google-read-the-old-text",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if !Since(q, reading.crawled) then Lacks(TooEarly)\n      ",
+    "replace": "",
+    "caughtBy": "LIF11_TheIndexHoldsThisTextAtThisAddress"
+  },
+  {
+    "id": "a-prompt-was-not-asked",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if !Asks(q, q.asked.value.rows) then Lacks(NotAsked)\n    ",
+    "replace": "",
+    "caughtBy": "LIF12_EveryPromptWasAskedAgain"
+  },
+  {
+    "id": "asked-the-same-week",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "const AskDays: int := 14",
+    "replace": "const AskDays: int := 3",
+    "caughtBy": "LIF12_EveryPromptWasAskedAgain"
+  },
+  {
+    "id": "every-answer-is-a-citation",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "(if rows[0].cited then 1 else 0)",
+    "replace": "1",
+    "caughtBy": "CountsCiting"
+  },
+  {
+    "id": "a-rung-stands-on-nothing",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if Clear(q, place) then Done\n    ",
+    "replace": "else if true then Done\n    ",
+    "caughtBy": "Standing"
+  },
+  {
+    "id": "a-left-out-rung-is-done",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "if LeftOut(q, Ladder[place]) then Skipped",
+    "replace": "if LeftOut(q, Ladder[place]) then Done",
+    "caughtBy": "Standing"
+  },
+  {
+    "id": "the-lowest-rung-is-reported",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "else if StateAt(q, below - 1) == Done then Some(Ladder[below - 1])",
+    "replace": "else if StateAt(q, below - 1) == Done then Some(Ladder[0])",
+    "caughtBy": "TopIsLast"
+  },
+  {
+    "id": "a-rung-is-left-out-without-a-reason",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "q.skips[i].reasoned && ",
+    "replace": "",
+    "caughtBy": "LIF13_ALeftOutRungHasAReasonAndIsNeverDone"
+  },
+  {
+    "id": "the-live-check-is-left-out",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "in {Submitted, Indexed, Answered}",
+    "replace": "in {Deployed, Submitted, Indexed, Answered}",
+    "caughtBy": "LIF13_ALeftOutRungHasAReasonAndIsNeverDone"
+  },
+  {
+    "id": "nobody-says-whether-assistants-are-asked",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "\n    && (q.prompts == [] <==> LeftOut(q, Answered))",
+    "replace": "",
+    "caughtBy": "LIF13_ThePageSaysWhetherAssistantsAreAsked"
+  },
+  {
+    "id": "a-deployment-from-next-week",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "\n    && (q.deployment.Some? ==> InTime(q, q.deployment.value.at))",
+    "replace": "",
+    "caughtBy": "LIF14_TheRecordIsOfThisSiteAndNotFromTomorrow"
+  },
+  {
+    "id": "a-page-of-another-site",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "case OwnSite => q.host == q.site",
+    "replace": "case OwnSite => true",
+    "caughtBy": "LIF14_TheRecordIsOfThisSiteAndNotFromTomorrow"
+  },
+  {
+    "id": "the-index-is-read-too-soon",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "const IndexDays: int := 7",
+    "replace": "const IndexDays: int := 1",
+    "caughtBy": "LIF15_AWaitingRungHasItsDay"
+  },
+  {
+    "id": "any-verdict-is-accepted",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "case Followed => r == Written(q)",
+    "replace": "case Followed => r.url == q.url",
+    "caughtBy": "LIF16_OneVerdictFollowsAndItIsAccepted"
+  },
+  {
+    "id": "an-older-build-goes-live-again",
+    "file": "models/lifecycle/Ladder.tla",
+    "find": "  /\\ t > live\n",
+    "replace": "  /\\ t # live\n",
+    "caughtBy": "SubmittedIsTrue"
+  },
+  {
+    "id": "sent-before-the-deployment",
+    "file": "models/lifecycle/Ladder.tla",
+    "find": " /\\ cert.note.ping >= cert.note.out",
+    "replace": "",
+    "caughtBy": "SubmittedIsTrue"
+  },
+  {
+    "id": "crawled-before-the-deployment",
+    "file": "models/lifecycle/Ladder.tla",
+    "find": " /\\ cert.note.crawl >= cert.note.out",
+    "replace": "",
+    "caughtBy": "IndexedIsTrue"
+  },
+  {
+    "id": "the-live-text-is-not-compared",
+    "file": "models/lifecycle/Ladder.tla",
+    "find": " /\\ cert.note.shown = cert.source",
+    "replace": "",
+    "caughtBy": "DeployedIsTrue"
+  },
+  {
+    "id": "a-certificate-outlives-its-text",
+    "file": "models/lifecycle/Ladder.tla",
+    "find": "Stands == cert # None /\\ cert.source = head",
+    "replace": "Stands == cert # None",
+    "caughtBy": "DeployedIsTrue"
+  }
+]

@@ -29,6 +29,7 @@
     "assurance/kinds.mjs",
     "assurance/bundles.mjs",
     "assurance/articles.py",
+    "assurance/article_text.py",
     "assurance/reading.py"
   ],
   "covered": [
