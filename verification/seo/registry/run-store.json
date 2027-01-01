@@ -45,13 +45,12 @@
       "symbols": [
         "retain",
         "readHistory",
-        "writeHistory",
-        "lock"
+        "writeHistory"
       ],
-      "confirmed": "954a692b8a4c8a979867cc19872c9adaed64d937b9bdaf109637970ccb6baeb3"
+      "confirmed": "8bf9185d2c92386a69d1bf4978c78e09b552fb6b8cb62807725f99f13f149321"
     }
   ],
-  "syncCommit": "9b5a5b2",
+  "syncCommit": "e7c98e3",
   "mutations": "mutations/run-store.json",
   "assumptions": [
     "one-writer-lock",

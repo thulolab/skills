@@ -75,6 +75,20 @@ const checkModel = (area, model) => {
   console.log(`${area}: ${states} states explored, ${model.rules.length} rules hold in every one`);
 };
 
+const brokenRules = (base, model, output) => {
+  const named = [...output.matchAll(/Invariant (\w+) is violated/g)].map(([, rule]) => rule);
+  const [, listed = ""] = readFileSync(join(base, model.config), "utf8").split("PROPERTIES");
+  const promises = listed.trim().split(/\s+/).filter(Boolean);
+  if (/Temporal propert\w+ .*violated/.test(output)) named.push(...(promises.length === 1 ? promises : promises.filter((name) => output.includes(`property ${name} `))));
+  return named;
+};
+
+const checkRetired = (area, model) => {
+  const answer = explore(home, model);
+  if (answer.status !== 12 || !brokenRules(home, model, answer.stdout).includes(model.breaks)) die(`${area}: ${model.spec} should break ${model.breaks} and did not\n${answer.stdout.slice(-3000)}${answer.stderr}`);
+  console.log(`${area}: the retired design in ${model.spec} still breaks ${model.breaks}`);
+};
+
 const verify = (base, entry) => run(dafny, ["verify", "--verification-time-limit", "30", ...sources(entry).map((path) => join(base, path))]);
 
 const prove = (area) => {
@@ -91,10 +105,14 @@ const prove = (area) => {
     for (const rule of property.rules ?? []) if (!ruled.has(rule)) die(`${property.id} names the rule ${rule}, which no model checks`);
   }
   for (const { file, confirmed } of entry.covered) if (sha(readFileSync(join(root, file))) !== confirmed) die(`${area}: ${file} changed since commit ${entry.syncCommit}. Reread it against the policy, then record its new SHA-256 and commit in the registry`);
-  const answer = verify(home, entry);
-  if (answer.status !== 0 || !/ verified, 0 errors\s*$/.test(answer.stdout.trim())) die(`${area}: proof failed or did not finish\n${answer.stdout}${answer.stderr}`);
-  console.log(`${area}: ${answer.stdout.trim().split("\n").at(-1)}, ${entry.properties.length} properties`);
+  if (!sources(entry).length && !entry.models?.length) die(`${area}: the registry names neither a proof nor a model`);
+  if (sources(entry).length) {
+    const answer = verify(home, entry);
+    if (answer.status !== 0 || !/ verified, 0 errors\s*$/.test(answer.stdout.trim())) die(`${area}: proof failed or did not finish\n${answer.stdout}${answer.stderr}`);
+    console.log(`${area}: ${answer.stdout.trim().split("\n").at(-1)}, ${entry.properties.length} properties`);
+  }
   for (const model of entry.models ?? []) checkModel(area, model);
+  for (const model of entry.retired ?? []) checkRetired(area, model);
 };
 
 const plain = (text) => text.split("\n").filter((line) => line.trim() && !line.trim().startsWith("#")).join("\n") + "\n";
@@ -201,8 +219,8 @@ const mutate = (area) => {
       writeFileSync(path, text.replace(mutant.find, () => mutant.replace));
       const model = entry.models?.find(({ spec }) => spec === mutant.file);
       const answer = model ? explore(dir, model) : verify(dir, entry);
-      const broken = model ? [...answer.stdout.matchAll(/Invariant (\w+) is violated/g)].map(([, rule]) => rule) : failures(answer.stdout, dir);
-      const caught = answer.status === (model ? 12 : 4) && broken.includes(mutant.caughtBy);
+      const broken = model ? brokenRules(dir, model, answer.stdout) : failures(answer.stdout, dir);
+      const caught = (model ? [12, 13] : [4]).includes(answer.status) && broken.includes(mutant.caughtBy);
       console.log(`${caught ? "caught" : "MISSED"} ${mutant.id}: ${[...new Set(broken)].join(", ") || `exit ${answer.status}`}`);
       if (!caught) missed.push(mutant.id);
     } finally {

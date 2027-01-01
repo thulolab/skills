@@ -9,7 +9,9 @@
 | python-runtime | Python 3.9 or newer runs it as written | installed-copy test on each Python found |
 | tlc-explores-all | TLC visits every state within the bounds | pinned jar with a checksum, state count pinned in the registry |
 | run-store-correspondence | `runs.mjs` orders and prunes as the proved rule does | every list of up to 4 runs compared by `prove-seo.mjs correspondence` |
-| one-writer-lock | one scorecard at a time writes for a site | `lock` in `store.mjs`, covered by tests only so far |
+| one-writer-lock | one scorecard at a time writes for a site | the `lock` area |
+| sqlite-exclusive | `BEGIN EXCLUSIVE` admits one connection, and the system frees it when the process dies | eight competing processes, a paused one and a killed one in `seo-lock-recovery.test.mjs` |
+| local-state-folder | the state folder is on a local disk used by one machine | stated in SCORECARD.md, not checked |
 | atomic-rename, fsync-durable | a rename on a local disk happens whole or not at all, and synced data survives | the file and its folder are synced before the run counts as stored |
 | sha256 | two different files never share a digest | none |
 

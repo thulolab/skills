@@ -1,0 +1,70 @@
+{
+  "owner": "scorecard",
+  "specification": {
+    "id": "SEO-LOCK",
+    "version": 1
+  },
+  "proofs": [],
+  "models": [
+    {
+      "spec": "models/lock/Lock.tla",
+      "config": "models/lock/Lock.cfg",
+      "states": 832,
+      "rules": [
+        "OneWriter",
+        "WriterHoldsLock",
+        "NoteNamesTheWriter",
+        "EveryoneGetsATurn"
+      ]
+    }
+  ],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/lock.mjs",
+      "symbols": [
+        "take",
+        "lock",
+        "release"
+      ],
+      "confirmed": "e073ed9142332c086f9e8d4acca7ddba1b7a8fd9bccca2a365ef52ac8e17077c"
+    }
+  ],
+  "syncCommit": "e7c98e3",
+  "mutations": "mutations/lock.json",
+  "assumptions": [
+    "sqlite-exclusive",
+    "tlc-explores-all",
+    "local-state-folder"
+  ],
+  "properties": [
+    {
+      "id": "SEO-LOCK-01",
+      "promise": "Two scorecards never write for one site at the same time",
+      "rules": [
+        "OneWriter",
+        "WriterHoldsLock"
+      ]
+    },
+    {
+      "id": "SEO-LOCK-02",
+      "promise": "The lock note names the process that is writing",
+      "rules": [
+        "NoteNamesTheWriter"
+      ]
+    },
+    {
+      "id": "SEO-LOCK-03",
+      "promise": "A crash frees the lock, so every waiting run gets its turn if it keeps trying",
+      "rules": [
+        "EveryoneGetsATurn"
+      ]
+    }
+  ],
+  "retired": [
+    {
+      "spec": "models/lock/Takeover.tla",
+      "config": "models/lock/Takeover.cfg",
+      "breaks": "OneWriter"
+    }
+  ]
+}
