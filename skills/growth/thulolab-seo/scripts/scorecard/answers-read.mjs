@@ -79,6 +79,8 @@ export function review(folder, captures) {
     if (l.collision && l.named === "yes") problems.push(`review.json ${id}: the name belongs to something else, so named must be no`);
     if (l.loss && !LOSSES.includes(l.loss)) problems.push(`review.json ${id}: the loss must be one of ${LOSSES.join(", ")}`);
   }
+  const marks = [...(file.resolutions ?? []).map((r) => ["resolution", r.capture, r.measure, r.value]), ...(file.checks ?? []).flatMap((k) => ["named", "recommended", "cited"].filter((m) => k[m] !== undefined).map((m) => ["check", k.capture, m, k[m]]))];
+  for (const [kind, capture, measure, value] of marks) if (!ANSWERS.includes(value)) problems.push(`review.json ${kind} of ${capture}: ${measure} must be yes, no or unknown`);
   if (problems.length) return { ...none("the review file has errors"), problems };
   if (file.freshContext !== true) return none("the reviewer did not start in a fresh context window");
   const settled = new Map((file.resolutions ?? []).toReversed().map((r) => [`${r.capture}/${r.measure}`, r.value]));

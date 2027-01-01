@@ -68,6 +68,10 @@ test("paste packs come in, unread answers stay pending, and a checked review set
   assert.ok(read(done).reasons.some((x) => x.code === "conflicts"));
   const captures = label(done, (r) => { r.checks[0].named = "no"; r.resolutions = [{ capture: r.checks[0].capture, measure: "named", value: "yes", reason: "read again" }]; });
   assert.equal(read(done).status, "complete");
+  label(done, (r) => { r.checks[0].named = "no"; r.resolutions = [{ capture: r.checks[0].capture, measure: "named", value: "maybe", reason: "read again" }]; });
+  assert.match(read(done).reasons[0].text, /resolution of .* named must be yes, no or unknown/);
+  label(done, (r) => { r.checks[0].named = "maybe"; });
+  assert.match(read(done).reasons[0].text, /check of .* named must be yes, no or unknown/);
   label(done, (r) => { r.labels[captures[0].id].collision = true; });
   assert.match(read(done).reasons[0].text, /belongs to something else/);
 });
