@@ -9,19 +9,20 @@
   "policyDigest": "3e6297aa0fb50fdb73dedd28568e9fcd9c85e4c2c92194eec109df78c5262699",
   "checker": {
     "version": "1.0.0",
-    "digest": "2923b2667a74f4249d4a5e03880e38a1d384f54e526a359d0c2e40e5c5d979b4",
+    "digest": "9d83a4fedc23acd7f5340ba4c5cf600b64e6278d0190396d4b78f70cb06aae42",
     "files": {
       "assurance/baseline.py": "00e717d8e83e4d18b92a6b3c463d1364d4550319ac11f71cbec5eafb325e6743",
-      "assurance/bundles.mjs": "30a75f9a41c6ab969388d556ccc2b234e870c9294beae929cb5f64d4ac362437",
+      "assurance/bundles.mjs": "ef43613c320f39868efcab835742ccf4c7ae9f65a8f2d74f33c679894f420241",
       "assurance/kernel/baseline/BaselineChange.py": "4991d7998a34ba79b8cc43d628d4229eb037fac1865036ba4e02f9fd4bcdd8be",
       "assurance/kernel/baseline/BaselineChecker.py": "4b877776e17dd2310097689fee4ddb7f942627fbc9c5b3098917960e52be728e",
       "assurance/kernel/baseline/BaselinePolicy.py": "55c306efc5ba18e8814a275f5e8a483a10399f65489cdfc5342b84ca8bdf9f08",
       "assurance/kernel/baseline/module_.py": "fe065058b64db15db1cebad6f954eee42fa298d094e4a005411617582e5cab6c",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "6eed3f3f25defdc88b6460f25590f4c23d220b7aae2bfa2f6825049528ab8229",
+      "assurance/kinds.mjs": "bae99ee46035f5b4d93737a49b628640e1c841182e705e1cef0112267a77520e",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
-      "certify.mjs": "120d377854778e83a609769cf8809b9a012c4e6a5063519742687ef9c22a83ce"
+      "assurance/yeses.mjs": "dfe1a23071ece36a219aca558a2db6f68de8194a58adbe57a468df9db4de9560",
+      "certify.mjs": "a83d6237b20d0b41aad271fc6284fc344e57a031bd4bca1be906b11a04692d25"
     }
   },
   "properties": [

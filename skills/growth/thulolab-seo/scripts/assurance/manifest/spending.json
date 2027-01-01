@@ -9,19 +9,19 @@
   "policyDigest": "0345ec22ca07ddb8008e887d0872adb9964fa4c39e8bde0419e5fae07459fb5d",
   "checker": {
     "version": "1.1.0",
-    "digest": "32ac467fa8d1c2292a42602881068a66a2cfda674cd464dc8b3e2f5fad7d7877",
+    "digest": "6780e54074d7467aeb4dd7ccf28db92756aaef8310cde6e8c4a61c5303262905",
     "files": {
-      "assurance/bundles.mjs": "5f5821fe264fd1fbada05d641138d16f750dd2190e798d27570100d11b6ccfa4",
+      "assurance/bundles.mjs": "ef43613c320f39868efcab835742ccf4c7ae9f65a8f2d74f33c679894f420241",
       "assurance/kernel/budget/BudgetChecker.py": "bb4a2f631fe3b40ba71e2412fce7ee709cae02e12e0623138c415cf6d33865a8",
       "assurance/kernel/budget/BudgetPolicy.py": "c25a8788f3e79c3e0060ba97118679766afed6b740b8d61a46b77b6baa81da8b",
       "assurance/kernel/budget/module_.py": "5a2dc35e2be55dacb1704bbcf804812fab3b69f0756bedccdc838226a9058b86",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "b1612f42e888f2277236065682c615b6024dad96f840da8c2e5300e02b20f002",
+      "assurance/kinds.mjs": "bae99ee46035f5b4d93737a49b628640e1c841182e705e1cef0112267a77520e",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "assurance/spending.py": "5f8e0b797ab7b9e28434865ce64308591f030b0415d73f13cb331b99b78da430",
       "assurance/yeses.mjs": "dfe1a23071ece36a219aca558a2db6f68de8194a58adbe57a468df9db4de9560",
-      "certify.mjs": "b6a9c64fc8d6fae7377ec2c408eacc877652e5d08238f37bc9c210ef8b72f10c"
+      "certify.mjs": "a83d6237b20d0b41aad271fc6284fc344e57a031bd4bca1be906b11a04692d25"
     }
   },
   "properties": [

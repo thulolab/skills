@@ -3,28 +3,29 @@
   "kind": "seo.article",
   "specification": {
     "id": "SEO-ART",
-    "version": 2,
-    "digest": "a2de53c789262f4e92aeebec79c668bb5a9a47aedb77951eed533f7a7a2b84b0"
+    "version": 3,
+    "digest": "72064ab63fe5bdecb74e9d80eac778b380909e4b22e4056d2a93a897a3aabfb9"
   },
-  "policyDigest": "4664e20cceb97cafd9ca7c1c81d443071610c241e0791357e6b521e5b826e613",
+  "policyDigest": "831378b38716cb996f6c40fb745328bc96165d87b46774ffebca21227b245e99",
   "checker": {
     "version": "1.0.0",
-    "digest": "caa2838c50cffc4bce7980ab7f1663e4f335246ec75a7c121ba5c0590c605c06",
+    "digest": "c506c9617defa9d335940235e0f67e9ecfdc4d189836a57976167f9946e00a82",
     "files": {
       "assurance/article_text.py": "b0d9c74bc5c927533d68cfacd228af9e19ae8b644c605544a4f02fad9848ec49",
-      "assurance/articles.py": "3b0da673dcba6a71d3f80607aa55596005d6002c565147487a2dbc7ac2585bd9",
-      "assurance/bundles.mjs": "5f5821fe264fd1fbada05d641138d16f750dd2190e798d27570100d11b6ccfa4",
-      "assurance/kernel/article-records/ArticleChecker.py": "81576e97675c26120f1d0fa1464d62c4c63f0ed38dec9255b4ab22c4ded35a21",
-      "assurance/kernel/article-records/ArticlePolicy.py": "2fdd22c82a7e74a286d5fa44807a6ac6350ac24e26b4941e1d80522aebd3f6c4",
-      "assurance/kernel/article-records/ArticleRounds.py": "1affdac6640318fe73ee81b0c0553919c50d1ac9aea4360ff4ce73632d0f5174",
-      "assurance/kernel/article-records/ArticleTypes.py": "11b85eedbf31b3d7d38595bde997f03840553c626667970a33e6d6a87bc0e6cd",
-      "assurance/kernel/article-records/module_.py": "4de8c8b265eb773355a90e206a3961a8f204bb147469ab0a23fe5c9aa130b53a",
+      "assurance/articles.py": "df8fb9c4b109f24627218e44801f4b8d29ab06a77a9227a060325ff454d0a1ba",
+      "assurance/bundles.mjs": "ef43613c320f39868efcab835742ccf4c7ae9f65a8f2d74f33c679894f420241",
+      "assurance/kernel/article-records/ArticleChecker.py": "912b5eca7ff49ac33b84349d9f8a59f20b2afe406113b12016185107dd312ebd",
+      "assurance/kernel/article-records/ArticlePlaces.py": "201350f0864795da82dbfa554e5a27c16c468cebe5db6695c6970ba6d1a40cd2",
+      "assurance/kernel/article-records/ArticlePolicy.py": "3005dbcb97bab24629e63cc469ce72c96e6f938824c6e67dd58e633a9ffb2f74",
+      "assurance/kernel/article-records/ArticleRounds.py": "0801eac5bb68b7db549dcea1240806a15021451617f3e9c042338ad6cfd4432b",
+      "assurance/kernel/article-records/ArticleTypes.py": "ca8c2e7f41d5e697deafaf8b836ed9478286bfc274a3e038cdfb09a8d5c10000",
+      "assurance/kernel/article-records/module_.py": "46771df8c7fe99d154429d18791507f6cdd8e84b0eaec8391946ae729fcc73f0",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "b1612f42e888f2277236065682c615b6024dad96f840da8c2e5300e02b20f002",
+      "assurance/kinds.mjs": "bae99ee46035f5b4d93737a49b628640e1c841182e705e1cef0112267a77520e",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "assurance/yeses.mjs": "dfe1a23071ece36a219aca558a2db6f68de8194a58adbe57a468df9db4de9560",
-      "certify.mjs": "b6a9c64fc8d6fae7377ec2c408eacc877652e5d08238f37bc9c210ef8b72f10c"
+      "certify.mjs": "a83d6237b20d0b41aad271fc6284fc344e57a031bd4bca1be906b11a04692d25"
     }
   },
   "properties": [
@@ -39,6 +40,7 @@
     "SEO-ART-009",
     "SEO-ART-010",
     "SEO-ART-011",
-    "SEO-ART-012"
+    "SEO-ART-012",
+    "SEO-ART-013"
   ]
 }

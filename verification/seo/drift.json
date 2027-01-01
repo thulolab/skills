@@ -122,7 +122,7 @@
       "writers": [
         "skills/growth/thulolab-seo/scripts/answers-report.mjs",
         "skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs",
-        "skills/growth/thulolab-seo/scripts/scorecard/certificate.mjs",
+        "skills/growth/thulolab-seo/scripts/scorecard/budget.mjs",
         "skills/growth/thulolab-seo/scripts/scorecard/commands.mjs",
         "skills/growth/thulolab-seo/scripts/scorecard/spending.mjs",
         "skills/growth/thulolab-seo/scripts/assurance/upgrade-state.mjs",
