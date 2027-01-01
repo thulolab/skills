@@ -53,7 +53,7 @@
         "keptCall",
         "budget"
       ],
-      "confirmed": "97ab9bb89d1d38200c350f4ab737ce2e164430867cb4795e8f4480112865b14d"
+      "confirmed": "968d837b93cd84d18ed07d34d79f63fa63ea2f76146f20faaa83144ffc71e91f"
     },
     {
       "file": "skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs",
@@ -67,10 +67,11 @@
       "symbols": [
         "budgetScorecard",
         "statementOf"
-      ]
+      ],
+      "confirmed": "aa3ffcc5804fab76c86d81325cc09eb72b84d702cab67cdba46b9f5e1fa83e5c"
     }
   ],
-  "syncCommit": "d6c240d",
+  "syncCommit": "7c03ddfed6f0d2ade579c90ca207d922356d0da7",
   "mutations": "mutations/budget.json",
   "assumptions": [
     "provider-bill-inside-the-hold",
@@ -219,5 +220,15 @@
       ],
       "mutation": "bill-changed-without-the-owner"
     }
-  ]
+  ],
+  "sourceDigest": "022bd42e8a8f92018b9fc4e54dec4364407bb2396de8f21cd0d048ef4681e419",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record the code reads only plain decimal amounts, keeps a settled call and everything a ledger already showed, and writes a spending statement that a shipped checker judges. The specification gained rules for kept calls and for the statement, with new broken variants for both. I read admission, settling, recovery and the statement against the rules line by line, and ran the comparison: 96644 cases of up to 3 asks and 51200 pairs of an earlier and a later ask agree. The crash model and its 116064 states are unchanged, and no rule or bound was reduced. Read again after that: the lemma on the statement now also says that the charged and the held amount are the sums of their asks, with a broken variant.",
+    "states": {
+      "models/budget/Budget.cfg": 116064
+    }
+  }
 }
