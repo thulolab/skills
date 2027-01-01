@@ -1,0 +1,162 @@
+{
+  "owner": "website",
+  "specification": {
+    "id": "BAS",
+    "version": 1
+  },
+  "policy": "specifications/baseline/Policy.dfy",
+  "checker": "specifications/baseline/Checker.dfy",
+  "proofs": [
+    "proofs/baseline/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "BaselinePolicy.py",
+      "BaselineChecker.py"
+    ],
+    "folder": "baseline",
+    "home": "verification/seo/correspondence"
+  },
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/baseline.ts",
+      "symbols": [
+        "tolerated",
+        "growth",
+        "adopt",
+        "prune"
+      ],
+      "confirmed": "1ebeaaa6ff1967c27b38d7910e6ec32418bcd85d9c25ab1ce9acb9d15165d0f0"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/baseline-files.ts",
+      "symbols": [
+        "parseBook",
+        "filesAt",
+        "compareBook",
+        "adoptBook",
+        "pruneBook"
+      ],
+      "confirmed": "41761ba2e3948c2ec9971c6d403411120445b34923a111085b261142729287db"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-baseline.ts",
+      "symbols": [
+        "ruleVersions",
+        "knownGaps",
+        "staleGaps",
+        "changeBaseline"
+      ],
+      "confirmed": "11b30f9e4cb292fa65ec835179f78199b2057053144f89d9a3966c7cbc712960"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/kind.ts",
+      "symbols": [
+        "kindOf"
+      ],
+      "confirmed": "43dd512c2f5cfe0ba0f5b50092bd5d2a70b0f1ca5df8d3fb4884728640c66c59"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/content-state.ts",
+      "symbols": [
+        "judge"
+      ],
+      "confirmed": "723c7d57786cf8e61fc35a5e5f75d866330db36497bf73eafec2005a280f2e7e"
+    }
+  ],
+  "mutations": "mutations/baseline.json",
+  "assumptions": [
+    "dafny-verifier",
+    "dafny-python-translation",
+    "baseline-correspondence",
+    "baseline-adapter",
+    "fault-identity",
+    "owner-approval",
+    "git-history"
+  ],
+  "properties": [
+    {
+      "id": "BAS-01",
+      "promise": "A new page, a new fault or one more of the same is never excused by what is known",
+      "lemmas": [
+        "BAS01_ANewPageInheritsNothing",
+        "BAS01_ANewFaultOnAKnownPageFails",
+        "BAS01_ACountNeverStretches"
+      ]
+    },
+    {
+      "id": "BAS-02",
+      "promise": "Swapping one known fault for a new one is refused at equal totals",
+      "lemmas": [
+        "BAS02_ASwapIsRefused",
+        "BAS02_ADebtMovedToAnotherPageIsRefused"
+      ]
+    },
+    {
+      "id": "BAS-03",
+      "promise": "Over any number of accepted changes the debt of an adopted rule only shrinks",
+      "lemmas": [
+        "BAS03_DebtOnlyShrinks"
+      ]
+    },
+    {
+      "id": "BAS-04",
+      "promise": "A rule takes new debt once for each version the kit has",
+      "lemmas": [
+        "BAS04_ARuleOpensOncePerVersion",
+        "BAS04_NoVersionTheKitLacks"
+      ]
+    },
+    {
+      "id": "BAS-05",
+      "promise": "A rule whose version changed excuses nothing until it is adopted again",
+      "lemmas": [
+        "BAS05_AChangedRuleStartsAgain"
+      ]
+    },
+    {
+      "id": "BAS-06",
+      "promise": "Pruning only removes, and keeps what still fails or was not looked at",
+      "lemmas": [
+        "BAS06_PruningOnlyRemoves",
+        "BAS06_PruningKeepsWhatItDidNotSee",
+        "BAS06_PruningKeepsWhatStillFails"
+      ]
+    },
+    {
+      "id": "BAS-07",
+      "promise": "A partial or crashed run never changes the baseline",
+      "lemmas": [
+        "BAS07_APartialOrCrashedRunWritesNothing"
+      ]
+    },
+    {
+      "id": "BAS-08",
+      "promise": "A baseline cannot be lost, emptied or started again to take new debt",
+      "lemmas": [
+        "BAS08_ALostBaselineIsRefused",
+        "BAS08_AnOlderFileCannotStartAgain"
+      ]
+    },
+    {
+      "id": "BAS-09",
+      "promise": "An older entry for every page excuses nothing, and rewriting an older file adds nothing it did not allow",
+      "lemmas": [
+        "BAS09_AnEntryForEveryPageAllowsNothing",
+        "BAS09_OpenEntriesNeverSpread",
+        "BAS09_AnOlderFileGainsNothing",
+        "BAS09_RewritingTakesNoFaultTheOlderFileLacks",
+        "BAS09_RewritingAnOlderFileAddsNothing"
+      ]
+    },
+    {
+      "id": "BAS-10",
+      "promise": "What the write and prune commands produce is accepted",
+      "lemmas": [
+        "BAS10_AdoptingIsAccepted",
+        "BAS10_PruningIsAccepted"
+      ]
+    }
+  ],
+  "syncCommit": "dbd40c4"
+}

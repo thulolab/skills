@@ -70,7 +70,7 @@
       "symbols": [
         "runChecks"
       ],
-      "confirmed": "d2d376f89f69d42dff583eaf2e6144f4f4ce1309400c3ede59b1fa84f82c109b"
+      "confirmed": "20600ee97cea6d0102342473b775cf5b2f6361810720e279623d22b5d9609404"
     },
     {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/page-groups.ts",
@@ -185,5 +185,5 @@
       ]
     }
   ],
-  "syncCommit": "1ce252b"
+  "syncCommit": "f268bf8"
 }

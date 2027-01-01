@@ -19,9 +19,12 @@
 | nested-certificate | `certify.mjs` checks the list's own certificate before the experiment checker reads the list | tests with a missing, stale, edited and borrowed list certificate. The list's rules are checked again inside the proved checker |
 | sha256 | two different files never share a digest | none |
 | kit-correspondence | `page-groups.ts` agrees with the proved checker beyond the cases compared | every case of a small world, 20 planted faults |
+| baseline-correspondence | `baseline.ts` agrees with the proved rule beyond the cases compared | 37,824 cases of a small world, 19 planted faults |
+| baseline-adapter | `baseline-files.ts` reads both files and the git reference into the record the proof talks about | tests with a missing reference, a lost, emptied, older and hand-edited file |
+| fault-identity | one message with its numbers taken out is one fault, and two faults never share it | tests with two pictures, a repeat and a changed number. All dashes on a page share one message |
 | build-adapter | `page-groups-record.ts` reads pages, translations, articles and redirects from the build as they are | tests on built sites |
 | state-adapter | the JSON and the list of released pages are read into the record the proof talks about | tests with lost, broken and older files |
 | owner-approval | the name, date and numbers in an approval are true | none |
-| git-history | nobody rewrites both record files and the commit that held them | `--baseline-vs` in the commit hook and on each PR |
+| git-history | nobody rewrites the record files or a baseline together with the commit that held them | `--baseline-vs` in the commit hook and on each PR |
 
 A certificate also takes the export itself on trust. It shows who issued it nowhere.

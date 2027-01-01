@@ -1,6 +1,6 @@
 ---
 name: thulolab-verify-seo-formal
-description: "Machine-checked proofs behind certified thulolab-seo outputs. Use when adding or changing an SEO script or output, opportunities.py, certify.mjs, next-month.py, page-groups.ts, anything under scripts/assurance or verification/seo, a threshold those rules use, or when a proof, mutant or drift check fails."
+description: "Machine-checked proofs behind certified thulolab-seo outputs. Use when adding or changing an SEO script or output, opportunities.py, certify.mjs, next-month.py, page-groups.ts, baseline.ts, anything under scripts/assurance or verification/seo, a threshold those rules use, or when a proof, mutant or drift check fails."
 ---
 
 # Prove the SEO rules
@@ -30,8 +30,9 @@ node scripts/check-seo-coverage.mjs
 | `budget` | the owner pays more than the cap, or twice for one answer | the admission rule for any ledger, price and order of events; two sessions, three asks, two retries, one crash and four sends in every order | what the provider really bills; `budget.mjs` itself, which is compared with the rule on sampled ledgers |
 | `lock` | two scorecards write for one site and lose each other's history or spend twice | 4 processes and up to 3 crashes at any step; a run that keeps trying gets its turn. `retired` holds the old takeover, which must keep failing | a model only, no proof for more processes; network folders; a run of the older skill starting in the same instant |
 | `page-groups` | a site floods Google with thin pages after one yes, or in small steps | any number of pages, groups and approvals, and any order of steps | reading the build, the JSON and git, whether an approval or its numbers are true, one template split over several groups, whether the pages are any good |
+| `baseline` | a new page or a new fault ships because an old one was forgiven | any number of pages, rules and faults, and any number of accepted changes in a row | reading the JSON and git, whether two messages are the same fault, whether the person named agreed, `check-schema.ts`, which compares counts |
 
-The areas reach running code differently. `opportunities` ships the checker Dafny generated. `page-groups` does not: the kit runs on Node, and the JavaScript Dafny makes is one 56 KB file that needs the `bignumber.js` package. `page-groups.ts` is written by hand, so never call it proved. `seo-page-groups-correspondence.test.mjs` runs it beside the generated checker in `verification/seo/correspondence/` on every case of a small world, and plants faults that it has to notice. A rule that changes needs a case there.
+The areas reach running code differently. `opportunities` ships the checker Dafny generated. `page-groups` and `baseline` do not: the kit runs on Node, and the JavaScript Dafny makes is one 56 KB file that needs the `bignumber.js` package. `page-groups.ts` and `baseline.ts` are written by hand, so never call them proved. `seo-page-groups-correspondence.test.mjs` and `seo-baseline-correspondence.test.mjs` run them beside the generated checker in `verification/seo/correspondence/` on every case of a small world, and plant faults that they have to notice. A rule that changes needs a case there.
 
 A `run-store`, `lock` or `budget` property backed by a lemma holds at every size. One backed only by a model rule holds inside the bounds above, so never call it proved beyond them. What we trust without proof is in [ASSUMPTIONS.md](ASSUMPTIONS.md).
 
@@ -51,7 +52,7 @@ A `run-store`, `lock` or `budget` property backed by a lemma holds at every size
 - **`verified, 0 errors`, then `shipped checker matches`**: the proof holds and the installed checker came from it.
 - **`proof failed`**: Dafny names the lemma. Ask whether the rule was meant to change. If not, the edit is the bug. Keep the lemma.
 - **`changed since commit`**: covered code moved. Read its diff against `Policy.dfy`. Record the new SHA-256 and commit in the registry only when they still agree.
-- **`shipped checker differs`**: run `node scripts/prove-seo.mjs generate`. Never edit `scripts/assurance/kernel`, `verification/seo/correspondence/page-groups` or `manifest.json` by hand.
+- **`shipped checker differs`**: run `node scripts/prove-seo.mjs generate`. Never edit `scripts/assurance/kernel`, the folders in `verification/seo/correspondence` or `manifest.json` by hand.
 - **`Invariant ... is violated`**: TLC prints the steps that break the rule. Read them with `/statechart`, then replay them against the real code as a test. If the code cannot do it, the model is wrong.
 - **`reached N states`**: the bounds moved. Say why before you record the new number.
 - **`the code and the proved rule disagree`**: it prints the case. Run that case by hand.

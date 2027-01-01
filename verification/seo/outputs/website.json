@@ -40,7 +40,7 @@
         {"promise": "each entry names its rule, fault and page", "class": "TESTED", "target": "CERTIFIED"}
       ],
       "trusted": ["the owner's decision to accept debt", "Git", "one message with its numbers taken out is one fault"],
-      "tests": ["scripts/tests/seo-baseline-ratchet.test.mjs"],
+      "tests": ["scripts/tests/seo-baseline-correspondence.test.mjs", "scripts/tests/seo-baseline-ratchet.test.mjs"],
       "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts --baseline-vs <ref>",
       "acceptance": {"pending": "stage 10"}
     },
@@ -55,7 +55,7 @@
         {"promise": "an unknown reference is refused", "class": "TESTED", "target": "CERTIFIED"}
       ],
       "trusted": ["Git"],
-      "tests": ["scripts/tests/seo-baseline-ratchet.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/content-state.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/site-options.test.mjs"],
+      "tests": ["scripts/tests/seo-baseline-correspondence.test.mjs", "scripts/tests/seo-baseline-ratchet.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/content-state.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/site-options.test.mjs"],
       "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-content.ts --baseline-vs <ref>",
       "acceptance": {"pending": "stage 10"}
     },
