@@ -9,9 +9,9 @@
   "policyDigest": "2d5dd11a08167006328b30f4542ab4aba41c1b26a4037befdd79478921f9ccac",
   "checker": {
     "version": "1.2.0",
-    "digest": "6cc13408807e540048cf7a8c36041de32210c2d1450911aeb5fce3c7531e8372",
+    "digest": "400a16908d0a6ec0701615c49c3e556937894ed0a35fe48fdde32affebab8540",
     "files": {
-      "assurance/bundles.mjs": "d8d949aaef22c85b9dd9602279042923008a5786ddb1f0b418079bdbce1094f4",
+      "assurance/bundles.mjs": "30a75f9a41c6ab969388d556ccc2b234e870c9294beae929cb5f64d4ac362437",
       "assurance/index_loss.py": "e27d333690fb3c4cf7d8b5eabf339eec253e8d888bbeaf0a3938a506ba31332c",
       "assurance/kernel/index-loss/IndexLossAnswers.py": "d1e2f99cf9028b0f24b57ab0b64b5faf6edefe22b45804afe617b817ea6036cb",
       "assurance/kernel/index-loss/IndexLossChecker.py": "eaf553260f862da16816981ceb756730cefa090d5ceffcc7113fb5b2b3965ea0",
@@ -32,14 +32,14 @@
       "assurance/kernel/scorecard/WatchPolicy.py": "8ffbcb9d0f519fa248a1014343738c19ad7a37f95ab9de604ae8d04ad24b2548",
       "assurance/kernel/scorecard/WorkPolicy.py": "7e99f674f643602f7c7a32c866ceb92ab92cff3a9f39366c2fe2e6dcd2bdce1f",
       "assurance/kernel/scorecard/module_.py": "443b61f586e2e93b8eb6259dd875a690b98c6b3c862adf59f45bbb80b5632d31",
-      "assurance/kinds.mjs": "2f4f34ad699286efcdbe29c2599a7deba55a2846affcfef22a73d7080a8f447b",
+      "assurance/kinds.mjs": "6eed3f3f25defdc88b6460f25590f4c23d220b7aae2bfa2f6825049528ab8229",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "assurance/scorecard.py": "1749459a98555901dda199b9bc6480a3a7344f22050381a702adc8ffcdb0d253",
       "assurance/scorecard_parts.py": "927441f484754de139fe880858fa86bc4ce26f5cf1dc497cd5e0ac43fb431259",
       "assurance/scorecard_sources.py": "8b03ea024ca0aece52995b664c0ab95a186f33f6f008a342dee773f7c4d37346",
       "assurance/scorecard_values.py": "e06a7af6501fda13208698a8ec072c5202ec3ce7569f3a6dbb334cee43ab9e72",
       "assurance/scorecard_watch.py": "92a6e551187358c8c82d24896dffa420a0fac403e8093e8cd175cc8323767e01",
-      "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
+      "certify.mjs": "120d377854778e83a609769cf8809b9a012c4e6a5063519742687ef9c22a83ce"
     }
   },
   "properties": [

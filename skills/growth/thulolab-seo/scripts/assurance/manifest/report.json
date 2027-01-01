@@ -9,9 +9,9 @@
   "policyDigest": "110559d77f18dfe6fe70c70b1ca929ecdd5050ed21e0ee87c6b78b74de2e9fb0",
   "checker": {
     "version": "1.0.0",
-    "digest": "6c91a9338b9f6ed72d29d5c916f43ec8455c26e5f28237716a181a0c22a7fd0e",
+    "digest": "5b8be4b8d28784e47d9472c0501d99925a1573b2f543308728f9cb904a7ad11b",
     "files": {
-      "assurance/bundles.mjs": "d8d949aaef22c85b9dd9602279042923008a5786ddb1f0b418079bdbce1094f4",
+      "assurance/bundles.mjs": "30a75f9a41c6ab969388d556ccc2b234e870c9294beae929cb5f64d4ac362437",
       "assurance/kernel/reports/ReportChecker.py": "18358f17405d9613382f74a1cd757bed48c0bc501d5d874e2a4526bc4f866ff5",
       "assurance/kernel/reports/ReportFinding.py": "8766df4f51ed0af40a195bc52e3687cdff20c4e8a3ffd49c09f93c6c598dc271",
       "assurance/kernel/reports/ReportLayout.py": "7cf223945b5181a491f5691bf0c59435e2bf78b45c0db255ea5b22b7144d95b7",
@@ -22,12 +22,12 @@
       "assurance/kernel/reports/module_.py": "ac73c0fa83f4b93a70c4026ed35b9ce948ab6c711c32e13b87afe27ae847192d",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "2f4f34ad699286efcdbe29c2599a7deba55a2846affcfef22a73d7080a8f447b",
+      "assurance/kinds.mjs": "6eed3f3f25defdc88b6460f25590f4c23d220b7aae2bfa2f6825049528ab8229",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
-      "assurance/report_days.py": "9e99b8f3ebe624ccece2daaf61c26582efcf332d4b7f48249674e56aa8956c28",
-      "assurance/report_offers.py": "422dde328f6b71acaec8bab202e4ae68ee5b6fd53d8958b21cd54e61a0dee819",
+      "assurance/report_days.py": "4fc305e1ad74ebef1dd186af8de3c1f68ad522c7bb5af85421395d76bf52ab05",
+      "assurance/report_offers.py": "fbb47d8a59e0a70d8c05815245fa0f3de0cdd8b36363bb88b36139ac87ffbcaf",
       "assurance/reports.py": "890f70cfbafc1a3407471b07230a02e2bf149803cc127b9df9ef2bda3190f18d",
-      "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
+      "certify.mjs": "120d377854778e83a609769cf8809b9a012c4e6a5063519742687ef9c22a83ce"
     }
   },
   "properties": [
