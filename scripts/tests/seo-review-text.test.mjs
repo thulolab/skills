@@ -46,10 +46,12 @@ test("reviews of an older kit come over only in the name of a person, and say wh
   assert.match(asked.text, /2 reviews do not say which text was read: content\/one\.md, content\/two\.md/);
   assert.deepEqual(JSON.parse(read(made, REVIEWS))["content/two.md"], "read");
   const done = certify(made, "migrate", "--by", "the owner");
-  ok(done, /2 reviews now name the text as it is today, accepted by the owner/);
+  assert.equal(done.status, 3, done.text);
+  assert.match(done.text, /2 reviews now name the text as it is today, accepted by the owner[^]*1 OPEN[^]*page-groups\.json\n.*it has no certificate\..*check --certify/);
   const now = JSON.parse(read(made, REVIEWS));
   assert.deepEqual(now["content/one.md"], { by: "ana", text: textDigest(read(made, "content/one.md")), text_accepted_by: "the owner" });
   assert.equal(now["content/two.md"].review, "read");
   assert.deepEqual(inside(made, 'import { listArticles } from "./site/lib/release.ts"; console.log(JSON.stringify(listArticles().map((a) => a.reviewed)));'), [true, true]);
+  ok(groups(made, "check", "--certify"), /CERTIFIED seo\.page-groups/);
   ok(certify(made, "migrate", "--by", "the owner"), /Nothing to change/);
 });
