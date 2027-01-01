@@ -137,7 +137,7 @@
         {"promise": "the advice is worth following", "class": "JUDGED"}
       ],
       "trusted": ["the certified sources and what they take on trust", "the writer and the second reader", "the JSON adapter", "Python, Dafny and SHA-256"],
-      "tests": ["scripts/tests/seo-owner-reports.test.mjs"],
+      "tests": ["scripts/tests/seo-owner-reports.test.mjs", "scripts/tests/seo-report-statements.test.mjs"],
       "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind report --bundle <folder>"}
     },
     {
@@ -155,7 +155,7 @@
         {"promise": "what it means for the business", "class": "JUDGED"}
       ],
       "trusted": ["the certified sources and what they take on trust", "the fixed sentences around each value", "the writer and the second reader", "the JSON adapter", "Python, Dafny and SHA-256"],
-      "tests": ["scripts/tests/seo-owner-reports.test.mjs"],
+      "tests": ["scripts/tests/seo-owner-reports.test.mjs", "scripts/tests/seo-report-statements.test.mjs"],
       "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind report --bundle <folder>"}
     }
   ]

@@ -47,6 +47,8 @@ Done when `write` exits 0. Send `owner-report.md` as it is.
 - Open advice rests on readings at most 35 days old (house default). A rejected recommendation has a `reason`, and no action or measure. `done` needs the page's [lifecycle](LIFECYCLE.md) fact, and that page is deployed.
 - All sources are of one site. Spending also needs the scorecard of that site among the sources.
 
+Words that somebody typed into a source, such as the name of a search or the reason for a skipped rung, are repeated as they stand.
+
 When `write` refuses, follow the rule it names. Never move a number into an opinion to get past it.
 
 ## Reports from before

@@ -156,6 +156,7 @@ def traffic(say, lead, told, origin):
     spans, then = told["windows"], {key: told[key]["comparison"].get("previous") for key in ("clicks", "impressions")}
     now = {key: told[key]["value"] for key in then}
     if None in now.values():
+        yield gap(bits(lead + " a number of clicks or impressions that is not known, from {start} to {end}.", start=day(spans["current"]["start"]), end=day(spans["current"]["end"])), "Collect it and run the scorecard again.")
         return
     known = None not in then.values()
     counts = {f"{key}{when}": many(kind if known else "Amount", held[key], key[:-1]) for when, kind, held in (("", "Now", now), ("_then", "Before", then)) for key in now if held[key] is not None}
