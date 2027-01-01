@@ -37,6 +37,8 @@ def board(history, folder):
     store = history["store"]
     before = [parts(name) for name in store["before"]]
     need(all(before), "the history lists a file that is no run")
+    strange = next((entry["name"] for entry in folder if entry["name"].endswith(".json.gz") and not parts(entry["name"])), None)
+    need(strange is None, f"{strange} is not named like a stored run. A newer copy of the skill may have written it: update this one, or move the file out of runs/")
     here_now = sorted(found for found in (parts(entry["name"]) for entry in folder) if found)
     references = [entry["run"] for name in ("gate", "answers") for entry in history[name]]
     needed = [entry["run"] for name in ("gate", "answers") for entry in history[name][-2:]]

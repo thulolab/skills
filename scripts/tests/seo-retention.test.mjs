@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { doomedRuns } from "../../skills/growth/thulolab-seo/scripts/scorecard/runs.mjs";
+import { certifier } from "./seo-bundles.mjs";
 import * as store from "../../skills/growth/thulolab-seo/scripts/scorecard/store.mjs";
 
 const withState = (work) => {
@@ -40,6 +41,23 @@ test("history is written before a run is removed, so an interruption leaves noth
   for (const e of store.readHistory(state).gate) assert.equal(store.loadRun(state, e.run).run, e.run);
   store.retain(state, 2, store.readHistory(state));
   assert.deepEqual(store.listRuns(state), runs.slice(3));
+}));
+
+test("a file with a strange run name stops the history certificate as it stops the next run", () => withState((state) => {
+  const clock = "2027-01-01T00:00:00.000Z", put = (name) => writeFileSync(join(state, "runs", name), "x");
+  fill(state);
+  const kept = store.retain(state, null, { ...history([]), store: { site: "example.com", since: clock }, done: {} }).history;
+  const issue = () => certifier()("issue", "--kind", "history", "--bundle", state, "--site", "example.com", "--run", kept.store.latest);
+  put("000000006-20270101T000001Z-aaaaaa.json.gz.partial-7");
+  const sound = issue();
+  assert.equal(sound.status, 0, sound.stderr);
+  const strange = "000000006-20270101T000001123456Z-bbbbbb.json.gz";
+  put(strange);
+  assert.throws(() => store.latestRun(state), /is not named like a stored run/);
+  for (const answer of [issue(), certifier()("check", "--bundle", state)]) {
+    assert.equal(answer.status, 2, answer.stdout + answer.stderr);
+    assert.ok(answer.stderr.includes(`${strange} is not named like a stored run`), answer.stderr);
+  }
 }));
 
 test("no limit removes nothing but still saves the history", () => withState((state) => {
