@@ -9,6 +9,8 @@ const tools = join(import.meta.dirname,"../../skills/growth/thulolab-article/scr
 const url = "https://site.example/basil/";
 const body = '<main><article><h1>Growing basil</h1><p>Water basil when the top of the soil feels dry, and not before.</p><p>If yours keeps dying, you are probably being too kind to it. Wet roots can rot. If the soil is damp, wait until it dries. Choose a bright sill.</p><h2 id="care">More help</h2><a href="/pots/#size">pots</a><a href="/light/">light</a><a href="/herbs/">herbs</a><a href="/soil/">soil</a></article></main>';
 
+const quotation = {id:"feet",quote:"Basil likes warm feet and a dry collar.",attribution:"Garden Book",source:{url:"https://garden.example/book",read:"2026-12-01",passage:"Basil likes warm feet and a dry collar. Keep it off the floor in winter."}};
+
 function fixture(t) {
   let folder, record, readers;
   run({
@@ -51,6 +53,7 @@ function fixture(t) {
   record.rounds = [{text,panel,findings:[],retests:[]},{text,panel:second,findings:[],retests:[]}];
   write("rounds/1.md",article);
   write("rounds/2.md",article);
+  write("quotes.json",{version:1,quotes:[quotation]});
   const finish = (...more) => {
     for (const [file,reading] of Object.entries(readers)) write("readings/" + file,reading);
     write("record.json",record);
@@ -179,4 +182,16 @@ test("a long record may stand in numbered parts, joined in order", t => {
   assert.equal(finish().code,1);
   write("record-rounds-2.json",{rounds:{first:rounds[0]}});
   assert.match(finish().out,/Only a list can continue/);
+});
+
+test("a quotation without a record, or with other words than its source, prevents completion", t => {
+  const {finish,write} = fixture(t);
+  write("quotes.json",{version:1,quotes:[]});
+  assert.match(finish().out,/quotes\.json source: "Basil likes warm feet.*has no record/);
+  write("quotes.json",{version:1,quotes:[{...quotation,source:{...quotation.source,passage:"Basil likes cold feet and a dry collar."}}]});
+  assert.match(finish().out,/quotes\.json feet altered: .*"warm"/);
+  write("quotes.json",{version:1,quotes:[quotation,quotation]});
+  assert.match(finish().out,/each have their own id/);
+  write("quotes.json",{version:1,quotes:[quotation]});
+  assert.equal(finish().code,0);
 });

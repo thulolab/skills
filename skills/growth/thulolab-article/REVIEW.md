@@ -38,7 +38,7 @@ It treats curly and straight quotation marks, all dashes, the ellipsis character
 - **altered**: a word differs from the passage
 - **omission**: a marked cut, or a quotation that stops early, drops a word such as only, not or may. A person reads both and writes `decision` with `by`, `date` and `reason`
 - **attribution**: nothing beside the quotation says whose words they are
-- **source**: no record, address, day or passage
+- **source**: no record, address, day or passage. Quoted words of four or more count as a quotation, also in a block whose last line names the source
 - **copied**: nine words in a row from a source, or from a file given with `--against`, outside a verified quotation
 
 Only a verified, attributed quotation is exempt from the copied-text check. The prose around it is not. Take a disputed finding to the owner. The script cannot tell whether the passage was copied faithfully, so the fact reader opens the source. These results stay out of the site scorecard's Content score.
@@ -117,6 +117,6 @@ Set BUILD to the actual HTML root and URL to the canonical URL. Include the same
 node "$ARTICLE/scripts/finish.mjs" "$WORK" "$BUILD" "$URL"
 ```
 
-Supported optional arguments are --source (repeatable), --pages, --archive, --replaces, --outside-links, --emergency, --links, --max-depth and --home. Use --links only for a documented site floor. With --outside-links it also reads the built page, to see the marks on each outside link ([SOURCES.md](../thulolab-seo/SOURCES.md)). The command checks the round history and current copy, reruns links.py with --review, checks the saved research and runs the studio article verifier. Read every result. Only exit zero plus the final article checks passed line clears these automated checks.
+Supported optional arguments are --source (repeatable), --pages, --archive, --replaces, --outside-links, --emergency, --links, --max-depth and --home. Use --links only for a documented site floor. With --outside-links it also reads the built page, to see the marks on each outside link ([SOURCES.md](../thulolab-seo/SOURCES.md)). The command checks the round history and current copy, reruns links.py with --review, checks the saved research at WORK/search-page.json, checks every quotation against WORK/quotes.json and runs the studio article verifier. Read every result. Only exit zero plus the final article checks passed line clears these automated checks.
 
 Require the project's own checks, browser journeys and source review separately. Follow the studio owner approval rule for readings that go on record. Keep the current status explicit. Verification cannot publish the page or establish that a real visitor finished it.

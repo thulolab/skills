@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-import { mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { checkQuotes } from "./check-quotes.mjs";
 
 const read = path => JSON.parse(readFileSync(path, "utf8"));
 const id = value => typeof value === "string" ? value.trim().toLowerCase() : "";
@@ -104,6 +105,16 @@ export function joinParts(record, folder) {
   return record;
 }
 
+function quotationsIn(folder, article) {
+  const path = join(folder,"quotes.json");
+  const saved = existsSync(path) ? read(path) : {version:1,quotes:[]};
+  const ids = Array.isArray(saved.quotes) ? saved.quotes.map(one => one?.id) : [];
+  requireThat(saved.version === 1 && Array.isArray(saved.quotes) && ids.every(Boolean) && new Set(ids).size === ids.length,"quotes.json needs version 1 and quotes that each have their own id");
+  const {findings} = checkQuotes(article,saved);
+  requireThat(!findings.length,findings.map(one => ["quotes.json",one.quote,one.kind].filter(Boolean).join(" ") + ": " + one.text).join("\n"));
+  return ids.length;
+}
+
 function finish() {
   const [folder, build, url, ...options] = process.argv.slice(2);
   requireThat(folder && build && url, "Usage: finish.mjs work-folder html-root full-url [SEO source options]");
@@ -125,7 +136,9 @@ function finish() {
   checkRounds(record,readings,drafts,readFileSync(draft,"utf8"));
   requireThat(record.search?.experiment?.url === url, "Experiment and build must refer to the same article");
   const research = read(record.search.page);
+  requireThat(realpathSync(record.search.page) === realpathSync(join(folder,"search-page.json")),"Keep the saved search at search-page.json in the work folder");
   requireThat(resolve(research.path) === resolve(draft) && research.country === record.search.country && research.query === record.search.query, "Research belongs to another draft, country or query");
+  quotationsIn(folder,readFileSync(draft,"utf8"));
   const policy = [];
   const used = new Set();
   for (let i=0;i<options.length;i++) {

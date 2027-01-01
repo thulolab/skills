@@ -69,3 +69,17 @@ test("the record must hold the whole quotation, and only that quotation is exemp
   const twice = check(`Mara Lind wrote: "${words}"\n\n${words}`, [quote(words)]);
   assert.ok(kinds(twice).length > 0);
 });
+
+test("a title in the metadata is no quotation, and copied words there are still found", () => {
+  const front = (title) => `---\ntitle: "${title}"\ndescription: "What a limit does to a night of sleep."\n---\n\nA short text.`;
+  assert.deepEqual(check(front("How to sleep longer on work nights"), []), []);
+  assert.deepEqual(kinds(checkQuotes(front("We followed forty people for a month. Those who set a limit slept"), { version: 1, quotes: [] }, { against: [["the study", PASSAGE]] }).findings), ["copied"]);
+});
+
+test("the last line of a block quotation names its source", () => {
+  const words = "The rest slept as before, and nobody was asked why that happened to them.";
+  assert.deepEqual(check(`> ${words}\n>\n> Mara Lind, 2026`, [quote(words)]), []);
+  assert.deepEqual(kinds(check(`> ${words}\n>\n> Somebody else`, [quote(words)])), ["attribution", "copied"]);
+  const two = "Those who set a limit slept twenty minutes longer, but only on work nights. The rest slept as before, and nobody was asked why that happened to them.";
+  assert.deepEqual(check(`Mara Lind wrote:\n\n> Those who set a limit slept twenty minutes longer, but only on work nights.\n>\n> ${words}`, [quote(two)]), []);
+});
