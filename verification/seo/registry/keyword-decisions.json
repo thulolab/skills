@@ -187,5 +187,12 @@
       "mutation": "sound-record-refused"
     }
   ],
-  "syncCommit": "93e5996"
+  "syncCommit": "3548d3e5148bd4b1e855c14c7b7b3b87b86413c1",
+  "sourceDigest": "1976207b4bd2e62313666dda9c357470290d412cea89be01a09403e544760894",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record every source and results page states its own bill, the results page behind a new page must come from a search for its own question or phrase, and one yes pays once across records. The specification, the lemmas and the broken variants follow these rules. I read the policy, the lemmas, every broken variant and the readers, and one lemma accepts a complete example, so the rules can be met. The two covered functions that count demand and match phrases did not change. Read again after that: a judgement must now be as late as every results page and the list of our pages, not only the sources. The rule, a lemma, two broken variants and the reader say the same."
+  }
 }
