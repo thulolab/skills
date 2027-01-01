@@ -32,14 +32,14 @@ const fixture = (t) => {
   return dir;
 };
 const rows = (change) => (dir) => edit(join(dir, "results.json"), (results) => change(results.answers, results));
-const common = [];
+const common = ["--panel", "2"];
 
 const check = async (t, cases) => {
   for (const [name, change, code, pattern, args = []] of cases) {
     await t.test(name, (t) => {
       const dir = fixture(t);
       change(dir);
-      const result = run(dir, ...common, ...args.map((arg) => arg.replace("DIR", dir)));
+      const result = run(dir, ...(args[0] === "FULL" ? [] : common), ...args.filter((arg) => arg !== "FULL").map((arg) => arg.replace("DIR", dir)));
       assert.equal(result.code, code, result.out);
       assert.match(result.out, pattern);
     });
@@ -70,4 +70,27 @@ test("check-answers reads every score", (t) => check(t, [
   ["catches scores of another prompt", rows((list) => { list[0].prompt = "best torch app"; }), 1, /claude\/p01: was scored from another prompt/],
   ["prints the totals with what could not be observed", rows((list) => { list[0].label = "mentioned"; list[0].recommended = []; }), 0, /claude, 1 unbranded: retrieved 0\/0 and 1 unknown, cited 0\/1, named 1\/1, recommended 0\/1\n[\s\S]*claude, 1 branded: .*recommended 1\/1/],
   ["reads the results file that belongs to the answers folder", (dir) => { renameSync(join(dir, "answers"), join(dir, "answers-2027-01-05")); write(join(dir, "results-answers-2027-01-05.json"), { brand: "Lamp", answers: [] }); }, 1, /results-answers-2027-01-05.json: claude\/p01 is not scored/, ["--answers", "answers-2027-01-05"]],
+]));
+
+const since = (text) => (dir) => write(join(dir, "before.md"), text);
+const BEFORE = ["--since", "DIR/before.md"];
+
+test("check-answers reads the whole panel", (t) => check(t, [
+  ["catches a panel of two prompts", () => {}, 1, /the panel has 1 unbranded prompts, it needs 35 to 90/, ["FULL"]],
+  ["catches a panel of another size than the one named", () => {}, 1, /holds 2 prompts and --panel says 3/, ["--panel", "3"]],
+  ["refuses a panel size that is not a number", () => {}, 2, /--panel few is not a whole number/, ["--panel", "few"]],
+  ["catches a prompt asked twice", (dir) => write(join(dir, "prompts.md"), TABLE.replace("what is Lamp", "best lamp app")), 1, /b01 asks the same as p01/],
+  ["catches a missing prompt file", (dir) => rmSync(join(dir, "prompts.md")), 1, /prompts.md: cannot be read: ENOENT/],
+  ["catches a row it cannot read", (dir) => write(join(dir, "prompts.md"), `${TABLE}| q07 | lamp for a desk | best | buyer | en |\n`), 1, /the row "q07" was not read/],
+  ["leaves another table in the file alone", (dir) => write(join(dir, "prompts.md"), `${TABLE}\n| engine | note |\n|---|---|\n| claude | fine |\n`), 0, /answers ok/],
+  ["catches a prompt dropped since the last run", since(`${TABLE}| p02 | lamp for a desk | best | buyer | en |\n`), 1, /p02 was asked last time and is gone/, BEFORE],
+  ["catches a prompt added since the last run", since(TABLE.replace(/\| b01.*\n/, "")), 1, /b01 is new since the last run/, BEFORE],
+  ["accepts a dropped prompt with a note, and says so", (dir) => { since(`${TABLE}| p02 | lamp for a desk | best | buyer | en |\n`)(dir); write(join(dir, "prompts.md"), `${TABLE}\n- p02: we left that market\n`); }, 0, /2 prompts compared word for word, 1 dropped or added with a note/, BEFORE],
+  ["catches a last run that holds no prompts", since("# Prompts\n"), 1, /before.md: 0 prompts found, so nothing was compared/, BEFORE],
+  ["catches a last run that is not there", () => {}, 1, /before.md: cannot be read: ENOENT/, BEFORE],
+  ["catches a run compared with itself", () => {}, 1, /is this run's own prompts.md/, ["--since", "DIR/prompts.md"]],
+  ["says when no earlier run was compared", () => {}, 0, /not compared with an earlier run/],
+  ["catches an answer file nobody asked for", (dir) => write(join(dir, "answers/claude/p09.md"), answer("p01")), 1, /claude\/p09.md: was not read/],
+  ["catches an answer saved as another kind of file", (dir) => write(join(dir, "answers/claude/p01.txt"), answer("p01")), 1, /claude\/p01.txt: was not read/],
+  ["catches a run in which no engine answered", (dir) => { for (const id of ["p01", "b01"]) rmSync(join(dir, `answers/claude/${id}.md`)); write(join(dir, "answers/claude/not-run.md"), "- p01: signed out\n- b01: signed out\n"); rows((list) => list.splice(0))(dir); }, 1, /0 answers were saved, so nothing was checked/],
 ]));

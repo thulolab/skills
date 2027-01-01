@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
 import { captureProblems, fileText, review } from "./scorecard/answers-read.mjs";
-import { panelDigest, readPrompts } from "./scorecard/prompts.mjs";
+import { panelDigest, panelProblems, readPrompts } from "./scorecard/prompts.mjs";
 import { InvalidData, readJson } from "./scorecard/util.mjs";
 
 const { values, positionals } = parseArgs({
@@ -12,12 +12,18 @@ const { values, positionals } = parseArgs({
     answers: { type: "string", default: "answers" },
     results: { type: "string" },
     since: { type: "string" },
+    panel: { type: "string" },
   },
 });
 
 const root = positionals[0];
 if (!root) {
-  console.error("usage: check-answers.mjs aeo [--answers answers-2027-01-05] [--results results.json] [--since aeo-old/prompts.md]");
+  console.error("usage: check-answers.mjs aeo [--answers answers-2027-01-05] [--results results.json] [--since aeo-old/prompts.md] [--panel 12]");
+  process.exit(2);
+}
+
+if (values.panel && !/^[1-9]\d*$/.test(values.panel)) {
+  console.error(`--panel ${values.panel} is not a whole number of prompts`);
   process.exit(2);
 }
 
@@ -31,25 +37,52 @@ const attempt = (where, read) => {
   }
 };
 
-const prompts = readPrompts(join(root, "prompts.md"), fail);
+const ROW = /^[pb]\d+$/;
+const promptsIn = (path, where) => {
+  let text;
+  try { text = readFileSync(path, "utf8"); } catch (error) { fail(where, `cannot be read: ${error.code}`); return new Map(); }
+  for (const table of text.split(/\n(?![ \t]*\|)/)) {
+    const first = table.split("\n").filter((line) => line.trim().startsWith("|")).map((line) => line.trim().slice(1).split("|")[0].trim());
+    if (!first.some((cell) => cell === "id" || ROW.test(cell))) continue;
+    for (const cell of first) if (cell !== "id" && !ROW.test(cell) && !/^:?-+:?$/.test(cell)) fail(where, `the row ${JSON.stringify(cell)} was not read. An id is p or b and a number, such as p07`);
+  }
+  return readPrompts(path, (_, message) => fail(where, message));
+};
+const reasonsIn = (text) => new Map(text.split("\n").map((line) => line.match(/^[-*]?\s*([pb]\d+)\s*:\s*(\S.*)$/)).filter(Boolean).map((match) => [match[1], match[2]]));
+
+const promptsFile = join(root, "prompts.md");
+const prompts = promptsIn(promptsFile, "prompts.md");
 if (!prompts.size) fail("prompts.md", "0 prompts found, so nothing was checked");
 for (const [id, row] of prompts) {
   const needed = id.startsWith("b") ? ["prompt"] : ["prompt", "type", "words", "lang"];
   for (const name of needed) if (!row[name]) fail("prompts.md", `${id} has no ${name}`);
 }
+const branded = [...prompts.keys()].filter((id) => id.startsWith("b")).length;
+const panel = values.panel ? { unbranded: [0, prompts.size], branded } : { unbranded: [35, 90], branded: 5 };
+if (values.panel && prompts.size !== Number(values.panel)) fail("prompts.md", `holds ${prompts.size} prompts and --panel says ${values.panel}`);
+for (const problem of panelProblems(prompts, { language: "en", answers: { panel, buyers: [], competitors: [] } })) fail("prompts.md", problem);
 
-if (values.since) {
-  for (const [id, row] of readPrompts(values.since, fail)) {
-    if (prompts.has(id) && prompts.get(id).prompt !== row.prompt) fail("prompts.md", `${id} was reworded since the last run, so the two runs do not compare`);
-  }
+const notes = ["whether a discovery prompt names the brand was not checked here"];
+if (!values.since) notes.push("not compared with an earlier run: no --since was given");
+else if (existsSync(values.since) && existsSync(promptsFile) && realpathSync(values.since) === realpathSync(promptsFile)) fail(values.since, "is this run's own prompts.md, so nothing was compared");
+else {
+  const before = promptsIn(values.since, values.since);
+  if (!before.size) fail(values.since, "0 prompts found, so nothing was compared");
+  const noted = reasonsIn(existsSync(promptsFile) ? readFileSync(promptsFile, "utf8") : "");
+  const gone = [...before.keys()].filter((id) => !prompts.has(id)), fresh = before.size ? [...prompts.keys()].filter((id) => !before.has(id)) : [];
+  for (const [id, row] of before) if (prompts.has(id) && prompts.get(id).prompt !== row.prompt) fail("prompts.md", `${id} was reworded since the last run, so the two runs do not compare`);
+  for (const id of gone) if (!noted.has(id)) fail("prompts.md", `${id} was asked last time and is gone. Ask it again, or add the line "- ${id}: <reason>"`);
+  for (const id of fresh) if (!noted.has(id)) fail("prompts.md", `${id} is new since the last run. Take it out, or add the line "- ${id}: <reason>"`);
+  notes.push(`${before.size - gone.length} prompts compared word for word, ${gone.length + fresh.length} dropped or added with a note`);
 }
 
 const folder = join(root, values.answers);
-const engines = existsSync(folder) ? readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort() : [];
-if (!engines.length) fail(values.answers, "no engine folders, so no answers were checked");
+const folders = existsSync(folder) ? readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name) : [];
 
 const auditFile = join(folder, "audit.json");
 const audit = existsSync(auditFile) ? attempt("audit.json", () => readJson(auditFile, "audit.json")) : null;
+const engines = [...new Set([...folders, ...[...(audit?.captures ?? []), ...(audit?.missing ?? [])].map((entry) => entry.engine)])].sort();
+if (!engines.length) fail(values.answers, "no engine folders, so no answers were checked");
 const captureOf = new Map((audit?.captures ?? []).map((c) => [c.file, c.id]));
 const excused = new Map((audit?.missing ?? []).filter((m) => m.sample === 1).map((m) => [`${m.engine}/${m.prompt}`, m.reason]));
 if (audit) {
@@ -61,9 +94,11 @@ const counts = {};
 const saved = new Map();
 for (const engine of engines) {
   const skippedFile = join(folder, engine, "not-run.md");
-  const skipped = new Map(
-    (existsSync(skippedFile) ? readFileSync(skippedFile, "utf8") : "").split("\n").map((line) => line.match(/^[-*]?\s*([pb]\d+)\s*:\s*(\S.*)$/)).filter(Boolean).map((match) => [match[1], match[2]])
-  );
+  const skipped = reasonsIn(existsSync(skippedFile) ? readFileSync(skippedFile, "utf8") : "");
+  for (const name of existsSync(join(folder, engine)) ? readdirSync(join(folder, engine)) : []) {
+    const known = name.startsWith(".") || name === "not-run.md" || captureOf.has(`${engine}/${name}`) || (name.endsWith(".md") && prompts.has(name.slice(0, -3)));
+    if (!known) fail(`${engine}/${name}`, "was not read: no prompt in prompts.md has this name. An answer is saved as <id>.md");
+  }
   counts[engine] = 0;
   const texts = new Map();
   for (const id of prompts.keys()) {
@@ -85,6 +120,8 @@ for (const engine of engines) {
     texts.set(body, id);
   }
 }
+
+if (engines.length && !saved.size) fail(values.answers, "0 answers were saved, so nothing was checked");
 
 const MEASURES = ["retrieved", "cited", "named", "recommended"];
 const yes = (value) => (value ? "yes" : "no");
@@ -146,4 +183,5 @@ for (const engine of engines) for (const [kind, letter] of [["unbranded", "p"], 
   const list = scores.filter((row) => row.engine === engine && row.id.startsWith(letter));
   if (list.length) console.log(`${engine}, ${list.length} ${kind}: ${totals(list)}`);
 }
+for (const note of notes) console.log(note);
 console.log(`answers ok: ${prompts.size} prompts, ${engines.map((engine) => `${engine} ${counts[engine]}`).join(", ")}`);
