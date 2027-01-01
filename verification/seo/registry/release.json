@@ -38,7 +38,7 @@
         "reviewGate",
         "lastWaiting"
       ],
-      "confirmed": "0bdb977a398a34d7af19b93bef3cae5b649ac05cd0ee17718298fb10fbd2e0c3"
+      "confirmed": "0a5b2de7a4784a0106d301b0057d554b131ada39de2878307a8c4832b68ece3f"
     },
     {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/release-pace.ts",
@@ -47,19 +47,22 @@
         "nextLine",
         "fullDays",
         "fullWeeks"
-      ]
+      ],
+      "confirmed": "2408ac8e03b8299634a3fe22f4b8f37eb157f4273051da9e0292afaa5869e853"
     },
     {
       "file": "skills/growth/thulolab-website/assets/kit/site/lib/text-digest.ts",
       "symbols": [
         "textDigest"
-      ]
+      ],
+      "confirmed": "bc7ca966829e90560938b78d5c1c1b92c10f08f52602ac6eadfa1d333c4075ec"
     },
     {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/release-record.ts",
       "symbols": [
         "releaseFiles"
-      ]
+      ],
+      "confirmed": "3ac8ee6e229cf58d04b4cb77352b577852daefbb1b02933b0b6ca8fb0a4ddcdd"
     }
   ],
   "mutations": "mutations/release.json",
@@ -170,5 +173,12 @@
       "mutation": "an-older-review-counts"
     }
   ],
-  "syncCommit": "3dd5a8c"
+  "syncCommit": "e5fa02ec9ab1011981e656664422a5722609d496",
+  "sourceDigest": "c9b1f96a520d1d1b8a344d78d5228b07d0c791499a760ab75cfe6206531ccd89",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "The specification and the proofs were read whole, because the recorded commit does not hold them. Since then a review counts only for the exact text that was read, and five properties were added on the day a page really goes live, the recorded days and the daily and weekly limits. The decisions in the kit were compared with each rule, and the days, recorded lines and full weeks agree. The proof run verified 38 items with no error, and the comparison passed with each of its 19 planted faults noticed. Read again after that: the day of the certificate comes from one shared function that gives the same day as before, and no rule changed."
+  }
 }
