@@ -53,13 +53,14 @@ Workers Builds, preview namespaces, proving a production build and the shared cr
 
 1. Send after the page is live, from a job that starts once the production build is done. A `check_run` event from another app does not start a workflow. Observed: 146 runs were skipped and nothing was ever sent, with no red mark anywhere.
 2. Send from a short daily GitHub job (about a minute, no checkout). IndexNow refused Cloudflare's shared addresses with HTTP 429.
-3. Read the live sitemap and send only URLs whose `lastmod` is that day. A page released by date is not a commit, so a git diff misses it.
+3. Read the live sitemap and send only URLs whose `lastmod` is that day: `node scripts/indexnow.ts --released-today --record <file>`. A page released by date is not a commit, so a git diff misses it.
 4. At most 20 URLs a request, a few seconds apart, each URL once. Bing flags large submissions as batch mode.
-5. Try `https://api.indexnow.org/indexnow`, then `https://www.bing.com/indexnow`. Fail the job when both refuse.
+5. Try `https://api.indexnow.org/indexnow`, then `https://www.bing.com/indexnow`. When both refuse, or the sitemap cannot be read, the script exits 1 and the job must fail.
 6. Set your own User-Agent. Cloudflare answered 403 to Python's default.
-7. A whole-site send is a one-off backfill at most: run it with `--dry-run`, read the count, get the owner's yes.
+7. The record (`seo/indexnow.json` unless `--record` names another file) holds each URL accepted and each one still waiting. The next run sends the waiting ones again and skips a change already accepted, unless you pass `--again`. Keep the file between runs, in the job's cache or in git. Without it a refused URL is lost.
+8. A whole-site send is a one-off backfill at most: run it with `--dry-run`, read the count, get the owner's yes.
 
-Done when the job's log shows the day's URLs and a 200 or 202, not just a green tick.
+Done when the job's log shows the day's URLs and a 200 or 202, and `waiting` in the record is empty.
 
 ## Bing
 

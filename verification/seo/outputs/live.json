@@ -44,11 +44,11 @@
     {
       "id": "live.indexnow",
       "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/indexnow.ts", "entry": "async function send"},
-      "writes": ["addresses sent to IndexNow, and the log"],
+      "writes": ["addresses sent to IndexNow, seo/indexnow.json and the log"],
       "consumers": ["Bing and other IndexNow engines", "site owner"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "each changed address is sent once and a refusal fails the job", "class": "UNKNOWN", "target": "CERTIFIED"},
+        {"promise": "each changed address is sent once, a refusal fails the job and waits for the next run", "class": "TESTED", "target": "CERTIFIED"},
         {"promise": "the endpoint accepted it", "class": "EVIDENCED"}
       ],
       "trusted": ["the IndexNow endpoints"],
