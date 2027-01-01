@@ -2,6 +2,14 @@
 
 What the gate asserts, by rule id. Numbers are house defaults; ids match the studio's sites, so a failure message leads here.
 
+Passing a rule is no promise of a better ranking. When somebody asks for the reason:
+
+- **One h1** gives readers and screen readers one clear title. Google says their order does not matter to it and names no right number.
+- **Short addresses** are for people. Google says words in the address have hardly any effect, so never move a live page to add a keyword.
+- **The Questions section** is for readers. Google shows no rich result for FAQ markup since 7 May 2026 and needs no markup for its AI answers. Other markup makes a page eligible for the rich results that remain, and promises nothing more.
+
+Read 2027-01-01: [starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide), [changes](https://developers.google.com/search/updates), [AI optimization](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
+
 ## Source text (runs on the staged file)
 
 | Rule | Holds |

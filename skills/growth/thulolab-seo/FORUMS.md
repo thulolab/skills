@@ -1,6 +1,6 @@
 # What people say to each other
 
-People also ask shows a question after Google has tidied it. A forum shows the same person at midnight, with the part they are ashamed of still in it: "I've never fasted and I don't want to". That second half is what the pages that rank leave out. Read it before choosing the parts.
+People also ask shows a question after Google has tidied it. A forum shows the same person at midnight, with the part they are ashamed of still in it. Somebody asks how to begin and admits they would rather not. That second half is what the pages that rank leave out. Read it before choosing the parts.
 
 ## Search
 
@@ -8,7 +8,7 @@ Add `&udm=18` to a Google search and it shows only forums and discussions:
 
 `https://www.google.com/search?q=...&hl=<language>&gl=<country>&pws=0&udm=18`
 
-One search is not enough. Make at least five, each a different way of being in trouble. From [Google's own list](https://support.google.com/websearch/answer/2466433), read December 2026:
+One search is not enough. Make at least five, each a different way of being in trouble. From [Google's own list](https://support.google.com/websearch/answer/2466433), read 2027-01-01:
 
 | Type | To find | For example |
 |---|---|---|

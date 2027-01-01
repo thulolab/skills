@@ -15,6 +15,8 @@ Thresholds here are house defaults from two studio sites, dated December 2026. L
 |---|---|
 | "How is the site doing?", a weekly report, what to fix first, linking domains, branded demand | [SCORECARD.md](SCORECARD.md) |
 | Pages left Google's index, clicks collapsed, or a page is not indexed yet | [INDEX-LOSS.md](INDEX-LOSS.md) before any advice to wait |
+| Allow or refuse AI crawlers, or read a Cloudflare bot setting | [Who may crawl](SEARCH.md#who-may-crawl) |
+| Google Business Profile or Google reviews | Only for a business that meets customers in person, so an app alone has no place there ([eligibility](https://support.google.com/business/answer/13763036), read 2027-01-01). Where one does, ask every customer and never only the happy ones, and offer nothing for it ([policy](https://support.google.com/contributionpolicy/answer/7400114), read 2027-01-01) |
 | Google rankings changed, a Google citation is missing or wrong, or preview settings need review | [SEARCH.md](SEARCH.md) |
 | How much traffic came from Google AI Overviews and AI Mode? | [SCORECARD.md](SCORECARD.md#read-the-numbers). Report the subset once. |
 | Does an assistant cite, name or recommend us? Is its answer accurate? | [AEO.md](AEO.md). Check recorded answers first. |
@@ -24,6 +26,8 @@ Thresholds here are house defaults from two studio sites, dated December 2026. L
 | Plan upcoming demand, research keywords or schedule seasonal content | [FORECAST.md](FORECAST.md), then [COVERAGE.md](COVERAGE.md) |
 | "Do our pages cover our keywords?" | [COVERAGE.md](COVERAGE.md) |
 | Rivals get more search traffic, or rank for phrases we do not | [COVERAGE.md](COVERAGE.md#what-rivals-get-that-we-do-not) |
+| A landing page for people ready to buy, or a page that compares us with rivals | [The purchase decision](COVERAGE.md#when-the-searcher-is-ready-to-buy), then [the brief](CONTENT.md#record-the-page) |
+| A paid place in a list, a sponsor or outreach | [GUERRILLA.md](GUERRILLA.md#select-one-tactic) |
 | Pay for a keyword or rival lookup | [A certified quote first](COVERAGE.md#quote-a-paid-lookup) |
 | Write or edit a guide, review its voice or audit internal links | [Article](../thulolab-article/SKILL.md#which-skill-leads) leads. Use [ARTICLE.md](ARTICLE.md) for search evidence. |
 | Add true stories, case studies or research, or decide `nofollow` for an outside link | [SOURCES.md](SOURCES.md) |

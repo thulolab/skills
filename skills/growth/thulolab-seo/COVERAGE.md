@@ -78,7 +78,17 @@ A source and a results page in `sources.json`, beside `quotes`:
 Use it for phrases that return every year and questions the last 28 days miss. Export each whole month by itself, as its own source. A window is 28 days or 1 to 12 whole months.
 
 - `recurring` takes readings in three separate whole months with the same search type and filters.
-- Search Console hides rare queries and cuts long lists. A phrase missing from an export is unknown, not absent. The record refuses "no page" from an export that is cut, filtered, hides queries or does not link them to pages.
+- Search Console leaves out rare queries and shows at most 1,000 rows ([data limits](https://support.google.com/webmasters/answer/96568), read 2027-01-01). A phrase missing from an export is unknown, not absent. The record refuses "no page" from an export that is cut, filtered, hides queries or does not link them to pages.
+
+## When the searcher is ready to buy
+
+A price, a named feature or "app for ..." is a search close to a purchase. It goes through the same table, and the answer is usually a page we have.
+
+Example: "meal planner with shared grocery list". The feature page exists and never shows the shared list. That is `improve-existing`: show two phones on one list, name the platforms, count store visits from that page, review after 28 days. A second page for "shared shopping list planner" would say the same thing twice.
+
+- A new page needs something the product does today that no page of ours says. Its [brief](CONTENT.md#record-the-page) is refused without a released capability, a next step and a measure.
+- Measure one action you may already count. New tracking waits for the owner's yes. Nobody counted it means unknown: never fill in installs, sales or a rate.
+- Useful and selling are two findings. The judge of the brief answers the first, the review the second. That pages for such searches sell more is unknown until then.
 
 ## What rivals get that we do not
 
@@ -91,7 +101,7 @@ Adds one more source to step 1. Use the rows the owner already has first.
 
 ### Quote a paid lookup
 
-Write `quote.json` in a folder of its own. Money is in whole millionths of a dollar, so $0.012 is 12000. `total` is the most the lookup can cost: `calls`, times the price of a call plus that of every row. `rows` is the limit for one call.
+Write `quote.json` in a folder of its own. Money is in whole millionths of a dollar, so 12000 is 1.2 US cents. `total` is the most the lookup can cost: `calls`, times the price of a call plus that of every row. `rows` is the limit for one call.
 
 ```json
 { "provider": "DataForSEO", "lookup": "ranked keywords", "targets": ["rival.example"], "country": "us", "language": "en",
@@ -117,8 +127,6 @@ Done when it exits 0. It refuses a dropped phrase, a decision the table does not
 
 A new product page or tool goes on to [its brief](CONTENT.md#record-the-page), a new article to [thulolab-article](../thulolab-article/SKILL.md).
 
-## Rules
+## Languages
 
-- **Titles** change only by the [title rule](GUERRILLA.md#find-an-opening). Correct a misleading or inaccurate title regardless of performance.
-- One page per intent. Two pages quoting the same material for one search compete.
-- Research each language on its own. Observed: a page on the exact question can reach page one quickly in a less contested language.
+Research each language on its own. Observed: a page on the exact question can reach page one quickly in a less contested language.

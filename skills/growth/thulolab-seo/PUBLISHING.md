@@ -38,7 +38,7 @@ Hide a page before deleting it. Hidden pages stay online for shared links, pins 
 1. Take each page's age from the day it went live, not from the first day of the report. A page under four weeks old is too new to judge.
 2. Check visits as well as search views. Pages with no search views can still be opened from social posts.
 3. Inspect the page and keep the reading, so that the next [index comparison](INDEX-LOSS.md) does not take your own removal for a loss. List it there as removed. Then list the page with its reason in `noindexPages` (`thulolab-website`, CONFIG.md). The same list has to drive the robots tag, the sitemap and the hreflang links: a hidden page names no translation and no page names a hidden one.
-4. Redirect only when another page answers the same need. Google treats a redirect to an unrelated page as a missing page.
+4. Redirect only when another page answers the same need. Google may treat many redirects to one unrelated page, such as the home page, as missing pages ([site moves](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes), read 2027-01-01).
 5. Write down the date and the weekly search views, and compare four weeks later. Google has to visit each page again before it goes.
 
 Low traffic alone does not prove low quality, and removing pages may not bring a site back. Tell the owner so before they choose.
@@ -52,9 +52,9 @@ Workers Builds, preview namespaces, proving a production build and the shared cr
 **IndexNow** tells Bing and others that a page changed.
 
 1. Send after the page is live, from a job that starts once the production build is done. A `check_run` event from another app does not start a workflow. Observed: 146 runs were skipped and nothing was ever sent, with no red mark anywhere.
-2. Send from a short daily GitHub job (about a minute, no checkout). IndexNow refused Cloudflare's shared addresses with HTTP 429.
+2. Send from a short daily GitHub job (about a minute, no checkout). Observed in 2026: IndexNow refused Cloudflare's shared addresses with HTTP 429.
 3. Read the live sitemap and send only URLs whose `lastmod` is that day: `node scripts/indexnow.ts --released-today --record <file>`. A page released by date is not a commit, so a git diff misses it.
-4. At most 20 URLs a request, a few seconds apart, each URL once. Bing flags large submissions as batch mode.
+4. At most 20 URLs a request (house default), a few seconds apart, each URL once. Bing asks to avoid batches ([guidelines](https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a), read 2027-01-01).
 5. Try `https://api.indexnow.org/indexnow`, then `https://www.bing.com/indexnow`. When both refuse, or the sitemap cannot be read, the script exits 1 and the job must fail.
 6. Set your own User-Agent. Cloudflare answered 403 to Python's default.
 7. The record (`seo/indexnow.json` unless `--record` names another file) holds each URL accepted and each one still waiting. The next run sends the waiting ones again and skips a change already accepted, unless you pass `--again`. Keep the file between runs, in the job's cache or in git. Without it a refused URL is lost.
@@ -64,7 +64,7 @@ Done when the job's log shows the day's URLs and a 200 or 202, and `waiting` in 
 
 ## Bing
 
-ChatGPT search and Copilot lean on Bing's index, and a page Bing never crawled cannot be returned there.
+Copilot answers from Bing's index ([guidelines](https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a), read 2027-01-01). ChatGPT search sometimes asks outside search providers and lists Microsoft's privacy statement among theirs ([OpenAI](https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt), read 2027-01-01). How much it takes from Bing is unknown. So a page Bing never crawled may be missing from both.
 
 - Report crawl state per sitemap URL with the Webmaster API's `GetUrlInfo`, about 3 seconds apart. Fast calls get throttled, and a throttled empty answer looks like "never crawled". Trust an answer only when it names the URL asked about, and "never crawled" only when a second answer agrees.
 - Save each answer as it arrives so the run can resume, and stop after a few refusals in a row.

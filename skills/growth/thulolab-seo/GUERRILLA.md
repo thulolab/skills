@@ -28,7 +28,15 @@ Before acting on the list, save it as `opportunities.json` beside both exports a
 | title | only with a [certified title test](#open-a-title-test); keep the body unchanged | clicks and CTR on the same queries |
 | new-intent | a [certified keyword decision](COVERAGE.md#the-decision) that no page serves the task, then link it from its hub | indexing, impressions |
 
-Outreach is a complete, useful reply that states who we are, kept as a draft until the owner says send. Paid links, link swaps, bulk comments and doorway pages are out: [spam policies](https://developers.google.com/search/docs/essentials/spam-policies).
+Outreach is a complete, useful reply that states who we are, kept as a draft until the owner says send. Links bought or swapped for ranking, bulk comments and doorway pages are out ([spam policies](https://developers.google.com/search/docs/essentials/spam-policies), read 2027-01-01).
+
+**A paid mention**, such as a place in somebody's "best apps" list, is an advert:
+
+- The owner's yes names the site, the amount and the label the reader will see. A link in it carries `rel="sponsored"` or `nofollow`. Open the page after it is out and check both.
+- Decline to pay for a higher place, or for a mention that hides the payment.
+- Google says that seeking mentions that are not genuine helps less than it seems ([AI optimization](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), read 2027-01-01). Whether it will punish paid places is unknown, so predict nothing.
+
+No script checks another site's page. This stays the owner's judgement.
 
 ## Open a title test
 

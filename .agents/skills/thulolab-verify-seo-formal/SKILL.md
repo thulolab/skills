@@ -54,6 +54,14 @@ A `run-store`, `lock`, `budget` or `schedule` property backed by a lemma holds a
 - **`is not registered`** or **`now has`**: a script gained an output. Describe the output first, then correct the count.
 - The scan reads the code and cannot see a write reached through a computed name. List such an output by hand.
 
+## What others say
+
+Nothing proves a claim about Google, Bing or Cloudflare. `verification/seo/guidance/claims.json` lists the 41 claims that were checked, each EVIDENCED or UNKNOWN, with its limit and the page or test that holds it. `sources.json` has the address and the day each source was read. `node --test scripts/tests/seo-guidance-regressions.test.mjs` fails when a page brings a refused claim back, or states something from outside without the day it was read.
+
+- To change a page's claim, open the source again, then change the page, the claim and both dates. A source that will not open supports nothing.
+- It finds the refused wording and near variants. Another wording of the same claim gets through, so read a new external claim against the list.
+- It finds a link or a price without a date. A bare "Google says" without a link gets through. `pending` names pages that still have undated links.
+
 ## Read the result
 
 - **`verified, 0 errors`, then `shipped checker matches`**: the proof holds and the installed checker came from it.

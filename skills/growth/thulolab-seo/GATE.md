@@ -51,7 +51,7 @@ Each entry holds `checked` (date), `by` and `note` (where the result is). A miss
 | 35 days | keyword-research | keywords, intent, results pages, rivals, questions ([COVERAGE.md](COVERAGE.md)) |
 | | backlinks | new and lost links, referring domains, anchors, spam |
 | | search-console | Google and Bing: sitemap accepted, coverage, crawled or discovered but not indexed, chosen canonicals, crawl errors, manual actions, security, rich results, inspection of new pages |
-| | field-performance | Core Web Vitals field data, PageSpeed and Lighthouse on one page per template |
+| | field-performance | Core Web Vitals field data, PageSpeed and Lighthouse on one page per template. Good on all three is enough: no source says that a higher score ranks better ([page experience](https://developers.google.com/search/docs/appearance/page-experience), read 2027-01-01) |
 | | live-crawl | the live crawl in [LIVE.md](LIVE.md) |
 | | analytics-reporting | traffic, conversions, impressions, clicks, position, landing pages, devices, countries |
 | | ai-visibility | the re-ask in [AEO.md](AEO.md) |

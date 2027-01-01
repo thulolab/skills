@@ -20,7 +20,7 @@ The build passing says nothing about what visitors and crawlers receive.
    | The owner wants | Pass |
    |---|---|
    | one crawler refused | `--blocked <name>` |
-   | search kept, AI training declined (what Cloudflare writes for Training: Disallow) | `--training declined` |
+   | search kept, AI training declined ([Cloudflare](SEARCH.md#who-may-crawl) writes it for Training: Disallow) | `--training declined` |
 
    The run also asks for robots.txt and the changed pages under each allowed crawler's name, on this site only. A refusal fails: the edge stops that crawler, or stops strangers who use its name. Read its verified requests in the CDN's security log, or run the live test in URL Inspection, and pass `--edge-read <name>` only after you saw it get in.
 
@@ -40,23 +40,7 @@ node scripts/seo-crawl.ts --workers-dev <account> --out marketing/metrics/crawl.
 
 Pass the owner's crawler policy to it as above, with `--training declined` or `--blocked <name>`. Without `--workers-dev`, the name before `.workers.dev` in the Cloudflare dashboard, it says that the preview host was not checked. It fails on a sitemap part it could not read and on a crawl that `--limit` cut short, because neither is a whole crawl. `node scripts/check-live-indexing.ts --every 1` is the quick check that no sitemap page is closed to search.
 
-| Check | Passes when |
-|---|---|
-| robots.txt | allows Googlebot, Bingbot, GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended, Applebot and CCBot, or the owner's written policy says otherwise; names the sitemap |
-| Sitemap | equals the set of indexable pages found, no duplicates |
-| Noindex | only on the allow-list |
-| Canonical | each page names itself |
-| http and www | one hop to the canonical host |
-| Redirects | no chains, and no internal link that points at a redirect |
-| Broken links | none |
-| 404 | an invented path answers 404, not 200 |
-| Orphans | every page has an internal link |
-| Raw HTML | main text present without JavaScript |
-| Images | the first image is not lazy-loaded; width and height set |
-| JSON-LD | matches visible text |
-| Mobile | same text as desktop |
-| Preview hosts | workers.dev and preview addresses closed or noindex |
-| Status and speed | no server errors; one page per template in PageSpeed |
+It names every address that breaks a rule on robots, sitemap, noindex, canonicals, redirects, broken links, the 404 page, orphans, text without JavaScript, images, JSON-LD, the mobile copy or an open preview host. By hand, put one page of each template through PageSpeed.
 
 A request that carries Googlebot's name from your machine is not proof of what the real Googlebot gets, because a CDN checks the real one by its address. That is why `verify-live.mjs` ends with `edge UNKNOWN`. Read crawler hits in the CDN logs or Clarity before you say that a crawler gets in.
 
@@ -66,7 +50,7 @@ For a ranking loss or an AI visibility discrepancy, follow [SEARCH.md](SEARCH.md
 
 First ask whether the site is losing pages: compare this sample with the last one in [INDEX-LOSS.md](INDEX-LOSS.md). A page that was indexed before and is not now is never told to wait. The rows below for pages outside the index are for a page that the comparison marks `wait` or `fix-page`.
 
-URL Inspection on the home pages, hubs, the top 20 pages by impressions and 20 random ones. The quota is about 2,000 a day per property; a few hundred is enough. Record coverage state, Google's canonical against ours, and last crawl date.
+URL Inspection on the home pages, hubs, the top 20 pages by impressions and 20 random ones. The limit is 2,000 a day for each site ([usage limits](https://developers.google.com/webmaster-tools/limits), read 2027-01-01); a few hundred is enough. Record coverage state, Google's canonical against ours, and last crawl date.
 
 | State | Next step |
 |---|---|
@@ -75,7 +59,7 @@ URL Inspection on the home pages, hubs, the top 20 pages by impressions and 20 r
 | Crawled, not indexed | the page itself: thin, close to another page, or no demand. Improve or merge |
 | Different canonical chosen | two pages answer one search: merge or separate them |
 | Indexed, no impressions | wording and demand ([COVERAGE.md](COVERAGE.md)) |
-| Indexed, impressions, no clicks | the title rule in COVERAGE.md |
+| Indexed, impressions, no clicks | the [title rule](GUERRILLA.md#find-an-opening) |
 
 Save the whole sweep as the next `current.json`. Compare before deciding on new pages.
 
