@@ -41,7 +41,7 @@
       "symbols": [
         "judge"
       ],
-      "confirmed": "8deaa0a1e0a50b36c9b923a105bde3f1fd0b5ed07554fc821a17e5715d8b8045"
+      "confirmed": "b2dab4eab5c704cebcdcf877cb5a06dc4d4957d3e0f4dc8fc25164766307083a"
     }
   ],
   "mutations": "mutations/public-pages.json",
@@ -161,5 +161,12 @@
       "mutation": "a-dead-internal-link"
     }
   ],
-  "syncCommit": "3235d94"
+  "syncCommit": "b637da1cf1bd5700ec8360682725ee66b9b90b85",
+  "sourceDigest": "0b5f7abe67e26b43c1491d10980728d7d15cc202ebaeafcf9092415eafa59b91",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "The specification and the proofs were read whole, because the recorded commit does not hold them. In the code one rule changed since then: a published article that is recorded as live may not go back to waiting unless its address is retired, and the specification, a lemma and two mutants now say the same. All 22 rules were compared one by one with the kit and with the shipped reader. The proof run verified 90 items with no error, and the comparison passed with each of its 38 planted faults noticed. Read again after that: the record takes the day of its certificate, and the lemmas also say that every translation names the same list and that a retired address has no file."
+  }
 }
