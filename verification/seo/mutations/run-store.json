@@ -1,0 +1,86 @@
+[
+  {
+    "id": "place-can-repeat",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "if last + 1 > rest then last + 1 else rest",
+    "replace": "if last > rest then last else rest",
+    "caughtBy": "RUN02_NextPlaceIsAboveEveryPlace"
+  },
+  {
+    "id": "clock-decides-first",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "else a.place < b.place",
+    "replace": "else a.second < b.second || (a.second == b.second && a.place < b.place)",
+    "caughtBy": "RUN03_LastStoredIsLastInOrder"
+  },
+  {
+    "id": "needed-runs-removed",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "if last.id in needed || Unsure(last, first) then rest",
+    "replace": "if Unsure(last, first) then rest",
+    "caughtBy": "RemovedCameFromOld"
+  },
+  {
+    "id": "one-newest-run-too-few",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "else Remove(list[..|list| - keep], list[|list| - keep], needed)",
+    "replace": "else Remove(list[..|list| - keep + 1], list[|list| - keep], needed)",
+    "caughtBy": "RUN08_NewestRunsStay"
+  },
+  {
+    "id": "unknown-order-guessed",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "run.place == 0 && first.place == 0 && run.second == first.second",
+    "replace": "false",
+    "caughtBy": "RUN08_UnknownOrderIsNeverCut"
+  },
+  {
+    "id": "latest-by-file-name",
+    "file": "models/run-store/RunStore.tla",
+    "find": "Newer(f, g) == f.place > g.place",
+    "replace": "Newer(f, g) == NameRank(f.run) > NameRank(g.run)",
+    "caughtBy": "LatestIsLastStored"
+  },
+  {
+    "id": "half-written-run-listed",
+    "file": "models/run-store/RunStore.tla",
+    "find": "Listed == files",
+    "replace": "Listed == files \\cup half",
+    "caughtBy": "OnlyFinishedRunsAreListed"
+  },
+  {
+    "id": "referenced-run-deleted",
+    "file": "models/run-store/RunStore.tla",
+    "find": "{f \\in files \\ Newest(keep) : f.run \\notin UNION {LastTwo(h[s]) : s \\in Sources}}",
+    "replace": "files \\ Newest(keep)",
+    "caughtBy": "LastTwoReferencesStay"
+  },
+  {
+    "id": "history-before-the-run",
+    "file": "models/run-store/RunStore.tla",
+    "find": "/\\ step' = [step EXCEPT ![w] = \"write\"]",
+    "replace": "/\\ step' = [step EXCEPT ![w] = \"history\"]",
+    "caughtBy": "HistoryPointsAtStoredRuns"
+  },
+  {
+    "id": "place-from-a-count",
+    "file": "models/run-store/RunStore.tla",
+    "find": "IF files = {} THEN 1 ELSE 1 + (CHOOSE p \\in {f.place : f \\in files} : \\A f \\in files : f.place <= p)",
+    "replace": "1 + Cardinality(files)",
+    "caughtBy": "PlacesAreUnique"
+  },
+  {
+    "id": "two-writers-at-once",
+    "file": "models/run-store/RunStore.tla",
+    "find": "  /\\ lock = Nobody\n  /\\ lock' = w",
+    "replace": "  /\\ lock' = w",
+    "caughtBy": "PlacesAreUnique"
+  },
+  {
+    "id": "reader-settles-for-any-run",
+    "file": "models/run-store/RunStore.tla",
+    "find": "seen \\notin files\n  /\\ seen' = Latest",
+    "replace": "seen \\notin files\n  /\\ \\E f \\in files : seen' = f",
+    "caughtBy": "ReaderGetsARecentRun"
+  }
+]

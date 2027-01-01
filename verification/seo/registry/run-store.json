@@ -1,0 +1,148 @@
+{
+  "owner": "scorecard",
+  "specification": {
+    "id": "SEO-RUN",
+    "version": 1
+  },
+  "policy": "specifications/run-store/Policy.dfy",
+  "proofs": [
+    "proofs/run-store/Properties.dfy"
+  ],
+  "models": [
+    {
+      "spec": "models/run-store/RunStore.tla",
+      "config": "models/run-store/RunStore.cfg",
+      "states": 1145772,
+      "rules": [
+        "PlacesAreUnique",
+        "PlacesFollowCommits",
+        "LatestIsLastStored",
+        "OnlyFinishedRunsAreListed",
+        "HistoryPointsAtStoredRuns",
+        "LastTwoReferencesStay",
+        "NewestRunsStay",
+        "ReaderGetsARecentRun"
+      ]
+    }
+  ],
+  "correspondence": "correspondence/run-store.mjs",
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/runs.mjs",
+      "symbols": [
+        "inCommitOrder",
+        "nextPlace",
+        "doomedRuns",
+        "storedRuns",
+        "saveRun",
+        "latestRun",
+        "removeRun"
+      ],
+      "confirmed": "07038c5d6c780ac6521370b57deeb48628f581180c232391c99b27fd2ba9c26b"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/store.mjs",
+      "symbols": [
+        "retain",
+        "readHistory",
+        "writeHistory",
+        "lock"
+      ],
+      "confirmed": "954a692b8a4c8a979867cc19872c9adaed64d937b9bdaf109637970ccb6baeb3"
+    }
+  ],
+  "syncCommit": "9b5a5b2",
+  "mutations": "mutations/run-store.json",
+  "assumptions": [
+    "one-writer-lock",
+    "atomic-rename",
+    "fsync-durable",
+    "dafny-verifier",
+    "tlc-explores-all",
+    "run-store-correspondence"
+  ],
+  "properties": [
+    {
+      "id": "SEO-RUN-01",
+      "promise": "Every stored run has its own place",
+      "rules": [
+        "PlacesAreUnique"
+      ]
+    },
+    {
+      "id": "SEO-RUN-02",
+      "promise": "Places rise in the order runs were stored",
+      "lemmas": [
+        "RUN02_NextPlaceIsAboveEveryPlace"
+      ],
+      "rules": [
+        "PlacesFollowCommits"
+      ]
+    },
+    {
+      "id": "SEO-RUN-03",
+      "promise": "Latest is the last run stored",
+      "lemmas": [
+        "RUN03_LastStoredIsLastInOrder"
+      ],
+      "rules": [
+        "LatestIsLastStored"
+      ]
+    },
+    {
+      "id": "SEO-RUN-04",
+      "promise": "A half-written run is never listed",
+      "rules": [
+        "OnlyFinishedRunsAreListed"
+      ]
+    },
+    {
+      "id": "SEO-RUN-05",
+      "promise": "Asking for latest gives a run at least as new as the one that was latest when asked",
+      "rules": [
+        "ReaderGetsARecentRun"
+      ]
+    },
+    {
+      "id": "SEO-RUN-07",
+      "promise": "Pruning never removes a run the history still points to",
+      "lemmas": [
+        "RUN07_NeededRunsStay"
+      ],
+      "rules": [
+        "HistoryPointsAtStoredRuns",
+        "LastTwoReferencesStay"
+      ]
+    },
+    {
+      "id": "SEO-RUN-08",
+      "promise": "Pruning keeps the newest runs up to the limit, and never cuts between old runs of unknown order",
+      "lemmas": [
+        "RUN08_NewestRunsStay",
+        "RUN08_UnknownOrderIsNeverCut"
+      ],
+      "rules": [
+        "NewestRunsStay"
+      ]
+    },
+    {
+      "id": "SEO-RUN-09",
+      "promise": "After a crash at any step the next run finds a consistent store",
+      "rules": [
+        "PlacesFollowCommits",
+        "HistoryPointsAtStoredRuns",
+        "NewestRunsStay"
+      ]
+    },
+    {
+      "id": "SEO-RUN-10",
+      "promise": "Equal, rising or falling clocks do not change which run is latest",
+      "lemmas": [
+        "RUN10_ClockCannotChangeLatest"
+      ],
+      "rules": [
+        "LatestIsLastStored"
+      ]
+    }
+  ]
+}

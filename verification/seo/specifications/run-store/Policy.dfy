@@ -1,0 +1,45 @@
+module RunPolicy {
+  datatype Run = Run(id: int, place: int, second: int)
+
+  predicate Before(a: Run, b: Run)
+  {
+    if a.place == 0 && b.place == 0 then a.second < b.second || (a.second == b.second && a.id < b.id)
+    else a.place < b.place
+  }
+
+  ghost predicate InOrder(list: seq<Run>)
+  {
+    (forall i :: 0 <= i < |list| ==> list[i].place >= 0)
+    && (forall i, j :: 0 <= i < j < |list| ==> Before(list[i], list[j]))
+  }
+
+  function NextPlace(list: seq<Run>): int
+    ensures NextPlace(list) >= 1
+  {
+    if |list| == 0 then 1
+    else
+      var rest := NextPlace(list[..|list| - 1]);
+      var last := list[|list| - 1].place;
+      if last + 1 > rest then last + 1 else rest
+  }
+
+  predicate Unsure(run: Run, first: Run)
+  {
+    run.place == 0 && first.place == 0 && run.second == first.second
+  }
+
+  function Remove(past: seq<Run>, first: Run, needed: set<int>): seq<Run>
+  {
+    if |past| == 0 then []
+    else
+      var rest := Remove(past[..|past| - 1], first, needed);
+      var last := past[|past| - 1];
+      if last.id in needed || Unsure(last, first) then rest else rest + [last]
+  }
+
+  function Doomed(list: seq<Run>, keep: int, needed: set<int>): seq<Run>
+  {
+    if keep < 1 || |list| <= keep then []
+    else Remove(list[..|list| - keep], list[|list| - keep], needed)
+  }
+}

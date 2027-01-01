@@ -20,5 +20,13 @@
         "sha256": "a46a9ff7cdd720f7955854c78e95df13f4cfe6b80691b05f8654fe19e8267179"
       }
     }
+  },
+  "tlc": {
+    "version": "1.8.0",
+    "license": "MIT",
+    "release": "https://github.com/tlaplus/tlaplus/releases/tag/v1.8.0",
+    "file": "tla2tools.jar",
+    "bytes": 4516775,
+    "sha256": "31fe0a81bb10c68f42b1a3fbfb9b3134122e866bfe6191869291b4d41a55191c"
   }
 }

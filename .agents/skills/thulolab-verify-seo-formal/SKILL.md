@@ -14,7 +14,7 @@ node scripts/prove-seo.mjs mutations
 node --test scripts/tests/seo-*.test.mjs
 ```
 
-`setup` downloads the pinned Dafny (about 55 MB, MIT, checksum in `verification/seo/tools.lock.json`) into `.scratch/tools`. Ask the user before the first download. Use this archive and not Homebrew: that formula is deprecated, and the archive carries its own runtime.
+`setup` downloads the pinned Dafny (about 55 MB) and TLC (about 5 MB) into `.scratch/tools`. Both are MIT, with checksums in `verification/seo/tools.lock.json`. TLC needs Java 21. Ask the user before the first download. Use this archive and not Homebrew: that formula is deprecated, and the archive carries its own runtime.
 
 ## What is proved
 
@@ -23,8 +23,9 @@ node --test scripts/tests/seo-*.test.mjs
 | Area | Harm if it breaks | Scope | Left out |
 |---|---|---|---|
 | `opportunities` | a page that earns clicks gets a new title, or a page silently leaves the list | any number of pages, any whole counts, any decimal position | reading CSV and JSON, whether Google's numbers are right, the order of pages that tie, whether the advice helps |
+| `run-store` | the owner reads an old scorecard as the current one, or a limit deletes the newest run | the ordering and pruning rule for any number of runs; storing, pruning, crashing and reading in every order for 2 writers, 1 reader and 4 runs | power loss on a disk that ignores `fsync`, network folders, two writers at once (the lock is its own area) |
 
-What we trust without proof is in [ASSUMPTIONS.md](ASSUMPTIONS.md).
+A `run-store` property backed by a lemma holds at every size. One backed only by a model rule holds inside the bounds above, so never call it proved beyond them. What we trust without proof is in [ASSUMPTIONS.md](ASSUMPTIONS.md).
 
 ## Read the result
 
@@ -32,6 +33,9 @@ What we trust without proof is in [ASSUMPTIONS.md](ASSUMPTIONS.md).
 - **`proof failed`**: Dafny names the lemma. Ask whether the rule was meant to change. If not, the edit is the bug. Keep the lemma.
 - **`changed since commit`**: covered code moved. Read its diff against `Policy.dfy`. Record the new SHA-256 and commit in the registry only when they still agree.
 - **`shipped checker differs`**: run `node scripts/prove-seo.mjs generate`. Never edit `scripts/assurance/kernel` or `manifest.json` by hand.
+- **`Invariant ... is violated`**: TLC prints the steps that break the rule. Read them with `/statechart`, then replay them against the real code as a test. If the code cannot do it, the model is wrong.
+- **`reached N states`**: the bounds moved. Say why before you record the new number.
+- **`the code and the proved rule disagree`**: it prints the case. Run that case by hand.
 - **`MISSED`**: a planted fault got through. Strengthen the lemma.
 - **A correspondence test fails**: the real script and the proved rule disagree. Replay that CSV by hand, then decide which one is wrong.
 
