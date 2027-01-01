@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "kinds": {
+    "seo.opportunities": {
+      "specification": {
+        "id": "SEO-OPP",
+        "version": 1,
+        "digest": "c6756857781f6137a8b8164b669a1f37f314a6f6c77334d6e989c65ce4d200ba"
+      },
+      "policyDigest": "b503c1b7c2195010a05f0772764693390ee763747928bded481291bc64423e7b",
+      "checker": {
+        "version": "1.0.0",
+        "digest": "0fba3a70cbdee78c832379b544daf78852b8808b9858b18d92f34879c8d18b18",
+        "files": {
+          "assurance/kernel/opportunities/OpportunityChecker.py": "752a4001fa20ab1038cf0abf0de0ee30512c53c826c0832c661579f9d181b948",
+          "assurance/kernel/opportunities/OpportunityPolicy.py": "cb0efa7c68efd30d67a7575bf86e212b5a726941002bde25add739a34fd202a1",
+          "assurance/kernel/opportunities/module_.py": "4c3fb0e33a04e03aa034fdab08eb067bb26b04bb940215f25136b1964e3fbcee",
+          "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+          "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+          "assurance/opportunities.py": "c81afc0bb1ada780f4cd68aa95554cf521548f7fd68cc31e82d56ff8df44bc22",
+          "certify.mjs": "e6a51d17840cab911dca97c28bbe2ecd463794b4dc040b2713a3a12f50e75c5d"
+        }
+      },
+      "properties": [
+        "SEO-OPP-001",
+        "SEO-OPP-002",
+        "SEO-OPP-003",
+        "SEO-OPP-004",
+        "SEO-OPP-005",
+        "SEO-OPP-006",
+        "SEO-OPP-007",
+        "SEO-OPP-008",
+        "SEO-OPP-009"
+      ]
+    }
+  }
+}

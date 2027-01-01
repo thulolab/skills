@@ -31,6 +31,7 @@ Thresholds here are house defaults from two studio sites, dated December 2026. L
 | Decide what a site check should enforce | [GATE.md](GATE.md), rule list in [RULES.md](RULES.md) |
 | Schedule pages, deploys, IndexNow, Bing | [PUBLISHING.md](PUBLISHING.md) |
 | A deploy went out, or the monthly technical pass | [LIVE.md](LIVE.md) |
+| Certify an output, or say how sure a claim is | [ASSURANCE.md](ASSURANCE.md) |
 | Something passed every check and was still wrong | [FAILURES.md](FAILURES.md) |
 
 ## Verification ladder

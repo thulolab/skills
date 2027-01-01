@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const root = join(import.meta.dirname, "../..");
+const pythons = ["python3", "/usr/bin/python3"].filter((name, index) => index === 0 || existsSync(name));
+
+for (const python of pythons) {
+  test(`a copied skill certifies with only Node and ${python} on the path`, () => {
+    const home = mkdtempSync(join(tmpdir(), "seo-consumer-"));
+    try {
+      const skill = join(home, ".agents/skills/thulolab-seo"), bin = join(home, "bin"), bundle = join(home, "june");
+      cpSync(join(root, "skills/growth/thulolab-seo"), skill, { recursive: true });
+      mkdirSync(bin);
+      mkdirSync(bundle);
+      symlinkSync(execFileSync(python, ["-c", "import sys; print(sys.executable)"], { encoding: "utf8" }).trim(), join(bin, "python3"));
+      const options = { encoding: "utf8", cwd: home, env: { PATH: bin, HOME: home } };
+      for (const tool of ["dafny", "z3", "java", "dotnet"]) assert.equal(spawnSync(tool, ["--version"], options).error?.code, "ENOENT");
+      writeFileSync(join(bundle, "Pages.csv"), "Top pages,Clicks,Impressions,Position\nhttps://site.example/a,0,50,20\nhttps://site.example/b,2,80,5.5\n");
+      writeFileSync(join(bundle, "Dates.csv"), "Date\n" + Array.from({ length: 28 }, (_, index) => "2024-02-" + String(index + 1).padStart(2, "0")).join("\n") + "\n");
+      const made = spawnSync("python3", ["-I", "-B", join(skill, "scripts/opportunities.py"), join(bundle, "Pages.csv"), join(bundle, "Dates.csv")], options);
+      assert.equal(made.status, 0, made.stderr);
+      writeFileSync(join(bundle, "opportunities.json"), made.stdout);
+      const certify = (...args) => spawnSync(process.execPath, [join(skill, "scripts/certify.mjs"), ...args, "--bundle", bundle], options);
+      const issued = certify("issue", "--kind", "opportunities", "--site", "site.example", "--run", "june");
+      assert.equal(issued.status, 0, issued.stderr);
+      assert.equal(certify("check").status, 0);
+      writeFileSync(join(bundle, "opportunities.json"), made.stdout.replace('"clicks": 2', '"clicks": 20'));
+      const edited = certify("check");
+      assert.equal(edited.status, 1);
+      assert.match(edited.stderr, /FAIL SEO-OPP-005/);
+      assert.equal(readdirSync(skill, { recursive: true }).some((name) => String(name).includes("__pycache__")), false);
+    } finally {
+      rmSync(home, { recursive: true });
+    }
+  });
+}

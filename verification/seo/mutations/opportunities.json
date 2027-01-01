@@ -1,0 +1,86 @@
+[
+  {
+    "id": "impressions-above-50-only",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "if p.impressions < 50 then LowData",
+    "replace": "if p.impressions <= 50 then LowData",
+    "caughtBy": "OPP01_ExactlyTheDocumentedClass"
+  },
+  {
+    "id": "position-20-excluded",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "p.clicks == 0 && p.num <= 20 * p.den then",
+    "replace": "p.clicks == 0 && p.num < 20 * p.den then",
+    "caughtBy": "OPP01_ExactlyTheDocumentedClass"
+  },
+  {
+    "id": "clicked-page-gets-a-title-test",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "else if p.clicks == 0 &&",
+    "replace": "else if p.clicks <= 1 &&",
+    "caughtBy": "OPP03_TitleTestsAreEligible"
+  },
+  {
+    "id": "dropped-row-allowed",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "multiset(PagesOf(r.entries)) == multiset(q.pages)",
+    "replace": "multiset(PagesOf(r.entries)) <= multiset(q.pages)",
+    "caughtBy": "OPP04_NothingLostOrRepeated"
+  },
+  {
+    "id": "repeated-row-allowed",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "multiset(PagesOf(r.entries)) == multiset(q.pages)",
+    "replace": "multiset(PagesOf(r.entries)) >= multiset(q.pages)",
+    "caughtBy": "OPP04_NothingLostOrRepeated"
+  },
+  {
+    "id": "source-values-unchecked",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "|r.entries| ==> r.entries[i].page in q.pages",
+    "replace": "|r.entries| ==> exists k :: 0 <= k < |q.pages| && q.pages[k].url == r.entries[i].page.url",
+    "caughtBy": "OPP05_SourceValuesKept"
+  },
+  {
+    "id": "classes-swapped",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "case ImproveExisting => 1",
+    "replace": "case ImproveExisting => -1",
+    "caughtBy": "OPP06_DocumentedOrder"
+  },
+  {
+    "id": "title-query-answers-another-page",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "|r.entries| == 1 && r.entries[0].page.url == q.target.value &&",
+    "replace": "|r.entries| == 1 &&",
+    "caughtBy": "OPP07_TitleQueryNeedsEligiblePage"
+  },
+  {
+    "id": "short-period-allowed",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "|days| == 28",
+    "replace": "|days| >= 27",
+    "caughtBy": "OPP08_EveryDayPresent"
+  },
+  {
+    "id": "unfinished-day-allowed",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "r.end < q.asOf",
+    "replace": "r.end <= q.asOf",
+    "caughtBy": "OPP09_PeriodEndsBeforeAsOf"
+  },
+  {
+    "id": "checker-skips-classes",
+    "file": "specifications/opportunities/Checker.dfy",
+    "find": "at := WrongClass(r.entries);",
+    "replace": "at := -1;",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "checker-skips-completeness",
+    "file": "specifications/opportunities/Checker.dfy",
+    "find": "if q.target.None? && multiset(PagesOf(r.entries)) != multiset(q.pages) {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  }
+]

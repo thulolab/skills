@@ -1,0 +1,12 @@
+# What the proofs take on trust
+
+| Name in the registry | Taken on trust | Guarded by |
+|---|---|---|
+| csv-adapter, json-adapter | `scripts/assurance/<area>.py` reads each file into the record the proof talks about | tests with broken numbers, repeated fields, NaN, missing cells and long decimals |
+| calendar-ordinals | Python counts calendar days correctly | tests with a short, repeated and broken period |
+| dafny-verifier | Dafny 4.11.0 and its Z3 accept only true statements | pinned archive with a checksum |
+| dafny-python-translation | the generated Python does what the proved source says | planted faults in the real script, random exports |
+| python-runtime | Python 3.9 or newer runs it as written | installed-copy test on each Python found |
+| sha256 | two different files never share a digest | none |
+
+A certificate also takes the export itself on trust. It shows who issued it nowhere.

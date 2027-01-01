@@ -56,6 +56,7 @@ Start with the result you want. For a mixed request, follow the finding to the s
 | thulolab-seo | model | Site scorecard, SEO, AI answer audits (AEO), publishing and live verification |
 | thulolab-article-sources | model | Repository only. Prove the article checker's evidence and outside link rules over every case in scope |
 | thulolab-verify-seo | model | Repository only. Check changes to the article CLI against accepted and rejected drafts |
+| thulolab-verify-seo-formal | model | Repository only. Machine-checked proofs behind certified SEO outputs |
 | thulolab-pinterest | model | Pinterest judged by outbound clicks: own pins, rivals, a six month forecast, image-first samples |
 | thulolab-website | model | Rendered guide layout and interactions, shared site checks, hooks and deploy wiring |
 | thulolab-teardown | you | Map everything one rival app decides for its user |

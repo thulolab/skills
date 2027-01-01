@@ -1,0 +1,45 @@
+# What an output may claim
+
+Give every claim in a report one class. The word "verified" is for the first two only.
+
+| Class | Means | Keep |
+|---|---|---|
+| PROVED | a machine-checked proof covers every case in a stated scope | property id, scope, proof command |
+| CERTIFIED | a proved checker accepted this exact output | `certificate.json` beside it |
+| TESTED | a command ran and did what was expected | command, fixture, result |
+| EVIDENCED | somebody observed it outside | source, date, passage or number |
+| JUDGED | a person or a fresh reader decided | who, question, verdict, date |
+| UNKNOWN | none of the above | reason, what it blocks, next action |
+
+Example: an export shows 2,400 impressions (EVIDENCED). The page meets the title rule (CERTIFIED). Its opening confuses readers (JUDGED). The change will bring 20% more installs (UNKNOWN, and no certificate can change that).
+
+## Certify an output
+
+Put the output and the files it came from in one folder, under the names below. Certify before anyone acts on it.
+
+| Kind | Folder holds | Rules |
+|---|---|---|
+| `opportunities` | `Pages.csv`, `Dates.csv`, `opportunities.json` | [GUERRILLA.md](GUERRILLA.md#find-an-opening) |
+
+```sh
+node "$SKILL/scripts/certify.mjs" issue --kind opportunities --bundle "$BUNDLE" --site example.com --run 2027-01
+node "$SKILL/scripts/certify.mjs" check --bundle "$BUNDLE" --site example.com --run 2027-01
+node "$SKILL/scripts/certify.mjs" explain --bundle "$BUNDLE"
+node "$SKILL/scripts/certify.mjs" check-all --root seo/
+```
+
+For a report made with `--check-title`, add `--target` with the same URL to `issue`. It needs Node and Python 3.9 or newer, nothing else.
+
+`check` runs the checker again and compares every field, so a certificate that only says CERTIFIED is worth nothing. Any changed input, output or checker makes it stale.
+
+| Exit | Meaning | Do |
+|---|---|---|
+| 0 | every rule holds | use the output |
+| 1 | a rule is broken, named as `SEO-OPP-...` | make the output again from the export |
+| 2 | the command or a file cannot be read | fix what the message names |
+| 3 | no certificate, or a stale one | find what changed, then issue again |
+| 4 | the checker is not the released one | reinstall the skill |
+| 5 | an input is missing | put the original export back |
+| 6 | the checker did not finish | fix the cause, never use the output |
+
+A certificate says the output follows our rule on these files. It does not say that Search Console counted right, who issued it, or that acting on it will help.

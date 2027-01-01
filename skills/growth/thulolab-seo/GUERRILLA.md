@@ -11,6 +11,8 @@ python3 "$SKILL/scripts/opportunities.py" Pages.csv Dates.csv
 python3 "$SKILL/scripts/opportunities.py" Pages.csv Dates.csv --check-title "$PAGE_URL"
 ```
 
+Before acting on the list, save it as `opportunities.json` beside both exports and [certify it](ASSURANCE.md#certify-an-output). A nonzero exit means do not use it.
+
 - **review-title**: no clicks, 50 or more impressions, position 20 or better. Look at the real result page first, then test one more accurate title. A false title is corrected at once, whatever the numbers.
 - **improve-existing**: 50 or more impressions at position 4 to 20, with clicks. Find what the reader still has to leave the page for, and add it. Keep the title.
 - **inspect-intent**: does the search want a tool, a video or a list instead? Two URLs with impressions are a reason to look, not proof that they compete.

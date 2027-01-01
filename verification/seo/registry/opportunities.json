@@ -1,0 +1,113 @@
+{
+  "kind": "seo.opportunities",
+  "owner": "seo",
+  "specification": {
+    "id": "SEO-OPP",
+    "version": 1
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/opportunities/Policy.dfy",
+  "checker": "specifications/opportunities/Checker.dfy",
+  "proofs": [
+    "proofs/opportunities/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "OpportunityPolicy.py",
+      "OpportunityChecker.py"
+    ],
+    "folder": "opportunities"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/opportunities.py"
+  ],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/opportunities.py",
+      "symbols": [
+        "check_days",
+        "classify"
+      ],
+      "confirmed": "6eab4ea0535280413e0c1a6db124f6e0936a0c531960bf38c01978890e059aa5"
+    }
+  ],
+  "mutations": "mutations/opportunities.json",
+  "assumptions": [
+    "csv-adapter",
+    "json-adapter",
+    "calendar-ordinals",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256"
+  ],
+  "properties": [
+    {
+      "id": "SEO-OPP-001",
+      "promise": "A valid row gets the documented class and no other",
+      "lemmas": [
+        "OPP01_ExactlyTheDocumentedClass"
+      ]
+    },
+    {
+      "id": "SEO-OPP-002",
+      "promise": "No two class rules hold for one row",
+      "lemmas": [
+        "OPP02_CasesNeverOverlap"
+      ]
+    },
+    {
+      "id": "SEO-OPP-003",
+      "promise": "A title test has zero clicks, at least 50 impressions and position 20 or better",
+      "lemmas": [
+        "OPP03_TitleTestsAreEligible"
+      ]
+    },
+    {
+      "id": "SEO-OPP-004",
+      "promise": "A full report loses no source row and repeats none",
+      "lemmas": [
+        "OPP04_NothingLostOrRepeated"
+      ]
+    },
+    {
+      "id": "SEO-OPP-005",
+      "promise": "Every reported row keeps its source address and values",
+      "lemmas": [
+        "OPP05_SourceValuesKept"
+      ]
+    },
+    {
+      "id": "SEO-OPP-006",
+      "promise": "Rows follow the documented class order, then impressions",
+      "lemmas": [
+        "OPP06_DocumentedOrder"
+      ]
+    },
+    {
+      "id": "SEO-OPP-007",
+      "promise": "A title query is answered exactly when that page is eligible",
+      "lemmas": [
+        "OPP07_TitleQueryNeedsEligiblePage",
+        "OPP07_EligiblePageIsAnswered"
+      ]
+    },
+    {
+      "id": "SEO-OPP-008",
+      "promise": "Broken periods, repeated pages and impossible counts are refused",
+      "lemmas": [
+        "OPP08_EveryDayPresent",
+        "OPP08_BadExportsRefused"
+      ]
+    },
+    {
+      "id": "SEO-OPP-009",
+      "promise": "The period is the 28 days in the export and ends before the recorded as-of date",
+      "lemmas": [
+        "OPP09_PeriodEndsBeforeAsOf"
+      ]
+    }
+  ],
+  "syncCommit": "559096a"
+}
