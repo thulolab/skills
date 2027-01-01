@@ -136,5 +136,12 @@
       "mutation": "median-lift-doubled"
     }
   ],
-  "syncCommit": "1f12ac9"
+  "syncCommit": "9a6e60c0178803bf478b2f11abd68ed3825a7ff6",
+  "sourceDigest": "823683277cda79b5c4063262e92e13a0cd17cfd8ab25f601272641b4776a2308",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "The script that screens a Trends export is unchanged since the recorded commit, and the specification, the proof and the 21 broken variants were written after it, so all were compared from scratch. The three compared years, the month before each, the required readings, the median, the rise of 5 points and 20 percent, the classes and the order agree with the script. The script uses ordinary decimal numbers where the proof uses exact ones, and both give the same answer for each of the 40000 pairs of half points from 0.5 to 100. The proof passes with 82 results and the property tests pass. Read again after that: the lemmas now rule out a zero below a fraction and say that no reading of the month is left out, with broken variants."
+  }
 }
