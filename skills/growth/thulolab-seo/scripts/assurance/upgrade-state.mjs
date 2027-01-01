@@ -6,6 +6,7 @@ import { readHistory, retain } from "../scorecard/store.mjs";
 import { byText, InvalidData, readJson, stable, writeJson } from "../scorecard/util.mjs";
 
 const UNIT = 1000000;
+const neverRemoved = (run) => { throw new Error(`the upgrade tried to remove the stored run ${run}`); };
 const secondOf = (run) => run.slice(0, 15);
 
 function readable(read) {
@@ -57,7 +58,7 @@ function history(job, list) {
   const copy = job.staged(state);
   mkdirSync(copy, { recursive: true });
   symlinkSync(join(state, "runs"), join(copy, "runs"));
-  const { history: next } = retain(copy, null, { ...held, store: { site: name, since: now } });
+  const { history: next } = retain(copy, null, { ...held, store: { site: name, since: now } }, neverRemoved);
   const issued = job.certify("issue", "--kind", "history", "--bundle", copy, "--site", name, "--run", next.store.latest);
   if (issued.code) { job.say("open", path, `the list of runs was refused. Run the scorecard once. ${issued.why}`); return; }
   job.change(path, join(state, "certificate.json"));

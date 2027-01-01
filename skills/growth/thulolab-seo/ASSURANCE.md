@@ -40,11 +40,9 @@ node "$SKILL/scripts/certify.mjs" explain --bundle "$BUNDLE"
 node "$SKILL/scripts/certify.mjs" check-all --site "$SITE"
 ```
 
-
-
 `check-all --site` takes the folder with `site.config.json` and reads the site, its answer audits and the scorecard state. `check-all --root <folder>` reads one folder. An output from before certificates is called LEGACY when the upgrade listed it, and fails otherwise. [UPGRADE.md](UPGRADE.md) has `doctor` and `migrate`.
 
-For a report made with `--check-title`, add `--target` with the same URL to `issue`. For an outlook made with `--as-of`, pass the same date. An experiment rests on its list: when the list goes stale, so does the experiment. An answer audit that names an earlier one rests on it in the same way. `check-article.mjs` refuses a seasonal claim or a title test without its certificate. It needs Node and Python 3.9 or newer, nothing else.
+For a report made with `--check-title`, add `--target` with the same URL to `issue`. For an outlook made with `--as-of`, pass the same date. An experiment rests on its list: when the list goes stale, so does the experiment. An answer audit that names an earlier one, and a lifecycle with its build, verdict, dates, index reading and audit, rest on theirs in the same way. `check-article.mjs` refuses a seasonal claim or a title test without its certificate. It needs Node and Python 3.9 or newer, nothing else.
 
 `check` runs the checker again and compares every field, so a certificate that only says CERTIFIED is worth nothing. Any changed input, output or checker makes it stale.
 

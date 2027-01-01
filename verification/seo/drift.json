@@ -99,7 +99,8 @@
       "writers": [
         "skills/growth/thulolab-seo/scripts/scorecard/commands.mjs",
         "skills/growth/thulolab-seo/scripts/scorecard/runs.mjs",
-        "skills/growth/thulolab-seo/scripts/scorecard/store.mjs"
+        "skills/growth/thulolab-seo/scripts/scorecard/store.mjs",
+        "skills/growth/thulolab-seo/scripts/assurance/upgrade-state.mjs"
       ]
     },
     {
@@ -120,7 +121,9 @@
         "skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs",
         "skills/growth/thulolab-seo/scripts/scorecard/certificate.mjs",
         "skills/growth/thulolab-seo/scripts/scorecard/commands.mjs",
-        "skills/growth/thulolab-seo/scripts/scorecard/spending.mjs"
+        "skills/growth/thulolab-seo/scripts/scorecard/spending.mjs",
+        "skills/growth/thulolab-seo/scripts/assurance/upgrade-state.mjs",
+        "skills/growth/thulolab-seo/scripts/assurance/upgrade.mjs"
       ]
     },
     {
@@ -134,7 +137,8 @@
         "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-evidence.ts",
         "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts",
         "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-record.ts",
-        "skills/growth/thulolab-website/assets/kit/scripts/page-groups.ts"
+        "skills/growth/thulolab-website/assets/kit/scripts/page-groups.ts",
+        "skills/growth/thulolab-seo/scripts/assurance/upgrade-kit.mjs"
       ]
     },
     {
@@ -149,7 +153,8 @@
         "skills/growth/thulolab-website/assets/kit/scripts/check-site.ts",
         "skills/growth/thulolab-website/assets/kit/scripts/lib/baseline-files.ts",
         "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-baseline.ts",
-        "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts"
+        "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts",
+        "skills/growth/thulolab-seo/scripts/assurance/upgrade-kit.mjs"
       ]
     },
     {
@@ -198,7 +203,11 @@
     "website.test-report",
     "website.kit-check",
     "website.install",
-    "publishing.lastmod-state"
+    "publishing.lastmod-state",
+    "upgrade.report",
+    "upgrade.record",
+    "upgrade.changes",
+    "upgrade.sweep"
   ],
   "commands": [
     "node scripts/check-skills.mjs",
@@ -213,7 +222,7 @@
     "node --test scripts/tests/seo-opportunities-correspondence.test.mjs scripts/tests/seo-page-groups-correspondence.test.mjs scripts/tests/seo-baseline-correspondence.test.mjs scripts/tests/seo-release-eligibility.test.mjs scripts/tests/seo-schedule-properties.test.mjs scripts/tests/seo-scorecard-properties.test.mjs scripts/tests/seo-forecast-properties.test.mjs scripts/tests/seo-public-artifacts.test.mjs",
     "node --test scripts/tests/seo-opportunities-certificate.test.mjs scripts/tests/seo-experiments-certificate.test.mjs scripts/tests/seo-scorecard-certificate.test.mjs scripts/tests/seo-answer-certificates.test.mjs scripts/tests/seo-article-certificates.test.mjs scripts/tests/seo-keyword-decisions.test.mjs scripts/tests/seo-product-brief.test.mjs scripts/tests/seo-quote.test.mjs scripts/tests/seo-index-loss.test.mjs scripts/tests/seo-lifecycle.test.mjs",
     "node --test scripts/tests/seo-installed-checker.test.mjs",
-    "node --test scripts/tests/seo-run-order.test.mjs scripts/tests/seo-retention.test.mjs scripts/tests/seo-budget-reservations.test.mjs scripts/tests/seo-page-groups.test.mjs scripts/tests/seo-baseline-ratchet.test.mjs",
+    "node --test scripts/tests/seo-run-order.test.mjs scripts/tests/seo-retention.test.mjs scripts/tests/seo-budget-reservations.test.mjs scripts/tests/seo-page-groups.test.mjs scripts/tests/seo-baseline-ratchet.test.mjs scripts/tests/seo-upgrade.test.mjs",
     "node scripts/check-seo-drift.mjs",
     "node --test scripts/tests/seo-drift.test.mjs scripts/tests/seo-drift-refresh.test.mjs",
     "node scripts/test-without-skips.mjs scripts/tests/view-page.test.mjs"
