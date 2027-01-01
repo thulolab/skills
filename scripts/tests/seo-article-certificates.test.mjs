@@ -97,6 +97,17 @@ for (const [name, [property, harm]] of Object.entries(rounds)) test(`${name} is 
   assert.throws(one.rounds);
 });
 
+test("the answer is looked for in the article and never in its front matter", () => {
+  const tagged = (bundle) => { for (const file of ["article.md", "rounds/1.md", "rounds/2.md"]) put(bundle.at(file), readFileSync(bundle.at(file), "utf8").replace("---\n", `---\ntags: [${"plant care, ".repeat(70)}basil]\n`)); };
+  const long = copy(tagged).issue();
+  assert.equal(long.status, 0, long.stderr);
+  const meta = readFileSync(work.write.folder + "/article.md", "utf8").match(/^description: *"?(.*?)"?$/m)[1], body = readFileSync(work.write.folder + "/article.md", "utf8").split("\n---\n")[1];
+  assert.ok(meta.length > 11 && !body.includes(meta), meta);
+  refused(copy((b) => b.record((r) => { r.answer = meta; })).issue(), 1, /FAIL SEO-ART-008/);
+  refused(copy((b) => b.record((r) => { r.moment = meta; })).issue(), 1, /FAIL SEO-ART-008/);
+  refused(copy((b) => b.reading(last(b, "editor"), (one) => { one.questions[0].where = meta; })).issue(), 1, /FAIL SEO-ART-006/);
+});
+
 test("a finding that was fixed and retested, and a third round, are accepted by both", () => {
   const closed = copy(withFinding);
   put(closed.at("verdict.json"), closed.rounds());

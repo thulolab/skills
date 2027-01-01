@@ -14,5 +14,5 @@ module ArticleTypes {
   datatype Search = Search(asked: Name, saved: Name, land: Name, savedLand: Name, hosts: seq<Name>, day: int)
   datatype Mark = Mark(who: Name, mark: int)
   datatype Verdict = Verdict(url: Name, text: Name, rounds: int, editor: Name, score: int, visitors: seq<Mark>, judges: seq<Name>, quotations: int)
-  datatype Record = Record(today: int, site: Name, host: Name, url: Name, text: Name, body: string, whole: string, plain: string, writer: Name, asker: Name, brief: seq<Question>, files: seq<Name>, rounds: seq<Round>, edit: Edit, answer: Passage, moment: Passage, claims: seq<Claim>, quotations: seq<Quotation>, search: Search)
+  datatype Record = Record(today: int, site: Name, host: Name, url: Name, text: Name, body: string, start: nat, whole: string, plain: string, writer: Name, asker: Name, brief: seq<Question>, files: seq<Name>, rounds: seq<Round>, edit: Edit, answer: Passage, moment: Passage, claims: seq<Claim>, quotations: seq<Quotation>, search: Search)
 }

@@ -3,7 +3,7 @@
   "owner": "seo",
   "specification": {
     "id": "SEO-ART",
-    "version": 1
+    "version": 2
   },
   "checkerVersion": "1.0.0",
   "policy": "specifications/article-records/Policy.dfy",
@@ -98,7 +98,7 @@
     },
     {
       "id": "SEO-ART-006",
-      "promise": "Every frozen critical question is answered in full by words that stand in the text",
+      "promise": "Every frozen critical question is answered in full by words that stand in the article and not only in its front matter",
       "lemmas": [
         "ART06_EveryFrozenQuestionIsAnswered"
       ],
@@ -115,9 +115,10 @@
     },
     {
       "id": "SEO-ART-008",
-      "promise": "At least five different claims were confirmed in an opened source, and stand in the text word for word",
+      "promise": "At least five different claims were confirmed in an opened source and stand in the text word for word, and the answer stands within 700 characters of the article's first line",
       "lemmas": [
-        "ART08_EveryClaimStandsInTheText"
+        "ART08_EveryClaimStandsInTheText",
+        "ART08_TheAnswerStandsEarlyInTheArticle"
       ],
       "mutation": "four-claims-enough"
     },

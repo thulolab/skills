@@ -9,6 +9,8 @@ module ArticlePolicy {
 
   predicate TextBound(q: Record) { q.rounds != [] && q.rounds[|q.rounds| - 1].body == q.body && q.rounds[|q.rounds| - 1].text == q.text }
 
+  predicate Shown(q: Record, p: Passage) { Stands(p, q.body) && q.start <= p.at }
+
   function Critical(list: seq<Question>): int { if list == [] then 0 else (if list[0].critical then 1 else 0) + Critical(list[1..]) }
 
   predicate QuestionsAnswered(q: Record)
@@ -16,7 +18,7 @@ module ArticlePolicy {
     && Critical(q.brief) >= 3
     && (forall i, j :: 0 <= i < j < |q.brief| ==> q.brief[i].ask != q.brief[j].ask)
     && (forall i :: 0 <= i < |q.brief| ==> q.brief[i].critical ==> exists k :: 0 <= k < |q.edit.answers| && q.edit.answers[k].ask == q.brief[i].ask && q.edit.answers[k].critical)
-    && (forall k :: 0 <= k < |q.edit.answers| ==> q.edit.answers[k].critical ==> q.edit.answers[k].score == 3 && Stands(q.edit.answers[k].place, q.body))
+    && (forall k :: 0 <= k < |q.edit.answers| ==> q.edit.answers[k].critical ==> q.edit.answers[k].score == 3 && Shown(q, q.edit.answers[k].place))
   }
 
   function Score(ratings: seq<int>, weights: seq<int>): int
@@ -38,7 +40,7 @@ module ArticlePolicy {
   predicate ClaimsStand(q: Record)
   {
     && |q.claims| >= 5
-    && Stands(q.answer, q.body) && q.answer.at <= 700 && Stands(q.moment, q.body)
+    && Shown(q, q.answer) && q.answer.at <= q.start + 700 && Shown(q, q.moment)
     && (forall i :: 0 <= i < |q.claims| ==> Stands(q.claims[i].quote, q.whole) && q.claims[i].confirmed && q.claims[i].sourced)
     && (forall i, j :: 0 <= i < j < |q.claims| ==> q.claims[i].quote.words != q.claims[j].quote.words)
   }

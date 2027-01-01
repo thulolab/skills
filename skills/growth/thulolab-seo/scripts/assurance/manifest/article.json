@@ -3,21 +3,21 @@
   "kind": "seo.article",
   "specification": {
     "id": "SEO-ART",
-    "version": 1,
-    "digest": "4bb5f65f728f3c70ebc9eea609f80708a191f9a3c85eeef048d688a3faee34d0"
+    "version": 2,
+    "digest": "a2de53c789262f4e92aeebec79c668bb5a9a47aedb77951eed533f7a7a2b84b0"
   },
-  "policyDigest": "1e577469db83d5787c3ab9919bb9c423f7905ad39a8422f42a16a289f8f057eb",
+  "policyDigest": "4664e20cceb97cafd9ca7c1c81d443071610c241e0791357e6b521e5b826e613",
   "checker": {
     "version": "1.0.0",
-    "digest": "53ad67f1ed37a35db0814dc42bcec703fbd010f9ab5f52028dfd46d8b13479a1",
+    "digest": "90db4b38819e16f158d4156fb7986129604ce8e7c64a6f8ef402bc82ae2c5d8a",
     "files": {
       "assurance/article_text.py": "b0d9c74bc5c927533d68cfacd228af9e19ae8b644c605544a4f02fad9848ec49",
-      "assurance/articles.py": "fdc3e46068f4b041c41318d8da0cfd356d5c8518a5f5642af9405c3a298ab096",
+      "assurance/articles.py": "6dc1a25b985bfa530f558f78a1d9f3c3e4e7dea1cb8409e9114e05e849e05443",
       "assurance/bundles.mjs": "0f55360d9cf7adbd6df2c18c6731c1f2b9ffb037a8ebfc8bd2a5b405e2879105",
       "assurance/kernel/article-records/ArticleChecker.py": "81576e97675c26120f1d0fa1464d62c4c63f0ed38dec9255b4ab22c4ded35a21",
-      "assurance/kernel/article-records/ArticlePolicy.py": "a6555a4a17595b189a383243fc86ce7c8f3f4cd8e34be2c276bdd817b9a6155c",
+      "assurance/kernel/article-records/ArticlePolicy.py": "2fdd22c82a7e74a286d5fa44807a6ac6350ac24e26b4941e1d80522aebd3f6c4",
       "assurance/kernel/article-records/ArticleRounds.py": "1affdac6640318fe73ee81b0c0553919c50d1ac9aea4360ff4ce73632d0f5174",
-      "assurance/kernel/article-records/ArticleTypes.py": "348e66e31405ee731630b4dcefe18f724beb7d83398664f0e4f3cfffc9fd0997",
+      "assurance/kernel/article-records/ArticleTypes.py": "11b85eedbf31b3d7d38595bde997f03840553c626667970a33e6d6a87bc0e6cd",
       "assurance/kernel/article-records/module_.py": "4de8c8b265eb773355a90e206a3961a8f204bb147469ab0a23fe5c9aa130b53a",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",

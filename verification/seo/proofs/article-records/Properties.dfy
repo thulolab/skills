@@ -90,7 +90,7 @@ module ArticleProperties {
   lemma ART06_EveryFrozenQuestionIsAnswered(q: Record, v: Verdict, i: int)
     requires Acceptable(q, v) && 0 <= i < |q.brief| && q.brief[i].critical
     ensures Critical(q.brief) >= 3
-    ensures exists k :: 0 <= k < |q.edit.answers| && q.edit.answers[k].ask == q.brief[i].ask && q.edit.answers[k].score == 3 && Stands(q.edit.answers[k].place, q.body)
+    ensures exists k :: 0 <= k < |q.edit.answers| && q.edit.answers[k].ask == q.brief[i].ask && q.edit.answers[k].score == 3 && Stands(q.edit.answers[k].place, q.body) && q.start <= q.edit.answers[k].place.at
   {
     assert Holds(Questions, q, v);
   }
@@ -136,6 +136,14 @@ module ArticleProperties {
     assert Holds(Claims, q, v);
     var p := q.claims[i].quote;
     assert q.whole[p.at..p.at + |p.words|] == p.words;
+  }
+
+  lemma ART08_TheAnswerStandsEarlyInTheArticle(q: Record, v: Verdict)
+    requires Acceptable(q, v)
+    ensures q.start <= q.answer.at <= q.start + 700 && Stands(q.answer, q.body)
+    ensures q.start <= q.moment.at && Stands(q.moment, q.body)
+  {
+    assert Holds(Claims, q, v);
   }
 
   lemma ART09_AQuotationKeepsTheWordsInOrder(q: Record, v: Verdict, i: int, k: int)

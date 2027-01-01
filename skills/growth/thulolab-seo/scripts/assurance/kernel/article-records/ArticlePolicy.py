@@ -14,6 +14,9 @@ class default__:
     def TextBound(q):
         return ((((q).rounds) != (_dafny.SeqWithoutIsStrInference([]))) and (((((q).rounds)[(len((q).rounds)) - (1)]).body) == ((q).body))) and (((((q).rounds)[(len((q).rounds)) - (1)]).text) == ((q).text))
     @staticmethod
+    def Shown(q, p):
+        return (ArticleRounds.default__.Stands(p, (q).body)) and (((q).start) <= ((p).at))
+    @staticmethod
     def Critical(list_):
         d_0___accumulator_ = 0
         while True:
@@ -42,7 +45,7 @@ class default__:
             return not (((0) <= (d_2_i_)) and ((d_2_i_) < (len((q).brief)))) or (not ((((q).brief)[d_2_i_]).critical) or (_dafny.quantifier(_dafny.IntegerRange(0, len(((q).edit).answers)), False, lambda3_)))
         def lambda4_(forall_var_3_):
             d_4_k_: int = forall_var_3_
-            return not (((0) <= (d_4_k_)) and ((d_4_k_) < (len(((q).edit).answers)))) or (not (((((q).edit).answers)[d_4_k_]).critical) or (((((((q).edit).answers)[d_4_k_]).score) == (3)) and (ArticleRounds.default__.Stands(((((q).edit).answers)[d_4_k_]).place, (q).body))))
+            return not (((0) <= (d_4_k_)) and ((d_4_k_) < (len(((q).edit).answers)))) or (not (((((q).edit).answers)[d_4_k_]).critical) or (((((((q).edit).answers)[d_4_k_]).score) == (3)) and (default__.Shown(q, ((((q).edit).answers)[d_4_k_]).place))))
         return ((((default__.Critical((q).brief)) >= (3)) and (_dafny.quantifier(_dafny.IntegerRange(0, len((q).brief)), True, lambda0_))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((q).brief)), True, lambda2_))) and (_dafny.quantifier(_dafny.IntegerRange(0, len(((q).edit).answers)), True, lambda4_))
     @staticmethod
     def Score(ratings, weights):
@@ -82,7 +85,7 @@ class default__:
                 return not ((((0) <= (d_1_i_)) and ((d_1_i_) < (d_2_j_))) and ((d_2_j_) < (len((q).claims)))) or ((((((q).claims)[d_1_i_]).quote).words) != (((((q).claims)[d_2_j_]).quote).words))
             d_1_i_: int = forall_var_1_
             return _dafny.quantifier(_dafny.IntegerRange((d_1_i_) + (1), len((q).claims)), True, lambda2_)
-        return ((((((len((q).claims)) >= (5)) and (ArticleRounds.default__.Stands((q).answer, (q).body))) and ((((q).answer).at) <= (700))) and (ArticleRounds.default__.Stands((q).moment, (q).body))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((q).claims)), True, lambda0_))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((q).claims)), True, lambda1_))
+        return ((((((len((q).claims)) >= (5)) and (default__.Shown(q, (q).answer))) and ((((q).answer).at) <= (((q).start) + (700)))) and (default__.Shown(q, (q).moment))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((q).claims)), True, lambda0_))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((q).claims)), True, lambda1_))
     @staticmethod
     def QuotationsStand(q):
         pat_let_tv0_ = q

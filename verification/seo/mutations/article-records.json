@@ -163,7 +163,7 @@
   {
     "id": "answer-not-in-the-text",
     "file": "specifications/article-records/Policy.dfy",
-    "find": " && Stands(q.edit.answers[k].place, q.body)",
+    "find": " && Shown(q, q.edit.answers[k].place)",
     "replace": "",
     "caughtBy": "ART06_EveryFrozenQuestionIsAnswered"
   },
@@ -320,5 +320,26 @@
     "find": "if v != Written(q) {",
     "replace": "if false {",
     "caughtBy": "Check"
+  },
+  {
+    "id": "answer-in-the-front-matter",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": " && q.start <= p.at }",
+    "replace": " }",
+    "caughtBy": "ART08_TheAnswerStandsEarlyInTheArticle"
+  },
+  {
+    "id": "answer-after-a-long-detour",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "q.answer.at <= q.start + 700",
+    "replace": "q.answer.at <= q.start + 7000",
+    "caughtBy": "ART08_TheAnswerStandsEarlyInTheArticle"
+  },
+  {
+    "id": "moment-nobody-can-find",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": " && Shown(q, q.moment)",
+    "replace": "",
+    "caughtBy": "ART08_TheAnswerStandsEarlyInTheArticle"
   }
 ]

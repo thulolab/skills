@@ -21,7 +21,7 @@ WHY = {
     "Findings": "A finding was not retested by the next panel, a failed draft did not change, or a finding is still open.",
     "Questions": "The final editor changed, dropped or could not answer one of the frozen critical questions.",
     "Editing": "The final editor did not clear the text, rated a part below 3, or gave fewer than 90 of 100.",
-    "Claims": "A claim, the answer or the moment is not in the text word for word, or fewer than five claims were checked against an opened source.",
+    "Claims": "A claim is not in the text word for word, the answer does not stand in the first 700 characters after the front matter, the moment is not in the article, or fewer than five claims were checked against an opened source.",
     "Quotations": "A quotation in quotes.json is not in the article, or not in its passage in this order, or lacks its source and day.",
     "Searched": "The search page is for another query or country, is older than 31 days, or names fewer than three ranking sites.",
     "OwnSite": "The page is not on the site this certificate is for.",
@@ -64,9 +64,9 @@ def host_of(address):
         return ""
 
 
-def passage(words, text):
+def passage(words, text, start=0):
     words = words if isinstance(words, str) else ""
-    return types.Passage_Passage(sealed(words), text.find(words))
+    return types.Passage_Passage(sealed(words), text.find(words, start))
 
 
 def long(value):
@@ -124,10 +124,10 @@ class Reader:
         tests = [types.Retest_Retest(self.name(("finding", item.get("id"))), self.person(item.get("by")), passage(item.get("quote"), raw), item.get("result") != "resolved") for item in items(one.get("retests"), "retests")]
         return types.Round_Round(self.name(("text", one["text"])), sealed(raw), listed([self.reading(file, readings) for file in one["panel"]]), listed(told), listed(tests))
 
-    def edit(self, editor, body):
+    def edit(self, editor, raw, start):
         ratings = editor.get("ratings")
         need(isinstance(ratings, dict) and all(type(ratings.get(key)) is int for key in RATINGS), f"the editor rates {', '.join(RATINGS)} with whole numbers")
-        answers = [types.Answer_Answer(self.ask(one.get("question")), one.get("critical") is True, one.get("score") if type(one.get("score")) is int else -1, passage(one.get("where"), body)) for one in items(editor.get("questions"), "the editor's questions")]
+        answers = [types.Answer_Answer(self.ask(one.get("question")), one.get("critical") is True, one.get("score") if type(one.get("score")) is int else -1, passage(one.get("where"), raw, start)) for one in items(editor.get("questions"), "the editor's questions")]
         return types.Edit_Edit(self.person(editor.get("by")), editor.get("verdict") == "READY FOR EDITOR" and editor.get("blockers") == [], listed([ratings[key] for key in RATINGS]), listed(answers))
 
     def quotation(self, one, plain):
@@ -163,6 +163,7 @@ class Reader:
         (front, body), (readings, brief) = split(raw), self.readings()
         rounds = items(record.get("rounds"), "rounds")
         need(rounds, "the record needs its rounds")
+        start = len(raw) - len(body)
         made = [self.round(number, one, readings) for number, one in enumerate(rounds, 1)]
         editors = [file for file in rounds[-1]["panel"] if file.startswith("editor-")]
         need(editors, "the last round needs its editor")
@@ -174,9 +175,9 @@ class Reader:
         quotes = items(read_any(path).get("quotes"), "quotes") if path.is_file() else []
         judged = [file for file in readings if file.split("-")[0] in ROLES]
         request = types.Record_Record(
-            self.today, self.name(("host", bare(self.site))), self.name(("host", host_of(url))), self.name(("url", url)), self.name(("text", digest(raw))), sealed(raw), sealed(whole), sealed(plain), self.person(record.get("writer")), self.person(brief.get("by")),
-            listed([types.Question_Question(self.ask(one.get("question")), one.get("critical") is True) for one in items(brief.get("questions"), "questions")]), listed([self.name(("file", file)) for file in judged]), listed(made), self.edit(readings[editors[0]], raw),
-            passage(record.get("answer"), raw), passage(record.get("moment"), raw), listed(claims), listed([self.quotation(one, plain) for one in quotes]), search,
+            self.today, self.name(("host", bare(self.site))), self.name(("host", host_of(url))), self.name(("url", url)), self.name(("text", digest(raw))), sealed(raw), start, sealed(whole), sealed(plain), self.person(record.get("writer")), self.person(brief.get("by")),
+            listed([types.Question_Question(self.ask(one.get("question")), one.get("critical") is True) for one in items(brief.get("questions"), "questions")]), listed([self.name(("file", file)) for file in judged]), listed(made), self.edit(readings[editors[0]], raw, start),
+            passage(record.get("answer"), raw, start), passage(record.get("moment"), raw, start), listed(claims), listed([self.quotation(one, plain) for one in quotes]), search,
         )
         return request, self.verdict(found)
 
