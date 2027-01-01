@@ -13,6 +13,7 @@ export function toUnits(usd) {
   const [whole, part = ""] = String(usd).split("."), units = Number(whole) * UNIT + Number(part.padEnd(6, "0").slice(0, 6)) + (/[1-9]/.test(part.slice(6)) ? 1 : 0);
   return Number.isSafeInteger(units) ? units : null;
 }
+export const readUsd = (text) => (/^\d+(\.\d{1,6})?$/.test(text ?? "") ? Number(text) : null);
 export const isExact = (usd) => toUnits(usd) !== null && !/e-/.test(String(usd)) && (String(usd).split(".")[1] ?? "").length <= 6;
 
 export const costOf = (a) => a.charge ?? a.hold;
@@ -106,7 +107,7 @@ export function budget(path, { prompts, usd, usdPerCall, retries, acceptOverrun 
     release: (key, outcome) => change((ledger) => { Object.assign(open(ledger, key, running), { finishedAt: clock(), charge: 0, free: true, outcome }); }),
     settle: (key, { usd: cost, note }) => change((ledger) => {
       if (!note?.trim()) throw new UsageError("a settled ask needs a note that says where the amount was read");
-      if (toUnits(cost) === null) throw new UsageError("--usd must be the amount the provider billed");
+      if (toUnits(cost) === null) throw new UsageError("--usd must be the amount the provider billed, in plain digits such as 0.42");
       const ask = open(ledger, key, (a) => !a.confirmed && (a.charge === null || a.charge > a.hold));
       Object.assign(ask, { reported: ask.charge, charge: toUnits(cost), finishedAt: ask.finishedAt ?? clock(), confirmed: { at: clock(), note: note.trim() } });
       ledger.calls[key].settled ||= triesOf(ledger.calls[key]) >= terms.tries;

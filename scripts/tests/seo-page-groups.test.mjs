@@ -89,6 +89,11 @@ test("an approval holds its size, its evidence and its group", () => {
   put(made, "seo/evidence/guides.csv", "Top pages,Impressions\n");
   refused(groups(made, ...approval(25, { "with-impressions": 0 })), /people have to see the earlier pages first/);
   refused(groups(made, ...approval(10)), /does not raise the size/);
+  for (const typed of ["0x19", "2.5e1", " 25", "+25"]) for (const name of ["size", "indexed", "with-impressions"]) {
+    const out = groups(made, ...approval(25, { [name]: typed }));
+    assert.equal(out.status, 2, out.text);
+    assert.match(out.text, /are counts in plain digits/);
+  }
   refused(groups(made, ...approval(25, { from: "2027-02-30" })), /names a day that does not exist/);
   ok(groups(made, ...approval(25), "--dry-run"), /nothing was written/);
   ok(groups(made, ...approval(25)), /guides: 10 pages released, allowed 10, now 25/);

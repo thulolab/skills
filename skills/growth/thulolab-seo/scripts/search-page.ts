@@ -52,9 +52,12 @@ if (!file) {
 async function collect(old: Research | null, text: string): Promise<Research> {
   const country = values.country ?? old?.country, query = values.query ?? old?.query;
   if (!country || !query || !values.lang) throw new Error("name --lang, and the first time --country and --query");
+  const volumes = values.volume.map(pair).map(([name, count]): Search => {
+    if (!/^\d+$/.test(count)) throw new Error(`--volume takes "words=count" with the count in plain digits, not "${count}"`);
+    return { text: name, kind: "volume", count: Number(count) };
+  });
   const [seeds, pages, shown] = await Promise.all([Promise.all([query, ...values.seed].map((seed) => suggested(seed, values.lang!, country))), Promise.all(values.page.map((url) => ranked(url, query))), values.url && values.property ? impressions(values.url, values.property) : []]);
   const page: { listings?: Listing[]; questions?: string[]; related?: string[]; answer?: string[] } = values.results ? JSON.parse(readFileSync(values.results, "utf8")) : {};
-  const volumes = values.volume.map(pair).map(([name, count]): Search => ({ text: name, kind: "volume", count: Number(count) }));
   const all = new Map<string, Search>();
   const seen: Search[] = [...(page.questions ?? []).map((text): Search => ({ text, kind: "people-also-ask" })), ...(page.related ?? []).map((text): Search => ({ text, kind: "related" }))];
   for (const search of [...seeds.flat(), ...(old?.searches ?? []), ...seen, ...shown, ...volumes]) all.set(search.kind + " " + search.text, search);

@@ -100,6 +100,7 @@ function lastRecorded(entries: Entry[], group: string): string {
 function approve(): number {
   const wanted = ["group", "size", "by", "indexed", "with-impressions", "from", "to", "source"] as const;
   if (wanted.some((name) => !o[name])) { console.error(USAGE); return 2; }
+  if ([o.size, o.indexed, o["with-impressions"]].some((count) => !/^\d+$/.test(count!))) { console.error("FAIL: --size, --indexed and --with-impressions are counts in plain digits, such as 25"); return 2; }
   const { record, problem, file } = loadRecord(web);
   if (record.kind !== "present" || !file) return fail([GROUPS_FILE + " cannot be used: " + problem]);
   const { state } = record, group = state.groups.find((g) => g.id === o.group);

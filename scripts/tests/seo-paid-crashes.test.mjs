@@ -82,6 +82,21 @@ test("the owner sees an open ask, settles it, and paid work goes on", async (t) 
   assert.match(settled.stdout, /\$3\.00 committed/);
 });
 
+test("an open ask is settled only with a plain decimal amount, and anything else changes nothing", async (t) => {
+  const h = home(t), env = { ...process.env, SCORECARD_HOME: join(h.root, "home") }, state = join(h.root, "home", h.config.site), file = join(state, "audits", `${id}.json`);
+  const settle = (key, ...usd) => spawnSync(process.execPath, ["--no-warnings", join(scripts, "scorecard.mjs"), "budget", "--site", h.base, "--settle", `${id}/${key}`, ...usd, "--note", "billing page"], { encoding: "utf8", env });
+  await refresh({ ...h, state }, async () => ({ ...answer, ok: false, usd: null, outcome: "cut off" }));
+  const before = readFileSync(file, "utf8"), [key] = Object.keys(JSON.parse(before).calls);
+  for (const usd of [[], ["--usd="], ["--usd= "], ["--usd=0x1"], ["--usd=1e-7"], ["--usd=1e1"], ["--usd=-1"], ["--usd=+1"], ["--usd=.5"], ["--usd=1."], ["--usd=1,5"], ["--usd= 1"], ["--usd=0.0000001"], ["--usd=Infinity"], ["--usd=9007199254740993"]]) {
+    const got = settle(key, ...usd);
+    assert.equal(got.status, 2, `${usd}: ${got.stdout}`);
+    assert.match(got.stderr, /--usd must be the amount the provider billed, in plain digits/);
+    assert.equal(readFileSync(file, "utf8"), before, String(usd));
+  }
+  settle(key, "--usd=0.204001");
+  assert.equal(JSON.parse(readFileSync(file, "utf8")).calls[key].attempts.at(-1).charge, 204001);
+});
+
 test("an ask that is still running cannot be settled, and its bill is kept", async (t) => {
   const h = home(t), env = { ...process.env, SCORECARD_HOME: join(h.root, "home") }, state = join(h.root, "home", h.config.site), file = join(state, "audits", `${id}.json`);
   const settle = (key) => spawnSync(process.execPath, ["--no-warnings", join(scripts, "scorecard.mjs"), "budget", "--site", h.base, "--settle", `${id}/${key}`, "--usd", "0", "--note", "nothing on the billing page yet"], { encoding: "utf8", env });

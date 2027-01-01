@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { budget, counts, dollars, ledgers, liability, live, overrun, toUnits, WINDOW } from "./budget.mjs";
+import { budget, counts, dollars, ledgers, liability, live, overrun, readUsd, toUnits, WINDOW } from "./budget.mjs";
 import { certifySpending } from "./certificate.mjs";
 import { loadConfig } from "./config.mjs";
 import { HELD, lock, stateOf } from "./store.mjs";
@@ -35,7 +35,7 @@ export function budgetScorecard(o) {
     if (!audit || !existsSync(join(folder, `${audit}.json`))) throw new UsageError(`--settle takes an open ask as the budget command prints it, not ${o.settle}`);
     const held = lock(state);
     if (!held.ok) return { code: 1, error: `Nothing was settled, because ${HELD(held.holder)} and may still wait for that answer. Try again when it ends.` };
-    try { budget(join(folder, `${audit}.json`), config.budgets).settle(key, { usd: o.usd === undefined ? null : Number(o.usd), note: o.note }); } finally { held.release(); }
+    try { budget(join(folder, `${audit}.json`), config.budgets).settle(key, { usd: readUsd(o.usd), note: o.note }); } finally { held.release(); }
   } else if (o.usd !== undefined || o.note !== undefined) throw new UsageError("--usd and --note go with --settle");
   const { statement: s, open } = certifiedStatement(config, state);
   const lines = [

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -177,6 +177,17 @@ test("the command checks a record and names what is missing", () => {
   const missing = spawnSync("node", [command, file, "--record", join(folder, "none.json"), "--check"], { encoding: "utf8" });
   assert.equal(missing.status, 1);
   assert.match(missing.stderr, /nobody researched this article/);
+});
+
+test("a volume is a count in plain digits, or nothing is looked up and nothing is written", () => {
+  const folder = mkdtempSync(join(tmpdir(), "page-")), file = join(folder, "a.md"), record = join(folder, "search.json");
+  writeFileSync(file, "# A\n");
+  for (const count of ["", "0x10", "1e3", "-5", "6,600", "many"]) {
+    const out = spawnSync("node", [command, file, "--record", record, "--lang", "en", "--country", "us", "--query", "meal plan", "--volume", "meal plan=" + count], { encoding: "utf8" });
+    assert.equal(out.status, 1);
+    assert.match(out.stderr, /--volume takes "words=count" with the count in plain digits/);
+    assert.equal(existsSync(record), false);
+  }
 });
 
 test("the command in ARTICLE.md asks for everything a first record needs", () => {
