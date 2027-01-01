@@ -11,7 +11,13 @@ python3 "$SKILL/scripts/opportunities.py" Pages.csv Dates.csv
 python3 "$SKILL/scripts/opportunities.py" Pages.csv Dates.csv --check-title "$PAGE_URL"
 ```
 
-One page needs one row. `/guide/` beside `/guide/#prices`, `/guide`, `/guide/index.html` or its `http` address is refused with both rows named, because the clicks of the page are split over them. Filter Search Console to those addresses together and write the totals it shows as one row. Adding the rows up would invent an average position. An export with both `www` and the bare host mixes two properties: export the one readers reach. A query such as `?page=2` counts as another page, so look yourself for rows that differ only in a tracking part.
+Search Console can list one page under several addresses, such as `/guide/` and `/guide/#prices`. The list has one row for each page and judges its sums. Jump links, `http`, `/guide`, `/guide/` and `/guide/index.html` are one page.
+
+- **`url`** is the first of these addresses in the export, without its jump link. Ask `--check-title` and open a title test under it. **`addresses`** names every one that was added.
+- **`clicks`** and **`impressions`** are sums. A search that showed two addresses of the page counts for each, so the impressions can be higher than the searches that showed it.
+- **`position`** is the mean weighted by impressions. `/guide/` at 3.0 with 100 impressions and `/guide/#prices` at 9.0 with 200 make 7.0. Where that number is rounded, `positionExact` holds the fraction that was judged. A page without any impression keeps the position of its first row.
+
+An export with both `www` and the bare host mixes two properties and is refused: export the one readers reach. A query such as `?page=2` is another page, so look yourself for rows that differ only in a tracking part.
 
 Before acting on the list, save it as `opportunities.json` beside both exports and [certify it](ASSURANCE.md#certify-an-output). A nonzero exit means do not use it.
 

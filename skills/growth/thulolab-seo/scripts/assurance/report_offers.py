@@ -14,8 +14,9 @@ def opportunities(list_, site):
         "low-data": ("{url} has too little data for a decision.", WAIT),
     }
     for row in list_["pages"]:
-        url = row["url"]
-        yield offer("page", url, "EVIDENCED", bits("{url} had {shown} and {clicks} at average position {place}, from {start} to {end}.", url=page(url), shown=many("Amount", row["impressions"], "impression"), clicks=many("Amount", row["clicks"], "click"), place=amount(row["position"]), start=day(list_["start"]), end=day(list_["end"])))
+        url, parts = row["url"], len(row.get("addresses", [row["url"]]))
+        added = ", added up over {parts} addresses of the page" if parts > 1 else ""
+        yield offer("page", url, "EVIDENCED", bits("{url} had {shown} and {clicks} at average position {place}, from {start} to {end}" + added + ".", url=page(url), parts=cell("Whole", plain(parts)), shown=many("Amount", row["impressions"], "impression"), clicks=many("Amount", row["clicks"], "click"), place=amount(row["position"]), start=day(list_["start"]), end=day(list_["end"])))
         text, step = rule[row["action"]]
         yield offer("rule", url, "CERTIFIED", bits(text, url=page(url)), backs=[step])
 

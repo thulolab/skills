@@ -5,6 +5,7 @@ from itertools import count
 import module_ as module_
 import _dafny as _dafny
 import System_ as System_
+import OpportunityPages as OpportunityPages
 class default__:
     def  __init__(self):
         pass
@@ -18,6 +19,9 @@ class default__:
             return Action_ImproveExisting()
         elif True:
             return Action_InspectIntent()
+    @staticmethod
+    def Judge(s):
+        return default__.Classify(OpportunityPages.default__.Shown(s))
     @staticmethod
     def Rank(a):
         source0_ = a
@@ -36,8 +40,8 @@ class default__:
     def IsWebAddress(url):
         return (((len(url)) > (7)) and ((_dafny.SeqWithoutIsStrInference((url)[:7:])) == (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "http://"))))) or (((len(url)) > (8)) and ((_dafny.SeqWithoutIsStrInference((url)[:8:])) == (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "https://")))))
     @staticmethod
-    def PageValid(p):
-        return (((default__.IsWebAddress((p).url)) and (((p).den) > (0))) and (((p).num) >= ((p).den))) and (((0) <= ((p).clicks)) and (((p).clicks) <= ((p).impressions)))
+    def RowValid(r):
+        return (((default__.IsWebAddress((r).url)) and (((r).den) > (0))) and (((r).num) >= ((r).den))) and (((0) <= ((r).clicks)) and (((r).clicks) <= ((r).impressions)))
     @staticmethod
     def DaysValid(days):
         def lambda0_(forall_var_0_):
@@ -54,38 +58,35 @@ class default__:
             return _dafny.quantifier(_dafny.IntegerRange(0, len(days)), True, lambda3_)
         return (((len(days)) == (28)) and (_dafny.quantifier(_dafny.IntegerRange(0, len(days)), True, lambda0_))) and (_dafny.quantifier(_dafny.IntegerRange(0, len(days)), True, lambda2_))
     @staticmethod
-    def UrlsUnique(pages):
+    def UrlsUnique(rows):
         def lambda0_(forall_var_0_):
             def lambda1_(forall_var_1_):
                 d_1_j_: int = forall_var_1_
-                return not ((((0) <= (d_0_i_)) and ((d_0_i_) < (d_1_j_))) and ((d_1_j_) < (len(pages)))) or ((((pages)[d_0_i_]).url) != (((pages)[d_1_j_]).url))
+                return not ((((0) <= (d_0_i_)) and ((d_0_i_) < (d_1_j_))) and ((d_1_j_) < (len(rows)))) or ((((rows)[d_0_i_]).url) != (((rows)[d_1_j_]).url))
             d_0_i_: int = forall_var_0_
-            return _dafny.quantifier(_dafny.IntegerRange((d_0_i_) + (1), len(pages)), True, lambda1_)
-        return _dafny.quantifier(_dafny.IntegerRange(0, len(pages)), True, lambda0_)
+            return _dafny.quantifier(_dafny.IntegerRange((d_0_i_) + (1), len(rows)), True, lambda1_)
+        return _dafny.quantifier(_dafny.IntegerRange(0, len(rows)), True, lambda0_)
     @staticmethod
-    def PagesUnique(pages):
+    def OneHost(rows):
         def lambda0_(forall_var_0_):
             def lambda1_(forall_var_1_):
                 d_1_j_: int = forall_var_1_
-                return not ((((0) <= (d_0_i_)) and ((d_0_i_) < (d_1_j_))) and ((d_1_j_) < (len(pages)))) or (((((pages)[d_0_i_]).address).page) != ((((pages)[d_1_j_]).address).page))
+                return not ((((0) <= (d_0_i_)) and ((d_0_i_) < (d_1_j_))) and ((d_1_j_) < (len(rows)))) or (not (((((rows)[d_0_i_]).address).bare) == ((((rows)[d_1_j_]).address).bare)) or (((((rows)[d_0_i_]).address).host) == ((((rows)[d_1_j_]).address).host)))
             d_0_i_: int = forall_var_0_
-            return _dafny.quantifier(_dafny.IntegerRange((d_0_i_) + (1), len(pages)), True, lambda1_)
-        return _dafny.quantifier(_dafny.IntegerRange(0, len(pages)), True, lambda0_)
+            return _dafny.quantifier(_dafny.IntegerRange((d_0_i_) + (1), len(rows)), True, lambda1_)
+        return _dafny.quantifier(_dafny.IntegerRange(0, len(rows)), True, lambda0_)
     @staticmethod
-    def OneHost(pages):
+    def EntriesApart(entries):
         def lambda0_(forall_var_0_):
             def lambda1_(forall_var_1_):
                 d_1_j_: int = forall_var_1_
-                return not ((((0) <= (d_0_i_)) and ((d_0_i_) < (d_1_j_))) and ((d_1_j_) < (len(pages)))) or (not (((((pages)[d_0_i_]).address).bare) == ((((pages)[d_1_j_]).address).bare)) or (((((pages)[d_0_i_]).address).host) == ((((pages)[d_1_j_]).address).host)))
+                return not ((((0) <= (d_0_i_)) and ((d_0_i_) < (d_1_j_))) and ((d_1_j_) < (len(entries)))) or (((((entries)[d_0_i_]).page).url) != ((((entries)[d_1_j_]).page).url))
             d_0_i_: int = forall_var_0_
-            return _dafny.quantifier(_dafny.IntegerRange((d_0_i_) + (1), len(pages)), True, lambda1_)
-        return _dafny.quantifier(_dafny.IntegerRange(0, len(pages)), True, lambda0_)
+            return _dafny.quantifier(_dafny.IntegerRange((d_0_i_) + (1), len(entries)), True, lambda1_)
+        return _dafny.quantifier(_dafny.IntegerRange(0, len(entries)), True, lambda0_)
     @staticmethod
     def InOrder(a, b):
         return ((default__.Rank((a).action)) < (default__.Rank((b).action))) or (((default__.Rank((a).action)) == (default__.Rank((b).action))) and ((((a).page).impressions) >= (((b).page).impressions)))
-    @staticmethod
-    def PagesOf(entries):
-        return _dafny.SeqWithoutIsStrInference([((entries)[d_0_i_]).page for d_0_i_ in range(len(entries))])
 class Option:
     @classmethod
     def default(cls, ):
@@ -110,38 +111,6 @@ class Option_Some(Option, NamedTuple('Some', [('value', Any)])):
         return f'OpportunityPolicy.Option.Some({_dafny.string_of(self.value)})'
     def __eq__(self, __o: object) -> bool:
         return isinstance(__o, Option_Some) and self.value == __o.value
-    def __hash__(self) -> int:
-        return super().__hash__()
-class Address:
-    @classmethod
-    def default(cls, ):
-        return lambda: Address_Address(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")))
-    def __ne__(self, __o: object) -> bool:
-        return not self.__eq__(__o)
-    @property
-    def is_Address(self) -> bool:
-        return isinstance(self, Address_Address)
-class Address_Address(Address, NamedTuple('Address', [('page', Any), ('host', Any), ('bare', Any)])):
-    def __dafnystr__(self) -> str:
-        return f'OpportunityPolicy.Address.Address({self.page.VerbatimString(True)}, {self.host.VerbatimString(True)}, {self.bare.VerbatimString(True)})'
-    def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Address_Address) and self.page == __o.page and self.host == __o.host and self.bare == __o.bare
-    def __hash__(self) -> int:
-        return super().__hash__()
-class Page:
-    @classmethod
-    def default(cls, ):
-        return lambda: Page_Page(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), Address.default()(), int(0), int(0), int(0), int(0))
-    def __ne__(self, __o: object) -> bool:
-        return not self.__eq__(__o)
-    @property
-    def is_Page(self) -> bool:
-        return isinstance(self, Page_Page)
-class Page_Page(Page, NamedTuple('Page', [('url', Any), ('address', Any), ('clicks', Any), ('impressions', Any), ('num', Any), ('den', Any)])):
-    def __dafnystr__(self) -> str:
-        return f'OpportunityPolicy.Page.Page({self.url.VerbatimString(True)}, {_dafny.string_of(self.address)}, {_dafny.string_of(self.clicks)}, {_dafny.string_of(self.impressions)}, {_dafny.string_of(self.num)}, {_dafny.string_of(self.den)})'
-    def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Page_Page) and self.url == __o.url and self.address == __o.address and self.clicks == __o.clicks and self.impressions == __o.impressions and self.num == __o.num and self.den == __o.den
     def __hash__(self) -> int:
         return super().__hash__()
 class Action:
@@ -196,7 +165,7 @@ class Action_LowData(Action, NamedTuple('LowData', [])):
 class Entry:
     @classmethod
     def default(cls, ):
-        return lambda: Entry_Entry(Page.default()(), Action.default()())
+        return lambda: Entry_Entry(OpportunityPages.Page.default()(), Action.default()())
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
@@ -218,11 +187,11 @@ class Request:
     @property
     def is_Request(self) -> bool:
         return isinstance(self, Request_Request)
-class Request_Request(Request, NamedTuple('Request', [('pages', Any), ('days', Any), ('asOf', Any), ('target', Any)])):
+class Request_Request(Request, NamedTuple('Request', [('rows', Any), ('days', Any), ('asOf', Any), ('target', Any)])):
     def __dafnystr__(self) -> str:
-        return f'OpportunityPolicy.Request.Request({_dafny.string_of(self.pages)}, {_dafny.string_of(self.days)}, {_dafny.string_of(self.asOf)}, {_dafny.string_of(self.target)})'
+        return f'OpportunityPolicy.Request.Request({_dafny.string_of(self.rows)}, {_dafny.string_of(self.days)}, {_dafny.string_of(self.asOf)}, {_dafny.string_of(self.target)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Request_Request) and self.pages == __o.pages and self.days == __o.days and self.asOf == __o.asOf and self.target == __o.target
+        return isinstance(__o, Request_Request) and self.rows == __o.rows and self.days == __o.days and self.asOf == __o.asOf and self.target == __o.target
     def __hash__(self) -> int:
         return super().__hash__()
 class Report:

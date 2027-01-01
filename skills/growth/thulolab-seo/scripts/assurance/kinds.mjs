@@ -4,6 +4,7 @@ import { answersIn, dollars, onIndex, tally } from "./told.mjs";
 
 const here = import.meta.dirname;
 const SEARCH_CONSOLE = "that Search Console exported these numbers, and that the file readers understood them";
+const TOGETHER = "that an impression in which two addresses of one page were shown together is counted once. It is counted for each";
 
 export const KINDS = {
   opportunities: {
@@ -16,7 +17,7 @@ export const KINDS = {
     command: (dir, record) => [join(here, "opportunities.py"), join(dir, "Pages.csv"), join(dir, "Dates.csv"), join(dir, "opportunities.json"), "--as-of", record.asOf, "--site", record.site, ...(record.target === null ? [] : [`--target=${record.target}`])],
     covers: (list, { target }) => `${target === null ? "Covers every page in the export" : `Covers the title test for ${target} only`}, ${list.start} to ${list.end}.`,
     trusts: SEARCH_CONSOLE,
-    unclaimed: "that acting on this list will change rankings, clicks or sales",
+    unclaimed: `that acting on this list will change rankings, clicks or sales, or ${TOGETHER}`,
   },
   outlook: {
     id: "seo.outlook",
@@ -39,7 +40,7 @@ export const KINDS = {
     command: (dir, record, list) => [join(here, "experiments.py"), dir, "--as-of", record.asOf, "--site", record.site, ...(list.target === null ? [] : [`--list-target=${list.target}`])],
     covers: (plan) => `Covers one title test on ${plan.url}: ${plan.baseline.start} to ${plan.baseline.end} against the 28 days from ${plan.start}, reviewed on ${plan.review}.`,
     trusts: SEARCH_CONSOLE,
-    unclaimed: "that the new title is accurate, that only the title changed, or that it caused what you will see",
+    unclaimed: `that the new title is accurate, that only the title changed, that it caused what you will see, or ${TOGETHER}`,
   },
   "index-loss": {
     id: "seo.index-loss",

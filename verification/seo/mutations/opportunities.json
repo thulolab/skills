@@ -30,22 +30,22 @@
   {
     "id": "dropped-row-allowed",
     "file": "specifications/opportunities/Policy.dfy",
-    "find": "multiset(PagesOf(r.entries)) == multiset(q.pages)",
-    "replace": "multiset(PagesOf(r.entries)) <= multiset(q.pages)",
+    "find": " && forall k :: 0 <= k < |Merge(q.rows)| ==> Told(Merge(q.rows)[k], r.entries)",
+    "replace": "",
     "caughtBy": "OPP04_NothingLostOrRepeated"
   },
   {
     "id": "repeated-row-allowed",
     "file": "specifications/opportunities/Policy.dfy",
-    "find": "multiset(PagesOf(r.entries)) == multiset(q.pages)",
-    "replace": "multiset(PagesOf(r.entries)) >= multiset(q.pages)",
+    "find": "EntriesApart(r.entries) && ",
+    "replace": "",
     "caughtBy": "OPP04_NothingLostOrRepeated"
   },
   {
     "id": "source-values-unchecked",
     "file": "specifications/opportunities/Policy.dfy",
-    "find": "|r.entries| ==> r.entries[i].page in q.pages",
-    "replace": "|r.entries| ==> exists k :: 0 <= k < |q.pages| && q.pages[k].url == r.entries[i].page.url",
+    "find": "==> Backed(r.entries[i], Merge(q.rows))",
+    "replace": "==> exists k :: 0 <= k < |Merge(q.rows)| && Shown(Merge(q.rows)[k]).url == r.entries[i].page.url",
     "caughtBy": "OPP05_SourceValuesKept"
   },
   {
@@ -79,36 +79,71 @@
   {
     "id": "checker-skips-classes",
     "file": "specifications/opportunities/Checker.dfy",
-    "find": "at := WrongClass(r.entries);",
+    "find": "at := WrongClass(sums, place, r.entries);",
     "replace": "at := -1;",
     "caughtBy": "Check"
   },
   {
     "id": "checker-skips-completeness",
     "file": "specifications/opportunities/Checker.dfy",
-    "find": "if q.target.None? && multiset(PagesOf(r.entries)) != multiset(q.pages) {",
+    "find": "if !held {",
     "replace": "if false {",
     "caughtBy": "Check"
   },
   {
-    "id": "second-spelling-allowed",
-    "file": "specifications/opportunities/Policy.dfy",
-    "find": "      && PagesUnique(q.pages)\n",
-    "replace": "",
-    "caughtBy": "OPP10_OnePageHasOneRow"
-  },
-  {
     "id": "www-beside-the-bare-host",
     "file": "specifications/opportunities/Policy.dfy",
-    "find": "      && OneHost(q.pages)\n",
+    "find": "      && OneHost(q.rows)\n",
     "replace": "",
     "caughtBy": "OPP10_OneHostForEachSite"
   },
   {
-    "id": "checker-skips-spellings",
+    "id": "judged-before-the-merge",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "Classify(Shown(s))",
+    "replace": "Classify(Shown(Start(s.first)))",
+    "caughtBy": "OPP10_ATitleTestSeesEveryClickOfItsPage"
+  },
+  {
+    "id": "two-rows-for-one-page",
+    "file": "specifications/opportunities/Pages.dfy",
+    "find": "if at < |sums| then sums[at := Add(sums[at], r)] else sums + [Start(r)]",
+    "replace": "sums + [Start(r)]",
+    "caughtBy": "OPP11_EveryRowIsInExactlyOnePage"
+  },
+  {
+    "id": "a-merged-row-is-dropped",
+    "file": "specifications/opportunities/Pages.dfy",
+    "find": "then sums[at := Add(sums[at], r)] else",
+    "replace": "then sums else",
+    "caughtBy": "OPP11_TheSumsAreThoseOfTheExport"
+  },
+  {
+    "id": "position-of-the-first-address",
+    "file": "specifications/opportunities/Pages.dfy",
+    "find": "s.impressions, s.top, s.bottom * s.impressions)",
+    "replace": "s.impressions, s.first.num, s.first.den)",
+    "caughtBy": "OPP12_ThePositionIsTheExactWeightedMean"
+  },
+  {
+    "id": "position-not-weighted",
+    "file": "specifications/opportunities/Pages.dfy",
+    "find": "s.top * r.den + r.impressions * r.num * s.bottom",
+    "replace": "s.top * r.den + r.num * s.bottom",
+    "caughtBy": "AddHolds"
+  },
+  {
+    "id": "two-pages-under-one-address",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "      && SumsApart(Merge(q.rows))",
+    "replace": "",
+    "caughtBy": "OPP04_NothingLostOrRepeated"
+  },
+  {
+    "id": "checker-drops-a-merged-row",
     "file": "specifications/opportunities/Checker.dfy",
-    "find": "at := SecondSpelling(q.pages);",
-    "replace": "at := -1;",
-    "caughtBy": "Check"
+    "find": "sums := sums[at := Add(sums[at], r)];",
+    "replace": "",
+    "caughtBy": "Merged"
   }
 ]

@@ -7,12 +7,16 @@
   },
   "checkerVersion": "1.1.0",
   "policy": "specifications/opportunities/Policy.dfy",
+  "support": [
+    "specifications/opportunities/Pages.dfy"
+  ],
   "checker": "specifications/opportunities/Checker.dfy",
   "proofs": [
     "proofs/opportunities/Properties.dfy"
   ],
   "kernel": {
     "modules": [
+      "OpportunityPages.py",
       "OpportunityPolicy.py",
       "OpportunityChecker.py"
     ],
@@ -33,6 +37,7 @@
       "file": "skills/growth/thulolab-seo/scripts/opportunities.py",
       "symbols": [
         "check_days",
+        "joined",
         "classify"
       ],
       "confirmed": "6eab4ea0535280413e0c1a6db124f6e0936a0c531960bf38c01978890e059aa5"
@@ -49,6 +54,7 @@
   "assumptions": [
     "csv-adapter",
     "page-identity",
+    "split-impressions",
     "json-adapter",
     "calendar-ordinals",
     "dafny-verifier",
@@ -59,9 +65,10 @@
   "properties": [
     {
       "id": "SEO-OPP-001",
-      "promise": "A valid row gets the documented class and no other",
+      "promise": "A page gets the documented class for its sums and no other",
       "lemmas": [
-        "OPP01_ExactlyTheDocumentedClass"
+        "OPP01_ExactlyTheDocumentedClass",
+        "OPP01_TheReportedClassIsTheDocumentedOne"
       ],
       "mutation": "impressions-above-50-only"
     },
@@ -83,7 +90,7 @@
     },
     {
       "id": "SEO-OPP-004",
-      "promise": "A full report loses no source row and repeats none",
+      "promise": "A full report loses no page of the export and repeats none",
       "lemmas": [
         "OPP04_NothingLostOrRepeated"
       ],
@@ -91,7 +98,7 @@
     },
     {
       "id": "SEO-OPP-005",
-      "promise": "Every reported row keeps its source address and values",
+      "promise": "Every reported row keeps the address, the numbers and the list of added addresses that follow from the export",
       "lemmas": [
         "OPP05_SourceValuesKept"
       ],
@@ -116,7 +123,7 @@
     },
     {
       "id": "SEO-OPP-008",
-      "promise": "Broken periods, repeated pages and impossible counts are refused",
+      "promise": "Broken periods, an address that is listed twice and impossible counts are refused",
       "lemmas": [
         "OPP08_EveryDayPresent",
         "OPP08_BadExportsRefused"
@@ -133,13 +140,30 @@
     },
     {
       "id": "SEO-OPP-010",
-      "promise": "A page has one row, whatever way its address is spelled, and www never stands beside the bare host",
+      "promise": "A title test sees every click of its page, under whichever address it came, no two reported rows are one page, and www never stands beside the bare host",
       "lemmas": [
-        "OPP10_OnePageHasOneRow",
         "OPP10_ATitleTestSeesEveryClickOfItsPage",
+        "OPP10_NoTwoReportedRowsAreOnePage",
         "OPP10_OneHostForEachSite"
       ],
-      "mutation": "second-spelling-allowed"
+      "mutation": "judged-before-the-merge"
+    },
+    {
+      "id": "SEO-OPP-011",
+      "promise": "Every exported row is in exactly one page, and the clicks, impressions and addresses of the pages add up to those of the export",
+      "lemmas": [
+        "OPP11_EveryRowIsInExactlyOnePage",
+        "OPP11_TheSumsAreThoseOfTheExport"
+      ],
+      "mutation": "a-merged-row-is-dropped"
+    },
+    {
+      "id": "SEO-OPP-012",
+      "promise": "The position of a page is the exact mean of its rows, weighted by impressions. Without any impression it is that of its first row",
+      "lemmas": [
+        "OPP12_ThePositionIsTheExactWeightedMean"
+      ],
+      "mutation": "position-of-the-first-address"
     }
   ],
   "syncCommit": "559096a"

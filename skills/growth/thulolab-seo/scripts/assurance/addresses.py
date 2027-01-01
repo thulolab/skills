@@ -32,17 +32,13 @@ def address(url):
     host = parts.hostname.rstrip(".").encode("idna").decode().lower()
     port = "" if parts.port in (None, STANDARD[parts.scheme]) else f":{parts.port}"
     query = ENCODED.sub(one_form, parts.query)
-    return host + port + resolved(ENCODED.sub(one_form, parts.path)) + (f"?{query}" if query else ""), host, host.removeprefix("www.")
+    page = host + port + resolved(ENCODED.sub(one_form, parts.path)) + (f"?{query}" if query else "")
+    return page, url.partition("#")[0], host, host.removeprefix("www.")
 
 
 def clash(urls):
-    rows, hosts = {}, {}
-    found = [address(url) for url in urls]
-    for number, (url, (page, _, _)) in enumerate(zip(urls, found), 1):
-        first, other = rows.setdefault(page, (number, url))
-        if first != number:
-            return f"Data rows {first} and {number} are one page: {other} and {url}. Its clicks are split, so neither row shows the page. Filter Search Console to these addresses together and write the totals it shows as one row, under the address readers reach."
-    for number, (_, host, bare) in enumerate(found, 1):
+    hosts = {}
+    for number, (_, _, host, bare) in enumerate(map(address, urls), 1):
         first, other = hosts.setdefault(bare, (number, host))
         if other != host:
             return f"Data rows {first} and {number} mix {other} and {host}, which are two properties in Search Console. Export the property of the host readers reach."

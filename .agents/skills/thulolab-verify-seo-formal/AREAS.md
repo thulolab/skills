@@ -4,7 +4,7 @@ What is stated here holds inside the scope column. The last column is what nobod
 
 | Area | Harm if it breaks | Scope | Left out |
 |---|---|---|---|
-| `opportunities` | a page that earns clicks gets a new title, or a page silently leaves the list | any number of pages, any whole counts, any decimal position | reading CSV and JSON, whether Google's numbers are right, the order of pages that tie, whether the advice helps |
+| `opportunities` | a page that earns clicks gets a new title, or a page silently leaves the list | any number of pages, any whole counts, any decimal position | reading CSV and JSON, which addresses are one page, whether Google's numbers are right, searches that showed two addresses of a page, the order of pages that tie, whether the advice helps |
 | `forecast` | an article is planned for a month that never rises, or on a year nobody measured | any number of series and readings, medians in exact numbers | reading CSV and JSON, the day count, whether Trends is right, whether the rise comes back |
 | `experiments` | a title that works is changed, or the result is read against the wrong weeks | any list the `opportunities` checker accepts, any dates | whether the new title is true, whether only the title changed, the result of the test |
 | `quotes` | a lookup costs more than the owner agreed to, or is run for another rival | any price, limits and approval, in whole millionths of a dollar | whether the owner said yes, whether the lookup keeps its limits, the real bill |

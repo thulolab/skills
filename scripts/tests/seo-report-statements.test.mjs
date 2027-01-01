@@ -90,6 +90,8 @@ test("every decision about a page or a search has its sentence, and an open one 
     ["outlook", { target: "2027-01", results: [{ series: "basil", status: "hold", hits: 1, history: [{}, {}, {}] }, { series: "mint", status: "insufficient", hits: 0, history: [{}] }] }],
   );
   has(list, /had 2,400 impressions and 1 click at average position 6\.5/);
+  has(say(["opportunities", { start: "2026-11-24", end: "2026-12-21", pages: [{ ...page("improve-existing"), addresses: ["https://site.example/a", "https://site.example/a#b"] }] }])[0], /had 2,400 impressions and 1 click at average position 6\.5, from 2026-11-24 to 2026-12-21, added up over 2 addresses of the page\.$/);
+  assert.ok(list.facts.every((fact) => !/added up/.test(JSON.stringify(fact))));
   assert.equal(new Set(list.facts.flatMap(({ backs }) => backs)).size, 4);
   assert.deepEqual([decided.facts.length, decided.unknown.length], [7, 1]);
   assert.deepEqual([season.facts[0].backs, season.unknown.length], [["leave the season out"], 1]);

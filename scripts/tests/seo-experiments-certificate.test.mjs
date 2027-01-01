@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { addDays, certifier, change, inFolder, source, writeTitleTest } from "./seo-bundles.mjs";
@@ -57,6 +58,23 @@ test("a list narrowed to the page opens its title test", () => withTest(({ at, c
   assert.equal(made.status, 0, made.stderr);
   assert.equal(issue().status, 0);
   assert.equal(check().status, 0);
+}));
+
+const split = (at, clicks) => {
+  writeFileSync(at("baseline/Pages.csv"), `Top pages,Clicks,Impressions,Position\n${url},0,77,12\n${url}/#prices,${clicks},40,5\n`);
+  writeFileSync(at("baseline/opportunities.json"), spawnSync("python3", ["-I", join(source, "opportunities.py"), at("baseline/Pages.csv"), at("baseline/Dates.csv")], { encoding: "utf8" }).stdout);
+};
+
+test("a click under another address of the page closes its title test, and none under any opens it under the listed address", () => withTest(({ at, plan, issue }) => {
+  split(at, 3);
+  assert.equal(plan.certifyList().status, 0);
+  refused(issue(), 1, /FAIL SEO-EXP-001/);
+  split(at, 0);
+  assert.equal(plan.certifyList().status, 0);
+  const issued = issue();
+  assert.equal(issued.status, 0, issued.stderr);
+  change(at("experiment.json"), (e) => { e.url = `${url}/#prices`; });
+  refused(issue(), 1, /FAIL SEO-EXP-001/);
 }));
 
 const corruptions = {

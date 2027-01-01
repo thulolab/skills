@@ -4,22 +4,23 @@
   "specification": {
     "id": "SEO-OPP",
     "version": 2,
-    "digest": "c9c29bc321a2d21e302b53513dbdecbeab09487114eaf2259bc6becec9715f8f"
+    "digest": "774174d3de1e1770fcbe2f479b7a0d74c92ec0a726314bd6a84a271ece481544"
   },
-  "policyDigest": "7863dcddcaa3432671aba52bb2d55d8fb7ea65e16863653364f1e99402398275",
+  "policyDigest": "43091b050a3636ba64f7682465e08189af68bc1b3dd217d0de760a5954343cb0",
   "checker": {
     "version": "1.1.0",
-    "digest": "c2289d022442c545999b6c69a20e323a823cf6e4e627080c001cdbac02e6fbf9",
+    "digest": "8dc2e02293f7a452aae65f650d145bfd46dc05bd562de389eb1d3d9d8540a48c",
     "files": {
-      "assurance/addresses.py": "821f9a95ef79ec90a591d2a3f61c54f7f7e580ea0350eaa43b888aae6bed2908",
+      "assurance/addresses.py": "72ef7e4786cd58141e9759d51234e0be2dfe1de737dc753251b9f3bf993fbbbc",
       "assurance/bundles.mjs": "003801c1fdd88a22622f45316824bdd91df14752b6bda229c13ae278a303ae65",
-      "assurance/kernel/opportunities/OpportunityChecker.py": "8b741e43bab37857815b92d818da00382450acd384d5884e277b47f33562dbf7",
-      "assurance/kernel/opportunities/OpportunityPolicy.py": "d108bf71ecadecc810b38de8b9d111b4d458c19a53245cd8bd53167f707e244a",
-      "assurance/kernel/opportunities/module_.py": "4c3fb0e33a04e03aa034fdab08eb067bb26b04bb940215f25136b1964e3fbcee",
+      "assurance/kernel/opportunities/OpportunityChecker.py": "68dcd1df62766310c049c4469ba1e57addded509cfc92aad8a210bf629294e73",
+      "assurance/kernel/opportunities/OpportunityPages.py": "b8905cb68292d0e4f00eeb7dc73eafcef947c7f2f8ae73f75daa8c67663ee62f",
+      "assurance/kernel/opportunities/OpportunityPolicy.py": "9beb17cc7d2e3e3093af80eed7ffa1ce020afa95cd35146ef66d624a6dce2e13",
+      "assurance/kernel/opportunities/module_.py": "ea3415d3f499f9c0f427b3caea28f6e7c9f2b5c51b64a2f6d629bca24760a0d1",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "47a7638f83e5a69ecc84efcb3ab760521c870864b34655ec360b37e71a045cd3",
-      "assurance/opportunities.py": "fa716872d3ec688c4eab2a4a9bb3b48f8130829f2442c278be5b57ab58814590",
+      "assurance/kinds.mjs": "7fa82a9fa9f8918b96a68eeffbd1500f5582c52d1d7f8df7d9f553d47ff077be",
+      "assurance/opportunities.py": "f3c1446afdf7001d45ba924c34ce85389fd42bee95346d14e8df1224523ac8f9",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
       "assurance/yeses.mjs": "dfe1a23071ece36a219aca558a2db6f68de8194a58adbe57a468df9db4de9560",
@@ -36,6 +37,8 @@
     "SEO-OPP-007",
     "SEO-OPP-008",
     "SEO-OPP-009",
-    "SEO-OPP-010"
+    "SEO-OPP-010",
+    "SEO-OPP-011",
+    "SEO-OPP-012"
   ]
 }

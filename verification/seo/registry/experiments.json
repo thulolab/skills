@@ -37,6 +37,7 @@
       "file": "skills/growth/thulolab-seo/scripts/opportunities.py",
       "symbols": [
         "check_days",
+        "joined",
         "classify"
       ],
       "confirmed": "6eab4ea0535280413e0c1a6db124f6e0936a0c531960bf38c01978890e059aa5"
@@ -46,6 +47,7 @@
   "assumptions": [
     "csv-adapter",
     "page-identity",
+    "split-impressions",
     "json-adapter",
     "calendar-ordinals",
     "dafny-verifier",
@@ -57,7 +59,7 @@
   "properties": [
     {
       "id": "SEO-EXP-001",
-      "promise": "A title test opens only on a page with zero clicks, at least 50 impressions and position 20 or better",
+      "promise": "A title test opens only on a page whose addresses together have zero clicks, at least 50 impressions and position 20 or better",
       "lemmas": [
         "EXP01_OnlyAnEligiblePageOpens",
         "EXP01_AnotherPageOfTheSameNameCannotHelp"

@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const source = join(import.meta.dirname, "../../skills/growth/thulolab-seo/scripts");
+const SPLIT = "https://site.example/a#more,3,60,9\n";
 const faults = {
   "no change": ["", "", 0],
   "50 impressions counted as low data": ["impressions < 50", "impressions <= 50", "SEO-OPP-001"],
@@ -13,7 +14,13 @@ const faults = {
   "position 20 left out": ["clicks == 0 and position <= 20", "clicks == 0 and position < 20", "SEO-OPP-001"],
   "low-data pages left out": ["print(json.dumps(", 'pages = [page for page in pages if page["action"] != "low-data"]\nprint(json.dumps(', "SEO-OPP-004"],
   "fewest impressions first": ['-p["impressions"]', 'p["impressions"]', "SEO-OPP-006"],
-  "a second spelling let through": ["if split:", "if False:", "SEO-OPP-010", "https://site.example/a#more,0,60,9\n"],
+  "no change, with a split page": ["", "", 0, SPLIT],
+  "the rows of a split page kept apart": ['setdefault(row["page"], [])', 'setdefault(row["url"], [])', "SEO-OPP-005", SPLIT],
+  "the second address of a page left out": ['setdefault(row["page"], []).append(row)', 'setdefault(row["page"], [row])', "SEO-OPP-005", SPLIT],
+  "the position of the first address taken": ['weighed / impressions if impressions else group[0]["position"]', 'group[0]["position"]', "SEO-OPP-005", SPLIT],
+  "positions counted alike": ['sum(row["impressions"] * row["position"] for row in group)', 'sum(row["position"] for row in group) * impressions / len(group)', "SEO-OPP-005", SPLIT],
+  "a page judged before its rows are added up": ["[classify(page) for page in joined(found)]", '[{**classify(page), "action": classify(next(row for row in found if row["url"] == page["addresses"][0]))["action"]} for page in joined(found)]', "SEO-OPP-003", SPLIT],
+  "www let through beside the bare host": ["if mixed:", "if False:", "SEO-OPP-010", "https://www.site.example/e,0,60,9\n"],
   "a period that starts a day late": ["start=str(dates[0])", "start=str(dates[1])", "SEO-OPP-009"],
 };
 

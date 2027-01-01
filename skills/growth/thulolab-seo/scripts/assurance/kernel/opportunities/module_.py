@@ -5,5 +5,6 @@ from itertools import count
 import module_ as module_
 import _dafny as _dafny
 import System_ as System_
+import OpportunityPages as OpportunityPages
 import OpportunityPolicy as OpportunityPolicy
 import OpportunityChecker as OpportunityChecker

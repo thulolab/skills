@@ -2,27 +2,40 @@ include "../../specifications/experiments/Policy.dfy"
 
 module ExperimentProperties {
   import opened ExperimentPolicy
+  import Pages = OpportunityPages
+
+  ghost predicate Shows(q: Request, e: Record, k: int)
+  {
+    0 <= k < |Pages.Merge(q.source.rows)| && Pages.Shown(Pages.Merge(q.source.rows)[k]).url == e.url
+  }
+
+  ghost predicate Open(p: Pages.Page)
+  {
+    p.clicks == 0 && p.impressions >= 50 && p.num <= 20 * p.den
+  }
 
   lemma EXP01_OnlyAnEligiblePageOpens(q: Request, e: Record)
     requires Acceptable(q, e)
-    ensures exists p :: p in q.source.pages && p.url == e.url && p.clicks == 0 && p.impressions >= 50 && p.num <= 20 * p.den
+    ensures exists k :: Shows(q, e, k) && Open(Pages.Shown(Pages.Merge(q.source.rows)[k]))
   {
     assert Holds(ListHolds, q, e) && Holds(Eligible, q, e);
     assert List.Holds(List.SourceKept, q.source, q.listed) && List.Holds(List.TitleRule, q.source, q.listed);
     var i :| 0 <= i < |q.listed.entries| && q.listed.entries[i].page.url == e.url && q.listed.entries[i].action == List.ReviewTitle;
-    assert q.listed.entries[i].page in q.source.pages;
+    var sums := Pages.Merge(q.source.rows);
+    assert List.Backed(q.listed.entries[i], sums);
+    var k :| 0 <= k < |sums| && Pages.Same(q.listed.entries[i].page, Pages.Shown(sums[k]));
+    assert List.Judge(sums[k]) == List.ReviewTitle;
+    assert Shows(q, e, k);
   }
 
-  lemma EXP01_AnotherPageOfTheSameNameCannotHelp(q: Request, e: Record, p: List.Page)
-    requires Acceptable(q, e) && p in q.source.pages && p.url == e.url
-    ensures p.clicks == 0 && p.impressions >= 50 && p.num <= 20 * p.den
+  lemma EXP01_AnotherPageOfTheSameNameCannotHelp(q: Request, e: Record, k: int)
+    requires Acceptable(q, e) && Shows(q, e, k)
+    ensures Open(Pages.Shown(Pages.Merge(q.source.rows)[k]))
   {
     EXP01_OnlyAnEligiblePageOpens(q, e);
     assert List.Holds(List.ExportValid, q.source, q.listed) by { assert Holds(ListHolds, q, e); }
-    var chosen :| chosen in q.source.pages && chosen.url == e.url && chosen.clicks == 0 && chosen.impressions >= 50 && chosen.num <= 20 * chosen.den;
-    var a :| 0 <= a < |q.source.pages| && q.source.pages[a] == p;
-    var b :| 0 <= b < |q.source.pages| && q.source.pages[b] == chosen;
-    assert a == b;
+    var chosen :| Shows(q, e, chosen) && Open(Pages.Shown(Pages.Merge(q.source.rows)[chosen]));
+    assert chosen == k;
   }
 
   lemma EXP02_ARefusedListOpensNothing(q: Request, e: Record)

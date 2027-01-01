@@ -5,52 +5,79 @@ from itertools import count
 import module_ as module_
 import _dafny as _dafny
 import System_ as System_
+import OpportunityPages as OpportunityPages
 import OpportunityPolicy as OpportunityPolicy
 class default__:
     def  __init__(self):
         pass
     @staticmethod
-    def RepeatedUrl(pages):
+    def RepeatedUrl(rows):
         at: int = int(0)
         d_0_seen_: _dafny.Set
         d_0_seen_ = _dafny.Set({})
         d_1_k_: int
         d_1_k_ = 0
-        while (d_1_k_) < (len(pages)):
-            if (((pages)[d_1_k_]).url) in (d_0_seen_):
+        while (d_1_k_) < (len(rows)):
+            if (((rows)[d_1_k_]).url) in (d_0_seen_):
                 at = d_1_k_
                 return at
-            d_0_seen_ = (d_0_seen_) | (_dafny.Set({((pages)[d_1_k_]).url}))
+            d_0_seen_ = (d_0_seen_) | (_dafny.Set({((rows)[d_1_k_]).url}))
             d_1_k_ = (d_1_k_) + (1)
         at = -1
         return at
         return at
     @staticmethod
-    def SecondSpelling(pages):
-        at: int = int(0)
-        d_0_seen_: _dafny.Set
-        d_0_seen_ = _dafny.Set({})
+    def Merged(rows):
+        sums: _dafny.Seq = _dafny.Seq({})
+        sums = _dafny.SeqWithoutIsStrInference([])
+        d_0_place_: _dafny.Map
+        d_0_place_ = _dafny.Map({})
         d_1_k_: int
         d_1_k_ = 0
-        while (d_1_k_) < (len(pages)):
-            if ((((pages)[d_1_k_]).address).page) in (d_0_seen_):
-                at = d_1_k_
-                return at
-            d_0_seen_ = (d_0_seen_) | (_dafny.Set({(((pages)[d_1_k_]).address).page}))
+        while (d_1_k_) < (len(rows)):
+            d_2_r_: OpportunityPages.Row
+            d_2_r_ = (rows)[d_1_k_]
+            if (((d_2_r_).address).page) in (d_0_place_):
+                d_3_at_: int
+                d_3_at_ = (d_0_place_)[((d_2_r_).address).page]
+                sums = (sums).set(d_3_at_, OpportunityPages.default__.Add((sums)[d_3_at_], d_2_r_))
+            elif True:
+                d_0_place_ = (d_0_place_).set(((d_2_r_).address).page, len(sums))
+                sums = (sums) + (_dafny.SeqWithoutIsStrInference([OpportunityPages.default__.Start(d_2_r_)]))
             d_1_k_ = (d_1_k_) + (1)
-        at = -1
-        return at
-        return at
+        return sums
     @staticmethod
-    def SecondHost(pages):
+    def PlacesOf(sums):
+        place: _dafny.Map = _dafny.Map({})
+        at: int = int(0)
+        place = _dafny.Map({})
+        d_0_k_: int
+        d_0_k_ = 0
+        while (d_0_k_) < (len(sums)):
+            if (((((sums)[d_0_k_]).first).address).plain) in (place):
+                rhs0_ = place
+                rhs1_ = d_0_k_
+                place = rhs0_
+                at = rhs1_
+                return place, at
+            place = (place).set(((((sums)[d_0_k_]).first).address).plain, d_0_k_)
+            d_0_k_ = (d_0_k_) + (1)
+        rhs2_ = place
+        rhs3_ = -1
+        place = rhs2_
+        at = rhs3_
+        return place, at
+        return place, at
+    @staticmethod
+    def SecondHost(rows):
         at: int = int(0)
         d_0_host_: _dafny.Map
         d_0_host_ = _dafny.Map({})
         d_1_k_: int
         d_1_k_ = 0
-        while (d_1_k_) < (len(pages)):
-            d_2_at_: OpportunityPolicy.Address
-            d_2_at_ = ((pages)[d_1_k_]).address
+        while (d_1_k_) < (len(rows)):
+            d_2_at_: OpportunityPages.Address
+            d_2_at_ = ((rows)[d_1_k_]).address
             if (((d_2_at_).bare) in (d_0_host_)) and (((d_0_host_)[(d_2_at_).bare]) != ((d_2_at_).host)):
                 at = d_1_k_
                 return at
@@ -60,12 +87,12 @@ class default__:
         return at
         return at
     @staticmethod
-    def InvalidPage(pages):
+    def InvalidRow(rows):
         at: int = int(0)
         d_0_k_: int
         d_0_k_ = 0
-        while (d_0_k_) < (len(pages)):
-            if not(OpportunityPolicy.default__.PageValid((pages)[d_0_k_])):
+        while (d_0_k_) < (len(rows)):
+            if not(OpportunityPolicy.default__.RowValid((rows)[d_0_k_])):
                 at = d_0_k_
                 return at
             d_0_k_ = (d_0_k_) + (1)
@@ -73,35 +100,12 @@ class default__:
         return at
         return at
     @staticmethod
-    def UnknownSource(pages, entries):
-        at: int = int(0)
-        d_0_known_: _dafny.Set
-        def iife0_():
-            coll0_ = _dafny.Set()
-            compr_0_: OpportunityPolicy.Page
-            for compr_0_ in (pages).Elements:
-                d_1_p_: OpportunityPolicy.Page = compr_0_
-                if (d_1_p_) in (pages):
-                    coll0_ = coll0_.union(_dafny.Set([d_1_p_]))
-            return _dafny.Set(coll0_)
-        d_0_known_ = iife0_()
-        d_2_k_: int
-        d_2_k_ = 0
-        while (d_2_k_) < (len(entries)):
-            if (((entries)[d_2_k_]).page) not in (d_0_known_):
-                at = d_2_k_
-                return at
-            d_2_k_ = (d_2_k_) + (1)
-        at = -1
-        return at
-        return at
-    @staticmethod
-    def WrongTitle(entries):
+    def UnknownSource(sums, place, entries):
         at: int = int(0)
         d_0_k_: int
         d_0_k_ = 0
         while (d_0_k_) < (len(entries)):
-            if ((((entries)[d_0_k_]).action) == (OpportunityPolicy.Action_ReviewTitle())) and ((OpportunityPolicy.default__.Classify(((entries)[d_0_k_]).page)) != (OpportunityPolicy.Action_ReviewTitle())):
+            if (((((entries)[d_0_k_]).page).url) not in (place)) or (not(OpportunityPages.default__.Same(((entries)[d_0_k_]).page, OpportunityPages.default__.Shown((sums)[(place)[(((entries)[d_0_k_]).page).url]])))):
                 at = d_0_k_
                 return at
             d_0_k_ = (d_0_k_) + (1)
@@ -109,18 +113,57 @@ class default__:
         return at
         return at
     @staticmethod
-    def WrongClass(entries):
+    def WrongTitle(sums, place, entries):
         at: int = int(0)
         d_0_k_: int
         d_0_k_ = 0
         while (d_0_k_) < (len(entries)):
-            if (((entries)[d_0_k_]).action) != (OpportunityPolicy.default__.Classify(((entries)[d_0_k_]).page)):
+            if ((((entries)[d_0_k_]).action) == (OpportunityPolicy.Action_ReviewTitle())) and ((OpportunityPolicy.default__.Judge((sums)[(place)[(((entries)[d_0_k_]).page).url]])) != (OpportunityPolicy.Action_ReviewTitle())):
                 at = d_0_k_
                 return at
             d_0_k_ = (d_0_k_) + (1)
         at = -1
         return at
         return at
+    @staticmethod
+    def WrongClass(sums, place, entries):
+        at: int = int(0)
+        d_0_k_: int
+        d_0_k_ = 0
+        while (d_0_k_) < (len(entries)):
+            if (((entries)[d_0_k_]).action) != (OpportunityPolicy.default__.Judge((sums)[(place)[(((entries)[d_0_k_]).page).url]])):
+                at = d_0_k_
+                return at
+            d_0_k_ = (d_0_k_) + (1)
+        at = -1
+        return at
+        return at
+    @staticmethod
+    def TellsAll(sums, entries):
+        held: bool = False
+        d_0_place_: _dafny.Map
+        d_0_place_ = _dafny.Map({})
+        d_1_k_: int
+        d_1_k_ = 0
+        while (d_1_k_) < (len(entries)):
+            if ((((entries)[d_1_k_]).page).url) in (d_0_place_):
+                held = False
+                return held
+            d_0_place_ = (d_0_place_).set((((entries)[d_1_k_]).page).url, d_1_k_)
+            d_1_k_ = (d_1_k_) + (1)
+        d_1_k_ = 0
+        while (d_1_k_) < (len(sums)):
+            d_2_url_: _dafny.Seq
+            d_2_url_ = ((((sums)[d_1_k_]).first).address).plain
+            if (d_2_url_) not in (d_0_place_):
+                held = False
+                return held
+            d_3_at_: int
+            d_3_at_ = (d_0_place_)[d_2_url_]
+            d_1_k_ = (d_1_k_) + (1)
+        held = True
+        return held
+        return held
     @staticmethod
     def OutOfOrder(entries):
         at: int = int(0)
@@ -137,64 +180,76 @@ class default__:
     @staticmethod
     def Check(q, r):
         v: Verdict = Verdict.default()()
-        if (not(OpportunityPolicy.default__.DaysValid((q).days))) or ((len((q).pages)) == (0)):
+        if (not(OpportunityPolicy.default__.DaysValid((q).days))) or ((len((q).rows)) == (0)):
             v = Verdict_Rejected(OpportunityPolicy.Rule_ExportValid(), -1)
             return v
         d_0_at_: int
         out0_: int
-        out0_ = default__.InvalidPage((q).pages)
+        out0_ = default__.InvalidRow((q).rows)
         d_0_at_ = out0_
         if (d_0_at_) != (-1):
             v = Verdict_Rejected(OpportunityPolicy.Rule_ExportValid(), d_0_at_)
             return v
         out1_: int
-        out1_ = default__.RepeatedUrl((q).pages)
+        out1_ = default__.RepeatedUrl((q).rows)
         d_0_at_ = out1_
         if (d_0_at_) != (-1):
             v = Verdict_Rejected(OpportunityPolicy.Rule_ExportValid(), d_0_at_)
             return v
         out2_: int
-        out2_ = default__.SecondSpelling((q).pages)
+        out2_ = default__.SecondHost((q).rows)
         d_0_at_ = out2_
         if (d_0_at_) != (-1):
             v = Verdict_Rejected(OpportunityPolicy.Rule_ExportValid(), d_0_at_)
             return v
-        out3_: int
-        out3_ = default__.SecondHost((q).pages)
-        d_0_at_ = out3_
+        d_1_sums_: _dafny.Seq
+        out3_: _dafny.Seq
+        out3_ = default__.Merged((q).rows)
+        d_1_sums_ = out3_
+        d_2_place_: _dafny.Map = _dafny.Map({})
+        out4_: _dafny.Map
+        out5_: int
+        out4_, out5_ = default__.PlacesOf(d_1_sums_)
+        d_2_place_ = out4_
+        d_0_at_ = out5_
         if (d_0_at_) != (-1):
-            v = Verdict_Rejected(OpportunityPolicy.Rule_ExportValid(), d_0_at_)
+            v = Verdict_Rejected(OpportunityPolicy.Rule_ExportValid(), -1)
             return v
         def lambda0_(exists_var_0_):
-            d_1_i_: int = exists_var_0_
-            return (((0) <= (d_1_i_)) and ((d_1_i_) < (len((q).days)))) and (not((((r).start) <= (((q).days)[d_1_i_])) and ((((q).days)[d_1_i_]) <= ((r).end))))
+            d_3_i_: int = exists_var_0_
+            return (((0) <= (d_3_i_)) and ((d_3_i_) < (len((q).days)))) and (not((((r).start) <= (((q).days)[d_3_i_])) and ((((q).days)[d_3_i_]) <= ((r).end))))
         if (((((r).start) not in ((q).days)) or (_dafny.quantifier(_dafny.IntegerRange(0, len((q).days)), False, lambda0_))) or (((r).end) != (((r).start) + (27)))) or (((r).end) >= ((q).asOf)):
             v = Verdict_Rejected(OpportunityPolicy.Rule_PeriodBound(), -1)
             return v
-        out4_: int
-        out4_ = default__.UnknownSource((q).pages, (r).entries)
-        d_0_at_ = out4_
+        out6_: int
+        out6_ = default__.UnknownSource(d_1_sums_, d_2_place_, (r).entries)
+        d_0_at_ = out6_
         if (d_0_at_) != (-1):
             v = Verdict_Rejected(OpportunityPolicy.Rule_SourceKept(), d_0_at_)
             return v
-        out5_: int
-        out5_ = default__.WrongTitle((r).entries)
-        d_0_at_ = out5_
+        out7_: int
+        out7_ = default__.WrongTitle(d_1_sums_, d_2_place_, (r).entries)
+        d_0_at_ = out7_
         if (d_0_at_) != (-1):
             v = Verdict_Rejected(OpportunityPolicy.Rule_TitleRule(), d_0_at_)
             return v
-        out6_: int
-        out6_ = default__.WrongClass((r).entries)
-        d_0_at_ = out6_
+        out8_: int
+        out8_ = default__.WrongClass(d_1_sums_, d_2_place_, (r).entries)
+        d_0_at_ = out8_
         if (d_0_at_) != (-1):
             v = Verdict_Rejected(OpportunityPolicy.Rule_ClassRule(), d_0_at_)
             return v
-        if (((q).target).is_None) and ((_dafny.MultiSet(OpportunityPolicy.default__.PagesOf((r).entries))) != (_dafny.MultiSet((q).pages))):
-            v = Verdict_Rejected(OpportunityPolicy.Rule_Complete(), -1)
-            return v
-        out7_: int
-        out7_ = default__.OutOfOrder((r).entries)
-        d_0_at_ = out7_
+        if ((q).target).is_None:
+            d_4_held_: bool
+            out9_: bool
+            out9_ = default__.TellsAll(d_1_sums_, (r).entries)
+            d_4_held_ = out9_
+            if not(d_4_held_):
+                v = Verdict_Rejected(OpportunityPolicy.Rule_Complete(), -1)
+                return v
+        out10_: int
+        out10_ = default__.OutOfOrder((r).entries)
+        d_0_at_ = out10_
         if (d_0_at_) != (-1):
             v = Verdict_Rejected(OpportunityPolicy.Rule_Ordered(), d_0_at_)
             return v
