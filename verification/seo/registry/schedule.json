@@ -59,7 +59,8 @@
         "writeDates",
         "withDate",
         "withShift"
-      ]
+      ],
+      "confirmed": "9ea36549f7d474cfab3074a8ce533fcfb15acf97fb83a9516e1fdc97ad478b8d"
     }
   ],
   "mutations": "mutations/schedule.json",
@@ -179,7 +180,7 @@
       "mutation": "an-edited-article-is-overwritten"
     }
   ],
-  "syncCommit": "49647fa",
+  "syncCommit": "224bbe690aae72b24545f40f27d94f91c4ba03d1",
   "models": [
     {
       "spec": "models/schedule/WriteDates.tla",
@@ -192,5 +193,15 @@
         "ADeadRunCanBePutBack"
       ]
     }
-  ]
+  ],
+  "sourceDigest": "7b8516509f49910a6a349ed6e7ce736a73f9044ddeb3a561c434d0cf1b7757f7",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "The specification, the proofs and the model of writing dates were read whole, because the recorded commit does not hold them. Since then the code records the full list of changes only after it has checked every article, asks for a certificate before it writes, refuses to plan from a past day, and refuses a live article in the queue by name before it plans. The planner and the judge match the rules one by one, and the steps of writing, undoing and recovering match the steps of the model. No rule, case or bound was reduced.",
+    "states": {
+      "models/schedule/WriteDates.cfg": 58806
+    }
+  }
 }
