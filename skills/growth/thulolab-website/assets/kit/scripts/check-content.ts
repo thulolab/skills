@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { Context } from "./lib/content-context.ts";
 import { checklistItems, coverageProblems } from "./lib/content-coverage.ts";
-import { loadDocs } from "./lib/content-doc.ts";
+import { indexable, loadDocs } from "./lib/content-doc.ts";
 import * as editorial from "./lib/content-editorial.ts";
 import * as pages from "./lib/content-pages.ts";
 import * as siteRules from "./lib/content-site.ts";
@@ -64,7 +64,7 @@ export function runPageRules(ctx: Ctx, only?: Set<string> | null): [string, stri
     if (only && !only.has(rule.id)) continue;
     if (PAGE_RULES.includes(rule as any)) {
       for (const doc of Object.values(ctx.docs) as any[]) {
-        if (doc.meta.robots !== "noindex" && doc.url !== "/404.html") {
+        if (indexable(doc)) {
           for (const [where, message] of rule.check(doc, ctx)) found.push([rule.id, where, message]);
         }
       }

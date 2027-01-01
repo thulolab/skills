@@ -46,6 +46,17 @@ const SEEDS = {
   "tools/data/sitemap-lastmod.json": "{}\n",
 };
 
+const MERGE_HOOK = ".githooks/pre-merge-commit";
+const MERGE_HOOK_TEXT = '#!/bin/sh\nexec "$(dirname "$0")/pre-commit" "$@"\n';
+
+function seedMergeHook(repo) {
+  const path = join(repo, MERGE_HOOK);
+  if (existsSync(path) || !existsSync(join(repo, ".githooks/pre-commit"))) return [];
+  writeFileSync(path, MERGE_HOOK_TEXT);
+  chmodSync(path, 0o755);
+  return ["added " + MERGE_HOOK + ", which runs the commit hooks on a merge. Commit it."];
+}
+
 const MAKE_INCLUDE = "include scorecard.mk";
 const IGNORED = ["/seo/scorecard/", "/seo/scorecard.local.json"];
 const linesOf = (path) => (existsSync(path) ? readFileSync(path, "utf8").split("\n") : []);
@@ -199,6 +210,7 @@ export function install(dir) {
   writeJson(join(site, LOCK), stale.length ? { files, hooks, stale } : { files, hooks });
   const perWorktree = spawnSync("git", ["config", "--type=bool", "--get", "extensions.worktreeConfig"], { cwd: repo, encoding: "utf8" }).stdout.trim() === "true";
   spawnSync("git", ["config", ...(perWorktree ? ["--worktree"] : []), "core.hooksPath", ".githooks"], { cwd: repo });
+  log.push(...seedMergeHook(repo));
   const scorecard = wireScorecard(site, readJson(configPath));
   log.push(...scorecard.log);
   const blocked = [...missingDispatchers(repo), ...scorecard.problems];

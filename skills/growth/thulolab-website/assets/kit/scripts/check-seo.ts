@@ -1,67 +1,25 @@
 #!/usr/bin/env node
 
-import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { websiteRoot } from "./lib/data-files.ts";
-import { checklistFiles } from "./lib/seo/checklist.ts";
 import { checklistItems, coverage } from "./lib/seo/coverage.ts";
 import { PAGE_RULES } from "./lib/seo/rules-page.ts";
 import { SITE_RULES } from "./lib/seo/rules-site.ts";
 import { SOURCE_RULES } from "./lib/seo/rules-source.ts";
 import { BASELINE_FILE as CONTENT_BASELINE, PAGE_RULES as CONTENT_PAGE_RULES, RULE_VERSIONS as CONTENT_VERSIONS, SITE_RULES as CONTENT_SITE_RULES, SOURCE_RULES as CONTENT_SOURCE_RULES } from "./check-content.ts";
-import { builtRoot } from "./lib/site-checks.ts";
-import { files as listFiles } from "./lib/html-reader.ts";
-import { codeFingerprint, contentFiles, readCached, statFiles, writeCached } from "./lib/check-cache.ts";
+import { readCached, writeCached } from "./lib/check-cache.ts";
 import { compareBook, filesAt, Refusal } from "./lib/baseline-files.ts";
 import { PDF_RULES } from "./lib/seo/rules-pdf.ts";
 import { web, SEO } from "./lib/seo/gate-files.ts";
 import { ruleVersions, SEO_BASELINE } from "./lib/seo/gate-baseline.ts";
 import { coverageProblems } from "./lib/seo/gate-coverage.ts";
 import { options } from "./lib/seo/gate-options.ts";
-import { CONFIG } from "../site/lib/site-config.ts";
+import { resultKey } from "./lib/seo/result-key.ts";
 import { runChecks } from "./lib/seo/gate-run.ts";
 import { GROUPS_FILE, LEDGER_FILE } from "./lib/seo/page-groups-record.ts";
 import { lostRecords } from "./lib/seo/page-groups-verdict.ts";
 
 let stdinText: string | null = null;
-
-function seoCacheKey(o: Record<string, any>): string {
-  const site = websiteRoot();
-  const h = createHash("sha256").update("check-seo-v1\0").update(new Date().toISOString().slice(0, 10));
-  h.update("\0").update(JSON.stringify(o));
-  if (stdinText !== null) h.update("\0stdin\0").update(stdinText);
-  codeFingerprint(h, site);
-  if (o.coverage) {
-    contentFiles(h, site, [...checklistFiles(), resolve(site, "seo/checklist-ids.txt")]);
-    contentFiles(h, site, ["site.config.json", "seo/coverage-overrides.json"].map((f) => resolve(site, f)));
-    return h.digest("hex");
-  }
-  contentFiles(h, site, [resolve(site, "site.config.json"), SEO("baseline.json")]);
-  const root = builtRoot();
-  const rootFiles = listFiles(root, "");
-  for (const f of rootFiles) h.update(f.slice(root.length)).update("\0");
-  const only = o.rule?.length ? new Set<string>(o.rule) : null;
-  const want = (id: string) => !only || only.has(id);
-  const wanted = [...PAGE_RULES, ...SITE_RULES, ...PDF_RULES, ...SOURCE_RULES].filter((r) => want(r.id)).map((r) => r.id);
-  const fast = new Set(["html.structure", "meta.canonical", "site.robots", "site.sitemap"]);
-  const scoped = !!(o.staged || o.base || o["files-from-stdin"]);
-  if (wanted.length && wanted.every((id) => fast.has(id))) {
-    statFiles(h, root, rootFiles.filter((f) => f.endsWith(".html") || f.endsWith(".xml") || f.endsWith("robots.txt")));
-  } else if (wanted.length && wanted.every((id) => id.startsWith("md."))) {
-    statFiles(h, site, listFiles(resolve(site, "content"), ".md"));
-    if (scoped) statFiles(h, site, listFiles(resolve(site, "tools/data"), ""));
-  } else {
-    statFiles(h, root, rootFiles);
-    contentFiles(h, site, ["astro.config.mjs", "src/index.js", ...CONFIG.wrangler].map((f) => resolve(site, f)));
-    statFiles(h, site, listFiles(resolve(site, "site"), ""));
-    statFiles(h, site, listFiles(resolve(site, "content"), ".md"));
-    statFiles(h, site, listFiles(resolve(site, "src"), ""));
-    statFiles(h, site, listFiles(resolve(site, "tools/data"), ""));
-    statFiles(h, site, listFiles(resolve(site, "seo"), ""));
-  }
-  return h.digest("hex");
-}
 
 function lostSince(then: (file: string) => string | null): string[] {
   const now = (file: string) => (existsSync(resolve(web, file)) ? readFileSync(resolve(web, file), "utf8") : null);
@@ -109,7 +67,7 @@ async function main(): Promise<number> {
   const cacheable = !o["list-rules"] && !o["write-ids"] && o["baseline-vs"] === undefined && !o["with-ext"] && !o["write-baseline"] && !o["prune-baseline"] && !o["write-urls"] && !o.timing && !o.verbose && !o.json && !o.staged && !o.base;
   let key: string | null = null;
   if (cacheable) {
-    key = seoCacheKey(o as Record<string, any>);
+    key = resultKey(o as Record<string, unknown>, stdinText);
     const hit = readCached("seo", key);
     if (hit) {
       process.stdout.write(hit.stdout);

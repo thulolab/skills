@@ -1,6 +1,7 @@
 import { existsSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathLang, SITE, type SiteCtx } from "./context.ts";
+import { saysNoindex } from "./applies.ts";
 import { type Hit, type SiteRule } from "./rules-site.ts";
 import { read } from "./rules-site-helpers.ts";
 import { BUILT_PREFIX, CONFIG, siteEnv } from "../../../site/lib/site-config.ts";
@@ -153,7 +154,7 @@ export const CRAWL_RULES: SiteRule[] = [
       if (!existsSync(p)) out.push(["/404.html", "missing custom 404 page."]);
       else {
         const doc = c.docs.get("/404");
-        if (doc && !doc.metaContent("name", "robots")?.includes("noindex") && doc.links("canonical").length) out.push(["/404.html", "404 page is indexable (no noindex, has a canonical)."]);
+        if (doc && !saysNoindex(doc) && doc.links("canonical").length) out.push(["/404.html", "404 page is indexable (no noindex, has a canonical)."]);
         if (doc && !doc.all("a").some((a) => a.attrs.get("href") === "/")) out.push(["/404.html", "404 page has no link home."]);
       }
       for (const cfg of CONFIG.wrangler) {

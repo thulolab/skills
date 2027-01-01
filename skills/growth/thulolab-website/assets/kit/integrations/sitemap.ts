@@ -1,17 +1,17 @@
 import type { AstroIntegration } from "astro";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dropHeldLinks, heldUrls, listArticles, releaseDate, releasedSince } from "../site/lib/release.ts";
 import { sitemapImages } from "../site/lib/sitemap-images.ts";
+import { hiddenFromSearch, urlFor } from "../scripts/lib/html-reader.ts";
 import { recordBundle } from "./build-inputs.ts";
 import { writeSitemapsByLanguage } from "./sitemap-by-language.ts";
 import { CONFIG, ORIGIN, siteEnv } from "../site/lib/site-config.ts";
 
 const STATE = siteEnv("STATE_FILE") ?? join(process.cwd(), "tools/data/sitemap-lastmod.json");
 const UNKNOWN_LIMIT = 20;
-const NOINDEX = /<meta\b(?=[^>]*\bname="robots")(?=[^>]*\bcontent="[^"]*noindex)[^>]*>/i;
 const ASSET = /\/_astro\/[^"]+|\?v=[0-9a-f]+/g;
 const HIDDEN = /<(script|style)\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1>/gi;
 const TAG = /<(?:[^>"']|"[^"]*"|'[^']*')*>/g;
@@ -40,11 +40,6 @@ function* filesUnder(dir: string): Generator<string> {
   }
 }
 
-function urlFor(root: string, path: string): string {
-  const rel = relative(root, path).split("\\").join("/");
-  return rel.endsWith("index.html") ? "/" + rel.slice(0, -"index.html".length) : "/" + rel;
-}
-
 function sortKey(url: string): string {
   return (url === "/" ? "0" : "1") + url;
 }
@@ -64,10 +59,10 @@ export function writeSitemap(root: string, { ci = Boolean(process.env.CI || proc
       const next = dropHeldLinks(text, held);
       if (next !== text) { writeFileSync(path, next); text = next; }
     }
-    if (NOINDEX.test(text)) continue;
-    const url = urlFor(root, path);
+    if (hiddenFromSearch(text)) continue;
+    const url = urlFor(relative(root, path).split(sep).join("/"));
     const digest = readableDigest(text.replace(ASSET, ""));
-    const known = state[url];
+    const known = state[url] ?? state[url + ".html"];
     const same = Boolean(known && known.hash === digest);
     const written = dated.get(url);
     const release = same ? undefined : releaseDate(url, text, released);

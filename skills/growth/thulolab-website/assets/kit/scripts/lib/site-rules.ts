@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { pyRepr, pySplitlines, pyStrip, pyWords } from "../../site/lib/py-text.ts";
+import { hiddenFromSearch } from "./html-reader.ts";
 import { BUILT_PREFIX, CONFIG, ORIGIN, ORIGIN_PATTERN, WORKER_PATHS } from "../../site/lib/site-config.ts";
 
 const TRACKING = /[?&](utm_|fbclid|gclid|ref=)/i;
@@ -131,8 +132,9 @@ export function headErrors(url: string, raw: string): string[] {
   if (!/<html[^>]*\slang="[a-z]{2}/i.test(raw)) out.push(url + ": <html> has no lang attribute.");
   if (!/<meta\b[^>]*\bcharset="utf-8"/i.test(raw)) out.push(url + ": no UTF-8 charset meta tag.");
   if (!/<meta\b[^>]*\bname="viewport"/i.test(raw)) out.push(url + ": no viewport meta tag.");
-  const robots = /<meta\b[^>]*\bname="robots"[^>]*\bcontent="([^"]*)"/i.exec(raw)?.[1] ?? "";
-  if (!robots.includes("noindex")) for (const [pattern, label] of [
+  const robots = /<meta\b[^>]*\bname=["']?robots\b[^>]*\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(raw)?.slice(1).find(Boolean) ?? "";
+  const hidden = hiddenFromSearch(raw);
+  if (!hidden) for (const [pattern, label] of [
     [/<link\b[^>]*\brel="manifest"/i, "web app manifest link"],
     [/<link\b[^>]*\brel="icon"/i, "favicon link"],
     [/<link\b[^>]*\brel="apple-touch-icon"/i, "apple-touch-icon link"],
@@ -142,7 +144,7 @@ export function headErrors(url: string, raw: string): string[] {
     [/<meta\b[^>]*\bname="format-detection"/i, "format-detection meta"],
   ] as [RegExp, string][]) if (!pattern.test(raw)) out.push(url + ": missing " + label + ".");
   if (!robots) out.push(url + ": missing robots meta tag.");
-  else if (robots.includes("noindex")) {
+  else if (hidden) {
     if (/nofollow/.test(robots)) out.push(url + ": noindex page also sets nofollow.");
   } else {
     if (!/\bindex\b/.test(robots) || /\bnofollow\b|\bnone\b/.test(robots)) out.push(url + ": indexable page robots meta is " + JSON.stringify(robots) + ".");
@@ -207,7 +209,7 @@ export function headerErrors(root: string): string[] {
       const url = "/" + relative(root, html).split("\\").join("/").replace(/index\.html$/, "");
       if (!fnmatchCase(BUILT_PREFIX + url, block.pattern) && !fnmatchCase(BUILT_PREFIX + url.replace(/\.html$/, ""), block.pattern)) continue;
       const raw = readFileSync(html, "utf8");
-      if (!/<meta\b[^>]*\bname="robots"[^>]*\bcontent="[^"]*noindex/i.test(raw)) out.push(url + ": an X-Robots-Tag noindex rule in _headers covers an indexable page.");
+      if (!hiddenFromSearch(raw)) out.push(url + ": an X-Robots-Tag noindex rule in _headers covers an indexable page.");
     }
   }
   return out;
@@ -254,7 +256,7 @@ export function discoveryErrors(root: string): string[] {
   if (!existsSync(notFound)) out.push("404.html is missing.");
   else {
     const html = readFileSync(notFound, "utf8");
-    if (!/<meta\b[^>]*\bname="robots"[^>]*\bcontent="[^"]*noindex/i.test(html)) out.push("404.html is indexable (no noindex).");
+    if (!hiddenFromSearch(html)) out.push("404.html is indexable (no noindex).");
     if (!/<a\b[^>]*\bhref="\/"/i.test(html)) out.push("404.html has no link home.");
   }
   return out;

@@ -97,7 +97,7 @@ test("indexnow: what could not be read fails and is not called unchanged", () =>
     [["0000000000", "HEAD"], {}, /no earlier commit/],
     [["--released-today"], { text: sitemap("<url><loc>https://other.test/</loc><lastmod>" + today + "</lastmod></url>") }, /is not on example\.test/],
   ]) {
-    const it = job(), answer = it.run(args, options);
+    const it = job({ paths: { built: "not-built", public: "public", content: "content", article: "" } }), answer = it.run(args, options);
     assert.equal(answer.code, 1, args + answer.out);
     assert.match(answer.out, message);
     assert.equal(answer.posts.length, 0);

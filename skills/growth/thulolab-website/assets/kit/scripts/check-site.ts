@@ -5,10 +5,10 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { CONTENT, PUBLIC, ROOT, ORIGIN } from "../site/lib/paths.ts";
 import { listArticles, isOut, today } from "../site/lib/release.ts";
-import { unescapeHtml } from "../site/lib/py-text.ts";
 import { htmlFile, loadDocs, indexable, type Doc } from "./lib/content-doc.ts";
 import { discoveryErrors, headErrors, headerErrors, idErrors, linkErrors, manifestErrors, srcsetErrors } from "./lib/site-rules.ts";
 import { definedClasses, htmlClasses, scriptClasses, scriptStyleErrors, sourceErrors, stylesheetErrors, unknownClasses, unsetDataVariantErrors } from "./lib/style-rules.ts";
+import { feedEntries } from "./lib/published-lists.ts";
 import { builtRoot } from "./lib/site-checks.ts";
 import { pruneBook, readBook } from "./lib/baseline-files.ts";
 import { judge, tableOf } from "./lib/content-state.ts";
@@ -73,22 +73,6 @@ function parseSitemap(root: string): { locs: Set<string>; images: Map<string, Se
 }
 
 const pageImages = (raw: string): Set<string> => new Set(sitemapImages(raw).map(pathOf));
-
-function feedLinks(xml: string, atom: boolean): string[] {
-  const out: string[] = [];
-  if (atom) {
-    for (const m of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
-      const link = /<link\b[^>]*href="([^"]+)"/.exec(m[1])?.[1] ?? /<id>([^<]+)<\/id>/.exec(m[1])?.[1];
-      if (link) out.push(link);
-    }
-  } else {
-    for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
-      const link = /<link>([^<]+)<\/link>/.exec(m[1])?.[1];
-      if (link) out.push(unescapeHtml(link));
-    }
-  }
-  return out;
-}
 
 function pathOf(url: string): string {
   try { return new URL(url).pathname; } catch { return url; }
@@ -222,18 +206,19 @@ function main(): number {
     if (sitemap.locs.has(url)) problems.push("sitemap lists held page " + url);
   }
 
-  for (const [lang, feed] of CONFIG.feeds.map((l) => [l, l === "en" ? ["/rss.xml", "/atom.xml"] : ["/" + l + "/rss.xml", "/" + l + "/atom.xml"]]) as [string, string[]][]) {
+  for (const [lang, names] of CONFIG.feeds.map((l) => [l, l === "en" ? ["/rss.xml", "/atom.xml"] : ["/" + l + "/rss.xml", "/" + l + "/atom.xml"]]) as [string, string[]][]) {
     const own = released.filter((a) => (a.lang ?? "en") === lang).map((a) => a.path);
     for (const kind of ["rss", "atom"]) {
-      const path = feed[kind === "rss" ? 0 : 1];
+      const path = names[kind === "rss" ? 0 : 1];
       const file = join(root, path.replace(/^\/+/, ""));
       if (!existsSync(file)) { problems.push(path + ": feed is missing."); continue; }
       const xml = readFileSync(file, "utf8");
       if (!xml.startsWith("<?xml")) problems.push(path + ": is not XML.");
       if (kind === "rss" && (!xml.includes("<rss") || !xml.includes("</rss>"))) problems.push(path + ": is not an RSS feed.");
       if (kind === "atom" && (!xml.includes("<feed") || !xml.includes("</feed>"))) problems.push(path + ": is not an Atom feed.");
-      const urls = feedLinks(xml, kind === "atom").map(pathOf);
-      const listed = new Set(urls);
+      const feed = feedEntries(path, xml);
+      problems.push(...feed.faults);
+      const listed = new Set(feed.paths);
       for (const heldPath of heldPaths) if (listed.has(heldPath)) problems.push(path + ": lists held page " + heldPath);
       problems.push(...feedMembers(path, listed, own, lang));
       for (const p of listed) if (own.includes(p) && !existsSync(htmlFile(root, p))) problems.push(path + ": lists " + p + ", which is not built.");

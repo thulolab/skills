@@ -18,10 +18,10 @@ export const put = (root, path, text) => {
 
 export const urlFile = (url) => `dist${url === "/" ? "/index.html" : url.endsWith("/") ? url + "index.html" : url + ".html"}`;
 
-export function makeSite(pages, { external = [], baseline = {} } = {}) {
+export function makeSite(pages, { external = [], baseline = {}, config: own = {} } = {}) {
   const repo = mkdtempSync(join(tmpdir(), "kit-gate-"));
   const site = join(repo, "website");
-  const config = { ...example, languages: { en: "en" }, knownRoutes: ["/"], noindexPages: {}, gate: { external: external.map(([name]) => [name, `${name}.mjs`, []]) } };
+  const config = { ...example, languages: { en: "en" }, knownRoutes: ["/"], noindexPages: {}, gate: { external: external.map(([name]) => [name, `${name}.mjs`, []]) }, ...own };
   put(site, "site.config.json", JSON.stringify(config));
   put(site, "package.json", '{"name":"x","type":"module"}');
   put(site, "content/.keep", "");
