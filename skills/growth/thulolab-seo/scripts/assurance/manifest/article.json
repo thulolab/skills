@@ -9,10 +9,10 @@
   "policyDigest": "b7688521ac73fc76a919f94c1ebfeead672c8aef8a374254d636c5e382ccf325",
   "checker": {
     "version": "1.0.0",
-    "digest": "3993c0e815f2e6482fe99692c48193c6bf3c07d45089eb7994cf1e790c4b3dac",
+    "digest": "0c693d03735a07aa5845130a65b9bceca8a4929b76f08e5acc5276e26d9eb695",
     "files": {
       "assurance/article_text.py": "b0d9c74bc5c927533d68cfacd228af9e19ae8b644c605544a4f02fad9848ec49",
-      "assurance/articles.py": "156da9ff0edce496064860f92eb82d403e0d600b9aa37b56fdc0f82391325d63",
+      "assurance/articles.py": "3946badcb3c6ae8fd6fa01c259815a1c7fb48da3a5a8c908649cd09ecd13a73b",
       "assurance/bundles.mjs": "003801c1fdd88a22622f45316824bdd91df14752b6bda229c13ae278a303ae65",
       "assurance/kernel/article-records/ArticleChecker.py": "5e9c6ffba0433285a138079ea4fce2e5ae8d429aea6784abc6a0086bee53a7c4",
       "assurance/kernel/article-records/ArticlePlaces.py": "201350f0864795da82dbfa554e5a27c16c468cebe5db6695c6970ba6d1a40cd2",

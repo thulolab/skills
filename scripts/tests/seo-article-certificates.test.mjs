@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkRounds, joinParts, readingsIn, verdictOf } from "../../skills/growth/thulolab-article/scripts/finish.mjs";
 import { fixture, url } from "./article-work.mjs";
-import { certifier } from "./seo-bundles.mjs";
+import { addDays, certifier } from "./seo-bundles.mjs";
 
 const certify = certifier(), home = mkdtempSync(join(tmpdir(), "article-certificates-"));
 after(() => rmSync(home, { recursive: true, force: true }));
@@ -183,6 +183,13 @@ test("an old row that nothing rests on does not stop a certificate", () => {
     s.searches.push({ text: "basil", kind: "autocomplete" }, { ...s.searches[0], text: "basil care", read: "2025-01-01" });
   })).issue();
   assert.equal(one.status, 0, one.stderr);
+});
+
+test("a search dated one day ahead passes, and two days ahead is refused with the allowance", () => {
+  const today = new Date().toLocaleDateString("sv-SE");
+  const dated = (days) => copy((b) => edit(b.at("search-page.json"), (s) => { for (const one of s.ranking) one.read = addDays(today, days); })).issue();
+  assert.equal(dated(1).status, 0);
+  refused(dated(2), 1, /FAIL SEO-ART-010\n.*or is dated after tomorrow.*days count in UTC/);
 });
 
 test("a short claim is accepted when it is a whole sentence", () => {

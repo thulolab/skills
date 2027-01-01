@@ -24,7 +24,7 @@ WHY = {
     "HeadKept": "The prompts, wrapper, settings, models, dates or amount spent in the report are not those of the audit.",
     "RowsKept": "A row in the report does not follow from the trace, the links and the review.",
     "LabelsSound": "An answer counts as recommended and not as named.",
-    "Reviewed": "The review does not label every answer once, has fewer than five labels checked by another reader, or is older than the answers.",
+    "Reviewed": "The review does not label every answer once, has fewer than five labels checked by another reader, or is over a day older than an answer, whose time is in UTC.",
     "Facts": "A claim is not in the answer word for word, has no dated source that somebody read, or lacks its correction. Check it, or take it out of facts.json.",
     "ClaimsKept": "The report does not say how many claims of facts.json were checked.",
     "LossesKept": "The lost buyer prompts in the report are not the ones in its rows.",

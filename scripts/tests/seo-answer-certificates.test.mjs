@@ -69,6 +69,15 @@ test("the edges of the recheck window and a reason in place of a fix are accepte
   ok(audit((h) => writeFileSync(h.at("fixes.json"), JSON.stringify({ version: 1, fixes: [], reasons: ["p07", "p08", "p09", "p10"].map((prompt) => ({ prompt, reason: "another kind of app" })) }))).produce());
 });
 
+test("answers dated one day ahead pass, and two days ahead are refused with the allowance", () => {
+  const dated = (days) => audit((h) => {
+    edit(h.at("audit.json"), (a) => { for (const one of a.captures) one.capturedAt = `${addDays(today, days)}T10:00:00.000Z`; });
+    edit(h.at("review.json"), (r) => { r.date = today; });
+  }).produce();
+  ok(dated(1));
+  refused(dated(2), 1, /FAIL SEO-AEO-005\n.*over a day older than an answer, whose time is in UTC/);
+});
+
 test("a reason for one assistant does not cover the loss on another", () => {
   const left = (engine) => audit((h) => { writeFileSync(h.at("fixes.json"), JSON.stringify({ version: 1, fixes: [fix()], reasons: [] })); ok(h.produce()); edit(h.at("answer-audit.json"), (r) => { for (const one of r.lost) one.fix = null; }); writeFileSync(h.at("fixes.json"), JSON.stringify({ version: 1, fixes: [], reasons: ["p07", "p08", "p09", "p10"].map((prompt) => ({ prompt, engine, reason: "another kind of app" })) })); });
   for (const engine of ["chatgpt", null, undefined]) ok(left(engine).issue());

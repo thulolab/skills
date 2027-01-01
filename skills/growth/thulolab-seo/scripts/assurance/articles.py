@@ -24,7 +24,7 @@ WHY = {
     "Editing": "The final editor did not clear the text, rated a part below 3, or gave fewer than 90 of 100.",
     "Claims": "A claim is not in the text word for word, or is shorter than 12 characters and no whole sentence. Or the answer does not stand in the first 700 characters after the front matter, the moment is not in the article, or fewer than five claims were checked against an opened source.",
     "Quotations": "The article quotes four words or more that quotes.json does not hold, or a quotation there is not in the article, or not in its passage in this order, or lacks its source and day.",
-    "Searched": "The search page is for another query or country, or something it needs was not read in the last 31 days: the results page, three ranking sites that the record names, five search results, a search count. Each row needs the day it was read, which a file of an older release lacks. Read them again with search-page.ts --page, --results and --volume.",
+    "Searched": "The search page is for another query or country, or something it needs was not read in the last 31 days or is dated after tomorrow (days count in UTC, so one day ahead passes): the results page, three ranking sites that the record names, five search results, a search count. Each row needs the day it was read, which a file of an older release lacks. Read them again with search-page.ts --page, --results and --volume.",
     "OwnSite": "The page is not on the site this certificate is for.",
     "Hunted": "The fact reader of the last panel did not find every planted error in the false copy of this text, or record.json does not plant one wrong context and one overstatement. Have a fresh fact reader read a new copy.",
 }

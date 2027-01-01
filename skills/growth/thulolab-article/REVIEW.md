@@ -125,7 +125,7 @@ Before that line it writes WORK/verdict.json, with the address, the text, the ma
 node "$SEO/scripts/certify.mjs" check --kind article --bundle "$WORK"
 ```
 
-The same rules decide when somebody runs `certify.mjs issue` by hand. The last fact reader found every planted error, each claim has 12 characters or more or is a whole sentence, `quotes.json` holds every quotation of four words or more, and each ranking site in the record stands in `ranking` of `search-page.json`, which also holds five search results and a count, each read in the last 31 days. The rules on links, style, evidence and the rest of the saved search run only in finish.mjs, so issue with that.
+The same rules decide when somebody runs `certify.mjs issue` by hand. The last fact reader found every planted error, each claim has 12 characters or more or is a whole sentence, `quotes.json` holds every quotation of four words or more, and each ranking site in the record stands in `ranking` of `search-page.json`, which also holds five search results and a count, each read in the last 31 days or dated one day ahead, because those days are in UTC. The rules on links, style, evidence and the rest of the saved search run only in finish.mjs, so issue with that.
 
 The certificate says that the record is complete and that the verdict follows from it. The marks stay JUDGED and the sources EVIDENCED ([ASSURANCE.md](../thulolab-seo/ASSURANCE.md)). The links and the built page are TESTED on the day finish.mjs ran, so run it again after a new build.
 

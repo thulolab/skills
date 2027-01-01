@@ -9,9 +9,9 @@
   "policyDigest": "01cab5403bda6776d0f1d544d203a2e284c661cb38d74c9bda64173c97bb0a95",
   "checker": {
     "version": "1.0.0",
-    "digest": "5bc238c88629141f1d64054a1f40b6d85c48fe029c9e54141817b89d83c362fb",
+    "digest": "9ecaf58c34fad4aa5de863a4e8b11576885ffd9dd3fb37d74e3ec220727b30fa",
     "files": {
-      "assurance/answers.py": "6f728b468ed243be654c5b669eebd1158e2e5d43f44de207da79243498fef829",
+      "assurance/answers.py": "ee6e43d7dfc5e0637c6dab013c0549cbda83c5a7dd771047f07006203c084b45",
       "assurance/bundles.mjs": "003801c1fdd88a22622f45316824bdd91df14752b6bda229c13ae278a303ae65",
       "assurance/kernel/answer-audit/AnswerChecker.py": "c546c8b6158c7bd27c2a769441d22eaffc703b174f223f31ae20903840047357",
       "assurance/kernel/answer-audit/AnswerCounts.py": "ac7b57ce9665ded09c34352ee804790a4cf8654b33043b854f3af26db5b2cf74",
