@@ -92,7 +92,7 @@ const judge = (asked, entry, bundle, record, issuedOn) => {
       mkdirSync(dirname(join(dir, name)), { recursive: true });
       writeFileSync(join(dir, name), bytes[name]);
     }
-    if (kind.yeses) writeFileSync(join(dirname(dir), "yeses.json"), JSON.stringify(yesesBeside(bundle, record.asOf, issuedOn)));
+    if (kind.yeses) writeFileSync(join(dirname(dir), "yeses.json"), JSON.stringify(yesesBeside(bundle, issuedOn)));
     const answer = spawnSync("python3", ["-I", "-B", ...kind.command(dir, record, ...bases)], { encoding: "utf8", timeout: 300000, maxBuffer: 1 << 24 });
     let verdict;
     try {

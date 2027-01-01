@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { certifier, source } from "./seo-bundles.mjs";
+import { certifier, certifierOn, source } from "./seo-bundles.mjs";
 
 export const SITE = "site.example", AS_OF = "2026-06-15", LATER = "2026-07-13";
 const market = { country: "us", language: "en" }, free = { quote: null, charged: 0 };
@@ -75,5 +75,5 @@ export const writeKeywords = (dir, { sources = evidence(), phrases = PHRASES, re
   return made;
 };
 
-export const issuer = (kind, dir, scripts) => (...more) => certifier(scripts)("issue", "--kind", kind, "--bundle", dir, "--site", SITE, "--run", "june", "--as-of", AS_OF, ...more);
+export const issuer = (kind, dir, scripts) => (...more) => certifierOn(AS_OF, scripts)("issue", "--kind", kind, "--bundle", dir, "--site", SITE, "--run", "june", "--as-of", AS_OF, ...more);
 export const checker = (kind, dir, scripts) => () => certifier(scripts)("check", "--kind", kind, "--bundle", dir);

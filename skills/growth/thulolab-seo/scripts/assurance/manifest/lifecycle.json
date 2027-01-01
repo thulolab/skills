@@ -9,7 +9,7 @@
   "policyDigest": "27578a38dcfccd81333422ec53724a9692eb4e14952c70cadb244fe89d58b547",
   "checker": {
     "version": "1.1.0",
-    "digest": "e6d91dcc33414b9eb73bb2248befa3a467bff8fadf6e5b80d81af89b0f00640c",
+    "digest": "b9cd6b27af04bc3cec33123e2710458046990fd08dda1025dd68578e6be303fb",
     "files": {
       "assurance/article_text.py": "b0d9c74bc5c927533d68cfacd228af9e19ae8b644c605544a4f02fad9848ec49",
       "assurance/bundles.mjs": "003801c1fdd88a22622f45316824bdd91df14752b6bda229c13ae278a303ae65",
@@ -25,8 +25,8 @@
       "assurance/lifecycle.py": "813e4a633dcdfd492bf2e2b5b61daface67228c37b45d186d73faf1fb0cde91e",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
-      "assurance/yeses.mjs": "dfe1a23071ece36a219aca558a2db6f68de8194a58adbe57a468df9db4de9560",
-      "certify.mjs": "a83d6237b20d0b41aad271fc6284fc344e57a031bd4bca1be906b11a04692d25"
+      "assurance/yeses.mjs": "4676c30968c7119713b3d359eead048b1d97b329c1ef9e683b596b5789146ded",
+      "certify.mjs": "d44bbb03faf939c1fd998a8af5a3fcdbc6454421e9bb25c8a664b507aa47f828"
     }
   },
   "properties": [

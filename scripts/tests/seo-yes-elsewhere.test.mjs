@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { certifier, change, inFolder } from "./seo-bundles.mjs";
+import { certifier, certifierOn, change, inFolder } from "./seo-bundles.mjs";
 import { SITE, checker, evidence, issuer, quote, save, writeKeywords } from "./seo-keyword-bundles.mjs";
 
 const passed = (answer) => assert.equal(answer.status, 0, answer.stdout + answer.stderr);
@@ -22,6 +22,7 @@ const site = (work) => inFolder((root) => {
   const quoted = (name, edit) => { save(join(at(name), "quote.json"), quote(edit)); return at(name); };
   return work({ root, at, record, quoted });
 });
+const issueOn = (day, dir, ...more) => certifierOn(day)("issue", "--kind", "quote", "--bundle", dir, "--site", SITE, "--run", "r", ...more);
 const half = (q) => { q.rows = 450; q.total = 66000; };
 
 test("one yes that pays in the records of two months is refused in the second, and the first is named", () => site(({ record }) => {
@@ -49,7 +50,7 @@ test("the copy of a record in the folder of a brief is the same lookup and count
 
 test("a quote is refused once its yes was used, and the certificate from before the lookup still holds", () => site(({ record, quoted }) => {
   const first = quoted("quotes/rival"), again = quoted("quotes/rival-again");
-  passed(certifier()("issue", "--kind", "quote", "--bundle", first, "--site", SITE, "--run", "r", "--as-of", "2026-06-02"));
+  passed(issueOn("2026-06-02", first));
   record("keywords/june", 12360);
   for (const dir of [first, again]) refused(issuer("quote", dir)(), 1, /FAIL SEO-QTE-007\nThis yes was used before: 0\.012360 dollars in seo\/keywords\/june\/sources\.json/);
   passed(checker("quote", first)());
@@ -57,16 +58,16 @@ test("a quote is refused once its yes was used, and the certificate from before 
 
 test("a certified quote whose lookup is not recorded yet holds its yes", () => site(({ quoted }) => {
   const first = quoted("quotes/one"), copy = quoted("quotes/two");
-  passed(certifier()("issue", "--kind", "quote", "--bundle", first, "--site", SITE, "--run", "r", "--as-of", "2026-06-10"));
+  passed(issueOn("2026-06-10", first));
   refused(issuer("quote", copy)(), 1, /FAIL SEO-QTE-007[^]*0\.132000 dollars in seo\/quotes\/one\/quote\.json/);
   passed(checker("quote", first)());
 }));
 
 test("two halves of one yes are quoted, used and recorded", () => site(({ record, quoted }) => {
   const one = quoted("quotes/one", half), two = quoted("quotes/two", half), three = quoted("quotes/three", half);
-  passed(certifier()("issue", "--kind", "quote", "--bundle", one, "--site", SITE, "--run", "r", "--as-of", "2026-06-02"));
+  passed(issueOn("2026-06-02", one));
   record("keywords/may", 60000, (e) => { half(e.quotes[0]); });
-  passed(certifier()("issue", "--kind", "quote", "--bundle", two, "--site", SITE, "--run", "r", "--as-of", "2026-06-05"));
+  passed(issueOn("2026-06-05", two));
   refused(issuer("quote", three)(), 1, /FAIL SEO-QTE-007/);
   passed(issuer("keywords", record("keywords/june", 66000, (e) => { half(e.quotes[0]); }))());
 }));
@@ -80,6 +81,24 @@ test("a yes that was used today does not pay a second time today", () => site(({
   sources.sources[1].on = today;
   save(join(at("keywords/now"), "sources.json"), sources);
   refused(issue(), 1, /FAIL SEO-QTE-007/);
+  passed(checker("quote", dir)());
+}));
+
+test("an older --as-of does not buy a second lookup with one yes", () => site(({ record, quoted }) => {
+  const first = quoted("quotes/one"), copy = quoted("quotes/two");
+  passed(issueOn("2026-06-10", first));
+  for (const day of ["2026-06-09", "2026-06-02"]) refused(issueOn("2026-06-10", copy, "--as-of", day), 1, /FAIL SEO-QTE-007[^]*0\.132000 dollars in seo\/quotes\/one\/quote\.json/);
+  passed(checker("quote", first)());
+  rmSync(first, { recursive: true });
+  record("keywords/june", 12360, (e) => { e.sources[1].on = "2026-06-12"; });
+  refused(issueOn("2026-06-10", copy, "--as-of", "2026-06-02"), 1, /FAIL SEO-QTE-007[^]*0\.012360 dollars in seo\/keywords\/june\/sources\.json/);
+}));
+
+test("a yes that ran out is refused at the issue whatever --as-of says, and its older certificate still holds", () => site(({ quoted }) => {
+  const dir = quoted("quotes/one"), late = quoted("quotes/two", (q) => { q.approval.on = "2026-06-03"; });
+  passed(issueOn("2026-07-02", dir));
+  for (const day of ["2026-06-20", "2026-07-02"]) refused(issueOn("2026-07-03", dir, "--as-of", day), 1, /FAIL SEO-QTE-004\n[^]*may not come after 2026-07-03/);
+  refused(issueOn("2026-06-10", late, "--as-of", "2026-06-02"), 1, /FAIL SEO-QTE-004\n[^]*may not come after 2026-06-02/);
   passed(checker("quote", dir)());
 }));
 

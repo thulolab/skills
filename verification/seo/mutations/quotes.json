@@ -124,5 +124,40 @@
     "find": "if !Holds(Order[i], q, asOf, paid) {",
     "replace": "if false {",
     "caughtBy": "Check"
+  },
+  {
+    "id": "an-older-day-at-the-issue",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": " && (at.Issue? ==> Acceptable(q, at.today, Counted(uses, asOf, at)))",
+    "replace": "",
+    "caughtBy": "QTE08_TheYesIsGoodOnTheDayOfIssue"
+  },
+  {
+    "id": "uses-since-the-older-day-are-dropped",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "at.Issue? || use.on < asOf",
+    "replace": "use.on < asOf",
+    "caughtBy": "QTE08_EveryUseKnownAtTheIssueCounts"
+  },
+  {
+    "id": "an-older-day-is-not-compared-with-today",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": " && (at.Issue? ==> Acceptable(q, at.today, Counted(uses, asOf, at)))",
+    "replace": " && (at.Issue? ==> asOf <= at.today)",
+    "caughtBy": "QTE08_AnOlderDayNeverHelps"
+  },
+  {
+    "id": "a-later-use-spoils-a-certificate",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "at.Issue? || use.on < asOf",
+    "replace": "true",
+    "caughtBy": "CountedLater"
+  },
+  {
+    "id": "checker-forgets-the-day-of-issue",
+    "file": "specifications/quotes/Checker.dfy",
+    "find": "    if at.Issue? {",
+    "replace": "    if false {",
+    "caughtBy": "Judge"
   }
 ]

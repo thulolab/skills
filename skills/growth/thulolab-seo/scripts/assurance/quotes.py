@@ -1,5 +1,6 @@
 import argparse
 import sys
+from datetime import date
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
@@ -82,13 +83,14 @@ def main():
     args = parser.parse_args()
     try:
         found = read_json(args.quote, KEYS)
-        beside = yeses.beside_quote(args.yeses)
-        verdict = checker.default__.Check(read_quote(found), ordinal(args.as_of), listed([bill for _, bill in beside]))
+        as_of = ordinal(args.as_of)
+        at, beside = yeses.beside_quote(args.yeses, as_of)
+        verdict, day = checker.default__.Judge(read_quote(found), as_of, at, listed([use for _, use in beside]))
     except (Malformed, *UNREADABLE) as error:
         return answer("malformed", message=str(error))
     if verdict.is_Accepted:
         return answer("accepted")
-    name, message = refusal(verdict, found, args.as_of, beside)
+    name, message = refusal(verdict, found, date.fromordinal(day).isoformat(), [(source, use.bill) for source, use in beside])
     return answer("rejected", property=name, message=message)
 
 

@@ -100,4 +100,63 @@ module QuoteProperties {
     ensures Acceptable(Quote(s, p, Cost(s.requests, s.rows, p), Approval(person, on, "USD", Cost(s.requests, s.rows, p), s)), asOf, [])
   {
   }
+
+  lemma CountedHoldsEach(uses: seq<Use>, asOf: int, at: Moment, i: int) returns (k: int)
+    requires 0 <= i < |uses| && Counts(uses[i], asOf, at)
+    ensures 0 <= k < |Counted(uses, asOf, at)| && Counted(uses, asOf, at)[k] == uses[i].bill
+  {
+    var last := |uses| - 1;
+    if i == last {
+      k := |Counted(uses[..last], asOf, at)|;
+    } else {
+      assert uses[..last][i] == uses[i];
+      k := CountedHoldsEach(uses[..last], asOf, at, i);
+    }
+  }
+
+  lemma QTE08_TheYesIsGoodOnTheDayOfIssue(q: Quote, asOf: int, today: int, uses: seq<Use>)
+    requires Passes(q, asOf, Issue(today), uses)
+    ensures q.approval.Approval? && q.approval.on <= today <= q.approval.on + 30
+  {
+    QTE04_TheYesCameAfterAFreshPrice(q, today, Counted(uses, asOf, Issue(today)));
+  }
+
+  lemma QTE08_EveryUseKnownAtTheIssueCounts(q: Quote, asOf: int, today: int, uses: seq<Use>, i: int)
+    requires Passes(q, asOf, Issue(today), uses) && 0 <= i < |uses| && SameYes(uses[i].bill.yes, q.approval)
+    ensures q.approval.Approval? && q.total + uses[i].bill.amount <= q.approval.total
+  {
+    var k := CountedHoldsEach(uses, asOf, Issue(today), i);
+    QTE07_ASpentYesDoesNotPayAgain(q, asOf, Counted(uses, asOf, Issue(today)), k);
+  }
+
+  lemma CountedAtTheIssueIsAll(uses: seq<Use>, asOf: int, other: int, today: int)
+    ensures Counted(uses, asOf, Issue(today)) == Counted(uses, other, Issue(today))
+  {
+  }
+
+  lemma QTE08_AnOlderDayNeverHelps(q: Quote, asOf: int, today: int, uses: seq<Use>)
+    requires Passes(q, asOf, Issue(today), uses)
+    ensures Passes(q, today, Issue(today), uses)
+  {
+    CountedAtTheIssueIsAll(uses, asOf, today, today);
+  }
+
+  lemma CountedLater(uses: seq<Use>, more: seq<Use>, asOf: int)
+    requires forall i :: 0 <= i < |more| ==> more[i].on >= asOf
+    ensures Counted(uses + more, asOf, Again) == Counted(uses, asOf, Again)
+  {
+    if |more| == 0 {
+      assert uses + more == uses;
+    } else {
+      assert (uses + more)[..|uses + more| - 1] == uses + more[..|more| - 1];
+      CountedLater(uses, more[..|more| - 1], asOf);
+    }
+  }
+
+  lemma QTE09_ALaterUseLeavesACertificateAlone(q: Quote, asOf: int, uses: seq<Use>, more: seq<Use>)
+    requires Passes(q, asOf, Again, uses) && forall i :: 0 <= i < |more| ==> more[i].on >= asOf
+    ensures Passes(q, asOf, Again, uses + more)
+  {
+    CountedLater(uses, more, asOf);
+  }
 }

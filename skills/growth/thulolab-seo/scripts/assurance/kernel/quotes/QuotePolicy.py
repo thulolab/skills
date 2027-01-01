@@ -72,6 +72,20 @@ class default__:
                 return not (((q).approval).is_Approval) or ((((((q).price).read) <= (((q).approval).on)) and (((((q).approval).on) - (((q).price).read)) <= (30))) and (default__.YesCurrent((q).approval, asOf)))
         if True:
             return not ((((q).approval).is_Approval) and ((default__.Spent(paid, (q).approval)) > (0))) or ((((q).total) + (default__.Spent(paid, (q).approval))) <= (((q).approval).total))
+    @staticmethod
+    def Counts(use, asOf, at):
+        return ((at).is_Issue) or (((use).on) < (asOf))
+    @staticmethod
+    def Counted(uses, asOf, at):
+        hresult_: _dafny.Seq = _dafny.Seq({})
+        d_0_bills_: _dafny.Seq
+        d_0_bills_ = _dafny.SeqWithoutIsStrInference([])
+        hi0_ = len(uses)
+        for d_1_i_ in range(0, hi0_):
+            d_0_bills_ = (d_0_bills_) + ((_dafny.SeqWithoutIsStrInference([((uses)[d_1_i_]).bill]) if default__.Counts((uses)[d_1_i_], asOf, at) else _dafny.SeqWithoutIsStrInference([])))
+        hresult_ = d_0_bills_
+        return hresult_
+        return hresult_
 class Scope:
     @classmethod
     def default(cls, ):
@@ -259,5 +273,47 @@ class Paid_Paid(Paid, NamedTuple('Paid', [('yes', Any), ('amount', Any)])):
         return f'QuotePolicy.Paid.Paid({_dafny.string_of(self.yes)}, {_dafny.string_of(self.amount)})'
     def __eq__(self, __o: object) -> bool:
         return isinstance(__o, Paid_Paid) and self.yes == __o.yes and self.amount == __o.amount
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Use:
+    @classmethod
+    def default(cls, ):
+        return lambda: Use_Use(Paid.default()(), int(0))
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Use(self) -> bool:
+        return isinstance(self, Use_Use)
+class Use_Use(Use, NamedTuple('Use', [('bill', Any), ('on', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Use.Use({_dafny.string_of(self.bill)}, {_dafny.string_of(self.on)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Use_Use) and self.bill == __o.bill and self.on == __o.on
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Moment:
+    @classmethod
+    def default(cls, ):
+        return lambda: Moment_Issue(int(0))
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Issue(self) -> bool:
+        return isinstance(self, Moment_Issue)
+    @property
+    def is_Again(self) -> bool:
+        return isinstance(self, Moment_Again)
+class Moment_Issue(Moment, NamedTuple('Issue', [('today', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Moment.Issue({_dafny.string_of(self.today)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Moment_Issue) and self.today == __o.today
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Moment_Again(Moment, NamedTuple('Again', [])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Moment.Again'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Moment_Again)
     def __hash__(self) -> int:
         return super().__hash__()

@@ -11,6 +11,10 @@ module QuotePolicy {
 
   datatype Paid = Paid(yes: Approval, amount: int)
 
+  datatype Use = Use(bill: Paid, on: int)
+
+  datatype Moment = Issue(today: int) | Again
+
   function Cost(requests: int, rows: int, p: Price): int
   {
     requests * p.perRequest + requests * rows * p.perRow
@@ -83,5 +87,30 @@ module QuotePolicy {
   ghost predicate Acceptable(q: Quote, asOf: int, paid: seq<Paid>)
   {
     forall rule: Rule :: Holds(rule, q, asOf, paid)
+  }
+
+  predicate Counts(use: Use, asOf: int, at: Moment)
+  {
+    at.Issue? || use.on < asOf
+  }
+
+  function Counted(uses: seq<Use>, asOf: int, at: Moment): seq<Paid>
+  {
+    if |uses| == 0 then [] else Counted(uses[..|uses| - 1], asOf, at) + if Counts(uses[|uses| - 1], asOf, at) then [uses[|uses| - 1].bill] else []
+  } by method {
+    var bills := [];
+    for i := 0 to |uses|
+      invariant bills == Counted(uses[..i], asOf, at)
+    {
+      assert uses[..i + 1][..i] == uses[..i];
+      bills := bills + if Counts(uses[i], asOf, at) then [uses[i].bill] else [];
+    }
+    assert uses[..|uses|] == uses;
+    return bills;
+  }
+
+  ghost predicate Passes(q: Quote, asOf: int, at: Moment, uses: seq<Use>)
+  {
+    Acceptable(q, asOf, Counted(uses, asOf, at)) && (at.Issue? ==> Acceptable(q, at.today, Counted(uses, asOf, at)))
   }
 }

@@ -16,6 +16,9 @@ export const addDays = (date, days) => new Date(Date.parse(date) + days * 864000
 
 export const certifier = (scripts = source) => (...args) => run(process.execPath, [join(scripts, "certify.mjs"), ...args]);
 
+const CLOCK = (day) => `const Real = Date, at = Real.parse("${day}T12:00:00"); globalThis.Date = class extends Real { constructor(...given) { super(...(given.length ? given : [at])); } static now() { return at; } };`;
+export const certifierOn = (day, scripts = source) => (...args) => run(process.execPath, ["--import", "data:text/javascript," + encodeURIComponent(CLOCK(day)), join(scripts, "certify.mjs"), ...args]);
+
 export const writeOutlook = (dir, csv, asOf, scripts = source) => {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "multiTimeline.csv"), csv);

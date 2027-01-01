@@ -24,4 +24,19 @@ module QuoteChecker {
     }
     return Accepted;
   }
+
+  method Judge(q: Quote, asOf: int, at: Moment, uses: seq<Use>) returns (v: Verdict, day: int)
+    ensures v.Accepted? <==> Passes(q, asOf, at, uses)
+    ensures v.Rejected? ==> !Holds(v.rule, q, day, Counted(uses, asOf, at))
+  {
+    var paid := Counted(uses, asOf, at);
+    if at.Issue? {
+      v := Check(q, at.today, paid);
+      if v.Rejected? {
+        return v, at.today;
+      }
+    }
+    v := Check(q, asOf, paid);
+    day := asOf;
+  }
 }

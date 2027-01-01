@@ -3,9 +3,9 @@
   "owner": "seo",
   "specification": {
     "id": "SEO-QTE",
-    "version": 2
+    "version": 3
   },
-  "checkerVersion": "1.1.0",
+  "checkerVersion": "1.2.0",
   "policy": "specifications/quotes/Policy.dfy",
   "checker": "specifications/quotes/Checker.dfy",
   "proofs": [
@@ -100,6 +100,26 @@
         "SpentHoldsEach"
       ],
       "mutation": "spent-yes-pays-again"
+    },
+    {
+      "id": "SEO-QTE-008",
+      "promise": "At the issue the yes is good on that day and every use the other records name counts, so an older --as-of never helps",
+      "lemmas": [
+        "QTE08_TheYesIsGoodOnTheDayOfIssue",
+        "QTE08_EveryUseKnownAtTheIssueCounts",
+        "QTE08_AnOlderDayNeverHelps",
+        "CountedHoldsEach"
+      ],
+      "mutation": "an-older-day-at-the-issue"
+    },
+    {
+      "id": "SEO-QTE-009",
+      "promise": "A use on or after the day of a certificate does not spoil it when it is checked again",
+      "lemmas": [
+        "QTE09_ALaterUseLeavesACertificateAlone",
+        "CountedLater"
+      ],
+      "mutation": "a-later-use-spoils-a-certificate"
     }
   ],
   "syncCommit": "93e5996"

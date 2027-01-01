@@ -7,7 +7,7 @@ import { join, relative } from "node:path";
 import { runWithInput } from "../with-input.mjs";
 import { filled, label } from "./answer-fixture.mjs";
 import { site } from "./scorecard-site.mjs";
-import { certifier, change, source, writeTitleTest } from "./seo-bundles.mjs";
+import { certifier, certifierOn, change, source, writeTitleTest } from "./seo-bundles.mjs";
 import { evidence, issuer, PHRASES, quote, save, window, writeKeywords } from "./seo-keyword-bundles.mjs";
 import { climb, put, sha, TOOL, upstream, URL_OF } from "./seo-ladder-fixture.mjs";
 import { DAY, empty, factsOf, PAGE, reportFolder, SITE, tool, writeBrief } from "./seo-report-fixture.mjs";
@@ -45,7 +45,7 @@ const august = (root, build) => {
 };
 const sources = {
   experiment: [(folder) => { held(writeTitleTest(folder, { url: PAGE, first: "2026-08-01" }).certifyList()); issued("experiment", folder, DAY); }, "2026-08-28"],
-  quote: [(folder) => { save(join(folder, "quote.json"), quote()); issued("quote", folder, "2026-07-02"); }, "2026-06-01", "2026-07-07"],
+  quote: [(folder) => { save(join(folder, "quote.json"), quote()); held(certifierOn("2026-07-02")("issue", "--kind", "quote", "--bundle", folder, "--site", SITE, "--run", "one")); }, "2026-06-01", "2026-07-07"],
   keywords: [(folder) => { writeKeywords(folder); held(issuer("keywords", folder)()); }, "2026-06-03"],
   brief: [(folder) => { writeBrief(folder); issued("brief", folder, DAY); }, "2026-06-12"],
 };

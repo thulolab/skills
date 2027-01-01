@@ -32,6 +32,7 @@ def used(told):
 
 def each(path):
     beside = json.loads(path.read_bytes())
+    at = policy.Moment_Again() if beside["issuedOn"] is None else policy.Moment_Issue(ordinal(beside["issuedOn"]))
     spent, certified, uses = [], [], set()
     for record in beside["records"]:
         try:
@@ -43,7 +44,7 @@ def each(path):
                 uses |= used(found)
         except (Malformed, KeyError, TypeError, AttributeError, *UNREADABLE) as error:
             raise Malformed(f"{record['from']} cannot be read, so nobody can see whether it spent this yes: {error}") from None
-    return ordinal(beside["through"]), spent, certified, Counter(quote for quote, _ in uses)
+    return at, spent, certified, Counter(quote for quote, _ in uses)
 
 
 def once(spent, seen):
@@ -59,17 +60,16 @@ def beside_record(path, told):
     return [(source, bill) for source, _, bill in once(spent, {same([quote, one]) for quote, one in bills(told)})]
 
 
-def beside_quote(path):
-    through, spent, certified, uses = each(path)
-    found = [(source, bill) for source, on, bill in once(spent, set()) if on <= through]
+def beside_quote(path, as_of):
+    at, spent, certified, uses = each(path)
+    found = [(source, policy.Use_Use(bill, on)) for source, on, bill in once(spent, set())]
     for source, on, quote, bill in certified:
-        if ordinal(on) > through:
-            continue
-        if uses[same(quote)]:
+        held = policy.Use_Use(bill, ordinal(on))
+        if policy.default__.Counts(held, as_of, at) and uses[same(quote)]:
             uses[same(quote)] -= 1
         else:
-            found.append((source, bill))
-    return found
+            found.append((source, held))
+    return at, [(source, use) for source, use in found if policy.default__.Counts(use, as_of, at)]
 
 
 def sharing(beside, approval):

@@ -20,6 +20,27 @@ class default__:
         v = Verdict_Accepted()
         return v
         return v
+    @staticmethod
+    def Judge(q, asOf, at, uses):
+        v: Verdict = Verdict.default()()
+        day: int = int(0)
+        d_0_paid_: _dafny.Seq
+        d_0_paid_ = QuotePolicy.default__.Counted(uses, asOf, at)
+        if (at).is_Issue:
+            out0_: Verdict
+            out0_ = default__.Check(q, (at).today, d_0_paid_)
+            v = out0_
+            if (v).is_Rejected:
+                rhs0_ = v
+                rhs1_ = (at).today
+                v = rhs0_
+                day = rhs1_
+                return v, day
+        out1_: Verdict
+        out1_ = default__.Check(q, asOf, d_0_paid_)
+        v = out1_
+        day = asOf
+        return v, day
     @_dafny.classproperty
     def Order(instance):
         return _dafny.SeqWithoutIsStrInference([QuotePolicy.Rule_ScopeNamed(), QuotePolicy.Rule_LimitsSet(), QuotePolicy.Rule_PriceSound(), QuotePolicy.Rule_TotalAdds(), QuotePolicy.Rule_Approved(), QuotePolicy.Rule_TotalCovered(), QuotePolicy.Rule_ScopeCovered(), QuotePolicy.Rule_ApprovalCurrent(), QuotePolicy.Rule_YesUnspent()])
