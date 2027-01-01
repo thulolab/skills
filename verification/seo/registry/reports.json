@@ -52,7 +52,7 @@
         "write",
         "explain"
       ],
-      "confirmed": "07333febaa5f0bd084b7b15a951a3b0c901199cc1004c9d4c5c8a935a5742a76"
+      "confirmed": "12a7a980a3d38e50211b37c28446818dd72c4eeddb0d44581e63275d899af483"
     }
   ],
   "mutations": "mutations/reports.json",
@@ -218,5 +218,12 @@
       "mutation": "an-id-names-two-things"
     }
   ],
-  "syncCommit": "22edc86"
+  "syncCommit": "df340dae92a67309b50a338860ca87dab6f66899",
+  "sourceDigest": "d113a47fea59a75ccca562224697d3be3006001bfa0b8fb57e8bbd7c606c6f36",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record each fact carries the day it was read, advice rests on that day and not on the day of a certificate, and a scorecard dates each fact by its own source. The text rules, the offers of all kinds and the reading days were read against the code and agree. The lemmas did not say that the evidence behind a certified mark is about the same subject, nor the kind and day in the list of sources, and now they do, with broken variants. All promises are kept."
+  }
 }
