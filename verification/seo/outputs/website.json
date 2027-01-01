@@ -33,33 +33,35 @@
     {
       "id": "website.baseline",
       "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/baseline-files.ts", "entry": "export function adoptBook"},
-      "writes": ["seo/baseline.json"],
+      "writes": ["seo/baseline.json", "seo/baselines/baseline/"],
       "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts", "site owner"],
       "owner": "thulolab-website",
       "properties": [
+        {"promise": "the file holds what one full run and the file before it allow, and no fault typed in", "class": "CERTIFIED"},
         {"promise": "known debt never grows, for any pages", "class": "TESTED"},
         {"promise": "a new fault fails when an old one was fixed and the total stayed equal", "class": "TESTED"},
         {"promise": "each entry names its rule, fault and page", "class": "TESTED"}
       ],
       "trusted": ["the owner's decision to accept debt", "Git", "one message with its numbers taken out is one fault"],
-      "tests": ["scripts/tests/seo-baseline-correspondence.test.mjs", "scripts/tests/seo-baseline-ratchet.test.mjs"],
+      "tests": ["scripts/tests/seo-baseline-certificate.test.mjs", "scripts/tests/seo-baseline-correspondence.test.mjs", "scripts/tests/seo-baseline-ratchet.test.mjs"],
       "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts --baseline-vs <ref>",
-      "acceptance": {"command": "node --test scripts/tests/seo-baseline-correspondence.test.mjs"}
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind baseline --bundle <folder>"}
     },
     {
       "id": "website.content-baseline",
       "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/baseline-files.ts", "entry": "export function pruneBook"},
-      "writes": ["seo/content-baseline.json"],
+      "writes": ["seo/content-baseline.json", "seo/baselines/content-baseline/"],
       "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/check-content.ts", "skills/growth/thulolab-website/assets/kit/scripts/check-site.ts"],
       "owner": "thulolab-website",
       "properties": [
+        {"promise": "the file holds what one full run and the file before it allow, and no fault typed in", "class": "CERTIFIED"},
         {"promise": "known debt only falls, each fault is named, and a count excuses nothing and is refused", "class": "TESTED"},
         {"promise": "an unknown reference is refused", "class": "TESTED"}
       ],
-      "trusted": ["Git"],
-      "tests": ["scripts/tests/seo-baseline-correspondence.test.mjs", "scripts/tests/seo-baseline-ratchet.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/content-state.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/site-options.test.mjs"],
+      "trusted": ["the owner's decision to accept debt", "Git", "one message with its numbers taken out is one fault", "every dash on a page is worded the same"],
+      "tests": ["scripts/tests/seo-baseline-certificate.test.mjs", "scripts/tests/seo-baseline-correspondence.test.mjs", "scripts/tests/seo-baseline-ratchet.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/content-state.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/site-options.test.mjs"],
       "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-content.ts --baseline-vs <ref>",
-      "acceptance": {"command": "node --test scripts/tests/seo-baseline-correspondence.test.mjs"}
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind baseline --bundle <folder>"}
     },
     {
       "id": "website.checklist-ids",

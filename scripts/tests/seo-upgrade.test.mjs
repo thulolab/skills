@@ -108,6 +108,7 @@ test("an older project is upgraded whole, keeps its originals and stays as it is
     assert.equal(sha(join(base, path)), now, path);
     if (was !== null) assert.equal(sha(join(base, kept)), was, path);
   }
+  for (const name of ["baseline", "content-baseline"]) ok(p.run("certify.mjs", "check", "--kind", "baseline", "--bundle", join(p.site, "seo/baselines", name)));
   const replaced = ["seo/baseline.json", "seo/page-groups.json"].map((name) => record.upgrades[0].changed.find(({ path }) => path === name));
   for (const { path, before: was } of replaced) assert.equal(was, held[join(p.site, path)], path);
 

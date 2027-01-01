@@ -4,6 +4,7 @@ import { basename, join, relative } from "node:path";
 
 const GROUPS = "seo/page-groups.json", LEDGER = "seo/released-pages.txt";
 const BOOKS = { "seo/baseline.json": "scripts/check-seo.ts", "seo/content-baseline.json": "scripts/check-content.ts" };
+const CERTIFIED = ["before.json", "baseline-change.json", "certificate.json"];
 const TIME = 600000;
 const git = (cwd, ...args) => spawnSync("git", args, { cwd, encoding: "utf8" }).stdout?.trim() || null;
 const json = (path) => { try { return JSON.parse(readFileSync(path, "utf8")); } catch { return null; } };
@@ -43,7 +44,7 @@ function baselines(job, copy, books) {
   }
   const compared = copy.run("scripts/check-seo.ts", "--baseline-vs", "HEAD");
   if (compared.status !== 0) { job.say("open", join(job.site, books[0]), `the new baseline allows more than the old one. ${told(compared)}`); return; }
-  copy.take(...books);
+  copy.take(...books.flatMap((file) => [file, ...CERTIFIED.map((name) => `seo/baselines/${basename(file, ".json")}/${name}`)]));
   for (const file of books) job.say("ready", join(job.site, file), `each known fault is named with its page, accepted by ${job.by}. Nothing the older file did not allow is kept`);
 }
 

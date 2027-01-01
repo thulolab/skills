@@ -8,7 +8,7 @@ import { makeSite, page, put, urlFile } from "../../skills/growth/thulolab-websi
 
 const BY = ["--by", "the owner"];
 const run = (site, ...args) => {
-  const env = { ...process.env, SITE_CACHE: join(site, "..", "cache") };
+  const env = { ...process.env, SITE_CACHE: join(site, "..", "cache"), THULOLAB_SEO_DIR: join(import.meta.dirname, "../../skills/growth/thulolab-seo") };
   delete env.SITE_CONFIG_FILE;
   const out = spawnSync(process.execPath, args, { cwd: site, encoding: "utf8", env });
   return { status: out.status, text: out.stdout + out.stderr };
@@ -304,4 +304,13 @@ test("an older editorial file with counts excuses nothing until the write comman
   assert.ok(!run(site, "scripts/check-site.ts").text.includes(dash));
   article(site, "two", "three");
   refused(content(site), /\/three\//);
+});
+
+test("check-site lowers its own entries with --prune-baseline and leaves the other rules and the held pages", () => {
+  const { site } = makeSite([short(1)]), file = "seo/content-baseline.json", list = (n) => Array(n).fill("m");
+  const adoption = [{ by: "Ana", on: "2026-12-01", rules: { "copy.dashes": 1, "md.depth": 1 } }];
+  save(site, { _adopted: adoption, "copy.dashes": { "/fixed/": list(2), "/held/": list(1), "/left/": list(3) }, "md.depth": { "a.md": list(1) } }, file);
+  const code = `import { pruneSiteBaseline } from "./scripts/check-site.ts"; console.log(JSON.stringify(pruneSiteBaseline("${file}", [["copy.dashes", "/left/", "m"]], new Set(["/held/"]))));`;
+  ok(run(site, "--input-type=module", "-e", code), /{"code":0,"removed":4}/);
+  assert.deepEqual(record(site, file), { _adopted: adoption, "copy.dashes": { "/held/": list(1), "/left/": list(1) }, "md.depth": { "a.md": list(1) } });
 });

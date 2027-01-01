@@ -119,13 +119,3 @@ test("the dash rule skips a quoted verse and still reads its citation and the pa
   assert.equal(dashErrors({ url: "/a/" }, verse("Ef 2:8-9") + "<p>Ours \u2014 again.</p>").length, 1);
   assert.equal(dashErrors({ url: "/a/" }, "<blockquote><p>Someone \u2014 else</p></blockquote>").length, 1);
 });
-
-test("check-site lowers its own baseline entries with --prune-baseline and leaves the other rules and held pages", async () => {
-  const { pruneSiteBaseline } = await import("../../scripts/check-site.ts");
-  const { readJson } = await import("../../scripts/lib/content-state.ts");
-  const adoption = [{ by: "Ana", on: "2026-12-01", rules: { "copy.dashes": 1, "md.depth": 1 } }], list = (n) => Array(n).fill("m");
-  const before = { _adopted: adoption, "copy.dashes": { "/fixed/": list(2), "/held/": list(1), "/left/": list(3) }, "md.depth": { "a.md": list(1) } };
-  const path = join(folder({ "b.json": JSON.stringify(before) }), "b.json");
-  assert.deepEqual(pruneSiteBaseline(path, [["copy.dashes", "/left/", "m"]], new Set(["/held/"])), { code: 0, removed: 4 });
-  assert.deepEqual(readJson(path, {}), { _adopted: adoption, "copy.dashes": { "/held/": list(1), "/left/": list(1) }, "md.depth": { "a.md": list(1) } });
-});

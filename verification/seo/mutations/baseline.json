@@ -168,6 +168,34 @@
     "caughtBy": "BAS10_PruningIsAccepted"
   },
   {
+    "id": "a-fault-typed-in-is-certified",
+    "file": "specifications/baseline/Change.dfy",
+    "find": "p in made.debt.places && after.places[p] == made.debt.places[p])",
+    "replace": "p in made.debt.places ==> after.places[p] == made.debt.places[p])",
+    "caughtBy": "BAS11_ACertifiedPruneAddsNothing"
+  },
+  {
+    "id": "a-fault-nobody-found-is-certified",
+    "file": "specifications/baseline/Change.dfy",
+    "find": "p in made.debt.places && after.places[p] == made.debt.places[p])",
+    "replace": "p in made.debt.places)",
+    "caughtBy": "BAS11_ACertifiedFileHoldsOnlyFaultsTheRunFound"
+  },
+  {
+    "id": "an-entry-of-another-checker-is-lost",
+    "file": "specifications/baseline/Change.dfy",
+    "find": "(c.act.Pruning? && p.rule !in c.versions)",
+    "replace": "p.rule !in c.versions",
+    "caughtBy": "BAS11_AnAdoptedFileLosesNothing"
+  },
+  {
+    "id": "a-later-day-is-certified",
+    "file": "specifications/baseline/Checker.dfy",
+    "find": "if c.on > asOf {",
+    "replace": "if false {",
+    "caughtBy": "Certify"
+  },
+  {
     "id": "gains-not-checked",
     "file": "specifications/baseline/Checker.dfy",
     "find": "if !Holds(NothingGained, before.debt, after.debt, v) {",

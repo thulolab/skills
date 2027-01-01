@@ -1,7 +1,8 @@
-include "../../specifications/baseline/Policy.dfy"
+include "../../specifications/baseline/Change.dfy"
 
 module BaselineProperties {
   import opened BaselinePolicy
+  import opened BaselineChange
 
   lemma BAS01_ANewPageInheritsNothing(d: Debt, v: Versions, p: Place, texts: seq<Text>)
     requires p !in d.places
@@ -258,5 +259,38 @@ module BaselineProperties {
       case FaultsNamed =>
       case NothingGained =>
     }
+  }
+
+  lemma BAS11_ACertifiedFileHoldsOnlyFaultsTheRunFound(c: Change, before: Debt, after: Debt, p: Place)
+    requires FromRun(c, before, after) && p in after.places
+    requires p.rule in c.versions && p.page !in c.run.held
+    requires c.act.Pruning? || !Standing(before, c.versions, p.rule)
+    ensures c.run.complete && !c.run.crashed
+    ensures after.places[p].Named? && after.places[p].texts <= multiset(Found(c.run, p))
+  {
+    KeptHoldsLess(before, p, Found(c.run, p));
+  }
+
+  lemma KeptHoldsLess(d: Debt, p: Place, texts: seq<Text>)
+    ensures multiset(Kept(d, p, texts)) <= multiset(texts)
+  {
+    if |texts| > 0 {
+      assert texts == [texts[0]] + texts[1..];
+      KeptHoldsLess(d, p, texts[1..]);
+    }
+  }
+
+  lemma BAS11_ACertifiedPruneAddsNothing(c: Change, before: Debt, after: Debt, p: Place)
+    requires FromRun(c, before, after) && c.act.Pruning? && p in after.places
+    ensures p in before.places && before.places[p].Named? && after.places[p].Named? && after.places[p].texts <= before.places[p].texts
+  {
+    BAS06_PruningOnlyRemoves(before, c.versions, c.run, p);
+  }
+
+  lemma BAS11_AnAdoptedFileLosesNothing(c: Change, before: Debt, after: Debt, p: Place)
+    requires FromRun(c, before, after) && c.act.Adopting? && p in before.places && before.places[p].Named?
+    requires p.rule !in c.versions && Size(before.places[p]) > 0
+    ensures p in after.places && after.places[p] == before.places[p]
+  {
   }
 }

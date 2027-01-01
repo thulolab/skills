@@ -74,6 +74,16 @@ for (const python of pythons) {
       change("2026-12-28");
       const schedule = issue("schedule", dates, "--as-of", "2026-12-26");
       assert.equal(schedule.status, 0, schedule.stderr);
+      const known = join(home, "site/seo"), book = join(known, "baselines/baseline"), fault = { "meta.description": { short: ["/a/"] } };
+      mkdirSync(book, { recursive: true });
+      const adopted = (held) => writeFileSync(join(known, "baseline.json"), JSON.stringify({ _adopted: [{ by: "Ana", on: "2026-12-26", rules: { "meta.description": 1 } }], ...held }));
+      writeFileSync(join(book, "before.json"), "{}");
+      writeFileSync(join(book, "baseline-change.json"), JSON.stringify({ file: "seo/baseline.json", action: "adopt", by: "Ana", on: "2026-12-26", versions: { "meta.description": 1 }, kinds: {}, run: { complete: true, crashed: false, found: { "meta.description": { "/a/": ["short"] } }, held: [] } }));
+      adopted({ "meta.description": { short: ["/a/", "/b/"] } });
+      assert.match(issue("baseline", book, "--as-of", "2026-12-26").stderr, /FAIL BAS-11/);
+      adopted(fault);
+      const accepted = issue("baseline", book, "--as-of", "2026-12-26");
+      assert.equal(accepted.status, 0, accepted.stderr);
       const owner = join(home, "reports/june"), told = (...args) => spawnSync(process.execPath, [join(skill, "scripts/owner-report.mjs"), ...args], options);
       mkdirSync(owner, { recursive: true });
       writeFileSync(join(owner, "owner-report.json"), JSON.stringify({ version: 1, writer: "Ana", reader: "Bo", sources: [{ id: "S1", folder: "../../title-test/baseline" }], facts: [{ id: "F1", source: "S1", say: "page", about: "https://site.example/a" }], recommendations: [], judgements: [{ id: "J1", text: "The page is worth a look." }], unknowns: [] }));

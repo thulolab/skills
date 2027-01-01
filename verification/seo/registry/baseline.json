@@ -1,10 +1,15 @@
 {
+  "kind": "seo.baseline",
   "owner": "website",
   "specification": {
     "id": "BAS",
     "version": 1
   },
+  "checkerVersion": "1.0.0",
   "policy": "specifications/baseline/Policy.dfy",
+  "support": [
+    "specifications/baseline/Change.dfy"
+  ],
   "checker": "specifications/baseline/Checker.dfy",
   "proofs": [
     "proofs/baseline/Properties.dfy"
@@ -12,11 +17,18 @@
   "kernel": {
     "modules": [
       "BaselinePolicy.py",
+      "BaselineChange.py",
       "BaselineChecker.py"
     ],
-    "folder": "baseline",
-    "home": "verification/seo/correspondence"
+    "folder": "baseline"
   },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/bundles.mjs",
+    "assurance/baseline.py",
+    "assurance/reading.py"
+  ],
   "covered": [
     {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/baseline.ts",
@@ -64,6 +76,12 @@
         "judge"
       ],
       "confirmed": "723c7d57786cf8e61fc35a5e5f75d866330db36497bf73eafec2005a280f2e7e"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/baseline-record.ts",
+      "symbols": [
+        "certifyChange"
+      ]
     }
   ],
   "mutations": "mutations/baseline.json",
@@ -72,6 +90,7 @@
     "dafny-python-translation",
     "baseline-correspondence",
     "baseline-adapter",
+    "baseline-run",
     "fault-identity",
     "owner-approval",
     "git-history"
@@ -169,6 +188,16 @@
         "BAS10_PruningIsAccepted"
       ],
       "mutation": "a-new-version-refused"
+    },
+    {
+      "id": "BAS-11",
+      "promise": "A certified baseline is what that day's full run and the file before it allow, with no fault typed in, and no change dated after the certificate passes",
+      "lemmas": [
+        "BAS11_ACertifiedFileHoldsOnlyFaultsTheRunFound",
+        "BAS11_ACertifiedPruneAddsNothing",
+        "BAS11_AnAdoptedFileLosesNothing"
+      ],
+      "mutation": "a-fault-typed-in-is-certified"
     }
   ],
   "syncCommit": "3235d94"

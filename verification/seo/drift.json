@@ -147,7 +147,7 @@
       "state": "the baselines",
       "area": "baseline",
       "marks": "seo/baseline\\.json|content-baseline\\.json",
-      "calls": "adoptBook|pruneBook|changeBaseline",
+      "calls": "adoptBook|pruneBook|changeBaseline|certifyChange",
       "writers": [
         "skills/growth/thulolab-seo/scripts/scorecard/gate-collect.mjs",
         "skills/growth/thulolab-website/scripts/install.mjs",
@@ -190,8 +190,6 @@
     "scorecard.gate-evidence",
     "scorecard.suffix-list",
     "scorecard.make-wrapper",
-    "website.baseline",
-    "website.content-baseline",
     "website.checklist-ids",
     "website.gate-report",
     "website.gate-evidence",

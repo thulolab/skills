@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { answerFiles, articleFiles, groupFiles, lifecycleFiles, reportFiles } from "./bundles.mjs";
+import { answerFiles, articleFiles, baselineFiles, groupFiles, lifecycleFiles, reportFiles } from "./bundles.mjs";
 
 const here = import.meta.dirname;
 const SEARCH_CONSOLE = "that Search Console exported these numbers, and that the file readers understood them";
@@ -106,6 +106,18 @@ export const KINDS = {
     covers: (plan) => `Covers ${plan.dates.length} dates ${plan.action === "shift" ? `moved by ${plan.days} days` : "given to waiting articles"}, from ${plan.from}.`,
     trusts: "that articles.json lists every article of the site as it was, with its limits",
     unclaimed: "that the articles still hold these dates, that each has passed its review, or that the site will be built on the day",
+  },
+  baseline: {
+    id: "seo.baseline",
+    shape: baselineFiles,
+    output: "baseline-change.json",
+    told: "baseline-change.json",
+    future: "BAS-11",
+    fix: "Write the baseline again with --write-baseline --by or --prune-baseline of its checker, which write this folder. Never edit the file by hand.",
+    command: (dir, record) => [join(here, "baseline.py"), dir, "--as-of", record.asOf],
+    covers: ({ file, action, by, on, versions, run }) => `Covers ${file}, ${action === "adopt" ? `adopted by ${by}` : "pruned"} on ${on} after a full run of ${Object.keys(versions).length} rules that found ${Object.values(run.found).flatMap((pages) => Object.values(pages).flat()).length} faults.`,
+    trusts: "that the run saw the whole site and found these faults, that before.json is the file the last commit held, that two messages which differ only in a number are one fault, and that the person named said yes",
+    unclaimed: "that the site passes now, that a known fault is harmless, or that somebody will fix it",
   },
   scorecard: {
     id: "seo.scorecard",

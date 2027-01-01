@@ -10,6 +10,13 @@ const read = (path) => {
   }
 };
 
+const BOOKS = ["seo/baseline.json", "seo/content-baseline.json"];
+
+export const baselineFiles = (bundle) => {
+  const file = read(join(bundle, "baseline-change.json"))?.file, inputs = ["before.json", "baseline-change.json"];
+  return BOOKS.includes(file) ? { inputs, output: `../../${basename(file)}` } : { inputs, fault: `baseline-change.json must name ${BOOKS.join(" or ")}.` };
+};
+
 export const articleFiles = (bundle) => ({
   inputs: ["article.md", "record.json", "search-page.json", ...names(bundle, /^(?:record-[\w-]+|quotes)\.json$/), ...names(join(bundle, "readings"), /\.json$/).map((name) => `readings/${name}`), ...names(join(bundle, "rounds"), /^\d+\.md$/).map((name) => `rounds/${name}`)],
 });
@@ -51,7 +58,7 @@ export const reportFiles = (bundle, kinds) => {
   for (const { folder } of Array.isArray(named) ? named.map((one) => one ?? {}) : []) {
     if (typeof folder !== "string" || !BELOW.test(folder) || folder.replace(/^(?:\.\.\/)+/, "").includes("..")) return { inputs, fault: `${folder} must be a path from the report, at most eight folders up.` };
     const certificate = read(join(bundle, folder, "certificate.json")), on = Object.keys(kinds).find((name) => kinds[name].id === certificate?.kind);
-    if (!on || on === "report") return { inputs, fault: `${folder} holds no certificate that a report can rest on.` };
+    if (!on || ["baseline", "report"].includes(on)) return { inputs, fault: `${folder} holds no certificate that a report can rest on.` };
     rests.push({ on, folder, property: "SEO-RPT-013", ...(BY_ID.includes(certificate.kind) && { site: certificate.site }) });
     inputs.push(`${folder}/${kinds[on].output}`, `${folder}/certificate.json`, ...(DATED[on] ?? []).map((name) => `${folder}/${name}`).filter((name) => existsSync(join(bundle, name))));
   }

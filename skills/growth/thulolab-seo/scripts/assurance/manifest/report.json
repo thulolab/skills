@@ -9,9 +9,9 @@
   "policyDigest": "7a54a54483e87d14fcabf14d6c62a2fccd36e48d5f8823f473e8283dc6127a48",
   "checker": {
     "version": "1.0.0",
-    "digest": "9c96b3fd8ebae7fa61be8f8a6b49ae1baf3e29d4a876d9d28fc801ee9bfd672e",
+    "digest": "4f8d2a2cfdd59ec2330847df386450b09af3b4c0c23e6368700a01c7d36d2f41",
     "files": {
-      "assurance/bundles.mjs": "925ea4e7cc4ae541599542ca886ccf50258df7afb2d0425be20a5d34e40d1144",
+      "assurance/bundles.mjs": "b4c36629fdd834910a61c54350cd3ef1d6b8f10a7adde84407e1baba15aed90d",
       "assurance/kernel/reports/ReportChecker.py": "18358f17405d9613382f74a1cd757bed48c0bc501d5d874e2a4526bc4f866ff5",
       "assurance/kernel/reports/ReportFinding.py": "8766df4f51ed0af40a195bc52e3687cdff20c4e8a3ffd49c09f93c6c598dc271",
       "assurance/kernel/reports/ReportLayout.py": "7cf223945b5181a491f5691bf0c59435e2bf78b45c0db255ea5b22b7144d95b7",
@@ -22,7 +22,7 @@
       "assurance/kernel/reports/module_.py": "ac73c0fa83f4b93a70c4026ed35b9ce948ab6c711c32e13b87afe27ae847192d",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "89051254fae40ea847044925300e5ed2b515ad173ba3907a1c0a6a0d382f5908",
+      "assurance/kinds.mjs": "06222c2220e84f5e5eb0d97e0d30cb348d121ba33c4be993118925f750ba811a",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "assurance/report_days.py": "43acb345f0d3c3ce9dee199168c7e9544c412a8ceac06ec744e11be1d14d37fd",
       "assurance/report_offers.py": "31486aa0a0bbc69c01c53e7728ca0d19d5d70df3834cfe11dfd8159544db4fc2",

@@ -6,4 +6,5 @@ import module_ as module_
 import _dafny as _dafny
 import System_ as System_
 import BaselinePolicy as BaselinePolicy
+import BaselineChange as BaselineChange
 import BaselineChecker as BaselineChecker

@@ -6,7 +6,7 @@ import { makeSite, page, put, urlFile } from "../../skills/growth/thulolab-websi
 
 export { page, put };
 export const run = (site, ...args) => {
-  const env = { ...process.env, SITE_CACHE: join(site, "..", "cache") };
+  const env = { ...process.env, SITE_CACHE: join(site, "..", "cache"), THULOLAB_SEO_DIR: join(import.meta.dirname, "../../skills/growth/thulolab-seo") };
   delete env.SITE_CONFIG_FILE;
   const out = spawnSync(process.execPath, args, { cwd: site, encoding: "utf8", env });
   return { status: out.status, text: out.stdout + out.stderr };

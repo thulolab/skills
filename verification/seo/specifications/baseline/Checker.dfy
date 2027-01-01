@@ -1,7 +1,8 @@
-include "Policy.dfy"
+include "Change.dfy"
 
 module BaselineChecker {
   import opened BaselinePolicy
+  import opened BaselineChange
 
   datatype Reading = Unreadable | Read(debt: Debt)
 
@@ -39,5 +40,26 @@ module BaselineChecker {
       case NothingGained =>
     }
     return Accepted;
+  }
+
+  datatype Outcome = Certified | Ahead | NotFromRun | Denied(rule: Rule)
+
+  method Certify(c: Change, before: Debt, after: Debt, asOf: int) returns (outcome: Outcome)
+    ensures outcome.Certified? <==> c.on <= asOf && FromRun(c, before, after) && Permits(before, after, c.versions)
+    ensures outcome.Ahead? <==> c.on > asOf
+    ensures outcome.NotFromRun? ==> !FromRun(c, before, after)
+    ensures outcome.Denied? ==> !Holds(outcome.rule, before, after, c.versions)
+  {
+    if c.on > asOf {
+      return Ahead;
+    }
+    if !FromRun(c, before, after) {
+      return NotFromRun;
+    }
+    var verdict := Decide(Read(before), Read(after), c.versions);
+    if verdict.Refused? {
+      return Denied(verdict.rule);
+    }
+    return Certified;
   }
 }

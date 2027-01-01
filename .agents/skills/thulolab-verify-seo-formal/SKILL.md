@@ -55,7 +55,7 @@ The areas reach running code differently. Every area with a `kind` ships the che
 
 The upgrade of older projects (`upgrade.mjs`, `sweep.mjs` and their `upgrade-*.mjs` files) has no area either. It is TESTED: `seo-upgrade.test.mjs` lets the code of commit 559096a write the old records, upgrades them without a proof tool on the PATH, and stops the upgrade at every write. Every certificate it issues comes from `certify.mjs issue`. A clone without that commit has to fetch the whole history first.
 
-The baseline stays outside any certificate. The gate judges it on every run, and the commit hook compares it with git.
+A baseline gets a certificate when it is adopted or pruned, and the page groups get one from `check --certify`. The gate judges both on every run, and the commit hook compares them with git.
 
 A `run-store`, `lock`, `budget`, `schedule` or `lifecycle` property backed by a lemma holds at every size. One backed only by a model rule holds inside the bounds above, so never call it proved beyond them. What we trust without proof is in [ASSUMPTIONS.md](ASSUMPTIONS.md).
 
