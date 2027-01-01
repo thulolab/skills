@@ -87,7 +87,18 @@ node "$SKILL/scripts/certify.mjs" check-all --site "$SITE"
 
 ## Originals and a stopped upgrade
 
-Every replaced file is kept under `originals/`, in `seo/assurance/` and in `assurance/` of the scorecard state. `upgrade.json` beside it says what changed, with the digest before and after. To go back, copy an original to its path and use the older skill.
+Every replaced file is kept under `originals/`, in `seo/assurance/` and in `assurance/` of the scorecard state. `upgrade.json` beside it says what changed, with the digest before and after.
+
+To go back to the older skill, do these steps before its first run:
+
+1. Set `retention.runs` to `null` in `seo/scorecard.config.json`. The older skill takes the new run files for the oldest ones, and a limit would delete them first.
+2. Move the files in `runs/` whose name starts with a place number (`000000003-`) to a folder beside it, and keep them. The older skill cannot read them.
+3. Leave the ledger of paid asks as it is when anything was asked since the upgrade. Its original does not know those asks, so the older skill would pay for them again. With the new ledger it refuses to pay.
+4. Copy the other originals to their paths.
+
+To return to the newer skill, move the run files back, restore `upgrade.json` from git when it is gone, and run `scorecard.mjs rebuild`.
+
+An older copy of the skill that shares the state folder does the same harm: update it first.
 
 New files are made and checked in a temporary folder first. If the upgrade is stopped, run `migrate` again: it finishes what it had started. When a file was edited in between, it refuses and names it. A second run on a finished project changes nothing.
 
