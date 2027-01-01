@@ -22,10 +22,11 @@
       "owner": "thulolab-seo",
       "properties": [
         {"promise": "the amounts shown are what the ledger holds, and an unfinished call keeps its hold", "class": "CERTIFIED"},
-        {"promise": "an ask that would pass the cap is not sent", "class": "TESTED"}
+        {"promise": "an ask that would pass the cap is not sent", "class": "TESTED"},
+        {"promise": "an ask that the last statement counted cannot disappear from the amounts or free the cap", "class": "TESTED"}
       ],
-      "trusted": ["the cost the provider reports", "the file system"],
-      "tests": ["scripts/tests/seo-budget-reservations.test.mjs", "scripts/tests/scorecard-answers.test.mjs", "scripts/tests/seo-scorecard-certificate.test.mjs"],
+      "trusted": ["the cost the provider reports", "the file system", "nobody deletes the ledgers together with the copy beside the statement"],
+      "tests": ["scripts/tests/seo-paid-ledger-loss.test.mjs", "scripts/tests/seo-budget-reservations.test.mjs", "scripts/tests/scorecard-answers.test.mjs", "scripts/tests/seo-scorecard-certificate.test.mjs"],
       "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind spending --bundle <state>/spending"}
     },
     {

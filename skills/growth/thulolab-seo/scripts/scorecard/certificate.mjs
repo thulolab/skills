@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { listRuns, sealRun } from "./runs.mjs";
-import { ledgers } from "./budget.mjs";
+import { storeLedgers } from "./budget.mjs";
 import { InvalidData, writeJson, writeWhole } from "./util.mjs";
 
 const CERTIFY = join(import.meta.dirname, "../certify.mjs");
@@ -47,9 +47,9 @@ export function checkHistory(state, { store }) {
 }
 
 export function certifySpending(state, statement) {
-  const folder = join(state, "spending"), all = ledgers(join(state, "audits"));
+  const folder = join(state, "spending");
   mkdirSync(folder, { recursive: true, mode: 0o700 });
-  writeJson(join(folder, "ledgers.json"), all);
+  storeLedgers(state);
   writeJson(join(folder, "spending.json"), statement);
   return certify(folder, "spending", { site: statement.site, run: statement.clock, clock: statement.clock });
 }

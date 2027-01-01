@@ -3,17 +3,17 @@
   "kind": "seo.spending",
   "specification": {
     "id": "SEO-BUD",
-    "version": 2,
-    "digest": "9903972965f6b7e18287bf2801991786f22bfc9c2959b1ffc891121f70c1fd36"
+    "version": 3,
+    "digest": "aaf3f2501120648bafe373e5b2c9d4aab00e6e4c69a34bd9a026440308012ef5"
   },
-  "policyDigest": "31334b7b06b5cd87ba365ad04d1f79e8d0473f8e4efb2a349cdb27c039690975",
+  "policyDigest": "0345ec22ca07ddb8008e887d0872adb9964fa4c39e8bde0419e5fae07459fb5d",
   "checker": {
-    "version": "1.0.0",
-    "digest": "842157c27b629e43a9dbf8a8e725d4a480c26217a49f9b4bc29320282eab88c8",
+    "version": "1.1.0",
+    "digest": "f687133e44f8a5bcd25b93e10a802127e7b737fde6ab54f9752bc61c17ceb7e3",
     "files": {
       "assurance/bundles.mjs": "842720b80ed5735c70aadafded899c37c03da751db383c3624a097ccaa087289",
       "assurance/kernel/budget/BudgetChecker.py": "bb4a2f631fe3b40ba71e2412fce7ee709cae02e12e0623138c415cf6d33865a8",
-      "assurance/kernel/budget/BudgetPolicy.py": "8075bd3fd25a1bb6a378bed5b8952962ef6fd52ad5b16acf2ed5ee03c7f14b71",
+      "assurance/kernel/budget/BudgetPolicy.py": "c25a8788f3e79c3e0060ba97118679766afed6b740b8d61a46b77b6baa81da8b",
       "assurance/kernel/budget/module_.py": "5a2dc35e2be55dacb1704bbcf804812fab3b69f0756bedccdc838226a9058b86",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
@@ -37,6 +37,7 @@
     "SEO-BUD-10",
     "SEO-BUD-11",
     "SEO-BUD-12",
-    "SEO-BUD-13"
+    "SEO-BUD-13",
+    "SEO-BUD-14"
   ]
 }

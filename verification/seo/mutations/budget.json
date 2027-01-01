@@ -145,5 +145,33 @@
     "find": "if Counts(a, window) && a.known == known",
     "replace": "if a.known == known",
     "caughtBy": "IdleIsNothing"
+  },
+  {
+    "id": "first-ask-not-compared",
+    "file": "specifications/budget/Policy.dfy",
+    "find": "forall i | 0 <= i < |before.attempts| :: KeptAsk",
+    "replace": "forall i | 0 < i < |before.attempts| :: KeptAsk",
+    "caughtBy": "BUD16_AnAskOnceShownStaysCounted"
+  },
+  {
+    "id": "bill-changed-without-the-owner",
+    "file": "specifications/budget/Policy.dfy",
+    "find": " && (after.charge == before.charge || after.confirmed))",
+    "replace": ")",
+    "caughtBy": "BUD16_AnAskOnceShownStaysCounted"
+  },
+  {
+    "id": "known-bill-never-accepted",
+    "file": "specifications/budget/Policy.dfy",
+    "find": "(before.known ==> after.known && after.free == before.free",
+    "replace": "(before.known == after.known && after.free == before.free",
+    "caughtBy": "BUD16_ABillLosesNothing"
+  },
+  {
+    "id": "reservation-may-shrink",
+    "file": "specifications/budget/Policy.dfy",
+    "find": " && before.reserved <= after.reserved",
+    "replace": "",
+    "caughtBy": "BUD16_ASettledAskStaysSettled"
   }
 ]

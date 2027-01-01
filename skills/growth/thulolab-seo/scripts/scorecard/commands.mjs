@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { analyze } from "./analyze.mjs";
 import { collectAnswers } from "./answers-read.mjs";
 import { refreshAnswers } from "./answers-collect.mjs";
-import { ledgers, WINDOW } from "./budget.mjs";
+import { ledgers, shownPath, WINDOW } from "./budget.mjs";
 import { certifyHistory, checkHistory, checkReport, dropReports, storeReport } from "./certificate.mjs";
 import { configured, loadConfig } from "./config.mjs";
 import { missing, POLICY, reason, SCHEMA } from "./contract.mjs";
@@ -128,7 +128,7 @@ export async function refreshScorecard(o, say) {
         notes.push(`The link review queue was not renewed and ${path} was left as it is: ${error.message}`);
       }
     }
-    if (Object.keys(ledgers(join(state, "audits"))).length) certifiedStatement(config, state);
+    if (existsSync(shownPath(state)) || Object.keys(ledgers(join(state, "audits"))).length) certifiedStatement(config, state);
     return { ...out, notes };
   } finally { held.release(); }
 }

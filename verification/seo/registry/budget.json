@@ -3,9 +3,9 @@
   "owner": "answers",
   "specification": {
     "id": "SEO-BUD",
-    "version": 2
+    "version": 3
   },
-  "checkerVersion": "1.0.0",
+  "checkerVersion": "1.1.0",
   "policy": "specifications/budget/Policy.dfy",
   "checker": "specifications/budget/Checker.dfy",
   "proofs": [
@@ -49,6 +49,7 @@
         "admission",
         "liability",
         "counts",
+        "keptCall",
         "budget"
       ],
       "confirmed": "97ab9bb89d1d38200c350f4ab737ce2e164430867cb4795e8f4480112865b14d"
@@ -76,6 +77,7 @@
     "fsync-durable",
     "dafny-verifier",
     "tlc-explores-all",
+    "spending-copy",
     "budget-correspondence",
     "dafny-python-translation",
     "python-runtime",
@@ -203,6 +205,18 @@
         "BUD15_LivePromptsAreCountedOnce"
       ],
       "mutation": "prompts-counted-low"
+    },
+    {
+      "id": "SEO-BUD-14",
+      "promise": "No ask that a statement counted is lost, loses its bill or its hold, or opens again, and the steps of the ledger itself never do that",
+      "lemmas": [
+        "BUD16_AnAskOnceShownStaysCounted",
+        "BUD16_ASettledAskStaysSettled",
+        "BUD16_TheLedgerItselfNeverLosesOne",
+        "BUD16_ABillLosesNothing",
+        "BUD16_KeptOverManyStatements"
+      ],
+      "mutation": "bill-changed-without-the-owner"
     }
   ]
 }

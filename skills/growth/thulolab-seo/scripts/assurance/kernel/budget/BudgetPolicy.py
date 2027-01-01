@@ -183,6 +183,15 @@ class default__:
         d_2_dt__update_hattempts_h0_ = ((c).attempts).set(j, iife0_(((c).attempts)[j]))
         return Call_Call(d_1_dt__update_hsettled_h0_, (d_0_dt__update__tmp_h0_).reserved, d_2_dt__update_hattempts_h0_)
     @staticmethod
+    def KeptAsk(before, after):
+        return ((((before).hold) == ((after).hold)) and (not ((before).confirmed) or ((after).confirmed))) and (not ((before).known) or ((((after).known) and (((after).free) == ((before).free))) and ((((after).charge) == ((before).charge)) or ((after).confirmed))))
+    @staticmethod
+    def KeptCall(before, after):
+        def lambda0_(forall_var_0_):
+            d_0_i_: int = forall_var_0_
+            return not (((0) <= (d_0_i_)) and ((d_0_i_) < (len((before).attempts)))) or (default__.KeptAsk(((before).attempts)[d_0_i_], ((after).attempts)[d_0_i_]))
+        return ((((len((before).attempts)) <= (len((after).attempts))) and (not ((before).settled) or ((after).settled))) and (((before).reserved) <= ((after).reserved))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((before).attempts)), True, lambda0_))
+    @staticmethod
     def Later(c, days):
         pat_let_tv0_ = c
         pat_let_tv1_ = days

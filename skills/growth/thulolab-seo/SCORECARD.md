@@ -118,6 +118,7 @@ It shows what is due and prints a launchd file and a cron line, and changes noth
 
 - **The bill is unknown**, because the run died or the answer was cut off. The same ask is not sent again after a crash.
 - **The bill passed the limit.** All paid asks for the site stop.
+- **A ledger was lost.** Every statement keeps a copy of the ledgers in `spending/ledgers.json`. When an ask in that copy is gone from `audits/`, lost its hold or has another bill without a note, `budget` and every new ask stop and name the file to put back. Take it from that copy or a backup, never start with an empty one.
 
 Ask the owner to read the amount on the provider's billing page, then record it with `budget --settle <open ask> --usd <amount> --note <where it was read>`. The amount is plain digits with at most six decimals, such as `0.42`. Anything else is refused and changes nothing. Never guess it. While a run or refresh works, `--settle` is refused, because the ask may still be answered and billed.
 

@@ -20,7 +20,8 @@
 | run-store-correspondence | `runs.mjs` orders and prunes as the proved rule does | every list of up to 4 runs, named with and without milliseconds, and the 128 file names that `runs.mjs` and `history.py` have to read alike, compared by `prove-seo.mjs correspondence` |
 | one-writer-lock | one run, refresh, settlement or upgrade at a time writes for a site | the `lock` area. `budget` without `--settle` writes only its statement and takes no site lock |
 | provider-bill-inside-the-hold | a provider never bills more than the limit sent with the ask | not guaranteed: claude checks it while it works. A larger bill stops all paid asks, and the owner accepts the risk with `acceptOverrun` |
-| budget-correspondence | `budget.mjs` admits and adds up as the proved rule does | 96,644 ledgers of up to 3 asks compared by `prove-seo.mjs correspondence` |
+| spending-copy | nobody deletes the ledgers together with `spending/ledgers.json`, and an ask made after the last statement stays in its ledger | tests delete a ledger, the folder, an ask and a hold. What no copy holds, nobody can miss |
+| budget-correspondence | `budget.mjs` admits and adds up as the proved rule does | 96,644 ledgers of up to 3 asks, and 51,200 pairs of an earlier and a later ask, compared by `prove-seo.mjs correspondence` |
 | sqlite-exclusive | `BEGIN EXCLUSIVE` admits one connection, and the system frees it when the process dies | eight competing processes, a paused one and a killed one in `seo-lock-recovery.test.mjs` |
 | local-state-folder | the state folder is on a local disk used by one machine | stated in SCORECARD.md, not checked |
 | atomic-rename, fsync-durable | a rename on a local disk happens whole or not at all, and synced data survives | the file and its folder are synced before the run counts as stored |

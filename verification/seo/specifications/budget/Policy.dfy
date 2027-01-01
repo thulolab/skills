@@ -92,6 +92,15 @@ module BudgetPolicy {
     c.(attempts := c.attempts[j := c.attempts[j].(known := true, charge := charge, age := 0, running := false)], settled := c.settled || done)
   }
 
+  predicate KeptAsk(before: Attempt, after: Attempt) {
+    before.hold == after.hold && (before.confirmed ==> after.confirmed)
+    && (before.known ==> after.known && after.free == before.free && (after.charge == before.charge || after.confirmed))
+  }
+  predicate KeptCall(before: Call, after: Call) {
+    |before.attempts| <= |after.attempts| && (before.settled ==> after.settled) && before.reserved <= after.reserved
+    && forall i | 0 <= i < |before.attempts| :: KeptAsk(before.attempts[i], after.attempts[i])
+  }
+
   function Later(c: Call, days: nat): Call {
     c.(attempts := seq(|c.attempts|, k requires 0 <= k < |c.attempts| => c.attempts[k].(age := c.attempts[k].age + days)))
   }

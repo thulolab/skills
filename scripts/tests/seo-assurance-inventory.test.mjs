@@ -56,7 +56,7 @@ for (const [name, [path, code, effect]] of Object.entries(WRITERS)) test(`${name
 test("a second write in a registered file is refused", (t) => {
   const root = copy(t);
   appendFileSync(join(root, SCRIPTS, "scorecard/budget.mjs"), 'export const note = (path) => writeJson(path, {});\n');
-  refused(root, /budget\.mjs: now has \{"file":2\} and .* says \{"file":1\}/);
+  refused(root, /budget\.mjs: now has \{"file":3\} and .* says \{"file":2\}/);
 });
 
 test("a write call imported under another name is refused", (t) => {

@@ -1,5 +1,5 @@
 import { runWithInput } from "../../../scripts/with-input.mjs";
-import { admission, liability } from "../../../skills/growth/thulolab-seo/scripts/scorecard/budget.mjs";
+import { admission, keptCall, liability } from "../../../skills/growth/thulolab-seo/scripts/scorecard/budget.mjs";
 
 const kernel = process.argv[2], now = "2027-01-01T00:00:00.000Z";
 const ago = (days) => new Date(Date.parse(now) - days * 86400000).toISOString();
@@ -27,6 +27,11 @@ const answers = cases.map(({ calls, i, t }) => {
   const made = calls.map(real), got = admission(made, made[i], t, now);
   return [got.code, got.reserved ?? 0, made.map((call) => liability(call, now))];
 });
+const pairs = [];
+for (const before of small) for (const after of shapes) pairs.push([before, after]);
+for (let n = 0; n < 20000; n += 1) pairs.push([pick(shapes), pick(shapes)]);
+for (const call of shapes) pairs.push([call, { ...call, attempts: [...call.attempts, pick(kinds)] }], [call, { ...call, attempts: call.attempts.slice(1) }]);
+const kept = pairs.map(([before, after]) => [before, after, keptCall(real(before), real(after))]);
 const python = `
 import json, sys
 sys.path.insert(0, sys.argv[1])
@@ -34,9 +39,20 @@ import _dafny, BudgetPolicy as policy
 rules = policy.default__
 seq = _dafny.SeqWithoutIsStrInference
 wrong = 0
-pairs = json.load(sys.stdin)
+pairs, kept = json.load(sys.stdin)
+def call_of(c):
+    return policy.Call_Call(c["settled"], c["reserved"], seq([policy.Attempt_Attempt(a["known"], a["charge"], a["hold"], a["age"], a["free"], a["running"], a["confirmed"]) for a in c["attempts"]]))
+held = 0
+for before, after, said in kept:
+    proved = rules.KeptCall(call_of(before), call_of(after))
+    held += proved
+    if proved != said:
+        wrong += 1
+        print("differs", json.dumps([before, after]), said, "proved", proved)
+        if wrong == 3:
+            break
 for case, (code, reserved, costs) in pairs:
-    calls = seq([policy.Call_Call(c["settled"], c["reserved"], seq([policy.Attempt_Attempt(a["known"], a["charge"], a["hold"], a["age"], a["free"], a["running"], a["confirmed"]) for a in c["attempts"]])) for c in case["calls"]])
+    calls = seq([call_of(c) for c in case["calls"]])
     t = case["t"]
     terms = policy.Terms_Terms(t["cap"], t["prompts"], t["perCall"], t["tries"], 28)
     answer = rules.Admission(calls, case["i"], terms)
@@ -47,10 +63,10 @@ for case, (code, reserved, costs) in pairs:
         print("differs", json.dumps(case), code, reserved, costs, "proved", name, proved)
         if wrong == 3:
             break
-print(len(pairs), "cases of up to 3 asks, the code and the proved rule agree" if not wrong else "cases compared")
-sys.exit(1 if wrong or not pairs else 0)
+print(len(pairs), "cases of up to 3 asks and", len(kept), "pairs of an earlier and a later ask, the code and the proved rule agree" if not wrong else "pairs compared")
+sys.exit(1 if wrong or not pairs or not 0 < held < len(kept) else 0)
 `;
-const result = runWithInput("python3", ["-I", "-c", python, kernel], JSON.stringify(cases.map((one, index) => [one, answers[index]])));
+const result = runWithInput("python3", ["-I", "-c", python, kernel], JSON.stringify([cases.map((one, index) => [one, answers[index]]), kept]));
 process.stdout.write(result.stdout);
 process.stderr.write(result.stderr);
 process.exitCode = result.status ?? 1;

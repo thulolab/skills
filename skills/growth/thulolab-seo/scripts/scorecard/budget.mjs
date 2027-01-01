@@ -47,6 +47,24 @@ function upgrade(ledger, path) {
 const EMPTY = { version: 2, unit: "one millionth of a dollar", calls: {} };
 const readLedger = (path) => upgrade(readJsonOr(path, structuredClone(EMPTY)), path);
 
+const keptAsk = (b, a) => a.hold === b.hold && (!b.confirmed || Boolean(a.confirmed)) && (b.charge === null || (a.charge !== null && Boolean(a.free) === Boolean(b.free) && (a.charge === b.charge || Boolean(a.confirmed))));
+export const keptCall = (b, a) => a.attempts.length >= b.attempts.length && (!b.settled || a.settled) && a.reserved >= b.reserved && b.attempts.every((ask, i) => keptAsk(ask, a.attempts[i]));
+export const shownPath = (state) => join(state, "spending/ledgers.json");
+
+function keepsWhatWasShown(folder) {
+  const path = shownPath(dirname(folder)), now = ledgers(folder);
+  const before = Object.entries(readJsonOr(path, {})).map(([audit, ledger]) => [audit, upgrade(ledger, path)]);
+  const gone = before.flatMap(([audit, { calls }]) => Object.entries(calls).filter(([key, call]) => !(now[audit]?.calls[key] && keptCall(call, now[audit].calls[key]))).map(([key]) => [audit, key]));
+  if (!gone.length) return now;
+  const files = [...new Set(gone.map(([audit]) => join(folder, `${audit}.json`)))];
+  throw new InvalidData(`paid asks that the last spending statement counted are gone or were changed: ${gone.slice(0, 5).map((at) => at.join("/")).join(", ")}${gone.length > 5 ? ` and ${gone.length - 5} more` : ""}. Nothing was asked and no amount is shown, because what is left reads as too little. Put back ${files.join(", ")}. The last copy of each is in ${path}, under the name of the file without .json`);
+}
+
+export const storeLedgers = (state) => {
+  const folder = join(state, "audits");
+  return alone(folder, () => writeJson(shownPath(state), keepsWhatWasShown(folder)));
+};
+
 export function ledgers(folder) {
   if (!existsSync(folder)) return {};
   return Object.fromEntries(readdirSync(folder).filter((name) => name.endsWith(".json")).sort().map((name) => [name.slice(0, -5), upgrade(readJson(join(folder, name)), join(folder, name))]));
@@ -91,6 +109,7 @@ export function budget(path, { prompts, usd, usdPerCall, retries, acceptOverrun 
     begin(key) {
       if (!allowed) return refuse("bound");
       return change((ledger) => {
+        keepsWhatWasShown(folder);
         const now = clock(), call = ledger.calls[key];
         const elsewhere = readdirSync(folder).filter((name) => name.endsWith(".json") && join(folder, name) !== path).flatMap((name) => Object.values(readLedger(join(folder, name)).calls));
         const got = admission([...Object.values(ledger.calls), ...elsewhere], call, terms, now);

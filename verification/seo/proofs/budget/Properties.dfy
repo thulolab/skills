@@ -204,4 +204,46 @@ module BudgetProperties {
       case Wait(days) => BUD10_TimeNeverRaisesTheTotal(before, After(before, Wait(days), t), days, t.window);
     }
   }
+
+  lemma BUD16_AnAskOnceShownStaysCounted(before: Call, after: Call, i: nat, w: nat)
+    requires KeptCall(before, after) && i < |before.attempts|
+    ensures i < |after.attempts|
+    ensures !before.attempts[i].known && !after.attempts[i].known && !after.attempts[i].free ==> Liability(after, w) >= before.attempts[i].hold
+    ensures before.attempts[i].known && !after.attempts[i].confirmed ==> after.attempts[i].known && after.attempts[i].charge == before.attempts[i].charge
+  {
+    assert KeptAsk(before.attempts[i], after.attempts[i]);
+    if !after.attempts[i].known && !after.attempts[i].free {
+      assert Counts(after.attempts[i], w);
+      SpentCoversEach(after.attempts, i);
+    }
+  }
+
+  lemma BUD16_ASettledAskStaysSettled(before: Call, after: Call)
+    requires KeptCall(before, after)
+    ensures before.settled ==> after.settled
+    ensures before.reserved <= after.reserved
+  {
+  }
+
+  lemma BUD16_TheLedgerItselfNeverLosesOne(calls: seq<Call>, i: nat, t: Terms, k: nat)
+    requires i <= |calls| && k < |calls|
+    ensures KeptCall(calls[k], Begin(calls, i, t)[k])
+  {
+  }
+
+  lemma BUD16_ABillLosesNothing(c: Call, j: nat, charge: nat, done: bool, days: nat)
+    requires j < |c.attempts| && !c.attempts[j].known
+    ensures KeptCall(c, Finish(c, j, charge, done)) && KeptCall(c, Later(c, days))
+  {
+  }
+
+  lemma BUD16_KeptOverManyStatements(a: Call, b: Call, c: Call)
+    requires KeptCall(a, b) && KeptCall(b, c)
+    ensures |a.attempts| <= |c.attempts| && a.reserved <= c.reserved && (a.settled ==> c.settled)
+    ensures forall i | 0 <= i < |a.attempts| :: a.attempts[i].hold == c.attempts[i].hold && (a.attempts[i].known ==> c.attempts[i].known)
+  {
+    forall i | 0 <= i < |a.attempts| ensures a.attempts[i].hold == c.attempts[i].hold && (a.attempts[i].known ==> c.attempts[i].known) {
+      assert KeptAsk(a.attempts[i], b.attempts[i]) && KeptAsk(b.attempts[i], c.attempts[i]);
+    }
+  }
 }
