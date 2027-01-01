@@ -2,8 +2,17 @@ import argparse
 import csv
 import datetime as dt
 import json
-import math
-from urllib.parse import urlsplit
+import re
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path[:0] = [str(Path(__file__).resolve().parent / "assurance")]
+
+from addresses import address, clash
+
+COUNT = re.compile(r"[0-9]{1,15}|[0-9]{1,3}(,[0-9]{3}){1,4}")
+PLACE = re.compile(r"[0-9]{1,9}(\.[0-9]{1,30})?")
 
 
 def rows(path, fields):
@@ -25,11 +34,13 @@ def check_days(path):
 
 def classify(row):
     url = row["Top pages"].strip()
-    parsed = urlsplit(url)
+    address(url)
+    if not all(COUNT.fullmatch(row[key]) for key in ("Clicks", "Impressions")) or not PLACE.fullmatch(row["Position"]):
+        raise ValueError("counts and average position must be plain numbers for " + url)
     clicks, impressions = (int(row[key].replace(",", "")) for key in ("Clicks", "Impressions"))
     position = float(row["Position"])
-    if parsed.scheme not in ("http", "https") or not parsed.hostname or not 0 <= clicks <= impressions or not math.isfinite(position) or position < 1:
-        raise ValueError("invalid URL, counts or average position for " + url)
+    if clicks > impressions or position < 1:
+        raise ValueError("impossible counts or average position for " + url)
     if impressions < 50:
         action = "low-data"
     elif clicks == 0 and position <= 20:
@@ -51,6 +62,9 @@ try:
     pages = [classify(row) for row in rows(args.pages, {"Top pages", "Clicks", "Impressions", "Position"})]
     if not pages or len({page["url"] for page in pages}) != len(pages):
         raise ValueError("need nonempty, unique page rows")
+    split = clash([page["url"] for page in pages])
+    if split:
+        raise ValueError(split)
 except (OSError, TypeError, ValueError, AttributeError, csv.Error) as error:
     parser.error(str(error))
 pages.sort(key=lambda p: (["review-title", "improve-existing", "inspect-intent", "low-data"].index(p["action"]), -p["impressions"]))

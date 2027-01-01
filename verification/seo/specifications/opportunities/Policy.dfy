@@ -1,7 +1,9 @@
 module OpportunityPolicy {
   datatype Option<T> = None | Some(value: T)
 
-  datatype Page = Page(url: string, clicks: int, impressions: int, num: int, den: int)
+  datatype Address = Address(page: string, host: string, bare: string)
+
+  datatype Page = Page(url: string, address: Address, clicks: int, impressions: int, num: int, den: int)
 
   datatype Action = ReviewTitle | ImproveExisting | InspectIntent | LowData
 
@@ -52,6 +54,16 @@ module OpportunityPolicy {
     forall i, j :: 0 <= i < j < |pages| ==> pages[i].url != pages[j].url
   }
 
+  predicate PagesUnique(pages: seq<Page>)
+  {
+    forall i, j :: 0 <= i < j < |pages| ==> pages[i].address.page != pages[j].address.page
+  }
+
+  predicate OneHost(pages: seq<Page>)
+  {
+    forall i, j :: 0 <= i < j < |pages| ==> pages[i].address.bare == pages[j].address.bare ==> pages[i].address.host == pages[j].address.host
+  }
+
   predicate InOrder(a: Entry, b: Entry)
   {
     Rank(a.action) < Rank(b.action)
@@ -71,6 +83,8 @@ module OpportunityPolicy {
       && |q.pages| > 0
       && (forall i :: 0 <= i < |q.pages| ==> PageValid(q.pages[i]))
       && UrlsUnique(q.pages)
+      && PagesUnique(q.pages)
+      && OneHost(q.pages)
     case PeriodBound =>
       r.start in q.days
       && (forall i :: 0 <= i < |q.days| ==> r.start <= q.days[i] <= r.end)

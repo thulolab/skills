@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here / "kernel/opportunities")]
 
+from addresses import address, clash
 from reading import MAX_ROWS, UNREADABLE, Malformed, answer, fraction, listed, need, ordinal, read_json, sealed
 import OpportunityChecker as checker
 import OpportunityPolicy as policy
@@ -55,12 +56,16 @@ def position(text):
 
 
 def page(url, clicks, impressions, place):
-    return policy.Page_Page(sealed(url), clicks, impressions, place.numerator, place.denominator)
+    try:
+        known = address(url)
+    except ValueError as error:
+        raise Malformed(f"{url}: {error}") from None
+    return policy.Page_Page(sealed(url), policy.Address_Address(*map(sealed, known)), clicks, impressions, place.numerator, place.denominator)
 
 
 def host_of(url):
     try:
-        return urlsplit(url).hostname or ""
+        return (urlsplit(url).hostname or "").rstrip(".")
     except ValueError:
         return ""
 
@@ -95,9 +100,10 @@ def read_list(pages, dates, report, asof, site, target):
     return request, policy.Report_Report(ordinal(report["start"]), ordinal(report["end"]), listed(map(reported, report["pages"])))
 
 
-def refusal(verdict, report, asof):
+def refusal(verdict, request, report, asof):
     rule = type(verdict.rule).__name__[len("Rule_"):]
-    return PROPERTY[rule], explain(rule, verdict.at, report, asof)
+    split = clash(["".join(one.url) for one in request.pages]) if rule == "ExportValid" and verdict.at >= 0 else None
+    return ("SEO-OPP-010", split) if split else (PROPERTY[rule], explain(rule, verdict.at, report, asof))
 
 
 def explain(rule, at, report, asof):
@@ -131,7 +137,7 @@ def main():
     verdict = checker.default__.Check(request, claim)
     if verdict.is_Accepted:
         return answer("accepted")
-    name, message = refusal(verdict, report, args.as_of)
+    name, message = refusal(verdict, request, report, args.as_of)
     return answer("rejected", property=name, message=message)
 
 

@@ -8,7 +8,7 @@ import { join } from "node:path";
 const source = join(import.meta.dirname, "../../skills/growth/thulolab-seo/scripts");
 const days = Array.from({ length: 28 }, (_, index) => new Date(Date.UTC(2024, 1, 10 + index)).toISOString().slice(0, 10));
 const head = "Top pages,Clicks,Impressions,CTR,Position\n";
-const rows = ['https://site.example/plan,0,50,0%,20', 'https://site.example/list,14,"2,400",0.58%,4', "https://site.example/far,3,900,0.3%,20.01", "https://www.site.example/new,0,49,0%,8", "https://site.example/top,40,400,10%,1.5"];
+const rows = ['https://site.example/plan,0,50,0%,20', 'https://site.example/list,14,"2,400",0.58%,4', "https://site.example/far,3,900,0.3%,20.01", "https://blog.site.example/new,0,49,0%,8", "https://site.example/top,40,400,10%,1.5"];
 
 const withBundle = (work, { lines = rows, dates = days, target, scripts = source } = {}) => {
   const dir = mkdtempSync(join(tmpdir(), "seo-certificate-"));
@@ -45,7 +45,7 @@ test("a report made by opportunities.py is certified, rechecked and explained", 
   assert.equal(certify("check-all", "--root", dir).status, 0);
   assert.match(certify("explain", "--bundle", dir).stdout, /Not claimed: .*rankings/);
   const certificate = JSON.parse(readFileSync(at("certificate.json"), "utf8"));
-  assert.deepEqual(certificate.properties.length, 9);
+  assert.deepEqual(certificate.properties.length, 10);
 }));
 
 const corruptions = {
@@ -88,7 +88,7 @@ test("a hand-made or borrowed certificate does not pass", () => withBundle(({ is
   change("certificate.json", (c) => { c.site = "other.example"; });
   refused(check(), 2, /is not a page of other\.example/);
   assert.equal(issue().status, 0);
-  change("certificate.json", (c) => { c.specification.version = 2; });
+  change("certificate.json", (c) => { c.specification.version = 1; });
   refused(check(), 3, /specification/);
   assert.equal(issue().status, 0);
   change("certificate.json", (c) => { c.note = "rankings will rise"; });
@@ -136,6 +136,34 @@ test("a position just past 20 is not rounded into a title test", () => withBundl
   assert.equal(JSON.parse(made.stdout).pages[0].action, "review-title");
   refused(issue(), 1, /SEO-OPP-005/);
 }, { lines: ["https://site.example/edge,0,80,0%,20.00000000000000000001"] }));
+
+const SPELLINGS = ["https://site.example/guide/#prices", "http://site.example/guide/", "https://site.example/guide", "https://SITE.example/guide/", "https://site.example:443/guide/", "https://site.example./guide/", "https://site.example/%67uide/", "https://site.example/a/../guide/", "https://site.example/guide/index.html", "https://site.example/guide/?"];
+const PROPERTIES = { "www beside the bare host": ["https://www.site.example/plan", /Data rows 1 and 2 mix site\.example and www\.site\.example, which are two properties/] };
+const HEADED = JSON.stringify({ start: days[0], end: days[27], pages: [] });
+const split = (other, pattern) => withBundle(({ issue, made, at }) => {
+  assert.equal(made.status, 2, made.stdout);
+  assert.match(made.stderr, pattern);
+  writeFileSync(at("opportunities.json"), HEADED);
+  const answer = issue();
+  refused(answer, 1, /FAIL SEO-OPP-010/);
+  assert.match(answer.stderr, pattern);
+}, { lines: ["https://site.example/guide/,900,20000,0%,3.1", `${other},0,120,0%,5.0`] });
+
+for (const other of SPELLINGS) test(`${other} beside https://site.example/guide/ is refused with both rows named`, () => split(other, /Data rows 1 and 2 are one page: https:\/\/site\.example\/guide\/ and [^]*Filter Search Console to these addresses together/));
+for (const [name, [other, pattern]] of Object.entries(PROPERTIES)) test(`${name} is refused with both rows named`, () => split(other, pattern));
+
+test("addresses that can hold different pages stay apart", () => withBundle(({ issue, made }) => {
+  assert.equal(made.status, 0, made.stderr);
+  assert.equal(issue().status, 0);
+}, { lines: ["/guide/", "/Guide/", "/guide/?page=2", "/guide/?page=3", "/guide/%2Fprices", "/guide/prices", "/"].map((path) => `https://site.example${path},0,60,0%,5`).concat("https://blog.site.example/guide/,0,60,0%,5") }));
+
+test("counts and positions that the checker cannot read are refused by opportunities.py too", () => {
+  for (const line of ["https://site.example/a,0,1_000,0%,5", "https://site.example/a,0,60,0%,1e1", "https://site.example/a,0,\"1,00\",0%,5", "https://site.example/a,-0,60,0%,5", "https://site.example/a,0,60,0%, 5"]) withBundle(({ made, issue }) => {
+    assert.equal(made.status, 2, line + made.stdout);
+    assert.match(made.stderr, /must be plain numbers for https:\/\/site\.example\/a/);
+    assert.notEqual(issue().status, 0);
+  }, { lines: [line] });
+});
 
 test("random exports from the real producer are all certified", () => {
   let seed = 20270101;

@@ -11,6 +11,8 @@ python3 "$SKILL/scripts/opportunities.py" Pages.csv Dates.csv
 python3 "$SKILL/scripts/opportunities.py" Pages.csv Dates.csv --check-title "$PAGE_URL"
 ```
 
+One page needs one row. `/guide/` beside `/guide/#prices`, `/guide`, `/guide/index.html` or its `http` address is refused with both rows named, because the clicks of the page are split over them. Filter Search Console to those addresses together and write the totals it shows as one row. Adding the rows up would invent an average position. An export with both `www` and the bare host mixes two properties: export the one readers reach. A query such as `?page=2` counts as another page, so look yourself for rows that differ only in a tracking part.
+
 Before acting on the list, save it as `opportunities.json` beside both exports and [certify it](ASSURANCE.md#certify-an-output). A nonzero exit means do not use it.
 
 - **review-title**: no clicks, 50 or more impressions, position 20 or better. Look at the real result page first, then test one more accurate title. A false title is corrected at once, whatever the numbers.

@@ -3,9 +3,9 @@
   "owner": "seo",
   "specification": {
     "id": "SEO-EXP",
-    "version": 1
+    "version": 2
   },
-  "checkerVersion": "1.0.0",
+  "checkerVersion": "1.1.0",
   "policy": "specifications/experiments/Policy.dfy",
   "checker": "specifications/experiments/Checker.dfy",
   "proofs": [
@@ -28,6 +28,7 @@
     "assurance/yeses.mjs",
     "assurance/experiments.py",
     "assurance/opportunities.py",
+    "assurance/addresses.py",
     "assurance/reading.py"
   ],
   "covered": [
@@ -43,6 +44,7 @@
   "mutations": "mutations/experiments.json",
   "assumptions": [
     "csv-adapter",
+    "page-identity",
     "json-adapter",
     "calendar-ordinals",
     "dafny-verifier",

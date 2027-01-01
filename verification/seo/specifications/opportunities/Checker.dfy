@@ -27,6 +27,49 @@ module OpportunityChecker {
     return -1;
   }
 
+  method SecondSpelling(pages: seq<Page>) returns (at: int)
+    ensures at == -1 <==> PagesUnique(pages)
+    ensures at == -1 || 0 <= at < |pages|
+  {
+    var seen: set<string> := {};
+    var k := 0;
+    while k < |pages|
+      invariant 0 <= k <= |pages|
+      invariant PagesUnique(pages[..k])
+      invariant forall i :: 0 <= i < k ==> pages[i].address.page in seen
+      invariant forall u :: u in seen ==> exists i :: 0 <= i < k && pages[i].address.page == u
+    {
+      if pages[k].address.page in seen {
+        return k;
+      }
+      seen := seen + {pages[k].address.page};
+      k := k + 1;
+    }
+    assert pages[..k] == pages;
+    return -1;
+  }
+
+  method SecondHost(pages: seq<Page>) returns (at: int)
+    ensures at == -1 <==> OneHost(pages)
+    ensures at == -1 || 0 <= at < |pages|
+  {
+    var host: map<string, string> := map[];
+    var k := 0;
+    while k < |pages|
+      invariant 0 <= k <= |pages|
+      invariant forall i :: 0 <= i < k ==> pages[i].address.bare in host && host[pages[i].address.bare] == pages[i].address.host
+      invariant forall b :: b in host ==> exists i :: 0 <= i < k && pages[i].address.bare == b && pages[i].address.host == host[b]
+    {
+      var at := pages[k].address;
+      if at.bare in host && host[at.bare] != at.host {
+        return k;
+      }
+      host := host[at.bare := at.host];
+      k := k + 1;
+    }
+    return -1;
+  }
+
   method InvalidPage(pages: seq<Page>) returns (at: int)
     ensures at == -1 <==> forall i :: 0 <= i < |pages| ==> PageValid(pages[i])
     ensures at == -1 || (0 <= at < |pages| && !PageValid(pages[at]))
@@ -128,6 +171,16 @@ module OpportunityChecker {
       return Rejected(ExportValid, at);
     }
     at := RepeatedUrl(q.pages);
+    if at != -1 {
+      assert !Holds(ExportValid, q, r);
+      return Rejected(ExportValid, at);
+    }
+    at := SecondSpelling(q.pages);
+    if at != -1 {
+      assert !Holds(ExportValid, q, r);
+      return Rejected(ExportValid, at);
+    }
+    at := SecondHost(q.pages);
     if at != -1 {
       assert !Holds(ExportValid, q, r);
       return Rejected(ExportValid, at);

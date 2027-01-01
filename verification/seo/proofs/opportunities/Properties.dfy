@@ -202,6 +202,33 @@ module OpportunityProperties {
     assert Holds(ExportValid, q, r);
   }
 
+  lemma OPP10_OnePageHasOneRow(q: Request, r: Report, i: int, j: int)
+    requires Acceptable(q, r) && 0 <= i < |r.entries| && 0 <= j < |q.pages|
+    requires r.entries[i].page.address.page == q.pages[j].address.page
+    ensures r.entries[i].page == q.pages[j]
+  {
+    assert Holds(ExportValid, q, r) && Holds(SourceKept, q, r);
+    assert r.entries[i].page in q.pages;
+    var k :| 0 <= k < |q.pages| && q.pages[k] == r.entries[i].page;
+    assert k == j;
+  }
+
+  lemma OPP10_ATitleTestSeesEveryClickOfItsPage(q: Request, r: Report, i: int, j: int)
+    requires Acceptable(q, r) && 0 <= i < |r.entries| && r.entries[i].action == ReviewTitle && 0 <= j < |q.pages|
+    requires r.entries[i].page.address.page == q.pages[j].address.page
+    ensures q.pages[j].clicks == 0
+  {
+    OPP10_OnePageHasOneRow(q, r, i, j);
+    OPP03_TitleTestsAreEligible(q, r, i);
+  }
+
+  lemma OPP10_OneHostForEachSite(q: Request, r: Report, i: int, j: int)
+    requires Acceptable(q, r) && 0 <= i < j < |q.pages| && q.pages[i].address.bare == q.pages[j].address.bare
+    ensures q.pages[i].address.host == q.pages[j].address.host
+  {
+    assert Holds(ExportValid, q, r);
+  }
+
   lemma OPP09_PeriodEndsBeforeAsOf(q: Request, r: Report, i: int)
     requires Acceptable(q, r) && 0 <= i < |q.days|
     ensures q.days[i] < q.asOf

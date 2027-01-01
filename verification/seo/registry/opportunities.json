@@ -3,9 +3,9 @@
   "owner": "seo",
   "specification": {
     "id": "SEO-OPP",
-    "version": 1
+    "version": 2
   },
-  "checkerVersion": "1.0.0",
+  "checkerVersion": "1.1.0",
   "policy": "specifications/opportunities/Policy.dfy",
   "checker": "specifications/opportunities/Checker.dfy",
   "proofs": [
@@ -24,6 +24,7 @@
     "assurance/bundles.mjs",
     "assurance/yeses.mjs",
     "assurance/opportunities.py",
+    "assurance/addresses.py",
     "assurance/reading.py"
   ],
   "covered": [
@@ -34,11 +35,19 @@
         "classify"
       ],
       "confirmed": "6eab4ea0535280413e0c1a6db124f6e0936a0c531960bf38c01978890e059aa5"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/assurance/addresses.py",
+      "symbols": [
+        "address",
+        "clash"
+      ]
     }
   ],
   "mutations": "mutations/opportunities.json",
   "assumptions": [
     "csv-adapter",
+    "page-identity",
     "json-adapter",
     "calendar-ordinals",
     "dafny-verifier",
@@ -120,6 +129,16 @@
         "OPP09_PeriodEndsBeforeAsOf"
       ],
       "mutation": "unfinished-day-allowed"
+    },
+    {
+      "id": "SEO-OPP-010",
+      "promise": "A page has one row, whatever way its address is spelled, and www never stands beside the bare host",
+      "lemmas": [
+        "OPP10_OnePageHasOneRow",
+        "OPP10_ATitleTestSeesEveryClickOfItsPage",
+        "OPP10_OneHostForEachSite"
+      ],
+      "mutation": "second-spelling-allowed"
     }
   ],
   "syncCommit": "559096a"

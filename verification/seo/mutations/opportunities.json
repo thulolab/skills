@@ -89,5 +89,26 @@
     "find": "if q.target.None? && multiset(PagesOf(r.entries)) != multiset(q.pages) {",
     "replace": "if false {",
     "caughtBy": "Check"
+  },
+  {
+    "id": "second-spelling-allowed",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "      && PagesUnique(q.pages)\n",
+    "replace": "",
+    "caughtBy": "OPP10_OnePageHasOneRow"
+  },
+  {
+    "id": "www-beside-the-bare-host",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "      && OneHost(q.pages)\n",
+    "replace": "",
+    "caughtBy": "OPP10_OneHostForEachSite"
+  },
+  {
+    "id": "checker-skips-spellings",
+    "file": "specifications/opportunities/Checker.dfy",
+    "find": "at := SecondSpelling(q.pages);",
+    "replace": "at := -1;",
+    "caughtBy": "Check"
   }
 ]

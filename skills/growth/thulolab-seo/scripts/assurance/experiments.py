@@ -58,7 +58,7 @@ def main():
     if verdict.is_Accepted:
         return answer("accepted")
     if verdict.is_ListRejected:
-        name, message = lists.refusal(verdict.verdict, report, args.as_of)
+        name, message = lists.refusal(verdict.verdict, request, report, args.as_of)
         return answer("rejected", property="SEO-EXP-002", message=f"The baseline list breaks {name}. {message}")
     rule = type(verdict.rule).__name__[len("Rule_"):]
     return answer("rejected", property=PROPERTY[rule], message=explain(rule, record, report))

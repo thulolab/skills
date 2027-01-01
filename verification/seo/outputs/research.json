@@ -77,7 +77,7 @@
       "owner": "thulolab-seo",
       "properties": [
         {"promise": "the class and order rules hold for every valid export", "class": "PROVED"},
-        {"promise": "this list holds every page once, with its class and source values", "class": "CERTIFIED"}
+        {"promise": "this list holds every page once, whatever way its address is spelled, with its class and source values", "class": "CERTIFIED"}
       ],
       "trusted": ["Search Console's figures", "the CSV and JSON adapters", "Python, Dafny and SHA-256"],
       "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind opportunities --bundle <folder>"}

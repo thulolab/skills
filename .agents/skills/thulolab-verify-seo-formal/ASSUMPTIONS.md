@@ -3,6 +3,7 @@
 | Name in the registry | Taken on trust | Guarded by |
 |---|---|---|
 | csv-adapter, json-adapter | `scripts/assurance/<area>.py` reads each file into the record the proof talks about | tests with broken numbers, repeated fields, NaN, missing cells and long decimals |
+| page-identity | `addresses.py` gives two addresses one name only when they lead to one page: without fragment, scheme, standard port, closing slash, `index.html`, dot steps and needless escapes. Another query, letter case in the path or subdomain is another page, and no script knows better | tests with ten spellings of one page and eight addresses that stay apart, in `opportunities.py` and the checker |
 | interned-names | the adapter gives two names one number only when they are the same name. People are compared by `person` in `reading.py`, without case, extra spaces and the way an accent is stored | tests with a reviewer who checks himself and one person in two roles |
 | terms-are-the-owners | the buyer prompts, limits and hosts in `answer-audit.json` are the ones in the owner's config | `check-answers.mjs --certify` copies them, and a domain outside them is refused |
 | readers-are-people | each name in a record is one person with a fresh mind who wrote that reading | none, so every mark stays JUDGED |
