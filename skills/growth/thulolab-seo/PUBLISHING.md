@@ -14,9 +14,20 @@
 
 One template that makes many pages (a page per verse, city or product) starts small.
 
-1. Publish up to 10 pages of the group. `--write-urls` refuses more in one folder.
-2. Wait until Search Console shows people seeing them, not only that they are indexed.
-3. Ask the owner, then record the yes and the numbers for that folder in `seo/page-groups.json`, as folder to reason.
+1. Name the group in `seo/page-groups.json` with every folder it uses, translated folders included: `"verses": {"scope": ["/verses/", "/es/versos/"], "frozen": 0}`. Articles have the weekly limit above and do not count here.
+2. Publish up to 10 pages, all languages together, then run `node scripts/check-seo.ts --write-urls` and commit. The gate, `--write-urls`, the site build and the release-day build refuse more.
+3. Wait until Search Console shows people seeing them, not only that they are indexed. Save the export in the site repo, such as `seo/evidence/verses-2027-01.csv`.
+4. Show the owner both numbers, pages indexed and pages with impressions, and ask for a new total. Then record the yes:
+
+   ```sh
+   node scripts/page-groups.ts approve --group verses --size 25 --by "<owner>" --indexed 8 --with-impressions 6 --from 2026-12-01 --to 2026-12-28 --source seo/evidence/verses-2027-01.csv
+   ```
+
+Done when `node scripts/page-groups.ts check` exits 0.
+
+The count is every page the group ever released, kept in `seo/released-pages.txt`. Ten pages deleted and ten others made are twenty. A renamed page keeps its place when `seo/retired-urls.json` sends the old address to the new one and the new folder is in the group's scope. An approval covers one group up to one total, and the next one needs newer evidence. One template is one group, so never split it over several groups to get ten more. Never type a line, a `frozen` number or an approval by hand to get past a refusal.
+
+A site from before this rule runs `node scripts/page-groups.ts migrate --dry-run`, reads the folders, then runs it without `--dry-run`. Each group is frozen at the pages already released, and older written reasons allow nothing. With an empty `seo/published-urls.txt`, add `--live <saved sitemap>`.
 
 Observed on one site: 622 verse pages made two thirds of everything Google had indexed and earned no click in five weeks.
 

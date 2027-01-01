@@ -58,6 +58,7 @@ What the gate asserts, by rule id. Numbers are house defaults; ids match the stu
 | `site.feeds`, `site.discovery` | feeds parse and list only released pages; `llms.txt`, the IndexNow key file and Bing verification are present and agree |
 | `site.hidden-lists` | `llms.txt` and the feeds name no page that is hidden from search |
 | `site.redirects` | each address in `seo/retired-urls.json` goes in one step to a page that is built, live today and open to search; at most 3 go to the home page |
+| `site.page-groups` | a group of pages, translations included, never has more pages ever released than 10 or the size the owner approved on evidence, and every page is recorded. No baseline can excuse it ([PUBLISHING.md](PUBLISHING.md#a-new-group-of-pages)) |
 | `site.unique-meta` | no two indexable pages share a title or description |
 | `site.architecture` | every page within 3 clicks of home, with an inbound link |
 | `site.noindex` | only pages on the allow-list are noindex |

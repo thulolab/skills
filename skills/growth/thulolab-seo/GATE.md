@@ -13,6 +13,7 @@ A checklist nobody can skip: every item is tied to a rule, a tool, a dated manua
 | `seo/baseline.json`, `seo/content-baseline.json` | Known gaps: rule, page, count |
 | `seo/attestations.json` | When each manual task was last done, from [assets/attestations.json](assets/attestations.json) |
 | `seo/published-urls.txt`, `seo/retired-urls.json` | Every URL ever published, and where retired ones redirect |
+| `seo/page-groups.json`, `seo/released-pages.txt` | Each group of pages with its folders and approvals, and every page it ever released ([PUBLISHING.md](PUBLISHING.md#a-new-group-of-pages)) |
 | `seo/overlap-reviewed.json` | Page pairs a person judged distinct enough |
 
 ## Coverage
@@ -32,8 +33,8 @@ The baseline lets an old site adopt the gate without fixing everything first. It
 
 - `--write-baseline` runs once, at adoption.
 - More failures than the baseline allows is an error. Fewer is also an error until `--prune-baseline` lowers the count (on the checker that printed the message), so a fix cannot quietly come undone.
-- `--baseline-vs <ref>` fails when any count grew. It runs in the commit hook and on every PR.
-- Manual tasks never enter the baseline.
+- `--baseline-vs <ref>` fails when any count grew, or when the record of released pages lost a line or an approval. It runs in the commit hook and on every PR.
+- Manual tasks and `site.page-groups` never enter the baseline.
 
 ## Manual tasks
 
