@@ -1,0 +1,218 @@
+{
+  "protects": [
+    {
+      "domain": "Opportunities",
+      "example": "Permit a clicked page into title review",
+      "area": "opportunities",
+      "mutant": "clicked-page-gets-a-title-test",
+      "property": "SEO-OPP-003"
+    },
+    {
+      "domain": "Run ordering",
+      "example": "Restore lexical sorting",
+      "area": "run-store",
+      "mutant": "latest-by-file-name",
+      "property": "SEO-RUN-03"
+    },
+    {
+      "domain": "Retention",
+      "example": "Delete a referenced run",
+      "area": "run-store",
+      "mutant": "referenced-run-deleted",
+      "property": "SEO-RUN-07"
+    },
+    {
+      "domain": "Lock",
+      "example": "Allow an obsolete owner to write",
+      "area": "lock",
+      "mutant": "lock-lets-anyone-in",
+      "property": "SEO-LOCK-01"
+    },
+    {
+      "domain": "Budget",
+      "example": "Release an uncertain charge",
+      "area": "budget",
+      "mutant": "unknown-bill-is-free",
+      "property": "SEO-BUD-01"
+    },
+    {
+      "domain": "Page groups",
+      "example": "Count only the latest batch",
+      "area": "page-groups",
+      "mutant": "only-new-pages-counted",
+      "property": "GRP-03"
+    },
+    {
+      "domain": "Baseline",
+      "example": "Allow a new page beneath a wildcard",
+      "area": "baseline",
+      "mutant": "an-entry-for-every-page-excuses",
+      "property": "BAS-09"
+    },
+    {
+      "domain": "Schedule",
+      "example": "Drop a queued translation",
+      "area": "schedule",
+      "mutant": "a-page-may-be-left-out",
+      "property": "SEO-SCH-001"
+    },
+    {
+      "domain": "Score",
+      "example": "Treat a crashed check as a pass",
+      "area": "scorecard",
+      "mutant": "crash-counts-as-tested",
+      "property": "SEO-SC-002"
+    },
+    {
+      "domain": "Redirects",
+      "example": "Allow a two-hop redirect",
+      "area": "public-pages",
+      "mutant": "a-chain-of-redirects",
+      "property": "SEO-PUB-006"
+    },
+    {
+      "domain": "Lifecycle",
+      "example": "Preserve evidence after source change",
+      "waits": "stage 16"
+    },
+    {
+      "domain": "Index loss",
+      "example": "Interpret missing samples as steady",
+      "area": "index-loss",
+      "mutant": "unread-pages-ignored",
+      "property": "SEO-IL-001"
+    },
+    {
+      "domain": "Reports",
+      "example": "Introduce an unsupported measurement",
+      "waits": "stage 17"
+    }
+  ],
+  "state": [
+    {
+      "state": "the stored runs and their history",
+      "area": "run-store",
+      "marks": "history\\.json|join\\(state, \"runs\"",
+      "calls": "saveRun|removeRun|writeHistory|retain",
+      "writers": [
+        "skills/growth/thulolab-seo/scripts/scorecard/commands.mjs",
+        "skills/growth/thulolab-seo/scripts/scorecard/runs.mjs",
+        "skills/growth/thulolab-seo/scripts/scorecard/store.mjs"
+      ]
+    },
+    {
+      "state": "the lock",
+      "area": "lock",
+      "marks": "lock\\.sqlite",
+      "writers": [
+        "skills/growth/thulolab-seo/scripts/scorecard/lock.mjs"
+      ]
+    },
+    {
+      "state": "the spending ledgers",
+      "area": "budget",
+      "marks": "\"audits\"",
+      "calls": "budget",
+      "writers": [
+        "skills/growth/thulolab-seo/scripts/answers-report.mjs",
+        "skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs",
+        "skills/growth/thulolab-seo/scripts/scorecard/certificate.mjs",
+        "skills/growth/thulolab-seo/scripts/scorecard/commands.mjs",
+        "skills/growth/thulolab-seo/scripts/scorecard/spending.mjs"
+      ]
+    },
+    {
+      "state": "the page groups and the released addresses",
+      "area": "page-groups",
+      "marks": "page-groups\\.json|published-urls\\.txt|released-pages\\.txt|GROUPS_FILE|PUBLISHED_FILE|LEDGER_FILE",
+      "writers": [
+        "skills/growth/thulolab-seo/scripts/scorecard/gate-collect.mjs",
+        "skills/growth/thulolab-website/scripts/install.mjs",
+        "skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-evidence.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-record.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/page-groups.ts"
+      ]
+    },
+    {
+      "state": "the baselines",
+      "area": "baseline",
+      "marks": "seo/baseline\\.json|content-baseline\\.json",
+      "calls": "adoptBook|pruneBook|changeBaseline",
+      "writers": [
+        "skills/growth/thulolab-seo/scripts/scorecard/gate-collect.mjs",
+        "skills/growth/thulolab-website/scripts/install.mjs",
+        "skills/growth/thulolab-website/assets/kit/scripts/check-content.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/check-site.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/lib/baseline-files.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-baseline.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts"
+      ]
+    },
+    {
+      "state": "the dates of articles",
+      "area": "schedule",
+      "marks": "dates-in-progress",
+      "calls": "writeTogether|recover",
+      "writers": [
+        "skills/growth/thulolab-website/assets/kit/scripts/lib/release-dates.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/lib/release-write.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/schedule.ts"
+      ]
+    }
+  ],
+  "testedHereOnly": [
+    "answers.paid-quote",
+    "answers.paste-pack",
+    "answers.results",
+    "answers.verdict",
+    "article.check",
+    "article.links",
+    "article.screenshots",
+    "publishing.held-pages",
+    "publishing.last-release",
+    "publishing.build",
+    "publishing.postbuild",
+    "research.coverage-match",
+    "scorecard.search-requests",
+    "scorecard.link-review",
+    "scorecard.lock",
+    "scorecard.gate-evidence",
+    "scorecard.suffix-list",
+    "scorecard.make-wrapper",
+    "website.page-groups",
+    "website.baseline",
+    "website.content-baseline",
+    "website.checklist-ids",
+    "website.gate-report",
+    "website.gate-evidence",
+    "website.external-checks",
+    "website.check-cache",
+    "website.staged-report",
+    "website.content-report",
+    "website.manual-dates",
+    "website.hook-state",
+    "website.test-report",
+    "website.kit-check",
+    "website.install"
+  ],
+  "commands": [
+    "node scripts/check-skills.mjs",
+    "node --test scripts/tests/*.test.mjs",
+    "node scripts/check-seo-coverage.mjs",
+    "node --test scripts/tests/seo-assurance-inventory.test.mjs scripts/tests/seo-shipped-imports.test.mjs scripts/tests/seo-coverage-match.test.mjs",
+    "node scripts/prove-seo.mjs setup",
+    "node scripts/prove-seo.mjs proofs",
+    "node scripts/prove-seo.mjs models",
+    "node scripts/prove-seo.mjs mutate ${{ matrix.area }}",
+    "node scripts/prove-seo.mjs correspondence",
+    "node --test scripts/tests/seo-opportunities-correspondence.test.mjs scripts/tests/seo-page-groups-correspondence.test.mjs scripts/tests/seo-baseline-correspondence.test.mjs scripts/tests/seo-release-eligibility.test.mjs scripts/tests/seo-schedule-properties.test.mjs scripts/tests/seo-scorecard-properties.test.mjs scripts/tests/seo-forecast-properties.test.mjs scripts/tests/seo-public-artifacts.test.mjs",
+    "node --test scripts/tests/seo-opportunities-certificate.test.mjs scripts/tests/seo-experiments-certificate.test.mjs scripts/tests/seo-scorecard-certificate.test.mjs scripts/tests/seo-answer-certificates.test.mjs scripts/tests/seo-article-certificates.test.mjs scripts/tests/seo-keyword-decisions.test.mjs scripts/tests/seo-product-brief.test.mjs scripts/tests/seo-quote.test.mjs scripts/tests/seo-index-loss.test.mjs",
+    "node --test scripts/tests/seo-installed-checker.test.mjs",
+    "node --test scripts/tests/seo-run-order.test.mjs scripts/tests/seo-retention.test.mjs scripts/tests/seo-budget-reservations.test.mjs scripts/tests/seo-page-groups.test.mjs scripts/tests/seo-baseline-ratchet.test.mjs",
+    "node scripts/check-seo-drift.mjs",
+    "node --test scripts/tests/seo-drift.test.mjs scripts/tests/seo-drift-refresh.test.mjs",
+    "node scripts/test-without-skips.mjs scripts/tests/view-page.test.mjs"
+  ]
+}

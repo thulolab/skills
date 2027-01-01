@@ -6,7 +6,7 @@ const kernelFile = (folder, name) => {
   return readdirSync(folder, { recursive: true }).filter((path) => basename(path) === `${name}.py`).map((path) => join(folder, path));
 };
 
-const imports = (base, path) => {
+export const importsOf = (base, path) => {
   const text = readFileSync(join(base, path), "utf8"), here = dirname(join(base, path));
   if (!path.endsWith(".py")) return [...text.matchAll(/(?:from|import)\s*\(?\s*["'](\.[^"']+)["']/g)].map(([, to]) => resolve(here, to));
   return [...text.matchAll(/^(?:from|import) (\w+)/gm)].flatMap(([, name]) => {
@@ -15,7 +15,7 @@ const imports = (base, path) => {
   });
 };
 
-export const unlistedImports = (base, shipped, listed) => shipped.flatMap((path) => imports(base, path)
+export const unlistedImports = (base, shipped, listed) => shipped.flatMap((path) => importsOf(base, path)
   .map((to) => relative(base, to))
   .filter((to) => !listed.includes(to))
   .map((to) => `${path} loads ${to}`));
