@@ -5,7 +5,7 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here / "kernel/quotes")]
 
-from reading import UNREADABLE, Malformed, answer, listed, need, ordinal, read_json, sealed, with_keys
+from reading import UNREADABLE, Malformed, answer, listed, need, ordinal, person, read_json, sealed, with_keys
 from phrases import market, words
 import QuoteChecker as checker
 import QuotePolicy as policy
@@ -45,7 +45,7 @@ def read_quote(found):
     yes = policy.Approval_NoApproval()
     if found["approval"] is not None:
         given = with_keys(found["approval"], ("by", "on", "currency", "total", "scope"), "the approval")
-        yes = policy.Approval_Approval(sealed(words(given["by"], "approval by")), ordinal(given["on"]), sealed(words(given["currency"], "approval currency")), amount(given["total"], "the approved total"), scope(with_keys(given["scope"], SCOPE, "the approved scope"), "the approved scope"))
+        yes = policy.Approval_Approval(sealed(person(words(given["by"], "approval by"))), ordinal(given["on"]), sealed(words(given["currency"], "approval currency")), amount(given["total"], "the approved total"), scope(with_keys(given["scope"], SCOPE, "the approved scope"), "the approved scope"))
     cost = policy.Price_Price(sealed(words(price["currency"], "currency")), amount(price["perCall"], "perCall"), amount(price["perRow"], "perRow"), ordinal(price["readOn"]))
     return policy.Quote_Quote(scope(found, "the quote"), cost, amount(found["total"], "the total"), yes)
 

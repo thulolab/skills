@@ -75,6 +75,7 @@ const evidenceFaults = {
   "two unknown bills on one yes": ["SEO-KEY-009", (e) => { sourceOf(e, "rival").charged = null; e.sources.push({ ...sourceOf(e, "rival"), id: "again", rows: 0 }); }],
   "one yes copied under a second id and billed twice": ["SEO-KEY-009", (e) => { copied(e, 132000, 132000); }, /same approval share one yes/],
   "one yes copied with its targets in another order": ["SEO-KEY-009", (e) => { for (const one of [e.quotes[0], e.quotes[0].approval.scope]) one.targets = ["rival.example", "second.example"]; copied(e, 132000, 1); e.quotes[1].approval.scope.targets.reverse(); }],
+  "one yes copied with the name in other letters": ["SEO-KEY-009", (e) => { copied(e, 132000, 132000); e.quotes[1].approval.by = e.quotes[0].approval.by.toUpperCase(); }, /same approval share one yes/],
   "one yes copied beside an unknown bill": ["SEO-KEY-009", (e) => { copied(e, null, 1); }],
   "rows left out of the phrase list": ["SEO-KEY-002", (e) => { sourceOf(e, "rival").rows = 4; }],
   "a source from tomorrow": ["SEO-KEY-002", (e) => { sourceOf(e, "suggest").on = "2026-06-16"; }],
