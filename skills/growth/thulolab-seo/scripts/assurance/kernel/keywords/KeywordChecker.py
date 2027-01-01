@@ -218,7 +218,7 @@ class default__:
                 d_1_spent_ = 0
                 hi1_ = len((q).sources)
                 for d_2_i_ in range(0, hi1_):
-                    d_1_spent_ = (d_1_spent_) + (KeywordPolicy.default__.Bill(((q).sources)[d_2_i_], d_0_k_, (((q).quotes)[d_0_k_]).total))
+                    d_1_spent_ = (d_1_spent_) + (KeywordPolicy.default__.Bill(q, ((q).sources)[d_2_i_], d_0_k_))
                 if (d_1_spent_) > (((((q).quotes)[d_0_k_]).approval).total):
                     at = d_0_k_
                     return at

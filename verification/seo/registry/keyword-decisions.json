@@ -3,9 +3,9 @@
   "owner": "seo",
   "specification": {
     "id": "SEO-KEY",
-    "version": 1
+    "version": 2
   },
-  "checkerVersion": "1.0.0",
+  "checkerVersion": "1.1.0",
   "policy": "specifications/keyword-decisions/Policy.dfy",
   "support": [
     "specifications/keyword-decisions/Evidence.dfy",
@@ -137,11 +137,13 @@
     },
     {
       "id": "SEO-KEY-009",
-      "promise": "A lookup that cost money had an approved quote first, and all its bills stay inside the yes",
+      "promise": "A lookup that cost money had an approved quote first, and all bills on one yes stay inside it. A yes is known by what it says, so a copy under another id is the same yes",
       "lemmas": [
         "KEY09_APaidLookupHadAYes",
         "KEY09_AllBillsStayInsideTheYes",
-        "KEY09_AnUnknownBillCountsInFull"
+        "KEY09_AnUnknownBillCountsInFull",
+        "KEY09_ACopiedYesPaysOnce",
+        "SpentHoldsEachBill"
       ],
       "mutation": "cost-without-a-quote"
     },

@@ -3,25 +3,25 @@
   "kind": "seo.keywords",
   "specification": {
     "id": "SEO-KEY",
-    "version": 1,
-    "digest": "d9fae63081675d051f993d930827859a3c237a74db1d02b58d40ab21c14ab3a1"
+    "version": 2,
+    "digest": "7c5bb4ccca006674bba8ba0c900945c65a139b954e04476ee2439974e6d70c4d"
   },
-  "policyDigest": "4b8e18911db3596070aa600e76d64118facbeb61ba5b170cd8a2c883b8485df0",
+  "policyDigest": "32204c08e69bf0f6d2c65c281010c34cf372020689ca7543924e383c046fbe7a",
   "checker": {
-    "version": "1.0.0",
-    "digest": "baeea867a9ec1a5c29033260a76e6b701fce4be1861e4d360aafe61c200bc301",
+    "version": "1.1.0",
+    "digest": "8f58a70ac6171cc85f4be7e7ba6f91310b9f549adbf9ad969b39b91610462305",
     "files": {
       "assurance/bundles.mjs": "a8c5fad9bfb51075079af5ce622b8cbe093ed4868f441670cd1ea6b415b42ef2",
-      "assurance/kernel/keywords/KeywordChecker.py": "7e32ed14ef4ab030e982b14d534e4b5d281ba7fd13a632af8e2dd91128516b7c",
+      "assurance/kernel/keywords/KeywordChecker.py": "77259d5c9e960d8b78dd8e309f1a81cba76691e358def7b50fa3e5071e0576bc",
       "assurance/kernel/keywords/KeywordEvidence.py": "5143a33ae2568749c150790b7136bc25f2f8596d69958f9bc4660e8c1f45bc16",
-      "assurance/kernel/keywords/KeywordPolicy.py": "f5a9345a569a38be15fc44963110fe76c9f3d31fa9ff75d3c56fc8915121d989",
+      "assurance/kernel/keywords/KeywordPolicy.py": "db680c73ab8665f565f241c67210fd3eda622cce5e67bb13fe90bdc354dd1951",
       "assurance/kernel/keywords/KeywordRecord.py": "92e20170a68bf245ff842db5213cf43b483ce6d17532e0da14f9c431de5d5149",
       "assurance/kernel/keywords/module_.py": "e83e19735c743d04665a41452ed499e96db2a98efaed0602b0465ed2b5a61dea",
       "assurance/kernel/quotes/QuoteChecker.py": "a0b65c236e2fa47d0bb1a10c660dc9f71ec5ef178197ab5d970d18bc29862736",
       "assurance/kernel/quotes/QuotePolicy.py": "92f4ef1643aa4d59ffa0a2c3ea1810d5d7ee57f3aa0f169e7d3e49a5c7d9b5d1",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/keyword_answers.py": "8871963d36ccd4575b9577c913fa863beae26b2489ba8e0e4bf4d6f478b2da21",
+      "assurance/keyword_answers.py": "4b228c578213f69fcb65949211b1920dd8a0db3b7ce2149cd56cb0e5ed4dbb70",
       "assurance/keywords.py": "5522982360e54cee3f0ccfa6861b88b634f02c968c9aa0178632f78f4a2efde0",
       "assurance/kinds.mjs": "4de18b79de8c12c14ed795bd1041355abf1d8c331a054c6e9291bd20424a3fbf",
       "assurance/phrases.py": "3dd961a71bf9534e3246208d5f503dec13cde6607a18fb92085c3366f5029029",

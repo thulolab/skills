@@ -58,6 +58,13 @@ for (const [name, [property, edit]] of Object.entries(faults)) test(`${name} is 
   withRecord(({ issue }) => refused(issue(), 1, new RegExp(`FAIL ${property}\n`)), { record });
 });
 
+const copied = (e, first, second) => {
+  const lookup = sourceOf(e, "rival");
+  lookup.charged = first;
+  e.quotes.push({ ...structuredClone(e.quotes[0]), id: "copy" });
+  e.sources.push({ ...lookup, id: "again", rows: 0, quote: "copy", charged: second });
+};
+
 const evidenceFaults = {
   "a lookup whose cost nobody quoted": ["SEO-KEY-009", (e) => { sourceOf(e, "rival").quote = null; }],
   "a lookup with an unknown cost and no quote": ["SEO-KEY-009", (e) => { Object.assign(sourceOf(e, "rival"), { quote: null, charged: null }); }],
@@ -66,6 +73,9 @@ const evidenceFaults = {
   "a lookup of another rival": ["SEO-KEY-009", (e) => { sourceOf(e, "rival").site = "other.example"; }],
   "a bill above the yes": ["SEO-KEY-009", (e) => { sourceOf(e, "rival").charged = 132001; }],
   "two unknown bills on one yes": ["SEO-KEY-009", (e) => { sourceOf(e, "rival").charged = null; e.sources.push({ ...sourceOf(e, "rival"), id: "again", rows: 0 }); }],
+  "one yes copied under a second id and billed twice": ["SEO-KEY-009", (e) => { copied(e, 132000, 132000); }, /same approval share one yes/],
+  "one yes copied with its targets in another order": ["SEO-KEY-009", (e) => { for (const one of [e.quotes[0], e.quotes[0].approval.scope]) one.targets = ["rival.example", "second.example"]; copied(e, 132000, 1); e.quotes[1].approval.scope.targets.reverse(); }],
+  "one yes copied beside an unknown bill": ["SEO-KEY-009", (e) => { copied(e, null, 1); }],
   "rows left out of the phrase list": ["SEO-KEY-002", (e) => { sourceOf(e, "rival").rows = 4; }],
   "a source from tomorrow": ["SEO-KEY-002", (e) => { sourceOf(e, "suggest").on = "2026-06-16"; }],
   "a thread read before it was posted": ["SEO-KEY-002", (e) => { sourceOf(e, "thread").posted = "2026-06-06"; }],
@@ -82,6 +92,14 @@ for (const [name, [property, edit, more = /./]] of Object.entries(evidenceFaults
     refused(answer, 1, new RegExp(`FAIL ${property}\n`));
     assert.match(answer.stderr, more);
   }, { sources });
+});
+
+test("two lookups on one yes pass while both bills fit it, and a second yes of another day pays for its own", () => {
+  const shared = evidence(), apart = evidence();
+  copied(shared, 66000, 66000);
+  copied(apart, 132000, 132000);
+  apart.quotes[1].approval.on = "2026-06-03";
+  for (const sources of [shared, apart]) withRecord(({ issue }) => assert.equal(issue().status, 0, issue().stderr), { sources });
 });
 
 test("an unknown bill inside one yes is accepted, and its source stays unknown", () => {

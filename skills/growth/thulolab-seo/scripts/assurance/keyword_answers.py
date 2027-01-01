@@ -58,6 +58,6 @@ def explain(rule, at, request, claim, evidence, record, as_of):
         "ReasonGiven": f"{who} needs the question it answers and a reason for its decision.",
         "Judged": f"{who}: name who judged the groups, on a day after every source was read and not after {as_of}.",
         "LookupCovered": f"{who} has a cost nobody approved. A free source says charged 0. A paid one names its quote, for the same market and rival, run within 30 days after the yes and inside its rows.",
-        "LookupWithinYes": f"{who} was used for more than the owner approved. A bill nobody knows counts in full. Tell the owner the real amount.",
+        "LookupWithinYes": f"{who} was used for more than the owner approved. Quotes with the same approval share one yes, whatever their id, and a bill nobody knows counts in full. Tell the owner the real amount.",
         "ReviewSet": f"{who} needs its next action and a review date. Work on a page also needs a measure, and its review comes 28 days or more after {as_of}.",
     }[rule]

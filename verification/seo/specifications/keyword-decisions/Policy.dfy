@@ -125,15 +125,24 @@ module KeywordPolicy {
       && (s.kind == Rival ==> s.site in t.scope.targets)
   }
 
-  function Bill(s: Source, k: int, total: int): int
+  predicate SameYes(a: Quotes.Approval, b: Quotes.Approval)
   {
-    if s.quote != Some(k) then 0 else if s.charged.Some? then s.charged.value else total
+    a.Approval? && b.Approval? && a.person == b.person && a.on == b.on && a.currency == b.currency && a.total == b.total
+    && Quotes.Covers(a.scope, b.scope) && Quotes.Covers(b.scope, a.scope)
   }
 
-  ghost function Spent(sources: seq<Source>, n: nat, k: int, total: int): int
-    requires n <= |sources|
+  function Bill(q: Request, s: Source, k: int): int
+    requires 0 <= k < |q.quotes|
   {
-    if n == 0 then 0 else Spent(sources, n - 1, k, total) + Bill(sources[n - 1], k, total)
+    if s.quote.Some? && 0 <= s.quote.value < |q.quotes| && SameYes(q.quotes[s.quote.value].approval, q.quotes[k].approval)
+    then (if s.charged.Some? then s.charged.value else q.quotes[s.quote.value].total)
+    else 0
+  }
+
+  ghost function Spent(q: Request, n: nat, k: int): int
+    requires n <= |q.sources| && 0 <= k < |q.quotes|
+  {
+    if n == 0 then 0 else Spent(q, n - 1, k) + Bill(q, q.sources[n - 1], k)
   }
 
   predicate ReviewHeld(q: Request, g: Group)
@@ -179,7 +188,7 @@ module KeywordPolicy {
       (forall k :: 0 <= k < |q.quotes| ==> Quotes.Acceptable(q.quotes[k], q.asOf))
       && forall i :: 0 <= i < |q.sources| ==> LookupHeld(q, q.sources[i])
     case LookupWithinYes =>
-      forall k :: 0 <= k < |q.quotes| && q.quotes[k].approval.Approval? ==> Spent(q.sources, |q.sources|, k, q.quotes[k].total) <= q.quotes[k].approval.total
+      forall k :: 0 <= k < |q.quotes| && q.quotes[k].approval.Approval? ==> Spent(q, |q.sources|, k) <= q.quotes[k].approval.total
     case ReviewSet =>
       forall g :: 0 <= g < |e.groups| ==> ReviewHeld(q, e.groups[g])
     case Judged =>

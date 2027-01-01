@@ -188,16 +188,59 @@ module KeywordProperties {
 
   lemma KEY09_AllBillsStayInsideTheYes(q: Request, e: Record, k: int)
     requires Acceptable(q, e) && 0 <= k < |q.quotes|
-    ensures q.quotes[k].approval.Approval? && Spent(q.sources, |q.sources|, k, q.quotes[k].total) <= q.quotes[k].approval.total
+    ensures q.quotes[k].approval.Approval? && Spent(q, |q.sources|, k) <= q.quotes[k].approval.total
   {
     assert Holds(LookupCovered, q, e) && Holds(LookupWithinYes, q, e);
     assert Quotes.Holds(Quotes.Approved, q.quotes[k], q.asOf);
   }
 
-  lemma KEY09_AnUnknownBillCountsInFull(s: Source, k: int, total: int)
-    requires s.quote == Some(k) && s.charged.Nothing?
-    ensures Bill(s, k, total) == total
+  lemma KEY09_AnUnknownBillCountsInFull(q: Request, s: Source, k: int)
+    requires 0 <= k < |q.quotes| && q.quotes[k].approval.Approval? && s.quote == Some(k) && s.charged.Nothing?
+    ensures Bill(q, s, k) == q.quotes[k].total
   {
+  }
+
+  lemma CostIsNeverNegative(t: Quotes.Quote, asOf: int)
+    requires Quotes.Acceptable(t, asOf)
+    ensures t.total >= 0
+  {
+    assert Quotes.Holds(Quotes.LimitsSet, t, asOf) && Quotes.Holds(Quotes.PriceSound, t, asOf) && Quotes.Holds(Quotes.TotalAdds, t, asOf);
+    Grows(t.scope.requests, t.price.perRequest);
+    Grows(t.scope.requests, t.scope.rows);
+    Grows(t.scope.requests * t.scope.rows, t.price.perRow);
+  }
+
+  lemma Grows(a: int, b: int)
+    requires a >= 0 && b >= 0
+    ensures a * b >= 0
+  {
+  }
+
+  lemma SpentHoldsEachBill(q: Request, e: Record, n: nat, k: int, i: int, j: int)
+    requires Acceptable(q, e) && n <= |q.sources| && 0 <= k < |q.quotes|
+    ensures Spent(q, n, k) >= 0
+    ensures 0 <= i < n ==> Spent(q, n, k) >= Bill(q, q.sources[i], k)
+    ensures 0 <= i < j < n ==> Spent(q, n, k) >= Bill(q, q.sources[i], k) + Bill(q, q.sources[j], k)
+  {
+    if n > 0 {
+      SpentHoldsEachBill(q, e, n - 1, k, i, j);
+      var s := q.sources[n - 1];
+      assert Holds(LookupCovered, q, e);
+      assert LookupHeld(q, s);
+      if s.quote.Some? { CostIsNeverNegative(q.quotes[s.quote.value], q.asOf); }
+    }
+  }
+
+  lemma KEY09_ACopiedYesPaysOnce(q: Request, e: Record, i: int, j: int)
+    requires Acceptable(q, e) && 0 <= i < j < |q.sources| && q.sources[i].charged.Some? && q.sources[j].charged.Some?
+    requires q.sources[i].quote.Some? && q.sources[j].quote.Some? && 0 <= q.sources[i].quote.value < |q.quotes| && 0 <= q.sources[j].quote.value < |q.quotes|
+    requires q.quotes[q.sources[i].quote.value].approval == q.quotes[q.sources[j].quote.value].approval
+    ensures q.quotes[q.sources[i].quote.value].approval.Approval?
+    ensures q.sources[i].charged.value + q.sources[j].charged.value <= q.quotes[q.sources[i].quote.value].approval.total
+  {
+    var k := q.sources[i].quote.value;
+    KEY09_AllBillsStayInsideTheYes(q, e, k);
+    SpentHoldsEachBill(q, e, |q.sources|, k, i, j);
   }
 
   lemma KEY10_AWindowIsClosedAndSized(q: Request, e: Record, s: int)

@@ -136,13 +136,17 @@ class default__:
                 return iife1_(_pat_let1_0)
             return ((((0) <= (d_0_k_)) and ((d_0_k_) < (len((q).quotes)))) and (not (((s).charged).is_Some) or ((((s).charged).value) >= (0)))) and (iife0_(((q).quotes)[d_0_k_]))
     @staticmethod
-    def Bill(s, k, total):
-        if ((s).quote) != (KeywordEvidence.Maybe_Some(k)):
-            return 0
-        elif ((s).charged).is_Some:
-            return ((s).charged).value
+    def SameYes(a, b):
+        return ((((((((a).is_Approval) and ((b).is_Approval)) and (((a).person) == ((b).person))) and (((a).on) == ((b).on))) and (((a).currency) == ((b).currency))) and (((a).total) == ((b).total))) and (QuotePolicy.default__.Covers((a).scope, (b).scope))) and (QuotePolicy.default__.Covers((b).scope, (a).scope))
+    @staticmethod
+    def Bill(q, s, k):
+        if ((((s).quote).is_Some) and (((0) <= (((s).quote).value)) and ((((s).quote).value) < (len((q).quotes))))) and (default__.SameYes((((q).quotes)[((s).quote).value]).approval, (((q).quotes)[k]).approval)):
+            if ((s).charged).is_Some:
+                return ((s).charged).value
+            elif True:
+                return (((q).quotes)[((s).quote).value]).total
         elif True:
-            return total
+            return 0
     @staticmethod
     def ReviewHeld(q, g):
         if KeywordRecord.default__.Acts((g).decision):

@@ -235,14 +235,14 @@ module KeywordChecker {
     ensures at == -1 <==> Holds(LookupWithinYes, q, e)
   {
     for k := 0 to |q.quotes|
-      invariant forall j :: 0 <= j < k && q.quotes[j].approval.Approval? ==> Spent(q.sources, |q.sources|, j, q.quotes[j].total) <= q.quotes[j].approval.total
+      invariant forall j :: 0 <= j < k && q.quotes[j].approval.Approval? ==> Spent(q, |q.sources|, j) <= q.quotes[j].approval.total
     {
       if q.quotes[k].approval.Approval? {
         var spent := 0;
         for i := 0 to |q.sources|
-          invariant spent == Spent(q.sources, i, k, q.quotes[k].total)
+          invariant spent == Spent(q, i, k)
         {
-          spent := spent + Bill(q.sources[i], k, q.quotes[k].total);
+          spent := spent + Bill(q, q.sources[i], k);
         }
         if spent > q.quotes[k].approval.total {
           return k;
