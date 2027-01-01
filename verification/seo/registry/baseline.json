@@ -33,6 +33,7 @@
       "symbols": [
         "parseBook",
         "filesAt",
+        "staged",
         "compareBook",
         "adoptBook",
         "pruneBook"

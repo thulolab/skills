@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { makeSite, page, put, urlFile } from "../../skills/growth/thulolab-website/tests/gate-fixture.mjs";
@@ -173,6 +173,38 @@ test("a rule the kit changed has to be adopted again, and only that rule opens",
   now._adopted.at(-1).rules["meta.title"] = 7;
   save(site, now);
   refused(seo(site, "--baseline-vs", "HEAD"), /meta\.title was adopted at version 1 and now says 7/);
+});
+
+test("the commit hook judges the staged baselines and not the ones on disk", () => {
+  const hook = (site) => {
+    const last = readFileSync(join(site, "../.githooks/pre-commit.d/website-content"), "utf8").trim().split("\n").at(-1);
+    return { last, line: '#!/bin/sh\ncd "$(git rev-parse --show-toplevel)" || exit 2\n' + last + "\n" };
+  };
+  for (const [file, grown] of [["seo/baseline.json", { "meta.title": { planted: ["/p1/"] } }], ["seo/content-baseline.json", { "md.pace": { "content/a.md": ["planted"] } }]]) {
+    const site = adopted({ url: "/", body }, short(1, { body: picture("one") + body }));
+    put(site, "content/a.md", "---\ntitle: T\npath: /a/\npublished: 2026-01-01\n---\n\nText.\n");
+    ok(content(site, "--write-baseline", ...BY));
+    commit(site);
+    const clean = read(site, file), record = JSON.parse(clean), { last, line } = hook(site);
+    put(site, "../.githooks/last/pre-commit", line);
+    chmodSync(join(site, "../.githooks/last/pre-commit"), 0o755);
+    const through = (...args) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.test", "-c", "core.hooksPath=" + join(site, "../.githooks/last"), "commit", "-m", "x", ...args], { cwd: join(site, ".."), encoding: "utf8", env: { ...process.env, SITE_CACHE: join(site, "../cache") } });
+    for (const [rule, entries] of Object.entries(grown)) record[rule] = { ...record[rule], ...entries };
+    save(site, record, file);
+    git(site, "add", "website/" + file);
+    put(site, file, clean);
+    const sneaked = through();
+    assert.equal(sneaked.status, 1, last + sneaked.stdout + sneaked.stderr);
+    assert.match(sneaked.stdout + sneaked.stderr, /gained .*planted/);
+    git(site, "add", "website/" + file);
+    save(site, record, file);
+    put(site, "content/note.txt", file);
+    git(site, "add", "website/content/note.txt");
+    assert.equal(through().status, 0);
+    for (const more of [["-a"], ["--", "website/" + file]]) assert.equal(through(...more).status, 1, more.join(" "));
+    git(site, "rm", "-q", "--cached", "website/" + file);
+    assert.match(through().stderr, /now says nothing/);
+  }
 });
 
 test("the older baseline allows nothing until it is rewritten, and then only what it named", () => {

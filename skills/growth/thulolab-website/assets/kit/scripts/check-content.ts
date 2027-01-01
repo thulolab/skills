@@ -12,7 +12,7 @@ import * as pages from "./lib/content-pages.ts";
 import * as siteRules from "./lib/content-site.ts";
 import * as source from "./lib/content-source.ts";
 import { empty, livePlaces, type Run, type Versions } from "./lib/baseline.ts";
-import { adoptBook, compareBook, filesAt, pruneBook, readBook, Refusal } from "./lib/baseline-files.ts";
+import { adoptBook, compareBook, filesAt, onDisk, pruneBook, readBook, Refusal, staged } from "./lib/baseline-files.ts";
 import { judge, manualFindings, readJson, tableOf } from "./lib/content-state.ts";
 import { ROOT, loadSources, stagedTexts, todayIso } from "./lib/content-text.ts";
 import type { Ctx, Pair } from "./lib/content-types.ts";
@@ -138,7 +138,7 @@ function check(argv: string[], base: ContentOptions): number {
   if (opts.coverage) return coverageReport();
   const baselineFile = resolve(SEO, BASELINE_FILE);
   const file = "seo/" + BASELINE_FILE;
-  if (opts.baselineVs !== undefined) return compareBook(file, opts.baselineVs, filesAt(opts.baselineVs), RULE_VERSIONS) ? 0 : 1;
+  if (opts.baselineVs !== undefined) return compareBook(file, opts.baselineVs, filesAt(opts.baselineVs), RULE_VERSIONS, opts.staged ? staged : onDisk) ? 0 : 1;
   const { debt } = opts.noBaseline ? { debt: empty() } : readBook(baselineFile, file);
   let scope: Set<string> | null = null;
   let texts: Record<string, string> | null = null;
