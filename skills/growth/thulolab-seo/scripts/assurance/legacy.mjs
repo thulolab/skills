@@ -1,11 +1,12 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { RECORDS } from "./bundles.mjs";
 import { KINDS } from "./kinds.mjs";
 
 export const PLACES = { site: "seo/assurance", state: "assurance" };
 export const RECORD = "upgrade.json";
-const OUTPUTS = new Set(Object.values(KINDS).map(({ output }) => output));
+export const OUTPUTS = new Set(Object.values(KINDS).map(({ output }) => output));
 
 export const sha = (data) => createHash("sha256").update(data).digest("hex");
 export const shaOf = (path) => (existsSync(path) ? sha(readFileSync(path)) : null);
@@ -29,6 +30,15 @@ const recordAbove = (folder) => {
 };
 
 export const pinned = (root, record, folder, output) => record.legacy.find((entry) => entry.output === output && resolve(root, entry.path) === folder && entry.digest === shaOf(join(folder, output))) ?? null;
+
+const parsed = (path) => { try { return JSON.parse(readFileSync(path, "utf8")); } catch { return null; } };
+const sealed = (folder, kind, path) => {
+  const certificate = parsed(join(folder, "certificate.json"));
+  return certificate?.kind === KINDS[kind].id && [...(certificate.inputs ?? []), certificate.output].some((file) => join(folder, String(file?.path)) === path);
+};
+export const unsealed = (seo) => Object.entries(RECORDS).flatMap(([kind, files]) => Object.entries(files)
+  .map(([name, folder]) => ({ path: join(seo, name), folder: join(seo, folder), fix: KINDS[kind].fix, kind }))
+  .filter(({ path, folder }) => existsSync(path) && Object.keys(parsed(path) ?? [0]).length && !sealed(folder, kind, path)));
 
 export function legacyOf(dir, from = dir) {
   const folder = realpathSync(dir), above = recordAbove(realpathSync(from)), outputs = readdirSync(folder).filter((name) => OUTPUTS.has(name));

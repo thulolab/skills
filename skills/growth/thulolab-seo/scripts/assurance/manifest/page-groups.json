@@ -9,9 +9,9 @@
   "policyDigest": "dc975dc1550e96ec0c276911effd8b10a6749315814b94b36990b28abc91ea8a",
   "checker": {
     "version": "1.0.0",
-    "digest": "25fe037770de00d6f9316e32efe33137c57ccb5c083f6140cebd9461bef153d9",
+    "digest": "e93d980b6b6d7e29df4ceae7afc85958119aff3842bd9a1e67b6ff7ba0bccd4f",
     "files": {
-      "assurance/bundles.mjs": "2f3d0c679c7d3575d0e048412c51f2ef10f131b8d5becfbbbe405072c49a916d",
+      "assurance/bundles.mjs": "849b1f48ce7dc6530034c1ab32a38d66fc24f0ba107711d4f6e27bf875fa5680",
       "assurance/kernel/page-groups/GroupChecker.py": "991ff4716b915e5647f1fac445cbea363a433b1edd005730daf7f8944b427bc5",
       "assurance/kernel/page-groups/GroupConsent.py": "0e3fefa77cb99782d5c06db124e83600d74d02ac2a0b70ca2035eaec5d92ead0",
       "assurance/kernel/page-groups/GroupIndex.py": "fd47b0dcda3e37c4129f9a7411bad0f5586f96cdf40a0af26f9206aae9b8972f",

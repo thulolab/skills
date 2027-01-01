@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { linksIn, walk } from "./bundles.mjs";
 import { KINDS } from "./kinds.mjs";
-import { PLACES, shaOf } from "./legacy.mjs";
+import { OUTPUTS, PLACES, shaOf, unsealed } from "./legacy.mjs";
 import { Stop } from "./upgrade-apply.mjs";
 
 const CERTIFICATE = "certificate.json";
@@ -17,7 +17,7 @@ const answersOf = (job) => (job.config?.config.answers ? resolve(job.site, job.c
 
 export function surveyLinks(job) {
   const own = [answersOf(job), job.state].filter((dir) => dir && existsSync(dir)), links = [...new Set([job.site, ...own].flatMap((dir) => lookAt(dir).links))];
-  const { held, passed } = linksIn(job.site, links, own, new Set(Object.values(KINDS).map(({ output }) => output)));
+  const { held, passed } = linksIn(job.site, links, own, OUTPUTS);
   if (held.length) throw new Stop(1, `These are links, so nobody can see which records lie behind them. Nothing was changed.\n${held.join("\n")}\nPut the folder or the file itself there, then run this again.`);
   for (const path of passed) job.say("unknown", path, "it is a link, and nothing behind it was looked at");
 }
@@ -31,6 +31,7 @@ function reissue(job, dir, certificate, name, kind) {
   const edited = changed.filter(({ now }) => now !== null).map((file) => file.path), gone = changed.filter(({ now }) => now === null).map((file) => file.path);
   if (edited.length) { job.say("open", path, `${edited.join(", ")} changed after the certificate was issued. Check what changed, then issue again`); return; }
   if (gone.length) { job.legacy(dir, kind.output, `${gone.join(", ")} is gone, so nothing can check it again`); return; }
+  for (const file of [...certificate.inputs, certificate.output].map((one) => join(dir, one.path))) if (!existsSync(job.staged(file))) job.copyIn(file);
   const issued = job.certify("issue", "--kind", name, "--bundle", job.staged(dir), "--site", String(site), "--run", String(run), "--as-of", String(asOf), ...(target === null ? [] : [`--target=${target}`]));
   if (issued.code === 4) { job.say("unsupported", path, issued.why); return; }
   if (issued.code) { job.legacy(dir, kind.output, `the rules of today refuse it. ${issued.why}`); return; }
@@ -63,8 +64,7 @@ function bare(job, dir, output) {
 }
 
 export function surveyCertificates(job, folders) {
-  const outputs = Object.values(KINDS).map(({ output }) => output);
-  const bundles = folders.map((dir) => ({ dir, names: readdirSync(dir) })).map(({ dir, names }) => ({ dir, sealed: names.includes(CERTIFICATE), outputs: names.filter((name) => outputs.includes(name)) }))
+  const bundles = folders.map((dir) => ({ dir, names: readdirSync(dir) })).map(({ dir, names }) => ({ dir, sealed: names.includes(CERTIFICATE), outputs: names.filter((name) => OUTPUTS.has(name)) }))
     .filter(({ dir, sealed, outputs: found }) => sealed || (found.length && dir !== job.state)).sort((a, b) => byDepth(a.dir, b.dir));
   job.sealed ||= bundles.some(({ sealed }) => sealed);
   const bought = folders.filter((dir) => existsSync(join(dir, "sources.json")) && !bundles.some((one) => one.dir === dir));
@@ -72,6 +72,12 @@ export function surveyCertificates(job, folders) {
   for (const { dir, sealed, outputs: found } of bundles) {
     if (sealed) certified(job, dir);
     else for (const output of found) bare(job, dir, output);
+  }
+}
+
+export function surveyRecords(job, folders) {
+  for (const { path, fix } of folders.filter((dir) => basename(dir) === "seo").flatMap(unsealed)) {
+    if (!job.items.some((item) => item.path === path && item.status !== "current")) job.say("open", path, `it has no certificate. ${fix}`);
   }
 }
 

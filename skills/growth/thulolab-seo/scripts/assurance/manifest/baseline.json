@@ -9,10 +9,10 @@
   "policyDigest": "3e6297aa0fb50fdb73dedd28568e9fcd9c85e4c2c92194eec109df78c5262699",
   "checker": {
     "version": "1.0.0",
-    "digest": "7dd37bfbbd36269e55224fb11affeeffce365af3bbd98656742dd91dfe67a74d",
+    "digest": "e0b790475fa382dbb305c6e1c0a73a47882109cadc0464659663f1b5d7ee5fed",
     "files": {
       "assurance/baseline.py": "00e717d8e83e4d18b92a6b3c463d1364d4550319ac11f71cbec5eafb325e6743",
-      "assurance/bundles.mjs": "2f3d0c679c7d3575d0e048412c51f2ef10f131b8d5becfbbbe405072c49a916d",
+      "assurance/bundles.mjs": "849b1f48ce7dc6530034c1ab32a38d66fc24f0ba107711d4f6e27bf875fa5680",
       "assurance/kernel/baseline/BaselineChange.py": "4991d7998a34ba79b8cc43d628d4229eb037fac1865036ba4e02f9fd4bcdd8be",
       "assurance/kernel/baseline/BaselineChecker.py": "4b877776e17dd2310097689fee4ddb7f942627fbc9c5b3098917960e52be728e",
       "assurance/kernel/baseline/BaselinePolicy.py": "55c306efc5ba18e8814a275f5e8a483a10399f65489cdfc5342b84ca8bdf9f08",

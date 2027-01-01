@@ -30,9 +30,9 @@ function groups(job, copy) {
   const path = join(job.site, GROUPS), live = job.live && "live-" + basename(job.live);
   if (live) job.copyTo(job.live, join(copy.site, live));
   const made = copy.run("scripts/page-groups.ts", "migrate", ...(live ? ["--live", live] : []));
-  const checked = made.status === 0 ? copy.run("scripts/page-groups.ts", "check") : made;
+  const checked = made.status === 0 ? copy.run("scripts/page-groups.ts", "check", "--certify") : made;
   if (checked.status !== 0) { job.say("open", path, `the kit could not start the record of released pages. ${told(checked)}`); return false; }
-  copy.take(GROUPS, LEDGER);
+  copy.take(GROUPS, LEDGER, "seo/page-groups/group-pages.json", "seo/page-groups/certificate.json");
   job.say("ready", path, "each group is frozen at the pages already released. Older written reasons are kept and allow nothing, so growth past the limit needs a new approval");
   return true;
 }

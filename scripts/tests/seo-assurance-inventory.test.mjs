@@ -173,6 +173,17 @@ test("a certificate kind needs a registry area and an output", (t) => {
   refused(root, /certifies rivals, and no output is accepted by it/);
 });
 
+test("a certified file that check-all has no name for is refused", (t) => {
+  const root = copy(t), bundles = join(root, SCRIPTS, "assurance/bundles.mjs"), kinds = join(root, SCRIPTS, "assurance/kinds.mjs"), whole = readFileSync(bundles, "utf8");
+  for (const [name, kind] of [["baseline.json", "baseline"], ["content-baseline.json", "baseline"], ["page-groups.json", "page-groups"]]) {
+    writeFileSync(bundles, whole.replace(new RegExp(`"${name.replace(".", "\\.")}": "[\\w/-]+",? ?`), ""));
+    refused(root, new RegExp(`certifies seo/${name} of website\\.[\\w-]+ as ${kind}, and no name of that kind is ${name}, so check-all passes over it`));
+  }
+  writeFileSync(bundles, whole);
+  writeFileSync(kinds, readFileSync(kinds, "utf8").replace('    output: "outlook.json",\n', ""));
+  refused(root, /gives outlook no output name, so check-all cannot see one without a certificate/);
+});
+
 test("a scan that finds nothing is not a pass", (t) => {
   const root = mkdtempSync(join(tmpdir(), "seo-inventory-"));
   t.after(() => rmSync(root, { recursive: true }));

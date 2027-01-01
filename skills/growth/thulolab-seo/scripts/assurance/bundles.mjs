@@ -21,7 +21,11 @@ export const linksIn = (site, links, own, outputs) => {
   return { held: links.filter(ours), passed: links.filter((path) => !ours(path) && existsSync(path) && (statSync(path).isDirectory() || outputs.has(basename(path)))) };
 };
 
-const BOOKS = ["seo/baseline.json", "seo/content-baseline.json"];
+export const RECORDS = {
+  baseline: { "baseline.json": "baselines/baseline", "content-baseline.json": "baselines/content-baseline" },
+  "page-groups": { "page-groups.json": "page-groups" },
+};
+const BOOKS = Object.keys(RECORDS.baseline).map((name) => `seo/${name}`);
 
 export const baselineFiles = (bundle) => {
   const file = read(join(bundle, "baseline-change.json"))?.file, inputs = ["before.json", "baseline-change.json"];

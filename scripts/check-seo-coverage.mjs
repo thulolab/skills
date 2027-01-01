@@ -137,6 +137,21 @@ const checkSurfaces = (found, entries) => {
   for (const [id, entry] of entries) if (!surfaces[entry.producer?.path]?.outputs?.includes(id)) fail(SURFACES, `${id} is not listed under its producer ${entry.producer?.path}`);
 };
 
+const ONLY_READ = { "retired-urls.json": "public-pages", "indexnow.json": "lifecycle" };
+const checkNames = async (kinds, entries) => {
+  let listed;
+  try {
+    listed = { ...(await import(at(KINDS))), ...(await import(at(KINDS.replace("kinds.mjs", "bundles.mjs")))) };
+  } catch (error) { return fail(KINDS, `cannot be loaded, so the names check-all looks for were not checked: ${error.message}`); }
+  for (const kind of kinds) {
+    const names = [listed.KINDS[kind].output, ...Object.keys(listed.RECORDS[kind] ?? {})];
+    if (!names.every(isText)) fail(KINDS, `gives ${kind} no output name, so check-all cannot see one without a certificate`);
+    for (const [id, entry] of entries) if (entry.acceptance?.command?.includes(`${CERTIFY} check --kind ${kind} `)) for (const [, name] of (entry.writes ?? []).join(" ").matchAll(/\bseo\/([\w-]+\.json)\b/g)) {
+      if (!names.includes(name) && ONLY_READ[name] !== kind) fail(KINDS, `certifies seo/${name} of ${id} as ${kind}, and no name of that kind is ${name}, so check-all passes over it. Add it to RECORDS in bundles.mjs, or to ONLY_READ here when it is a source and the certificate belongs to another file`);
+    }
+  }
+};
+
 const checkKinds = (kinds, entries) => {
   const proved = new Set(existsSync(at(REGISTRY)) ? readdirSync(at(REGISTRY)).filter((name) => name.endsWith(".json")).map((name) => JSON.parse(text(`${REGISTRY}/${name}`)).kind) : []);
   for (const kind of kinds) {
@@ -148,6 +163,7 @@ const checkKinds = (kinds, entries) => {
 const kinds = kindsOf(), entries = readOutputs(kinds), found = discover();
 checkSurfaces(found, entries);
 checkKinds(kinds, entries);
+await checkNames(kinds, entries);
 if (problems.length) {
   console.error(problems.join("\n"));
   console.error(`\n${problems.length} problem(s) in ${entries.size} outputs and ${found.size} producing files`);

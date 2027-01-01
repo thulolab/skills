@@ -9,7 +9,7 @@ import { pinned, PLACES, readRecord, RECORD, shaOf } from "./legacy.mjs";
 import { apply, finish, Stop, stopped } from "./upgrade-apply.mjs";
 import { surveyKit } from "./upgrade-kit.mjs";
 import { namesOf } from "./upgrade-names.mjs";
-import { foldersIn, surveyAnswers, surveyArticles, surveyCertificates, surveyLinks } from "./upgrade-records.mjs";
+import { foldersIn, surveyAnswers, surveyArticles, surveyCertificates, surveyLinks, surveyRecords } from "./upgrade-records.mjs";
 import { surveyState } from "./upgrade-state.mjs";
 
 const CERTIFY = join(import.meta.dirname, "../certify.mjs");
@@ -69,6 +69,7 @@ function survey(job) {
   surveyAnswers(job, job.config);
   surveyArticles(job, folders);
   surveyKit(job);
+  surveyRecords(job, folders);
 }
 
 function planned(job) {
