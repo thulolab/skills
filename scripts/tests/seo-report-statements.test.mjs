@@ -99,7 +99,7 @@ test("a comparison of two audits shows both counts, and a refused one is unknown
 
 test("a question without an answer is an open question by name", () => {
   const prompts = [{ id: "p01", prompt: "which app helps me focus" }, { id: "p12", prompt: "what is a focus app" }];
-  const [told] = say(["answer-audit", { since: null, first: "2026-12-20", last: "2026-12-21", prompts, totals: [], lost: [], changes: [], terms: { buyers: ["p01"] }, unanswered: [{ engine: "chatgpt", prompt: "p01" }, { engine: "chatgpt", prompt: "p12" }], open: [{ engine: "claude", prompt: "p01", capture: "c9", why: "lost in a repeat" }], due: [{ fix: "f1", day: "2027-01-08" }] }]);
+  const [told] = say(["answer-audit", { since: null, first: "2026-12-20", last: "2026-12-21", prompts, totals: [], lost: [], changes: [], terms: { buyers: ["p01"] }, unanswered: [{ engine: "chatgpt", prompt: "p01" }, { engine: "chatgpt", prompt: "p12" }], open: ["c8", "c9"].map((capture) => ({ engine: "claude", prompt: "p01", capture, why: "lost in a repeat" })), due: [{ fix: "f1", day: "2027-01-08" }] }]);
   assert.deepEqual([told.facts.length, told.unknown.length], [0, 4]);
   has(told, /^chatgpt gave no first answer to the buyer question "which app helps me focus", so whether it recommends us there is unknown\.$/);
   has(told, /^Whether the fix f1 worked is open until its questions are asked again on 2027-01-08\.$/);

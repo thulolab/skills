@@ -7,6 +7,7 @@
 | terms-are-the-owners | the buyer prompts, limits and hosts in `answer-audit.json` are the ones in the owner's config | `check-answers.mjs --certify` copies them, and a domain outside them is refused |
 | readers-are-people | each name in a record is one person with a fresh mind who wrote that reading | none, so every mark stays JUDGED |
 | readings-kept | nobody deletes a reading or moves it out of `readings/` before the certificate | none. A reading that is gone leaves no trace. Every file that is still there has to be in a panel, whatever its name |
+| lists-are-the-sites | the `release.json`, `published-urls.txt` or `released-pages.txt` that `listed` names is the one the site's own commands wrote | its bytes are an input of the certificate. A list written by hand passes |
 | calendar-ordinals | Python counts calendar days correctly | tests with a short, repeated and broken period |
 | source-envelopes | the gate, the exports and the earlier run say what happened | each source's digest, checked before the run is scored |
 | retired-list | `seo/retired-urls.json` holds only addresses somebody meant to take out of search | the page is named in the report as removed, never dropped in silence |

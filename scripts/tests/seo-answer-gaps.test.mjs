@@ -111,13 +111,13 @@ test("the check names a dispute nobody settled and a config without buyer prompt
 });
 
 test("a loss seen only in a repeat and a first answer nobody could judge are open by name", () => {
-  const h = audit((h) => { again(h, "p01", "no"); again(h, "p02", "yes"); again(h, "p07", "no"); again(h, "p12", "no"); settle(h, { value: "unknown" }); }), made = h.produce();
+  const h = audit((h) => { again(h, "p01", "no"); again(h, "p01", "no", 3); again(h, "p02", "yes"); again(h, "p07", "no"); again(h, "p12", "no"); settle(h, { value: "unknown" }); }), made = h.produce();
   ok(made);
-  const told = /Open: chatgpt p08 not judged, chatgpt p01 lost in a repeat/;
+  const told = /Open: chatgpt p08 not judged, chatgpt p01 lost in a repeat[.\n]/;
   assert.match(made.stdout, told);
   assert.match(certify("explain", "--bundle", join(h.dir, NOW)).stdout, told);
   const { open, lost } = JSON.parse(readFileSync(h.at("answer-audit.json"), "utf8"));
-  assert.deepEqual(open.map(({ prompt, why }) => [prompt, why]), [["p08", "not judged"], ["p01", "lost in a repeat"]]);
+  assert.deepEqual(open.map(({ prompt, why }) => [prompt, why]), [["p08", "not judged"], ["p01", "lost in a repeat"], ["p01", "lost in a repeat"]]);
   assert.deepEqual(lost.map(({ prompt }) => prompt), ["p07", "p09", "p10"]);
   for (const at of [0, 1]) {
     const left = readFileSync(h.at("answer-audit.json"), "utf8");

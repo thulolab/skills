@@ -9,10 +9,10 @@
   "policyDigest": "01cab5403bda6776d0f1d544d203a2e284c661cb38d74c9bda64173c97bb0a95",
   "checker": {
     "version": "1.0.0",
-    "digest": "3bdefa756ad8fbebc148dff3d9a44a880a3fd44ca5eb5ea8721cfeded8766523",
+    "digest": "dec738847d76b10fe6160123a169c68c3602cba3f2d0afc7105bbb5d3c1501b8",
     "files": {
       "assurance/answers.py": "649acaab1ff4feb2ed19e089acadce0b79f67cd2a268a5e948850ab2ea98f715",
-      "assurance/bundles.mjs": "933576e2c37f7e1925b6693546e1f17169adece301e283b9aeba90925a23f5ed",
+      "assurance/bundles.mjs": "8922c6d0c8d782d3d8bd5104f5884f18eff5ebf9ae044d6b570c501c03486a55",
       "assurance/kernel/answer-audit/AnswerChecker.py": "c546c8b6158c7bd27c2a769441d22eaffc703b174f223f31ae20903840047357",
       "assurance/kernel/answer-audit/AnswerCounts.py": "ac7b57ce9665ded09c34352ee804790a4cf8654b33043b854f3af26db5b2cf74",
       "assurance/kernel/answer-audit/AnswerDues.py": "cb8dd1504f505b2bdbc85413852e5c14dc98bcf849c990bc7bd7411c131b0293",
@@ -25,7 +25,7 @@
       "assurance/kernel/answer-audit/module_.py": "15d8c10d83bbc9b67d9cc3f2c0db3c208aeea14963e0a57452d9ed964466bdfa",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "ae24dc632715810ec66fe787613583a933c5ef7232360fe9ae8f5a295826e97c",
+      "assurance/kinds.mjs": "9222ce414a15d054d0c019cad1abeba8dba92bb33ae94a650c4a86448d897ea7",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "certify.mjs": "120d377854778e83a609769cf8809b9a012c4e6a5063519742687ef9c22a83ce"
     }

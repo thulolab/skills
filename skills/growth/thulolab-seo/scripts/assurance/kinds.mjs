@@ -20,7 +20,7 @@ const byEngine = (list) => Object.entries(Object.groupBy(list, ({ engine }) => e
 export const answersTold = ({ engines, buyers, unanswered, open }) => ({
   asked: engines.map((engine) => `${buyers.length - unanswered.filter((one) => one.engine === engine && buyers.includes(one.prompt)).length} of ${buyers.length} buyer prompts answered on ${engine}`),
   unknown: unanswered.length ? `UNKNOWN without a first answer: ${byEngine(unanswered)}` : "",
-  left: open.length ? `Open: ${open.map(({ engine, prompt, why }) => `${engine} ${prompt} ${why}`).join(", ")}` : "",
+  left: open.length ? `Open: ${[...new Set(open.map(({ engine, prompt, why }) => `${engine} ${prompt} ${why}`))].join(", ")}` : "",
 });
 
 const answersIn = ({ engines, terms, unanswered, open }) => {

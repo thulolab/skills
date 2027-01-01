@@ -37,7 +37,8 @@
     "sha256",
     "nested-certificate",
     "judged-facts",
-    "declared-comparison"
+    "declared-comparison",
+    "lists-are-the-sites"
   ],
   "properties": [
     {

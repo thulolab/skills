@@ -9,10 +9,10 @@
   "policyDigest": "77f07503ee7ea9b3d21e449ca4fd29cabf18b70a80ddfceeab20bac1cc14026e",
   "checker": {
     "version": "1.1.0",
-    "digest": "f5670f118ef5161f7028624c3237fb6d45b04aef03ae92342c18abe9e6cb21e0",
+    "digest": "45ae641f6901f5a70939de31695dd9fc841d1483a9bc226205dae2cd74718ade",
     "files": {
       "assurance/article_text.py": "b0d9c74bc5c927533d68cfacd228af9e19ae8b644c605544a4f02fad9848ec49",
-      "assurance/bundles.mjs": "933576e2c37f7e1925b6693546e1f17169adece301e283b9aeba90925a23f5ed",
+      "assurance/bundles.mjs": "8922c6d0c8d782d3d8bd5104f5884f18eff5ebf9ae044d6b570c501c03486a55",
       "assurance/kernel/lifecycle/LifecycleChecker.py": "b1efedff67b6204827eaef4e9e03b05bd27dc7276420099335b3de98810ddb70",
       "assurance/kernel/lifecycle/LifecycleDays.py": "ed9280b982caffcb874cdd3611b57e45a3095f45d3acf8359f7a476148347f56",
       "assurance/kernel/lifecycle/LifecyclePolicy.py": "2ba5bce3cf16e09e87f7224ed74b2232bd6028862c8b4ebdf1f3a28d5b745878",
@@ -21,7 +21,7 @@
       "assurance/kernel/lifecycle/module_.py": "69000bea567b3c5f056e2999b6a38b7f1823bbee922cb0e592735258dc33e042",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "ae24dc632715810ec66fe787613583a933c5ef7232360fe9ae8f5a295826e97c",
+      "assurance/kinds.mjs": "9222ce414a15d054d0c019cad1abeba8dba92bb33ae94a650c4a86448d897ea7",
       "assurance/lifecycle.py": "3f3abaa5b3125566f1e8b220ca3fb51e4399a51e7917557aafffad37c9d78aaf",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "certify.mjs": "120d377854778e83a609769cf8809b9a012c4e6a5063519742687ef9c22a83ce"
