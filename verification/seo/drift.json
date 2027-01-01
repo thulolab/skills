@@ -73,7 +73,9 @@
     {
       "domain": "Lifecycle",
       "example": "Preserve evidence after source change",
-      "waits": "stage 16"
+      "area": "lifecycle",
+      "mutant": "a-changed-source-keeps-its-staged-check",
+      "property": "SEO-LIF-003"
     },
     {
       "domain": "Index loss",
@@ -195,7 +197,8 @@
     "website.hook-state",
     "website.test-report",
     "website.kit-check",
-    "website.install"
+    "website.install",
+    "publishing.lastmod-state"
   ],
   "commands": [
     "node scripts/check-skills.mjs",
@@ -208,7 +211,7 @@
     "node scripts/prove-seo.mjs mutate ${{ matrix.area }}",
     "node scripts/prove-seo.mjs correspondence",
     "node --test scripts/tests/seo-opportunities-correspondence.test.mjs scripts/tests/seo-page-groups-correspondence.test.mjs scripts/tests/seo-baseline-correspondence.test.mjs scripts/tests/seo-release-eligibility.test.mjs scripts/tests/seo-schedule-properties.test.mjs scripts/tests/seo-scorecard-properties.test.mjs scripts/tests/seo-forecast-properties.test.mjs scripts/tests/seo-public-artifacts.test.mjs",
-    "node --test scripts/tests/seo-opportunities-certificate.test.mjs scripts/tests/seo-experiments-certificate.test.mjs scripts/tests/seo-scorecard-certificate.test.mjs scripts/tests/seo-answer-certificates.test.mjs scripts/tests/seo-article-certificates.test.mjs scripts/tests/seo-keyword-decisions.test.mjs scripts/tests/seo-product-brief.test.mjs scripts/tests/seo-quote.test.mjs scripts/tests/seo-index-loss.test.mjs",
+    "node --test scripts/tests/seo-opportunities-certificate.test.mjs scripts/tests/seo-experiments-certificate.test.mjs scripts/tests/seo-scorecard-certificate.test.mjs scripts/tests/seo-answer-certificates.test.mjs scripts/tests/seo-article-certificates.test.mjs scripts/tests/seo-keyword-decisions.test.mjs scripts/tests/seo-product-brief.test.mjs scripts/tests/seo-quote.test.mjs scripts/tests/seo-index-loss.test.mjs scripts/tests/seo-lifecycle.test.mjs",
     "node --test scripts/tests/seo-installed-checker.test.mjs",
     "node --test scripts/tests/seo-run-order.test.mjs scripts/tests/seo-retention.test.mjs scripts/tests/seo-budget-reservations.test.mjs scripts/tests/seo-page-groups.test.mjs scripts/tests/seo-baseline-ratchet.test.mjs",
     "node scripts/check-seo-drift.mjs",

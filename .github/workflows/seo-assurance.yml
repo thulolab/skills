@@ -83,7 +83,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ^22.18
-      - run: node --test scripts/tests/seo-opportunities-certificate.test.mjs scripts/tests/seo-experiments-certificate.test.mjs scripts/tests/seo-scorecard-certificate.test.mjs scripts/tests/seo-answer-certificates.test.mjs scripts/tests/seo-article-certificates.test.mjs scripts/tests/seo-keyword-decisions.test.mjs scripts/tests/seo-product-brief.test.mjs scripts/tests/seo-quote.test.mjs scripts/tests/seo-index-loss.test.mjs
+      - run: node --test scripts/tests/seo-opportunities-certificate.test.mjs scripts/tests/seo-experiments-certificate.test.mjs scripts/tests/seo-scorecard-certificate.test.mjs scripts/tests/seo-answer-certificates.test.mjs scripts/tests/seo-article-certificates.test.mjs scripts/tests/seo-keyword-decisions.test.mjs scripts/tests/seo-product-brief.test.mjs scripts/tests/seo-quote.test.mjs scripts/tests/seo-index-loss.test.mjs scripts/tests/seo-lifecycle.test.mjs
   seo-installed:
     runs-on: ubuntu-latest
     timeout-minutes: 10
