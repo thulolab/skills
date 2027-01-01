@@ -19,6 +19,12 @@ if (!positionals[0]) {
   process.exit(2);
 }
 
+const refuse = (message) => {
+  console.error(message);
+  process.exit(2);
+};
+if (!/^[1-9]\d*$/.test(values.every)) refuse(`--every ${values.every} is not a whole number of 1 or more, so no sample could be taken`);
+
 const site = new URL(positionals[0]).origin;
 const agent = "Mozilla/5.0 (compatible; site-verify/1.0)";
 const bots = ["Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot", "CCBot"];
@@ -131,10 +137,10 @@ for (const url of unique.filter((entry) => new URL(entry, site).origin !== site)
 
 const changed = [...new Set([...values.path, ...values.expect.map((entry) => entry.slice(0, entry.indexOf("=")))])].map((path) => new URL(path, site).href);
 for (const url of changed) if (!unique.includes(url)) fail(url, "is not in the sitemap");
-const step = Math.max(1, Number(values.every));
-const sample = unique.filter((url, index) => index % step === 0 && new URL(url, site).origin === site);
+const own = unique.filter((url) => new URL(url, site).origin === site);
+const sample = own.filter((_, index) => index % Number(values.every) === 0);
 const pages = [...new Set([...changed, ...sample])];
-if (!pages.length) fail("pages", "0 pages to check, so nothing was verified");
+if (!sample.length) fail("sitemap", "0 pages to check in the sitemap sample, so nothing was verified");
 
 const queue = [...pages];
 await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await checkPage(queue.shift()); }));

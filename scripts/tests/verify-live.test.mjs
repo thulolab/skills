@@ -43,6 +43,10 @@ test("verify-live", async (t) => {
     ["catches a redirect to the wrong page", { twin: [301, "/b"] }, ["--also", "TWIN"], 1, /wanted .*\/a in one step/],
     ["accepts a retired URL that leads to its new page", { moves: { "/old": "/b", "/gone": "nobody read it" } }, ["--moved", "FILE"], 0, /2 retired URLs/],
     ["catches a retired URL that leads to a missing page", { moves: { "/old": "merged into /later" } }, ["--moved", "FILE"], 1, /moved to .*\/later, which answers 404/],
+    ["catches a sample size that is not a number", {}, ["--path", "/a", "--every", "all"], 2, /--every all is not a whole number of 1 or more/],
+    ["catches a sample size of zero", {}, ["--path", "/a", "--every", "0"], 2, /--every 0 is not a whole number/],
+    ["catches an empty sample beside a changed page", { empty: true }, ["--path", "/a"], 1, /0 pages to check in the sitemap sample/],
+    ["samples this site's own pages when the sitemap starts with another host", { sitemap: (origin) => ["https://other.test/x", `${origin}/a`, `${origin}/b`] }, ["--path", "/b", "--every", "15"], 1, /lists another host[\s\S]*on 2 pages of 3/],
     ["catches a retired URL with no redirect", { moves: { "/old": "/b" }, forgot: true }, ["--moved", "FILE"], 1, /old: answered 404, wanted one 301/],
   ];
   await Promise.all(cases.map(([name, site, args, code, pattern]) => t.test(name, async (t) => {
@@ -53,7 +57,7 @@ test("verify-live", async (t) => {
       if (target) { response.writeHead(301, { location: target }); return response.end(); }
       if (!site.bare) for (const name of ["content-security-policy", "x-content-type-options", "referrer-policy", "permissions-policy"]) response.setHeader(name, "x");
       if (request.url === "/robots.txt") return response.end(`${site.robots ?? "User-agent: *\nAllow: /\n"}\nSitemap: ${origin}/sitemap.xml\n`);
-      if (request.url === "/sitemap.xml") return response.end(`<urlset>${site.empty ? "" : ["/a", "/b"].map((path) => `<url><loc>${origin}${path}</loc></url>`).join("")}</urlset>`);
+      if (request.url === "/sitemap.xml") return response.end(`<urlset>${site.empty ? "" : (site.sitemap?.(origin) ?? [`${origin}/a`, `${origin}/b`]).map((url) => `<url><loc>${url}</loc></url>`).join("")}</urlset>`);
       if (!["/a", "/b", "/hidden"].includes(request.url)) { response.statusCode = site.missing ?? 404; return response.end("none"); }
       response.setHeader("content-type", "text/html");
       if (site.header) response.setHeader("x-robots-tag", site.header);
@@ -64,7 +68,7 @@ test("verify-live", async (t) => {
     const moved = join(temp(t), "retired-urls.json");
     if (site.moves) writeFileSync(moved, JSON.stringify(site.moves));
     const filled = args.map((arg) => (arg === "TWIN" ? `http://localhost:${server.address().port}` : arg === "FILE" ? moved : arg));
-    const result = await run([script, `http://127.0.0.1:${server.address().port}`, "--every", "1", ...filled]);
+    const result = await run([script, `http://127.0.0.1:${server.address().port}`, ...(args.includes("--every") ? [] : ["--every", "1"]), ...filled]);
     assert.equal(result.code, code, result.out);
     assert.match(result.out, pattern);
   })));
