@@ -22,7 +22,7 @@ const pagesOf = (run) => {
   return index ? { method: "URL Inspection", readings: index.rows.map((row) => ({ url: row.url, state: stateOf(row), published: null })) } : null;
 };
 
-const trafficOf = (run, period) => {
+export const trafficOf = (run, period) => {
   const search = sourceOf(run, "search");
   const totals = search?.rows.totals?.[period], window = search?.rows.windows?.[period];
   if (!window || totals?.clicks == null || totals.impressions == null) return null;

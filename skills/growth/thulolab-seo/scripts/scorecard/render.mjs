@@ -27,6 +27,20 @@ function searchLines(r) {
   }
   return out;
 }
+const SIGNAL = { indexed: "indexed count", inspected: "inspected pages", clicks: "clicks", impressions: "impressions" };
+const WHY = { "no-reading": "not read", partial: "not read in full", unlike: "other dates or filters", "old-period": "too old", "too-small": "too few to compare", hidden: "new or removed pages could hide a loss", disagree: "counts do not agree" };
+function indexLines(r) {
+  if (!r.watch) return r.search && !r.policy.index ? [cols("Google index", "UNKNOWN", "this run is older than the check for pages that leave the index")] : [];
+  const { answer, earlier } = r.watch, signals = Object.entries(answer.signals), lost = answer.pages.filter((p) => p.class === "lost").length, unread = answer.pages.filter((p) => p.class === "unread").length;
+  const falling = signals.filter(([, s]) => s.status === "falling").map(([name, s]) => `${SIGNAL[name]} ${number(s.before.low)} to ${number(s.now.high)}`);
+  const unknown = signals.filter(([, s]) => s.status === "UNKNOWN").map(([name, s]) => `${SIGNAL[name]} ${WHY[s.reason]}`);
+  const out = [cols("Google index", answer.verdict, lost ? `${plural(lost, "page")} left since ${day(earlier)}` : earlier ? `compared with ${day(earlier)}` : "no earlier inspection to compare with", unread ? `${plural(unread, "followed page")} not read` : "", ...falling)];
+  return unknown.length ? [...out, cols("  not known", unknown.join(", "))] : out;
+}
+function lostLines(r) {
+  const task = r.tasks.find((t) => t.kind === "index-loss" && t.members.length);
+  return task ? ["Out of Google's index, and were in it (cause not known)", ...task.members.slice(0, 3).map((m) => `  ${m.slice(m.indexOf("|") + 1)}   now ${r.watch.read[m.slice(m.indexOf("|") + 1)]}`), ...(task.members.length > 3 ? [`  and ${task.members.length - 3} more`] : []), ""] : [];
+}
 const reasonOf = (r, source) => r.gaps.find((g) => g.source === source)?.reasons[0].text ?? "";
 
 const linkLines = (r) => (r.links ? r.links.providers.map((p) => cols("Linking domains", `${p.good} good / ${p.reviewed} reviewed / ${p.sampled} sampled`, `${p.pending} pending`, r.links.providers.length > 1 ? p.provider : "")) : r.sources.some((s) => s.source === "links") ? [cols("Linking domains", "no data", reasonOf(r, "links"))] : []);
@@ -71,7 +85,7 @@ export function renderReport(r) {
   const g = r.gate, lines = [];
   lines.push([new URL(r.origin).host, g.verdict ? `${day(r.sources.find((s) => s.source === "gate").observedAt)} build` : "no build tested", `Gate ${g.verdict ?? "UNKNOWN"}`, `Report ${r.status}`].join("   "));
   for (const name of CATEGORIES) lines.push(scoreLine(r.categories[name]));
-  lines.push(...searchLines(r), ...linkLines(r), ...answerLines(r), "");
+  lines.push(...searchLines(r), ...indexLines(r), ...linkLines(r), ...answerLines(r), "", ...lostLines(r));
   if (r.tasks.length) {
     lines.push("Fix first", ...r.tasks.slice(0, 3).map(taskLine));
     const more = r.tasks.length - Math.min(3, r.tasks.length);
@@ -116,7 +130,7 @@ export function renderDetail(r, { task, unit } = {}) {
 }
 
 function sampleLines(r) {
-  const out = [];
+  const out = (r.watch?.answer.pages ?? []).filter((p) => p.step !== "none").map((p) => `Google index: ${p.url} ${r.watch.read?.[p.url] ?? "not-read"}, ${p.class}, next ${p.step}`);
   for (const p of r.links?.providers ?? []) {
     out.push(`${p.provider}: review queue`, ...p.queue.map((q) => `  ${q.domain}   ${q.targets ?? "unknown"} targets   ${q.why}${q.last ? `, last ${q.last}` : ""}   fingerprint ${q.fingerprint}`));
     const c = p.changes;

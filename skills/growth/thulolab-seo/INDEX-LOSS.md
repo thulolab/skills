@@ -2,6 +2,8 @@
 
 Run this before you tell anyone to wait, and once a month. A page that was in the index and left it is a different problem from a page Google has not reached yet. Clicks can fall before the index does, so both are read.
 
+The [scorecard](SCORECARD.md#read-the-numbers) makes this comparison by itself on each run, for the pages it inspects, clicks and impressions. It cannot read the indexed count. Use this page for the count, for more pages, for causes and for a recovery test.
+
 ## Save two readings
 
 One folder holds the comparison, such as `seo/index/2027-01/`. `baseline.json` is last month's `current.json`. Write `null` for what nobody read, never 0.

@@ -1,6 +1,7 @@
 import { analyzeAnswers } from "./answers.mjs";
 import { configured, typeOf } from "./config.mjs";
 import { aged, metric, POLICY, SCHEMA, SUPPORTED_POLICIES, validateEnvelope } from "./contract.mjs";
+import { watchIndex } from "./index-watch.mjs";
 import { analyzeLinks, nextLinkHistory } from "./links.mjs";
 import { navigation, publication } from "./navigation.mjs";
 import { byType, CATEGORIES, category, comparable, gain, matched, restrict, stableTypes, unitsOf } from "./score.mjs";
@@ -73,8 +74,9 @@ export function analyze(snapshot) {
   const answers = shown(sources.answers) ? analyzeAnswers(sources.answers.rows, prior.answers, snapshot.policy.answers) : null;
   const pub = gate ? publication(gate, config) : null;
   const fresh = usable(sources.answers) ? answers : null;
-  const { tasks, excepted, held, expired } = buildTasks({ gate, units: scored.units, pub, pages: usable(sources.search) ? search.pages : null, answers: fresh, config, today, date: sources.gate?.observedAt ?? clock });
-  const settled = settle(tasks, prior.ledger, { gate, units: scored.units, answers: fresh, today, held });
+  const watch = watchIndex(snapshot, gate);
+  const { tasks, excepted, held, expired } = buildTasks({ gate, units: scored.units, pub, pages: usable(sources.search) ? search.pages : null, answers: fresh, config, today, date: sources.gate?.observedAt ?? clock, watch });
+  const settled = settle(tasks, prior.ledger, { gate, units: scored.units, answers: fresh, today, held, watch });
   if (!legacy) {
     const flag = (name, status, problem) => {
       const source = sources[name];
@@ -100,10 +102,10 @@ export function analyze(snapshot) {
   return {
     ...whole, sources: snapshot.sources.map((e) => { const s = sources[e.source]; return { source: s.source, provider: s.provider, scope: s.scope, window: s.window, observedAt: s.observedAt, collectedAt: s.collectedAt, method: s.method, inputDigest: s.inputDigest, status: s.status }; }),
     gate: gate ? { verdict: gate.verdict, status: sources.gate.status, build: gate.build, pages: gate.routes.length, totals: gate.totals, external: gate.external.map(({ name, outcome }) => ({ name, outcome })), completed: gate.units.filter((u) => !u.crashes.length && u.checked > 0).length, crashed: gate.units.filter((u) => u.crashes.length).map((u) => u.id), others: gate.units.filter((u) => !u.category).map((u) => ({ unit: u.id, exclusion: u.exclusion, condition: u.condition, checked: u.checked, crashed: u.crashes.length > 0, failed: gate.findings.filter((f) => f.unit === u.id && f.severity === "error").length })), warnings: gate.findings.filter((f) => f.severity === "warn").length } : { verdict: null, status: sources.gate.status, reason: sources.gate.reasons[0].text },
-    categories: scored.categories, pageChanges: scored.pages, publication: pub, navigation: gate ? navigation(gate, config.routes.entries) : null, search, ai, brand, links, answers,
+    categories: scored.categories, pageChanges: scored.pages, publication: pub, navigation: gate ? navigation(gate, config.routes.entries) : null, search, ai, brand, links, answers, ...(watch ? { watch: watch.shown } : {}),
     tasks, batch: gate ? { top: gain(scored.units, tasks.slice(0, TOP).flatMap((t) => t.findings)), all: gain(scored.units, tasks.flatMap((t) => t.findings)) } : null,
     exceptions: { used: excepted.length, open: settled.excepted, expired }, closed: settled.closed, superseded: settled.superseded, carried: settled.carried,
     drops: usable(sources.search) ? drops(search, sources.index?.rows) : [], misses: misses(fresh), gaps,
-    next: { ledger: settled.ledger, links: links && usable(sources.links) ? nextLinkHistory(links, prior.links) : prior.links ?? null },
+    next: { ledger: settled.ledger, links: links && usable(sources.links) ? nextLinkHistory(links, prior.links) : prior.links ?? null, ...(watch ? { index: watch.next } : {}) },
   };
 }

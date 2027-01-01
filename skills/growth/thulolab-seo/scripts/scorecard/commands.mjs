@@ -11,6 +11,7 @@ import { collectGate } from "./gate-collect.mjs";
 import { linkReview } from "./link-review.mjs";
 import { collectLinks, readRatings } from "./links-import.mjs";
 import { definitions, due } from "./schedule.mjs";
+import { followed } from "./index-watch.mjs";
 import { analyzeSearch, inspectionList } from "./search.mjs";
 import { certifiedStatement } from "./spending.mjs";
 import { collectSearch, inspectUrls } from "./search-collect.mjs";
@@ -29,7 +30,7 @@ function deployments(config, base) {
 
 const tried = async (basis, fn) => { try { return await fn(); } catch (error) { return missing(basis, "unavailable", [reason("failed", error.message, "Run again. If it repeats, report it with the run id.")]); } };
 
-async function gather({ config, site, now, run, offline, say }) {
+async function gather({ config, site, now, run, offline, say, history }) {
   const wanted = configured(config), basis = (source) => ({ source, site: config.site, collectedAt: now });
   say("building and testing the site");
   const out = [await tried(basis("gate"), () => collectGate({ config, site, now, run, say }))];
@@ -40,7 +41,7 @@ async function gather({ config, site, now, run, offline, say }) {
     out.push(...got);
     const search = got.find((e) => e.source === "search");
     if (!offline && config.search.credentials && search.rows) {
-      const urls = inspectionList(analyzeSearch(search.rows, { config, gate: out[0].rows }), config);
+      const urls = inspectionList(analyzeSearch(search.rows, { config, gate: out[0].rows }), config, { follow: followed(history, now.slice(0, 10)), retired: out[0].rows?.publication.retired });
       const index = await tried(basis("index"), () => inspectUrls({ config, now, urls }));
       if (index) out.push(index);
     }
@@ -68,8 +69,8 @@ export async function runScorecard(o, say) {
 async function underLock(o, config, state, say, failed = false) {
   const now = new Date().toISOString(), run = newRunId(now, [config.site, process.pid, process.hrtime.bigint().toString()]);
   const inventories = deployments(config, o.site);
-  const sources = await gather({ config, site: o.site, now, run, offline: o.offline, say });
   const history = readHistory(state);
+  const sources = await gather({ config, site: o.site, now, run, offline: o.offline, say, history });
   const snapshot = JSON.parse(stable({ schema: SCHEMA, policy: POLICY, run, site: config.site, clock: new Date().toISOString(), config, sources, deployments: inventories, prior: priorFor(state, history, sources) }));
   const report = analyze(snapshot), sealed = { ...snapshot, reportDigest: digest(report) };
   say(`certified report: ${storeReport(state, sealed, report)}`);

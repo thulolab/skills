@@ -1,6 +1,6 @@
 # Site scorecard
 
-One report on seven things: what the site gate tested, how much of it passed (Technical and Content), Search Console clicks and impressions, the part of those that came from Google AI, branded demand, linking domains, and recorded AI answers. It keeps private history, says what changed, and lists what to fix first.
+One report on eight things: what the site gate tested, how much of it passed (Technical and Content), Search Console clicks and impressions, which pages left the Google index, the part of those that came from Google AI, branded demand, linking domains, and recorded AI answers. It keeps private history, says what changed, and lists what to fix first.
 
 It never gives one score for the whole site, never forecasts rankings or traffic, and never edits a page or a baseline. Its exit code is not a release gate. That stays `bun run verify`.
 
@@ -21,6 +21,7 @@ It never gives one score for the whole site, never forecasts rankings or traffic
 | `types` | page type to path prefixes, for scores by type |
 | `brand.aliases`, `brand.exclude` | whole words in order. `"ambiguous": true` leaves a match unknown |
 | `search.credentials` | `null`, `{ "keychain": "<service>" }` or `{ "env": "<NAME>" }`. The item holds a service account key, a `gcloud` application default credentials file or an access token, with read access to Search Console. The config itself may hold no secret |
+| `search.inspect` | pages read with URL Inspection in each run. Pages of the last reading come first, and a quarter is kept for new ones. Use 30 or more: the sample signal needs 20 followed pages that were indexed |
 | `links.sharedHosts` | hosts where each account belongs to someone else, so one rating never covers the whole host |
 | `answers.buyers` | the ten prompt ids closest to buying, each asked `repeats` more times |
 | `budgets` | prompts and dollars in any 28 days over all audits, dollars per call, retries. All paid calls stay off while `prompts` or `usd` is 0, or until the owner sets `acceptOverrun` to true: claude checks its limit while it works, so its last request can pass it |
@@ -78,13 +79,14 @@ A page counts once per check and known debt counts as failed. Warnings are apart
 - **matched** compares only pages both builds tested, so a deleted page is no repair. The rest of the change is composition. When the checks themselves changed, there is no comparison.
 - **not scored** means a check crashed or skipped a page. The report names it. It never averages what is left.
 - **Search** totals come from the property and are never summed from pages. Google AI is a part of them.
+- **Google index** compares this run's page inspections, clicks and impressions with the newest whole reading of an earlier day, by the rules of [INDEX-LOSS.md](INDEX-LOSS.md#decide). A page that left is named even when clicks hold. Google's API does not give the indexed count, so the line never says `steady`: without an alarm it says `UNKNOWN` and why. Two runs on one day are not compared.
 - **Brand** unknown covers omitted queries and anything the chosen classifier could not resolve. Share is branded / (branded + other).
 - **Linking domains** are good / reviewed out of a sample.
 - **Retrieved** is yes when a trace shows our page. Only a complete trace can establish no. Otherwise retrieval is unknown.
 
 Equal weights, 28 days, freshness limits, panel sizes and rating expiry are house defaults.
 
-**Fix first** puts unintended blocks and intended pages missing from the build at P0, broken links, lost addresses and wrong facts at P1, page faults at P2. Within one level: priority pages, clicks at stake, pages reached. Clicks are left out of the order when some pages have no data. An item closes only when a new run tests it and it passes. An excepted fault stays open under Exceptions, and one whose page is gone is superseded. Lost clicks and missed AI prompts are listed apart, because their cause is not known.
+**Fix first** puts unintended blocks and intended pages missing from the build at P0, broken links, lost addresses, wrong facts and the Google index at P1, page faults at P2. Within one level: priority pages, clicks at stake, pages reached. Clicks are left out of the order when some pages have no data. An item closes only when a new run tests it and it passes. An excepted fault stays open under Exceptions, and one whose page is gone is superseded. A page that left the index stays open until Google reads it as indexed again or `seo/retired-urls.json` lists it. Followed pages that were not read are a task too. Lost clicks and missed AI prompts are listed apart, because their cause is not known.
 
 ## Route a finding
 
@@ -95,6 +97,7 @@ For an existing report, run `make scorecard-detail RUN=<run-id>` in the site dir
 | A check crashed, a target is missing or many pages share faulty markup | [Website](../thulolab-website/SKILL.md#site-scorecard) checks the kit or shared template. Confirm the common source before grouping edits. |
 | One guide has an unclear title, missing evidence or weak internal links | [Article](../thulolab-article/SKILL.md#which-skill-leads) reviews the passage in context. A passing Content score alone cannot settle accuracy or usefulness. |
 | A product page fails or a URL is missing from search | [Page guidance](CONTENT.md) for copy, [Search](SEARCH.md) for indexing and [live checks](LIVE.md) for deployed behavior |
+| `Google index` names lost pages or an alarm | [Look for the cause](INDEX-LOSS.md#look-for-the-cause) today. `UNKNOWN` is never good news: fetch what the reason names |
 | Clicks dropped or the brand split changed | Compare dates, classifier, coverage and affected URLs first. Investigate [search opportunities](GUERRILLA.md) before proposing a rewrite. |
 | Linking domains need ratings | Review placement and evidence in the [link sample](#supply-data-by-hand). A missing sample row cannot prove a link was lost. |
 | An assistant omitted the app or gave a wrong answer | [AEO](AEO.md#6-fixes) checks the saved answer and its sources. Route a listing error to [ASO](../thulolab-aso/SKILL.md) with the storefront and wording. |
@@ -124,7 +127,7 @@ A report is printed or stored only after the proved checker accepts it. Otherwis
 
 | Folder in the site's [state folder](#when-something-is-missing) | Kind | Covers |
 |---|---|---|
-| `reports/<run id>/` | `scorecard` | scores, changes, gains, tasks, search, Google AI, brand split, link ratings, gaps |
+| `reports/<run id>/` | `scorecard` | scores, changes, gains, tasks, search, Google AI, brand split, link ratings, gaps, the index verdict with its reasons and lost pages |
 | the state folder itself | `history` | which runs are stored, what was removed, which is latest, when the weekly and monthly jobs last ended well |
 | `spending/` | `spending` | what paid asks cost, hold and leave open |
 

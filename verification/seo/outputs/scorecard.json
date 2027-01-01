@@ -119,10 +119,11 @@
       "owner": "thulolab-seo",
       "properties": [
         {"promise": "order and closure follow the rule, and every open fault is in one task", "class": "CERTIFIED"},
+        {"promise": "a page that left the index is a task until it is read as indexed or retired, with the verdict and the reason for UNKNOWN", "class": "CERTIFIED"},
         {"promise": "the first task matters most to the owner", "class": "JUDGED"}
       ],
       "trusted": ["the gate's findings and search counts"],
-      "tests": ["scripts/tests/scorecard-score.test.mjs", "scripts/tests/scorecard-faults.test.mjs", "scripts/tests/seo-scorecard-properties.test.mjs"],
+      "tests": ["scripts/tests/scorecard-score.test.mjs", "scripts/tests/scorecard-faults.test.mjs", "scripts/tests/seo-scorecard-properties.test.mjs", "scripts/tests/seo-scorecard-index-loss.test.mjs"],
       "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind scorecard --bundle <state>/reports/<run-id>"}
     },
     {
@@ -134,10 +135,11 @@
       "properties": [
         {"promise": "scores, gains, changes, tasks, search, brand and link figures follow from the stored run", "class": "CERTIFIED"},
         {"promise": "partial, missing and old sources are named", "class": "CERTIFIED"},
+        {"promise": "a followed page that left the Google index is named even when clicks hold, and a missing or part inspection reads as UNKNOWN", "class": "CERTIFIED"},
         {"promise": "navigation, answer figures, dropped pages and the printed text", "class": "TESTED"}
       ],
       "trusted": ["the analyser"],
-      "tests": ["scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-score.test.mjs", "scripts/tests/seo-scorecard-properties.test.mjs", "scripts/tests/seo-scorecard-certificate.test.mjs"],
+      "tests": ["scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-score.test.mjs", "scripts/tests/seo-scorecard-properties.test.mjs", "scripts/tests/seo-scorecard-certificate.test.mjs", "scripts/tests/seo-scorecard-index-loss.test.mjs"],
       "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind scorecard --bundle <state>/reports/<run-id>"}
     },
     {

@@ -7,7 +7,7 @@ import { digest, InvalidData, readJsonOr, UsageError, writeJson } from "./util.m
 export { lock } from "./lock.mjs";
 export { latestRun, listRuns, loadRun, newRunId, readRunFile, saveRun } from "./runs.mjs";
 
-const HISTORY = { version: 1, gate: [], answers: [], links: null, ledger: null, jobs: {}, done: {}, store: null };
+const HISTORY = { version: 1, gate: [], answers: [], links: null, ledger: null, index: null, jobs: {}, done: {}, store: null };
 
 export function stateFor(site, env = process.env) {
   const root = env.SCORECARD_HOME || join(env.XDG_STATE_HOME || join(homedir(), ".local/state"), "thulolab-scorecard");
@@ -37,7 +37,7 @@ export function priorFor(state, history, sources) {
   };
   const gate = load("gate"), answers = load("answers");
   const { graph: _graph, external: _external, publication: _publication, ...slim } = gate?.rows ?? {};
-  return { gate: gate && { rows: slim, types: gate.types, run: gate.run }, answers: answers?.rows ?? null, links: history.links, ledger: history.ledger, ...(Object.keys(lost).length ? { lost } : {}) };
+  return { gate: gate && { rows: slim, types: gate.types, run: gate.run }, answers: answers?.rows ?? null, links: history.links, ledger: history.ledger, index: history.index, ...(Object.keys(lost).length ? { lost } : {}) };
 }
 
 export function advance(history, snapshot, report) {
@@ -50,6 +50,7 @@ export function advance(history, snapshot, report) {
   }
   next.links = report.next.links;
   next.ledger = report.next.ledger;
+  if (report.next.index) next.index = report.next.index;
   next.store = { ...history.store, site: snapshot.site, since: history.store?.since ?? snapshot.clock };
   return next;
 }

@@ -18,7 +18,7 @@ test("the proved checker accepts every report of 180 random runs in a row of thr
 });
 
 test("a run stored before the newer search and answer rules is accepted as it was", () => {
-  const older = worlds.slice(0, 45).map(([snap]) => { const { search, answers, ...policy } = snap.policy, made = { ...snap, policy: { ...policy, search: 1 } }; assert.ok(search > 1 && answers > 1); return [made, analyze(made)]; });
+  const older = worlds.slice(0, 45).map(([snap]) => { const { search, answers, index, ...policy } = snap.policy, made = { ...snap, policy: { ...policy, search: 1 } }; assert.ok(search > 1 && answers > 1 && index); return [made, analyze(made)]; });
   assert.deepEqual(judge(older).filter((a) => a.verdict !== "accepted"), []);
 });
 
@@ -35,6 +35,10 @@ test("random runs reach the cases the rules are about", () => {
   some((r) => r.links.providers[0].tenantRated.length);
   some((r) => r.links.providers[0].good && r.links.providers[0].expired);
   some((r) => r.sources.some((s) => s.status === "stale"));
+  for (const verdict of ["investigate-site", "investigate-pages", "UNKNOWN"]) some((r) => r.watch.answer.verdict === verdict);
+  for (const kind of ["lost", "unread", "kept", "gained", "still-out", "no-history", "removed"]) some((r) => r.watch.answer.pages.some((page) => page.class === kind));
+  for (const list of ["closed", "superseded", "carried"]) some((r) => r[list].some((item) => item.member.startsWith("index|")));
+  some((r) => r.next.index.length === 2 && !r.next.index[1].whole);
 });
 
 test("scores and gains stay in range, and every change is its two parts", () => {

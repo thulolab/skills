@@ -4,6 +4,8 @@ Content          89%   -1 pp matched   14 checks
 Search           84,000 impressions   1,620 clicks   1.93% CTR
   of which Google AI   4,000 impressions   80 clicks
 Brand clicks     150   Other 1,350   Unknown 120   Google   92.59% covered
+Google index     UNKNOWN   no earlier inspection to compare with
+  not known      indexed count not read, inspected pages not read
 Linking domains  8 good / 10 reviewed / 46 sampled   36 pending
 Prompt audit     ChatGPT   retrieved 14/22 (18 unknown)   cited 9/40   named 11/40   recommended 6/40
 

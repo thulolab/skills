@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { analyze } from "../../skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs";
 import { sealRun } from "../../skills/growth/thulolab-seo/scripts/scorecard/runs.mjs";
 import { digest } from "../../skills/growth/thulolab-seo/scripts/scorecard/util.mjs";
+import { addDays } from "./seo-bundles.mjs";
 import { answerRows, fault, gateRows, gateSource, linkRows, makeConfig, mark, NOW, pageRows, rating, searchRows, snapshot, source, unitRow } from "./scorecard-fixture.mjs";
 
 const ASSURANCE = join(import.meta.dirname, "../../skills/growth/thulolab-seo/scripts/assurance");
@@ -55,7 +56,7 @@ function gate(r) {
   const link = (target) => ({ source: routes[r.pick(routes.length)], target, element: "<a>", region: "main" });
   return gateRows(units, [...findings.values()], {
     routes: routes.map((route) => ({ route, source: null, title: route, type: null, lang: "en", canonical: route, noindex: false })), registry: { digest: r.some(0.85) ? "one" : "two", problems: [] },
-    publication: { sources: r.part(PAGES, 0.8).map((route) => ({ route, path: route, held: r.some(0.1) })), known: ["/", "/x/*"], unserved: [], noindex: {}, retired: r.some(0.3) ? { "/old/": "/" } : {}, historical: r.part(["/old/", "/older/", "/file.pdf"], 0.5) },
+    publication: { sources: r.part(PAGES, 0.8).map((route) => ({ route, path: route, held: r.some(0.1) })), known: ["/", "/x/*"], unserved: [], noindex: {}, retired: r.some(0.3) ? { "/old/": "/", "/d/": "/" } : {}, historical: r.part(["/old/", "/older/", "/file.pdf"], 0.5) },
     graph: { edges: [], selfLinks: 0, broken: r.part(["/gone/", "/lost/"], 0.4).map(link), redirects: r.part(["/r1/", "/r2/"], 0.4).map((target) => ({ ...link(target), hops: 1 + r.pick(3), loop: r.some(0.3), to: "/" })), fragments: [] },
     external: [{ name: "check-site", code: 0, outcome: r.some(0.7) ? "pass" : "violations", signal: null, tail: "one" }],
   });
@@ -72,6 +73,13 @@ function search(r, sources) {
   sources.push(source("brand", { native: r.some(0.6) ? { current: classes(), previous: r.some(0.7) ? classes() : null } : { current: null, previous: null }, exports: { current: null, previous: null } }));
 }
 
+function index(r, known) {
+  const answers = [["PASS", "Submitted and indexed"], ["PASS", "Submitted and indexed"], ["NEUTRAL", "Discovered - currently not indexed"], ["NEUTRAL", "Crawled - currently not indexed"], ["NEUTRAL", "URL is unknown to Google"], [null, null]];
+  const urls = [...new Set([...r.part(known, 0.95), ...r.part(PAGES, 0.5).map((route) => "https://example.com" + route)])];
+  const rows = urls.map((url) => { const [verdict, coverage] = answers[r.some(0.6) ? 0 : r.pick(answers.length)]; return { url, verdict, coverage, robots: "ALLOWED", indexing: "INDEXING_ALLOWED", fetch: "SUCCESSFUL" }; });
+  return source("index", rows, { window: null, scope: "url-inspection", ...(r.some(0.25) ? { status: "partial", reasons: [{ code: "quota", text: "stopped", recovery: "Wait." }] } : {}) });
+}
+
 function links(r) {
   const names = ["one.org", "two.org", "three.org", "host.net"], marks = ["good", "ok", "bad", "unrated"];
   const ratings = r.part([...names, ...names], 0.6).map((name) => rating(name, marks[r.pick(4)], ["2026-12-01", "2026-12-20", "2026-07-02", "2026-07-03", "2026-05-01"][r.pick(5)], r.some(0.3) ? { fingerprint: "other" } : {}));
@@ -80,11 +88,14 @@ function links(r) {
 }
 
 export function world(seed, steps = 3) {
-  const r = chance(seed), made = [];
+  const r = chance(seed), watcher = chance(seed + 1000), made = [];
   let prior = {};
   for (let step = 0; step < steps; step += 1) {
-    const sources = [r.some(0.93) ? gateSource(gate(r)) : source("gate", null, { status: "unavailable", reasons: [{ code: "failed", text: "the build failed", recovery: "Again." }] })];
+    const rows = r.some(0.93) ? gate(r) : null, open = Object.values(prior.ledger ?? {}).flatMap((task) => Object.keys(task.members)).filter((member) => member.startsWith("index|"));
+    if (open.length && rows && watcher.some(0.4)) rows.publication.retired[new URL(open[0].slice(6)).pathname] = "/";
+    const sources = [rows ? gateSource(rows) : source("gate", null, { status: "unavailable", reasons: [{ code: "failed", text: "the build failed", recovery: "Again." }] })];
     search(r, sources);
+    if (watcher.some(0.85)) sources.push(index(watcher, Object.keys(prior.index?.at(-1)?.pages ?? {})));
     sources.push(source("links", links(r), { observedAt: r.some(0.8) ? "2026-12-20" : "2026-11-01" }));
     const marks = () => mark("yes", ["yes", "no"][r.pick(2)], ["yes", "no"][r.pick(2)], ["yes", "no"][r.pick(2)]);
     const fact = { id: "f1", span: "It is free", truth: { status: r.some(0.5) ? "wrong" : "true", evidenceUrl: "https://example.com", date: "2026-12-01" }, correction: "Say so", owner: "ana", capture: "c1", citations: [] };
@@ -93,8 +104,7 @@ export function world(seed, steps = 3) {
     const config = makeConfig({ exceptions, links: { ...makeConfig().links, sharedHosts: ["host.net"] }, types: { guide: ["/guide-01", "/guide-02"], [r.some(0.5) ? "short" : "guide-b"]: ["/a/", "/b/"] } });
     const snap = JSON.parse(JSON.stringify(snapshot(sources, { config, prior, run: `20261229T12000${step}Z-${digest([seed, step], 6)}` }))), report = analyze(snap);
     made.push([snap, report]);
-    const rows = sources[0].rows;
-    prior = { gate: rows ? { rows, types: config.types, run: snap.run } : prior.gate ?? null, links: report.next.links, ledger: report.next.ledger };
+    prior = { gate: rows ? { rows, types: config.types, run: snap.run } : prior.gate ?? null, links: report.next.links, ledger: report.next.ledger, index: report.next.index.map((seen) => ({ ...seen, day: addDays(seen.day, -7) })) };
   }
   return made;
 }

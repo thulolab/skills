@@ -129,7 +129,12 @@ export function analyzeBrand(brandRows, search, config, policy = POLICY.search) 
   return { method, clicks: of("clicks"), impressions: of("impressions"), queries: Object.fromEntries(PERIODS.map((p) => [p, classes[p]?.branded.queries === undefined ? null : { branded: classes[p].branded.queries, other: classes[p].other.queries, unknown: classes[p].unknown.queries }])), visibleClicks: search.queries?.current ? sum(search.queries.current.rows.map((r) => r.clicks)) : null };
 }
 
-export function inspectionList(search, config) {
-  const ranked = [...config.routes.priority, ...(search?.pages?.losses ?? []).map((l) => l.page), ...(search?.pages?.unproved ?? []).filter((l) => l.previous && l.current === null).map((l) => l.page)];
-  return [...new Set(ranked)].filter((page) => page.startsWith("/")).slice(0, config.search.inspect).map((route) => config.origins[0] + encodeURI(route).replace(/%25([0-9A-Fa-f]{2})/g, "%$1"));
+export const pageUrl = (route, config) => config.origins[0] + encodeURI(route).replace(/%25([0-9A-Fa-f]{2})/g, "%$1");
+
+export function inspectionList(search, config, { follow = [], retired = {} } = {}) {
+  const pages = search?.pages, shown = Object.entries(pages?.rows ?? {}).filter(([, row]) => row.current);
+  const fresh = [...config.routes.priority, ...(pages?.losses ?? []).map((l) => l.page), ...(pages?.unproved ?? []).filter((l) => l.previous && l.current === null).map((l) => l.page)];
+  const top = shown.sort(([a, x], [b, y]) => (y.current.clicks ?? 0) - (x.current.clicks ?? 0) || (y.current.impressions ?? 0) - (x.current.impressions ?? 0) || byText(a, b)).map(([page]) => page);
+  const open = (url) => !retired[routeOf(url, config.origins)];
+  return [...new Set([...follow, ...[...fresh, ...top].filter((page) => page.startsWith("/")).map((page) => pageUrl(page, config))])].filter(open).slice(0, config.search.inspect);
 }

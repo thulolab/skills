@@ -66,12 +66,13 @@
       "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs", "skills/growth/thulolab-seo/scripts/index-snapshot.mjs", "skills/growth/thulolab-seo/LIVE.md"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "the sample and its gaps are named", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "the sample and its gaps are named", "class": "CERTIFIED"},
+        {"promise": "pages of the last reading are inspected first, and a quarter is left for new ones", "class": "TESTED"},
         {"promise": "Google's state for each address", "class": "EVIDENCED"}
       ],
       "trusted": ["the URL Inspection API"],
-      "tests": ["scripts/tests/scorecard-search.test.mjs"],
-      "acceptance": {"pending": "stage 11"}
+      "tests": ["scripts/tests/scorecard-search.test.mjs", "scripts/tests/seo-scorecard-index-loss.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind scorecard --bundle <state>/reports/<run-id>"}
     },
     {
       "id": "live.index-readings",

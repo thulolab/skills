@@ -1,4 +1,6 @@
 import { gain } from "./score.mjs";
+import { memberOf as indexMember, urlIn } from "./index-watch.mjs";
+import { routeOf } from "./search.mjs";
 import { byText, digest, plural, sum } from "./util.mjs";
 
 const SHARED = ["nav", "header", "footer"];
@@ -74,6 +76,17 @@ const wrongFacts = (answers, date) => (answers?.facts ?? []).filter((f) => ["wro
   members: [`fact|${f.id}|${f.capture}`], routes: [], findings: [], known: 0, edits: null, owner: f.owner, examples: [f.capture, ...f.citations.map((c) => `${c.url} ${c.support}`)], evidenceDate: f.truth.date ?? date, rerun: ["Ask the same prompt again after the correction is live."],
 }));
 
+function lostPages({ shown, open, unread, unknown }, config, date) {
+  const { verdict, signals } = shown.answer, alarm = verdict === "investigate-site", urls = open.length ? open : unread;
+  if (!alarm && !urls.length) return [];
+  const falling = Object.entries(signals).filter(([, signal]) => signal.status === "falling").map(([name]) => name);
+  const what = open.length ? `${plural(open.length, "page")} left the index` : alarm ? `Falling past the limit: ${falling.join(", ")}` : `UNKNOWN, ${plural(unread.length, "followed page")} not read`;
+  return [{
+    id: taskId("index"), tier: 1, kind: "index-loss", unit: "search.index", title: "Google index", what, fix: alarm || open.length ? "Look for the cause in the order of INDEX-LOSS.md. Do not wait." : "Inspect them again with Search Console access. Raise search.inspect if the limit left them out.",
+    members: open.map(indexMember), routes: unique(urls.map((url) => routeOf(url, config.origins)).filter(Boolean)), findings: [], known: 0, edits: null, owner: "site owner", examples: urls.slice(0, 3).map((url) => `${url} ${shown.read?.[url] ?? "not-read"}`), evidenceDate: date, rerun: ["make scorecard"], verdict, unknown,
+  }];
+}
+
 export function exposureOf(routes, pages) {
   if (!pages?.rows || !routes.length) return null;
   const rows = unique(routes).map((r) => pages.rows[r]);
@@ -96,16 +109,16 @@ export function rank(tasks) {
   return ordered;
 }
 
-export function buildTasks({ gate, units, pub, pages, answers, config, today, date }) {
+export function buildTasks({ gate, units, pub, pages, answers, config, today, date, watch }) {
   const live = config.exceptions.filter((e) => e.expires >= today);
   const excepted = [], held = new Set(), allowed = (unit, route) => live.some((e) => e.unit === unit && e.route === route);
   const view = gate && { ...gate, findings: gate.findings.filter((f) => { const out = allowed(f.unit, f.route ?? f.where); if (out) { excepted.push(f.id); held.add(memberOf(f)); } return !out; }) };
-  const all = [...(view ? [...blockers(view, date), ...missingPages(pub, date), ...lostAddresses(pub, date), ...brokenLinks(view, date), ...redirectChains(view, date), ...batches(view, units, date), ...externals(view, date)] : []), ...wrongFacts(answers, date)];
+  const all = [...(view ? [...blockers(view, date), ...missingPages(pub, date), ...lostAddresses(pub, date), ...brokenLinks(view, date), ...redirectChains(view, date), ...batches(view, units, date), ...externals(view, date)] : []), ...wrongFacts(answers, date), ...(watch ? lostPages(watch, config, date) : [])];
   const tasks = all.map((t) => ({ ...t, critical: t.routes.some((r) => config.routes.priority.includes(r)), exposure: exposureOf(t.routes, pages), gain: gate && t.findings.length ? gain(units, t.findings) : null }));
   return { tasks: rank(tasks), excepted, held, expired: config.exceptions.filter((e) => e.expires < today) };
 }
 
-export function settle(tasks, ledger, { gate, units, answers, today, held }) {
+export function settle(tasks, ledger, { gate, units, answers, today, held, watch }) {
   const open = new Set(tasks.flatMap((t) => t.members)), out = { closed: [], superseded: [], carried: [], excepted: [], ledger: {} };
   for (const t of tasks) {
     const old = ledger?.[t.id];
@@ -115,6 +128,7 @@ export function settle(tasks, ledger, { gate, units, answers, today, held }) {
   const verdict = (member) => {
     const [unit, a] = member.split("|");
     if (held.has(member)) return "excepted";
+    if (urlIn(member)) return watch?.fateOf(urlIn(member)) ?? "carried";
     if (unit === "fact") return answers ? "superseded" : "carried";
     if (!gate) return "carried";
     if (unit === "link") return !built.has(a) ? "superseded" : "closed";
