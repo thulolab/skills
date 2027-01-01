@@ -51,7 +51,8 @@
     "dafny-verifier",
     "dafny-python-translation",
     "python-runtime",
-    "sha256"
+    "sha256",
+    "published-list"
   ],
   "properties": [
     {

@@ -15,8 +15,8 @@
 | dafny-python-translation | the generated Python does what the proved source says | planted faults in the real script, random exports |
 | python-runtime | Python 3.9 or newer runs it as written | installed-copy test on each Python found |
 | tlc-explores-all | TLC visits every state within the bounds | pinned jar with a checksum, state count pinned in the registry |
-| run-store-correspondence | `runs.mjs` orders and prunes as the proved rule does | every list of up to 4 runs compared by `prove-seo.mjs correspondence` |
-| one-writer-lock | one scorecard at a time writes for a site | the `lock` area |
+| run-store-correspondence | `runs.mjs` orders and prunes as the proved rule does | every list of up to 4 runs, named with and without milliseconds, and the 128 file names that `runs.mjs` and `history.py` have to read alike, compared by `prove-seo.mjs correspondence` |
+| one-writer-lock | one run, refresh, settlement or upgrade at a time writes for a site | the `lock` area. `budget` without `--settle` writes only its statement and takes no site lock |
 | provider-bill-inside-the-hold | a provider never bills more than the limit sent with the ask | not guaranteed: claude checks it while it works. A larger bill stops all paid asks, and the owner accepts the risk with `acceptOverrun` |
 | budget-correspondence | `budget.mjs` admits and adds up as the proved rule does | 96,644 ledgers of up to 3 asks compared by `prove-seo.mjs correspondence` |
 | sqlite-exclusive | `BEGIN EXCLUSIVE` admits one connection, and the system frees it when the process dies | eight competing processes, a paused one and a killed one in `seo-lock-recovery.test.mjs` |
@@ -28,7 +28,7 @@
 | removal-list | pages listed as removed were taken out on purpose, and either that list or the list of new pages is whole | each entry needs a date and a reason. Pages missing from both lists are seen only when the number of eligible pages moved |
 | lookup-approval | the owner really gave the yes that `approval` holds, the bill in `charged` is the real one, and one yes is not used again in the record of another folder | none. COVERAGE.md says never to write an approval for them. Inside one record a copied yes is found by its content |
 | lookup-runs-outside | the paid lookup runs in another tool, inside the limits of the quote | the row count and the bill of each source are compared with the quote afterwards |
-| build-matched | `coverage.py` reads the live build and finds each phrase as a reader would | tests with accents, other scripts, hidden, moved and unreadable pages. A page whose title, h1 or description says the phrase has to be considered |
+| build-matched | `coverage.py` reads the build and finds each phrase as a reader would | it reads the folder it is given, and nobody checks that this is the live build. Tests with accents, other scripts, hidden, moved and unreadable pages. A page whose title, h1 or description says the phrase has to be considered |
 | judged-facts | fit, served, missing, needs, the groups and the value of a promise are a person's judgement | the record names who judged and when |
 | declared-comparison | a page that compares us with others says so in `compares` | none. CONTENT.md asks for it, and the reviewer reads the page |
 | report-statements | `report_offers.py` takes each value from the right field of a certified output, and the sentence around it says what the field means | every kind is drafted from a real certified output in the tests. The proof refuses a figure, a promise or a result in the sentence itself |
@@ -52,7 +52,9 @@
 | build-adapter | `page-groups-record.ts` reads pages, translations, articles and redirects from the build as they are | tests on built sites |
 | state-adapter | the JSON and the list of released pages are read into the record the proof talks about | tests with lost, broken and older files |
 | owner-approval | the name, date and numbers in an approval are true | none |
-| git-history | nobody rewrites the record files or a baseline together with the commit that held them | `--baseline-vs` in the commit hook and on each PR |
+| git-history | nobody rewrites the record files or a baseline together with the commit that held them | `--baseline-vs` in the commit hook, which the kit installs, and on each PR, which is the site's own CI job |
+| live-list | the list given to `page-groups.ts migrate --live` holds only addresses that were live. Each one raises a frozen limit | none. Only the first adoption reads it, and `started.from` names the file |
+| published-list | nobody takes a line out of `seo/published-urls.txt` | none. With the line gone, a lost address is not reported |
 | upgrade-record | nobody edits `upgrade.json` by hand, and a site keeps it in git | a changed legacy file fails its digest, and a record that git knows and the folder lacks is refused |
 | upgrade-writer | nobody edits a record in the instant between the last check and the write | the scorecard lock, and digests read again before the first write |
 

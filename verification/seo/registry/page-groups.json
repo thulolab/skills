@@ -90,7 +90,8 @@
     "build-adapter",
     "state-adapter",
     "owner-approval",
-    "git-history"
+    "git-history",
+    "live-list"
   ],
   "properties": [
     {
@@ -120,7 +121,7 @@
     },
     {
       "id": "GRP-04",
-      "promise": "Every live page counts, translations included, in the group of the page it translates",
+      "promise": "Every live page that search engines may read and that is no article counts, translations included, in the group of the page it translates",
       "lemmas": [
         "GRP04_EveryLivePageCounts",
         "GRP04_TranslationsShareOneGroup"

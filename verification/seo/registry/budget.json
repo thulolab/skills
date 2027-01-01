@@ -58,6 +58,13 @@
         "collectClaude"
       ],
       "confirmed": "4e30b627f1d6efcdb41226ce3d3891b430d3dc574dbe3d9ee37b3fc4a2461ab5"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/spending.mjs",
+      "symbols": [
+        "budgetScorecard",
+        "statementOf"
+      ]
     }
   ],
   "syncCommit": "d6c240d",

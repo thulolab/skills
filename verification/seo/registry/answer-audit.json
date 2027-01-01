@@ -55,6 +55,13 @@
         "lostBuyers"
       ],
       "confirmed": "8a49f9d70938459795b38bcecbfc90f2cbe78027ac96ada2d62f56427712b918"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/answers-read.mjs",
+      "symbols": [
+        "review",
+        "fixesOf"
+      ]
     }
   ],
   "mutations": "mutations/answer-audit.json",

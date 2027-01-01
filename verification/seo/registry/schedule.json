@@ -47,6 +47,15 @@
         "recover"
       ],
       "confirmed": "2f564adcd9ed300878e7f71a39cf8c89f0364a016cd90bb4a0d0fdb529e37bea"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/release-dates.ts",
+      "symbols": [
+        "planDates",
+        "writeDates",
+        "withDate",
+        "withShift"
+      ]
     }
   ],
   "mutations": "mutations/schedule.json",
@@ -75,7 +84,7 @@
     },
     {
       "id": "SEO-SCH-002",
-      "promise": "No date is before tomorrow or more than ten years ahead",
+      "promise": "No date is before tomorrow, and a page that waited gets one on or after the first day asked for and less than ten years from it",
       "lemmas": [
         "SCH02_NoDateIsInThePast"
       ],

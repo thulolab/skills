@@ -33,7 +33,15 @@
     "assurance/index_loss.py",
     "assurance/reading.py"
   ],
-  "covered": [],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/index-loss.py",
+      "symbols": [
+        "render",
+        "signal"
+      ]
+    }
+  ],
   "mutations": "mutations/index-loss.json",
   "assumptions": [
     "json-adapter",
