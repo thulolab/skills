@@ -71,41 +71,6 @@ test("check-listing", async (t) => {
   });
 });
 
-test("check-answers", async (t) => {
-  const script = skill("growth/thulolab-seo/scripts/check-answers.mjs");
-  const answer = (id) => `Answer ${id}. ${"A whole answer with its reasons and sources. ".repeat(8)} https://example.com/${id}`;
-  const build = (dir) => {
-    write(join(dir, "prompts.md"), "| id | prompt | type | words | lang |\n|---|---|---|---|---|\n| p01 | best lamp app | best | category | en |\n| b01 | what is Lamp |  |  | en |\n");
-    for (const id of ["p01", "b01"]) write(join(dir, `answers/claude/${id}.md`), answer(id));
-    write(join(dir, "results.json"), { claude: {} });
-  };
-  const cases = [
-    ["accepts a whole run", () => {}, 0, /claude 2/],
-    ["catches a missing answer", (dir) => rmSync(join(dir, "answers/claude/p01.md")), 1, /p01: no answer file/],
-    ["accepts a missing answer with a reason", (dir) => { rmSync(join(dir, "answers/claude/p01.md")); write(join(dir, "answers/claude/not-run.md"), "- p01: signed out\n"); }, 0, /claude 1/],
-    ["catches a stub", (dir) => write(join(dir, "answers/claude/p01.md"), "error"), 1, /not a whole answer/],
-    ["catches one answer saved twice", (dir) => write(join(dir, "answers/claude/p01.md"), answer("b01")), 1, /same text as|is the same/],
-    ["catches a saved session token", (dir) => write(join(dir, "answers/claude/p01.md"), `${answer("p01")} Bearer ${"a".repeat(30)}`), 1, /session token/],
-    ["catches unscored answers", (dir) => rmSync(join(dir, "results.json")), 1, /score the answers first/],
-  ];
-  for (const [name, change, code, pattern] of cases) {
-    await t.test(name, async (t) => {
-      const dir = temp(t);
-      build(dir);
-      change(dir);
-      const result = await run(process.execPath, [script, dir]);
-      assert.equal(result.code, code, result.out);
-      assert.match(result.out, pattern);
-    });
-  }
-  await t.test("catches a prompt reworded since the last run", async (t) => {
-    const dir = temp(t);
-    build(dir);
-    write(join(dir, "before.md"), "| p01 | best lamp apps | best | category | en |\n");
-    assert.match((await run(process.execPath, [script, dir, "--since", join(dir, "before.md")])).out, /p01 was reworded/);
-  });
-});
-
 test("check-handback", async (t) => {
   const script = skill("engineering/thulolab-verify/scripts/check-handback.sh");
   const git = (dir, ...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { cwd: dir, encoding: "utf8", env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null" } }).trim();

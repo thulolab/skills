@@ -107,10 +107,16 @@ test("paste packs come in, unread answers stay pending, and a checked review set
 
 test("identical answers from two captures are fine, a reused capture is not", async () => {
   const h = await filled((pack) => { pack.responses.forEach((r) => { r.text = WORDS; }); });
-  const results = join(h.dir, "results.json");
-  writeFileSync(results, '{"chatgpt":1}');
+  label(h);
   const check = () => spawnSync(process.execPath, [CHECK, h.dir, "--answers", "answers-2026-12-20"], { encoding: "utf8" });
-  assert.equal(check().status, 0, check().stderr);
+  const whole = check();
+  assert.equal(whole.status, 0, whole.stderr);
+  assert.match(whole.stdout, /chatgpt, 35 unbranded: named 11\/35, recommended 6\/35/);
+  label(h, (r) => { r.checks = []; });
+  assert.match(check().stderr, /0 of 5 labels were checked/);
+  label(h, (r) => { delete r.labels[Object.keys(r.labels)[39]]; });
+  assert.match(check().stderr, /b05: has no label in review.json/);
+  label(h);
   edit(join(h.dir, "answers-2026-12-20/audit.json"), (a) => { a.captures[1].id = a.captures[0].id; });
   assert.equal(check().status, 1);
   assert.match(check().stderr, /reuses the capture/);
