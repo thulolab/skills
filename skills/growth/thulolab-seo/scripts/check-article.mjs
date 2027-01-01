@@ -218,7 +218,7 @@ if (given) {
   const person = readings("person").at(-1);
   readers = [asker, editor?.by, facts?.by, ...same.map((one) => one.by), listener?.by, person?.by].map(id).filter(Boolean);
   checkListener({ listener, staff: [...staff, ...same.map((one) => id(one.by))], textHash, heads: [...body.matchAll(/^## (.+)$/gm)].map((match) => match[1]), directory: values.readings, fail, id, words });
-  checkPerson({ person, staff: [...staff, ...same.map((one) => id(one.by))], textHash, body, directory: values.readings, fail, id, words });
+  checkPerson({ person, staff: [...staff, ...same.map((one) => id(one.by)), id(listener?.by)], textHash, body, directory: values.readings, fail, id, words });
   const names = new Set(same.map((one) => id(one.by)));
   if (names.size !== same.length) fail("visitor", "duplicate visitor on this text");
   if (names.size > 1 && new Set(same.map((one) => id(one.task?.scenario))).size < 2) fail("visitor", "every visitor came with the same situation. Give each another one");

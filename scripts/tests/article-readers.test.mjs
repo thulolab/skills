@@ -46,6 +46,10 @@ test("whoever wrote the questions judges nothing else", () => {
   caught({ readings: (all) => { all["person-1.json"].by = all["questions-1.json"].by; } }, /person: someone who has not worked on the page/);
 });
 
+test("one person cannot be both the listener and the intended reader", () => {
+  caught({ readings: (all) => { all["person-1.json"].by = ` ${all["listener-1.json"].by.toUpperCase()}`; } }, /person: someone who has not worked on the page/);
+});
+
 test("the fact reader meets one wrong context and one overstatement", () => {
   caught({ record: (one) => { delete one.planted[0].kind; } }, /facts: plant one wrong context and one overstatement/);
   caught({ record: (one) => { one.planted[1].kind = "context"; } }, /facts: plant one wrong context and one overstatement/);
