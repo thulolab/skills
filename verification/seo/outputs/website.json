@@ -30,32 +30,34 @@
     },
     {
       "id": "website.baseline",
-      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts", "entry": "baseline.json"},
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/baseline-files.ts", "entry": "export function adoptBook"},
       "writes": ["seo/baseline.json"],
       "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts", "site owner"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "known debt never grows, for any pages", "class": "UNKNOWN", "target": "PROVED"},
-        {"promise": "each entry names the page it covers", "class": "UNKNOWN", "target": "CERTIFIED"}
+        {"promise": "known debt never grows, for any pages", "class": "TESTED", "target": "PROVED"},
+        {"promise": "a new fault fails when an old one was fixed and the total stayed equal", "class": "TESTED", "target": "PROVED"},
+        {"promise": "each entry names its rule, fault and page", "class": "TESTED", "target": "CERTIFIED"}
       ],
-      "trusted": ["the owner's decision to accept debt"],
+      "trusted": ["the owner's decision to accept debt", "Git", "one message with its numbers taken out is one fault"],
+      "tests": ["scripts/tests/seo-baseline-ratchet.test.mjs"],
       "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts --baseline-vs <ref>",
-      "acceptance": {"pending": "stage 8"}
+      "acceptance": {"pending": "stage 10"}
     },
     {
       "id": "website.content-baseline",
-      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/content-state.ts", "entry": "export function writeBaseline"},
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/baseline-files.ts", "entry": "export function pruneBook"},
       "writes": ["seo/content-baseline.json"],
       "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/check-content.ts", "skills/growth/thulolab-website/assets/kit/scripts/check-site.ts"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "counts only fall", "class": "TESTED", "target": "PROVED"},
-        {"promise": "an unknown reference is refused", "class": "UNKNOWN", "target": "CERTIFIED"}
+        {"promise": "known debt and older counts only fall", "class": "TESTED", "target": "PROVED"},
+        {"promise": "an unknown reference is refused", "class": "TESTED", "target": "CERTIFIED"}
       ],
       "trusted": ["Git"],
-      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/content-state.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/site-options.test.mjs"],
+      "tests": ["scripts/tests/seo-baseline-ratchet.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/content-state.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/site-options.test.mjs"],
       "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-content.ts --baseline-vs <ref>",
-      "acceptance": {"pending": "stage 8"}
+      "acceptance": {"pending": "stage 10"}
     },
     {
       "id": "website.checklist-ids",
@@ -79,10 +81,10 @@
       "owner": "thulolab-website",
       "properties": [
         {"promise": "every rule ran on at least one page or says why", "class": "TESTED", "target": "CERTIFIED"},
-        {"promise": "a failed or crashed rule fails the gate", "class": "UNKNOWN", "target": "CERTIFIED"}
+        {"promise": "a failed or crashed rule fails the gate", "class": "TESTED", "target": "CERTIFIED"}
       ],
       "trusted": ["each rule"],
-      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/seo-runner.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/seo-gate.test.mjs", "skills/growth/thulolab-website/tests/gate-evidence.test.mjs"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/seo-runner.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/seo-gate.test.mjs", "skills/growth/thulolab-website/tests/gate-evidence.test.mjs", "scripts/tests/seo-baseline-ratchet.test.mjs"],
       "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts --with-ext",
       "acceptance": {"pending": "stage 10"}
     },
@@ -119,10 +121,10 @@
       "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts", "skills/growth/thulolab-website/assets/kit/scripts/run-tests.mjs"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "a saved pass is used only for the same inputs and checks", "class": "UNKNOWN", "target": "CERTIFIED"}
+        {"promise": "a saved pass is used only for the same inputs and checks", "class": "TESTED", "target": "CERTIFIED"}
       ],
       "trusted": ["file size and time"],
-      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/seo-runner.test.mjs"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/seo-runner.test.mjs", "scripts/tests/seo-baseline-ratchet.test.mjs"],
       "acceptance": {"pending": "stage 10"}
     },
     {

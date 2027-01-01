@@ -10,7 +10,7 @@ A checklist nobody can skip: every item is tied to a rule, a tool, a dated manua
 | `seo/checklist-ids.txt` | Snapshot of ids and texts. New items go at the end of a section, so ids never shift |
 | `scripts/lib/seo/coverage*.ts` | Maps every id to how it is held |
 | `scripts/lib/seo/rules-*.ts`, `scripts/lib/content-*.ts` | The rules ([RULES.md](RULES.md)) |
-| `seo/baseline.json`, `seo/content-baseline.json` | Known gaps: rule, page, count |
+| `seo/baseline.json`, `seo/content-baseline.json` | Known gaps: rule, fault, pages, and who adopted them |
 | `seo/attestations.json` | When each manual task was last done, from [assets/attestations.json](assets/attestations.json) |
 | `seo/published-urls.txt`, `seo/retired-urls.json` | Every URL ever published, and where retired ones redirect |
 | `seo/page-groups.json`, `seo/released-pages.txt` | Each group of pages with its folders and approvals, and every page it ever released ([PUBLISHING.md](PUBLISHING.md#a-new-group-of-pages)) |
@@ -29,12 +29,18 @@ Each item maps to one or more of:
 
 ## Baseline
 
-The baseline lets an old site adopt the gate without fixing everything first. It only shrinks.
+The baseline lets an old site adopt the gate without fixing everything first. It only shrinks. Each entry is one fault on one page: the rule, its version, the page and the message with its numbers taken out.
 
-- `--write-baseline` runs once, at adoption.
-- More failures than the baseline allows is an error. Fewer is also an error until `--prune-baseline` lowers the count (on the checker that printed the message), so a fix cannot quietly come undone.
-- `--baseline-vs <ref>` fails when any count grew, or when the record of released pages lost a line or an approval. It runs in the commit hook and on every PR.
+- `node scripts/check-seo.ts --write-baseline --by "<name>"` runs once, at adoption, and so does `check-content.ts --write-baseline --by "<name>"`. A second run is refused. A rule the kit added or changed later can be adopted once more the same way, and only that rule opens.
+- A new fault fails even when another was fixed and the total stayed equal. So does the same fault on another page, and one more of it on the same page. A changed number in a known message is not new.
+- A fixed fault is an error until `--prune-baseline` takes it out (on the checker that printed the message), so a fix cannot quietly come undone. Pages waiting for their date keep their entries.
+- `--baseline-vs <ref>` fails when the file gained anything, lost an adoption or is gone, when git does not have `<ref>`, or when the record of released pages lost a line or an approval. It runs in the commit hook and on every PR. A CI checkout has to fetch the base branch.
+- A rule that crashed is never recorded or excused. A partial or crashed run cannot write or prune.
 - Manual tasks and `site.page-groups` never enter the baseline.
+
+A file from an older kit names no faults (`"*"` or a list of pages under a message with holes in it), so `seo/baseline.json` in that form allows nothing. Commit it, build, and run the write command: it keeps only what the older file allowed. An older `seo/content-baseline.json` still works as counts until it is written again. In the commit hook the file on disk is compared, not the staged one; the PR check reads the commit.
+
+The dash rule gives one message for a whole page, so one dash swapped for another is not seen. `check-schema.ts` compares counts.
 
 ## Manual tasks
 
@@ -89,7 +95,7 @@ Trust it on two conditions:
 
 ## Useful flags
 
-`--staged`, `--base <ref>`, `--rule <id>` (one rule while fixing), `--no-baseline` (the true state), `--write-urls` (record newly published URLs), `--write-ids` (after adding checklist items), `--json`, `--timing`.
+`--staged`, `--base <ref>`, `--rule <id>` (one rule while fixing; the last line then says `partial`, which is not a release verdict), `--no-baseline` (the true state), `--write-urls` (record newly published URLs), `--write-ids` (after adding checklist items), `--json`, `--timing`.
 
 ## Adding a rule
 

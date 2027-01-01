@@ -60,12 +60,12 @@ test("--base and --staged accept a change with nothing in the website", { skip: 
   assert.equal(none.status, 0, none.stdout + none.stderr);
 });
 
-test("the baseline names only rules that exist, kinds with places or *, and never a manual task", () => {
+test("the baseline names only rules that exist and the pages each fault is on, and never a manual task", () => {
   const baseline = JSON.parse(readFileSync(repo + "seo/baseline.json", "utf8"));
   const ids = new Set([...PAGE_RULES, ...SITE_RULES, ...PDF_RULES, ...SOURCE_RULES].map((r) => r.id));
-  for (const [id, kinds] of Object.entries(baseline)) {
+  for (const [id, faults] of Object.entries(baseline).filter(([key]) => key !== "_adopted")) {
     assert.ok(ids.has(id), id + " is not a rule");
-    for (const v of Object.values(kinds)) assert.ok(v === "*" || (Array.isArray(v) && v.length), id + " has an empty or odd entry");
+    for (const pages of Object.values(faults)) assert.ok(Array.isArray(pages) && pages.length && pages.every((page) => typeof page === "string"), id + " has an empty or odd entry");
   }
 });
 
@@ -73,14 +73,14 @@ test("the diff run selects everything for a shared file and only the page for a 
   const { scopeOf } = await import("../../scripts/lib/seo/scope.ts");
   const c = { docs: new Map([["/a/", { html: "" }], ["/guides/", { html: '<a href="/a/">A</a>' }], ["/support/", { html: "" }]]), pdfs: [], root: "/r", pages: new Map() };
   const sources = [{ path: "content/a.md", lang: "en", meta: { path: "/a/" }, url: "/a/" }];
-  assert.deepEqual([...scopeOf(["website/content/a.md"], sources, c).pages].sort(), ["/a/", "/guides/"]);
-  const shared = scopeOf(["website/site/layouts/Base.astro"], sources, c);
+  assert.deepEqual([...scopeOf(["content/a.md"], sources, c).pages].sort(), ["/a/", "/guides/"]);
+  const shared = scopeOf(["site/layouts/Base.astro"], sources, c);
   assert.ok(shared.all && shared.pages.size === 3 && shared.sources.size === 1);
-  assert.ok(scopeOf(["website/integrations/sitemap.ts"], sources, c).all);
-  assert.ok(scopeOf(["website/wrangler.jsonc"], sources, c).all);
-  assert.ok(scopeOf(["website/seo/baseline.json"], sources, c).all);
-  assert.ok(!scopeOf(["website/tests/x.test.mjs", "docs/y.md"], sources, c).all);
-  assert.deepEqual([...scopeOf(["website/public/printables/a.pdf"], sources, c).pdfs], ["/printables/a.pdf"]);
+  assert.ok(scopeOf(["integrations/sitemap.ts"], sources, c).all);
+  assert.ok(scopeOf(["wrangler.jsonc"], sources, c).all);
+  assert.ok(scopeOf(["seo/baseline.json"], sources, c).all);
+  assert.ok(!scopeOf(["tests/x.test.mjs", "docs/y.md"], sources, c).all);
+  assert.deepEqual([...scopeOf(["public/printables/a.pdf"], sources, c).pdfs], ["/printables/a.pdf"]);
 });
 
 test("a baseline kind ignores page-specific numbers, quotes, paths and tags but not the wording", async () => {

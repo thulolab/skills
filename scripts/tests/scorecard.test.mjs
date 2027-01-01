@@ -144,11 +144,11 @@ test("an external check that crashes leaves the report partial", () => {
   assert.equal(s.go("run", "--strict").status, 1);
 });
 
-test("baselines stay as they were, and wildcard debt still counts against the score", () => {
+test("baselines stay as they were, and known debt still counts against the score", () => {
   const s = site([HOME, { ...A, description: "short" }, { ...B, description: "short" }]);
   const found = s.go("run", "--json").json, before = found.categories.content.value;
-  const kind = found.tasks.find((t) => t.unit === "meta.description").fix;
-  put(s.site, "seo/baseline.json", JSON.stringify({ "meta.description": { [kind]: "*" } }));
+  const fault = found.tasks.find((t) => t.unit === "meta.description").fix;
+  put(s.site, "seo/baseline.json", JSON.stringify({ _adopted: [{ by: "the owner", on: "2026-12-01", rules: { "meta.description": 1 } }], "meta.description": { [fault]: [A.url, B.url] } }));
   const text = readFileSync(join(s.site, "seo/baseline.json"), "utf8"), out = s.go("run", "--json").json;
   assert.equal(out.categories.content.value, before);
   assert.equal(out.categories.content.units.find((u) => u.unit === "meta.description").known, 2);

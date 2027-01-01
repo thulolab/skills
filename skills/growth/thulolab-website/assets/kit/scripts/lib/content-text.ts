@@ -67,15 +67,10 @@ export function loadSources(root = ROOT, staged: Record<string, string> = {}): S
   return articleFiles(root).map(({ file, rel, lang }) => parse(rel, staged[rel] ?? readFileSync(file, "utf8").replace(/\r\n?/g, "\n"), lang));
 }
 
-export function stagedTexts(repo: string): Record<string, string> {
-  const names = execFileSync("git", ["diff", "--cached", "--name-only", "--diff-filter=AM", "-z", "--", "website/" + CONFIG.paths.content], { cwd: repo, encoding: "utf8" }).split("\0");
-  const texts: Record<string, string> = {};
-  for (const name of names.filter(Boolean)) {
-    if (!name.endsWith(".md")) continue;
-    const shown = execFileSync("git", ["show", ":" + name], { cwd: repo, encoding: "utf8" });
-    texts[name.replace(/^website\//, "")] = shown;
-  }
-  return texts;
+export function stagedTexts(): Record<string, string> {
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8" });
+  const names = git("diff", "--cached", "--name-only", "--relative", "--diff-filter=AM", "-z", "--", CONFIG.paths.content).split("\0");
+  return Object.fromEntries(names.filter((name) => name.endsWith(".md")).map((name) => [name, git("show", ":./" + name)]));
 }
 
 export function fold(text: string): string {

@@ -208,7 +208,7 @@ test("a lost, broken or shortened record refuses, and starting again is refused 
 test("a baseline cannot excuse a group that is too large", () => {
   const made = full();
   add(made, urls("/guides/", 10, 20));
-  ok(run(made, "scripts/check-seo.ts", "--write-baseline"));
+  ok(run(made, "scripts/check-seo.ts", "--write-baseline", "--by", "the owner"));
   assert.doesNotMatch(read(made, "seo/baseline.json"), /page-groups/);
   put(made, "seo/baseline.json", JSON.stringify({ "site.page-groups": { "": "*", "guides": "*" } }));
   refused(rule(made), /would have 20 pages/);

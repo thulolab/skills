@@ -105,10 +105,10 @@ test("a heading written as HTML counts for heading levels", async () => {
 });
 
 test("writing a baseline keeps the rules another checker owns", async () => {
-  const { writeBaseline, readJson } = await import("../../scripts/lib/content-state.ts");
-  const path = join(folder({ "b.json": "{}" }), "b.json");
-  writeBaseline(path, [["md.depth", "a.md", "m"]], { "copy.dashes": { "/x/": 2 } });
-  assert.deepEqual(readJson(path, {}), { "copy.dashes": { "/x/": 2 }, "md.depth": { "a.md": 1 } });
+  const { adopt } = await import("../../scripts/lib/baseline.ts");
+  const before = { adopted: { "md.old": 1 }, open: [], places: { "copy.dashes": { "/x/": 2 } } };
+  const run = { complete: true, crashed: false, held: [], found: { "md.depth": { "a.md": ["m"] } } };
+  assert.deepEqual(JSON.parse(JSON.stringify(adopt(before, { "md.depth": 1 }, run).places)), { "copy.dashes": { "/x/": 2 }, "md.depth": { "a.md": ["m"] } });
 });
 
 test("the dash rule skips a quoted verse and still reads its citation and the page around it", async () => {

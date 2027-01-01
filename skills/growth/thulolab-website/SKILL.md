@@ -22,14 +22,14 @@ Match a distinctive sentence at the supplied URL to the editable source. A previ
 1. Have a git checkout with `website/package.json` for the Astro site, and `thulolab-seo` installed beside this skill: install seeds `seo/attestations.json` and `seo/checklist/` from it when they are missing.
 2. Run `node <this skill>/scripts/install.mjs website` from the repo root. With no `site.config.json` it writes the example and exits 1. Fill every key from [CONFIG.md](CONFIG.md), then run it again.
 3. Act on every line it prints. It copies the kit and hooks, seeds what is missing under `seo/`, `tools/data/` and `wrangler.jsonc` (its `seeded` line lists each file), sets the package scripts, writes `kit.lock.json` and points `core.hooksPath` at `.githooks`. Site files outside the kit stay as they are.
-4. On a site that already has failures, adopt the baseline (`thulolab-seo`, GATE.md, Baseline). With articles waiting for a date, write it from a build with `<envPrefix>_TODAY` set to the day `scripts/last-release.ts` prints, so their known gaps are in it too.
+4. On a site that already has failures, adopt the baseline once, with the name of the person who accepts the known gaps (`thulolab-seo`, GATE.md, Baseline). With articles waiting for a date, write it from a build with `<envPrefix>_TODAY` set to the day `scripts/last-release.ts` prints, so their known gaps are in it too.
 5. Wire the deploy and the shared cron: [DEPLOY.md](DEPLOY.md).
 
 Done when all hold: `install.mjs --check website` prints PASS, `git config core.hooksPath` prints `.githooks`, `bun run verify` exits 0 and names page counts above zero, and `kit.lock.json` is committed with the kit files.
 
 ## Upgrade a site
 
-Run `install.mjs website` from the newer pack. When it says the site has no count of its released pages, build, run `node scripts/page-groups.ts migrate --dry-run`, read the folders of each group, run it again without `--dry-run` and commit both files (`thulolab-seo`, PUBLISHING.md). Then run `bun run verify`. Each `stale:` line names a kit or hook file the kit dropped; the lock keeps naming it on every run until it is gone. List them for the owner and delete them on a yes. Done when `--check` prints PASS, no `stale:` line is left and verify exits 0.
+Run `install.mjs website` from the newer pack. When it says the site has no count of its released pages, build, run `node scripts/page-groups.ts migrate --dry-run`, read the folders of each group, run it again without `--dry-run` and commit both files (`thulolab-seo`, PUBLISHING.md). When the gate says `seo/baseline.json` holds the older form, ask who accepts the known gaps and rewrite it once (`thulolab-seo`, GATE.md, Baseline). Then run `bun run verify`. Each `stale:` line names a kit or hook file the kit dropped; the lock keeps naming it on every run until it is gone. List them for the owner and delete them on a yes. Done when `--check` prints PASS, no `stale:` line is left and verify exits 0.
 
 ## Site scorecard
 
@@ -47,7 +47,7 @@ A site commit that edits a kit file fails at pre-commit (`scripts/check-kit.mjs`
 
 1. Edit under `assets/kit/` in thulolab/skills. Add a test in `assets/kit/tests/kit/` that plants the fault. Kit tests run against `tests/kit/site.config.json`, so they hold for any site.
 2. Install from your skills worktree onto one site and run its `bun run verify`.
-3. Keep message wording stable. Baselines key on the message (`kindOf` in `scripts/lib/seo/kind.ts`), so a reworded message turns every known gap into a new error on every site. Wording that must differ per site goes in `messages` in `site.config.json`.
+3. Keep message wording stable. Baselines key on the message with its numbers taken out (`faultOf` in `scripts/lib/baseline.ts`), so a reworded message turns every known gap into a new error on every site. When a rule starts to judge differently, raise its `version` in `scripts/lib/seo/units.ts`: its known gaps then count again until a person adopts them. Wording that must differ per site goes in `messages` in `site.config.json`.
 4. Run `node --test skills/growth/thulolab-website/tests/*.test.mjs` and open the PR. After it merges, reinstall on every site in thulolab-cron's `sites.js` ([DEPLOY.md](DEPLOY.md)).
 
 Done when the kit test fails on the old code and passes on the new, and every site in `sites.js` is reinstalled and prints PASS on `--check`.

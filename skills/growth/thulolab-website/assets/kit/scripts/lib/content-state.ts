@@ -1,40 +1,19 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { faultOf, foundIn, without, type Allowed, type Table } from "./baseline.ts";
 import { MANUAL_GROUPS as SEO_MANUAL_GROUPS } from "./seo/coverage.ts";
 import type { Pair } from "./content-types.ts";
 
+const FILE = "seo/content-baseline.json";
 export const MANUAL_GROUPS: Record<string, [number, string]> = Object.fromEntries(Object.entries(SEO_MANUAL_GROUPS).map(([name, g]) => [name, [g.days, g.what]]));
 
-export type Baseline = Record<string, Record<string, number>>;
-type Finding = [rule: string, where: string, message: string];
+export type Baseline = Table<Allowed>;
+export type Finding = [rule: string, where: string, message: string];
 
 export function readJson<T>(path: string, fallback: T): T {
   return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) as T : fallback;
 }
 
-export function serialize(baseline: Baseline): string {
-  const lines = ["{"];
-  const rules = Object.keys(baseline).sort();
-  rules.forEach((rule, i) => {
-    lines.push(" " + JSON.stringify(rule) + ": {");
-    const places = Object.keys(baseline[rule]).sort();
-    places.forEach((place, j) => {
-      lines.push("  " + JSON.stringify(place) + ": " + baseline[rule][place] + (j < places.length - 1 ? "," : ""));
-    });
-    lines.push(" }" + (i < rules.length - 1 ? "," : ""));
-  });
-  lines.push("}");
-  return lines.join("\n") + "\n";
-}
-
-export function counts(findings: Finding[]): Baseline {
-  const table: Baseline = {};
-  for (const [rule, where] of findings) {
-    table[rule] ??= {};
-    table[rule][where] = (table[rule][where] ?? 0) + 1;
-  }
-  return table;
-}
+export const tableOf = (findings: Finding[]): Table<string[]> => foundIn(findings.map(([rule, where, message]) => ({ rule, where, message })));
 
 export function judge(findings: Finding[], baseline: Baseline, ran: Set<string> | string[], scope: Set<string> | null = null, held: Set<string> = new Set()) {
   const ranSet = ran instanceof Set ? ran : new Set(ran);
@@ -52,7 +31,15 @@ export function judge(findings: Finding[], baseline: Baseline, ran: Set<string> 
     if (scope && !scope.has(where)) continue;
     const messages = grouped.get(key)!;
     const allowed = baseline[rule]?.[where] ?? 0;
-    if (messages.length > allowed) {
+    if (typeof allowed !== "number") {
+      const added = without(messages.map(faultOf), allowed);
+      for (const message of messages) {
+        const i = added.indexOf(faultOf(message));
+        if (i === -1) { tolerated++; continue; }
+        added.splice(i, 1);
+        errors.push([rule, where, message]);
+      }
+    } else if (messages.length > allowed) {
       const note = allowed ? " (" + messages.length + " found, the baseline allows " + allowed + ")" : "";
       messages.forEach((message, i) => errors.push([rule, where, message + (i === 0 ? note : "")]));
     } else {
@@ -64,53 +51,16 @@ export function judge(findings: Finding[], baseline: Baseline, ran: Set<string> 
     for (const where of Object.keys(baseline[rule]).sort()) {
       if (held.has(where) || (scope && !scope.has(where))) continue;
       const allowed = baseline[rule][where];
-      const actual = grouped.get(rule + "\0" + where)?.length ?? 0;
-      if (actual < allowed) stale.push([rule, "seo/baseline.json", where + " fails " + rule + " " + actual + " time(s), the baseline allows " + allowed + ". Lower it with --prune-baseline; the file only shrinks."]);
+      const messages = grouped.get(rule + "\0" + where) ?? [];
+      if (typeof allowed !== "number") {
+        for (const fault of without(allowed, messages.map(faultOf))) stale.push([rule, FILE, where + ' no longer fails "' + fault + '". Delete it with --prune-baseline; the file only shrinks.']);
+        continue;
+      }
+      const actual = messages.length;
+      if (actual < allowed) stale.push([rule, FILE, where + " fails " + rule + " " + actual + " time(s), the baseline allows " + allowed + ". Lower it with --prune-baseline; the file only shrinks."]);
     }
   }
   return { errors, stale, tolerated };
-}
-
-export function writeBaseline(path: string, findings: Finding[], elsewhere: Baseline = {}): number {
-  const table = counts(findings);
-  writeFileSync(path, serialize({ ...elsewhere, ...table }));
-  return Object.values(table).reduce((sum, places) => sum + Object.values(places).reduce((a, b) => a + b, 0), 0);
-}
-
-export function pruneBaseline(path: string, baseline: Baseline, findings: Finding[], elsewhere: Baseline = {}, held: Set<string> = new Set()): number {
-  const table = counts(findings);
-  const pruned: Baseline = { ...elsewhere };
-  for (const [rule, places] of Object.entries(baseline)) {
-    if (rule in elsewhere) continue;
-    for (const [where, allowed] of Object.entries(places)) {
-      const actual = held.has(where) ? allowed : Math.min(allowed, table[rule]?.[where] ?? 0);
-      if (actual) {
-        pruned[rule] ??= {};
-        pruned[rule][where] = actual;
-      }
-    }
-  }
-  writeFileSync(path, serialize(pruned));
-  const total = (b: Baseline) => Object.values(b).reduce((sum, places) => sum + Object.values(places).reduce((a, b) => a + b, 0), 0);
-  return total(baseline) - total(pruned);
-}
-
-export function baselineGrowth(repo: string, ref: string, current: Baseline, file = "website/seo/baseline.json"): string[] {
-  let stdout = "";
-  try {
-    stdout = execFileSync("git", ["show", ref + ":" + file], { cwd: repo, encoding: "utf8" });
-  } catch {
-    return [];
-  }
-  const before = JSON.parse(stdout) as Baseline;
-  const grown: string[] = [];
-  for (const [rule, places] of Object.entries(current)) {
-    for (const [where, allowed] of Object.entries(places)) {
-      const old = before[rule]?.[where] ?? 0;
-      if (allowed > old) grown.push(rule + " " + where + " " + old + " -> " + allowed);
-    }
-  }
-  return grown;
 }
 
 function isoOf(value: unknown): string {

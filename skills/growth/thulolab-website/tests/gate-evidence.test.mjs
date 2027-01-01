@@ -48,11 +48,10 @@ test("two identical faults on one page keep two ids and one failed page", () => 
   assert.equal(json.evidence.graph.broken.filter((e) => e.target === "/gone/").length, 2);
 });
 
-test("wildcard baseline debt is still a failure in the evidence, marked tolerated", () => {
+test("baseline debt is still a failure in the evidence, marked tolerated", () => {
   const pages = [HOME, { ...A, description: "short" }, B];
-  const first = gate(makeSite(pages).site).json;
-  const { kind, rule } = first.evidence.findings.find((f) => f.unit === "meta.description");
-  const { site } = makeSite(pages, { baseline: { [rule]: { [kind]: "*" } } });
+  const { site } = makeSite(pages), rule = "meta.description";
+  assert.equal(gate(site, "--write-baseline", "--by", "the owner").status, 0);
   const before = readFileSync(join(site, "seo/baseline.json"), "utf8");
   const { json } = gate(site);
   assert.ok(!json.failing.some((f) => f.rule === rule));

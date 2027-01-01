@@ -10,7 +10,8 @@ import { htmlFile, loadDocs, indexable, type Doc } from "./lib/content-doc.ts";
 import { discoveryErrors, headErrors, headerErrors, idErrors, linkErrors, manifestErrors, srcsetErrors } from "./lib/site-rules.ts";
 import { definedClasses, htmlClasses, scriptClasses, scriptStyleErrors, sourceErrors, stylesheetErrors, unknownClasses, unsetDataVariantErrors } from "./lib/style-rules.ts";
 import { builtRoot } from "./lib/site-checks.ts";
-import { judge, pruneBaseline, readJson, type Baseline } from "./lib/content-state.ts";
+import { pruneBook, readBook } from "./lib/baseline-files.ts";
+import { judge, tableOf } from "./lib/content-state.ts";
 import { dashErrors } from "./lib/site-copy.ts";
 import { sitemapImages } from "../site/lib/sitemap-images.ts";
 import { pathToFileURL } from "node:url";
@@ -129,11 +130,10 @@ function styleErrors(root: string): string[] {
   return errors;
 }
 
+const BOOK = "seo/content-baseline.json";
+
 export function pruneSiteBaseline(path: string, dashes: [string, string, string][], held: Set<string>): number {
-  const baseline = readJson<Baseline>(path, {});
-  if (!baseline["copy.dashes"]) return 0;
-  const { "copy.dashes": _own, ...elsewhere } = baseline;
-  return pruneBaseline(path, baseline, dashes, elsewhere, held);
+  return pruneBook({ path, file: BOOK, versions: { "copy.dashes": 1 }, run: { complete: true, crashed: false, found: tableOf(dashes), held: [...held] } }).removed;
 }
 
 function main(): number {
@@ -248,9 +248,9 @@ function main(): number {
     if (!/^Allow:\s*\/\s*$/m.test(robots)) problems.push("robots.txt does not allow crawling.");
     if (!robots.includes("Sitemap: " + ORIGIN + "/sitemap.xml")) problems.push("robots.txt does not point at the sitemap.");
   }
-  const baselineFile = join(ROOT, "seo/content-baseline.json");
-  if (values["prune-baseline"]) console.log("pruned seo/content-baseline.json: " + pruneSiteBaseline(baselineFile, dashes, new Set(heldPaths)) + " violations removed");
-  const recorded = judge(dashes, readJson<Baseline>(baselineFile, {}), new Set(["copy.dashes"]), null, new Set(heldPaths));
+  const baselineFile = join(ROOT, BOOK);
+  if (values["prune-baseline"]) console.log("pruned " + BOOK + ": " + pruneSiteBaseline(baselineFile, dashes, new Set(heldPaths)) + " violations removed");
+  const recorded = judge(dashes, readBook(baselineFile, BOOK).debt.places, new Set(["copy.dashes"]), null, new Set(heldPaths));
   problems.push(...[...recorded.errors, ...recorded.stale].map(([, , message]) => message));
   problems.push(...styleErrors(root));
   problems.push(...headerErrors(root));

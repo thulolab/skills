@@ -1,15 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readChecklist } from "../../scripts/lib/seo/checklist.ts";
 import { ROOT } from "./content-helpers.mjs";
 import { checkContent, RULE_IDS } from "../../scripts/check-content.ts";
 import { checklistItems, coverageProblems } from "../../scripts/lib/content-coverage.ts";
+import { prune } from "../../scripts/lib/baseline.ts";
 import * as state from "../../scripts/lib/content-state.ts";
 
+const plain = (value) => JSON.parse(JSON.stringify(value));
 const F = [["md.depth", "content/a.md", "a: thin"], ["md.depth", "content/a.md", "a: thin again"], ["md.faq", "content/b.md", "b: faq"]];
 
 test("judge: nothing recorded means every finding is an error", () => {
@@ -45,36 +44,20 @@ test("judge: scope limits the judgement to changed files", () => {
   assert.deepEqual(errors.map((e) => e[1]), ["content/b.md"]);
 });
 
-test("files: write, prune and growth", () => {
-  const tmp = mkdtempSync(join(tmpdir(), "kit-baseline-"));
-  const path = join(tmp, "baseline.json");
-  assert.equal(state.writeBaseline(path, F), 3);
-  const baseline = JSON.parse(readFileSync(path, "utf8"));
-  assert.deepEqual(baseline, { "md.depth": { "content/a.md": 2 }, "md.faq": { "content/b.md": 1 } });
-  assert.equal(state.pruneBaseline(path, baseline, F.slice(0, 1)), 2);
-  assert.deepEqual(JSON.parse(readFileSync(path, "utf8")), { "md.depth": { "content/a.md": 1 } });
+test("judge: a recorded fault is tolerated and another one in its place is not", () => {
+  const baseline = { "md.depth": { "content/a.md": ["a: thin", "a: gone"] } };
+  const { errors, stale, tolerated } = state.judge(F.slice(0, 2), baseline, new Set(["md.depth"]));
+  assert.deepEqual(errors, [F[1]]);
+  assert.equal(tolerated, 1);
+  assert.match(stale[0][2], /no longer fails "a: gone"/);
 });
 
 test("a gap recorded for an article still waiting for its date is neither stale nor pruned", () => {
   const baseline = { "jsonld.faq": { "/held/": 1, "/live/": 1 } };
   const held = new Set(["/held/"]);
   assert.deepEqual(state.judge([], baseline, new Set(["jsonld.faq"]), null, held).stale.map((s) => s[2].split(" ")[0]), ["/live/"]);
-  const path = join(mkdtempSync(join(tmpdir(), "kit-held-")), "baseline.json");
-  assert.equal(state.pruneBaseline(path, baseline, [], {}, held), 1);
-  assert.deepEqual(JSON.parse(readFileSync(path, "utf8")), { "jsonld.faq": { "/held/": 1 } });
-});
-
-test("files: growth against a ref", () => {
-  const repo = mkdtempSync(join(tmpdir(), "kit-growth-"));
-  const run = (...args) => execFileSync(args[0], args.slice(1), { cwd: repo, stdio: "pipe" });
-  run("git", "init", "-q");
-  mkdirSync(join(repo, "website", "seo"), { recursive: true });
-  writeFileSync(join(repo, "website", "seo", "baseline.json"), '{"md.depth": {"content/a.md": 1}}');
-  run("git", "add", ".");
-  run("git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base");
-  const grown = state.baselineGrowth(repo, "HEAD", { "md.depth": { "content/a.md": 2, "content/c.md": 1 } });
-  assert.equal(grown.length, 2);
-  assert.deepEqual(state.baselineGrowth(repo, "HEAD", { "md.depth": { "content/a.md": 1 } }), []);
+  const run = { complete: true, crashed: false, found: {}, held: [...held] };
+  assert.deepEqual(plain(prune({ adopted: {}, open: [], places: baseline }, { "jsonld.faq": 1 }, run).places), { "jsonld.faq": { "/held/": 1 } });
 });
 
 test("manual: unrecorded tasks warn in grace and fail after", () => {

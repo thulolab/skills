@@ -11,9 +11,7 @@ const NEUTRAL = /^(tests\/|README|docs\/|\.logs\/|\.gitignore$|research\/|seo\/(
 export function scopeOf(changed: string[], sources: Source[], c: SiteCtx): Scope {
   const scope: Scope = { all: false, pages: new Set(), pdfs: new Set(), sources: new Set() };
   const addPagesLinking = (url: string) => { for (const [u, d] of c.docs) if (d.html.includes(url)) scope.pages.add(u); };
-  for (const raw of changed) {
-    if (!raw.startsWith("website/") && !/^(content|site|src|tools|scripts|seo|public|integrations)\//.test(raw)) continue;
-    const p = raw.replace(/^website\//, "");
+  for (const p of changed) {
     if (NEUTRAL.test(p)) continue;
     if (p.endsWith(".md") && p.startsWith("content/")) {
       scope.sources.add(p);

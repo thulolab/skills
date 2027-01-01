@@ -9,6 +9,7 @@ import { listArticles, isOut, today } from "../site/lib/release.ts";
 import { builtRoot } from "./lib/site-checks.ts";
 import { htmlFile, loadDocs, indexable } from "./lib/content-doc.ts";
 import { checkPage } from "./lib/schema-checks.ts";
+import { readBook } from "./lib/baseline-files.ts";
 
 function main(): number {
   const { values } = parseArgs({ options: { root: { type: "string" }, "no-baseline": { type: "boolean" } } });
@@ -28,8 +29,7 @@ function main(): number {
     const raw = readFileSync(htmlFile(root, url), "utf8");
     rawProblems.push(...checkPage(doc, raw, root, docs, day, articlePages));
   }
-  const baselineFile = join(ROOT, "seo", "content-baseline.json");
-  const baseline: Record<string, Record<string, number>> = existsSync(baselineFile) ? JSON.parse(readFileSync(baselineFile, "utf8")) : {};
+  const { places } = readBook(join(ROOT, "seo/content-baseline.json"), "seo/content-baseline.json").debt;
   const budget = new Map<string, number>();
   const ruleFor = (message: string): [string, string] | null => {
     const where = message.slice(0, message.indexOf(": "));
@@ -43,7 +43,8 @@ function main(): number {
     const known = values["no-baseline"] ? null : ruleFor(message);
     if (known) {
       const key = known[0] + "\t" + known[1];
-      if (!budget.has(key)) budget.set(key, baseline[known[0]]?.[known[1]] ?? 0);
+      const allowed = places[known[0]]?.[known[1]] ?? 0;
+      if (!budget.has(key)) budget.set(key, typeof allowed === "number" ? allowed : allowed.length);
       const left = budget.get(key)!;
       if (left > 0) { budget.set(key, left - 1); continue; }
     }
