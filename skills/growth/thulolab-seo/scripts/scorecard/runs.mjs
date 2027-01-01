@@ -1,11 +1,13 @@
-import { chmodSync, readdirSync, readFileSync, unlinkSync } from "node:fs";
-import { join } from "node:path";
+import { createHash } from "node:crypto";
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync } from "node:fs";
+import { basename, join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { byText, digest, InvalidData, stable, UsageError, writeWhole } from "./util.mjs";
 
 const RUN = /^\d{8}T\d{6}(?:\d{3})?Z-[0-9a-f]{6}$/;
 const FILE = /^(?:(\d{9})-)?(\d{8}T\d{6}(?:\d{3})?Z-[0-9a-f]{6})\.json\.gz$/;
 const LAST_PLACE = 999999999;
+const AWAY = "damaged";
 const secondOf = (run) => run.slice(0, 15);
 
 export const newRunId = (now, seed) => `${now.replace(/[-:.]/g, "")}-${digest(seed, 6)}`;
@@ -43,7 +45,8 @@ export const stillExpected = ({ missing, expected, before, removed }) => [...new
 export function recalled(store) {
   const named = (list) => Array.isArray(list) && list.every((file) => typeof file === "string" && FILE.test(file));
   if (![store?.missing, store?.expected, store?.before].every(named) || !Array.isArray(store.removed)) return null;
-  return Number.isInteger(store.top) && store.top >= 0 && store.top <= LAST_PLACE ? { missing: stillExpected(store), floor: store.top } : null;
+  const digests = Object.fromEntries(Object.entries(Object(store.digests)).filter(([file, held]) => FILE.test(file) && typeof held === "string"));
+  return Number.isInteger(store.top) && store.top >= 0 && store.top <= LAST_PLACE ? { missing: stillExpected(store), floor: store.top, digests } : null;
 }
 
 export function storedRuns(state) {
@@ -73,6 +76,27 @@ function open(state, entry, read = readRunFile) {
   if (digest(stored.snapshot) !== stored.digest || stored.snapshot.run !== entry.run) throw new InvalidData(`run ${entry.run} was changed after it was stored`);
   return stored.snapshot;
 }
+
+const opens = (state, entry) => { try { return Boolean(open(state, entry)); } catch { return false; } };
+const bytesOf = (state, { file }) => { try { return createHash("sha256").update(readFileSync(join(state, "runs", file))).digest("hex"); } catch { return null; } };
+
+export const untouched = (recorded, found) => typeof recorded === "string" && recorded === found;
+export const keptDigests = (was, fresh, files) => Object.fromEntries(files.filter((file) => was[file] ?? fresh[file]).map((file) => [file, was[file] ?? fresh[file]]));
+export const freshDigests = (state, list, was) => Object.fromEntries(list.filter((e) => !was[e.file] && opens(state, e)).map((e) => [e.file, bytesOf(state, e)]));
+export const openRuns = (state, list) => list.filter((e) => opens(state, e));
+
+export function changedRuns(state, was = {}) {
+  const list = storedRuns(state), recorded = { ...freshDigests(state, list, was), ...was };
+  return list.filter((e) => !untouched(recorded[e.file], bytesOf(state, e))).map((e) => e.file);
+}
+
+export function setAside(state, files, stamp) {
+  const folder = join(state, AWAY, stamp);
+  if (files.length) mkdirSync(folder, { recursive: true, mode: 0o700 });
+  for (const file of files) renameSync(join(state, "runs", file), join(folder, file));
+  return folder;
+}
+export const runsAside = (state) => (existsSync(join(state, AWAY)) ? readdirSync(join(state, AWAY), { recursive: true }).map((path) => basename(path)).filter((file) => FILE.test(file)) : []);
 
 export const sealRun = (snapshot) => gzipSync(stable({ digest: digest(snapshot), snapshot }));
 

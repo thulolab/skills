@@ -4,17 +4,17 @@
   "specification": {
     "id": "SEO-RUN",
     "version": 4,
-    "digest": "4dd1925efbc8e029cabcc36714701e3fb67f463e12a03fb55990594de4dbe972"
+    "digest": "155ac6a04bfc0d860ca4c429b053adcb4e0940b07ec6f0a69e6e4f6f3517827f"
   },
-  "policyDigest": "beb6d0c6c09478f8b098105f464166ba720e2be737df03ded9b089a34f7f583f",
+  "policyDigest": "77c78d969f27505015c9da81078efe5c5cae1317f49a54cee79cd4eabfc352a4",
   "checker": {
     "version": "1.0.0",
-    "digest": "2ab12993fbbeee67b151128de50bb9bff26eef68cc675d17f7a65d9181bc1755",
+    "digest": "51305ea86bd2e854816797fd7e3ecc4ddf7eef9dea1075f281b293dea5b67e17",
     "files": {
       "assurance/bundles.mjs": "003801c1fdd88a22622f45316824bdd91df14752b6bda229c13ae278a303ae65",
-      "assurance/history.py": "1aa520bfd511dc91c8551afdb4652c0fd3f3194f2777e7107154d78ac43459a3",
-      "assurance/kernel/run-store/RunChecker.py": "841292439fcd711dc578c99128ad9acb2e04a92094a368d3ff968dba77ba5a15",
-      "assurance/kernel/run-store/RunPolicy.py": "12b38325ed169e1e48d2f2cbc49d98dddb003f4eeb05836495256ae80eb00654",
+      "assurance/history.py": "ef02435b11478cc9d4bb2a43e44867a7d7984ded57ff0e0389e3fd4873007036",
+      "assurance/kernel/run-store/RunChecker.py": "72cb571a47942bfb7d8fda27ad40c87914dc4701401eb7db7be0a57723c5c514",
+      "assurance/kernel/run-store/RunPolicy.py": "e50d6bb59cc37859f16342aa3cae6a6456fec415a82a87e2156d00f29a8f0d8d",
       "assurance/kernel/run-store/module_.py": "205b035cf46a716a33bc697b9c2d33e2229f89901128f371e41f6297a00cfb65",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
@@ -39,6 +39,7 @@
     "SEO-RUN-12",
     "SEO-RUN-13",
     "SEO-RUN-14",
-    "SEO-RUN-15"
+    "SEO-RUN-15",
+    "SEO-RUN-16"
   ]
 }

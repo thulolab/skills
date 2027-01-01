@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { doomedRuns, latestRun as newestHere, loadRun, partsOf, removeRun, startFrom, stillExpected, storedRuns, tiedNewest, topOf } from "./runs.mjs";
+import { changedRuns, doomedRuns, freshDigests, keptDigests, latestRun as newestHere, loadRun, partsOf, removeRun, startFrom, stillExpected, storedRuns, tiedNewest, topOf } from "./runs.mjs";
 import { digest, InvalidData, readJson, UsageError, writeJson } from "./util.mjs";
 
 export { HELD, lock } from "./lock.mjs";
@@ -103,12 +103,14 @@ export function advance(history, snapshot, report) {
 }
 
 export function retain(state, keep, history, remove = (run) => removeRun(state, run)) {
+  const known = history.store?.digests ?? {}, limit = changedRuns(state, known).length ? null : keep;
   const before = storedRuns(state), here = new Set(before.map((e) => e.run)), found = (e) => here.has(e.run);
   const needed = new Set([...history.gate.filter(found).slice(-2), ...history.answers.filter(found).slice(-2)].map((e) => e.run));
-  const gone = doomedRuns(before, keep, needed).map((e) => e.run), stays = (e) => found(e) && !gone.includes(e.run);
+  const gone = doomedRuns(before, limit, needed).map((e) => e.run), stays = (e) => found(e) && !gone.includes(e.run);
   const latest = before.findLast(stays)?.run ?? null, was = { before: [], removed: [], expected: [], missing: [], floor: 0, ...history.store };
   const expected = stillExpected(was), missing = expected.filter((file) => !here.has(partsOf(file).run));
-  const kept = { ...history, gate: history.gate.filter(stays), answers: history.answers.filter(stays), store: { ...history.store, keep, before: before.map((e) => e.file), removed: gone, latest, expected, missing, floor: was.floor, top: topOf(was.floor, [...before, ...expected.map(partsOf)]) } };
+  const digests = keptDigests(known, freshDigests(state, before, known), [...before.map((e) => e.file), ...missing]);
+  const kept = { ...history, gate: history.gate.filter(stays), answers: history.answers.filter(stays), store: { ...history.store, keep: limit, before: before.map((e) => e.file), removed: gone, latest, expected, missing, digests, floor: was.floor, top: topOf(was.floor, [...before, ...expected.map(partsOf)]) } };
   writeHistory(state, kept);
   gone.forEach(remove);
   return { history: kept, gone };

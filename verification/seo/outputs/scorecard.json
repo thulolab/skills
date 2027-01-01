@@ -146,7 +146,7 @@
     {
       "id": "scorecard.run-snapshot",
       "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/runs.mjs", "entry": "export function saveRun"},
-      "writes": ["runs/<run-id>.json.gz in the private state folder"],
+      "writes": ["runs/<run-id>.json.gz in the private state folder", "damaged/<moment>/<run-id>.json.gz, where a rebuild puts a stored run that changed"],
       "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/commands.mjs"],
       "owner": "thulolab-seo",
       "properties": [
@@ -154,7 +154,7 @@
         {"promise": "the newest run is the one called latest", "class": "CERTIFIED"}
       ],
       "trusted": ["the file system", "SHA-256"],
-      "tests": ["scripts/tests/seo-run-order.test.mjs", "scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-faults.test.mjs", "scripts/tests/seo-scorecard-certificate.test.mjs"],
+      "tests": ["scripts/tests/seo-history-damage.test.mjs", "scripts/tests/seo-run-order.test.mjs", "scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-faults.test.mjs", "scripts/tests/seo-scorecard-certificate.test.mjs"],
       "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind history --bundle <state>"}
     },
     {

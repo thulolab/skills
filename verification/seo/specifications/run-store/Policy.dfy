@@ -35,6 +35,16 @@ module RunPolicy {
     missing + set run | run in expected + before && run.id !in removed
   }
 
+  function Kept(was: map<int, int>, news: map<int, int>, listed: set<int>): map<int, int>
+  {
+    map id | id in listed && (id in was || id in news) :: if id in was then was[id] else news[id]
+  }
+
+  predicate Untouched(recorded: map<int, int>, found: map<int, int>, id: int)
+  {
+    id in recorded && id in found && recorded[id] == found[id]
+  }
+
   datatype Found = Absent | Unreadable | Edited | Older | Sealed
   datatype Start = Go | Rebuild | Migrate | Settle
 

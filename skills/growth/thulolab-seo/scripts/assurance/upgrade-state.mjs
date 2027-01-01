@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, symlinkSync } from "node:fs";
 import { basename, join } from "node:path";
 import { isExact, ledgers } from "../scorecard/budget.mjs";
-import { loadRun, nextPlace, storedRuns } from "../scorecard/runs.mjs";
+import { changedRuns, loadRun, nextPlace, storedRuns } from "../scorecard/runs.mjs";
 import { addressOf, belongs, findHistory, retain } from "../scorecard/store.mjs";
 import { byText, InvalidData, readJson, stable, writeJson } from "../scorecard/util.mjs";
 
@@ -54,6 +54,8 @@ function history(job, list) {
   const { value: last } = readable(() => loadRun(state, list.at(-1).run)), address = held.store?.address ?? addressOf(last?.config ?? job.config.config);
   const { fault: taken } = readable(() => job.config && belongs(state, address, job.config.config));
   if (taken) { job.say("open", path, taken); return; }
+  const changed = changedRuns(state, held.store?.digests);
+  if (changed.length) { job.say("open", path, `${changed.join(", ")} changed after it was stored, or cannot be read. Put the file back from a backup, or run: scorecard.mjs rebuild --site <folder>, which moves it out and names it as missing`); return; }
   if (start === "Go") return;
   if (start === "Rebuild") { job.say("open", path, fault); return; }
   if (start === "Settle") { job.say("open", path, "the newest runs share one second, so no latest run can be named. Run the scorecard once, which settles it"); return; }

@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runWithInput } from "../../../scripts/with-input.mjs";
-import { doomedRuns, inCommitOrder, nextPlace, recalled, startFrom, storedRuns, topOf } from "../../../skills/growth/thulolab-seo/scripts/scorecard/runs.mjs";
+import { doomedRuns, inCommitOrder, keptDigests, nextPlace, recalled, startFrom, storedRuns, topOf, untouched } from "../../../skills/growth/thulolab-seo/scripts/scorecard/runs.mjs";
 
 const kernel = process.argv[2], reader = join(import.meta.dirname, "../../../skills/growth/thulolab-seo/scripts/assurance");
 const stamps = [["20270101T000001Z", 0], ["20270101T000001007Z", 0], ["20270101T000001500Z", 0], ["20270101T000002Z", 1], ["20270101T000002007Z", 1]];
@@ -52,13 +52,24 @@ const rebuilds = subsets.flatMap((missing) => subsets.flatMap((expected) => subs
   const known = recalled({ missing: missing.map(fileOf), expected: expected.map(fileOf), before: before.map(fileOf), removed: removed.map((place) => fileOf(place).slice(10, -8)), top: 3 });
   return [missing, expected, before, removed, known.missing.map((file) => Number(file.slice(0, 9))), known.floor];
 }))));
+const digestSets = [0, 1, 2].flatMap((one) => [0, 1, 2].map((two) => Object.fromEntries([["1", one], ["2", two]].filter(([, held]) => held).map(([id, held]) => [id, String(held)]))));
+const digests = digestSets.flatMap((was) => digestSets.flatMap((fresh) => digestSets.flatMap((found) => [[], ["1"], ["1", "2"]].map((listed) => {
+  const kept = keptDigests(was, fresh, listed);
+  return [was, fresh, found, listed, kept, ["1", "2"].map((id) => untouched(kept[id], found[id] ?? null))];
+}))));
 const python = `
 import importlib, json, sys
 sys.path.insert(0, sys.argv[1])
 import _dafny, RunPolicy as policy
 rules = policy.default__
 wrong = 0
-pairs, names, tops, starts, rebuilds = json.load(sys.stdin)
+pairs, names, tops, starts, rebuilds, digests = json.load(sys.stdin)
+numbered = lambda held: _dafny.Map({int(id): int(digest) for id, digest in held.items()})
+for was, fresh, found, listed, kept, same in digests:
+    told = rules.Kept(numbered(was), numbered(fresh), _dafny.Set(int(id) for id in listed))
+    if told != numbered(kept) or [rules.Untouched(told, numbered(found), id) for id in (1, 2)] != same:
+        wrong += 1
+        print("digests are kept differently", was, fresh, found, listed, kept, same)
 runs_at = lambda places: _dafny.Set(policy.Run_Run(place, place, 1) for place in places)
 for missing, expected, before, removed, kept, floor in rebuilds:
     told = rules.StillExpected(runs_at(missing), runs_at(expected), runs_at(before), _dafny.Set(removed))
@@ -88,10 +99,10 @@ for name, found in names:
     if (told and [told[0], told[2]]) != (found or None):
         wrong += 1
         print("reads a name differently", json.dumps([name, found, told]))
-print(len(pairs), "cases of up to 4 runs and", len(names), "file names and", len(starts), "ways to find the history and", len(rebuilds), "histories to rebuild, the code and the proved rule agree" if not wrong else "cases compared")
+print(len(pairs), "cases of up to 4 runs and", len(names), "file names and", len(starts), "ways to find the history and", len(rebuilds), "histories to rebuild and", len(digests), "sets of digests, the code and the proved rule agree" if not wrong else "cases compared")
 sys.exit(1 if wrong or not pairs else 0)
 `;
-const result = runWithInput("python3", ["-I", "-B", "-c", python, kernel, reader], JSON.stringify([cases.map(({ runs, keep, needed }, index) => [{ runs: runs.map(({ id, place, second }) => ({ id, place, second })), keep, needed }, answers[index]]), readNames, TOPS, starts, rebuilds]));
+const result = runWithInput("python3", ["-I", "-B", "-c", python, kernel, reader], JSON.stringify([cases.map(({ runs, keep, needed }, index) => [{ runs: runs.map(({ id, place, second }) => ({ id, place, second })), keep, needed }, answers[index]]), readNames, TOPS, starts, rebuilds, digests]));
 process.stdout.write(result.stdout);
 process.stderr.write(result.stderr);
 process.exitCode = result.status ?? 1;

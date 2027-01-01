@@ -22,6 +22,7 @@ PROPERTY = {
     "LatestRule": ("SEO-RUN-03", "The run called latest is not the last one stored."),
     "MissingRule": ("SEO-RUN-13", "A run that vanished is not named as missing."),
     "PlaceRule": ("SEO-RUN-14", "The highest place is not the one the runs were given, so a place could be given twice."),
+    "BytesRule": ("SEO-RUN-16", "A stored run changed after it was recorded."),
     "JobRule": ("SEO-RUN-12", "A job is marked done without a run that ended well at that time."),
 }
 
@@ -33,6 +34,11 @@ def second(run):
 def parts(name):
     found = FILE.fullmatch(name)
     return found and (int(found[1] or 0), second(found[2]), found[2])
+
+
+def changed(history, folder):
+    digests = history["store"]["digests"]
+    return ", ".join(entry["name"] for entry in folder if parts(entry["name"]) and digests.get(entry["name"]) != entry["digest"])
 
 
 def board(history, folder):
@@ -50,6 +56,9 @@ def board(history, folder):
     listing = lambda entries: listed(policy.Run_Run(ids[run], place, at) for place, at, run in entries)
     need(all(run in runs for run in store["removed"]), "a removed run was never listed")
     need(all(run in ids for _, _, run in missing), "a missing run was never expected")
+    need(all(parts(name) and isinstance(digest, str) for name, digest in store["digests"].items()), "the history has a digest of a file that is no run")
+    codes = {}
+    marks = lambda pairs: _dafny.Map({ids[parts(name)[2]]: codes.setdefault(digest, len(codes)) for name, digest in pairs if parts(name) and parts(name)[2] in ids})
 
     def job(name):
         date, done = history["jobs"].get(name), history["done"].get(name)
@@ -61,6 +70,7 @@ def board(history, folder):
         listed(ids[run] for run in references), _dafny.Set(ids[run] for run in needed),
         checker.Option_None() if store["latest"] is None else checker.Option_Some(ids[store["latest"]]),
         listed(job(name) for name in JOBS), moment(store["since"]) // 1000, listing(expected), listing(missing), store["floor"], store["top"],
+        marks(store["digests"].items()), marks((entry["name"], entry["digest"]) for entry in folder),
     )
 
 
@@ -86,6 +96,8 @@ def main():
     if verdict.is_Accepted:
         return answer("accepted")
     prop, message = PROPERTY[type(verdict.rule).__name__[len("Rule_"):]]
+    if verdict.rule.is_BytesRule:
+        message = f"{changed(history, folder)} changed after it was stored. Put the file back from a backup, or run scorecard.mjs rebuild --site <folder>, which moves it out and names it as missing."
     return answer("rejected", property=prop, message=message)
 
 

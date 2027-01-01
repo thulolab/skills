@@ -133,6 +133,20 @@
     "caughtBy": "PlacesAreNeverGivenAgain"
   },
   {
+    "id": "a-changed-run-is-certified-again",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "if id in was then was[id] else news[id]",
+    "replace": "if id in news then news[id] else was[id]",
+    "caughtBy": "RUN20_AChangedRunIsNeverCertifiedAgain"
+  },
+  {
+    "id": "a-run-without-its-bytes-passes",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "id in recorded && id in found && recorded[id] == found[id]",
+    "replace": "id in recorded && id in found",
+    "caughtBy": "RUN20_AChangedRunIsNeverCertifiedAgain"
+  },
+  {
     "id": "a-rebuild-forgets-the-highest-place",
     "file": "specifications/run-store/Checker.dfy",
     "find": "floor <= top && ",

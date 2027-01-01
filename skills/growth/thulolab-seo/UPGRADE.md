@@ -63,7 +63,7 @@ node "$SKILL/scripts/certify.mjs" check-all --site "$SITE"
 | Record | After the upgrade |
 |---|---|
 | Scorecard runs | Files and ids stay. The order is written down. Runs of one second are ordered by their clock, or marked UNKNOWN when it is the same. |
-| `history.json` | Certified and sealed, unless the newest runs share one second. One new scorecard run settles that. One that is gone or was edited is OPEN: `scorecard.mjs rebuild` makes it from the stored runs. |
+| `history.json` | Certified and sealed, unless the newest runs share one second. One new scorecard run settles that. One that is gone or was edited, or a stored run that cannot be read, is OPEN: `scorecard.mjs rebuild` makes it from the stored runs that open. |
 | Spending ledger | Dollars become whole millionths. A finer amount is rounded up and named. An unknown bill stays held in full. A ledger with an unreadable amount is left alone. |
 | `page-groups.json` | Each group is frozen at the pages already released. Old written reasons are kept and allow nothing. |
 | Baseline with `"*"` or counts | Each fault is named with its page, in the name given with `--by`. Nothing the old file did not allow is added. |

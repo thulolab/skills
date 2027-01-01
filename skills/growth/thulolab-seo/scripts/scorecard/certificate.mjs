@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { listRuns, sealRun } from "./runs.mjs";
+import { changedRuns, listRuns, sealRun } from "./runs.mjs";
 import { storeLedgers } from "./budget.mjs";
 import { InvalidData, writeJson, writeWhole } from "./util.mjs";
 
@@ -37,9 +37,16 @@ export function dropReports(state) {
   if (existsSync(folder)) for (const run of readdirSync(folder)) if (!stored.has(run)) rmSync(join(folder, run), { recursive: true });
 }
 
-export const certifyHistory = (state, { store }, now) => (store?.latest ? certify(state, "history", { site: store.site, run: store.latest, clock: now }) : { ok: true });
+function damage(state, store) {
+  const changed = changedRuns(state, store?.digests);
+  return changed.length ? { ok: false, text: `${changed.join(", ")} changed after it was stored, or cannot be read, so the history in ${state} is not certified. Put the file back from a backup and run the scorecard again, or run: scorecard.mjs rebuild --site <folder>. That moves it to ${join(state, "damaged")} and names it as missing from then on` } : null;
+}
+
+export const certifyHistory = (state, { store }, now) => damage(state, store) ?? (store?.latest ? certify(state, "history", { site: store.site, run: store.latest, clock: now }) : { ok: true });
 
 export function checkHistory(state, { store }) {
+  const broken = damage(state, store);
+  if (broken) return broken;
   if (!store?.latest) return { ok: true, none: true };
   const got = ask("check", "--kind", "history", "--bundle", state, "--site", store.site, "--run", store.latest);
   const [, changed] = /after the certificate was issued: (.+)\./.exec(got.text) ?? [], upgraded = changed && !/\b(inputs|output)\b/.test(changed);

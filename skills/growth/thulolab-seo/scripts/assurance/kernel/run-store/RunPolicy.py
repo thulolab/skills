@@ -47,6 +47,20 @@ class default__:
         return (missing) | (iife0_()
         )
     @staticmethod
+    def Kept(was, news, listed):
+        def iife0_():
+            coll0_ = _dafny.Map()
+            compr_0_: int
+            for compr_0_ in (listed).Elements:
+                d_0_id_: int = compr_0_
+                if ((d_0_id_) in (listed)) and (((d_0_id_) in (was)) or ((d_0_id_) in (news))):
+                    coll0_[d_0_id_] = ((was)[d_0_id_] if (d_0_id_) in (was) else (news)[d_0_id_])
+            return _dafny.Map(coll0_)
+        return iife0_()
+    @staticmethod
+    def Untouched(recorded, found, id_):
+        return (((id_) in (recorded)) and ((id_) in (found))) and (((recorded)[id_]) == ((found)[id_]))
+    @staticmethod
     def StartFrom(found, stored, placed, tied):
         source0_ = found
         if True:

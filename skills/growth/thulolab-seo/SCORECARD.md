@@ -134,9 +134,11 @@ A report is printed or stored only after the proved checker accepts it. Otherwis
 
 Check one with `node scripts/certify.mjs check --bundle <folder>`, and read `explain` for what it leaves out. Navigation, the gate verdict, answer figures and which page had which count cannot be edited after the run, but that they were worked out right is tested, not certified. So is the printed wording.
 
-`schedule` checks the history. When a stored run is gone, the plan exits 1, and a tick does one plain run, which lists the stored runs again, and exits 1.
+The history keeps the SHA-256 digest of each stored run. When one changed or cannot be read, the next run is still stored and names it, but the history gets no certificate, nothing is pruned and every run exits 1, also when the old certificate was lost. Put the file back from a backup, or run `rebuild`, which moves it to `damaged/` and names it as missing from then on.
 
-No run starts from a `history.json` that is gone or was edited while runs are stored, because the open work would be forgotten. `node scripts/scorecard.mjs rebuild --site <folder>` makes it again from the sealed runs and keeps the old file beside it. The places given and the runs named as missing are kept from the old file. When that one is gone or cannot be read, the command says so: a run that vanished before cannot be named, and its place can be given again. The weekly and monthly jobs are due again after it.
+`schedule` checks the history. When a stored run is gone or changed, the plan exits 1, and a tick does one plain run, which lists the stored runs again, and exits 1.
+
+No run starts from a `history.json` that is gone or was edited while runs are stored, because the open work would be forgotten. `node scripts/scorecard.mjs rebuild --site <folder>` makes it again from the sealed runs and keeps the old file beside it. The places given and the runs named as missing are kept from the old file. When that one is gone or cannot be read, the command says so: a run that vanished before cannot be named, and its place can be given again. Nor can a run be known that was rewritten so that it still opens. The weekly and monthly jobs are due again after it, unless the history itself was sound.
 
 ## When something is missing
 
@@ -151,7 +153,7 @@ Every gap prints its reason and a next step.
 | lost buyer prompt without a fix or a reason | Add one to `fixes.json` ([AEO](AEO.md#recorded-audits-for-the-scorecard)) |
 | stale | Export or collect again. Importing an old file again does not make it fresh |
 | waiting for the paste pack | Fill `responses.json`, then refresh with the same `AUDIT` |
-| `history.json` is missing or was edited | `node scripts/scorecard.mjs rebuild --site <folder>` |
+| `history.json` is missing or was edited, or a stored run changed and has no backup | `node scripts/scorecard.mjs rebuild --site <folder>` |
 | the report was refused | Read the rule it names. The files stay in `reports/<run id>/` until the next good run. Report it, and do not use its numbers |
 | another scorecard is running | Wait. The lock of a process that died on this machine is taken over |
 | does not give the same report | The skill changed since. Use the version that made the run, or start a new one |

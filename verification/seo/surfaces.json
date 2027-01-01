@@ -43,7 +43,7 @@
   "skills/growth/thulolab-seo/scripts/scorecard/pin-suffixes.mjs": {"file": 2, "stdout": true, "outputs": ["scorecard.suffix-list"]},
   "skills/growth/thulolab-seo/scripts/scorecard/prompts.mjs": {"outputs": ["answers.frozen-panel"]},
   "skills/growth/thulolab-seo/scripts/scorecard/rebuild.mjs": {"file": 1, "outputs": ["scorecard.history"]},
-  "skills/growth/thulolab-seo/scripts/scorecard/runs.mjs": {"file": 2, "outputs": ["scorecard.history", "scorecard.run-snapshot"]},
+  "skills/growth/thulolab-seo/scripts/scorecard/runs.mjs": {"file": 3, "outputs": ["scorecard.history", "scorecard.run-snapshot"]},
   "skills/growth/thulolab-seo/scripts/scorecard/score.mjs": {"outputs": ["scorecard.gains", "scorecard.matched-change", "scorecard.scores"]},
   "skills/growth/thulolab-seo/scripts/scorecard/search-api.mjs": {"network": 2, "process": 1, "outputs": ["scorecard.search-requests"]},
   "skills/growth/thulolab-seo/scripts/scorecard/search-collect.mjs": {"outputs": ["live.indexing-sample", "scorecard.search-import"]},

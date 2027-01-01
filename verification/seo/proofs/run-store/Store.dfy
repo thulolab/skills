@@ -95,6 +95,16 @@ module StoreProperties {
     RUN16_APlaceIsNeverGivenAgain(now, s.top);
   }
 
+  lemma RUN20_AChangedRunIsNeverCertifiedAgain(s: Store, was: map<int, int>, news: map<int, int>, listed: set<int>, run: Run)
+    requires Acceptable(s) && s.recorded == Kept(was, news, listed) && run in s.listing
+    ensures run.id in s.found && run.id in s.recorded && s.found[run.id] == s.recorded[run.id]
+    ensures run.id in was ==> s.found[run.id] == was[run.id]
+  {
+    assert Holds(BytesRule, s);
+    var i :| 0 <= i < |s.listing| && s.listing[i] == run;
+    assert Untouched(s.recorded, s.found, s.listing[i].id);
+  }
+
   function These(list: seq<Run>): set<Run> { set run | run in list }
 
   function Names(list: seq<Run>): set<int> { set run | run in list :: run.id }

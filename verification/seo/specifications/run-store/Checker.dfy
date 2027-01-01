@@ -6,8 +6,8 @@ module RunChecker {
   datatype Option<T> = None | Some(value: T)
   datatype Outcome = Outcome(at: int, started: int, code: int)
   datatype Job = Job(date: Option<int>, done: Option<Outcome>)
-  datatype Store = Store(before: seq<Run>, listing: seq<Run>, keep: int, removed: seq<Run>, references: seq<int>, needed: set<int>, latest: Option<int>, jobs: seq<Job>, since: int, expected: seq<Run>, missing: seq<Run>, floor: int, top: int)
-  datatype Rule = OrderRule | PruneRule | ContentRule | ReferenceRule | LatestRule | JobRule | MissingRule | PlaceRule
+  datatype Store = Store(before: seq<Run>, listing: seq<Run>, keep: int, removed: seq<Run>, references: seq<int>, needed: set<int>, latest: Option<int>, jobs: seq<Job>, since: int, expected: seq<Run>, missing: seq<Run>, floor: int, top: int, recorded: map<int, int>, found: map<int, int>)
+  datatype Rule = OrderRule | PruneRule | ContentRule | ReferenceRule | LatestRule | JobRule | MissingRule | PlaceRule | BytesRule
   datatype Verdict = Accepted | Rejected(rule: Rule)
 
   predicate Sorted(list: seq<Run>) {
@@ -54,9 +54,10 @@ module RunChecker {
     case JobRule => forall i :: 0 <= i < |s.jobs| ==> Finished(s.jobs[i], s.since)
     case MissingRule => s.missing == Left(s.expected, Ids(s.before))
     case PlaceRule => Highest(s.top, s.floor, s.before + s.expected)
+    case BytesRule => forall i :: 0 <= i < |s.listing| ==> Untouched(s.recorded, s.found, s.listing[i].id)
   }
 
-  const Rules: seq<Rule> := [OrderRule, PruneRule, ContentRule, ReferenceRule, LatestRule, JobRule, MissingRule, PlaceRule]
+  const Rules: seq<Rule> := [OrderRule, PruneRule, ContentRule, ReferenceRule, LatestRule, JobRule, MissingRule, PlaceRule, BytesRule]
 
   ghost predicate Acceptable(s: Store) { forall r: Rule :: Holds(r, s) }
 
@@ -73,8 +74,8 @@ module RunChecker {
       if !held { return Rejected(Rules[k]); }
       k := k + 1;
     }
-    assert Holds(Rules[0], s) && Holds(Rules[1], s) && Holds(Rules[2], s) && Holds(Rules[3], s) && Holds(Rules[4], s) && Holds(Rules[5], s) && Holds(Rules[6], s) && Holds(Rules[7], s);
-    forall r: Rule ensures Holds(r, s) { match r case OrderRule => case PruneRule => case ContentRule => case ReferenceRule => case LatestRule => case JobRule => case MissingRule => case PlaceRule => }
+    assert Holds(Rules[0], s) && Holds(Rules[1], s) && Holds(Rules[2], s) && Holds(Rules[3], s) && Holds(Rules[4], s) && Holds(Rules[5], s) && Holds(Rules[6], s) && Holds(Rules[7], s) && Holds(Rules[8], s);
+    forall r: Rule ensures Holds(r, s) { match r case OrderRule => case PruneRule => case ContentRule => case ReferenceRule => case LatestRule => case JobRule => case MissingRule => case PlaceRule => case BytesRule => }
     return Accepted;
   }
 }
