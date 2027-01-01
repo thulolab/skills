@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { analyze } from "../../skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs";
 import { gain, unitsOf } from "../../skills/growth/thulolab-seo/scripts/scorecard/score.mjs";
 import { exposureOf, rank } from "../../skills/growth/thulolab-seo/scripts/scorecard/triage.mjs";
 import { stable } from "../../skills/growth/thulolab-seo/scripts/scorecard/util.mjs";
+import { runWithInput } from "../with-input.mjs";
 import { golden } from "./scorecard-fixture.mjs";
 import { source } from "./seo-bundles.mjs";
 import { judge, world } from "./seo-scorecard-cases.mjs";
@@ -79,7 +79,7 @@ test("Python writes the same bytes as the script for every kind of value", () =>
     text: "quote \" slash / back \\ line \n tab \t return \r feed \f back \b null \u0000 unit \u001f delete \u007f line \u2028 page \u2029 alone \ud800 and \udc00 caf\u00e9", nested: [{}, [], [[]], { x: { y: [] } }],
   };
   const code = "import sys\nsys.path.insert(0, sys.argv[1])\nimport scorecard, scorecard_parts\nfrom reading import load_json\nsys.stdout.buffer.write(scorecard_parts.stable(load_json(sys.stdin.buffer.read())).encode('utf-8'))";
-  const made = spawnSync("python3", ["-I", "-B", "-c", code, join(source, "assurance")], { input: JSON.stringify(value, null, 2), encoding: "utf8" });
+  const made = runWithInput("python3", ["-I", "-B", "-c", code, join(source, "assurance")], JSON.stringify(value, null, 2));
   assert.equal(made.stderr, "");
   assert.equal(made.stdout, stable(value));
 });
