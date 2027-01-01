@@ -29,6 +29,7 @@ const write = (name, value) => writeFileSync("seo/public-pages/" + name, JSON.st
 write("policy.json", { origin, home: "/", day, hidden: {}, services: [], published: [], retired: [], articles: [], feeds: [], required: {} });
 write("release.json", { build: { commit: git("rev-parse", "HEAD"), dirty: git("status", "--porcelain", "--", "content") !== "", output, prefix: "", files }, unread: [], pages: [page("/", "index.html", null, 0), page("/plan/", "plan/index.html", "/", 1)], sitemap: [{ url: "/", date: day }, { url: "/plan/", date: day }], feeds: [], llms: [] });
 execFileSync(process.execPath, [process.env.CERTIFY, "issue", "--kind", "public-pages", "--bundle", "seo/public-pages", "--site", "127.0.0.1", "--run", "one"]);
+if (process.env.EDITED) writeFileSync("content/plan.md", process.env.EDITED);
 `;
 
 const project = (root, origin) => {
@@ -72,6 +73,21 @@ test("a page settles after the commit, when the build itself stayed the same", (
   assert.match(tool("plan", "settled").stdout, /OPEN settled: the build holds changes nobody committed/);
   tool("other", "report");
   assert.equal(settled("other"), "done");
+});
+
+test("words typed while verify runs are never settled", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "seo-edited-")), page = join(root, "seo/lifecycle/plan");
+  t.after(() => rmSync(root, { recursive: true }));
+  const { env, git } = project(root, "http://127.0.0.1:9");
+  const tool = (step, more = {}, ...args) => spawnSync(process.execPath, [TOOL, step, "--page", page, "--site", root, ...args], { cwd: root, env: { ...env, ...more }, encoding: "utf8" });
+  tool("start", {}, "--url", "http://127.0.0.1:9/plan/", "--source", "content/plan.md", "--by", "ana", "--skip", "answered=no prompt");
+  git("add", "content", "scripts", ".gitignore");
+  assert.equal(tool("staged").status, 0);
+  git("commit", "-qm", "one");
+  const edited = tool("settled", { EDITED: "Words nobody built.\n" });
+  assert.equal(edited.status, 2, edited.stdout + edited.stderr);
+  assert.match(edited.stderr, /a source changed while verify ran/);
+  assert.equal(existsSync(join(page, "settled.json")), false, "no record of a build of other words");
 });
 
 test("one page climbs from its first draft to the index job, and a new text starts again", async (t) => {
