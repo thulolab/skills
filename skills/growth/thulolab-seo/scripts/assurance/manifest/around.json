@@ -9,9 +9,9 @@
       "assurance/upgrade-apply.mjs": "97f2ef7acc427b3453d507e645c7bab6089b5337a642cd0b119ae27d0c1d2119",
       "assurance/upgrade-kit.mjs": "b93db4a6349b3e4660c442c36b4260a7fcf1d62f80a6db2f36d9eae79d93e937",
       "assurance/upgrade-names.mjs": "b1453bbcf07adb259df068fb86b00ddf36e5133c976dd9571a180ecc4011e75a",
-      "assurance/upgrade-records.mjs": "e6767506bbb67e0b4a3489958af23866c1ba0f4e3cb0d686a4de48b7d23a5d19",
-      "assurance/upgrade-state.mjs": "f393966c5231bdbff2a5921b49195c5eecfe765791eceac72230d8a8f7ff7093",
-      "assurance/upgrade.mjs": "d2665e7cf18db0fd30e5c12e05c3260fd0d89100b879fc4bfd1fa426263969c0"
+      "assurance/upgrade-records.mjs": "32bc6da55adf40b872b9bf3b4c80140ecec756a15cc931c109ea2854b350d096",
+      "assurance/upgrade-state.mjs": "750269ef020780063c189d6556a300ce410e5d85a1b69ed74ef604a7d508822d",
+      "assurance/upgrade.mjs": "ef26361c19af3c3c12c195de5a1c5688bc8ae746ccbcf88ae1e14baae665ed9a"
     }
   }
 }

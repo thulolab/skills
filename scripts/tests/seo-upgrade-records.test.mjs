@@ -6,7 +6,8 @@ import { existsSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, u
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { exportsIn, filesUnder, json, put, remove } from "./seo-old-project.mjs";
-import { source } from "./seo-bundles.mjs";
+import { certifierOn, change, source } from "./seo-bundles.mjs";
+import { quote, save } from "./seo-keyword-bundles.mjs";
 
 const made = [];
 after(() => remove(...made));
@@ -86,4 +87,56 @@ test("a state folder brought back without its record is known by the day in the 
   utimesSync(old, 1, 1);
   ok(p.certify("migrate"), 1);
   assert.equal(existsSync(join(p.state, "assurance")), false);
+});
+
+const ask = { reserved: 0.5, attempts: [{ hold: 0.5, usd: null, ok: false, outcome: "interrupted", startedAt: "2026-12-19T08:00:00.000Z", finishedAt: null }] };
+
+test("a second machine with a state nobody upgraded is upgraded too, and its paid asks stay held", () => {
+  const p = project(), book = join(p.state, "audits/2026-12-19.json");
+  ok(p.certify("migrate"));
+  put(book, { version: 1, calls: { "claude/p03": ask } });
+  utimesSync(book, 1, 1);
+  p.list(join(p.state, "reports/one"), 3);
+  const done = p.certify("migrate");
+  ok(done, 3);
+  assert.equal(json(book).version, 2);
+  assert.equal(json(book).calls["claude/p03"].attempts[0].hold, 500000);
+  assert.deepEqual(p.record(p.state).legacy, [], "a later record calls nothing legacy");
+  renameSync(join(p.state, "assurance"), join(p.site, "..", "held"));
+  utimesSync(book, 1, 1);
+  const lost = p.certify("migrate");
+  ok(lost, 1);
+  assert.match(lost.stderr, /move the folder away[^]*The paid asks go with it, so the budget would count from nothing: set no paid budget in the site until the newest of them is more than 28 days old\./);
+});
+
+const daysAgo = (days) => { const at = new Date(); at.setDate(at.getDate() - days); return [at.getFullYear(), at.getMonth() + 1, at.getDate()].map((part) => String(part).padStart(2, "0")).join("-"); };
+
+test("a quote whose yes ran out is renewed after an update, and nothing else can use that way", () => {
+  const p = project(), dir = join(p.site, "seo/quotes/one"), path = join(dir, "certificate.json"), day = daysAgo(40);
+  ok(p.certify("migrate"));
+  save(join(dir, "quote.json"), quote((one) => { one.price.readOn = one.approval.on = day; }));
+  const named = ["--kind", "quote", "--bundle", dir, "--site", "example.test", "--run", "r"];
+  const now = (...more) => spawnSync(process.execPath, [join(source, "certify.mjs"), "issue", ...named, "--as-of", day, ...more], { encoding: "utf8" });
+  const bare = now("--renew");
+  ok(bare, 3);
+  assert.match(bare.stderr, /FAIL certificate/);
+  ok(certifierOn(day)("issue", ...named));
+  const first = json(path);
+  change(path, (one) => { one.checker.digest = "0".repeat(64); });
+  ok(p.certify("check-all"), 3);
+  const again = now();
+  ok(again, 1);
+  assert.match(again.stderr, /FAIL SEO-QTE-004/, "a new issue is judged by today");
+  const done = p.certify("migrate");
+  ok(done);
+  assert.deepEqual(json(path), first, "the same certificate, by the checker of today");
+  ok(p.certify("check-all"));
+  ok(now("--renew", "--run", "other"), 3);
+  change(join(dir, "quote.json"), (one) => { one.total -= 1; });
+  const edited = now("--renew");
+  assert.notEqual(edited.status, 0);
+  change(join(dir, "quote.json"), (one) => { one.total += 1; one.approval.by = "somebody else"; });
+  const moved = now("--renew");
+  ok(moved, 3);
+  assert.match(moved.stderr, /quote\.json changed after the certificate was issued, so it cannot be renewed/);
 });

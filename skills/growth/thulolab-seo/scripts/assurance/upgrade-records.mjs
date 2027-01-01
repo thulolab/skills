@@ -31,8 +31,8 @@ function reissue(job, dir, certificate, name, kind) {
   const edited = changed.filter(({ now }) => now !== null).map((file) => file.path), gone = changed.filter(({ now }) => now === null).map((file) => file.path);
   if (edited.length) { job.say("open", path, `${edited.join(", ")} changed after the certificate was issued. Check what changed, then issue again`); return; }
   if (gone.length) { job.legacy(dir, kind.output, `${gone.join(", ")} is gone, so nothing can check it again`); return; }
-  for (const file of [...certificate.inputs, certificate.output].map((one) => join(dir, one.path))) if (!existsSync(job.staged(file))) job.copyIn(file);
-  const issued = job.certify("issue", "--kind", name, "--bundle", job.staged(dir), "--site", String(site), "--run", String(run), "--as-of", String(asOf), ...(target === null ? [] : [`--target=${target}`]));
+  for (const file of [...certificate.inputs, certificate.output].filter(({ path }) => path !== `${kind.lists}.json`).map((one) => join(dir, one.path))) if (!existsSync(job.staged(file))) job.copyIn(file);
+  const issued = job.certify("issue", "--kind", name, "--bundle", job.staged(dir), "--site", String(site), "--run", String(run), "--as-of", String(asOf), ...(kind.yeses ? ["--renew"] : []), ...(target === null ? [] : [`--target=${target}`]));
   if (issued.code === 4) { job.say("unsupported", path, issued.why); return; }
   if (issued.code) { job.legacy(dir, kind.output, `the rules of today refuse it. ${issued.why}`); return; }
   job.change(path);
@@ -100,11 +100,18 @@ function audit(job, dir, config, earlier) {
   return basename(dir);
 }
 
+const auditsIn = (home) => readdirSync(home, { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name.startsWith("answers-")).map(({ name }) => join(home, name)).sort();
+export const stageAnswers = (job, folders) => {
+  const home = answersOf(job);
+  if (!existsSync(home) || !auditsIn(home).length) return folders;
+  job.copyIn(home);
+  return [...new Set([...folders, ...foldersIn(home)])];
+};
+
 export function surveyAnswers(job, config) {
   const home = answersOf(job);
   if (!existsSync(home)) return;
-  const audits = readdirSync(home, { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name.startsWith("answers-")).map(({ name }) => join(home, name)).sort();
-  if (audits.length) job.copyIn(home);
+  const audits = auditsIn(home);
   let earlier = null;
   for (const dir of audits) earlier = audit(job, dir, config?.config.answers ? config : null, earlier);
   if (existsSync(join(home, "report.md"))) job.legacy(home, "report.md", "free prose that no record backs. Copy the numbers of the next report from a certified audit");

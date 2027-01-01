@@ -58,6 +58,7 @@
       "tests": [
         "scripts/tests/seo-acceptance-files.test.mjs",
         "scripts/tests/seo-upgrade-records.test.mjs",
+        "scripts/tests/seo-next-release.test.mjs",
         "scripts/tests/seo-upgrade.test.mjs"
       ],
       "acceptance": {

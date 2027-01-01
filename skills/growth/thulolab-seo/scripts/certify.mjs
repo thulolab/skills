@@ -148,9 +148,19 @@ const checkRecord = (kind, record) => {
   return record;
 };
 
+const renewed = (kind, bundle, record) => {
+  const { kind: was, certificate } = stored(bundle), other = ["site", "run", "target", "asOf"].filter((key) => certificate[key] !== record[key]);
+  if (was !== kind || other.length) throw new Refusal("stale", "certificate", `--renew gives the same certificate again, and the one here differs in ${other.join(", ") || "kind"}.`, "Issue a new one without --renew.");
+  return (fresh) => {
+    const now = new Map([...fresh.inputs, fresh.output].map(({ path, digest }) => [path, digest])), changed = [...certificate.inputs, certificate.output].filter(({ path, digest }) => now.get(path) !== digest).map(({ path }) => path);
+    if (changed.length) throw new Refusal("stale", "certificate", `${changed.join(", ")} changed after the certificate was issued, so it cannot be renewed.`, "Check what changed, then issue a new one without --renew.");
+  };
+};
+
 const issue = (kind, bundle, options) => {
   const record = checkRecord(kind, { site: options.site, run: options.run, target: options.target ?? null, asOf: options["as-of"] ?? today() });
-  const certificate = judge(kind, installed(kind), bundle, record, today());
+  const same = options.renew ? renewed(kind, bundle, record) : null, certificate = judge(kind, installed(kind), bundle, record, same ? undefined : today());
+  same?.(certificate);
   const path = join(bundle, CERTIFICATE);
   const draft = `${path}.${process.pid}`;
   writeFileSync(draft, JSON.stringify(certificate, null, 2) + "\n", { flag: "wx" });
@@ -196,7 +206,7 @@ const main = () => {
   if (Object.hasOwn(AROUND, process.argv[2] ?? "")) return spawnSync(process.execPath, [join(here, "assurance", AROUND[process.argv[2]]), ...process.argv.slice(2)], { stdio: "inherit" }).status ?? EXIT.crashed;
   let parsed;
   try {
-    parsed = parseArgs({ allowPositionals: true, options: Object.fromEntries(["kind", "bundle", "site", "run", "target", "as-of"].map((name) => [name, { type: "string" }])) });
+    parsed = parseArgs({ allowPositionals: true, options: { ...Object.fromEntries(["kind", "bundle", "site", "run", "target", "as-of"].map((name) => [name, { type: "string" }])), renew: { type: "boolean" } } });
   } catch (error) {
     throw new Refusal("malformed", "command", error.message);
   }
@@ -204,8 +214,8 @@ const main = () => {
   const [command, ...rest] = positionals;
   const needs = { issue: ["kind", "bundle", "site", "run"], check: ["bundle"], explain: ["bundle"] }[command];
   const missing = needs?.filter((name) => !options[name]);
-  if (!needs || rest.length || missing.length || (options.kind && !Object.hasOwn(KINDS, options.kind))) {
-    throw new Refusal("malformed", "command", `usage: ${basename(import.meta.filename)} issue --kind <${Object.keys(KINDS).join("|")}> --bundle <folder> --site <domain> --run <id> [--target <url>] [--as-of <date>]\n       check | explain --bundle <folder> [--kind <kind>] [--site <domain>] [--run <id>]\n       check-all --root <folder> | --site <folder>\n       doctor | migrate [--dry-run] --site <folder>`);
+  if (!needs || rest.length || missing.length || (options.renew && command !== "issue") || (options.kind && !Object.hasOwn(KINDS, options.kind))) {
+    throw new Refusal("malformed", "command", `usage: ${basename(import.meta.filename)} issue --kind <${Object.keys(KINDS).join("|")}> --bundle <folder> --site <domain> --run <id> [--target <url>] [--as-of <date>] [--renew]\n       check | explain --bundle <folder> [--kind <kind>] [--site <domain>] [--run <id>]\n       check-all --root <folder> | --site <folder>\n       doctor | migrate [--dry-run] --site <folder>`);
   }
   const bundle = resolve(options.bundle);
   if (command === "issue") issue(KINDS[options.kind], bundle, options);

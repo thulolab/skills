@@ -6,6 +6,12 @@ import { addressOf, belongs, findHistory, retain } from "../scorecard/store.mjs"
 import { byText, InvalidData, readJson, stable, writeJson } from "../scorecard/util.mjs";
 
 const UNIT = 1000000;
+const paidIn = (state) => { const folder = join(state, "audits"); return existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith(".json")).map((name) => join(folder, name)) : []; };
+export const holdsAsks = (state) => paidIn(state).length > 0;
+export const neverUpgraded = (state, folders) => {
+  const { value, fault } = readable(() => ({ runs: existsSync(join(state, "runs")) ? storedRuns(state) : [], books: paidIn(state).map((path) => readJson(path)), past: existsSync(join(state, "history.json")) ? readJson(join(state, "history.json")) : {} }));
+  return !fault && !folders.some((dir) => existsSync(join(dir, "certificate.json"))) && !value.past.store && value.runs.every(({ sequence }) => sequence === null) && value.books.every(({ version }) => version === 1) && value.runs.length + value.books.length > 0;
+};
 const neverRemoved = (run) => { throw new Error(`the upgrade tried to remove the stored run ${run}`); };
 const secondOf = (run) => run.slice(0, 15);
 
@@ -38,11 +44,13 @@ function runs(job) {
   if (fault) { job.say("open", join(state, "runs"), fault); return null; }
   const older = list.filter(({ sequence }) => sequence === null), held = job.records.state?.runs;
   const found = held ?? { ...orderOf(state, older), next: nextPlace(list) };
-  const late = held ? older.filter(({ run }) => !held.order.includes(run)) : [];
+  const listed = held && older.length ? Object.keys(Object(readable(() => findHistory(state)).value?.history.store?.digests)) : [];
+  const later = (inTheList) => (held ? older : []).filter(({ run, file }) => !held.order.includes(run) && listed.includes(file) === inTheList).map(({ run }) => run).join(", ");
   if (!held && older.length) job.say("ready", join(state, "runs"), `${older.length} runs from before the store kept places. Their files and ids stay, and the next run gets place ${found.next}`);
   for (const group of found.unknown) job.say("unknown", join(state, "runs"), `nobody can tell which of these was stored first: ${group.join(", ")}. Name one with --run`);
   for (const run of found.damaged) job.say("unknown", join(state, "runs"), `${run} cannot be read. It stays where it is`);
-  if (late.length) job.say("open", join(state, "runs"), `an older copy of the skill stored ${late.map(({ run }) => run).join(", ")} after the upgrade. Update that copy`);
+  if (later(false)) job.say("open", join(state, "runs"), `an older copy of the skill stored ${later(false)} after the upgrade. Update that copy`);
+  if (later(true)) job.say("unknown", join(state, "runs"), `an older copy of the skill stored ${later(true)} after the upgrade, and the list of runs holds them now. Update that copy when it is still in use`);
   job.notes.state.runs = found;
   return list;
 }

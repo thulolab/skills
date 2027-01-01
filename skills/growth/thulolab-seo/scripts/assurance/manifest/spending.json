@@ -9,7 +9,7 @@
   "policyDigest": "0345ec22ca07ddb8008e887d0872adb9964fa4c39e8bde0419e5fae07459fb5d",
   "checker": {
     "version": "1.1.0",
-    "digest": "e699b8736ccac26054d986b52e4bb843fab2f2b0f28317663ac6e0081096030e",
+    "digest": "d2675a1dc5be969a4cd30fa24805dcfb407711a376a45147bd24db61cdb6b875",
     "files": {
       "assurance/bundles.mjs": "849b1f48ce7dc6530034c1ab32a38d66fc24f0ba107711d4f6e27bf875fa5680",
       "assurance/kernel/budget/BudgetChecker.py": "bb4a2f631fe3b40ba71e2412fce7ee709cae02e12e0623138c415cf6d33865a8",
@@ -22,7 +22,7 @@
       "assurance/spending.py": "5f8e0b797ab7b9e28434865ce64308591f030b0415d73f13cb331b99b78da430",
       "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
       "assurance/yeses.mjs": "36d6f3749c2c1317e22fd5df3b446d3eb15a99bafbb2cf477feaa39a81e612f9",
-      "certify.mjs": "7977f1c9957b9347a62af2a42adf1d4b43e745f013415d7a4a2b51771e9a24ad"
+      "certify.mjs": "109893d1a451ba0a0829240a73ba2ac9682c31191cc09bf0b8520afc801df2b2"
     }
   },
   "properties": [

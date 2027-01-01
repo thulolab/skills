@@ -52,7 +52,7 @@ node "$SKILL/scripts/certify.mjs" check-all --site "$SITE"
 | Exit | Means |
 |---|---|
 | 0 | nothing waits for you. LEGACY and UNKNOWN lines can remain, so read them |
-| 1 | refused: another process is writing, a file changed in between, a record is a link, or the upgrade record is gone |
+| 1 | refused: another process is writing, a file changed in between, a record or anything in a folder named `seo` is a link, or the upgrade record is gone |
 | 2 | the command or a file cannot be read |
 | 3 | something is OPEN. From `doctor` and `--dry-run`, also when something is READY |
 | 4 | an unsupported format, or a damaged copy of the skill |
@@ -106,4 +106,4 @@ New files are made and checked in a temporary folder first. If the upgrade is st
 
 The list is written once, on the first `migrate`, with the digest of each file. An uncertified output made later, or a legacy one that was edited, is OPEN and fails `check-all`. No option changes that. When `upgrade.json` is lost, restore it from git: `migrate` refuses to write a second one.
 
-There are two lists, one in `seo/assurance/` and one in `assurance/` of the scorecard state. When only one is there and the other folder holds a file older than the first list, `doctor` and `migrate` stop with exit 1 and name both files. The state is not in git, so restore its list from a backup, or move the state folder away and start a new one. A state folder that came into use after the upgrade gets an empty list, and nothing in it is LEGACY. When both lists are gone and git never held the one of the site, nobody can tell, so commit `seo/assurance/`.
+There are two lists, one in `seo/assurance/` and one in `assurance/` of the scorecard state. When only one is there and the other folder holds a file older than the first list, `doctor` and `migrate` stop with exit 1 and name both files. The state is not in git, so restore its list from a backup, or move the state folder away and start a new one. Its paid asks go with it, so set no paid budget until the newest is more than 28 days old. A state that no newer skill ever touched, as on the Mac of a colleague who pulls the upgraded site, is upgraded like any other, and its paid asks stay held. A state folder that came into use after the upgrade gets an empty list, and nothing in it is LEGACY. When both lists are gone and git never held the one of the site, nobody can tell, so commit `seo/assurance/`.

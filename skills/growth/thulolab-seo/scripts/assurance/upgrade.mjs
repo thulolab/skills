@@ -3,14 +3,15 @@ import { constants, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readd
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { WINDOW } from "../scorecard/budget.mjs";
 import { lock } from "../scorecard/lock.mjs";
 import { InvalidData, UsageError, writeJson } from "../scorecard/util.mjs";
 import { pinned, PLACES, readRecord, RECORD, shaOf } from "./legacy.mjs";
 import { apply, finish, Stop, stopped } from "./upgrade-apply.mjs";
 import { surveyKit } from "./upgrade-kit.mjs";
 import { namesOf } from "./upgrade-names.mjs";
-import { foldersIn, surveyAnswers, surveyArticles, surveyCertificates, surveyLinks, surveyRecords } from "./upgrade-records.mjs";
-import { surveyState } from "./upgrade-state.mjs";
+import { foldersIn, stageAnswers, surveyAnswers, surveyArticles, surveyCertificates, surveyLinks, surveyRecords } from "./upgrade-records.mjs";
+import { holdsAsks, neverUpgraded, surveyState } from "./upgrade-state.mjs";
 
 const CERTIFY = join(import.meta.dirname, "../certify.mjs");
 const USAGE = `usage: certify.mjs doctor --site <folder> [--domain <domain>]
@@ -37,6 +38,7 @@ const madeAt = (path) => {
 const WORKING = /^lock(\.|$)/;
 const olderThan = (root, moment) => foldersIn(root).filter((dir) => dir !== join(root, "upgrade")).flatMap((dir) => readdirSync(dir, { withFileTypes: true }).filter((entry) => !entry.isDirectory() && !WORKING.test(entry.name)).map(({ name }) => join(dir, name))).find((path) => madeAt(path) < moment);
 const RESTORE = { site: "Restore it from git or a backup, or take over the commit that holds it", state: "Restore it from a backup of that folder. Without one, move the folder away, and the next scorecard run starts a new one" };
+const ASKS = ` The paid asks go with it, so the budget would count from nothing: set no paid budget in the site until the newest of them is more than ${WINDOW} days old`;
 
 function recordsOf(site, state) {
   const at = { site: join(site, PLACES.site, RECORD), ...(state ? { state: join(state, PLACES.state, RECORD) } : {}) }, records = {};
@@ -44,8 +46,8 @@ function recordsOf(site, state) {
   const past = records.site ? null : spawnSync("git", ["log", "-1", "--format=%h", "--", join(PLACES.site, RECORD)], { cwd: site, encoding: "utf8" }).stdout?.trim();
   if (past) throw new Stop(1, `${at.site} existed at commit ${past}. It is written once, so that new work cannot be called legacy. Restore it from git.`);
   const first = records.site ?? records.state, [lost] = Object.keys(at).filter((root) => first && !records[root]);
-  const older = lost && olderThan({ site, state }[lost], Date.parse(first.at ?? `${first.started}T23:59:59.999`));
-  if (older) throw new Stop(1, `${at[lost]} is gone. ${older} is older than the upgrade of ${first.started}, so that list was written, and nobody can tell now what stood on it. ${RESTORE[lost]}.`);
+  const older = lost && !(lost === "state" && neverUpgraded(state, foldersIn(state))) && olderThan({ site, state }[lost], Date.parse(first.at ?? `${first.started}T23:59:59.999`));
+  if (older) throw new Stop(1, `${at[lost]} is gone. ${older} is older than the upgrade of ${first.started}, so that list was written, and nobody can tell now what stood on it. ${RESTORE[lost]}.${lost === "state" && holdsAsks(state) ? `${ASKS}.` : ""}`);
   return { at, records };
 }
 
@@ -76,7 +78,7 @@ function survey(job) {
   const folders = foldersIn(job.site);
   if (job.state) surveyState(job);
   if (job.state) surveyCertificates(job, [job.state, ...["reports", "spending"].map((name) => join(job.state, name)).filter(existsSync).flatMap(foldersIn)]);
-  surveyCertificates(job, folders);
+  surveyCertificates(job, stageAnswers(job, folders));
   surveyAnswers(job, job.config);
   surveyArticles(job, folders);
   surveyKit(job);
