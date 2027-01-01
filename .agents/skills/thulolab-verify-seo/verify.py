@@ -36,18 +36,19 @@ See [dates](/dates/), [rooms](/rooms/), [teams](/teams/) and [events](/events/).
     draft.write_text(original)
     (proof / "input.md").write_text(original)
     before = run("node", cli, str(draft), "--hash")
-    run("node", cli, str(draft), "--archive", temp, contains="Not verified without --record")
+    run("node", cli, str(draft), "--archive", temp, contains="No record was given")
     (draft.parent / "copy.md").write_text(original)
     run("node", cli, str(draft), "--archive", temp, code=1, contains="archive: copy.md already says")
     if draft.read_text() != original or run("node", cli, str(draft), "--hash") != before:
         sys.exit("checker changed the input")
     journey = "import { run } from './scripts/tests/article-fixture.mjs'; const faults = { planted: (all) => { all['person-1.json'].parts[0].helps = 'So you can stop blaming yourself for it.'; }, unanswered: (all) => { all['person-1.json'].answer = 'It depends on many things.'; } }; const { code, out } = run({ readings: faults[process.argv[1]] }); console.log(process.argv[1], out); process.exitCode = code;"
-    run("node", "--input-type=module", "-e", journey, "accepted", contains="accepted")
+    run("node", "--input-type=module", "-e", journey, "accepted", contains="JUDGED by 7 readers")
     run("node", "--input-type=module", "-e", journey, "planted", code=1, contains='person: "the page" does not say how it helps the reader')
     run("node", "--input-type=module", "-e", journey, "unanswered", code=1, contains="person: the page does not answer what the reader came for")
-    results = "import { spawnSync } from 'node:child_process'; import { dirname, join } from 'node:path'; import { run } from './scripts/tests/article-fixture.mjs'; let record; run({ page: process.argv[1] === 'unread' ? { ranking: [] } : {}, record: (one) => { record = one.search.page; } }); const { status, stdout, stderr } = spawnSync('node', ['skills/growth/thulolab-seo/scripts/search-page.ts', join(dirname(record), 'article.md'), '--record', record, '--check'], { encoding: 'utf8' }); console.log(process.argv[1], stdout + stderr); process.exitCode = status;"
+    results = "import { spawnSync } from 'node:child_process'; import { dirname, join } from 'node:path'; import { run } from './scripts/tests/article-fixture.mjs'; let record; run({ page: { unread: { ranking: [] }, borrowed: { path: 'another-article.md' } }[process.argv[1]] ?? {}, record: (one) => { record = one.search.page; } }); const { status, stdout, stderr } = spawnSync('node', ['skills/growth/thulolab-seo/scripts/search-page.ts', join(dirname(record), 'article.md'), '--record', record, '--check'], { encoding: 'utf8' }); console.log(process.argv[1], stdout + stderr); process.exitCode = status;"
     run("node", "--input-type=module", "-e", results, "researched", contains="search page: complete")
     run("node", "--input-type=module", "-e", results, "unread", code=1, contains="0 other sites that rank were read, it needs 3")
+    run("node", "--input-type=module", "-e", results, "borrowed", code=1, contains="it is about another-article.md")
     (proof / "question.txt").write_text(run("node", cli, str(draft), "--ask", contains="Workshop dates"))
     run("node", "--test", "scripts/tests/article-opening.test.mjs", contains="a preface that introduces its maker")
     run("node", "--test", "scripts/tests/article-told.test.mjs", contains="one paragraph tells of one person")
@@ -63,4 +64,4 @@ See [dates](/dates/), [rooms](/rooms/), [teams](/teams/) and [events](/events/).
     run("node", "--test", "scripts/tests/article-readers.test.mjs", contains="an editorial hold outweighs a high score")
 if Path(temp).exists() or any(not (proof / name).stat().st_size for name in ("run.log", "input.md", "question.txt")):
     sys.exit("check cleanup and evidence")
-print("Verified article CLI, scratch removed, evidence retained.")
+print("Article CLI tested, scratch removed, evidence retained.")

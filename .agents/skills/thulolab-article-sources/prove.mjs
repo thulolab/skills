@@ -79,7 +79,36 @@ const exceptions = ({ evidenceFaults }) => {
   return { count };
 };
 
-const PROPERTIES = { "a reason for omitting evidence still requires declared outside links": exceptions, "every link carries the mark its relation calls for": marks, "two evidence records require distinct sources for a story and a study or figures": gate };
+const sections = ({ evidenceFaults }) => {
+  let count = 0;
+  const PARTS = ["", "#results", "#method"];
+  for (const one of PARTS) for (const two of PARTS) for (const same of [false, true]) for (const relation of ["", "cited", "paid", "visitor", "distrusted"]) for (const listed of PARTS) {
+    count++;
+    const evidence = [[ONE + one, "story"], [(same ? ONE : TWO) + two, "study"]].map(([link, kind], index) => ({ kind, link, quote: WORDS[index], who: "the person named", opened: "the page itself", limits: "one person only" }));
+    const links = relation ? [{ link: ONE + listed, relation }] : [];
+    const outside = [...new Set([...evidence, ...links].map(({ link }) => link))];
+    const parts = [`${WORDS.join(" ")} ${outside.map((link) => `[a source](${link})`).join(" ")}`];
+    const expected = !same && ["", "cited"].includes(relation);
+    const accepted = !evidenceFaults({ evidence, links, outside, parts }).length;
+    if (accepted !== expected) return { count, broken: `${evidence.map(({ link }) => link).join(" and ")}, with ${ONE + listed} ${relation || "not listed"}: ${accepted ? "accepted and must be refused" : "refused and must be accepted"}` };
+  }
+  return { count };
+};
+
+const naming = ({ vagueLinks }) => {
+  let count = 0;
+  const things = ["page", "site", "website", "link", "source", "article", "study", "survey", "report", "post"];
+  const bare = ["here", "this", "read more", ...["", "a ", "an ", "the ", "this ", "that ", "one "].flatMap((which) => things.map((thing) => which + thing))];
+  for (const words of bare) for (const named of [false, true]) for (const shout of [false, true]) {
+    count++;
+    const text = (shout ? words.toUpperCase() : words) + (named ? " of 40 basil pots" : "");
+    const accepted = !vagueLinks(`See [${text}](${ONE}).`).length;
+    if (accepted !== named) return { count, broken: `a link on "${text}" is ${accepted ? "accepted and must be refused" : "refused and must be accepted"}` };
+  }
+  return { count };
+};
+
+const PROPERTIES = { "a reason for omitting evidence still requires declared outside links": exceptions, "every link carries the mark its relation calls for": marks, "two evidence records require distinct sources for a story and a study or figures": gate, "two parts of one page are one source": sections, "link words name more than the kind of thing": naming };
 const check = async (text, folder, name) => {
   const file = join(folder, `${name}.mjs`);
   writeFileSync(file, text);
@@ -103,6 +132,9 @@ const BREAKS = [
   ["the source may stand in another part", "parts.some((part) => part.includes(item.quote) && part.includes(`](${item.link})`))", "parts.some((part) => part.includes(item.quote))"],
   ["limits not asked for", ', ["limits", "what it does not show"]', ""],
   ["a paid link may be the evidence", 'row.relation !== "cited"', "false"],
+  ["two parts of one page count as two sources", "items.map((item) => source(item?.link))", "items.map((item) => item?.link)"],
+  ["a paid link to another part of the evidence page passes", "cited.map(source).includes(source(row?.link))", "cited.includes(row?.link)"],
+  ['"a study" passes as link words', "(?:an?|the|this|that|one) ", "(?:the|this) "],
   ["an unexplained link passes", "!links.some((row) => row?.link === link)", "false"],
 ];
 

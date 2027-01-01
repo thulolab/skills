@@ -10,7 +10,7 @@ Use the draft command in VERIFY.md. The article may stand inside or outside the 
 
 ## Driving it with verify.py
 
-Run the helper. Expect a draft pass without verification, then exit 1 naming `copy.md` after the helper adds a duplicate. The two hashes must match. Check the test named "the archive skips the actual draft" for duplicate files with the same slug.
+Run the helper. Expect a draft pass that says no record was given, and a `not checked` line for each missing option, then exit 1 naming `copy.md` after the helper adds a duplicate. The two hashes must match. Check the test named "the archive skips the actual draft" for duplicate files with the same slug, and "more than two sections shared" for the H2 rule.
 
 Read the opening tests too. A draft with H2s needs 100 prose words before the first and 250 across the opening and first section. Check the maker introduction rejection and the ordinary “we” that passes. The record needs four distinct opening excerpts, plus the origin and change before the second H2 or a reason of at least 30 trimmed characters in `background.none`. The short workshop fixture has no H2. Its pass alone misses all of this.
 
