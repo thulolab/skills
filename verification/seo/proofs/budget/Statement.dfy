@@ -30,6 +30,7 @@ module StatementProperties {
   lemma BUD12_ChargedAndHeldAreInsideWhatIsCommitted(l: Ledger, s: Statement)
     requires Acceptable(l, s)
     ensures s.charged + s.held <= s.committed == Total(l.calls, l.window)
+    ensures s.charged == Sum(l.calls, true, l.window) && s.held == Sum(l.calls, false, l.window)
   {
     assert Holds(ChargedRule, l, s) && Holds(HeldRule, l, s) && Holds(CommittedRule, l, s);
     SumsFit(l.calls, l.window);

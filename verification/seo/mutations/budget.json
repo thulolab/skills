@@ -173,5 +173,19 @@
     "find": " && before.reserved <= after.reserved",
     "replace": "",
     "caughtBy": "BUD16_ASettledAskStaysSettled"
+  },
+  {
+    "id": "held-amount-is-too-low",
+    "file": "specifications/budget/Checker.dfy",
+    "find": "s.held == Sum(l.calls, false, l.window)",
+    "replace": "s.held <= Sum(l.calls, false, l.window)",
+    "caughtBy": "BUD12_ChargedAndHeldAreInsideWhatIsCommitted"
+  },
+  {
+    "id": "charged-amount-is-too-low",
+    "file": "specifications/budget/Checker.dfy",
+    "find": "s.charged == Sum(l.calls, true, l.window)",
+    "replace": "s.charged <= Sum(l.calls, true, l.window)",
+    "caughtBy": "BUD12_ChargedAndHeldAreInsideWhatIsCommitted"
   }
 ]
