@@ -35,5 +35,6 @@ export const label = (h, change = () => {}) => {
   const review = { version: 1, reviewer: "ana", freshContext: true, date: "2026-12-21", labels, checks: [0, 1, 7, 12, 30].map((i) => ({ capture: captures[i].id, by: "ben", named: labels[captures[i].id].named, recommended: labels[captures[i].id].recommended })) };
   change(review, captures);
   writeFileSync(join(h.dir, "answers-2026-12-20/review.json"), JSON.stringify(review));
+  writeFileSync(join(h.dir, "answers-2026-12-20/facts.json"), JSON.stringify({ version: 1, assertions: [] }));
   return captures;
 };

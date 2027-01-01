@@ -15,7 +15,7 @@ import AnswerOpen as AnswerOpen
 class Rule:
     @_dafny.classproperty
     def AllSingletonConstructors(cls):
-        return [Rule_Panel(), Rule_Planned(), Rule_Bound(), Rule_Paid(), Rule_Reviewed(), Rule_Facts(), Rule_Fixes(), Rule_RowsKept(), Rule_LabelsSound(), Rule_CountsKept(), Rule_LossesKept(), Rule_LossesPlan(), Rule_Before(), Rule_ShiftsKept(), Rule_HeadKept(), Rule_Asked(), Rule_SilencesKept(), Rule_Settling(), Rule_DoubtsKept()]
+        return [Rule_Panel(), Rule_Planned(), Rule_Bound(), Rule_Paid(), Rule_Reviewed(), Rule_Facts(), Rule_Fixes(), Rule_RowsKept(), Rule_LabelsSound(), Rule_CountsKept(), Rule_LossesKept(), Rule_LossesPlan(), Rule_Before(), Rule_ShiftsKept(), Rule_HeadKept(), Rule_Asked(), Rule_SilencesKept(), Rule_Settling(), Rule_DoubtsKept(), Rule_ClaimsKept()]
     @classmethod
     def default(cls, ):
         return lambda: Rule_Panel()
@@ -78,6 +78,9 @@ class Rule:
     @property
     def is_DoubtsKept(self) -> bool:
         return isinstance(self, Rule_DoubtsKept)
+    @property
+    def is_ClaimsKept(self) -> bool:
+        return isinstance(self, Rule_ClaimsKept)
 class Rule_Panel(Rule, NamedTuple('Panel', [])):
     def __dafnystr__(self) -> str:
         return f'AnswerPolicy.Rule.Panel'
@@ -209,5 +212,12 @@ class Rule_DoubtsKept(Rule, NamedTuple('DoubtsKept', [])):
         return f'AnswerPolicy.Rule.DoubtsKept'
     def __eq__(self, __o: object) -> bool:
         return isinstance(__o, Rule_DoubtsKept)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_ClaimsKept(Rule, NamedTuple('ClaimsKept', [])):
+    def __dafnystr__(self) -> str:
+        return f'AnswerPolicy.Rule.ClaimsKept'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_ClaimsKept)
     def __hash__(self) -> int:
         return super().__hash__()

@@ -411,5 +411,19 @@
     "find": "if r.doubts != w.doubts {",
     "replace": "if false {",
     "caughtBy": "Check"
+  },
+  {
+    "id": "claim-without-a-source",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "      && Sourced(f, q.today)\n",
+    "replace": "",
+    "caughtBy": "AEO06_EveryClaimHasADatedSource"
+  },
+  {
+    "id": "checker-skips-the-number-of-claims",
+    "file": "specifications/answer-audit/Checker.dfy",
+    "find": "if r.claims != w.claims {",
+    "replace": "if false {",
+    "caughtBy": "Check"
   }
 ]

@@ -186,6 +186,16 @@ module AnswerProperties {
     assert q.captures[k].text[f.at..f.at + |f.span|] == f.span;
   }
 
+  lemma AEO06_EveryClaimHasADatedSource(q: Audit, r: Report, i: int)
+    requires Acceptable(q, r) && 0 <= i < |q.facts|
+    ensures (q.facts[i].sourced && 0 < q.facts[i].day <= q.today) || exists k :: 0 <= k < |q.facts[i].cites| && q.facts[i].cites[k].passage != "" && 0 < q.facts[i].cites[k].day <= q.today
+    ensures r.claims == |q.facts|
+  {
+    assert Holds(Facts, q, r) && Holds(ClaimsKept, q, r);
+    var f := q.facts[i];
+    assert Sourced(f, q.today);
+  }
+
   lemma FixForNamesIt(fixes: seq<Fix>, prompt: Name)
     requires FixFor(fixes, prompt) != Open
     ensures exists i :: 0 <= i < |fixes| && prompt in fixes[i].prompts && FixFor(fixes, prompt) == ByFix(fixes[i].id)
@@ -338,7 +348,7 @@ module AnswerProperties {
   {
     forall rule: Rule ensures Holds(rule, q, Written(q)) {
       match rule
-      case Panel => case Planned => case Bound => case Paid => case Reviewed => case Facts => case Fixes => case RowsKept => case LabelsSound => case CountsKept => case LossesKept => case LossesPlan => case Before => case ShiftsKept => case HeadKept => case Asked => case SilencesKept => case Settling => case DoubtsKept =>
+      case Panel => case Planned => case Bound => case Paid => case Reviewed => case Facts => case Fixes => case RowsKept => case LabelsSound => case CountsKept => case LossesKept => case LossesPlan => case Before => case ShiftsKept => case HeadKept => case Asked => case SilencesKept => case Settling => case DoubtsKept => case ClaimsKept =>
     }
   }
 }

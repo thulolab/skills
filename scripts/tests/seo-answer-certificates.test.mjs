@@ -15,7 +15,7 @@ test("a reviewed audit is certified, explained and checked again", () => {
   assert.deepEqual(report.totals.find((one) => one.panel === "unbranded" && one.measure === "retrieved"), { engine: "chatgpt", panel: "unbranded", measure: "retrieved", yes: 14, no: 8, unknown: 13 });
   assert.deepEqual(report.lost.map(({ prompt, fix }) => [prompt, fix]), [["p07", "f1"], ["p08", "f1"], ["p09", "f1"], ["p10", "f1"]]);
   const told = certify("explain", "--bundle", join(h.dir, NOW)).stdout;
-  assert.match(told, /40 prompts, chatgpt \(model not shown\), 4 buyer prompts lost in the first answer, \$0\.00 charged\. 10 of 10 buyer prompts answered on chatgpt\. Not compared/);
+  assert.match(told, /40 prompts, chatgpt \(model not shown\), 4 buyer prompts lost in the first answer, \$0\.00 charged\. 10 of 10 buyer prompts answered on chatgpt\. 0 claims checked against a dated source\. Not compared/);
   assert.match(told, /Not claimed: that an engine will answer the same way again/);
 });
 

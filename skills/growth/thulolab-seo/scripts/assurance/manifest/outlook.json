@@ -9,16 +9,16 @@
   "policyDigest": "62b9005d5d7780197f811960655bd12e3fc49973129c1ffc3cf7b72ff34d03a0",
   "checker": {
     "version": "1.0.0",
-    "digest": "05b96f6ec05573856a60bd01dc677d67a085c747df3d9d8bc5389a0088cdbe27",
+    "digest": "41ef48bd9e3d8d34b60f785cbbed6569dbcd5014ef092f5adde971fe409656e5",
     "files": {
-      "assurance/bundles.mjs": "56b265f3651700975773ee192632762d8d11ba7e5a7ff934cf13442357c7d47d",
+      "assurance/bundles.mjs": "9f4f1939e3ed07d70c7a0cdc900b7e6a3cb4846acbd8cd73e229a84498a40528",
       "assurance/forecast.py": "84736455aee407599984d7e234cb0995565d70364fc96ce27841ade9ad0ba63a",
       "assurance/kernel/forecast/ForecastChecker.py": "d561064512ad61f26b113002a6a783ca41f1d3fd420dd8dd289840335c36ddb4",
       "assurance/kernel/forecast/ForecastPolicy.py": "8097408f98fbf483d27243346051beb6aad1a58c3ced4686dc7bc24235ceff8a",
       "assurance/kernel/forecast/module_.py": "5f14c2a4ee2cd180186b43bb4c530dc078957eca4c9dea1d098b3e56768c94a4",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "1c5dd552c5a4f150c548610fc130e75aba1510b92cf34259638eca63a4f253ec",
+      "assurance/kinds.mjs": "3032fefd571835f0939d170eff09676d37533d993f01370aae41572c83c9f552",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
     }

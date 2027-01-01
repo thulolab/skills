@@ -9,16 +9,16 @@
   "policyDigest": "41dafa8c34c36daaa6fa309db9b39dfeaecefa843da900510dfff4f7130e96b9",
   "checker": {
     "version": "1.0.0",
-    "digest": "044f1ecec5ad6e5f1359458dcc59712aa746d4dcaf7bd887682e5dc858e9522d",
+    "digest": "dd067b96ea5f1e26ec8ce34418b784021cd70833ba1eaa7d0a4300f07a7387b5",
     "files": {
-      "assurance/bundles.mjs": "56b265f3651700975773ee192632762d8d11ba7e5a7ff934cf13442357c7d47d",
+      "assurance/bundles.mjs": "9f4f1939e3ed07d70c7a0cdc900b7e6a3cb4846acbd8cd73e229a84498a40528",
       "assurance/history.py": "d975d8ea7b826e3184ec1dddabc6cd479026de0f1a1e4d5134d57a3a0144f282",
       "assurance/kernel/run-store/RunChecker.py": "3aa5da0d469567a460f6042e51acf435b832e5d084faae92f1959cc6f5c05b35",
       "assurance/kernel/run-store/RunPolicy.py": "bf18f5648419d4606251e974bff366d66876a204425b74720f88f3878291075c",
       "assurance/kernel/run-store/module_.py": "205b035cf46a716a33bc697b9c2d33e2229f89901128f371e41f6297a00cfb65",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "1c5dd552c5a4f150c548610fc130e75aba1510b92cf34259638eca63a4f253ec",
+      "assurance/kinds.mjs": "3032fefd571835f0939d170eff09676d37533d993f01370aae41572c83c9f552",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
     }

@@ -67,6 +67,7 @@ async function answers(pack, site, state, config) {
   const { captures } = json(join(aeo, AUDIT, "audit.json"));
   const labels = Object.fromEntries(captures.map((one, at) => [one.id, { named: at < 11 ? "yes" : "no", recommended: at < 6 ? "yes" : "no", loss: at < 6 ? null : "not in the running" }]));
   put(join(aeo, AUDIT, "review.json"), { version: 1, reviewer: "ana", freshContext: true, date: "2026-12-21", labels, checks: [0, 1, 7, 12, 30].map((at) => ({ capture: captures[at].id, by: "ben", named: labels[captures[at].id].named, recommended: labels[captures[at].id].recommended })) });
+  put(join(aeo, AUDIT, "facts.json"), { version: 1, assertions: [] });
   put(join(aeo, AUDIT, "fixes.json"), { version: 1, fixes: [], reasons: ["p07", "p08", "p09", "p10"].map((prompt) => ({ prompt, reason: "another kind of app" })) });
   put(join(aeo, "answers-2026-09-01/chatgpt/p01.md"), words);
   put(join(aeo, "report.md"), "# Report\n\nWe are recommended in 6 of 35 answers.\n");

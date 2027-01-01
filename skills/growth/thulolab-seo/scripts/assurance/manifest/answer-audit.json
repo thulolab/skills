@@ -4,28 +4,28 @@
   "specification": {
     "id": "SEO-AEO",
     "version": 3,
-    "digest": "843ce1b77b614127cbb6a779790bb32e6a894d2ff71f628f25a5f4b2246b75c3"
+    "digest": "136148263d0914747a1ecf1672de5d932d883a448f2c4b32a65d67741a8a9b18"
   },
-  "policyDigest": "9bcd3fd4c802b06e5d6a9519c9818147f30c7263541e4c2f1aae3224e388608a",
+  "policyDigest": "9ca8e0356518431d2d2f5087f0e91751e6e929266e5d9b8222f7c8b6e3acf378",
   "checker": {
     "version": "1.0.0",
-    "digest": "876ec9e090e86f32226ebf761d4b8395ff49e14aa1b3e3160c5d4b1009193074",
+    "digest": "92965b71bdc87b36c9e8580c354e548ecb25a04aec618e5d26fbc7a47df62908",
     "files": {
-      "assurance/answers.py": "d776cf2e5aacbd3b34928159bb2aba3c1a6a3c11a1de62d2d8c34dbf332564da",
-      "assurance/bundles.mjs": "56b265f3651700975773ee192632762d8d11ba7e5a7ff934cf13442357c7d47d",
-      "assurance/kernel/answer-audit/AnswerChecker.py": "21d9ae909107231d4146ca1b44a9f8de6e026dbbfd9a512c6b272aba04f6bade",
+      "assurance/answers.py": "6295d2af954d6971ef5cc87e4cc92ff720d7629b63cadd215ed469c84cc67b60",
+      "assurance/bundles.mjs": "9f4f1939e3ed07d70c7a0cdc900b7e6a3cb4846acbd8cd73e229a84498a40528",
+      "assurance/kernel/answer-audit/AnswerChecker.py": "a7bf4483215b76725cb7ea6e55304a69e3eb5bd25409c40ea7aef83c80d71046",
       "assurance/kernel/answer-audit/AnswerCounts.py": "ac7b57ce9665ded09c34352ee804790a4cf8654b33043b854f3af26db5b2cf74",
-      "assurance/kernel/answer-audit/AnswerDues.py": "b796bbaf90eb270472904c4e1a27b7b791788df91552036d630404a82395c477",
-      "assurance/kernel/answer-audit/AnswerOpen.py": "e896f004a28858867d5c5b954fe2a08424178a27aecc1a7283811e1fc73dcbc6",
-      "assurance/kernel/answer-audit/AnswerPolicy.py": "93913905c0cecb87a6df0fcf8f708951b38e20d79427cbf54e464601ebf94d06",
+      "assurance/kernel/answer-audit/AnswerDues.py": "95d4e8dd5a92011644a34eaf6cd3bbff099d93f0cf03e43bd59266894e3da28d",
+      "assurance/kernel/answer-audit/AnswerOpen.py": "d45ecad791a8f879976d92d18358e65550d4aea9fd216b1ae89d6ba296f992a3",
+      "assurance/kernel/answer-audit/AnswerPolicy.py": "38a9cc7014ee7cda75f6e5eae94a0ee7de8d5d25d6d674249cd09438049f428d",
       "assurance/kernel/answer-audit/AnswerRecord.py": "76e88ba40f84a654f7d56f1326ed9f2ef9833ab543cd096884c4b2b035abf9d0",
-      "assurance/kernel/answer-audit/AnswerReport.py": "6f7f0ea5a50b322275759dc693c549ad0d3be0fbcfc329b1fc776a27de6ceacf",
+      "assurance/kernel/answer-audit/AnswerReport.py": "6a75bb7bf5f5df1842f40d36bafebe3a98013a659b4417104769e38e1ff72196",
       "assurance/kernel/answer-audit/AnswerRules.py": "9da394190ea5d0a53df1f9991c838b9e18c2aaed36ee008c41369b4e2a481afb",
       "assurance/kernel/answer-audit/AnswerTypes.py": "ee5db6ccc446104acd5349d4448bcaf5c6cbf54c5c7f4b8412f5bed20d286a34",
       "assurance/kernel/answer-audit/module_.py": "15d8c10d83bbc9b67d9cc3f2c0db3c208aeea14963e0a57452d9ed964466bdfa",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "1c5dd552c5a4f150c548610fc130e75aba1510b92cf34259638eca63a4f253ec",
+      "assurance/kinds.mjs": "3032fefd571835f0939d170eff09676d37533d993f01370aae41572c83c9f552",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
     }

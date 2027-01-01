@@ -13,5 +13,5 @@ module AnswerReport {
   datatype Obstacle = None | Prompts | NewEngine | Settings | Model
   datatype Shift = Shift(engine: Name, obstacle: Obstacle, moves: seq<Move>)
   datatype Since = Nothing | Earlier(report: Report)
-  datatype Report = Report(prompts: seq<Prompt>, wrapper: string, cohorts: seq<Cohort>, first: int, last: int, rows: seq<Row>, tallies: seq<Tally>, losses: seq<Loss>, spent: int, shifts: seq<Shift>, silences: seq<Silence>, doubts: seq<Doubt>)
+  datatype Report = Report(prompts: seq<Prompt>, wrapper: string, cohorts: seq<Cohort>, first: int, last: int, rows: seq<Row>, tallies: seq<Tally>, losses: seq<Loss>, spent: int, shifts: seq<Shift>, silences: seq<Silence>, doubts: seq<Doubt>, claims: int)
 }

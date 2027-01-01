@@ -15,7 +15,7 @@ import AnswerRecord as records
 import AnswerReport as reports
 import AnswerTypes as types
 
-PROPERTY = {"Planned": 1, "Panel": 2, "Bound": 2, "CountsKept": 3, "HeadKept": 3, "RowsKept": 4, "LabelsSound": 5, "Reviewed": 5, "Facts": 6, "LossesKept": 7, "LossesPlan": 7, "Fixes": 8, "Before": 9, "ShiftsKept": 9, "Paid": 10, "Asked": 13, "SilencesKept": 13, "Settling": 14, "DoubtsKept": 14}
+PROPERTY = {"Planned": 1, "Panel": 2, "Bound": 2, "CountsKept": 3, "HeadKept": 3, "RowsKept": 4, "LabelsSound": 5, "Reviewed": 5, "Facts": 6, "LossesKept": 7, "LossesPlan": 7, "Fixes": 8, "Before": 9, "ShiftsKept": 9, "Paid": 10, "Asked": 13, "SilencesKept": 13, "Settling": 14, "DoubtsKept": 14, "ClaimsKept": 6}
 WHY = {
     "Planned": "An answer that was planned has neither a capture nor a reason, or has both.",
     "Panel": "The panel is not the one the terms describe: an id or a question stands twice, a buyer prompt is missing, or the size is outside the limits.",
@@ -25,7 +25,8 @@ WHY = {
     "RowsKept": "A row in the report does not follow from the trace, the links and the review.",
     "LabelsSound": "An answer counts as recommended and not as named.",
     "Reviewed": "The review does not label every answer once, has fewer than five labels checked by another reader, or is older than the answers.",
-    "Facts": "A claim is not in the answer word for word, or its source, date or correction is missing.",
+    "Facts": "A claim is not in the answer word for word, has no dated source that somebody read, or lacks its correction. Check it, or take it out of facts.json.",
+    "ClaimsKept": "The report does not say how many claims of facts.json were checked.",
     "LossesKept": "The lost buyer prompts in the report are not the ones in its rows.",
     "LossesPlan": "A lost buyer prompt has neither a fix nor a reason in fixes.json.",
     "Fixes": "A fix is incomplete, names an unknown prompt, or its recheck is not 14 to 28 days after it ships.",
@@ -45,7 +46,7 @@ SUPPORT = {"supported": records.Support_Backed, "contradicted": records.Support_
 TRUTH = {"correct": records.Truth_Correct, "wrong": records.Truth_Wrong, "outdated": records.Truth_Outdated, "unchecked": records.Truth_Unread}
 WHEN = {"not judged": False, "lost in a repeat": True}
 BY_HAND = ("paste", "capture")
-REPORT = ("version", "audit", "since", "terms", "wrapper", "first", "last", "prompts", "engines", "rows", "totals", "lost", "spent", "changes", "unanswered", "open")
+REPORT = ("version", "audit", "since", "terms", "wrapper", "first", "last", "prompts", "engines", "rows", "totals", "lost", "spent", "changes", "unanswered", "open", "claims")
 OBSTACLE = {None: reports.Obstacle_None, "prompts": reports.Obstacle_Prompts, "engine": reports.Obstacle_NewEngine, "settings": reports.Obstacle_Settings, "model": reports.Obstacle_Model}
 
 
@@ -184,7 +185,7 @@ class Reader:
             self.prompts(prompts), sealed(filled(found["wrapper"], "the wrapper")), listed([self.cohort(one.get("engine"), one.get("settings"), one.get("models") or []) for one in items(found["engines"], "engines")]),
             ordinal(found["first"]), ordinal(found["last"]), listed(rows), listed(tallies), listed(losses), whole(found["spent"], "spent"), listed([self.shift(one) for one in items(found["changes"], "changes")]),
             listed([reports.Silence_Silence(self.name(one.get("engine")), self.name(one.get("prompt"))) for one in items(found["unanswered"], "unanswered")]),
-            listed([reports.Doubt_Doubt(self.name(one.get("engine")), self.name(one.get("prompt")), self.name(one.get("capture")), chosen(WHEN, one.get("why"), "why")) for one in items(found["open"], "open")]),
+            listed([reports.Doubt_Doubt(self.name(one.get("engine")), self.name(one.get("prompt")), self.name(one.get("capture")), chosen(WHEN, one.get("why"), "why")) for one in items(found["open"], "open")]), whole(found["claims"], "claims"),
         )
 
     def shift(self, one):
@@ -220,7 +221,7 @@ class Reader:
         request = records.Audit_Audit(
             self.today, self.prompts(rows), sealed(filled(audit.get("wrapper"), "the wrapper")), cohorts, terms, made,
             listed([types.Gap_Gap(self.slot(one), sealed(flat(one.get("reason") or ""))) for one in items(audit.get("missing", []), "missing")]), self.review(captures),
-            listed([self.fact(one, texts) for one in items(self.optional("facts.json", {}).get("assertions", []), "assertions")]), listed([self.fix(one) for one in items(fixes.get("fixes", []), "fixes")]),
+            listed([self.fact(one, texts) for one in items(read_any(self.bundle / "facts.json").get("assertions"), "assertions")]), listed([self.fix(one) for one in items(fixes.get("fixes", []), "fixes")]),
             listed([records.Excuse_Excuse(self.name(one.get("prompt")), records.Scope_Everywhere() if one.get("engine") is None else records.Scope_Only(self.name(filled(one["engine"], "the assistant a reason is for"))), sealed(flat(one.get("reason") or ""))) for one in items(fixes.get("reasons", []), "reasons")]), self.asks(), since,
         )
         return request, self.report(found)

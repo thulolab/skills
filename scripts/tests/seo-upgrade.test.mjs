@@ -165,6 +165,14 @@ test("runs the older skill stored replay to the reports it printed", () => {
   assert.equal(JSON.parse(replayed.stdout).run, "20261202T080000Z-dddddd");
 });
 
+test("an older audit without facts.json is named with the line to write", () => {
+  const p = project();
+  rmSync(join(p.aeo, AUDIT, "facts.json"));
+  const told = p.certify("migrate", "--by", "the owner", "--dry-run");
+  assert.match(told.stdout, /facts\.json is missing\. Write the claims you checked\. When you checked none, write \{"version":1,"assertions":\[\]\}/);
+  assert.ok(!existsSync(join(p.aeo, AUDIT, "certificate.json")));
+});
+
 test("the record is written once, so losing it does not make new work legacy", () => {
   const p = project();
   ok(p.certify("migrate"), 3);

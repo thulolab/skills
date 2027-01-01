@@ -66,6 +66,6 @@ module AnswerOpen {
     var rows := Rows(q, |q.captures|);
     Report(q.prompts, q.wrapper, q.cohorts, FirstDay(q.captures), LastDay(q.captures), rows, Tallies(q.prompts, rows, q.cohorts), Losses(q, rows), Spent(q.asks),
       if q.since.Nothing? then [] else Shifts(q, rows, q.since.report, q.cohorts),
-      Silences(q.prompts, rows, q.cohorts), Doubts(q, rows, |q.captures|))
+      Silences(q.prompts, rows, q.cohorts), Doubts(q, rows, |q.captures|), |q.facts|)
   }
 }

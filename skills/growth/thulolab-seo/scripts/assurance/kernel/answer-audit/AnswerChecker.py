@@ -63,6 +63,9 @@ class default__:
         if ((r).silences) != ((d_0_w_).silences):
             v = Verdict_Rejected(AnswerPolicy.Rule_SilencesKept())
             return v
+        if ((r).claims) != ((d_0_w_).claims):
+            v = Verdict_Rejected(AnswerPolicy.Rule_ClaimsKept())
+            return v
         if ((r).doubts) != ((d_0_w_).doubts):
             v = Verdict_Rejected(AnswerPolicy.Rule_DoubtsKept())
             return v

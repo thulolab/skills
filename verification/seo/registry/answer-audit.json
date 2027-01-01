@@ -132,9 +132,10 @@
     },
     {
       "id": "SEO-AEO-006",
-      "promise": "Each claim stands word for word in its answer, with a dated source, and a wrong fact has a correction",
+      "promise": "Each claim stands word for word in its answer and has a dated source, a wrong one has a correction, and the number of claims is told",
       "lemmas": [
-        "AEO06_TheAnswerSaidIt"
+        "AEO06_TheAnswerSaidIt",
+        "AEO06_EveryClaimHasADatedSource"
       ],
       "mutation": "made-up-claim"
     },

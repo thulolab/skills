@@ -63,6 +63,15 @@ class default__:
                     raise _dafny.TailCall()
                 break
     @staticmethod
+    def Dated(c, today):
+        return ((((c).support) != (AnswerRecord.Support_Unchecked())) and (((c).passage) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))) and (((0) < ((c).day)) and (((c).day) <= (today)))
+    @staticmethod
+    def Sourced(f, today):
+        def lambda0_(exists_var_0_):
+            d_0_k_: int = exists_var_0_
+            return (((0) <= (d_0_k_)) and ((d_0_k_) < (len((f).cites)))) and (default__.Dated(((f).cites)[d_0_k_], today))
+        return (((((f).truth) != (AnswerRecord.Truth_Unread())) and ((f).sourced)) and (((0) < ((f).day)) and (((f).day) <= (today)))) or (_dafny.quantifier(_dafny.IntegerRange(0, len((f).cites)), False, lambda0_))
+    @staticmethod
     def FactsStand(q):
         pat_let_tv0_ = q
         pat_let_tv1_ = q
@@ -70,6 +79,7 @@ class default__:
         pat_let_tv3_ = q
         pat_let_tv4_ = q
         pat_let_tv5_ = q
+        pat_let_tv6_ = q
         def lambda0_(forall_var_0_):
             def iife0_(_pat_let2_0):
                 def iife1_(d_1_f_):
@@ -79,7 +89,7 @@ class default__:
                     def lambda2_(forall_var_1_):
                         d_3_k_: int = forall_var_1_
                         return not (((0) <= (d_3_k_)) and ((d_3_k_) < (len((d_1_f_).cites)))) or (not (((((d_1_f_).cites)[d_3_k_]).support) != (AnswerRecord.Support_Unchecked())) or ((((((d_1_f_).cites)[d_3_k_]).passage) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")))) and (((0) < ((((d_1_f_).cites)[d_3_k_]).day)) and (((((d_1_f_).cites)[d_3_k_]).day) <= ((pat_let_tv4_).today)))))
-                    return (((_dafny.quantifier(_dafny.IntegerRange(0, len((pat_let_tv0_).captures)), False, lambda1_)) and (_dafny.quantifier(_dafny.IntegerRange(0, len((d_1_f_).cites)), True, lambda2_))) and (not (((d_1_f_).truth) != (AnswerRecord.Truth_Unread())) or (((d_1_f_).sourced) and (((0) < ((d_1_f_).day)) and (((d_1_f_).day) <= ((pat_let_tv5_).today)))))) and (not ((((d_1_f_).truth) == (AnswerRecord.Truth_Wrong())) or (((d_1_f_).truth) == (AnswerRecord.Truth_Outdated()))) or ((d_1_f_).corrected))
+                    return ((((_dafny.quantifier(_dafny.IntegerRange(0, len((pat_let_tv0_).captures)), False, lambda1_)) and (_dafny.quantifier(_dafny.IntegerRange(0, len((d_1_f_).cites)), True, lambda2_))) and (not (((d_1_f_).truth) != (AnswerRecord.Truth_Unread())) or (((d_1_f_).sourced) and (((0) < ((d_1_f_).day)) and (((d_1_f_).day) <= ((pat_let_tv5_).today)))))) and (default__.Sourced(d_1_f_, (pat_let_tv6_).today))) and (not ((((d_1_f_).truth) == (AnswerRecord.Truth_Wrong())) or (((d_1_f_).truth) == (AnswerRecord.Truth_Outdated()))) or ((d_1_f_).corrected))
                 return iife1_(_pat_let2_0)
             d_0_i_: int = forall_var_0_
             return not (((0) <= (d_0_i_)) and ((d_0_i_) < (len((q).facts)))) or (iife0_(((q).facts)[d_0_i_]))

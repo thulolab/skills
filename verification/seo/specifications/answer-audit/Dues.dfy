@@ -34,6 +34,10 @@ module AnswerDues {
     else LossOf(q, rows[0]) + Losses(q, rows[1..])
   }
 
+  predicate Dated(c: Cite, today: int) { c.support != Unchecked && c.passage != "" && 0 < c.day <= today }
+
+  predicate Sourced(f: Fact, today: int) { (f.truth != Unread && f.sourced && 0 < f.day <= today) || exists k :: 0 <= k < |f.cites| && Dated(f.cites[k], today) }
+
   predicate FactsStand(q: Audit)
   {
     forall i :: 0 <= i < |q.facts| ==>
@@ -41,6 +45,7 @@ module AnswerDues {
       && (exists k :: 0 <= k < |q.captures| && q.captures[k].id == f.capture && Stands(f.span, f.at, q.captures[k].text))
       && (forall k :: 0 <= k < |f.cites| ==> f.cites[k].support != Unchecked ==> f.cites[k].passage != "" && 0 < f.cites[k].day <= q.today)
       && (f.truth != Unread ==> f.sourced && 0 < f.day <= q.today)
+      && Sourced(f, q.today)
       && (f.truth == Wrong || f.truth == Outdated ==> f.corrected)
   }
 

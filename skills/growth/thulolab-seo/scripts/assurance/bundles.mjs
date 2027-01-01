@@ -69,7 +69,7 @@ export const reportFiles = (bundle, kinds) => {
 export const answerFiles = (bundle) => {
   const captures = read(join(bundle, "audit.json"))?.captures, since = read(join(bundle, "answer-audit.json"))?.since;
   const files = Array.isArray(captures) ? captures.map((one) => one?.file).filter((file) => /^[a-z0-9-]+\/[\w-]+\.md$/.test(file)) : [];
-  const inputs = ["prompts.md", "audit.json", "review.json", ...names(bundle, /^(?:facts|fixes|asks)\.json$/), ...new Set(files)];
+  const inputs = ["prompts.md", "audit.json", "review.json", "facts.json", ...names(bundle, /^(?:fixes|asks)\.json$/), ...new Set(files)];
   if (typeof since !== "string" || !/^answers-[\w-]+$/.test(since)) return { inputs };
   if (!(since < basename(resolve(bundle)))) return { inputs, fault: `${since} is not an earlier audit than ${basename(resolve(bundle))}.` };
   return { inputs: [...inputs, `../${since}/answer-audit.json`, `../${since}/certificate.json`], rests: { on: "answer-audit", folder: `../${since}`, property: "SEO-AEO-009" } };

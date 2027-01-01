@@ -1,13 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { edit } from "./answer-fixture.mjs";
 import { NOW, again, audit, buyer, certify, ok, refused, silence } from "./seo-answer-audits.mjs";
 
 const settle = (h, more) => edit(h.at("review.json"), (r) => { r.checks[2].recommended = "yes"; r.resolutions = more ? [{ capture: r.checks[2].capture, measure: "recommended", reason: "read again", ...more }] : []; });
 
+const claim = (h, more = {}) => writeFileSync(h.at("facts.json"), JSON.stringify({ version: 1, assertions: [{ capture: JSON.parse(readFileSync(h.at("audit.json"), "utf8")).captures[0].id, span: "several focus apps", citations: [], truth: { status: "unchecked" }, ...more }] }));
+const read = { status: "correct", evidenceUrl: "https://example.com/", date: "2026-12-21" };
+
 const broken = {
+  "a claim without any source": ["SEO-AEO-006", (h) => claim(h)],
+  "a claim whose only source nobody opened": ["SEO-AEO-006", (h) => claim(h, { citations: [{ url: "https://example.com/", support: "unchecked" }] })],
+  "a claim with a source and no day": ["SEO-AEO-006", (h) => claim(h, { truth: { ...read, date: null } })],
+  "a number of checked claims that is too high": ["SEO-AEO-006", (h) => edit(h.at("answer-audit.json"), (r) => { r.claims += 1; })],
   "a buyer prompt two readers disagree about": ["SEO-AEO-014", (h) => settle(h)],
   "a dispute settled for another measure": ["SEO-AEO-014", (h) => settle(h, { measure: "named", value: "yes" })],
   "an audit whose terms name no buyer prompt": ["SEO-AEO-014", (h) => edit(h.at("answer-audit.json"), (r) => { r.terms.buyers = []; })],
@@ -23,6 +30,19 @@ for (const [name, [property, harm]] of Object.entries(broken)) {
     refused(h.issue(), 1, new RegExp(`FAIL ${property}`));
   });
 }
+
+test("an audit without facts.json is refused, and the number of checked claims is told", () => {
+  const none = audit((h) => rmSync(h.at("facts.json")));
+  refused(none.produce(), 2, /facts\.json is missing[\s\S]*"assertions":\[\]/);
+  const told = (setup) => { const h = audit(setup); ok(h.produce()); return [h, certify("explain", "--bundle", join(h.dir, NOW)).stdout]; };
+  assert.match(told()[1], /0 claims checked against a dated source/);
+  const page = [{ url: "https://example.com/", passage: "Several focus apps exist", support: "supported", date: "2026-12-21" }];
+  for (const more of [{ truth: read }, { citations: page }]) assert.match(told((h) => claim(h, more))[1], /1 claim checked against a dated source/);
+  const [h] = told();
+  rmSync(h.at("facts.json"));
+  assert.notEqual(h.check().status, 0);
+  assert.notEqual(h.issue().status, 0);
+});
 
 test("the check names a dispute nobody settled and a config without buyer prompts", () => {
   const open = audit((h) => settle(h)).produce();
