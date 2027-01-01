@@ -28,10 +28,13 @@ class default__:
                     raise _dafny.TailCall()
                 break
     @staticmethod
-    def PlanFor(q, prompt):
+    def Covers(scope, engine):
+        return ((scope) == (AnswerRecord.Scope_Everywhere())) or ((scope) == (AnswerRecord.Scope_Only(engine)))
+    @staticmethod
+    def PlanFor(q, engine, prompt):
         def lambda0_(exists_var_0_):
             d_0_i_: int = exists_var_0_
-            return ((((0) <= (d_0_i_)) and ((d_0_i_) < (len((q).excuses)))) and (((((q).excuses)[d_0_i_]).prompt) == (prompt))) and (((((q).excuses)[d_0_i_]).reason) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))
+            return (((((0) <= (d_0_i_)) and ((d_0_i_) < (len((q).excuses)))) and (((((q).excuses)[d_0_i_]).prompt) == (prompt))) and (default__.Covers((((q).excuses)[d_0_i_]).scope, engine))) and (((((q).excuses)[d_0_i_]).reason) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))
         if (default__.FixFor((q).fixes, prompt)) != (AnswerReport.Plan_Open()):
             return default__.FixFor((q).fixes, prompt)
         elif _dafny.quantifier(_dafny.IntegerRange(0, len((q).excuses)), False, lambda0_):
@@ -41,7 +44,7 @@ class default__:
     @staticmethod
     def LossOf(q, row):
         if (((((row).slot).prompt) in (((q).terms).buyers)) and ((len((row).values)) == (4))) and ((((row).values)[3]) == (AnswerTypes.Value_No())):
-            return _dafny.SeqWithoutIsStrInference([AnswerReport.Loss_Loss(((row).slot).engine, ((row).slot).prompt, (row).capture, default__.PlanFor(q, ((row).slot).prompt))])
+            return _dafny.SeqWithoutIsStrInference([AnswerReport.Loss_Loss(((row).slot).engine, ((row).slot).prompt, (row).capture, default__.PlanFor(q, ((row).slot).engine, ((row).slot).prompt))])
         elif True:
             return _dafny.SeqWithoutIsStrInference([])
     @staticmethod

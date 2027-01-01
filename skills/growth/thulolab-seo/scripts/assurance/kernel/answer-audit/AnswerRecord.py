@@ -153,20 +153,46 @@ class Fix_Fix(Fix, NamedTuple('Fix', [('id_', Any), ('prompts', Any), ('whole', 
         return isinstance(__o, Fix_Fix) and self.id_ == __o.id_ and self.prompts == __o.prompts and self.whole == __o.whole and self.ship == __o.ship and self.recheck == __o.recheck
     def __hash__(self) -> int:
         return super().__hash__()
+class Scope:
+    @classmethod
+    def default(cls, ):
+        return lambda: Scope_Everywhere()
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Everywhere(self) -> bool:
+        return isinstance(self, Scope_Everywhere)
+    @property
+    def is_Only(self) -> bool:
+        return isinstance(self, Scope_Only)
+class Scope_Everywhere(Scope, NamedTuple('Everywhere', [])):
+    def __dafnystr__(self) -> str:
+        return f'AnswerRecord.Scope.Everywhere'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Scope_Everywhere)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Scope_Only(Scope, NamedTuple('Only', [('engine', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'AnswerRecord.Scope.Only({_dafny.string_of(self.engine)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Scope_Only) and self.engine == __o.engine
+    def __hash__(self) -> int:
+        return super().__hash__()
 class Excuse:
     @classmethod
     def default(cls, ):
-        return lambda: Excuse_Excuse(int(0), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")))
+        return lambda: Excuse_Excuse(int(0), Scope.default()(), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Excuse(self) -> bool:
         return isinstance(self, Excuse_Excuse)
-class Excuse_Excuse(Excuse, NamedTuple('Excuse', [('prompt', Any), ('reason', Any)])):
+class Excuse_Excuse(Excuse, NamedTuple('Excuse', [('prompt', Any), ('scope', Any), ('reason', Any)])):
     def __dafnystr__(self) -> str:
-        return f'AnswerRecord.Excuse.Excuse({_dafny.string_of(self.prompt)}, {self.reason.VerbatimString(True)})'
+        return f'AnswerRecord.Excuse.Excuse({_dafny.string_of(self.prompt)}, {_dafny.string_of(self.scope)}, {self.reason.VerbatimString(True)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Excuse_Excuse) and self.prompt == __o.prompt and self.reason == __o.reason
+        return isinstance(__o, Excuse_Excuse) and self.prompt == __o.prompt and self.scope == __o.scope and self.reason == __o.reason
     def __hash__(self) -> int:
         return super().__hash__()
 class Send:

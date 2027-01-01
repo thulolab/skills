@@ -102,6 +102,13 @@ test("the edges of the recheck window and a reason in place of a fix are accepte
   ok(audit((h) => writeFileSync(h.at("fixes.json"), JSON.stringify({ version: 1, fixes: [], reasons: ["p07", "p08", "p09", "p10"].map((prompt) => ({ prompt, reason: "another kind of app" })) }))).produce());
 });
 
+test("a reason for one assistant does not cover the loss on another", () => {
+  const left = (engine) => audit((h) => { writeFileSync(h.at("fixes.json"), JSON.stringify({ version: 1, fixes: [fix()], reasons: [] })); ok(h.produce()); edit(h.at("answer-audit.json"), (r) => { for (const one of r.lost) one.fix = null; }); writeFileSync(h.at("fixes.json"), JSON.stringify({ version: 1, fixes: [], reasons: ["p07", "p08", "p09", "p10"].map((prompt) => ({ prompt, engine, reason: "another kind of app" })) })); });
+  for (const engine of ["chatgpt", null, undefined]) ok(left(engine).issue());
+  refused(left("claude").issue(), 1, /FAIL SEO-AEO-007/);
+  refused(left(" ").issue(), 2, /the assistant a reason is for must be filled/);
+});
+
 test("an unreadable file, a hand-made audit and a missing ledger issue nothing", () => {
   const h = audit();
   ok(h.produce());

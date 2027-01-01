@@ -212,7 +212,7 @@ class Reader:
             self.today, self.prompts(rows), sealed(filled(audit.get("wrapper"), "the wrapper")), cohorts, terms, made,
             listed([types.Gap_Gap(self.slot(one), sealed(flat(one.get("reason") or ""))) for one in items(audit.get("missing", []), "missing")]), self.review(captures),
             listed([self.fact(one, texts) for one in items(self.optional("facts.json", {}).get("assertions", []), "assertions")]), listed([self.fix(one) for one in items(fixes.get("fixes", []), "fixes")]),
-            listed([records.Excuse_Excuse(self.name(one.get("prompt")), sealed(flat(one.get("reason") or ""))) for one in items(fixes.get("reasons", []), "reasons")]), self.asks(), since,
+            listed([records.Excuse_Excuse(self.name(one.get("prompt")), records.Scope_Everywhere() if one.get("engine") is None else records.Scope_Only(self.name(filled(one["engine"], "the assistant a reason is for"))), sealed(flat(one.get("reason") or ""))) for one in items(fixes.get("reasons", []), "reasons")]), self.asks(), since,
         )
         return request, self.report(found)
 

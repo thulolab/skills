@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
 import { certifyAnswers } from "./answers-report.mjs";
-import { lostBuyers, planFor, readConfig, readPlan } from "./answers-plan.mjs";
+import { lostBuyers, planFaults, planFor, readConfig, readPlan, reviewFaults } from "./answers-plan.mjs";
 import { captureProblems, fileText, review } from "./scorecard/answers-read.mjs";
 import { panelDigest, panelProblems, readPrompts } from "./scorecard/prompts.mjs";
 import { InvalidData, isDate, readJson, UsageError } from "./scorecard/util.mjs";
@@ -174,10 +174,12 @@ const scoresFromReview = () => {
   if (!read) return [];
   for (const problem of read.problems) fail("review.json", problem);
   if (read.pending) { fail("review.json", `the answers are not scored: ${read.pending}`); return []; }
+  for (const fault of reviewFaults(folder)) fail("review.json", fault);
   labels = read.labels;
   return primary.flatMap(({ id, engine, prompt, context }) => {
     const label = read.labels[id];
     if (!label) fail(`${engine}/${prompt}`, "has no label in review.json");
+    else if (label.recommended === "yes" && label.named !== "yes") fail(`${engine}/${prompt}`, "is recommended, but not named after the second reading. Settle named in resolutions");
     return label && (context ?? audit.engines[engine]?.context) === "fresh" ? [{ engine, id: prompt, named: label.named, recommended: label.recommended }] : [];
   });
 };
@@ -212,6 +214,7 @@ const scoresFromResults = () => {
 const scores = values["before-scoring"] ? [] : existsSync(join(folder, "review.json")) && audit ? scoresFromReview() : scoresFromResults();
 if (config && !values["before-scoring"]) {
   const plan = attempt("fixes.json", () => readPlan(folder)), lost = lostBuyers(scores.map(({ id, ...row }) => ({ ...row, prompt: id })), config.answers.buyers);
+  if (plan) for (const fault of attempt("fixes.json", () => planFaults(folder, prompts)) ?? []) fail("fixes.json", fault.replace(/^fixes\.json:? /, ""));
   if (plan) for (const one of lost) if (!planFor(plan, one)) fail(`${one.engine}/${one.prompt}`, "a lost buyer prompt without a fix or a reason. Add it to fixes.json");
   notes.push(`${lost.length} lost buyer prompts, each with a fix or a reason`);
 }

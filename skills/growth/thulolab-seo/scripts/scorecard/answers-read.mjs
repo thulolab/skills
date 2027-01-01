@@ -63,7 +63,7 @@ export const fileText = (folder) => (c) => {
 };
 const audits = (dir) => (existsSync(dir) ? readdirSync(dir).filter((name) => /^answers-/.test(name) && existsSync(join(dir, name, "audit.json"))).sort() : []);
 
-const personOf = (name) => (typeof name === "string" ? normal(name).toLowerCase() : "");
+export const personOf = (name) => (typeof name === "string" ? normal(name).toLowerCase() : "");
 
 export function review(folder, captures) {
   const file = readJsonOr(join(folder, "review.json"), null);

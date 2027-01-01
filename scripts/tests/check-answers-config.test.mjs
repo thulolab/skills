@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CHECK, filled, label } from "./answer-fixture.mjs";
 
@@ -28,6 +28,40 @@ test("a lost buyer prompt without a fix or a reason fails the check", async () =
   const planned = check();
   assert.equal(planned.status, 0, planned.stderr);
   assert.match(planned.stdout, /4 lost buyer prompts, each with a fix or a reason/);
+});
+
+test("the check refuses what the certificate refuses", async () => {
+  const fix = { id: "f1", type: "OWN", prompts: ["p07", "p08", "p09", "p10"], action: "say the price", evidence: "no price on the page", owner: "ana", ship: null, recheck: null };
+  const { h, check } = await buying()(), at = (name) => join(h.dir, "answers-2026-12-20", name), review = readFileSync(at("review.json"), "utf8");
+  const write = (plan, change = () => {}) => { const file = JSON.parse(review); change(file); writeFileSync(at("review.json"), JSON.stringify(file)); writeFileSync(at("fixes.json"), JSON.stringify({ version: 1, fixes: [fix], reasons: [], ...plan })); };
+  const settle = (reason) => (file) => { file.checks[0].named = "no"; file.resolutions = [{ capture: file.checks[0].capture, measure: "named", value: "yes", reason }]; };
+  const reasons = (more) => ({ fixes: [], reasons: fix.prompts.map((prompt) => ({ prompt, reason: "another kind of app", ...more })) });
+  const refused = {
+    "a reason that lists prompts": [/a reason needs a known prompt/, { fixes: [], reasons: [{ prompts: fix.prompts, reason: "another kind of app" }] }],
+    "a reason for another assistant": [/p07: a lost buyer prompt/, reasons({ engine: "claude" })],
+    "a reason for a blank assistant": [/names no assistant/, reasons({ engine: " " })],
+    "a fix for one assistant": [/covers every assistant/, { fixes: [{ ...fix, engine: "chatgpt" }] }],
+    "a fix without an owner": [/owner is missing/, { fixes: [{ ...fix, owner: null }] }],
+    "two fixes with one id": [/stands twice/, { fixes: [fix, fix] }],
+    "a recheck after 29 days": [/14 to 28 days/, { fixes: [{ ...fix, ship: "2026-12-22", recheck: "2027-01-20" }] }],
+    "a dispute on named alone": [/recommended, but not named/, {}, (file) => { file.checks[0].named = "no"; }],
+    "a check that holds only named": [/a check needs/, {}, (file) => { delete file.checks[0].recommended; }],
+    "a check without a reader": [/a check needs/, {}, (file) => { delete file.checks[0].by; file.checks.push({ ...file.checks[1], capture: Object.keys(file.labels)[2] }); }],
+    "a resolution without a reason": [/a resolution needs/, {}, settle(" ")],
+    "a label that decides cited": [/the links decide cited/, {}, (file) => { Object.values(file.labels)[0].cited = "yes"; }],
+  };
+  for (const [name, [pattern, ...setup]] of Object.entries(refused)) {
+    write(...setup);
+    const answer = check("--certify", "example.com");
+    assert.equal(answer.status, 1, `${name}: ${answer.stdout}${answer.stderr}`);
+    assert.match(answer.stderr, pattern, name);
+    assert.doesNotMatch(answer.stdout, /answers ok/, name);
+  }
+  for (const setup of [[{}], [reasons({ engine: "chatgpt" })], [{}, settle("read again")]]) {
+    write(...setup);
+    const answer = check("--certify", "example.com");
+    assert.equal(answer.status, 0, answer.stdout + answer.stderr);
+  }
 });
 
 test("with the config a discovery prompt that names the brand fails, and a missing config is no pass", async () => {

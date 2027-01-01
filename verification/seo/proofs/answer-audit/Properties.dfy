@@ -200,7 +200,7 @@ module AnswerProperties {
 
   lemma LossIsListed(q: Audit, rows: seq<Row>, i: int)
     requires 0 <= i < |rows| && rows[i].slot.prompt in q.terms.buyers && |rows[i].values| == 4 && rows[i].values[3] == No
-    ensures Loss(rows[i].slot.engine, rows[i].slot.prompt, rows[i].capture, PlanFor(q, rows[i].slot.prompt)) in Losses(q, rows)
+    ensures Loss(rows[i].slot.engine, rows[i].slot.prompt, rows[i].capture, PlanFor(q, rows[i].slot.engine, rows[i].slot.prompt)) in Losses(q, rows)
   {
     if i > 0 {
       LossIsListed(q, rows[1..], i - 1);
@@ -210,14 +210,14 @@ module AnswerProperties {
   lemma AEO07_EveryLostBuyerPromptHasAPlan(q: Audit, r: Report, i: int)
     requires Acceptable(q, r) && 0 <= i < |r.rows| && r.rows[i].slot.prompt in q.terms.buyers && |r.rows[i].values| == 4 && r.rows[i].values[3] == No
     ensures exists l :: l in r.losses && l.engine == r.rows[i].slot.engine && l.prompt == r.rows[i].slot.prompt && l.capture == r.rows[i].capture
-    ensures (exists f :: 0 <= f < |q.fixes| && r.rows[i].slot.prompt in q.fixes[f].prompts) || (exists x :: 0 <= x < |q.excuses| && q.excuses[x].prompt == r.rows[i].slot.prompt && q.excuses[x].reason != "")
+    ensures (exists f :: 0 <= f < |q.fixes| && r.rows[i].slot.prompt in q.fixes[f].prompts) || (exists x :: 0 <= x < |q.excuses| && q.excuses[x].prompt == r.rows[i].slot.prompt && Covers(q.excuses[x].scope, r.rows[i].slot.engine) && q.excuses[x].reason != "")
   {
     assert Holds(LossesKept, q, r) && Holds(LossesPlan, q, r);
     LossIsListed(q, r.rows, i);
     var prompt := r.rows[i].slot.prompt;
-    var l := Loss(r.rows[i].slot.engine, prompt, r.rows[i].capture, PlanFor(q, prompt));
+    var l := Loss(r.rows[i].slot.engine, prompt, r.rows[i].capture, PlanFor(q, r.rows[i].slot.engine, prompt));
     assert l in r.losses;
-    assert PlanFor(q, prompt) != Open;
+    assert PlanFor(q, r.rows[i].slot.engine, prompt) != Open;
     if FixFor(q.fixes, prompt) != Open {
       FixForNamesIt(q.fixes, prompt);
     }

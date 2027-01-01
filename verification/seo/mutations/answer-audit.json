@@ -191,8 +191,8 @@
   {
     "id": "empty-reason-counts",
     "file": "specifications/answer-audit/Dues.dfy",
-    "find": "q.excuses[i].prompt == prompt && q.excuses[i].reason != \"\"",
-    "replace": "q.excuses[i].prompt == prompt",
+    "find": "Covers(q.excuses[i].scope, engine) && q.excuses[i].reason != \"\"",
+    "replace": "Covers(q.excuses[i].scope, engine)",
     "caughtBy": "AEO07_EveryLostBuyerPromptHasAPlan"
   },
   {
@@ -348,5 +348,12 @@
     "find": "if r.shifts != w.shifts {",
     "replace": "if false {",
     "caughtBy": "Check"
+  },
+  {
+    "id": "reason-for-another-engine-counts",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": " && Covers(q.excuses[i].scope, engine)",
+    "replace": "",
+    "caughtBy": "AEO07_EveryLostBuyerPromptHasAPlan"
   }
 ]

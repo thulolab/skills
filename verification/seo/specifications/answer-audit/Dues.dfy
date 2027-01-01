@@ -14,16 +14,18 @@ module AnswerDues {
     if fixes == [] then Open else if prompt in fixes[0].prompts then ByFix(fixes[0].id) else FixFor(fixes[1..], prompt)
   }
 
-  function PlanFor(q: Audit, prompt: Name): Plan
+  predicate Covers(scope: Scope, engine: Name) { scope == Everywhere || scope == Only(engine) }
+
+  function PlanFor(q: Audit, engine: Name, prompt: Name): Plan
   {
     if FixFor(q.fixes, prompt) != Open then FixFor(q.fixes, prompt)
-    else if exists i :: 0 <= i < |q.excuses| && q.excuses[i].prompt == prompt && q.excuses[i].reason != "" then LeftAlone
+    else if exists i :: 0 <= i < |q.excuses| && q.excuses[i].prompt == prompt && Covers(q.excuses[i].scope, engine) && q.excuses[i].reason != "" then LeftAlone
     else Open
   }
 
   function LossOf(q: Audit, row: Row): seq<Loss>
   {
-    if row.slot.prompt in q.terms.buyers && |row.values| == 4 && row.values[3] == No then [Loss(row.slot.engine, row.slot.prompt, row.capture, PlanFor(q, row.slot.prompt))] else []
+    if row.slot.prompt in q.terms.buyers && |row.values| == 4 && row.values[3] == No then [Loss(row.slot.engine, row.slot.prompt, row.capture, PlanFor(q, row.slot.engine, row.slot.prompt))] else []
   }
 
   function Losses(q: Audit, rows: seq<Row>): seq<Loss>

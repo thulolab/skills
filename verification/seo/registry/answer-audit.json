@@ -3,7 +3,7 @@
   "owner": "seo",
   "specification": {
     "id": "SEO-AEO",
-    "version": 1
+    "version": 2
   },
   "checkerVersion": "1.0.0",
   "policy": "specifications/answer-audit/Policy.dfy",
@@ -128,7 +128,7 @@
     },
     {
       "id": "SEO-AEO-007",
-      "promise": "Every lost buyer prompt is listed and has a fix or a reason",
+      "promise": "Every lost buyer prompt is listed and has a fix, or a reason that holds for the assistant that lost it",
       "lemmas": [
         "AEO07_EveryLostBuyerPromptHasAPlan"
       ],

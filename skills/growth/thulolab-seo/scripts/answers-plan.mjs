@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { loadConfig } from "./scorecard/config.mjs";
+import { fixesOf, personOf } from "./scorecard/answers-read.mjs";
 import { InvalidData, readJson, UsageError } from "./scorecard/util.mjs";
 
 export const readConfig = (path) => {
@@ -26,6 +27,36 @@ export const planFor = ({ fixes, reasons }, lost) => {
   const fix = fixes.find((one) => fits(one, lost));
   if (fix) return { fix: fix.id ?? null };
   return reasons.some((one) => fits(one, lost) && said(one.reason)) ? { fix: null } : null;
+};
+
+const DAY = 86_400_000;
+const inTime = ({ ship, recheck }) => {
+  if (!ship) return !recheck;
+  const days = (Date.parse(String(recheck).slice(0, 10)) - Date.parse(String(ship).slice(0, 10))) / DAY;
+  return days >= 14 && days <= 28;
+};
+
+export const planFaults = (folder, prompts) => {
+  const { fixes, reasons, problems } = fixesOf(folder, prompts), ids = fixes.map(({ id }) => id);
+  return [
+    ...problems,
+    ...fixes.flatMap((one, i) => [
+      ...(one.engine ? [`fixes.json ${one.id}: a fix covers every assistant, so take engine out`] : []),
+      ...(Array.isArray(one.prompts) && one.prompts.length ? [] : [`fixes.json ${one.id}: prompts is missing`]),
+      ...(ids.indexOf(one.id) < i ? [`fixes.json ${one.id}: this id stands twice`] : []),
+      ...(inTime(one) ? [] : [`fixes.json ${one.id}: recheck must be 14 to 28 days after ship, and null while ship is null`]),
+    ]),
+    ...reasons.filter(({ engine }) => engine !== undefined && engine !== null && !said(engine)).map(({ prompt }) => `fixes.json: the reason for ${prompt} names no assistant. Leave engine out to cover them all`),
+  ];
+};
+
+export const reviewFaults = (folder) => {
+  const { labels, checks = [], resolutions = [] } = readJson(join(folder, "review.json"), "review.json");
+  return [
+    ...Object.entries(labels).filter(([, label]) => "cited" in label).map(([id]) => `${id}: the links decide cited, so take it out of the label`),
+    ...checks.filter((one) => !labels[one.capture] || !personOf(one.by) || one.named === undefined || one.recommended === undefined).map((one) => `${one.capture}: a check needs a labelled capture, by, named and recommended`),
+    ...resolutions.filter(({ reason }) => !said(reason)).map(({ capture }) => `${capture}: a resolution needs a reason`),
+  ];
 };
 
 export const lostBuyers = (rows, buyers) => rows.filter((row) => buyers.includes(row.prompt) && row.recommended === "no");
