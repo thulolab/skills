@@ -5,7 +5,7 @@ import { copyFileSync, existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { lastWaiting } from "../site/lib/release.ts";
+import { lastWaiting, reviewNote } from "../site/lib/release.ts";
 import { CONFIG, envName } from "../site/lib/site-config.ts";
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -18,7 +18,7 @@ if (asked.length > (record ? 1 : 0)) {
 }
 const last = lastWaiting(web);
 if (last === null) {
-  console.log("No article is waiting for its date.");
+  console.log("No article is waiting for its date. " + reviewNote());
   process.exit(0);
 }
 console.log("Checking the site as it stands on " + last + ", when every scheduled article is out.");
@@ -41,4 +41,4 @@ if (!ok) {
   if (!record) console.error("When site.urls-stable names a page that is not yet recorded, run node scripts/verify-release.mjs --record and commit seo/published-urls.txt and seo/released-pages.txt.");
   process.exit(1);
 }
-console.log("The site as it stands on " + last + " passes.");
+console.log("The site as it stands on " + last + " passes. " + reviewNote());

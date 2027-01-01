@@ -22,7 +22,7 @@ function site(dates, { reviews, build = "false", check = "false" } = {}) {
 const { SITE_CONFIG_FILE, ...env } = process.env;
 const run = (root, script, more = {}, ...args) => {
   const answer = spawnSync(process.execPath, [join(root, "scripts", script), ...args], { cwd: root, encoding: "utf8", env: { ...env, ...more } });
-  return { code: answer.status, out: answer.stdout + answer.stderr, steps: existsSync(join(root, "steps.txt")) ? readFileSync(join(root, "steps.txt"), "utf8").trim().split("\n") : [] };
+  return { code: answer.status, day: answer.stdout.trim(), out: answer.stdout + answer.stderr, steps: existsSync(join(root, "steps.txt")) ? readFileSync(join(root, "steps.txt"), "utf8").trim().split("\n") : [] };
 };
 
 test("a date that cannot be read fails the release check instead of reading as nothing waiting", () => {
@@ -36,7 +36,7 @@ test("a date that cannot be read fails the release check instead of reading as n
 
 test("a queued article does not hide the dated ones behind it", () => {
   const root = site(["2099-01-01", "queue", "2098-05-05", "2020-01-01"]);
-  assert.equal(run(root, "last-release.ts").out.trim(), "2099-01-01");
+  assert.equal(run(root, "last-release.ts").day, "2099-01-01");
   const checked = run(root, "verify-release.mjs");
   assert.equal(checked.code, 0, checked.out);
   assert.deepEqual(checked.steps, ["build 2099-01-01", "check 2099-01-01", "build today"]);
@@ -49,6 +49,17 @@ test("nothing waiting is said only when every date was read, on the clock the bu
   assert.match(quiet.out, /No article is waiting/);
   assert.match(run(site(["2020-01-02"]), "verify-release.mjs", { SITE_TODAY: "2020-01-01" }).out, /stands on 2020-01-02 passes/);
   assert.notEqual(run(root, "verify-release.mjs", { SITE_TODAY: "2020-02-30" }).code, 0);
+});
+
+test("the verdict says whether the site asks for a review", () => {
+  const none = /asks for no review: release\.reviews is empty/;
+  for (const dates of [["2099-01-01"], ["2020-01-01"]]) assert.match(run(site(dates), "verify-release.mjs").out, none);
+  assert.match(run(site(["2099-01-01"]), "last-release.ts").out, none);
+  const asked = site(["2026-01-01"], { reviews: { reviews: "reviews.json", reviewedFrom: "2027-01-01" } });
+  writeFileSync(join(asked, "reviews.json"), "{}");
+  const said = run(asked, "verify-release.mjs").out;
+  assert.doesNotMatch(said, none);
+  assert.match(said, /Articles dated from 2027-01-01 on need a review/);
 });
 
 test("--record writes the addresses of the release day before it checks that day, and nothing else does", () => {

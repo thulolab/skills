@@ -7,7 +7,7 @@ A checklist nobody can skip: every item is tied to a rule, a tool, a dated manua
 | File in the site repo | Job |
 |---|---|
 | `seo/checklist/NN-*.md` | The checklist, copied from [assets/checklist](assets/checklist/01-metadata.md): 26 sections. An item's id is `section.position` |
-| `seo/checklist-ids.txt` | Snapshot of ids and texts. New items go at the end of a section, so ids never shift |
+| `seo/checklist-ids.txt` | Snapshot of ids and texts. New items go at the end of a section, so ids never shift. An item that no longer applies stays and maps to `na` |
 | `scripts/lib/seo/coverage*.ts` | Maps every id to how it is held |
 | `scripts/lib/seo/rules-*.ts`, `scripts/lib/content-*.ts` | The rules ([RULES.md](RULES.md)) |
 | `seo/baseline.json`, `seo/content-baseline.json` | Known gaps: rule, fault, pages, and who adopted them |
@@ -96,7 +96,7 @@ Trust it on two conditions:
 
 ## Useful flags
 
-`--staged`, `--base <ref>`, `--rule <id>` (one rule while fixing; the last line then says `partial`, which is not a release verdict), `--no-baseline` (the true state), `--write-urls` (record newly published URLs), `--write-ids` (after adding checklist items), `--json`, `--timing`.
+`--staged`, `--base <ref>`, `--rule <id>` (one rule while fixing; the last line then says `partial`, which is not a release verdict), `--no-baseline` (the true state), `--write-urls` (record newly published URLs), `--write-ids` (after adding checklist items at the end of a section; it refuses an id whose item moved, changed or left, and new wording is changed in the snapshot by hand), `--json`, `--timing`.
 
 ## Adding a rule
 

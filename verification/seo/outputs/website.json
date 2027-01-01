@@ -65,15 +65,15 @@
     },
     {
       "id": "website.checklist-ids",
-      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts", "entry": "checklist-ids.txt"},
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-coverage.ts", "entry": "export function writeIds"},
       "writes": ["seo/checklist-ids.txt"],
       "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/lib/seo/coverage.ts"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "an item id never points at another item", "class": "TESTED"}
+        {"promise": "an item id never points at another item, and --write-ids only adds new ones", "class": "TESTED"}
       ],
       "trusted": ["the checklist pages"],
-      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/seo-checklist.test.mjs", "skills/growth/thulolab-website/tests/kit-tests.test.mjs"],
+      "tests": ["scripts/tests/seo-checklist-ids.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/seo-checklist.test.mjs", "skills/growth/thulolab-website/tests/kit-tests.test.mjs"],
       "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts --coverage",
       "acceptance": {"command": "node --test skills/growth/thulolab-website/tests/kit-tests.test.mjs"}
     },

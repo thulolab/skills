@@ -11,6 +11,12 @@ module ReleaseProperties {
   {
   }
 
+  lemma REL01_WithoutReviewsTheDayAloneDecides(gate: Gate, a: Article, now: int)
+    requires gate.Open?
+    ensures Out(gate, a, now) <==> a.published.On? && a.published.day <= now
+  {
+  }
+
   lemma REL02_AReadyArticleGoesOut(a: Article, gate: Gate, now: int)
     requires a.published.On? && a.published.day <= now && a.review == Read(a.text)
     ensures Out(gate, a, now)

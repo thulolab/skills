@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { filesAt } from "../baseline-files.ts";
 import { checklistItems, coverage, MANUAL_GROUPS } from "./coverage.ts";
 import { PAGE_RULES } from "./rules-page.ts";
 import { SITE_RULES } from "./rules-site.ts";
@@ -15,15 +16,41 @@ const EXTERNAL = ["check-schema", "check-site", "check-content", ...CONFIG.gate.
 const RULE_IDS = [...PAGE_RULES, ...SITE_RULES, ...PDF_RULES, ...SOURCE_RULES].map((r) => r.id);
 const PSEUDO = ["tool.report"];
 
+const IDS = "seo/checklist-ids.txt";
+const KEEP = "An id stays with its item, because coverage.ts and older reports name it";
+
+function idProblems(items: { id: string; text: string }[], text: string): { known: Map<string, string>; problems: string[] } {
+  const lines = text.split("\n").filter(Boolean).map((l) => l.split("\t") as [string, string]);
+  const known = new Map(lines), now = new Map(items.map((i) => [i.id, i.text])), problems: string[] = [];
+  const twice = (ids: string[]) => new Set(ids.filter((id, at) => ids.indexOf(id) !== at));
+  for (const id of twice(lines.map(([id]) => id))) problems.push(`${id} is twice in ${IDS}. Restore the file from git.`);
+  for (const id of twice(items.map((i) => i.id))) problems.push(`${id} names two items of the checklist, because a section number is there twice.`);
+  for (const [id, was] of known) {
+    if (!now.has(id)) problems.push(`${id} "${was}" is no longer in the checklist. ${KEEP}: put it back, and map it to na:<reason> when it no longer applies.`);
+    else if (now.get(id) !== was) problems.push(`${id} is "${now.get(id)}", and it was given to "${was}". ${KEEP}: put the old item back in its place and add a new one at the end of its section. For new wording of the same item, change its line in ${IDS} by hand.`);
+  }
+  return { known, problems };
+}
+
+export function writeIds(): number {
+  const items = checklistItems(), path = SEO("checklist-ids.txt");
+  const { known, problems } = idProblems(items, existsSync(path) ? readFileSync(path, "utf8") : filesAt("HEAD")(IDS) ?? "");
+  for (const p of problems) console.log("error:", p);
+  if (problems.length) { console.log(`FAIL: ${IDS} was not written. It only takes new items.`); return 1; }
+  writeFileSync(path, items.map((i) => `${i.id}\t${i.text}`).join("\n") + "\n");
+  console.log(`wrote ${IDS} (${items.length} items, ${items.filter((i) => !known.has(i.id)).length} new)`);
+  return 0;
+}
+
 export function coverageProblems(): string[] {
   const out: string[] = [];
   const items = checklistItems(), cov = coverage();
   const used = new Set<string>();
-  const snapshot = existsSync(SEO("checklist-ids.txt")) ? new Map(readFileSync(SEO("checklist-ids.txt"), "utf8").split("\n").filter(Boolean).map((l) => l.split("\t") as [string, string])) : null;
-  if (!snapshot) out.push("seo/checklist-ids.txt is missing. Run node scripts/check-seo.ts --write-ids.");
+  if (!existsSync(SEO("checklist-ids.txt"))) out.push(IDS + " is missing. Run node scripts/check-seo.ts --write-ids.");
   else {
-    for (const it of items) if (snapshot.get(it.id) !== it.text) out.push(`${it.id} is "${it.text}" but the snapshot says "${snapshot.get(it.id) ?? "(none)"}". Ids follow position: review the mappings of the section in coverage.ts, then run --write-ids.`);
-    for (const id of snapshot.keys()) if (!items.some((i) => i.id === id)) out.push(`${id} is in the snapshot but no longer in the checklist; review coverage.ts, then run --write-ids.`);
+    const { known, problems } = idProblems(items, readFileSync(SEO("checklist-ids.txt"), "utf8"));
+    out.push(...problems);
+    for (const it of items) if (!known.has(it.id)) out.push(`${it.id} "${it.text}" is new: map it in coverage.ts, then run node scripts/check-seo.ts --write-ids.`);
   }
   for (const id of cov.keys()) if (!items.some((i) => i.id === id)) out.push(`coverage.ts maps ${id}, which is not an item of the checklist.`);
   for (const it of items) {

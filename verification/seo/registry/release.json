@@ -57,9 +57,10 @@
   "properties": [
     {
       "id": "SEO-REL-001",
-      "promise": "A page goes out only on a real day that has come, and from the review day on only after its review",
+      "promise": "A page goes out only on a real day that has come. Where the site asks for reviews, a page dated from the review day on also needs its review. Where it asks for none, the day alone decides",
       "lemmas": [
-        "REL01_OutOnlyOnItsDayAndReviewed"
+        "REL01_OutOnlyOnItsDayAndReviewed",
+        "REL01_WithoutReviewsTheDayAloneDecides"
       ],
       "mutation": "released-before-its-day"
     },

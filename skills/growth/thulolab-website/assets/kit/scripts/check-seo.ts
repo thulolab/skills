@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
 import { checklistItems, coverage } from "./lib/seo/coverage.ts";
 import { PAGE_RULES } from "./lib/seo/rules-page.ts";
 import { SITE_RULES } from "./lib/seo/rules-site.ts";
@@ -10,9 +9,8 @@ import { BASELINE_FILE as CONTENT_BASELINE, PAGE_RULES as CONTENT_PAGE_RULES, BO
 import { readCached, writeCached } from "./lib/check-cache.ts";
 import { compareBook, filesAt, onDisk, Refusal, staged } from "./lib/baseline-files.ts";
 import { PDF_RULES } from "./lib/seo/rules-pdf.ts";
-import { SEO } from "./lib/seo/gate-files.ts";
 import { ruleVersions, SEO_BASELINE } from "./lib/seo/gate-baseline.ts";
-import { coverageProblems } from "./lib/seo/gate-coverage.ts";
+import { coverageProblems, writeIds } from "./lib/seo/gate-coverage.ts";
 import { options } from "./lib/seo/gate-options.ts";
 import { resultKey } from "./lib/seo/result-key.ts";
 import { runChecks } from "./lib/seo/gate-run.ts";
@@ -23,11 +21,7 @@ let stdinText: string | null = null;
 async function runMain(): Promise<number> {
   const o = options();
   if (o["list-rules"]) { for (const r of [...PAGE_RULES, ...SITE_RULES, ...PDF_RULES, ...SOURCE_RULES]) console.log(r.id.padEnd(24), r.summary); for (const r of [...CONTENT_SOURCE_RULES, ...CONTENT_PAGE_RULES, ...CONTENT_SITE_RULES]) console.log(("content:" + r.id).padEnd(24), r.summary); return 0; }
-  if (o["write-ids"]) {
-    writeFileSync(SEO("checklist-ids.txt"), checklistItems().map((i) => `${i.id}\t${i.text}`).join("\n") + "\n");
-    console.log(`wrote seo/checklist-ids.txt (${checklistItems().length} items)`);
-    return 0;
-  }
+  if (o["write-ids"]) return writeIds();
   if (o.coverage) {
     const problems = coverageProblems();
     const items = checklistItems(), cov = coverage();

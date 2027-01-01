@@ -62,7 +62,8 @@
       "consumers": ["site owner"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "the site passes as it will stand on the last date", "class": "TESTED"}
+        {"promise": "the site passes as it will stand on the last date", "class": "TESTED"},
+        {"promise": "the verdict says whether the site asks for a review, and from which day", "class": "TESTED"}
       ],
       "trusted": ["the build"],
       "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/release-day.test.mjs"],

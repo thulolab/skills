@@ -46,6 +46,10 @@ export const groupOf = (article: { path: string; meta: Record<string, string> })
 
 export const isOut = (article: Listed, now: string = today()): boolean => article.reviewed && isReleased(article.published, now);
 
+export const reviewNote = (): string => CONFIG.release.reviews
+  ? "Articles dated from " + CONFIG.release.reviewedFrom + " on need a review of their text. Older ones need none."
+  : "This site asks for no review: release.reviews is empty in site.config.json, so an article goes out on its date with nobody having read it for this check.";
+
 type Review = { reviewed: boolean; readText: string | null };
 
 function reviewGate(root: string): (rel: string, published: string, text: string) => Review {
