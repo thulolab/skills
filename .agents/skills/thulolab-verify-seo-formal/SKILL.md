@@ -69,6 +69,23 @@ Nothing proves a claim about Google, Bing or Cloudflare. `verification/seo/guida
 - It finds the refused wording and near variants. Another wording of the same claim gets through, so read a new external claim against the list.
 - It finds a link or a price without a date. A bare "Google says" without a link gets through. `pending` names pages that still have undated links.
 
+## Does the skill help?
+
+No proof answers that. A blind comparison of two versions can, and `check-seo-trials.mjs` holds it to rules fixed before the first reply. Prompts, files, replies and grades stay in a private folder outside git.
+
+```sh
+node scripts/check-seo-trials.mjs validate --trials <folder>
+node scripts/check-seo-trials.mjs freeze --candidate <commit> --trials <folder>
+node scripts/check-seo-trials.mjs deterministic --phase pilot --trials <folder>
+node scripts/check-seo-trials.mjs summarize --phase pilot --trials <folder>
+```
+
+- `freeze` hashes every file, the two commits and the analysis code. An edit after it is refused, so a change means a new folder and new replies.
+- Run `deterministic` before anybody grades. Leave out `--phase` for the full run.
+- `summarize` exits 0 for a pass, 1 for a failure and 2 for inconclusive. One critical failure fails the release at any mean. The pilot decides nothing.
+- It trusts two things it cannot see: that a reader who says `sawCondition: false` tells the truth, and that the runner kept each agent apart.
+- It never starts an agent. Runs that cost money wait for the owner's yes.
+
 ## Read the result
 
 - **`verified, 0 errors`, then `shipped checker matches`**: the proof holds and the installed checker came from it.
