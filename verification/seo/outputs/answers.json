@@ -11,7 +11,7 @@
         {"promise": "prices were read on a date", "class": "EVIDENCED"}
       ],
       "trusted": ["the provider's price"],
-      "acceptance": {"pending": "stage 7"}
+      "acceptance": {"pending": "stage 14"}
     },
     {
       "id": "answers.budget-ledger",
@@ -20,12 +20,12 @@
       "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs", "skills/growth/thulolab-seo/scripts/scorecard/commands.mjs"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "committed spending never passes the cap", "class": "UNKNOWN", "target": "PROVED"},
+        {"promise": "committed spending never passes the cap", "class": "TESTED", "target": "PROVED"},
         {"promise": "a call that did not finish keeps its hold", "class": "TESTED", "target": "CERTIFIED"}
       ],
       "trusted": ["the cost the provider reports", "the file system"],
-      "tests": ["scripts/tests/scorecard-answers.test.mjs"],
-      "acceptance": {"pending": "stage 7"}
+      "tests": ["scripts/tests/seo-budget-reservations.test.mjs", "scripts/tests/scorecard-answers.test.mjs"],
+      "acceptance": {"pending": "stage 14"}
     },
     {
       "id": "answers.paid-collection",
@@ -34,12 +34,12 @@
       "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "no answer is bought twice", "class": "UNKNOWN", "target": "CERTIFIED"},
+        {"promise": "no answer is bought twice", "class": "TESTED", "target": "CERTIFIED"},
         {"promise": "the answer is what the engine returned", "class": "EVIDENCED"}
       ],
       "trusted": ["the claude command and its budget limit", "the provider"],
-      "tests": ["scripts/tests/scorecard-answers.test.mjs"],
-      "acceptance": {"pending": "stage 7"}
+      "tests": ["scripts/tests/seo-paid-crashes.test.mjs", "scripts/tests/scorecard-answers.test.mjs"],
+      "acceptance": {"pending": "stage 14"}
     },
     {
       "id": "answers.frozen-panel",

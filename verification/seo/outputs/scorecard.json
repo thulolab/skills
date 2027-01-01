@@ -139,18 +139,18 @@
     },
     {
       "id": "scorecard.run-snapshot",
-      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/store.mjs", "entry": "export function saveRun"},
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/runs.mjs", "entry": "export function saveRun"},
       "writes": ["runs/<run-id>.json.gz in the private state folder"],
       "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/commands.mjs"],
       "owner": "thulolab-seo",
       "properties": [
         {"promise": "a stored run never changes and a changed file is refused", "class": "TESTED", "target": "CERTIFIED"},
-        {"promise": "the newest run is the one called latest", "class": "UNKNOWN", "target": "CERTIFIED"}
+        {"promise": "the newest run is the one called latest", "class": "TESTED", "target": "CERTIFIED"}
       ],
       "trusted": ["the file system", "SHA-256"],
-      "tests": ["scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-faults.test.mjs"],
+      "tests": ["scripts/tests/seo-run-order.test.mjs", "scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-faults.test.mjs"],
       "check": "node skills/growth/thulolab-seo/scripts/scorecard.mjs replay --run <run-id> --site <site>",
-      "acceptance": {"pending": "stage 4"}
+      "acceptance": {"pending": "stage 11"}
     },
     {
       "id": "scorecard.history",
@@ -159,26 +159,26 @@
       "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/commands.mjs", "skills/growth/thulolab-seo/scripts/scorecard/schedule.mjs"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "retention never removes the newest run", "class": "UNKNOWN", "target": "PROVED"},
+        {"promise": "retention never removes the newest run", "class": "TESTED", "target": "PROVED"},
         {"promise": "replay gives the stored report", "class": "TESTED", "target": "CERTIFIED"}
       ],
       "trusted": ["the file system"],
-      "tests": ["scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-faults.test.mjs"],
+      "tests": ["scripts/tests/seo-retention.test.mjs", "scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-faults.test.mjs"],
       "check": "node skills/growth/thulolab-seo/scripts/scorecard.mjs replay --run <run-id> --site <site>",
-      "acceptance": {"pending": "stage 4"}
+      "acceptance": {"pending": "stage 11"}
     },
     {
       "id": "scorecard.lock",
-      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/store.mjs", "entry": "export function lock"},
-      "writes": ["lock and lock.takeover in the state folder"],
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/lock.mjs", "entry": "export function lock"},
+      "writes": ["lock and lock.sqlite in the state folder"],
       "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/commands.mjs"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "two runs of one site never write together", "class": "UNKNOWN", "target": "PROVED"}
+        {"promise": "two runs of one site never write together", "class": "TESTED"}
       ],
-      "trusted": ["hard links", "process ids"],
-      "tests": ["scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-faults.test.mjs"],
-      "acceptance": {"pending": "stage 6"}
+      "trusted": ["SQLite and the system free the lock when a process dies", "a local disk"],
+      "tests": ["scripts/tests/seo-lock-recovery.test.mjs", "scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-faults.test.mjs"],
+      "acceptance": {"command": "node --test scripts/tests/seo-lock-recovery.test.mjs"}
     },
     {
       "id": "scorecard.schedule",
