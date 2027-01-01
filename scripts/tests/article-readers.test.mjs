@@ -56,6 +56,10 @@ test("the visitors come with different situations", () => {
   caught({ readings: (all) => { all["visitor-2.json"].task.scenario = " Dry topsoil"; } }, /visitor: every visitor came with the same situation/);
 });
 
+test("an editor who read another revision is refused", () => {
+  caught({ readings: (all) => { all["editor-1.json"].text = "0123456789abcdef"; } }, /editor: read another text \(0123456789abcdef\)/);
+});
+
 test("an editorial hold outweighs a high score", () => {
   caught({ readings: (all) => { all["editor-1.json"].verdict = "HOLD FOR VERIFICATION"; } }, /HOLD FOR VERIFICATION/);
   caught({ readings: (all) => { delete all["editor-1.json"].verdict; } }, /READY FOR EDITOR/);

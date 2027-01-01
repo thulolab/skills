@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { caught, forums, run, swap } from "./article-fixture.mjs";
-import { searchFor } from "../../skills/growth/thulolab-seo/scripts/search-page-lib.ts";
+import { researchProblems, searchFor } from "../../skills/growth/thulolab-seo/scripts/search-page-lib.ts";
 
 const command = join(import.meta.dirname, "../../skills/growth/thulolab-seo/scripts/search-page.ts");
 const droop = swap("See [pots]", "## Why is my basil drooping?\n\nToo much water. Lift the pot, and if it is heavy, wait.\n\nSee [pots]");
@@ -51,6 +51,21 @@ test("an answer right under its heading counts as its first paragraph", () => {
   const searches = [{ text: "grow basil indoors", kind: "volume", count: 900 }, { text: "why is my basil drooping", kind: "people-also-ask" }];
   const tight = swap("See [pots]", "## Why is my basil drooping?\nToo much water. Lift the pot, and if it is heavy, wait.\n\nSee [pots]");
   assert.doesNotMatch(run({ page: { searches, covered: { "why is my basil drooping": "Too much water." } }, ...tight }).out, /search page:/);
+});
+
+test("the limits on answers, original headings and demand hold at the edge", () => {
+  const found = (research, text) => researchProblems({ path: "a.md", query: "grow basil", ...research }, "a.md", text).join("\n");
+  const searches = [{ text: "why is my basil drooping", kind: "people-also-ask" }];
+  const answer = (count) => found({ searches, covered: { [searches[0].text]: "Too much water. word" } }, `## Why is my basil drooping?\n\nToo much water. ${"word ".repeat(count - 3).trim()}\n`);
+  assert.doesNotMatch(answer(60), /Google shows about/);
+  assert.match(answer(61), /has 61 words, Google shows about 60/);
+  const known = [{ text: "basil light", kind: "autocomplete" }];
+  const heads = (own, all) => found({ searches: known }, Array.from({ length: all }, (_, index) => index < own ? `## Sad pot ${index}\n` : `## Basil light ${index}\n`).join("\n"));
+  for (const [own, all] of [[1, 4], [1, 9], [2, 10]]) assert.doesNotMatch(heads(own, all), /match no search, the limit/);
+  for (const [own, all] of [[2, 9], [3, 10]]) assert.match(heads(own, all), new RegExp(`${own} of ${all} headings match no search, the limit is ${own - 1}`));
+  const demand = (kind, count) => found({ searches: [{ text: "grow basil", kind, count }] }, "# A\n");
+  for (const [kind, count] of [["volume", 0], ["volume", -1], ["search-console", undefined], ["autocomplete", 50]]) assert.match(demand(kind, count), /no search has a count/);
+  for (const kind of ["volume", "search-console"]) assert.doesNotMatch(demand(kind, 1), /no search has a count/);
 });
 
 test("a page is not a list of typed questions", () => {

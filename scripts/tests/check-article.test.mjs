@@ -175,6 +175,18 @@ test("each tactic is judged by its own measure, 28 whole days after the change",
   assert.equal(resource.code, 0, resource.out);
 });
 
+test("more than two sections shared with another article are refused", () => {
+  const archive = mkdtempSync(join(tmpdir(), "heads-"));
+  const draft = join(mkdtempSync(join(tmpdir(), "draft-")), "new.md");
+  writeFileSync(join(archive, "old.md"), "## Light\n\n## Water\n\n## Pots\n\nNothing else alike.\n");
+  const check = (heads) => {
+    writeFileSync(draft, article + heads.map((head) => `\n## ${head}\n\nA line.\n`).join(""));
+    return spawnSync("node", [script, draft, "--archive", archive, "--source", draft], { encoding: "utf8" }).stdout;
+  };
+  assert.match(check(["Light", "Water", "Pots"]), /archive: old\.md has the same sections: light, water, pots/);
+  assert.doesNotMatch(check(["Light", "Water", "Seeds"]), /archive:/);
+});
+
 test("a new version may repeat the page it replaces and no other", () => {
   const archive = mkdtempSync(join(tmpdir(), "live-"));
   const live = join(archive, "basil.md");

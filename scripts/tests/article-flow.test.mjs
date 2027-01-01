@@ -109,6 +109,19 @@ test("a stale or repeated reader and an unresolved issue prevent completion", as
   assert.match(finish().out,/Resolve and retest/);
 });
 
+test("a panel member who read another revision prevents completion", t => {
+  const {record,readers,finish} = fixture(t);
+  for (const round of record.rounds) for (const file of round.panel.filter(one => !one.startsWith("facts"))) {
+    const {text} = readers[file];
+    readers[file].text = "0123456789abcdef";
+    const {code,out} = finish();
+    assert.equal(code,1,out);
+    assert.ok(out.includes("wrong text in " + file),out);
+    readers[file].text = text;
+  }
+  assert.equal(finish().code,0);
+});
+
 test("a source outside the site is checked on the page the reader gets", t => {
   const {finish,record,readers,write,build,audit} = fixture(t);
   const diary = "https://diary.example/basil";

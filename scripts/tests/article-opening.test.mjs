@@ -52,6 +52,16 @@ test("a paragraph right under its heading counts", () => {
   assert.deepEqual(prefaceFaults(tight), []);
 });
 
+test("the opening limits are 100, 250 and 30", () => {
+  const long = (count) => "word ".repeat(count).trim();
+  const opens = (before, both) => prefaceFaults(`${long(before)}\n\n## One\n\n${long(both - before)}\n\n## Two\n\n${long(300)}`).join();
+  assert.match(opens(99, 300), /^99 words before the first heading, the floor is 100/);
+  assert.equal(opens(100, 250), "");
+  assert.match(opens(100, 249), /^249 words before the second heading, the floor is 250/);
+  assert.match(faults(preface + how, opening, { none: "x".repeat(29) }), /where it comes from/);
+  assert.equal(faults(preface + how, opening, { none: "x".repeat(30) }), "");
+});
+
 test("a page with no headings has nothing to jump over", () => assert.deepEqual(prefaceFaults("Water basil when the soil feels dry."), []));
 
 test("what, why, who and trust must stand in the preface, not under a heading", () => {
