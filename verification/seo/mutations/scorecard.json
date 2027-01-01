@@ -75,5 +75,8 @@
   {"id":"last-indexed-day-forgotten","file":"specifications/scorecard/Watch.dfy","find":"case _ => Known(w.day, was.indexed)","replace":"case _ => Known(w.day, R.None)","caughtBy":"WT12_LastDayReadAsIndexedIsKept"},
   {"id":"page-memory-not-compared","file":"specifications/scorecard/Watch.dfy","find":"w.after == Remembered(w) && if","replace":"if","caughtBy":"WT12_LastDayReadAsIndexedIsKept"},
   {"id":"uninspected-pages-called-none","file":"specifications/scorecard/Watch.dfy","find":"w.gap.value.pages == |unseen|","replace":"w.gap.value.pages == 0","caughtBy":"WT13_PageNobodyReadIsCounted"},
-  {"id":"uninspected-pages-younger-than-read","file":"specifications/scorecard/Watch.dfy","find":" && forall url :: url in unseen && url in w.seen ==> day <= w.seen[url].read","replace":"","caughtBy":"WT13_PageNobodyReadIsCounted"}
+  {"id":"uninspected-pages-younger-than-read","file":"specifications/scorecard/Watch.dfy","find":" && forall url :: url in unseen && url in w.seen ==> day <= w.seen[url].read","replace":"","caughtBy":"WT13_PageNobodyReadIsCounted"},
+  {"id":"technical-score-is-not-compared","file":"specifications/scorecard/Rules.dfy","find":"ScoreHolds(b.technical, b.built) && ","replace":"(ScoreHolds(b.technical, b.built) || (b.built && AllTested(b.technical.checks))) && ","caughtBy":"RP01_PrintedScoreIsTheExactOne"},
+  {"id":"technical-change-is-not-compared","file":"specifications/scorecard/Rules.dfy","find":"ChangeHolds(b.technical, b.built) && ","replace":"(b.built || ChangeHolds(b.technical, b.built)) && ","caughtBy":"RP05_OtherChecksShowNoChange"},
+  {"id":"technical-gain-is-not-compared","file":"specifications/scorecard/Tasks.dfy","find":"Agrees(told.value.technical, exact.value.technical) && ","replace":"","caughtBy":"RP06_TaskNamesItsGain"}
 ]

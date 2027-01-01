@@ -27,25 +27,25 @@ module ScorecardProperties {
   import S = IndexLossSignals
   import A = IndexLossAnswers
 
-  lemma RP01_PrintedScoreIsTheExactOne(b: Board)
-    requires Acceptable(b) && b.built && b.content.told.Some? && b.content.told.value.Scored?
-    ensures GradeOf(b.content.checks, Everywhere).Scored?
-    ensures Near(b.content.told.value.value, GradeOf(b.content.checks, Everywhere).value)
-    ensures 0.0 <= b.content.told.value.value <= 100.0
+  lemma RP01_PrintedScoreIsTheExactOne(b: Board, c: Category)
+    requires Acceptable(b) && b.built && (c == b.technical || c == b.content) && c.told.Some? && c.told.value.Scored?
+    ensures GradeOf(c.checks, Everywhere).Scored?
+    ensures Near(c.told.value.value, GradeOf(c.checks, Everywhere).value)
+    ensures 0.0 <= c.told.value.value <= 100.0
   {
     assert Holds(ScoreRule, b);
   }
 
-  lemma RP02_HalfTestedBuildShowsNoScore(b: Board, i: nat, page: int)
-    requires Acceptable(b) && b.built && i < |b.technical.checks|
-    requires b.technical.checks[i].crashes > 0 || (page in b.technical.checks[i].eligible && page !in b.technical.checks[i].evaluated)
-    ensures b.technical.told == Some(Incomplete)
-    ensures forall k :: 0 <= k < |b.technical.types| ==> b.technical.types[k].told == Incomplete
+  lemma RP02_HalfTestedBuildShowsNoScore(b: Board, c: Category, i: nat, page: int)
+    requires Acceptable(b) && b.built && (c == b.technical || c == b.content) && i < |c.checks|
+    requires c.checks[i].crashes > 0 || (page in c.checks[i].eligible && page !in c.checks[i].evaluated)
+    ensures c.told == Some(Incomplete)
+    ensures forall k :: 0 <= k < |c.types| ==> c.types[k].told == Incomplete
   {
     assert Holds(ScoreRule, b) && Holds(TypeRule, b);
-    SC02_UntestedPageHidesTheScore(b.technical.checks, Everywhere, i, page);
-    forall k | 0 <= k < |b.technical.types| ensures b.technical.types[k].told == Incomplete {
-      SC02_UntestedPageHidesTheScore(b.technical.checks, Only(b.technical.types[k].scope), i, page);
+    SC02_UntestedPageHidesTheScore(c.checks, Everywhere, i, page);
+    forall k | 0 <= k < |c.types| ensures c.types[k].told == Incomplete {
+      SC02_UntestedPageHidesTheScore(c.checks, Only(c.types[k].scope), i, page);
     }
   }
 
@@ -76,17 +76,18 @@ module ScorecardProperties {
     }
   }
 
-  lemma RP05_OtherChecksShowNoChange(b: Board)
-    requires Acceptable(b) && !b.content.earlier.Build?
-    ensures b.content.change == Nothing
+  lemma RP05_OtherChecksShowNoChange(b: Board, c: Category)
+    requires Acceptable(b) && (c == b.technical || c == b.content) && !c.earlier.Build?
+    ensures c.change == Nothing
   {
     assert Holds(ChangeRule, b);
   }
 
   lemma RP06_TaskNamesItsGain(b: Board, i: nat)
-    requires Acceptable(b) && i < |b.tasks| && b.tasks[i].gains.Some? && b.tasks[i].gains.value.content.Some?
-    ensures var ids := Ids(b.tasks[i].findings);
-      Gain(b.content.checks, ids).Some? && Near(b.tasks[i].gains.value.content.value, Gain(b.content.checks, ids).value)
+    requires Acceptable(b) && i < |b.tasks| && b.tasks[i].gains.Some?
+    ensures var ids, told := Ids(b.tasks[i].findings), b.tasks[i].gains.value;
+      (told.technical.Some? ==> Gain(b.technical.checks, ids).Some? && Near(told.technical.value, Gain(b.technical.checks, ids).value))
+      && (told.content.Some? ==> Gain(b.content.checks, ids).Some? && Near(told.content.value, Gain(b.content.checks, ids).value))
   {
     assert Holds(GainRule, b);
   }
