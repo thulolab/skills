@@ -12,9 +12,16 @@ module RunProperties {
     }
   }
 
-  lemma RUN03_LastStoredIsLastInOrder(list: seq<Run>, id: int, second: int)
+  lemma RUN16_APlaceIsNeverGivenAgain(list: seq<Run>, top: int)
+    ensures top < PlaceAfter(list, top) && 1 <= PlaceAfter(list, top)
+    ensures forall i :: 0 <= i < |list| ==> list[i].place < PlaceAfter(list, top)
+  {
+    RUN02_NextPlaceIsAboveEveryPlace(list);
+  }
+
+  lemma RUN03_LastStoredIsLastInOrder(list: seq<Run>, top: int, id: int, second: int)
     requires InOrder(list)
-    ensures InOrder(list + [Run(id, NextPlace(list), second)])
+    ensures InOrder(list + [Run(id, PlaceAfter(list, top), second)])
   {
     RUN02_NextPlaceIsAboveEveryPlace(list);
   }

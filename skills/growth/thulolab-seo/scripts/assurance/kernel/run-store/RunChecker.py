@@ -39,6 +39,15 @@ class default__:
     def Finished(j, since):
         return not (((j).date).is_Some) or ((((((((j).done).value).code) == (0)) and (((((j).done).value).at) == (((j).date).value))) and (((((j).done).value).started) == (((j).date).value)) if ((j).done).is_Some else (((j).date).value) < (since)))
     @staticmethod
+    def Highest(top, list_):
+        def lambda0_(forall_var_0_):
+            d_0_i_: int = forall_var_0_
+            return not (((0) <= (d_0_i_)) and ((d_0_i_) < (len(list_)))) or ((((list_)[d_0_i_]).place) <= (top))
+        def lambda1_(exists_var_0_):
+            d_1_i_: int = exists_var_0_
+            return (((0) <= (d_1_i_)) and ((d_1_i_) < (len(list_)))) and ((((list_)[d_1_i_]).place) == (top))
+        return (_dafny.quantifier(_dafny.IntegerRange(0, len(list_)), True, lambda0_)) and (((top) == (0)) or (_dafny.quantifier(_dafny.IntegerRange(0, len(list_)), False, lambda1_)))
+    @staticmethod
     def Holds(r, s):
         source0_ = r
         if True:
@@ -64,10 +73,16 @@ class default__:
             if source0_.is_LatestRule:
                 return ((s).latest) == ((Option_None() if (len((s).listing)) == (0) else Option_Some((((s).listing)[(len((s).listing)) - (1)]).id_)))
         if True:
-            def lambda2_(forall_var_2_):
-                d_3_i_: int = forall_var_2_
-                return not (((0) <= (d_3_i_)) and ((d_3_i_) < (len((s).jobs)))) or (default__.Finished(((s).jobs)[d_3_i_], (s).since))
-            return _dafny.quantifier(_dafny.IntegerRange(0, len((s).jobs)), True, lambda2_)
+            if source0_.is_JobRule:
+                def lambda2_(forall_var_2_):
+                    d_3_i_: int = forall_var_2_
+                    return not (((0) <= (d_3_i_)) and ((d_3_i_) < (len((s).jobs)))) or (default__.Finished(((s).jobs)[d_3_i_], (s).since))
+                return _dafny.quantifier(_dafny.IntegerRange(0, len((s).jobs)), True, lambda2_)
+        if True:
+            if source0_.is_MissingRule:
+                return ((s).missing) == (default__.Left((s).expected, default__.Ids((s).before)))
+        if True:
+            return default__.Highest((s).top, ((s).before) + ((s).expected))
     @staticmethod
     def Check(s):
         v: Verdict = Verdict.default()()
@@ -85,7 +100,7 @@ class default__:
         return v
     @_dafny.classproperty
     def Rules(instance):
-        return _dafny.SeqWithoutIsStrInference([Rule_OrderRule(), Rule_PruneRule(), Rule_ContentRule(), Rule_ReferenceRule(), Rule_LatestRule(), Rule_JobRule()])
+        return _dafny.SeqWithoutIsStrInference([Rule_OrderRule(), Rule_PruneRule(), Rule_ContentRule(), Rule_ReferenceRule(), Rule_LatestRule(), Rule_JobRule(), Rule_MissingRule(), Rule_PlaceRule()])
 class Option:
     @classmethod
     def default(cls, ):
@@ -147,23 +162,23 @@ class Job_Job(Job, NamedTuple('Job', [('date', Any), ('done', Any)])):
 class Store:
     @classmethod
     def default(cls, ):
-        return lambda: Store_Store(_dafny.Seq({}), _dafny.Seq({}), int(0), _dafny.Seq({}), _dafny.Seq({}), _dafny.Set({}), Option.default()(), _dafny.Seq({}), int(0))
+        return lambda: Store_Store(_dafny.Seq({}), _dafny.Seq({}), int(0), _dafny.Seq({}), _dafny.Seq({}), _dafny.Set({}), Option.default()(), _dafny.Seq({}), int(0), _dafny.Seq({}), _dafny.Seq({}), int(0))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Store(self) -> bool:
         return isinstance(self, Store_Store)
-class Store_Store(Store, NamedTuple('Store', [('before', Any), ('listing', Any), ('keep', Any), ('removed', Any), ('references', Any), ('needed', Any), ('latest', Any), ('jobs', Any), ('since', Any)])):
+class Store_Store(Store, NamedTuple('Store', [('before', Any), ('listing', Any), ('keep', Any), ('removed', Any), ('references', Any), ('needed', Any), ('latest', Any), ('jobs', Any), ('since', Any), ('expected', Any), ('missing', Any), ('top', Any)])):
     def __dafnystr__(self) -> str:
-        return f'RunChecker.Store.Store({_dafny.string_of(self.before)}, {_dafny.string_of(self.listing)}, {_dafny.string_of(self.keep)}, {_dafny.string_of(self.removed)}, {_dafny.string_of(self.references)}, {_dafny.string_of(self.needed)}, {_dafny.string_of(self.latest)}, {_dafny.string_of(self.jobs)}, {_dafny.string_of(self.since)})'
+        return f'RunChecker.Store.Store({_dafny.string_of(self.before)}, {_dafny.string_of(self.listing)}, {_dafny.string_of(self.keep)}, {_dafny.string_of(self.removed)}, {_dafny.string_of(self.references)}, {_dafny.string_of(self.needed)}, {_dafny.string_of(self.latest)}, {_dafny.string_of(self.jobs)}, {_dafny.string_of(self.since)}, {_dafny.string_of(self.expected)}, {_dafny.string_of(self.missing)}, {_dafny.string_of(self.top)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Store_Store) and self.before == __o.before and self.listing == __o.listing and self.keep == __o.keep and self.removed == __o.removed and self.references == __o.references and self.needed == __o.needed and self.latest == __o.latest and self.jobs == __o.jobs and self.since == __o.since
+        return isinstance(__o, Store_Store) and self.before == __o.before and self.listing == __o.listing and self.keep == __o.keep and self.removed == __o.removed and self.references == __o.references and self.needed == __o.needed and self.latest == __o.latest and self.jobs == __o.jobs and self.since == __o.since and self.expected == __o.expected and self.missing == __o.missing and self.top == __o.top
     def __hash__(self) -> int:
         return super().__hash__()
 class Rule:
     @_dafny.classproperty
     def AllSingletonConstructors(cls):
-        return [Rule_OrderRule(), Rule_PruneRule(), Rule_ContentRule(), Rule_ReferenceRule(), Rule_LatestRule(), Rule_JobRule()]
+        return [Rule_OrderRule(), Rule_PruneRule(), Rule_ContentRule(), Rule_ReferenceRule(), Rule_LatestRule(), Rule_JobRule(), Rule_MissingRule(), Rule_PlaceRule()]
     @classmethod
     def default(cls, ):
         return lambda: Rule_OrderRule()
@@ -187,6 +202,12 @@ class Rule:
     @property
     def is_JobRule(self) -> bool:
         return isinstance(self, Rule_JobRule)
+    @property
+    def is_MissingRule(self) -> bool:
+        return isinstance(self, Rule_MissingRule)
+    @property
+    def is_PlaceRule(self) -> bool:
+        return isinstance(self, Rule_PlaceRule)
 class Rule_OrderRule(Rule, NamedTuple('OrderRule', [])):
     def __dafnystr__(self) -> str:
         return f'RunChecker.Rule.OrderRule'
@@ -227,6 +248,20 @@ class Rule_JobRule(Rule, NamedTuple('JobRule', [])):
         return f'RunChecker.Rule.JobRule'
     def __eq__(self, __o: object) -> bool:
         return isinstance(__o, Rule_JobRule)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_MissingRule(Rule, NamedTuple('MissingRule', [])):
+    def __dafnystr__(self) -> str:
+        return f'RunChecker.Rule.MissingRule'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_MissingRule)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_PlaceRule(Rule, NamedTuple('PlaceRule', [])):
+    def __dafnystr__(self) -> str:
+        return f'RunChecker.Rule.PlaceRule'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_PlaceRule)
     def __hash__(self) -> int:
         return super().__hash__()
 class Verdict:

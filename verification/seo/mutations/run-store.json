@@ -60,14 +60,14 @@
     "file": "models/run-store/RunStore.tla",
     "find": "/\\ step' = [step EXCEPT ![w] = \"write\"]",
     "replace": "/\\ step' = [step EXCEPT ![w] = \"history\"]",
-    "caughtBy": "HistoryPointsAtStoredRuns"
+    "caughtBy": "LastTwoReferencesStay"
   },
   {
     "id": "place-from-a-count",
     "file": "models/run-store/RunStore.tla",
-    "find": "IF files = {} THEN 1 ELSE 1 + (CHOOSE p \\in {f.place : f \\in files} : \\A f \\in files : f.place <= p)",
-    "replace": "1 + Cardinality(files)",
-    "caughtBy": "PlacesAreUnique"
+    "find": "NextPlace == 1 + Highest(files \\cup expects)",
+    "replace": "NextPlace == 1 + Cardinality(files)",
+    "caughtBy": "PlacesAreNeverGivenAgain"
   },
   {
     "id": "two-writers-at-once",
@@ -79,8 +79,8 @@
   {
     "id": "reader-settles-for-any-run",
     "file": "models/run-store/RunStore.tla",
-    "find": "seen \\notin files\n  /\\ seen' = Latest",
-    "replace": "seen \\notin files\n  /\\ \\E f \\in files : seen' = f",
+    "find": "  /\\ seen' = Latest\n",
+    "replace": "  /\\ seen' \\in IF files = {} THEN {NoRun} ELSE files\n",
     "caughtBy": "ReaderGetsARecentRun"
   },
   {
@@ -117,5 +117,54 @@
     "find": "s.removed == Doomed(s.before, s.keep, s.needed)",
     "replace": "|s.removed| == |Doomed(s.before, s.keep, s.needed)|",
     "caughtBy": "RUN11_OnlyOldRunsWentAway"
+  },
+  {
+    "id": "place-of-a-vanished-run-again",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "if top + 1 > NextPlace(list) then top + 1 else NextPlace(list)",
+    "replace": "NextPlace(list)",
+    "caughtBy": "RUN16_APlaceIsNeverGivenAgain"
+  },
+  {
+    "id": "place-from-the-folder-alone",
+    "file": "models/run-store/RunStore.tla",
+    "find": "1 + Highest(files \\cup expects)",
+    "replace": "1 + Highest(files)",
+    "caughtBy": "PlacesAreNeverGivenAgain"
+  },
+  {
+    "id": "a-vanished-run-goes-unnamed",
+    "file": "specifications/run-store/Checker.dfy",
+    "find": "s.missing == Left(s.expected, Ids(s.before))",
+    "replace": "|s.missing| <= |s.expected|",
+    "caughtBy": "RUN17_AVanishedRunIsNamed"
+  },
+  {
+    "id": "the-highest-place-forgets-a-vanished-run",
+    "file": "specifications/run-store/Checker.dfy",
+    "find": "Highest(s.top, s.before + s.expected)",
+    "replace": "Highest(s.top, s.before)",
+    "caughtBy": "RUN16_TheNextPlaceIsAboveEveryRunEverListed"
+  },
+  {
+    "id": "the-next-run-forgets-a-vanished-one",
+    "file": "models/run-store/RunStore.tla",
+    "find": " \\cup (expects \\ files)",
+    "replace": "",
+    "caughtBy": "VanishedRunsStayExpected"
+  },
+  {
+    "id": "an-older-run-called-latest",
+    "file": "models/run-store/RunStore.tla",
+    "find": "seen.place >= want /\\ seen.place >= Top",
+    "replace": "seen.place >= want",
+    "caughtBy": "ReaderGetsARecentRun"
+  },
+  {
+    "id": "a-removed-run-stays-in-the-history",
+    "file": "models/run-store/RunStore.tla",
+    "find": "SelectSeq(next[s], stays)",
+    "replace": "next[s]",
+    "caughtBy": "HistoryPointsAtStoredRuns"
   }
 ]

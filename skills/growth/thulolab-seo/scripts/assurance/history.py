@@ -20,6 +20,8 @@ PROPERTY = {
     "ContentRule": ("SEO-RUN-11", "A stored run is missing or came in without being recorded."),
     "ReferenceRule": ("SEO-RUN-07", "The history points to a run that is not stored."),
     "LatestRule": ("SEO-RUN-03", "The run called latest is not the last one stored."),
+    "MissingRule": ("SEO-RUN-13", "A run that vanished is not named as missing."),
+    "PlaceRule": ("SEO-RUN-14", "The highest place is not the one the runs were given, so a place could be given twice."),
     "JobRule": ("SEO-RUN-12", "A job is marked done without a run that ended well at that time."),
 }
 
@@ -35,18 +37,19 @@ def parts(name):
 
 def board(history, folder):
     store = history["store"]
-    before = [parts(name) for name in store["before"]]
-    need(all(before), "the history lists a file that is no run")
+    before, expected, missing = ([parts(name) for name in store[key]] for key in ("before", "expected", "missing"))
+    need(all([*before, *expected, *missing]), "the history lists a file that is no run")
     strange = next((entry["name"] for entry in folder if entry["name"].endswith(".json.gz") and not parts(entry["name"])), None)
     need(strange is None, f"{strange} is not named like a stored run. A newer copy of the skill may have written it: update this one, or move the file out of runs/")
     here_now = sorted(found for found in (parts(entry["name"]) for entry in folder) if found)
     references = [entry["run"] for name in ("gate", "answers") for entry in history[name]]
     needed = [entry["run"] for name in ("gate", "answers") for entry in history[name][-2:]]
-    names = sorted({run for _, _, run in [*before, *here_now]} | {*references, *store["removed"]} | ({store["latest"]} - {None}))
+    names = sorted({run for _, _, run in [*before, *here_now, *expected]} | {*references, *store["removed"]} | ({store["latest"]} - {None}))
     ids = {run: at for at, run in enumerate(names)}
-    runs = {run: policy.Run_Run(ids[run], place, at) for place, at, run in [*here_now, *before]}
+    runs = {run: policy.Run_Run(ids[run], place, at) for place, at, run in [*here_now, *expected, *before]}
     listing = lambda entries: listed(policy.Run_Run(ids[run], place, at) for place, at, run in entries)
     need(all(run in runs for run in store["removed"]), "a removed run was never listed")
+    need(all(run in ids for _, _, run in missing), "a missing run was never expected")
 
     def job(name):
         date, done = history["jobs"].get(name), history["done"].get(name)
@@ -57,7 +60,7 @@ def board(history, folder):
         listing(before), listing(here_now), store["keep"] or 0, listed(runs[run] for run in store["removed"]),
         listed(ids[run] for run in references), _dafny.Set(ids[run] for run in needed),
         checker.Option_None() if store["latest"] is None else checker.Option_Some(ids[store["latest"]]),
-        listed(job(name) for name in JOBS), moment(store["since"]) // 1000,
+        listed(job(name) for name in JOBS), moment(store["since"]) // 1000, listing(expected), listing(missing), store["top"],
     )
 
 

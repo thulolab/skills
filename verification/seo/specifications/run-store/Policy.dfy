@@ -23,6 +23,11 @@ module RunPolicy {
       if last + 1 > rest then last + 1 else rest
   }
 
+  function PlaceAfter(list: seq<Run>, top: int): int
+  {
+    if top + 1 > NextPlace(list) then top + 1 else NextPlace(list)
+  }
+
   predicate Unsure(run: Run, first: Run)
   {
     run.place == 0 && first.place == 0 && run.second == first.second

@@ -26,6 +26,12 @@ class default__:
             elif True:
                 return d_0_rest_
     @staticmethod
+    def PlaceAfter(list_, top):
+        if ((top) + (1)) > (default__.NextPlace(list_)):
+            return (top) + (1)
+        elif True:
+            return default__.NextPlace(list_)
+    @staticmethod
     def Unsure(run, first):
         return ((((run).place) == (0)) and (((first).place) == (0))) and (((run).second) == ((first).second))
     @staticmethod

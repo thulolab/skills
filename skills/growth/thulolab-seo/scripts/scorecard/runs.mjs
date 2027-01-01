@@ -16,7 +16,8 @@ export const inCommitOrder = (list) => [...list].sort((a, b) => {
   return a.sequence - b.sequence;
 });
 
-export const nextPlace = (list) => 1 + Math.max(0, ...list.map((e) => e.sequence ?? 0));
+export const highest = (list) => Math.max(0, ...list.map((e) => e.sequence ?? 0));
+export const nextPlace = (list, top = 0) => 1 + Math.max(top, highest(list));
 
 export function doomedRuns(list, keep, needed) {
   if (keep === null || list.length <= keep) return [];
@@ -25,10 +26,15 @@ export function doomedRuns(list, keep, needed) {
   return ordered.slice(0, -keep).filter((e) => !needed.has(e.run) && !unsure(e));
 }
 
+export function partsOf(file) {
+  const [, sequence, run] = FILE.exec(file);
+  return { file, run, sequence: sequence ? Number(sequence) : null };
+}
+
 export function storedRuns(state) {
   const files = readdirSync(join(state, "runs")).filter((file) => file.endsWith(".json.gz")), strange = files.find((file) => !FILE.test(file));
   if (strange) throw new InvalidData(`${strange} is not named like a stored run. A newer copy of the skill may have written it: update this one, or move the file out of ${join(state, "runs")}`);
-  const list = files.map((file) => FILE.exec(file)).map(([file, sequence, run]) => ({ file, run, sequence: sequence ? Number(sequence) : null }));
+  const list = files.map(partsOf);
   for (const key of ["run", "sequence"]) {
     const seen = new Map();
     for (const e of list) {
@@ -53,8 +59,8 @@ function open(state, entry, read = readRunFile) {
 
 export const sealRun = (snapshot) => gzipSync(stable({ digest: digest(snapshot), snapshot }));
 
-export function saveRun(state, snapshot) {
-  const list = storedRuns(state), place = nextPlace(list);
+export function saveRun(state, snapshot, top = 0) {
+  const list = storedRuns(state), place = nextPlace(list, top);
   if (!RUN.test(snapshot.run)) throw new InvalidData(`${JSON.stringify(snapshot.run)} is not a run id`);
   if (list.some((e) => e.run === snapshot.run)) throw new InvalidData(`run ${snapshot.run} is already stored, and a stored run never changes`);
   if (place > LAST_PLACE) throw new InvalidData("no place is left for another run");

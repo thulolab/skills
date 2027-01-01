@@ -1,11 +1,11 @@
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { doomedRuns, loadRun, removeRun, storedRuns } from "./runs.mjs";
+import { doomedRuns, highest, latestRun as newestHere, loadRun, partsOf, removeRun, storedRuns } from "./runs.mjs";
 import { digest, InvalidData, readJsonOr, UsageError, writeJson } from "./util.mjs";
 
 export { HELD, lock } from "./lock.mjs";
-export { latestRun, listRuns, loadRun, newRunId, readRunFile, saveRun } from "./runs.mjs";
+export { listRuns, loadRun, newRunId, readRunFile, saveRun } from "./runs.mjs";
 
 const HISTORY = { version: 1, gate: [], answers: [], links: null, ledger: null, index: null, jobs: {}, done: {}, store: null };
 
@@ -18,6 +18,16 @@ export function stateFor(site, env = process.env) {
 
 export const readHistory = (state) => ({ ...HISTORY, ...readJsonOr(join(state, "history.json"), {}) });
 export const writeHistory = (state, history) => writeJson(join(state, "history.json"), history);
+
+export function latestRun(state, read) {
+  for (let want = null; ; ) {
+    const list = storedRuns(state), found = list.length ? newestHere(state, read) : null, place = list.find((e) => e.run === found?.run)?.sequence ?? 0;
+    const there = (store) => !store?.latest || found?.run === store.latest || place > store.top;
+    if (want && !there(want)) throw new InvalidData(`the newest run ${want.latest} is not in ${join(state, "runs")}, so no run here is the latest. Put it back from a backup, or start a new run, which records it as missing`);
+    want = readJsonOr(join(state, "history.json"), {}).store;
+    if (there(want)) return found ?? newestHere(state, read);
+  }
+}
 
 const observed = (e) => (e.source === "gate" && e.rows ? digest([e.rows.build.output, e.rows.build.inputs, e.rows.registry.digest, e.rows.findings.map((f) => [f.id, f.tolerated])]) : digest(e.rows));
 const earlier = (entries, e) => entries.filter((x) => (!e || x.digest !== observed(e)) && (!e?.observedAt || x.observedAt < e.observedAt)).at(-1) ?? null;
@@ -59,8 +69,9 @@ export function retain(state, keep, history, remove = (run) => removeRun(state, 
   const before = storedRuns(state), here = new Set(before.map((e) => e.run)), found = (e) => here.has(e.run);
   const needed = new Set([...history.gate.filter(found).slice(-2), ...history.answers.filter(found).slice(-2)].map((e) => e.run));
   const gone = doomedRuns(before, keep, needed).map((e) => e.run), stays = (e) => found(e) && !gone.includes(e.run);
-  const latest = before.findLast(stays)?.run ?? null;
-  const kept = { ...history, gate: history.gate.filter(stays), answers: history.answers.filter(stays), store: { ...history.store, keep, before: before.map((e) => e.file), removed: gone, latest } };
+  const latest = before.findLast(stays)?.run ?? null, was = { before: [], removed: [], missing: [], ...history.store };
+  const expected = [...was.missing, ...was.before.filter((file) => !was.removed.includes(partsOf(file).run))], missing = expected.filter((file) => !here.has(partsOf(file).run));
+  const kept = { ...history, gate: history.gate.filter(stays), answers: history.answers.filter(stays), store: { ...history.store, keep, before: before.map((e) => e.file), removed: gone, latest, expected, missing, top: highest([...before, ...expected.map(partsOf)]) } };
   writeHistory(state, kept);
   gone.forEach(remove);
   return { history: kept, gone };

@@ -128,7 +128,7 @@ A report is printed or stored only after the proved checker accepts it. Otherwis
 | Folder in the site's [state folder](#when-something-is-missing) | Kind | Covers |
 |---|---|---|
 | `reports/<run id>/` | `scorecard` | scores, changes, gains, tasks, drops, search, Google AI, brand split, link ratings, gaps, the index verdict with its reasons and lost pages. Every other value is the one the run was sealed with |
-| the state folder itself | `history` | which runs are stored, what was removed, which is latest, when the weekly and monthly jobs last ended well |
+| the state folder itself | `history` | which runs are stored, what was removed, what is missing, which is latest, when the weekly and monthly jobs last ended well |
 | `spending/` | `spending` | what paid asks cost, hold and leave open |
 
 Check one with `node scripts/certify.mjs check --bundle <folder>`, and read `explain` for what it leaves out. Navigation, the gate verdict, answer figures and which page had which count cannot be edited after the run, but that they were worked out right is tested, not certified. So is the printed wording.
@@ -152,7 +152,7 @@ Every gap prints its reason and a next step.
 | another scorecard is running | Wait. The lock of a process that died on this machine is taken over |
 | does not give the same report | The skill changed since. Use the version that made the run, or start a new one |
 
-Each run's file starts with its place in the order it was stored, and `--run latest` is the one with the highest place, whatever the clock said. Runs from before places existed keep their ids. If two of those share their last second and nothing stored after them, `latest` says the order is unknown and names both. Pruning keeps the newest `retention.runs` and every run a comparison may still need.
+Each run's file starts with its place in the order it was stored, and `--run latest` is the one with the highest place, whatever the clock said. A run that vanished from `runs/` leaves a trace: `latest` refuses while the newest one is gone, the next run names the lost file as missing in the history and in `explain`, and nothing takes its place again. Runs from before places existed keep their ids. If two of those share their last second and nothing stored after them, `latest` says the order is unknown and names both. Pruning keeps the newest `retention.runs` and every run a comparison may still need.
 
 Runs, history and budgets live outside the checkout in `~/.local/state/thulolab-scorecard/<site>/`, readable only by you. `SCORECARD_HOME` moves them. Every worktree of a site shares them. Imports, ratings and packs under `seo/scorecard/` are ignored by Git. Tokens, addresses and session data are removed from reports and stored runs. Read a report before sharing it: it still shows page addresses and search counts.
 

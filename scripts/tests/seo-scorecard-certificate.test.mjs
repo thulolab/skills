@@ -83,8 +83,8 @@ test("a history certificate from an older checker is renewed when the rules stil
   assert.equal(s.go("schedule").status, 1);
 });
 
-test("a run that leaves the folder unrecorded is found, and the next run records what is there", () => {
-  const s = site();
+test("a run that leaves the folder unrecorded is found, and the next run records it as missing", () => {
+  const s = site(), store = () => JSON.parse(readFileSync(join(s.state, "history.json"), "utf8")).store;
   s.go("run");
   s.go("run");
   const [first] = runsOf(s);
@@ -92,7 +92,36 @@ test("a run that leaves the folder unrecorded is found, and the next run records
   const lost = certify("check", "--bundle", s.state);
   assert.equal(lost.status, 1);
   assert.match(lost.stderr, /SEO-RUN-11/);
+  for (let i = 0; i < 2; i += 1) {
+    const next = s.go("run");
+    assert.equal(next.status, 0);
+    assert.ok(next.stderr.includes(`nobody recorded why: ${first}`), next.stderr);
+    assert.deepEqual(store().missing, [first]);
+    assert.equal(certify("check", "--bundle", s.state).status, 0);
+  }
+  assert.ok(certify("explain", "--bundle", s.state).stdout.includes(`Missing from runs/ without a record: ${first}`));
+  for (const [rule, change] of [["SEO-RUN-13", (h) => { h.store.missing = []; }], ["SEO-RUN-14", (h) => { h.store.top -= 1; }]]) {
+    const path = join(s.state, "history.json"), sound = readFileSync(path, "utf8");
+    edit(path, change);
+    assert.match(certify("check", "--bundle", s.state).stderr, new RegExp(rule));
+    writeFileSync(path, sound);
+  }
+});
+
+test("latest refuses when the newest run is gone, and the next run takes a place of its own", () => {
+  const s = site();
+  for (let i = 0; i < 3; i += 1) assert.equal(s.go("run").status, 0);
+  const newest = runsOf(s).at(-1);
+  rmSync(join(s.state, "runs", newest), { force: true });
+  for (const command of ["replay", "detail"]) {
+    const refused = s.go(command, "--run", "latest");
+    assert.deepEqual([refused.status, refused.stdout], [1, ""]);
+    assert.match(refused.stderr, new RegExp(`${newest.slice(10, -8)} is not in `));
+  }
   assert.equal(s.go("run").status, 0);
+  assert.deepEqual(runsOf(s).map((file) => Number(file.slice(0, 9))), [1, 2, 4]);
+  assert.deepEqual(JSON.parse(readFileSync(join(s.state, "history.json"), "utf8")).store.missing, [newest]);
+  assert.equal(s.go("replay", "--run", "latest").status, 0);
   assert.equal(certify("check", "--bundle", s.state).status, 0);
 });
 

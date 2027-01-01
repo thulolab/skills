@@ -73,13 +73,14 @@ async function underLock(o, config, state, say, failed = false) {
   const snapshot = JSON.parse(stable({ schema: SCHEMA, policy: POLICY, run, site: config.site, clock: new Date().toISOString(), config, sources, deployments: inventories, prior: priorFor(state, history, sources) }));
   const report = analyze(snapshot), sealed = { ...snapshot, reportDigest: digest(report) };
   say(`certified report: ${storeReport(state, sealed, report)}`);
-  saveRun(state, sealed);
+  saveRun(state, sealed, history.store?.top);
   const code = failed ? 1 : exitCode(report, config, o.strict);
   const next = advance(history, snapshot, report);
   if (code === 0) for (const id of o.jobs ?? []) { next.jobs = { ...next.jobs, [id]: now }; next.done = { ...next.done, [id]: { run, at: now, code } }; }
   const { gone, history: kept } = retain(state, config.retention.runs, next);
   dropReports(state);
   if (gone.length) say(`removed ${gone.length} runs past the retention limit`);
+  if (kept.store.missing.length) say(`missing from ${join(state, "runs")}, and nobody recorded why: ${kept.store.missing.join(", ")}`);
   const got = certifyHistory(state, kept, now);
   if (!got.ok) say(`The run history was refused:\n${got.text}`);
   return { code: got.ok ? code : 1, report };

@@ -7,6 +7,7 @@ import { doomedRuns, inCommitOrder, nextPlace, storedRuns } from "../../../skill
 const kernel = process.argv[2], reader = join(import.meta.dirname, "../../../skills/growth/thulolab-seo/scripts/assurance");
 const stamps = [["20270101T000001Z", 0], ["20270101T000001007Z", 0], ["20270101T000001500Z", 0], ["20270101T000002Z", 1], ["20270101T000002007Z", 1]];
 const kinds = [...stamps.map(([stamp, second]) => ({ place: 0, second, stamp })), ...[1, 2, 3, 4].flatMap((place) => [stamps[1], stamps[3]].map(([stamp, second]) => ({ place, second, stamp })))];
+const TOPS = [0, 2, 9];
 const cases = [];
 const nameOf = (run) => `${run.stamp}-00000${run.mark}`;
 const ranked = (chosen) => {
@@ -27,7 +28,7 @@ const answers = cases.map((one) => {
   const kept = one.runs.filter((_, index) => (one.mask >> index) & 1), ids = new Map(one.runs.map(({ name, id }) => [name, id]));
   const list = one.runs.map((run) => ({ run: run.name, sequence: run.place || null })), idOf = (entry) => ids.get(entry.run);
   one.needed = kept.map(({ id }) => id);
-  return { order: inCommitOrder(list).map(idOf), next: nextPlace(list), gone: doomedRuns(list, one.keep, new Set(kept.map(({ name }) => name))).map(idOf) };
+  return { order: inCommitOrder(list).map(idOf), next: TOPS.map((top) => nextPlace(list, top)), gone: doomedRuns(list, one.keep, new Set(kept.map(({ name }) => name))).map(idOf) };
 });
 
 const clocks = ["20270101T000001Z", "20270101T000001007Z", "20270101T00000100Z", "20270101T0000010071Z", "20270101T000001007123Z", "20270101T000001.007Z", "20270101T000001007", "2027-01-01T000001Z"];
@@ -50,14 +51,14 @@ sys.path.insert(0, sys.argv[1])
 import _dafny, RunPolicy as policy
 rules = policy.default__
 wrong = 0
-pairs, names = json.load(sys.stdin)
+pairs, names, tops = json.load(sys.stdin)
 for case, answer in pairs:
     runs = {run["id"]: policy.Run_Run(run["id"], run["place"], run["second"]) for run in case["runs"]}
     ordered = [runs[id] for id in answer["order"]]
     sound = len(ordered) == len(runs) and all(rules.Before(a, b) for i, a in enumerate(ordered) for b in ordered[i + 1:])
     listed = _dafny.SeqWithoutIsStrInference(ordered)
     gone = [run.id_ for run in rules.Doomed(listed, case["keep"], _dafny.Set(case["needed"]))]
-    if not sound or rules.NextPlace(listed) != answer["next"] or gone != answer["gone"]:
+    if not sound or [rules.PlaceAfter(listed, top) for top in tops] != answer["next"] or gone != answer["gone"]:
         wrong += 1
         print("differs", json.dumps([case, answer, gone]))
         if wrong == 3:
@@ -72,7 +73,7 @@ for name, found in names:
 print(len(pairs), "cases of up to 4 runs and", len(names), "file names, the code and the proved rule agree" if not wrong else "cases compared")
 sys.exit(1 if wrong or not pairs else 0)
 `;
-const result = runWithInput("python3", ["-I", "-B", "-c", python, kernel, reader], JSON.stringify([cases.map(({ runs, keep, needed }, index) => [{ runs: runs.map(({ id, place, second }) => ({ id, place, second })), keep, needed }, answers[index]]), readNames]));
+const result = runWithInput("python3", ["-I", "-B", "-c", python, kernel, reader], JSON.stringify([cases.map(({ runs, keep, needed }, index) => [{ runs: runs.map(({ id, place, second }) => ({ id, place, second })), keep, needed }, answers[index]]), readNames, TOPS]));
 process.stdout.write(result.stdout);
 process.stderr.write(result.stderr);
 process.exitCode = result.status ?? 1;

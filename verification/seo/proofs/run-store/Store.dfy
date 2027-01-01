@@ -53,6 +53,48 @@ module StoreProperties {
     LeftHolds(s.before, Ids(s.removed));
   }
 
+  lemma IdIsListed(list: seq<Run>, id: int)
+    ensures id in Ids(list) <==> exists run :: run in list && run.id == id
+  {
+    var ids := seq(|list|, i requires 0 <= i < |list| => list[i].id);
+    if id in Ids(list) { assert id in ids; var i :| 0 <= i < |list| && ids[i] == id; assert list[i] in list; }
+    if run :| run in list && run.id == id { var i :| 0 <= i < |list| && list[i] == run; assert ids[i] == id; }
+  }
+
+  lemma RUN17_AVanishedRunIsNamed(s: Store, run: Run)
+    requires Acceptable(s) && run in s.expected && run.id !in Ids(s.listing) && run.id !in Ids(s.removed)
+    ensures run in s.missing
+  {
+    assert Holds(MissingRule, s) && Holds(ContentRule, s);
+    LeftHolds(s.expected, Ids(s.before));
+    LeftHolds(s.before, Ids(s.removed));
+    if run.id in Ids(s.before) {
+      IdIsListed(s.before, run.id);
+      var same :| same in s.before && same.id == run.id;
+      assert same in s.listing;
+      IdIsListed(s.listing, run.id);
+    }
+  }
+
+  lemma RUN17_AMissingRunIsNotStored(s: Store, run: Run)
+    requires Acceptable(s) && run in s.missing
+    ensures run.id !in Ids(s.before)
+  {
+    assert Holds(MissingRule, s);
+    LeftHolds(s.expected, Ids(s.before));
+  }
+
+  lemma RUN16_TheNextPlaceIsAboveEveryRunEverListed(s: Store, run: Run, now: seq<Run>)
+    requires Acceptable(s) && (run in s.before || run in s.expected)
+    ensures run.place < PlaceAfter(now, s.top)
+  {
+    assert Holds(PlaceRule, s);
+    var all := s.before + s.expected;
+    assert run in all;
+    var i :| 0 <= i < |all| && all[i] == run;
+    RUN16_APlaceIsNeverGivenAgain(now, s.top);
+  }
+
   lemma RUN13_HistoryNamesOnlyStoredRuns(s: Store, i: int)
     requires Acceptable(s) && 0 <= i < |s.references|
     ensures s.references[i] in Ids(s.listing)

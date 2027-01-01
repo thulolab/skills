@@ -3,7 +3,7 @@
   "owner": "scorecard",
   "specification": {
     "id": "SEO-RUN",
-    "version": 2
+    "version": 3
   },
   "checkerVersion": "1.0.0",
   "policy": "specifications/run-store/Policy.dfy",
@@ -29,17 +29,38 @@
   "models": [
     {
       "spec": "models/run-store/RunStore.tla",
-      "config": "models/run-store/RunStore.cfg",
-      "states": 1145772,
+      "config": "models/run-store/RunStoreLoss.cfg",
+      "states": 377943,
       "rules": [
         "PlacesAreUnique",
         "PlacesFollowCommits",
+        "PlacesAreNeverGivenAgain",
+        "VanishedRunsStayExpected",
         "LatestIsLastStored",
         "OnlyFinishedRunsAreListed",
         "HistoryPointsAtStoredRuns",
         "LastTwoReferencesStay",
         "NewestRunsStay",
-        "ReaderGetsARecentRun"
+        "ReaderGetsARecentRun",
+        "ReaderRefusesOnlyAfterALoss"
+      ]
+    },
+    {
+      "spec": "models/run-store/RunStore.tla",
+      "config": "models/run-store/RunStore.cfg",
+      "states": 937467,
+      "rules": [
+        "PlacesAreUnique",
+        "PlacesFollowCommits",
+        "PlacesAreNeverGivenAgain",
+        "VanishedRunsStayExpected",
+        "LatestIsLastStored",
+        "OnlyFinishedRunsAreListed",
+        "HistoryPointsAtStoredRuns",
+        "LastTwoReferencesStay",
+        "NewestRunsStay",
+        "ReaderGetsARecentRun",
+        "ReaderRefusesOnlyAfterALoss"
       ]
     }
   ],
@@ -89,7 +110,7 @@
       "rules": [
         "PlacesAreUnique"
       ],
-      "mutation": "place-from-a-count"
+      "mutation": "two-writers-at-once"
     },
     {
       "id": "SEO-RUN-02",
@@ -98,7 +119,8 @@
         "RUN02_NextPlaceIsAboveEveryPlace"
       ],
       "rules": [
-        "PlacesFollowCommits"
+        "PlacesFollowCommits",
+        "PlacesAreNeverGivenAgain"
       ],
       "mutation": "place-can-repeat"
     },
@@ -124,9 +146,10 @@
     },
     {
       "id": "SEO-RUN-05",
-      "promise": "Asking for latest gives a run at least as new as the one that was latest when asked",
+      "promise": "Asking for latest gives a run at least as new as the one that was latest when asked, or refuses because the newest recorded run is gone",
       "rules": [
-        "ReaderGetsARecentRun"
+        "ReaderGetsARecentRun",
+        "ReaderRefusesOnlyAfterALoss"
       ],
       "mutation": "reader-settles-for-any-run"
     },
@@ -141,7 +164,7 @@
         "HistoryPointsAtStoredRuns",
         "LastTwoReferencesStay"
       ],
-      "mutation": "referenced-run-deleted"
+      "mutation": "a-removed-run-stays-in-the-history"
     },
     {
       "id": "SEO-RUN-08",
@@ -162,7 +185,8 @@
       "rules": [
         "PlacesFollowCommits",
         "HistoryPointsAtStoredRuns",
-        "NewestRunsStay"
+        "NewestRunsStay",
+        "LastTwoReferencesStay"
       ],
       "mutation": "history-before-the-run"
     },
@@ -192,6 +216,32 @@
         "RUN15_JobCountsOnlyAfterASuccessfulRun"
       ],
       "mutation": "job-done-after-a-failed-run"
+    },
+    {
+      "id": "SEO-RUN-13",
+      "promise": "A run that vanished is named as missing, by the next run and by every later one",
+      "lemmas": [
+        "RUN17_AVanishedRunIsNamed",
+        "RUN17_AMissingRunIsNotStored",
+        "IdIsListed",
+        "LeftHolds"
+      ],
+      "rules": [
+        "VanishedRunsStayExpected"
+      ],
+      "mutation": "a-vanished-run-goes-unnamed"
+    },
+    {
+      "id": "SEO-RUN-14",
+      "promise": "A place is never given twice, also after the run that held it vanished",
+      "lemmas": [
+        "RUN16_APlaceIsNeverGivenAgain",
+        "RUN16_TheNextPlaceIsAboveEveryRunEverListed"
+      ],
+      "rules": [
+        "PlacesAreNeverGivenAgain"
+      ],
+      "mutation": "place-of-a-vanished-run-again"
     }
   ]
 }
