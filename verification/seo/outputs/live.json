@@ -38,7 +38,7 @@
       "consumers": ["site owner"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "no sampled page is closed to search, and an empty sample is refused", "class": "TESTED"},
+        {"promise": "no sampled page is closed to search in any of its tags and headers, every sitemap address is on the host that was asked, and an empty sample is refused", "class": "TESTED"},
         {"promise": "what each page answered", "class": "EVIDENCED"}
       ],
       "trusted": ["the host"],

@@ -151,3 +151,27 @@ test("the live check names an unread sitemap part and a host that is down", asyn
   assert.equal(down.code, 1);
   assert.match(down.out, /stopped before it finished: .*ECONNREFUSED/);
 });
+
+test("the live check reads every header of one name, and agrees with the crawl about a closed page", async (t) => {
+  const closed = [{ head: '<meta name="robots" content="none">' }, { header: { "x-robots-tag": "googlebot:noindex" } }, { header: { "x-robots-tag": ["noarchive", "noindex"] } }];
+  const open = [{ head: '<meta name="robots" content="index, max-image-preview: none">' }, { header: { "x-robots-tag": ["noarchive", "max-image-preview:none"] } }];
+  for (const [pages, code] of [[closed, 1], [open, 0]]) for (const page of pages) {
+    const host = await site(t, page), crawled = await crawl(host), looked = await look(host, "--every", "1");
+    assert.deepEqual([crawled.code, looked.code], [code, code], JSON.stringify(page) + crawled.out + looked.out);
+  }
+});
+
+test("the live check refuses a sitemap address on another host and never reads it", async (t) => {
+  const healthy = await site(t), answer = await look(await site(t, { map: "http://" + healthy }), "--every", "1");
+  assert.equal(answer.code, 1, answer.out);
+  assert.ok(answer.out.includes("2 sitemap addresses are not on http://127.0.0.1:") && answer.out.includes("the first is http://" + healthy + "/b/"), answer.out);
+  assert.match(answer.out, /2 of 4 sitemap URLs checked, 1 problems/);
+});
+
+test("the live check refuses a sitemap part on another host", async (t) => {
+  const healthy = await site(t);
+  const answer = await look(await site(t, { part: "http://" + healthy }), "--every", "1");
+  assert.equal(answer.code, 1, answer.out);
+  assert.ok(answer.out.includes("http://" + healthy + "/two.xml"), answer.out);
+  assert.match(answer.out, /2 of 2 sitemap URLs checked, 1 problems/);
+});
