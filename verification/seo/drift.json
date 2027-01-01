@@ -185,7 +185,7 @@
   ],
   "commands": [
     "node scripts/check-skills.mjs",
-    "node --test scripts/tests/*.test.mjs",
+    "node --test --test-shard=${{ matrix.part }}/3 scripts/tests/*.test.mjs",
     "node scripts/check-seo-coverage.mjs --final",
     "node --test scripts/tests/seo-assurance-inventory.test.mjs scripts/tests/seo-shipped-imports.test.mjs scripts/tests/seo-coverage-match.test.mjs",
     "node scripts/prove-seo.mjs setup",
@@ -200,6 +200,11 @@
     "node --test scripts/tests/seo-run-order.test.mjs scripts/tests/seo-retention.test.mjs scripts/tests/seo-budget-reservations.test.mjs scripts/tests/seo-page-groups.test.mjs scripts/tests/seo-page-groups-yes.test.mjs scripts/tests/seo-baseline-ratchet.test.mjs scripts/tests/seo-upgrade.test.mjs",
     "node scripts/check-seo-drift.mjs",
     "node --test scripts/tests/seo-drift.test.mjs scripts/tests/seo-drift-refresh.test.mjs",
-    "node scripts/test-without-skips.mjs scripts/tests/view-page.test.mjs"
+    "node scripts/test-without-skips.mjs scripts/tests/view-page.test.mjs",
+    "python3 -IB .agents/skills/thulolab-verify-seo/verify.py ${{ matrix.journeys }}"
+  ],
+  "matrices": [
+    "part: [1, 2, 3]",
+    "journeys: [\"draft person editor readers\", \"sources search-page keywords\", \"coverage index-loss answers certificates reports upgrade\"]"
   ]
 }

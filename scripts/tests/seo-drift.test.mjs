@@ -26,6 +26,7 @@ const faults = {
   "a property without its lemma": [() => repo.change(record("quotes"), (entry) => { entry.properties[0].lemmas = []; }), /SEO-QTE-\d+ has neither a lemma nor a model rule/],
   "a model that stopped checking a rule": [() => repo.swap("verification/seo/models/lock/Lock.cfg", "  OneWriter\n", ""), /lock: models\/lock\/Lock\.cfg does not check OneWriter/],
   "a proof job that may fail": [() => repo.swap(FLOW, "prove-seo.mjs proofs", "prove-seo.mjs proofs || true"), /seo-assurance\.yml:\d+: lets a check fail without stopping the run/],
+  "a journey taken out of the live job": [() => repo.swap(FLOW, "sources search-page keywords", "sources search-page"), /no job is spread over: journeys:/],
   "a proof job that is gone": [() => repo.swap(FLOW, "      - run: node scripts/prove-seo.mjs models\n", ""), /no job runs: node scripts\/prove-seo\.mjs models/],
   "a smaller model nobody reviewed": [() => repo.change(record("lock"), (entry) => { entry.models[0].states = 40; }), /lock: models\/lock\/Lock\.cfg explored 832 states when it was reviewed and now 40/],
   "a smaller bound of a model that has two": [() => repo.change(record("run-store"), (entry) => { entry.models[1].states = 40; }), /^run-store: models\/run-store\/RunStore\.cfg explored 937467 states when it was reviewed and now 40/m],

@@ -106,6 +106,21 @@ jobs:
         with:
           node-version: ^22.18
       - run: node --test scripts/tests/seo-verification-harness.test.mjs
+  seo-live:
+    strategy:
+      fail-fast: false
+      matrix:
+        journeys: ["draft person editor readers", "sources search-page keywords", "coverage index-loss answers certificates reports upgrade"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ^22.18
+      - run: python3 -IB .agents/skills/thulolab-verify-seo/verify.py ${{ matrix.journeys }}
   seo-migration:
     runs-on: ubuntu-latest
     timeout-minutes: 10

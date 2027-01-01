@@ -101,7 +101,7 @@ It lists what changed, runs the proof and the broken variants in a clean copy of
 - **`is not in the history of this branch`**: a rebase or a squash replaced the commit. Refresh the area after the last rebase, never before it.
 - Never type a commit, a digest or a review into the registry.
 
-CI runs each part as its own job in `.github/workflows/seo-assurance.yml`, with the commands above. The browser job runs `node scripts/test-without-skips.mjs scripts/tests/view-page.test.mjs`, where a skipped journey fails.
+CI runs each part as its own job in `.github/workflows/seo-assurance.yml`, with the commands above. The browser job runs `node scripts/test-without-skips.mjs scripts/tests/view-page.test.mjs`, where a skipped journey fails. The live job drives each journey of `thulolab-verify-seo` that needs no site packages and no browser. Run the others here before a merge.
 
 ## Change a rule on purpose
 

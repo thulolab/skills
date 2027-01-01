@@ -126,6 +126,7 @@ const checkWorkflows = () => {
   for (const { line, where } of lines) if (BYPASS.test(line)) fail(where, "lets a check fail without stopping the run");
   const run = lines.map(({ line }) => line.match(/^\s*(?:-\s+)?run:\s*(.+?)\s*$/)?.[1]);
   for (const command of plan.commands) if (!run.includes(command)) fail(WORKFLOWS, `no job runs: ${command}`);
+  for (const spread of plan.matrices) if (!lines.some(({ line }) => line.trim() === spread)) fail(WORKFLOWS, `no job is spread over: ${spread}`);
 };
 
 const checkArea = (area, ids) => {
