@@ -271,6 +271,6 @@ test("a record of the wrong shape is malformed", (t) => {
 test("the kinds a report reads and the files it opens are the ones certify.mjs has", () => {
   const python = readFileSync(join(import.meta.dirname, "../../skills/growth/thulolab-seo/scripts/assurance/report_offers.py"), "utf8");
   const offers = Object.fromEntries([...python.matchAll(/^ {4}"([\w-]+)": \("([\w.-]+)", \w+\),$/gm)].map(([, kind, file]) => [kind, file]));
-  assert.deepEqual(offers, Object.fromEntries(Object.entries(KINDS).filter(([kind]) => !["history", "report"].includes(kind)).map(([kind, { output }]) => [kind, output])));
+  assert.deepEqual(offers, Object.fromEntries(Object.entries(KINDS).filter(([kind]) => !["history", "page-groups", "report"].includes(kind)).map(([kind, { output }]) => [kind, output])));
   assert.ok(PAGE.startsWith(`https://${SITE}/`));
 });

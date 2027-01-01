@@ -119,23 +119,17 @@ class default__:
             return (((0) <= (d_0_g_)) and ((d_0_g_) < (len((s).groups)))) and (default__.ApprovalFor(limit, s, ((s).groups)[d_0_g_], ((s).approvals)[i], _dafny.SeqWithoutIsStrInference(((s).approvals)[:i:])))
         return (((0) <= (i)) and ((i) < (len((s).approvals)))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((s).groups)), False, lambda0_))
     @staticmethod
+    def Placed(s, e):
+        source0_ = default__.LastScopes((e).group, (s).approvals)
+        if True:
+            if source0_.is_None:
+                return True
+        if True:
+            d_0_paths_ = source0_.value
+            return (default__.InFolders((s).groups, (e).group, d_0_paths_, (e).url)) or (default__.CameFrom(s, d_0_paths_, e))
+    @staticmethod
     def FolderOk(s, q, i):
-        pat_let_tv0_ = s
-        pat_let_tv1_ = s
-        pat_let_tv2_ = s
-        def iife0_(_pat_let0_0):
-            def iife1_(d_0_e_):
-                def lambda0_():
-                    source0_ = default__.LastScopes((d_0_e_).group, (pat_let_tv0_).approvals)
-                    if True:
-                        if source0_.is_None:
-                            return True
-                    if True:
-                        d_1_paths_ = source0_.value
-                        return (default__.InFolders((pat_let_tv1_).groups, (d_0_e_).group, d_1_paths_, (d_0_e_).url)) or (default__.CameFrom(pat_let_tv2_, d_1_paths_, d_0_e_))
-                return lambda0_()
-            return iife1_(_pat_let0_0)
-        return (((0) <= (i)) and ((i) < (len((q).pages)))) and (iife0_((GroupState.default__.Candidates(s, q))[i]))
+        return (((0) <= (i)) and ((i) < (len((q).pages)))) and (default__.Placed(s, (GroupState.default__.Candidates(s, q))[i]))
     @_dafny.classproperty
     def PolicyVersion(instance):
         return 1

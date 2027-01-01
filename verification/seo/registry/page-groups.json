@@ -1,13 +1,16 @@
 {
+  "kind": "seo.page-groups",
   "owner": "website",
   "specification": {
     "id": "GRP",
-    "version": 5
+    "version": 6
   },
+  "checkerVersion": "1.0.0",
   "policy": "specifications/page-groups/Policy.dfy",
   "support": [
     "specifications/page-groups/State.dfy",
     "specifications/page-groups/Consent.dfy",
+    "specifications/page-groups/Index.dfy",
     "specifications/page-groups/Journey.dfy"
   ],
   "checker": "specifications/page-groups/Checker.dfy",
@@ -20,11 +23,18 @@
       "GroupState.py",
       "GroupConsent.py",
       "GroupPolicy.py",
+      "GroupIndex.py",
       "GroupChecker.py"
     ],
-    "folder": "page-groups",
-    "home": "verification/seo/correspondence"
+    "folder": "page-groups"
   },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/bundles.mjs",
+    "assurance/page_groups.py",
+    "assurance/reading.py"
+  ],
   "covered": [
     {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups.ts",
@@ -90,7 +100,8 @@
         "check",
         "migrate",
         "approve",
-        "open"
+        "open",
+        "certify"
       ],
       "confirmed": "cb0c43072bc3e831898c13d802607b9cf947188209b5ffc21b4548e07fff19ea"
     }
@@ -105,7 +116,11 @@
     "owner-approval",
     "git-history",
     "live-list",
-    "recorded-days"
+    "recorded-days",
+    "json-adapter",
+    "calendar-ordinals",
+    "python-runtime",
+    "sha256"
   ],
   "properties": [
     {

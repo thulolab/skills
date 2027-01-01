@@ -106,7 +106,7 @@ export const isOldFormat = (text: string): boolean => {
   } catch { return false; }
 };
 
-export function groupsOf(file: GroupsFile): Group[] {
+export function groupsOf(file: Pick<GroupsFile, "groups">): Group[] {
   return Object.entries(file.groups).map(([id, g]) => {
     need(/^[a-z0-9][a-z0-9-]*$/.test(id) && id !== ARTICLES, "the group name " + JSON.stringify(id) + " must be lower-case words with hyphens, and not " + ARTICLES);
     const scopes = folders(g?.scope, id + " scope").map(scopeOf), named = words(g.openedBy ?? "", id + " openedBy"), opener = named.toLowerCase() === MIGRATION ? MIGRATION : named;
@@ -137,10 +137,16 @@ export function lastCommit(): Commit | null {
   try { return filesAt("HEAD"); } catch (error) { if (error instanceof Refusal) return null; throw error; }
 }
 
-export function groupsAt(then: Commit | null): Group[] | null {
+export function groupsText(then: Commit | null): GroupsFile["groups"] | null {
   const text = then?.(GROUPS_FILE) ?? null;
-  if (text === null || isOldFormat(text)) return null;
-  try { return groupsOf(parseGroups(text)); } catch (error) { throw new Refusal(GROUPS_FILE + " cannot be read in the earlier commit, so nobody can tell which groups are new: " + (error as Error).message); }
+  return text === null || isOldFormat(text) ? null : parseGroups(text).groups;
+}
+
+export function groupsAt(then: Commit | null): Group[] | null {
+  try {
+    const groups = groupsText(then);
+    return groups && groupsOf({ groups });
+  } catch (error) { throw new Refusal(GROUPS_FILE + " cannot be read in the earlier commit, so nobody can tell which groups are new: " + (error as Error).message); }
 }
 
 export const publishedKeys = (web: string): string[] => {

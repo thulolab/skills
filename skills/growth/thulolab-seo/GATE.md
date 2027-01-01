@@ -73,7 +73,7 @@ One command, in this order, each part failing the whole:
 4. `check-seo --with-ext` on everything.
 5. Unit tests, including a planted mistake for every rule: the test plants the fault and expects the rule to catch it.
 6. **Release-day build.** Build and check the site with the clock pinned to the last scheduled publish date, against a copy of the sitemap state, then rebuild for today. Held pages are never built today, so without this no page check sees them until they are live. When a batch spans many days, also pin to the first release date.
-7. `certify:pages`, which gives the last build a certificate ([PUBLISHING.md](PUBLISHING.md#certify-a-build)).
+7. `certify:pages`, which gives the last build and its groups of pages a certificate ([PUBLISHING.md](PUBLISHING.md#certify-a-build)).
 
 Trust it on two conditions:
 

@@ -1,9 +1,10 @@
-include "Policy.dfy"
+include "Index.dfy"
 
 module GroupChecker {
   import opened GroupState
   import opened GroupConsent
   import opened GroupPolicy
+  import opened GroupIndex
 
   datatype Verdict = Accepted | Refused(rule: Rule, at: int)
 
@@ -32,6 +33,13 @@ module GroupChecker {
     ensures v.Accepted? <==> Acceptable(limit, r, q)
     ensures v.Refused? ==> !Holds(v.rule, limit, r, q)
   {
+    if !r.Present? {
+      assert !ItemOk(StateReadable, limit, r, q, 0);
+      assert !Holds(StateReadable, limit, r, q);
+      return Refused(StateReadable, 0);
+    }
+    var view := ViewOf(r.state, q);
+    Indexed(view, r.state, q);
     var k := 0;
     while k < |Order|
       invariant 0 <= k <= |Order|
@@ -42,7 +50,8 @@ module GroupChecker {
         invariant 0 <= i <= Items(Order[k], r, q)
         invariant forall j :: 0 <= j < i ==> ItemOk(Order[k], limit, r, q, j)
       {
-        if !ItemOk(Order[k], limit, r, q, i) {
+        QuickIsTheRule(Order[k], limit, r, q, view, i);
+        if !Quick(Order[k], limit, r, q, view, i) {
           assert !Holds(Order[k], limit, r, q);
           return Refused(Order[k], i);
         }

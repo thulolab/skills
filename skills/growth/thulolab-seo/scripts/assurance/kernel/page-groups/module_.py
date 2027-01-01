@@ -8,4 +8,5 @@ import System_ as System_
 import GroupState as GroupState
 import GroupConsent as GroupConsent
 import GroupPolicy as GroupPolicy
+import GroupIndex as GroupIndex
 import GroupChecker as GroupChecker

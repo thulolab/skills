@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { answerFiles, articleFiles, lifecycleFiles, reportFiles } from "./bundles.mjs";
+import { answerFiles, articleFiles, groupFiles, lifecycleFiles, reportFiles } from "./bundles.mjs";
 
 const here = import.meta.dirname;
 const SEARCH_CONSOLE = "that Search Console exported these numbers, and that the file readers understood them";
@@ -151,6 +151,17 @@ export const KINDS = {
     covers: ({ build, pages, sitemap }) => `Covers ${pages.length} built pages, ${pages.filter(({ hidden }) => !hidden).length} of them open, and ${sitemap.length} sitemap entries, from commit ${build.commit.slice(0, 12)}${build.dirty ? " with uncommitted changes" : ""}, output ${build.output.slice(0, 12)}.`,
     trusts: "that the kit read the built files as a browser would, and that policy.json is the site's own configuration, article dates and retired addresses",
     unclaimed: "that the live host serves this build, sends these redirects or lets these crawlers in, or that Google will index a page",
+  },
+  "page-groups": {
+    id: "seo.page-groups",
+    shape: groupFiles,
+    output: "group-pages.json",
+    future: "GRP-06",
+    fix: "Correct the page or the record it names, then run node scripts/page-groups.ts check --certify.",
+    command: (dir, record) => [join(here, "page_groups.py"), dir, "--as-of", record.asOf],
+    covers: ({ pages, day }) => `Covers ${pages.length} pages of the build on ${day}, with every group, approval and recorded address of the site.`,
+    trusts: "that the kit read the built pages, translations, articles, moves and the last commit as they are, that the owner said yes, that the numbers in the evidence are true, and that new lines carry the real day",
+    unclaimed: "that nobody removed a line or an approval since the last commit, which the gate and the commit hook compare, or that the pages are any good",
   },
   "answer-audit": {
     id: "seo.answer-audit",

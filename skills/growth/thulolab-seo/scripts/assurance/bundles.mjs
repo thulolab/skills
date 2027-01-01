@@ -35,6 +35,14 @@ export const lifecycleFiles = (bundle) => {
   return far ? { inputs: ["page.json"], fault: `${far} must be a path from the record, at most eight folders up.` } : { inputs, rests };
 };
 
+export const groupFiles = (bundle) => {
+  const approvals = read(join(bundle, "../page-groups.json"))?.approvals;
+  const sources = (Array.isArray(approvals) ? approvals : []).map((one) => one?.evidence?.source).filter((path) => typeof path === "string" && path.trim()).map((path) => `../../${path.trim()}`);
+  const far = sources.find((path) => !BELOW.test(path) || path.slice(6).includes(".."));
+  const inputs = ["../page-groups.json", "../released-pages.txt", ...new Set(sources.filter((path) => existsSync(join(bundle, path))))];
+  return far ? { inputs, fault: `${far} must be a file in the site.` } : { inputs };
+};
+
 const BY_ID = ["seo.scorecard", "seo.spending"];
 const DATED = { outlook: ["multiTimeline.csv"], keywords: ["sources.json", "coverage.json"], brief: ["keywords/decisions.json", "keywords/sources.json", "keywords/coverage.json"], "public-pages": ["policy.json"] };
 

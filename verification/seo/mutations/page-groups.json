@@ -215,5 +215,19 @@
     "find": "|Cohort(s.entries, s.groups[i].id, s.groups[i].day)|",
     "replace": "|Population(s.entries, s.groups[i].id)|",
     "caughtBy": "GRP12_PagesRecordedLaterAreNotFrozen"
+  },
+  {
+    "id": "index-takes-the-last-line",
+    "file": "specifications/page-groups/Index.dfy",
+    "find": "known := rest + first;",
+    "replace": "known := first + rest;",
+    "caughtBy": "KnownBy"
+  },
+  {
+    "id": "index-calls-every-page-recorded",
+    "file": "specifications/page-groups/Index.dfy",
+    "find": "q.recording || v.next[i] in v.lines",
+    "replace": "true",
+    "caughtBy": "QuickIsTheRule"
   }
 ]

@@ -8,23 +8,31 @@ import System_ as System_
 import GroupState as GroupState
 import GroupConsent as GroupConsent
 import GroupPolicy as GroupPolicy
+import GroupIndex as GroupIndex
 class default__:
     def  __init__(self):
         pass
     @staticmethod
     def Decide(limit, r, q):
         v: Verdict = Verdict.default()()
-        d_0_k_: int
-        d_0_k_ = 0
-        while (d_0_k_) < (len(default__.Order)):
-            d_1_i_: int
-            d_1_i_ = 0
-            while (d_1_i_) < (GroupPolicy.default__.Items((default__.Order)[d_0_k_], r, q)):
-                if not(GroupPolicy.default__.ItemOk((default__.Order)[d_0_k_], limit, r, q, d_1_i_)):
-                    v = Verdict_Refused((default__.Order)[d_0_k_], d_1_i_)
+        if not((r).is_Present):
+            v = Verdict_Refused(GroupPolicy.Rule_StateReadable(), 0)
+            return v
+        d_0_view_: GroupIndex.View
+        out0_: GroupIndex.View
+        out0_ = GroupIndex.default__.ViewOf((r).state, q)
+        d_0_view_ = out0_
+        d_1_k_: int
+        d_1_k_ = 0
+        while (d_1_k_) < (len(default__.Order)):
+            d_2_i_: int
+            d_2_i_ = 0
+            while (d_2_i_) < (GroupPolicy.default__.Items((default__.Order)[d_1_k_], r, q)):
+                if not(GroupIndex.default__.Quick((default__.Order)[d_1_k_], limit, r, q, d_0_view_, d_2_i_)):
+                    v = Verdict_Refused((default__.Order)[d_1_k_], d_2_i_)
                     return v
-                d_1_i_ = (d_1_i_) + (1)
-            d_0_k_ = (d_0_k_) + (1)
+                d_2_i_ = (d_2_i_) + (1)
+            d_1_k_ = (d_1_k_) + (1)
         v = Verdict_Accepted()
         return v
         return v

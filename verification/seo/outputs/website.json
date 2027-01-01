@@ -3,17 +3,18 @@
     {
       "id": "website.page-groups",
       "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-record.ts", "entry": "export function recordRelease"},
-      "writes": ["seo/page-groups.json, seo/released-pages.txt and the verdict on new pages"],
+      "writes": ["seo/page-groups.json, seo/released-pages.txt, seo/page-groups with group-pages.json and certificate.json, and the verdict on new pages"],
       "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts", "site owner"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "a group never grows past its approved size", "class": "TESTED"},
-        {"promise": "each group opened after the adoption names the person who wanted it", "class": "TESTED"},
-        {"promise": "each approval names its size, evidence and owner", "class": "TESTED"}
+        {"promise": "a group never grows past its approved size, and an approval serves only the folders it names", "class": "CERTIFIED"},
+        {"promise": "each group opened after the adoption names the person who wanted it", "class": "CERTIFIED"},
+        {"promise": "each approval names its size, its owner and unchanged evidence from after the pages were recorded", "class": "CERTIFIED"},
+        {"promise": "the gate refuses what the proved checker refuses", "class": "TESTED"}
       ],
-      "trusted": ["the owner's approval"],
-      "tests": ["scripts/tests/seo-page-groups-correspondence.test.mjs", "scripts/tests/seo-page-groups-yes.test.mjs"],
-      "acceptance": {"command": "node --test scripts/tests/seo-page-groups-correspondence.test.mjs"}
+      "trusted": ["the owner's approval", "the kit's reader of built files"],
+      "tests": ["scripts/tests/seo-page-groups-certificate.test.mjs", "scripts/tests/seo-page-groups-correspondence.test.mjs", "scripts/tests/seo-page-groups-yes.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind page-groups --bundle <folder>"}
     },
     {
       "id": "website.published-urls",

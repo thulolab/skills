@@ -29,7 +29,7 @@ export const SCRIPTS = {
   "seo:live-indexing": NODE + "node scripts/check-live-indexing.ts",
   scorecard: NODE + "node scripts/scorecard.mjs run",
   schedule: NODE + "node scripts/schedule.ts",
-  "certify:pages": NODE + "node scripts/public-pages.ts --certify",
+  "certify:pages": NODE + "node scripts/public-pages.ts --certify && node scripts/page-groups.ts check --certify",
   verify: "bun run check:kit && bun run build && bun run check:seo:coverage && bun run check:seo && bun run test && bun run verify:release && bun run certify:pages",
 };
 
@@ -61,7 +61,7 @@ function seedMergeHook(repo) {
 }
 
 const MAKE_INCLUDE = "include scorecard.mk";
-const IGNORED = ["/seo/scorecard/", "/seo/scorecard.local.json", "/seo/public-pages/"];
+const IGNORED = ["/seo/scorecard/", "/seo/scorecard.local.json", "/seo/public-pages/", "/seo/page-groups/"];
 const linesOf = (path) => (existsSync(path) ? readFileSync(path, "utf8").split("\n") : []);
 const targetsOf = (lines) => new Set(lines.flatMap((line) => /^([\w./ -]+?)\s*::?(?![=:])/.exec(line)?.[1].split(/\s+/) ?? []));
 const makefileOf = (site) => ["GNUmakefile", "makefile", "Makefile"].map((name) => join(site, name)).find((path) => existsSync(path) && readdirSync(site).includes(basename(path))) ?? join(site, "Makefile");

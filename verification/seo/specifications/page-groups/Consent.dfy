@@ -95,12 +95,15 @@ module GroupConsent {
     && exists g :: 0 <= g < |s.groups| && ApprovalFor(limit, s, s.groups[g], s.approvals[i], s.approvals[..i])
   }
 
+  predicate Placed(s: State, e: Entry)
+  {
+    match LastScopes(e.group, s.approvals)
+    case None => true
+    case Some(paths) => InFolders(s.groups, e.group, paths, e.url) || CameFrom(s, paths, e)
+  }
+
   predicate FolderOk(s: State, q: Request, i: int)
   {
-    0 <= i < |q.pages|
-    && var e := Candidates(s, q)[i];
-       match LastScopes(e.group, s.approvals)
-       case None => true
-       case Some(paths) => InFolders(s.groups, e.group, paths, e.url) || CameFrom(s, paths, e)
+    0 <= i < |q.pages| && Placed(s, Candidates(s, q)[i])
   }
 }

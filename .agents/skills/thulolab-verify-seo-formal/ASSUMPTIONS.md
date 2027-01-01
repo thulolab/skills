@@ -35,7 +35,7 @@
 | reading-day | `report_days.py` takes the day a source was read from the right field, and that day is true. It is typed, or the last day of an export | tests hold the day of every kind, and issue five kinds again months later. An article verdict, a release plan and a page on no rung hold no day, so no open advice may rest on them alone |
 | editorial-reader | `reader` is another person, who read the typed words for a claim that the word list does not know | none. Typed words stay JUDGED or UNKNOWN |
 | sha256 | two different files never share a digest | none |
-| kit-correspondence | `page-groups.ts` agrees with the proved checker beyond the cases compared | every case of a small world, 20 planted faults |
+| kit-correspondence | `page-groups.ts` agrees with the proved checker beyond the cases compared | every case of a small world, 32 planted faults. `check --certify` lets the shipped checker judge the files of the site again |
 | baseline-correspondence | `baseline.ts` agrees with the proved rule beyond the cases compared | 37,824 cases of a small world, 19 planted faults |
 | baseline-adapter | `baseline-files.ts` reads both files and the git reference into the record the proof talks about | tests with a missing reference, a lost, emptied, older and hand-edited file |
 | fault-identity | one message with its numbers taken out is one fault, and two faults never share it | tests with two pictures, a repeat and a changed number. All dashes on a page share one message |

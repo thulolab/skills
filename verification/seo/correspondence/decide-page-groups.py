@@ -5,8 +5,8 @@ from pathlib import Path
 
 here = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
-runtime = here.parents[2] / "skills/growth/thulolab-seo/scripts/assurance/kernel/runtime"
-sys.path[:0] = [str(runtime), str(here / "page-groups")]
+kernel = here.parents[2] / "skills/growth/thulolab-seo/scripts/assurance/kernel"
+sys.path[:0] = [str(kernel / "runtime"), str(kernel / "page-groups")]
 
 import _dafny
 import GroupChecker as checker

@@ -1,33 +1,45 @@
 #!/usr/bin/env node
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { HOST, OTHER_LANGS } from "../site/lib/site-config.ts";
 import { websiteRoot } from "./lib/data-files.ts";
+import { seoScript } from "./lib/seo-skill.mjs";
 import { loadContext, type SiteCtx } from "./lib/seo/context.ts";
-import { approvalFaults, authorized, HOUSE_LIMIT, MIGRATION, populations, type Entry } from "./lib/seo/page-groups.ts";
+import { approvalFaults, authorized, HOUSE_LIMIT, MIGRATION, populations, type Entry, type Request } from "./lib/seo/page-groups.ts";
 import { lostSince } from "./lib/seo/page-groups-kept.ts";
-import { approvalOf, dayNumber, digestOf, GROUPS_FILE, groupsAt, isSource, lastCommit, LEDGER_FILE, loadRecord, pageKey, realDay, replaceFile, stateOf, type ApprovalRecord, type GroupsFile } from "./lib/seo/page-groups-record.ts";
+import { approvalOf, dayNumber, digestOf, GROUPS_FILE, groupsAt, groupsText, isSource, lastCommit, LEDGER_FILE, loadRecord, pageKey, realDay, replaceFile, stateOf, type ApprovalRecord, type GroupsFile } from "./lib/seo/page-groups-record.ts";
 import { liveKeys, startRecord, startSummary } from "./lib/seo/page-groups-start.ts";
 import { FAULTS, groupAbove, judge, judgeWith } from "./lib/seo/page-groups-verdict.ts";
 
 const web = websiteRoot();
 const at = (file: string) => resolve(web, file);
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
-const USAGE = `usage: node scripts/page-groups.ts check
+const USAGE = `usage: node scripts/page-groups.ts check [--certify]
        node scripts/page-groups.ts migrate [--dry-run] [--live <sitemap.xml or a list of addresses>]
        node scripts/page-groups.ts open --group <name> --folder <folder> [--folder <folder>] --by <owner> [--dry-run]
        node scripts/page-groups.ts approve --group <name> --size <new total> --by <owner> --indexed <n> --with-impressions <n> --from <date> --to <date> --source <file in this site> [--dry-run]`;
 
 const { values: o, positionals: [command] } = parseArgs({ allowPositionals: true, options: {
-  "dry-run": { type: "boolean" }, folder: { type: "string", multiple: true }, live: { type: "string" }, group: { type: "string" }, size: { type: "string" }, by: { type: "string" }, indexed: { type: "string" },
+  "dry-run": { type: "boolean" }, certify: { type: "boolean" }, folder: { type: "string", multiple: true }, live: { type: "string" }, group: { type: "string" }, size: { type: "string" }, by: { type: "string" }, indexed: { type: "string" },
   "with-impressions": { type: "string" }, from: { type: "string" }, to: { type: "string" }, source: { type: "string" },
 } });
 
 const fail = (lines: string[], code = 1): number => { for (const line of lines) console.error("FAIL: " + line); return code; };
 const built = (): SiteCtx | null => { const c = loadContext(); return c.docs.size ? c : null; };
 const NO_BUILD = "no built pages. Run node scripts/build.mjs first.";
+
+function certify({ published, pages, twins }: Request): number {
+  const day = realDay(), bundle = at("seo/page-groups");
+  mkdirSync(bundle, { recursive: true });
+  replaceFile(resolve(bundle, "group-pages.json"), json({ day, languages: OTHER_LANGS, published, pages, twins, earlier: groupsText(lastCommit()) }));
+  const answer = spawnSync(process.execPath, [seoScript("certify.mjs"), "issue", "--kind", "page-groups", "--bundle", bundle, "--site", HOST, "--run", day, "--as-of", day], { encoding: "utf8" });
+  process.stdout.write(answer.stdout ?? "");
+  process.stderr.write(answer.stderr ?? "");
+  return answer.status ?? 1;
+}
 
 function check(): number {
   const c = built();
@@ -39,7 +51,7 @@ function check(): number {
   if (!then) console.log("NOT CHECKED: whether a recorded approval was changed, because git has no commit to compare with");
   const state = loaded.record.kind === "present" ? loaded.record.state : null;
   console.log("page groups ok: " + request.pages.length + " pages in " + state!.groups.length + " groups, every one recorded and within its limit");
-  return 0;
+  return o.certify ? certify(request) : 0;
 }
 
 function migrate(): number {
