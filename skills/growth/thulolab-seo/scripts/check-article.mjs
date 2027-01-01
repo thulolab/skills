@@ -172,7 +172,7 @@ const sentences = [...metadata, ...plain.split("\n").flatMap((line) => line.repl
 if (values.record) {
   const record = JSON.parse(readFileSync(values.record, "utf8"));
   const inText = (quote) => typeof quote === "string" && quote.trim().length > 11 && body.includes(quote);
-  checkSearch(record.search ?? {}, fail, inText, raw);
+  checkSearch(record.search ?? {}, fail, inText, { path: file, text: raw });
   checkEvidence({ record, body, outside, page: values.page, fail });
   for (const fault of toldFaults({ evidence: record.evidence, parts: body.split(/^(?=## )/m) })) fail("evidence", fault);
   if (!inText(record.answer) || body.indexOf(record.answer) > 700) fail("answer", "the exact words that answer the search must stand near the top");

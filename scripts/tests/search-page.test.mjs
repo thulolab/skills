@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { caught, forums, run, swap } from "./article-fixture.mjs";
 import { searchFor } from "../../skills/growth/thulolab-seo/scripts/search-page-lib.ts";
@@ -18,6 +18,23 @@ test("an article nobody researched is refused", () => {
   caught({ page: { listings: [] } }, /search page: 0 search results/);
   caught({ page: { answer: undefined } }, /search page: answer must list/);
   caught({ page: { ranking: [] } }, /search page: 0 other sites that rank/);
+});
+
+test("a record made for another article is refused", () => {
+  caught({ page: { path: "another-article.md" } }, /search page: it is about another-article\.md/);
+  let record;
+  run({ record: (one) => { record = one.search.page; } });
+  const own = join(dirname(record), "article.md"), other = join(dirname(record), "other.md"), before = readFileSync(record, "utf8");
+  writeFileSync(other, readFileSync(own, "utf8"));
+  const start = (file, ...more) => spawnSync("node", [command, file, "--record", record, ...more], { encoding: "utf8" });
+  assert.equal(start(own, "--check").status, 0);
+  const borrowed = start(other, "--check");
+  assert.equal(borrowed.status, 1, borrowed.stdout);
+  assert.match(borrowed.stdout, /it is about .*article\.md/);
+  const taken = start(other, "--lang", "en");
+  assert.equal(taken.status, 1, taken.stdout);
+  assert.match(taken.stderr, /is about .*article\.md.*record of its own/);
+  assert.equal(readFileSync(record, "utf8"), before);
 });
 
 test("a heading nobody searches and a question nobody answers are refused", () => {

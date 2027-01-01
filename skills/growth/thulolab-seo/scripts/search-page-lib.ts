@@ -1,3 +1,5 @@
+import { resolve } from "node:path";
+
 export const RANKING_MIN = 3, LISTINGS_MIN = 5, FRESH_DAYS = 30, OWN_SHARE = 0.2, SEARCH_COVERED = 0.6, HEADING_COVERED = 0.5, QUESTION_COVERED = 0.75, ANSWER_WORDS = 60, QUESTION_PARTS = 3, FORUM_SEARCHES = 5, FORUM_THREADS = 10, FORUM_SITES = 3, FORUM_READ = 5, FORUM_QUESTIONS = 3, NEED_WORDS = 4, REPLY_WORDS = 6;
 export const KINDS = ["search-console", "volume", "autocomplete", "people-also-ask", "related"] as const;
 export type Search = { text: string; kind: (typeof KINDS)[number]; count?: number };
@@ -98,7 +100,7 @@ function forumProblems(forums: Forums | undefined, site: string, skipped: Record
 
 export function researchProblems(research: Research, path: string, text: string): string[] {
   const out: string[] = [], searches = research.searches ?? [], own = research.own ?? {}, headings = headingsOf(text);
-  if (research.path !== path) out.push("it is about " + research.path);
+  if (resolve(String(research.path ?? "")) !== resolve(path)) out.push(`it is about ${research.path}, not ${path}. Both are read from the folder you run in`);
   if (!DAY.test(research.on ?? "")) out.push("on must be the day the searches were read, YYYY-MM-DD");
   if (!/^[a-z]{2}$/.test(research.country ?? "") || !words(research.query ?? "").length) out.push("it needs the country and the search the ranking pages were found with");
   for (const one of searches) if (!one.text?.trim() || !KINDS.includes(one.kind)) out.push(`search "${one.text}" does not say where it was seen: ${KINDS.join(", ")}`);

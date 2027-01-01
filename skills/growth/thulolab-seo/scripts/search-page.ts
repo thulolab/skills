@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { FRESH_DAYS, fold, headingsOf, researchProblems, searchFor, words, type Forums, type Listing, type Ranking, type Research, type Search } from "./search-page-lib.ts";
 
@@ -73,13 +74,14 @@ try {
   if (!file || !values.record) throw new Error('usage: search-page.ts article.md --record search-page.json [--check] | --lang en --country us --query "main search" --results results.json --page URL... --forums forums.json [--seed "words"]... [--volume "words=6600"]... [--url PAGE --property sc-domain:SITE] [--site https://own.site] [--covered "item=exact words"]... [--skipped "item=why"]... [--own "heading=why"]... [--learned "..."]');
   const text = readFileSync(file, "utf8"), old = existsSync(values.record) ? (JSON.parse(readFileSync(values.record, "utf8")) as Research) : null;
   if (values.check && !old) throw new Error("nobody researched this article");
+  if (!values.check && old && resolve(String(old.path ?? "")) !== resolve(file)) throw new Error(`${values.record} is about ${old.path}. Give ${file} a record of its own`);
   const research = values.check ? old! : await collect(old, text);
   if (!values.check) writeFileSync(values.record, JSON.stringify(research, null, 1) + "\n");
   for (const heading of headingsOf(text)) {
     const match = searchFor(heading, research.searches, research.query);
     console.log(`${match ? "ok " : "-- "} ${heading}${match ? `   <- ${match.text}${match.count ? ` (${match.count})` : ""}` : ""}`);
   }
-  const wrong = researchProblems(research, research.path, text), age = (Date.parse(today()) - Date.parse(research.on)) / 86400000;
+  const wrong = researchProblems(research, file, text), age = (Date.parse(today()) - Date.parse(research.on)) / 86400000;
   if (!(age >= 0 && age <= FRESH_DAYS)) wrong.push(`the research is dated ${research.on}, it must be from the last ${FRESH_DAYS} days`);
   console.log(wrong.length ? "\nSTILL MISSING\n  - " + wrong.join("\n  - ") : "\nsearch page: complete");
   process.exitCode = wrong.length ? 1 : 0;

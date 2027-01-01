@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -40,7 +40,7 @@ export const forums = {
 };
 
 export const run = (change = {}) => {
-  const folder = mkdtempSync(join(tmpdir(), "article-"));
+  const folder = realpathSync(mkdtempSync(join(tmpdir(), "article-")));
   const at = (name, text) => (writeFileSync(join(folder, name), text), join(folder, name));
   const path = at("article.md", (change.article ?? ((one) => one))(article));
   const record = {
@@ -54,7 +54,7 @@ export const run = (change = {}) => {
     claims: ["Water basil when the top", "Wet roots can rot.", "Basil likes warm feet", "A 2019 study found that basil on a bright sill grew twice as fast.", "Choose a bright sill."].map((quote) => ({ quote, opened: "Garden Book page 12", says: "the same, in the same strength", against: "looked for a second study", verdict: "confirmed" })),
     planted: [{ real: "feels dry", false: "feels soaked" }, { real: "twice as fast", false: "ten times as fast" }],
   };
-  record.search.page = at("search-page.json", JSON.stringify({ path: "article.md", on: new Date().toISOString().slice(0, 10), country: "us", query: "grow basil indoors", learned: "They head each part with the words people type, and so does this page.", own: {}, skipped: {}, answer: [],
+  record.search.page = at("search-page.json", JSON.stringify({ path, on: new Date().toISOString().slice(0, 10), country: "us", query: "grow basil indoors", learned: "They head each part with the words people type, and so does this page.", own: {}, skipped: {}, answer: [],
     searches: [{ text: "grow basil indoors", kind: "volume", count: 900 }],
     ranking: ["a", "b", "c"].map((site) => ({ url: `https://${site}.example/basil`, title: "Growing basil", headings: ["Water and light"] })),
     listings: ["a", "b", "c", "d", "e"].map((site) => ({ url: `https://${site}.example/basil`, title: "Growing basil", text: "What the page says" })),

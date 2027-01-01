@@ -59,7 +59,7 @@ const checkPage = (search, fail, article) => {
   if (!text(search.page) || !existsSync(search.page)) return fail("search page", "nobody recorded what the results page shows. Make it with search-page.ts and name the file in search.page");
   const research = JSON.parse(readFileSync(search.page, "utf8"));
   if (!recent(research.on)) fail("search page", `the research is dated ${research.on}, it must be from the last ${FRESH_DAYS} days`);
-  for (const problem of researchProblems(research, research.path, article)) fail("search page", problem);
+  for (const problem of researchProblems(research, article.path, article.text)) fail("search page", problem);
 };
 
 export const checkSearch = (search, fail, inText, article) => {
