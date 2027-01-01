@@ -8,5 +8,6 @@ import System_ as System_
 import ArticlePlaces as ArticlePlaces
 import ArticleTypes as ArticleTypes
 import ArticleRounds as ArticleRounds
+import ArticleSearch as ArticleSearch
 import ArticlePolicy as ArticlePolicy
 import ArticleChecker as ArticleChecker

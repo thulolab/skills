@@ -8,6 +8,7 @@ import System_ as System_
 import ArticlePlaces as ArticlePlaces
 import ArticleTypes as ArticleTypes
 import ArticleRounds as ArticleRounds
+import ArticleSearch as ArticleSearch
 import ArticlePolicy as ArticlePolicy
 class default__:
     def  __init__(self):
@@ -42,7 +43,7 @@ class default__:
         if not(ArticlePolicy.default__.QuotationsStand(q)):
             o = Outcome_Rejected(ArticlePolicy.Rule_Quotations())
             return o
-        if not(ArticlePolicy.default__.SearchKept(q)):
+        if not(ArticleSearch.default__.SearchKept((q).today, (q).search)):
             o = Outcome_Rejected(ArticlePolicy.Rule_Searched())
             return o
         if not(ArticlePolicy.default__.HuntWon(q)):

@@ -209,20 +209,36 @@ class Quotation_Quotation(Quotation, NamedTuple('Quotation', [('id_', Any), ('pl
         return isinstance(__o, Quotation_Quotation) and self.id_ == __o.id_ and self.place == __o.place and self.pieces == __o.pieces and self.passage == __o.passage and self.sourced == __o.sourced and self.day == __o.day
     def __hash__(self) -> int:
         return super().__hash__()
+class Seen:
+    @classmethod
+    def default(cls, ):
+        return lambda: Seen_Seen(int(0), int(0))
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Seen(self) -> bool:
+        return isinstance(self, Seen_Seen)
+class Seen_Seen(Seen, NamedTuple('Seen', [('host', Any), ('day', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'ArticleTypes.Seen.Seen({_dafny.string_of(self.host)}, {_dafny.string_of(self.day)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Seen_Seen) and self.host == __o.host and self.day == __o.day
+    def __hash__(self) -> int:
+        return super().__hash__()
 class Search:
     @classmethod
     def default(cls, ):
-        return lambda: Search_Search(int(0), int(0), int(0), int(0), _dafny.Seq({}), _dafny.Seq({}), int(0))
+        return lambda: Search_Search(int(0), int(0), int(0), int(0), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}), int(0))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Search(self) -> bool:
         return isinstance(self, Search_Search)
-class Search_Search(Search, NamedTuple('Search', [('asked', Any), ('saved', Any), ('land', Any), ('savedLand', Any), ('hosts', Any), ('shown', Any), ('day', Any)])):
+class Search_Search(Search, NamedTuple('Search', [('asked', Any), ('saved', Any), ('land', Any), ('savedLand', Any), ('hosts', Any), ('shown', Any), ('listed', Any), ('counted', Any), ('day', Any)])):
     def __dafnystr__(self) -> str:
-        return f'ArticleTypes.Search.Search({_dafny.string_of(self.asked)}, {_dafny.string_of(self.saved)}, {_dafny.string_of(self.land)}, {_dafny.string_of(self.savedLand)}, {_dafny.string_of(self.hosts)}, {_dafny.string_of(self.shown)}, {_dafny.string_of(self.day)})'
+        return f'ArticleTypes.Search.Search({_dafny.string_of(self.asked)}, {_dafny.string_of(self.saved)}, {_dafny.string_of(self.land)}, {_dafny.string_of(self.savedLand)}, {_dafny.string_of(self.hosts)}, {_dafny.string_of(self.shown)}, {_dafny.string_of(self.listed)}, {_dafny.string_of(self.counted)}, {_dafny.string_of(self.day)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Search_Search) and self.asked == __o.asked and self.saved == __o.saved and self.land == __o.land and self.savedLand == __o.savedLand and self.hosts == __o.hosts and self.shown == __o.shown and self.day == __o.day
+        return isinstance(__o, Search_Search) and self.asked == __o.asked and self.saved == __o.saved and self.land == __o.land and self.savedLand == __o.savedLand and self.hosts == __o.hosts and self.shown == __o.shown and self.listed == __o.listed and self.counted == __o.counted and self.day == __o.day
     def __hash__(self) -> int:
         return super().__hash__()
 class Mark:

@@ -8,6 +8,7 @@ import System_ as System_
 import ArticlePlaces as ArticlePlaces
 import ArticleTypes as ArticleTypes
 import ArticleRounds as ArticleRounds
+import ArticleSearch as ArticleSearch
 class default__:
     def  __init__(self):
         pass
@@ -123,21 +124,6 @@ class default__:
             d_3_i_: int = forall_var_3_
             return not (((0) <= (d_3_i_)) and ((d_3_i_) < (len((q).quotations)))) or (iife0_(((q).quotations)[d_3_i_]))
         return ((_dafny.quantifier(_dafny.IntegerRange(0, len((q).spoken)), True, lambda0_)) and (_dafny.quantifier(_dafny.IntegerRange(0, len((q).quotations)), True, lambda1_))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((q).quotations)), True, lambda3_))
-    @staticmethod
-    def SearchKept(q):
-        def iife0_():
-            coll0_ = _dafny.Set()
-            compr_0_: int
-            for compr_0_ in _dafny.IntegerRange(0, len(((q).search).hosts)):
-                d_0_i_: int = compr_0_
-                if ((0) <= (d_0_i_)) and ((d_0_i_) < (len(((q).search).hosts))):
-                    coll0_ = coll0_.union(_dafny.Set([(((q).search).hosts)[d_0_i_]]))
-            return _dafny.Set(coll0_)
-        def lambda0_(forall_var_0_):
-            d_1_i_: int = forall_var_0_
-            return not (((0) <= (d_1_i_)) and ((d_1_i_) < (len(((q).search).hosts)))) or (((((q).search).hosts)[d_1_i_]) in (((q).search).shown))
-        return (((((((q).search).asked) == (((q).search).saved)) and ((((q).search).land) == (((q).search).savedLand))) and ((len(iife0_()
-        )) >= (3))) and (_dafny.quantifier(_dafny.IntegerRange(0, len(((q).search).hosts)), True, lambda0_))) and (((((q).today) - (31)) <= (((q).search).day)) and ((((q).search).day) <= (((q).today) + (1))))
     @staticmethod
     def HuntedBy(panel, who, text):
         def lambda0_(exists_var_0_):

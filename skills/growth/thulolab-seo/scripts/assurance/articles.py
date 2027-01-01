@@ -8,7 +8,7 @@ here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here / "kernel/article-records")]
 
 from article_text import digest, heads, split
-from reading import UNREADABLE, Malformed, Names, answer, filled, flat, fraction, items, listed, need, ordinal, person, read_any, read_json, sealed, with_keys
+from reading import UNREADABLE, Exact, Malformed, Names, answer, filled, flat, fraction, items, listed, need, ordinal, person, read_any, read_json, sealed, with_keys
 import ArticleChecker as checker
 import ArticlePlaces as places
 import ArticleTypes as types
@@ -24,7 +24,7 @@ WHY = {
     "Editing": "The final editor did not clear the text, rated a part below 3, or gave fewer than 90 of 100.",
     "Claims": "A claim is not in the text word for word, or is shorter than 12 characters and no whole sentence. Or the answer does not stand in the first 700 characters after the front matter, the moment is not in the article, or fewer than five claims were checked against an opened source.",
     "Quotations": "The article quotes four words or more that quotes.json does not hold, or a quotation there is not in the article, or not in its passage in this order, or lacks its source and day.",
-    "Searched": "The search page is for another query or country, is older than 31 days, or the record names fewer than three ranking sites that stand in the ranking of search-page.json.",
+    "Searched": "The search page is for another query or country, or something it needs was not read in the last 31 days: the results page, three ranking sites that the record names, five search results, a search count. Each row needs the day it was read, which a file of an older release lacks. Read them again with search-page.ts --page, --results and --volume.",
     "OwnSite": "The page is not on the site this certificate is for.",
     "Hunted": "The fact reader of the last panel did not find every planted error in the false copy of this text, or record.json does not plant one wrong context and one overstatement. Have a fresh fact reader read a new copy.",
 }
@@ -189,9 +189,12 @@ class Reader:
         saved, plan = read_any(self.bundle / "search-page.json"), record.get("search")
         need(isinstance(saved, dict) and isinstance(plan, dict), "the record needs search, and search-page.json its research")
         hosts = [host_of(one.get("site")) for one in items(plan.get("ranking"), "search.ranking") if str(one.get("title") or "").strip()]
-        shown = [host_of(one.get("url")) for one in items(saved.get("ranking") or [], "the ranking in search-page.json") if str(one.get("title") or "").strip()]
+        rows = lambda key: items(saved.get(key) or [], f"{key} in search-page.json")
+        read = lambda one: 0 if one.get("read") is None else ordinal(one["read"])
+        seen = lambda key, *needs: listed([types.Seen_Seen(self.name(("host", host)), read(one)) for one in rows(key) for host in [host_of(one.get("url"))] if host and all(str(one.get(need) or "").strip() for need in needs)])
+        counted = listed([read(one) for one in rows("searches") if one.get("kind") in ("volume", "search-console") and isinstance(one.get("count"), (int, Exact)) and fraction(one["count"], "a search count") > 0])
         term = lambda place, key: self.name((key, filled(place.get(key), f"search {key}").strip().lower()))
-        return plan, types.Search_Search(term(plan, "query"), term(saved, "query"), term(plan, "country"), term(saved, "country"), *(listed([self.name(("host", host)) for host in some if host]) for some in (hosts, shown)), ordinal(saved.get("on")))
+        return plan, types.Search_Search(term(plan, "query"), term(saved, "query"), term(plan, "country"), term(saved, "country"), listed([self.name(("host", host)) for host in hosts if host]), seen("ranking", "title"), seen("listings", "title", "text"), counted, ordinal(saved.get("on")))
 
     def verdict(self, found):
         with_keys(found["editor"], ("by", "score"), "editor")

@@ -4,6 +4,7 @@ module ArticleProperties {
   import opened ArticlePlaces
   import opened ArticleTypes
   import opened ArticleRounds
+  import opened ArticleSearch
   import opened ArticlePolicy
 
   function Final(q: Record): Round
@@ -190,9 +191,22 @@ module ArticleProperties {
 
   lemma ART10_EachRankingSiteIsOnTheSavedPage(q: Record, v: Verdict, i: int)
     requires Acceptable(q, v) && 0 <= i < |q.search.hosts|
-    ensures q.search.hosts[i] in q.search.shown
+    ensures exists k :: 0 <= k < |q.search.shown| && q.search.shown[k].host == q.search.hosts[i] && q.search.shown[k].day <= q.today + 1 && q.today - q.search.shown[k].day <= 31
   {
     assert Holds(Searched, q, v);
+  }
+
+  lemma ART10_FiveResultsAndACountWereReadLately(q: Record, v: Verdict)
+    requires Acceptable(q, v)
+    ensures exists sites: set<Name> :: |sites| >= 5 && forall site :: site in sites ==> exists k :: 0 <= k < |q.search.listed| && q.search.listed[k].host == site && q.search.listed[k].day <= q.today + 1 && q.today - q.search.listed[k].day <= 31
+    ensures exists k :: 0 <= k < |q.search.counted| && q.search.counted[k] <= q.today + 1 && q.today - q.search.counted[k] <= 31
+  {
+    assert Holds(Searched, q, v);
+    var sites := SitesReadLately(q.today, q.search.listed);
+    assert |sites| >= 5;
+    forall site | site in sites ensures exists k :: 0 <= k < |q.search.listed| && q.search.listed[k].host == site && q.search.listed[k].day <= q.today + 1 && q.today - q.search.listed[k].day <= 31 {
+      var k :| 0 <= k < |q.search.listed| && Recent(q.today, q.search.listed[k].day) && q.search.listed[k].host == site;
+    }
   }
 
   lemma ART13_TheLastFactReaderFoundEachPlantedError(q: Record, v: Verdict, i: int)
@@ -237,7 +251,7 @@ module ArticleProperties {
   }
 
   lemma ART12_AnHonestVerdictIsAccepted(q: Record)
-    requires q.site == q.host && RoundsWhole(q) && ReadersApart(q) && FindingsClosed(q) && TextBound(q) && QuestionsAnswered(q) && EditorClears(q) && ClaimsStand(q) && QuotationsStand(q) && SearchKept(q) && HuntWon(q)
+    requires q.site == q.host && RoundsWhole(q) && ReadersApart(q) && FindingsClosed(q) && TextBound(q) && QuestionsAnswered(q) && EditorClears(q) && ClaimsStand(q) && QuotationsStand(q) && SearchKept(q.today, q.search) && HuntWon(q)
     ensures Acceptable(q, Written(q))
   {
     forall rule: Rule ensures Holds(rule, q, Written(q)) {

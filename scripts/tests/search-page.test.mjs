@@ -37,6 +37,49 @@ test("a record made for another article is refused", () => {
   assert.equal(readFileSync(record, "utf8"), before);
 });
 
+const day = (before) => new Date(Date.now() - before * 86400000).toISOString().slice(0, 10);
+const sites = (names, change = () => ({})) => names.split("").map((site, index) => ({ url: `https://${site}.example/basil`, title: "Growing basil", headings: ["Water and light"], text: "What the page says", ...change(index) }));
+const only = (read) => (index) => (index ? {} : { read });
+const volumes = (...reads) => reads.map((read, index) => ({ text: index ? `grow basil ${index}` : "grow basil indoors", kind: "volume", count: 900, read }));
+
+test("the oldest row that is needed decides how old the research is", () => {
+  const needed = { ranking: ["abc", "abcd"], listings: ["abcde", "abcdef"] };
+  for (const [key, [least, more]] of Object.entries(needed)) {
+    caught({ page: { [key]: sites(least, only("2026-03-01")) } }, /search page: the research is dated 2026-03-01/);
+    caught({ page: { [key]: sites(least, only(day(31))) } }, /search page: the research is dated/);
+    assert.doesNotMatch(run({ page: { [key]: sites(least, only(day(30))) } }).out, /search page:/);
+    assert.doesNotMatch(run({ page: { [key]: sites(more, only("2026-03-01")) } }).out, /search page:/);
+  }
+  caught({ page: { searches: volumes("2026-03-01") } }, /search page: the research is dated 2026-03-01/);
+  assert.doesNotMatch(run({ page: { searches: volumes("2026-03-01", day(0)) } }).out, /search page:/);
+  caught({ page: { on: "2999-01-01" } }, /search page: the research is dated 2999-01-01/);
+  caught({ page: { ranking: sites("abc", only("2999-01-01")) } }, /search page: a ranking page has no day it was read, or one that has not come/);
+});
+
+test("a record of an older release names the command that gives its rows a day", () => {
+  caught({ page: { ranking: sites("abc", only(undefined)) } }, /search page: a ranking page has no day it was read.*search-page\.ts .*--page/);
+  caught({ page: { listings: sites("abcde", only(undefined)) } }, /search page: a search result has no day it was read.*search-page\.ts .*--results/);
+  caught({ page: { searches: volumes(undefined) } }, /search page: a count has no day it was read.*search-page\.ts .*--volume/);
+});
+
+test("a page that is read again changes only its own row", () => {
+  let record;
+  const old = "2026-03-01", rows = (names) => sites(names, () => ({ read: old }));
+  run({ page: { on: old, ranking: rows("abc"), listings: rows("abcde"), searches: volumes(old) }, record: (one) => { record = one.search.page; } });
+  const folder = dirname(record), own = join(folder, "article.md"), at = (name, text) => (writeFileSync(join(folder, name), text), join(folder, name));
+  const web = at("web.mjs", 'globalThis.fetch = async (url) => (String(url).includes("suggestqueries") ? new Response(JSON.stringify(["x", []])) : Object.defineProperty(new Response("<h1>Growing basil</h1><h2>Water and light</h2>"), "url", { value: String(url) }));');
+  const start = (...more) => spawnSync("node", ["--import", web, command, own, "--record", record, ...more], { encoding: "utf8" });
+  const read = () => JSON.parse(readFileSync(record, "utf8")), days = (key) => read()[key].map((one) => one.read);
+  const again = start("--lang", "en", "--page", "https://a.example/basil", "--results", at("empty.json", "{}"));
+  assert.equal(again.status, 1, again.stdout);
+  assert.deepEqual([read().on, days("ranking"), new Set(days("listings")), days("searches")], [old, [day(0), old, old], new Set([old]), [old]]);
+  assert.equal(start("--check").status, 1);
+  const listings = JSON.stringify({ listings: sites("abcde").map(({ url, title, text }) => ({ url, title, text })) });
+  const whole = start("--lang", "en", "--page", "https://b.example/basil", "--page", "https://c.example/basil", "--results", at("results.json", listings), "--volume", "grow basil indoors=800");
+  assert.equal(whole.status, 0, whole.stdout + whole.stderr);
+  assert.deepEqual([read().on, ...["ranking", "listings", "searches"].map((key) => [...new Set(days(key))])], [day(0), [day(0)], [day(0)], [day(0)]]);
+});
+
 test("a heading nobody searches and a question nobody answers are refused", () => {
   caught(part("A sad little pot"), /search page: nobody searches for "A sad little pot"/);
   const searches = [{ text: "grow basil indoors", kind: "volume", count: 900 }, { text: "why is my basil drooping", kind: "people-also-ask" }];

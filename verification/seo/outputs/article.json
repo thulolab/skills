@@ -7,7 +7,7 @@
       "consumers": ["skills/growth/thulolab-seo/scripts/check-article.mjs"],
       "owner": "thulolab-article",
       "properties": [
-        {"promise": "query and country match the saved search page, at most 31 days old, which shows the three ranking sites or more of the record", "class": "CERTIFIED"},
+        {"promise": "query and country match the saved search page, which shows the three ranking sites or more of the record, five search results and a count, each read at most 31 days ago", "class": "CERTIFIED"},
         {"promise": "the trend export and the experiment agree with the plan", "class": "TESTED"}
       ],
       "trusted": ["the saved search page", "the Google Trends export"],

@@ -260,23 +260,23 @@
   },
   {
     "id": "search-for-another-query",
-    "file": "specifications/article-records/Policy.dfy",
-    "find": "q.search.asked == q.search.saved && ",
+    "file": "specifications/article-records/Search.dfy",
+    "find": "s.asked == s.saved && ",
     "replace": "",
     "caughtBy": "ART10_TheSearchIsThisOneAndRecent"
   },
   {
     "id": "old-search",
-    "file": "specifications/article-records/Policy.dfy",
-    "find": "q.today - 31 <= q.search.day",
-    "replace": "q.today - 365 <= q.search.day",
+    "file": "specifications/article-records/Search.dfy",
+    "find": "today - 31 <= day",
+    "replace": "today - 365 <= day",
     "caughtBy": "ART10_TheSearchIsThisOneAndRecent"
   },
   {
     "id": "two-ranking-sites",
-    "file": "specifications/article-records/Policy.dfy",
-    "find": "q.search.hosts[i])| >= 3",
-    "replace": "q.search.hosts[i])| >= 2",
+    "file": "specifications/article-records/Search.dfy",
+    "find": "s.hosts[i])| >= 3",
+    "replace": "s.hosts[i])| >= 2",
     "caughtBy": "ART10_TheSearchIsThisOneAndRecent"
   },
   {
@@ -358,10 +358,38 @@
   },
   {
     "id": "ranking-site-nobody-saw",
-    "file": "specifications/article-records/Policy.dfy",
-    "find": "q.search.hosts[i] in q.search.shown",
+    "file": "specifications/article-records/Search.dfy",
+    "find": "s.hosts[i] in SitesReadLately(today, s.shown)",
     "replace": "true",
     "caughtBy": "ART10_EachRankingSiteIsOnTheSavedPage"
+  },
+  {
+    "id": "results-page-of-any-day",
+    "file": "specifications/article-records/Search.dfy",
+    "find": "\n    && Recent(today, s.day)",
+    "replace": "",
+    "caughtBy": "ART10_TheSearchIsThisOneAndRecent"
+  },
+  {
+    "id": "old-row-counts-as-read",
+    "file": "specifications/article-records/Search.dfy",
+    "find": "0 <= i < |rows| && Recent(today, rows[i].day) ::",
+    "replace": "0 <= i < |rows| ::",
+    "caughtBy": "ART10_EachRankingSiteIsOnTheSavedPage"
+  },
+  {
+    "id": "four-search-results",
+    "file": "specifications/article-records/Search.dfy",
+    "find": "|SitesReadLately(today, s.listed)| >= 5",
+    "replace": "|SitesReadLately(today, s.listed)| >= 4",
+    "caughtBy": "ART10_FiveResultsAndACountWereReadLately"
+  },
+  {
+    "id": "count-of-any-day",
+    "file": "specifications/article-records/Search.dfy",
+    "find": " && Recent(today, s.counted[i])",
+    "replace": "",
+    "caughtBy": "ART10_FiveResultsAndACountWereReadLately"
   },
   {
     "id": "planted-error-missed",

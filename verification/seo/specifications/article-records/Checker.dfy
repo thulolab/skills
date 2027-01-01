@@ -3,6 +3,7 @@ include "Policy.dfy"
 module ArticleChecker {
   import opened ArticleTypes
   import opened ArticleRounds
+  import opened ArticleSearch
   import opened ArticlePolicy
 
   datatype Outcome = Accepted | Rejected(rule: Rule)
@@ -20,7 +21,7 @@ module ArticleChecker {
     if !EditorClears(q) { assert !Holds(Editing, q, v); return Rejected(Editing); }
     if !ClaimsStand(q) { assert !Holds(Claims, q, v); return Rejected(Claims); }
     if !QuotationsStand(q) { assert !Holds(Quotations, q, v); return Rejected(Quotations); }
-    if !SearchKept(q) { assert !Holds(Searched, q, v); return Rejected(Searched); }
+    if !SearchKept(q.today, q.search) { assert !Holds(Searched, q, v); return Rejected(Searched); }
     if !HuntWon(q) { assert !Holds(Hunted, q, v); return Rejected(Hunted); }
     if v != Written(q) { assert !Holds(VerdictKept, q, v); return Rejected(VerdictKept); }
     forall rule: Rule ensures Holds(rule, q, v) {

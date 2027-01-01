@@ -161,6 +161,11 @@ const facts = {
   "a quotation while quotes.json is gone": ["009", (b) => { rmSync(b.at("quotes.json")); edit(b.at("verdict.json"), (v) => { v.quotations = 0; }); }],
   "a search page with a date, a country and a query alone": ["010", (b) => edit(b.at("search-page.json"), (s) => { for (const key of Object.keys(s)) if (!["on", "country", "query"].includes(key)) delete s[key]; })],
   "a ranking site that the search page does not show": ["010", (b) => b.record((r) => { r.search.ranking[2].site = "https://typed.example/basil"; })],
+  "a ranking page read last year": ["010", (b) => edit(b.at("search-page.json"), (s) => { s.ranking[0].read = "2025-01-01"; })],
+  "a search result read last year": ["010", (b) => edit(b.at("search-page.json"), (s) => { s.listings[0].read = "2025-01-01"; })],
+  "a search volume read last year": ["010", (b) => edit(b.at("search-page.json"), (s) => { s.searches[0].read = "2025-01-01"; })],
+  "four search results": ["010", (b) => edit(b.at("search-page.json"), (s) => { s.listings.pop(); })],
+  "an older search page without a day in its rows": ["010", (b) => edit(b.at("search-page.json"), (s) => { for (const one of s.ranking) delete one.read; })],
   "a verdict with a higher score": ["001", (b) => edit(b.at("verdict.json"), (v) => { v.editor.score += 1; })],
   "a verdict with a kinder mark": ["001", (b) => edit(b.at("verdict.json"), (v) => { v.visitors[0].mark = 10; v.visitors[1].mark = 10; v.visitors[0].by = "nobody"; })],
   "a verdict that leaves a reader out": ["001", (b) => edit(b.at("verdict.json"), (v) => { v.readBy.pop(); })],
@@ -169,6 +174,15 @@ for (const [name, [property, harm]] of Object.entries(facts)) test(`${name} is r
   const one = copy(harm);
   refused(one.issue(), 1, new RegExp(`FAIL SEO-ART-${property}`));
   refused(one.check(), 1, new RegExp(`FAIL SEO-ART-${property}`));
+});
+
+test("an old row that nothing rests on does not stop a certificate", () => {
+  const one = copy((b) => edit(b.at("search-page.json"), (s) => {
+    for (const key of ["ranking", "listings"]) s[key].push({ ...s[key][0], url: "https://older.example/basil", read: "2025-01-01" });
+    s.ranking.unshift({ ...s.ranking[0], read: "2025-01-01" });
+    s.searches.push({ text: "basil", kind: "autocomplete" }, { ...s.searches[0], text: "basil care", read: "2025-01-01" });
+  })).issue();
+  assert.equal(one.status, 0, one.stderr);
 });
 
 test("a short claim is accepted when it is a whole sentence", () => {

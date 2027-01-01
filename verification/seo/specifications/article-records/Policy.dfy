@@ -1,11 +1,13 @@
 include "Places.dfy"
 include "Types.dfy"
 include "Rounds.dfy"
+include "Search.dfy"
 
 module ArticlePolicy {
   import opened ArticlePlaces
   import opened ArticleTypes
   import opened ArticleRounds
+  import opened ArticleSearch
 
   const Weights: seq<int> := [15, 20, 20, 10, 15, 10, 5, 5]
 
@@ -60,14 +62,6 @@ module ArticlePolicy {
       && (forall k :: 0 <= k < |one.pieces| - 1 ==> one.pieces[k].at + |one.pieces[k].words| <= one.pieces[k + 1].at))
   }
 
-  predicate SearchKept(q: Record)
-  {
-    && q.search.asked == q.search.saved && q.search.land == q.search.savedLand
-    && |(set i | 0 <= i < |q.search.hosts| :: q.search.hosts[i])| >= 3
-    && (forall i :: 0 <= i < |q.search.hosts| ==> q.search.hosts[i] in q.search.shown)
-    && q.today - 31 <= q.search.day <= q.today + 1
-  }
-
   predicate HuntedBy(panel: seq<Reading>, who: Name, text: Name) { exists a :: 0 <= a < |panel| && panel[a].role == Facts && panel[a].who == who && panel[a].text == text }
 
   predicate HuntWon(q: Record)
@@ -106,7 +100,7 @@ module ArticlePolicy {
     case Editing => EditorClears(q)
     case Claims => ClaimsStand(q)
     case Quotations => QuotationsStand(q)
-    case Searched => SearchKept(q)
+    case Searched => SearchKept(q.today, q.search)
     case Hunted => HuntWon(q)
     case VerdictKept => q.rounds != [] ==> v == Written(q)
   }

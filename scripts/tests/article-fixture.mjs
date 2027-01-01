@@ -39,6 +39,9 @@ export const forums = {
   threads: Array.from({ length: 12 }, (_, index) => ({ title: `Basil, thread ${index}`, url: `https://${["garden", "herbs", "kitchen"][index % 3]}.example/${index}`, read: "thread", date: "2025-06", readOn: "2026-11-30", posts: 4, replies: "they say to feel the soil before you water", ...needs[index % 4] })),
 };
 
+const today = new Date().toISOString().slice(0, 10);
+const dated = (rows) => rows?.map((one) => ({ read: today, ...one }));
+
 export const run = (change = {}) => {
   const folder = realpathSync(mkdtempSync(join(tmpdir(), "article-")));
   const at = (name, text) => (writeFileSync(join(folder, name), text), join(folder, name));
@@ -54,11 +57,12 @@ export const run = (change = {}) => {
     claims: ["Water basil when the top", "Wet roots can rot.", "Basil likes warm feet", "A 2019 study found that basil on a bright sill grew twice as fast.", "Choose a bright sill."].map((quote) => ({ quote, opened: "Garden Book page 12", says: "the same, in the same strength", against: "looked for a second study", verdict: "confirmed" })),
     planted: [{ kind: "context", real: "feels dry", false: "feels soaked" }, { kind: "overstatement", real: "twice as fast", false: "ten times as fast" }],
   };
-  record.search.page = at("search-page.json", JSON.stringify({ path, on: new Date().toISOString().slice(0, 10), country: "us", query: "grow basil indoors", learned: "They head each part with the words people type, and so does this page.", own: {}, skipped: {}, answer: [],
+  const page = { path, on: today, country: "us", query: "grow basil indoors", learned: "They head each part with the words people type, and so does this page.", own: {}, skipped: {}, answer: [],
     searches: [{ text: "grow basil indoors", kind: "volume", count: 900 }],
     ranking: ["a", "b", "c"].map((site) => ({ url: `https://${site}.example/basil`, title: "Growing basil", headings: ["Water and light"] })),
     listings: ["a", "b", "c", "d", "e"].map((site) => ({ url: `https://${site}.example/basil`, title: "Growing basil", text: "What the page says" })),
-    forums, ...change.page, covered: { ...heard.covered, ...change.page?.covered }, skipped: { ...heard.skipped, ...change.page?.skipped } }));
+    forums, ...change.page, covered: { ...heard.covered, ...change.page?.covered }, skipped: { ...heard.skipped, ...change.page?.skipped } };
+  record.search.page = at("search-page.json", JSON.stringify({ ...page, searches: dated(page.searches), ranking: dated(page.ranking), listings: dated(page.listings) }));
   const text = readFileSync(path, "utf8");
   const copy = at("copy.md", record.planted.reduce((all, { real, false: wrong }) => all.replace(real, wrong), text));
   const hashOf = (one) => spawnSync("node", [script, "--hash", one], { encoding: "utf8" }).stdout.trim();

@@ -2,9 +2,9 @@ import { resolve } from "node:path";
 
 export const RANKING_MIN = 3, LISTINGS_MIN = 5, FRESH_DAYS = 30, OWN_SHARE = 0.2, SEARCH_COVERED = 0.6, HEADING_COVERED = 0.5, QUESTION_COVERED = 0.75, ANSWER_WORDS = 60, QUESTION_PARTS = 3, FORUM_SEARCHES = 5, FORUM_THREADS = 10, FORUM_SITES = 3, FORUM_READ = 5, FORUM_QUESTIONS = 3, NEED_WORDS = 4, REPLY_WORDS = 6, COPIED_WORDS = 8;
 export const KINDS = ["search-console", "volume", "autocomplete", "people-also-ask", "related"] as const;
-export type Search = { text: string; kind: (typeof KINDS)[number]; count?: number };
-export type Ranking = { url: string; title: string; headings: string[] };
-export type Listing = { title: string; url: string; text: string };
+export type Search = { text: string; kind: (typeof KINDS)[number]; count?: number; read?: string };
+export type Ranking = { url: string; title: string; headings: string[]; read?: string };
+export type Listing = { title: string; url: string; text: string; read?: string };
 export type Thread = { title: string; url: string; read: "thread" | "listing"; asks: string; question?: string; date?: string; readOn?: string; posts?: number; replies?: string };
 export type Forums = { searches: string[]; threads?: Thread[]; none?: string };
 export type Research = { forums?: Forums; path: string; site?: string; on: string; country: string; query: string; searches: Search[]; ranking: Ranking[]; learned: string; own: Record<string, string>; listings: Listing[]; answer: string[]; covered: Record<string, string>; skipped: Record<string, string> };
@@ -115,13 +115,36 @@ function forumProblems(forums: Forums | undefined, site: string, skipped: Record
   return out;
 }
 
+const counted = (one: Search) => (one.kind === "search-console" || one.kind === "volume") && Number(one.count) > 0;
+
+function lastNeeded(rows: { site: string; read?: string }[], least: number, today: string): string | undefined {
+  const newest = new Map<string, string>();
+  for (const { site, read } of rows) if (site) newest.set(site, [newest.get(site) ?? "", isDay(read) && read! <= today ? read! : ""].sort()[1]);
+  return [...newest.values()].sort().reverse()[least - 1];
+}
+
+export function ageProblems(research: Research, today: string): string[] {
+  const placed = (rows: { url: string; read?: string }[] = []) => rows.map(({ url, read }) => ({ site: host(url), read }));
+  const needed: [string, string, string | undefined][] = [
+    ["the results page", "--results", isDay(research.on) ? research.on : undefined],
+    ["a search result", "--results", lastNeeded(placed(research.listings), LISTINGS_MIN, today)],
+    ["a ranking page", "--page", lastNeeded(placed(research.ranking).filter(({ site }) => site !== host(research.site ?? "")), RANKING_MIN, today)],
+    ["a count", "--volume", lastNeeded((research.searches ?? []).filter(counted).map(({ read }) => ({ site: "count", read })), 1, today)],
+  ];
+  return needed.filter(([, , read]) => read !== undefined).flatMap(([what, flag, read]) => {
+    const again = `Read it again with search-page.ts article.md --record search-page.json --lang <language> ${flag}`, age = (Date.parse(today) - Date.parse(read!)) / 86400000;
+    if (!read) return [`${what} has no day it was read, or one that has not come. A record of an older release has none. ${again}`];
+    return age >= 0 && age <= FRESH_DAYS ? [] : [`the research is dated ${read}, the day ${what} was read, and it must be from the last ${FRESH_DAYS} days. ${again}`];
+  });
+}
+
 export function researchProblems(research: Research, path: string, text: string, pages?: Set<string>): string[] {
   const out: string[] = [], searches = research.searches ?? [], own = research.own ?? {}, headings = headingsOf(text);
   if (resolve(String(research.path ?? "")) !== resolve(path)) out.push(`it is about ${research.path}, not ${path}. Both are read from the folder you run in`);
-  if (!DAY.test(research.on ?? "")) out.push("on must be the day the searches were read, YYYY-MM-DD");
+  if (!isDay(research.on)) out.push("on must be the day the results page was read, YYYY-MM-DD");
   if (!/^[a-z]{2}$/.test(research.country ?? "") || !words(research.query ?? "").length) out.push("it needs the country and the search the ranking pages were found with");
   for (const one of searches) if (!one.text?.trim() || !KINDS.includes(one.kind)) out.push(`search "${one.text}" does not say where it was seen: ${KINDS.join(", ")}`);
-  if (!searches.some((one) => (one.kind === "search-console" || one.kind === "volume") && Number(one.count) > 0)) out.push("no search has a count. Record impressions from Search Console or a monthly volume");
+  if (!searches.some(counted)) out.push("no search has a count. Record impressions from Search Console or a monthly volume");
   const about = words(research.query ?? "");
   const ranking = (research.ranking ?? []).filter((one) => {
     const site = host(one.url), onTopic = shared(about, words([one.title, ...(one.headings ?? [])].join(" "))) > 0;
@@ -165,8 +188,7 @@ export function headingProblems(one: Change, changed: (before: string, now: stri
   const edited = one.before === null || changed(one.before, one.now);
   if (!one.research) return edited ? ["its headings were never researched. Run heading-research.ts --collect on it"] : one.had ? ["its heading research was removed"] : [];
   const out = researchProblems(one.research, one.path, one.now);
-  const age = (Date.parse(today) - Date.parse(one.research.on)) / 86400000;
-  if (age < 0) out.push(`the research is dated ${one.research.on}, which has not come yet`);
-  if (edited && age > FRESH_DAYS) out.push(`the research is ${age} days old, a changed article needs it from the last ${FRESH_DAYS}`);
+  if (one.research.on > today) out.push(`the research is dated ${one.research.on}, which has not come yet`);
+  else if (edited) out.push(...ageProblems(one.research, today));
   return out;
 }

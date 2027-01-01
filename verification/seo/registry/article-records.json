@@ -3,14 +3,15 @@
   "owner": "seo",
   "specification": {
     "id": "SEO-ART",
-    "version": 3
+    "version": 4
   },
   "checkerVersion": "1.0.0",
   "policy": "specifications/article-records/Policy.dfy",
   "support": [
     "specifications/article-records/Places.dfy",
     "specifications/article-records/Types.dfy",
-    "specifications/article-records/Rounds.dfy"
+    "specifications/article-records/Rounds.dfy",
+    "specifications/article-records/Search.dfy"
   ],
   "checker": "specifications/article-records/Checker.dfy",
   "proofs": [
@@ -21,6 +22,7 @@
       "ArticlePlaces.py",
       "ArticleTypes.py",
       "ArticleRounds.py",
+      "ArticleSearch.py",
       "ArticlePolicy.py",
       "ArticleChecker.py"
     ],
@@ -139,10 +141,11 @@
     },
     {
       "id": "SEO-ART-010",
-      "promise": "The search page is for this query and country, at most 31 days old, and shows the three ranking sites or more that the record names",
+      "promise": "The search page is for this query and country and shows the three ranking sites or more that the record names, five search results and a search count, each read at most 31 days ago",
       "lemmas": [
         "ART10_TheSearchIsThisOneAndRecent",
-        "ART10_EachRankingSiteIsOnTheSavedPage"
+        "ART10_EachRankingSiteIsOnTheSavedPage",
+        "ART10_FiveResultsAndACountWereReadLately"
       ],
       "mutation": "search-for-another-query"
     },

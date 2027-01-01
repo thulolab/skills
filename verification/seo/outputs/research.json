@@ -140,7 +140,7 @@
       "consumers": ["skills/growth/thulolab-seo/scripts/article-search.mjs", "skills/growth/thulolab-seo/scripts/search-page-lib.ts", "skills/growth/thulolab-article/scripts/finish.mjs"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "enough dated records are present and linked to the draft", "class": "TESTED"},
+        {"promise": "enough records are present and linked to the draft, and each one that is needed was read in the last 30 days", "class": "TESTED"},
         {"promise": "pages and suggestions were read on a date", "class": "EVIDENCED"}
       ],
       "trusted": ["the ranking sites", "Google suggestions", "Search Console"],
