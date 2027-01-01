@@ -38,14 +38,10 @@ class default__:
             source0_ = ((d).places)[p]
             if True:
                 if source0_.is_Count:
-                    d_0_n_ = source0_.n
-                    if (len(texts)) <= (d_0_n_):
-                        return _dafny.MultiSet(texts)
-                    elif True:
-                        return _dafny.MultiSet([])
+                    return _dafny.MultiSet([])
             if True:
-                d_1_known_ = source0_.texts
-                return (_dafny.MultiSet(texts)).intersection(d_1_known_)
+                d_0_known_ = source0_.texts
+                return (_dafny.MultiSet(texts)).intersection(d_0_known_)
     @staticmethod
     def Opens(d, p, t):
         return ((Open_AnyPage((p).rule, (t).kind)) in ((d).open_)) or ((Open_OnePage((p).rule, (t).kind, (p).page)) in ((d).open_))
@@ -90,6 +86,9 @@ class default__:
             if source0_.is_OpenKept:
                 return ((after).open_).issubset((before).open_)
         if True:
+            if source0_.is_FaultsNamed:
+                return default__.AllNamed(after)
+        if True:
             def lambda3_(forall_var_3_):
                 d_3_p_: Place = forall_var_3_
                 return not ((d_3_p_) in ((after).places)) or ((default__.Fresh(before, after, v, (d_3_p_).rule)) or (default__.Covered(before, d_3_p_, ((after).places)[d_3_p_])))
@@ -117,10 +116,10 @@ class default__:
     @staticmethod
     def AdoptedAt(d, v, run, p):
         if default__.Standing(d, v, (p).rule):
-            if (p) in ((d).places):
+            if ((p) in ((d).places)) and ((((p).rule) in (v)) or ((((d).places)[p]).is_Named)):
                 return ((d).places)[p]
             elif True:
-                return Allowed_Count(0)
+                return Allowed_Named(_dafny.MultiSet([]))
         elif not(default__.Older(d)):
             return Allowed_Named(_dafny.MultiSet(default__.Found(run, p)))
         elif (p) not in ((d).places):
@@ -140,8 +139,14 @@ class default__:
                 d_1_known_ = source0_.texts
                 return Allowed_Named((_dafny.MultiSet(default__.Found(run, p))).intersection(d_1_known_))
     @staticmethod
+    def Unnamed(d, v, run):
+        def lambda0_(exists_var_0_):
+            d_0_p_: Place = exists_var_0_
+            return ((d_0_p_) in ((d).places)) and (((default__.AdoptedAt(d, v, run, d_0_p_)).is_Count) and ((default__.Size(default__.AdoptedAt(d, v, run, d_0_p_))) > (0)))
+        return _dafny.quantifier(((d).places).keys.Elements, False, lambda0_)
+    @staticmethod
     def Adopt(d, v, run):
-        if (not((run).complete)) or ((run).crashed):
+        if ((not((run).complete)) or ((run).crashed)) or (default__.Unnamed(d, v, run)):
             return Answer_Nothing()
         elif True:
             def iife0_():
@@ -164,18 +169,17 @@ class default__:
 , iife1_()
 , _dafny.Set({})))
     @staticmethod
+    def AllNamed(d):
+        def lambda0_(forall_var_0_):
+            d_0_p_: Place = forall_var_0_
+            return not ((d_0_p_) in ((d).places)) or ((((d).places)[d_0_p_]).is_Named)
+        return _dafny.quantifier(((d).places).keys.Elements, True, lambda0_)
+    @staticmethod
     def PrunedAt(d, v, run, p):
         if (((p).rule) not in (v)) or (((p).page) in ((run).held)):
             return ((d).places)[p]
         elif True:
-            source0_ = ((d).places)[p]
-            if True:
-                if source0_.is_Count:
-                    d_0_n_ = source0_.n
-                    return Allowed_Count((len(default__.Found(run, p)) if (len(default__.Found(run, p))) < (d_0_n_) else d_0_n_))
-            if True:
-                d_1_known_ = source0_.texts
-                return Allowed_Named((_dafny.MultiSet(default__.Found(run, p))).intersection(d_1_known_))
+            return Allowed_Named((_dafny.MultiSet(default__.Found(run, p))).intersection((((d).places)[p]).texts))
     @staticmethod
     def Prune(d, v, run):
         pat_let_tv0_ = d
@@ -186,7 +190,7 @@ class default__:
         pat_let_tv5_ = d
         pat_let_tv6_ = v
         pat_let_tv7_ = run
-        if (not((run).complete)) or ((run).crashed):
+        if ((not((run).complete)) or ((run).crashed)) or (not(default__.AllNamed(d))):
             return Answer_Nothing()
         elif True:
             def iife0_(_pat_let0_0):
@@ -352,7 +356,7 @@ class Answer_Written(Answer, NamedTuple('Written', [('debt', Any)])):
 class Rule:
     @_dafny.classproperty
     def AllSingletonConstructors(cls):
-        return [Rule_AdoptionKept(), Rule_RulesClosed(), Rule_OpenKept(), Rule_NothingGained()]
+        return [Rule_AdoptionKept(), Rule_RulesClosed(), Rule_OpenKept(), Rule_FaultsNamed(), Rule_NothingGained()]
     @classmethod
     def default(cls, ):
         return lambda: Rule_AdoptionKept()
@@ -367,6 +371,9 @@ class Rule:
     @property
     def is_OpenKept(self) -> bool:
         return isinstance(self, Rule_OpenKept)
+    @property
+    def is_FaultsNamed(self) -> bool:
+        return isinstance(self, Rule_FaultsNamed)
     @property
     def is_NothingGained(self) -> bool:
         return isinstance(self, Rule_NothingGained)
@@ -389,6 +396,13 @@ class Rule_OpenKept(Rule, NamedTuple('OpenKept', [])):
         return f'BaselinePolicy.Rule.OpenKept'
     def __eq__(self, __o: object) -> bool:
         return isinstance(__o, Rule_OpenKept)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_FaultsNamed(Rule, NamedTuple('FaultsNamed', [])):
+    def __dafnystr__(self) -> str:
+        return f'BaselinePolicy.Rule.FaultsNamed'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_FaultsNamed)
     def __hash__(self) -> int:
         return super().__hash__()
 class Rule_NothingGained(Rule, NamedTuple('NothingGained', [])):

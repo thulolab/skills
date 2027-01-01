@@ -250,22 +250,58 @@ test("pruning takes out what was fixed and keeps a page that waits for its date"
   refused(seo(site, "--rule", "meta.description"), /\/p1\//);
 });
 
-test("the editorial baseline names its faults too, and an older count only falls", () => {
+const article = (site, ...names) => put(site, "content/a.md", "---\ntitle: T\npath: /a/\npublished: 2026-01-01\n---\n\n" + names.map((n) => "[" + n + "](/" + n + "/)").join(" ") + "\n");
+
+test("the editorial baseline names its faults too, and a count cannot take their place", () => {
   const { site } = makeSite([{ url: "/", body }, short(1)]);
-  const article = (...names) => put(site, "content/a.md", "---\ntitle: T\npath: /a/\npublished: 2026-01-01\n---\n\n" + names.map((n) => "[" + n + "](/" + n + "/)").join(" ") + "\n");
-  article("one", "two");
+  article(site, "one", "two");
   commit(site);
   ok(content(site, "--write-baseline", ...BY));
   commit(site);
   ok(content(site));
   const file = "seo/content-baseline.json", kept = read(site, file);
   const [rule] = Object.entries(record(site, file)).find(([, pages]) => pages["content/a.md"]?.some?.((fault) => fault.includes("/one/")));
-  article("two", "three");
+  article(site, "two", "three");
   refused(content(site, "--rule", rule), /\/three\//);
-  article("one", "two");
+  article(site, "one", "two");
   const now = JSON.parse(kept);
   now[rule]["content/a.md"] = now[rule]["content/a.md"].length;
   save(site, now, file);
   refused(content(site, "--baseline-vs", "HEAD"), /a count of \d+ without the faults/);
-  refused(content(site, "--write-baseline", ...BY), /already adopted/);
+  refused(content(site, "--write-baseline", ...BY), /is a count of \d+ in a file that was adopted with its faults named\. Restore it from git/);
+});
+
+test("an older editorial file with counts excuses nothing until the write command names its faults", () => {
+  const file = "seo/content-baseline.json", dash = "/p1/: \u201c\u2014\u201d: no em or en dashes";
+  const { site } = makeSite([{ url: "/", body }, short(1, { body: body + "<p>One thing \u2014 another.</p>" })]);
+  article(site, "one", "two");
+  ok(content(site, "--write-baseline", ...BY));
+  const { _adopted, ...named } = record(site, file), rule = Object.keys(named).find((id) => named[id]["content/a.md"]?.some((fault) => fault.includes("/one/")));
+  const older = Object.fromEntries(Object.entries(named).map(([id, pages]) => [id, Object.fromEntries(Object.entries(pages).map(([page, faults]) => [page, faults.length]))]));
+  assert.equal(older["copy.dashes"]["/p1/"], 1);
+  save(site, older, file);
+  commit(site);
+  article(site, "two", "three");
+  refused(content(site), /cannot be compared: it holds a count[\s\S]*0 in the baseline/);
+  refused(content(site, "--baseline-vs", "HEAD"), new RegExp("gained " + rule.replaceAll(".", "\\.") + " content/a\\.md: a count of \\d+ without the faults"));
+  assert.ok(run(site, "scripts/check-site.ts").text.includes(dash));
+  refused(content(site, "--prune-baseline"), /holds counts, which name no faults/);
+  article(site, "one", "two", "three");
+  refused(content(site, "--write-baseline", ...BY), /content\/a\.md fails \d+ times and the older file allows \d+, so nobody can tell/);
+  assert.deepEqual(record(site, file), older);
+  article(site, "one", "two");
+  save(site, { ...older, "copy.dashes": { ...older["copy.dashes"], "/later/": 1 } }, file);
+  put(site, "content/later.md", "---\npath: /later/\npublished: 2099-01-05\n---\n\nText.\n");
+  commit(site);
+  refused(content(site, "--write-baseline", ...BY), /\/later\/ waits for its date, so its faults cannot be read today.*_TODAY set to the day/);
+  save(site, older, file);
+  rmSync(join(site, "content/later.md"));
+  commit(site);
+  ok(content(site, "--write-baseline", ...BY), /only those the older file allowed/);
+  assert.deepEqual({ ...record(site, file), _adopted: undefined }, { ...named, _adopted: undefined });
+  ok(content(site, "--baseline-vs", "HEAD"), /gained nothing/);
+  ok(content(site));
+  assert.ok(!run(site, "scripts/check-site.ts").text.includes(dash));
+  article(site, "two", "three");
+  refused(content(site), /\/three\//);
 });

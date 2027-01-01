@@ -2,8 +2,9 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { adopt, empty, growth, isOlder, pageOf, prune, spread, type Allowed, type Debt, type Rule, type Run, type Versions } from "./baseline.ts";
+import { adopt, counts, empty, growth, isOlder, pageOf, prune, spread, unnamed, WRITE, type Allowed, type Debt, type Rule, type Run, type Unnamed, type Versions } from "./baseline.ts";
 import { websiteRoot } from "./data-files.ts";
+import { envName } from "../../site/lib/site-config.ts";
 
 export type Layout = "by-fault" | "by-page";
 export type Adoption = { by: string; on: string; rules: Versions };
@@ -11,11 +12,11 @@ export type Book = { debt: Debt; adoptions: Adoption[] };
 
 export class Refusal extends Error {}
 
-export const WRITE = '--write-baseline --by "<name>"';
 const LAYOUT: Record<string, Layout> = { "seo/baseline.json": "by-fault", "seo/content-baseline.json": "by-page" };
 const FIX: Record<Rule, string> = {
   AdoptionKept: "An adoption stays as it was recorded. Restore the _adopted lines from git.",
   RulesClosed: `Run the checker with ${WRITE}, which closes the baseline for good.`,
+  FaultsNamed: `A count hides one fault swapped for another. With the file as it was committed, run its checker with ${WRITE}, then commit both together.`,
   OpenKept: "An entry for every page is no longer accepted.",
   NothingGained: "Fix the failure instead of recording it.",
 };
@@ -125,9 +126,12 @@ const save = (path: string, text: string): void => {
 };
 const refuse = (why: string): number => { console.log(`FAIL: ${why} Nothing was written.`); return 1; };
 const CRASHED = "a rule crashed or the run was partial, so what it did not check is unknown. Fix the rule first.";
+const whyUnnamed = ({ rule, page, known, found, held, adopted }: Unnamed): string => `${rule} ${page} ` + (adopted ? `is a count of ${known} in a file that was adopted with its faults named. Restore it from git.` : held ? `waits for its date, so its faults cannot be read today. Build and run this with ${envName("TODAY")} set to the day node scripts/last-release.ts prints.` : `fails ${found} times and the older file allows ${known}, so nobody can tell the new faults from the known ones. Fix the new ones first.`);
 
 export function pruneBook({ path, file, layout = LAYOUT[file], versions, run, owns = () => true }: Change): { code: number; removed: number } {
-  const book = readBook(path, file, layout), next = prune(book.debt, versions, run);
+  const book = readBook(path, file, layout);
+  if (counts(book.debt).length) return { code: refuse(`${file} holds counts, which name no faults. Run the checker with ${WRITE}.`), removed: 0 };
+  const next = prune(book.debt, versions, run);
   if (!next) return { code: refuse(CRASHED), removed: 0 };
   const debt = { ...next, places: Object.fromEntries(Object.entries(next.places).filter(([rule]) => owns(rule))) };
   const removed = sum(book.debt) - sum(debt);
@@ -139,7 +143,7 @@ export function pruneBook({ path, file, layout = LAYOUT[file], versions, run, ow
 export function adoptBook({ path, file, layout = LAYOUT[file], versions, run, by }: Change): number {
   if (!by?.trim()) return refuse(`name who accepts these known gaps: ${WRITE}.`);
   const book = readBook(path, file, layout), old = isOlder(book.debt), debt = adopt(book.debt, versions, run);
-  if (!debt) return refuse(CRASHED);
+  if (!debt) return refuse(!run.complete || run.crashed ? CRASHED : unnamed(book.debt, versions, run).map(whyUnnamed).join("\n"));
   const rules = Object.fromEntries(Object.entries(debt.adopted).filter(([rule, version]) => book.debt.adopted[rule] !== version));
   if (!Object.keys(rules).length) return refuse(`every rule in ${file} is already adopted, and a baseline takes no new faults. Fix what fails.`);
   if ((old || sum(book.debt)) && filesAt("HEAD")(file) !== textOf(path)) return refuse(`${file} differs from the last commit. Commit it first, so the one you replace can be recovered.`);

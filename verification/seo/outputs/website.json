@@ -53,7 +53,7 @@
       "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/check-content.ts", "skills/growth/thulolab-website/assets/kit/scripts/check-site.ts"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "known debt and older counts only fall", "class": "TESTED"},
+        {"promise": "known debt only falls, each fault is named, and a count excuses nothing and is refused", "class": "TESTED"},
         {"promise": "an unknown reference is refused", "class": "TESTED"}
       ],
       "trusted": ["Git"],

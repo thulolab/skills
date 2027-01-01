@@ -6,7 +6,7 @@ import { checklistItems, coverage } from "./lib/seo/coverage.ts";
 import { PAGE_RULES } from "./lib/seo/rules-page.ts";
 import { SITE_RULES } from "./lib/seo/rules-site.ts";
 import { SOURCE_RULES } from "./lib/seo/rules-source.ts";
-import { BASELINE_FILE as CONTENT_BASELINE, PAGE_RULES as CONTENT_PAGE_RULES, RULE_VERSIONS as CONTENT_VERSIONS, SITE_RULES as CONTENT_SITE_RULES, SOURCE_RULES as CONTENT_SOURCE_RULES } from "./check-content.ts";
+import { BASELINE_FILE as CONTENT_BASELINE, PAGE_RULES as CONTENT_PAGE_RULES, BOOK_VERSIONS as CONTENT_VERSIONS, SITE_RULES as CONTENT_SITE_RULES, SOURCE_RULES as CONTENT_SOURCE_RULES } from "./check-content.ts";
 import { readCached, writeCached } from "./lib/check-cache.ts";
 import { compareBook, filesAt, onDisk, Refusal, staged } from "./lib/baseline-files.ts";
 import { PDF_RULES } from "./lib/seo/rules-pdf.ts";

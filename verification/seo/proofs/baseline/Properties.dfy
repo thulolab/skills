@@ -16,11 +16,10 @@ module BaselineProperties {
   {
   }
 
-  lemma BAS01_ACountNeverStretches(d: Debt, v: Versions, p: Place, texts: seq<Text>)
+  lemma BAS01_ACountExcusesNothing(d: Debt, v: Versions, p: Place, texts: seq<Text>)
     requires p in d.places && d.places[p].Count?
-    ensures |Tolerated(d, v, p, texts)| <= d.places[p].n
+    ensures Tolerated(d, v, p, texts) == multiset{}
   {
-    assert |multiset(texts)| == |texts|;
   }
 
   lemma BAS02_ASwapIsRefused(before: Debt, after: Debt, v: Versions, p: Place, t: Text)
@@ -38,6 +37,13 @@ module BaselineProperties {
       assert after.places[p].texts <= before.places[p].texts;
       assert false;
     }
+  }
+
+  lemma BAS02_ACountIsNeverAccepted(before: Debt, after: Debt, v: Versions, p: Place)
+    requires p in after.places && after.places[p].Count?
+    ensures !Permits(before, after, v)
+  {
+    assert !Holds(FaultsNamed, before, after, v);
   }
 
   lemma BAS02_ADebtMovedToAnotherPageIsRefused(before: Debt, after: Debt, v: Versions, p: Place)
@@ -151,7 +157,6 @@ module BaselineProperties {
     requires p in d.places && p.page !in run.held
     ensures Tolerated(d, v, p, Found(run, p)) <= if p in Prune(d, v, run).debt.places then Tolerated(Prune(d, v, run).debt, v, p, Found(run, p)) else multiset{}
   {
-    assert |multiset(Found(run, p))| == |Found(run, p)|;
   }
 
   lemma BAS07_APartialOrCrashedRunWritesNothing(d: Debt, v: Versions, run: Run)
@@ -232,6 +237,7 @@ module BaselineProperties {
       case AdoptionKept =>
       case RulesClosed =>
       case OpenKept =>
+      case FaultsNamed =>
       case NothingGained =>
     }
   }
@@ -249,6 +255,7 @@ module BaselineProperties {
       case AdoptionKept =>
       case RulesClosed =>
       case OpenKept =>
+      case FaultsNamed =>
       case NothingGained =>
     }
   }

@@ -13,7 +13,8 @@ import * as siteRules from "./lib/content-site.ts";
 import * as source from "./lib/content-source.ts";
 import { empty, livePlaces, type Run, type Versions } from "./lib/baseline.ts";
 import { adoptBook, compareBook, filesAt, onDisk, pruneBook, readBook, Refusal, staged } from "./lib/baseline-files.ts";
-import { judge, tableOf } from "./lib/content-state.ts";
+import { judge, tableOf, type Finding } from "./lib/content-state.ts";
+import { DASH_RULE, dashFindings } from "./lib/site-copy.ts";
 import { readTasks, TASKS_FILE } from "./lib/manual-tasks.ts";
 import { ROOT, loadSources, stagedTexts, todayIso } from "./lib/content-text.ts";
 import type { Ctx, Pair } from "./lib/content-types.ts";
@@ -28,6 +29,8 @@ export const PAGE_RULES = pages.PAGE_RULES.filter((r) => !ruleOff(r.id));
 export const SITE_RULES = siteRules.SITE_RULES.filter((r) => !ruleOff(r.id));
 export const RULE_IDS = [...SOURCE_RULES, ...PAGE_RULES, ...SITE_RULES].map((r) => r.id);
 export const RULE_VERSIONS: Versions = Object.fromEntries(RULE_IDS.map((id) => [id, 1]));
+
+export const BOOK_VERSIONS: Versions = { ...RULE_VERSIONS, [DASH_RULE]: 1 };
 
 export interface ContentOptions {
   staged?: boolean;
@@ -139,7 +142,7 @@ function check(argv: string[], base: ContentOptions): number {
   if (opts.coverage) return coverageReport();
   const baselineFile = resolve(SEO, BASELINE_FILE);
   const file = "seo/" + BASELINE_FILE;
-  if (opts.baselineVs !== undefined) return compareBook(file, opts.baselineVs, filesAt(opts.baselineVs), RULE_VERSIONS, opts.staged ? staged : onDisk) ? 0 : 1;
+  if (opts.baselineVs !== undefined) return compareBook(file, opts.baselineVs, filesAt(opts.baselineVs), BOOK_VERSIONS, opts.staged ? staged : onDisk) ? 0 : 1;
   const { debt } = opts.noBaseline ? { debt: empty() } : readBook(baselineFile, file);
   let scope: Set<string> | null = null;
   let texts: Record<string, string> | null = null;
@@ -181,9 +184,9 @@ function check(argv: string[], base: ContentOptions): number {
       console.log("FAIL: --write-baseline and --prune-baseline need a full run with a built site.");
       return 1;
     }
-    const run: Run = { complete: full, crashed: false, found: tableOf(found), held: [...held] };
-    const change = { path: baselineFile, file, versions: RULE_VERSIONS, run, by: opts.by };
-    if (opts.writeBaseline) return adoptBook(change);
+    const run = (all: Finding[]): Run => ({ complete: full, crashed: false, found: tableOf(all), held: [...held] });
+    const change = { path: baselineFile, file, versions: RULE_VERSIONS, run: run(found), by: opts.by };
+    if (opts.writeBaseline) return adoptBook({ ...change, versions: BOOK_VERSIONS, run: run([...found, ...dashFindings(ctx.docs, builtRoot)]) });
     const { code, removed } = pruneBook(change);
     if (!code) console.log("pruned " + file + ": " + removed + " violations removed");
     return code;

@@ -36,9 +36,9 @@
 | editorial-reader | `reader` is another person, who read the typed words for a claim that the word list does not know | none. Typed words stay JUDGED or UNKNOWN |
 | sha256 | two different files never share a digest | none |
 | kit-correspondence | `page-groups.ts` agrees with the proved checker beyond the cases compared | every case of a small world, 32 planted faults. `check --certify` lets the shipped checker judge the files of the site again |
-| baseline-correspondence | `baseline.ts` agrees with the proved rule beyond the cases compared | 37,824 cases of a small world, 19 planted faults |
+| baseline-correspondence | `baseline.ts` agrees with the proved rule beyond the cases compared | 37,824 cases of a small world, 23 planted faults |
 | baseline-adapter | `baseline-files.ts` reads both files and the git reference into the record the proof talks about | tests with a missing reference, a lost, emptied, older and hand-edited file |
-| fault-identity | one message with its numbers taken out is one fault, and two faults never share it | tests with two pictures, a repeat and a changed number. All dashes on a page share one message |
+| fault-identity | one message with its numbers taken out is one fault, and two faults never share it | tests with two pictures, a repeat and a changed number. All dashes on a page share one message, and `check-schema.ts` compares how many faults the baseline names and not which |
 | schedule-correspondence | `release-plan.ts` plans and judges as the proved rule does beyond the cases compared | 11,596 plans compared by `prove-seo.mjs schedule`, 14 planted faults. The shipped checker judges each real plan again |
 | public-pages-correspondence | `public-pages.ts` finds what the proved rule finds beyond the cases compared | 4,344 releases that reach all 22 rules, 36 planted faults. The shipped checker judges each certified release again |
 | public-pages-reader | `public-pages-read.ts` reads the built HTML, sitemaps, feeds, redirects, headers and robots file as they are | 28 faults planted in the files of a built site. `--check` reads the build a second time and compares |

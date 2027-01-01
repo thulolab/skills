@@ -12,7 +12,7 @@ import { feedEntries } from "./lib/published-lists.ts";
 import { builtRoot } from "./lib/site-checks.ts";
 import { pruneBook, readBook } from "./lib/baseline-files.ts";
 import { judge, tableOf } from "./lib/content-state.ts";
-import { dashErrors } from "./lib/site-copy.ts";
+import { DASH_RULE, dashFindings } from "./lib/site-copy.ts";
 import { sitemapImages } from "../site/lib/sitemap-images.ts";
 import { pathToFileURL } from "node:url";
 import { CONFIG, ORIGIN_PATTERN } from "../site/lib/site-config.ts";
@@ -116,8 +116,8 @@ function styleErrors(root: string): string[] {
 
 const BOOK = "seo/content-baseline.json";
 
-export function pruneSiteBaseline(path: string, dashes: [string, string, string][], held: Set<string>): number {
-  return pruneBook({ path, file: BOOK, versions: { "copy.dashes": 1 }, run: { complete: true, crashed: false, found: tableOf(dashes), held: [...held] } }).removed;
+export function pruneSiteBaseline(path: string, dashes: [string, string, string][], held: Set<string>): { code: number; removed: number } {
+  return pruneBook({ path, file: BOOK, versions: { [DASH_RULE]: 1 }, run: { complete: true, crashed: false, found: tableOf(dashes), held: [...held] } });
 }
 
 function main(): number {
@@ -143,7 +143,7 @@ function main(): number {
     if (!existsSync(htmlFile(root, a.path))) problems.push(a.path + ": released page (published " + a.published + ") is not built.");
   }
 
-  const dashes: [string, string, string][] = [];
+  const dashes = dashFindings(docs, root);
   const sitemap = parseSitemap(root);
   problems.push(...sitemap.errors);
 
@@ -163,7 +163,6 @@ function main(): number {
     problems.push(...idErrors(url, raw));
     problems.push(...srcsetErrors(url, raw, root));
     problems.push(...headErrors(url, raw));
-    dashes.push(...dashErrors(doc, raw).map((message): [string, string, string] => ["copy.dashes", url, message]));
     for (const check of PAGE_CHECKS) problems.push(...check(doc, raw));
     for (const link of doc.links) {
       if (link.href.startsWith("/") && !link.href.startsWith("//")) {
@@ -234,8 +233,12 @@ function main(): number {
     if (!robots.includes("Sitemap: " + ORIGIN + "/sitemap.xml")) problems.push("robots.txt does not point at the sitemap.");
   }
   const baselineFile = join(ROOT, BOOK);
-  if (values["prune-baseline"]) console.log("pruned " + BOOK + ": " + pruneSiteBaseline(baselineFile, dashes, new Set(heldPaths)) + " violations removed");
-  const recorded = judge(dashes, readBook(baselineFile, BOOK).debt.places, new Set(["copy.dashes"]), null, new Set(heldPaths));
+  if (values["prune-baseline"]) {
+    const { code, removed } = pruneSiteBaseline(baselineFile, dashes, new Set(heldPaths));
+    if (code) return code;
+    console.log("pruned " + BOOK + ": " + removed + " violations removed");
+  }
+  const recorded = judge(dashes, readBook(baselineFile, BOOK).debt.places, new Set([DASH_RULE]), null, new Set(heldPaths));
   problems.push(...[...recorded.errors, ...recorded.stale].map(([, , message]) => message));
   problems.push(...styleErrors(root));
   problems.push(...headerErrors(root));

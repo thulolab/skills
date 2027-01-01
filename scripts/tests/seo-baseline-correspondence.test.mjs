@@ -37,7 +37,7 @@ test("the kit and the proved rule give one answer on every case in the small wor
 
 test("the small world reaches acceptance, every refusal and every kind of answer", () => {
   const seen = (ask) => new Set(spelled.filter((_, i) => cases[i].ask === ask));
-  assert.deepEqual([...seen("growth")].sort(), ['"AdoptionKept"', '"NothingGained"', '"OpenKept"', '"RulesClosed"', "null"]);
+  assert.deepEqual([...seen("growth")].sort(), ['"AdoptionKept"', '"FaultsNamed"', '"NothingGained"', '"OpenKept"', '"RulesClosed"', "null"]);
   assert.ok(seen("tolerated").size > 3);
   for (const ask of ["adopt", "prune"]) assert.ok(seen(ask).has("null") && seen(ask).size > 10, ask);
 });
@@ -45,9 +45,9 @@ test("the small world reaches acceptance, every refusal and every kind of answer
 const faults = {
   "a swap at equal size passes": ["if (known) return without(now, known);", "if (known) return now.length <= known.length ? [] : now;"],
   "debt may move to another page": ["isOlder(before) ? now.filter((text) => !opens(before, rule, page, text)) : now;", "now.filter((text) => !opens(before, rule, page, text) && !Object.values(before.places[rule] ?? {}).flat().includes(text));"],
-  "a known kind excuses a new fault": ["return shared(texts, allowed);", "return texts.filter((t) => allowed.some((a) => kindOf(a) === kindOf(t)));"],
+  "a known kind excuses a new fault": [": shared(texts, allowed);", ": texts.filter((t) => allowed.some((a) => kindOf(a) === kindOf(t)));"],
   "one more of the same is excused": ["return n > 0;", "return left.has(text) && known.includes(text);"],
-  "a count excuses what is above it": ["return texts.length <= allowed ? texts : [];", "return texts.slice(0, allowed);"],
+  "a count excuses as many faults as it says": ['typeof allowed === "number" ? [] : shared(texts, allowed);', 'typeof allowed === "number" ? texts.slice(0, allowed ?? 0) : shared(texts, allowed);'],
   "a changed rule keeps its debt": ["debt.adopted[rule] === versions[rule]);", "debt.adopted[rule] > 0);"],
   "one version adopted twice": ["before.adopted[rule] < versions[rule] :", "before.adopted[rule] <= versions[rule] :"],
   "an older file starts again": [": !isOlder(before);", ": true;"],
@@ -55,13 +55,17 @@ const faults = {
   "a made-up version passes": ['say("AdoptionKept", `${rule} is adopted at', 'void ("AdoptionKept", `${rule} is adopted at'],
   "an older file is never closed": ["if (isOlder(before) && !isOlder(after)) for", "if (false) for"],
   "an entry for every page comes back": ["for (const o of after.open) if", "for (const o of []) if"],
-  "a count replaces named faults": ['if (typeof now === "number") return [`a count of ${now} without the faults`];', 'if (typeof now === "number") return [];'],
-  "pruning forgets a waiting page": ["if (!has(versions, rule) || held.has(page)) return", "if (!has(versions, rule)) return"],
-  "pruning records a new fault": ["Math.min(value, found.length) : shared(found, value)", "Math.min(value, found.length) : found"],
+  "a count is accepted": ['say("FaultsNamed",', 'void ("FaultsNamed",'],
+  "an older count takes more than it allowed": ["(old && one.found > one.known)", "false"],
+  "a page that waits keeps its count": ["held: old && held.has(page)", "held: false"],
+  "a count in an adopted file is dropped": ["adopted: standing(debt, versions, rule),", "adopted: false,"],
+  "a count is pruned": ["run.crashed || counts(debt).length)", "run.crashed)"],
+  "pruning forgets a waiting page": ["if (!has(versions, rule) || held.has(page) ||", "if (!has(versions, rule) ||"],
+  "pruning records a new fault": ["value: shared(at(run.found, rule, page) ?? [], value)", "value: at(run.found, rule, page) ?? []"],
   "rewriting an older file takes every fault": ["return found.filter((text) => opens(debt, rule, page, text));", "return found;"],
-  "a second write takes new faults": ["if (standing(debt, versions, rule)) return known ?? [];", "if (!has(versions, rule)) return known ?? [];"],
-  "a crashed run prunes": ["export function prune(debt: Debt, versions: Versions, run: Run): Debt | null {\n  if (!run.complete || run.crashed)", "export function prune(debt: Debt, versions: Versions, run: Run): Debt | null {\n  if (!run.complete)"],
-  "a partial run adopts": ["export function adopt(debt: Debt, versions: Versions, run: Run): Debt | null {\n  if (!run.complete || run.crashed)", "export function adopt(debt: Debt, versions: Versions, run: Run): Debt | null {\n  if (run.crashed)"],
+  "a second write takes new faults": ["if (standing(debt, versions, rule)) return typeof", "if (!has(versions, rule)) return typeof"],
+  "a crashed run prunes": ["export function prune(debt: Debt, versions: Versions, run: Run): Debt | null {\n  if (!run.complete || run.crashed ||", "export function prune(debt: Debt, versions: Versions, run: Run): Debt | null {\n  if (!run.complete ||"],
+  "a partial run adopts": ["export function adopt(debt: Debt, versions: Versions, run: Run): Debt | null {\n  if (!run.complete || run.crashed ||", "export function adopt(debt: Debt, versions: Versions, run: Run): Debt | null {\n  if (run.crashed ||"],
 };
 
 for (const [name, [find, replace]] of Object.entries(faults)) {

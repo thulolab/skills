@@ -44,7 +44,7 @@ function main(): number {
     if (known) {
       const key = known[0] + "\t" + known[1];
       const allowed = places[known[0]]?.[known[1]] ?? 0;
-      if (!budget.has(key)) budget.set(key, typeof allowed === "number" ? allowed : allowed.length);
+      if (!budget.has(key)) budget.set(key, typeof allowed === "number" ? 0 : allowed.length);
       const left = budget.get(key)!;
       if (left > 0) { budget.set(key, left - 1); continue; }
     }

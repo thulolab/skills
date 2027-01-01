@@ -23,6 +23,7 @@
       "symbols": [
         "tolerated",
         "growth",
+        "unnamed",
         "adopt",
         "prune"
       ],
@@ -78,19 +79,20 @@
   "properties": [
     {
       "id": "BAS-01",
-      "promise": "A new page, a new fault or one more of the same is never excused by what is known",
+      "promise": "A new page, a new fault or one more of the same is never excused by what is known, and a count excuses nothing",
       "lemmas": [
         "BAS01_ANewPageInheritsNothing",
         "BAS01_ANewFaultOnAKnownPageFails",
-        "BAS01_ACountNeverStretches"
+        "BAS01_ACountExcusesNothing"
       ],
       "mutation": "a-new-page-inherits-the-rule"
     },
     {
       "id": "BAS-02",
-      "promise": "Swapping one known fault for a new one is refused at equal totals",
+      "promise": "Swapping one known fault for a new one is refused at equal totals, and so is a file that holds a count in place of its faults",
       "lemmas": [
         "BAS02_ASwapIsRefused",
+        "BAS02_ACountIsNeverAccepted",
         "BAS02_ADebtMovedToAnotherPageIsRefused"
       ],
       "mutation": "a-swap-at-equal-size"

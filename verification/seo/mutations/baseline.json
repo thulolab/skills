@@ -14,11 +14,18 @@
     "caughtBy": "BAS01_ANewFaultOnAKnownPageFails"
   },
   {
-    "id": "a-count-stretches",
+    "id": "a-count-excuses",
     "file": "specifications/baseline/Policy.dfy",
-    "find": "if |texts| <= n then multiset(texts) else multiset{}",
-    "replace": "multiset(texts)",
-    "caughtBy": "BAS01_ACountNeverStretches"
+    "find": "case Count(_) => multiset{}",
+    "replace": "case Count(n) => if |texts| <= n then multiset(texts) else multiset{}",
+    "caughtBy": "BAS01_ACountExcusesNothing"
+  },
+  {
+    "id": "a-count-passes",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "case FaultsNamed =>\n      AllNamed(after)",
+    "replace": "case FaultsNamed =>\n      AllNamed(before) ==> AllNamed(after)",
+    "caughtBy": "BAS02_ACountIsNeverAccepted"
   },
   {
     "id": "a-swap-at-equal-size",
@@ -65,8 +72,8 @@
   {
     "id": "pruning-records-a-new-fault",
     "file": "specifications/baseline/Policy.dfy",
-    "find": "then |Found(run, p)| else n)\n      case Named(known) => Named(multiset(Found(run, p)) * known)",
-    "replace": "then |Found(run, p)| else n)\n      case Named(known) => Named(multiset(Found(run, p)))",
+    "find": "Named(multiset(Found(run, p)) * d.places[p].texts)",
+    "replace": "Named(multiset(Found(run, p)))",
     "caughtBy": "BAS06_PruningOnlyRemoves"
   },
   {
@@ -79,8 +86,8 @@
   {
     "id": "pruning-drops-what-still-fails",
     "file": "specifications/baseline/Policy.dfy",
-    "find": "Count(if |Found(run, p)| < n then |Found(run, p)| else n)",
-    "replace": "Count(0)",
+    "find": "Named(multiset(Found(run, p)) * d.places[p].texts)",
+    "replace": "Named(multiset{})",
     "caughtBy": "BAS06_PruningKeepsWhatStillFails"
   },
   {
@@ -138,6 +145,13 @@
     "find": "Named(multiset(Kept(d, p, Found(run, p))))",
     "replace": "Named(multiset(Found(run, p)))",
     "caughtBy": "BAS09_RewritingTakesNoFaultTheOlderFileLacks"
+  },
+  {
+    "id": "a-count-nobody-can-name-is-written",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "|| Unnamed(d, v, run) then Nothing",
+    "replace": "then Nothing",
+    "caughtBy": "BAS10_AdoptingIsAccepted"
   },
   {
     "id": "a-new-version-refused",

@@ -94,6 +94,9 @@ test("an older project is upgraded whole, keeps its originals and stays as it is
   const config = join(p.site, "site.config.json");
   put(config, { ...json(config), crawlers: { training: "", blocked: [] } });
   ok(spawnSync(process.execPath, [kit, p.site], { encoding: "utf8", env: p.env }));
+  const counted = join(p.site, "seo/content-baseline.json"), articles = filesUnder(join(p.site, "content")).map((path) => relative(p.site, path));
+  put(counted, { "md.depth": Object.fromEntries(articles.map((path) => [path, 9])) });
+  commit(p.repo, "an editorial baseline with counts");
   const unnamed = p.certify("migrate", "--dry-run");
   ok(unnamed, 3);
   assert.match(unnamed.stdout, /somebody has to accept the known faults by name/);
@@ -123,6 +126,10 @@ test("an older project is upgraded whole, keeps its originals and stays as it is
   const book = readFileSync(join(p.site, "seo/baseline.json"), "utf8");
   assert.doesNotMatch(book, /"\*"/);
   assert.match(book, /"_adopted": \[\n {2}\{"by":"the owner"/);
+  const named = json(counted);
+  assert.equal(named._adopted[0].by, "the owner");
+  assert.ok(Object.values(named["md.depth"]).flat().some((fault) => typeof fault === "string" && fault.includes("words")));
+  assert.ok(Object.entries(named).filter(([rule]) => rule !== "_adopted").every(([, pages]) => Object.values(pages).every(Array.isArray)));
 
   assert.ok(existsSync(join(p.site, "seo/november/certificate.json")));
   assert.ok(existsSync(join(p.aeo, AUDIT, "certificate.json")));

@@ -20,25 +20,17 @@ test("judge: nothing recorded means every finding is an error", () => {
   assert.equal(tolerated, 0);
 });
 
-test("judge: recorded counts are tolerated", () => {
-  const baseline = { "md.depth": { "content/a.md": 2 }, "md.faq": { "content/b.md": 1 } };
-  assert.deepEqual(state.judge(F, baseline, new Set(Object.keys(baseline))), { errors: [], stale: [], tolerated: 3 });
-});
-
-test("judge: a new violation on a recorded page fails", () => {
-  const { errors } = state.judge(F.slice(0, 2), { "md.depth": { "content/a.md": 1 } }, new Set(["md.depth"]));
-  assert.equal(errors.length, 2);
-  assert.ok(errors[0][2].includes("the baseline allows 1"));
-});
-
-test("judge: a fixed violation makes the entry stale", () => {
-  const { stale } = state.judge(F.slice(0, 1), { "md.depth": { "content/a.md": 2 } }, new Set(["md.depth"]));
+test("judge: a count excuses nothing and the file is named with the command that fixes it", () => {
+  const baseline = { "md.depth": { "content/a.md": 2, "content/c.md": 1 }, "md.faq": { "content/b.md": ["b: faq"] } };
+  const { errors, stale, tolerated } = state.judge(F, baseline, new Set(Object.keys(baseline)));
+  assert.deepEqual(errors, F.slice(0, 2));
+  assert.equal(tolerated, 1);
   assert.equal(stale.length, 1);
-  assert.ok(stale[0][2].includes("Lower it with --prune-baseline"));
+  assert.match(stale[0][2], /^seo\/content-baseline\.json cannot be compared: it holds a count and no faults for md\.depth on content\/a\.md and 1 more.*check-content\.ts --write-baseline --by/);
 });
 
 test("judge: rules that did not run are not stale", () => {
-  assert.deepEqual(state.judge([], { "md.depth": { "content/a.md": 2 } }, new Set()).stale, []);
+  assert.deepEqual(state.judge([], { "md.depth": { "content/a.md": ["a: thin"] } }, new Set()).stale, []);
 });
 
 test("judge: scope limits the judgement to changed files", () => {
@@ -55,11 +47,11 @@ test("judge: a recorded fault is tolerated and another one in its place is not",
 });
 
 test("a gap recorded for an article still waiting for its date is neither stale nor pruned", () => {
-  const baseline = { "jsonld.faq": { "/held/": 1, "/live/": 1 } };
+  const baseline = { "jsonld.faq": { "/held/": ["m"], "/live/": ["m"] } };
   const held = new Set(["/held/"]);
   assert.deepEqual(state.judge([], baseline, new Set(["jsonld.faq"]), null, held).stale.map((s) => s[2].split(" ")[0]), ["/live/"]);
   const run = { complete: true, crashed: false, found: {}, held: [...held] };
-  assert.deepEqual(plain(prune({ adopted: {}, open: [], places: baseline }, { "jsonld.faq": 1 }, run).places), { "jsonld.faq": { "/held/": 1 } });
+  assert.deepEqual(plain(prune({ adopted: {}, open: [], places: baseline }, { "jsonld.faq": 1 }, run).places), { "jsonld.faq": { "/held/": ["m"] } });
 });
 
 const ground = { adopted: "2026-12-12", has: (file) => file === "marketing/metrics/crawl.csv" };

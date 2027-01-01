@@ -24,6 +24,9 @@ module BaselineChecker {
     if !Holds(OpenKept, before.debt, after.debt, v) {
       return Refused(OpenKept);
     }
+    if !Holds(FaultsNamed, before.debt, after.debt, v) {
+      return Refused(FaultsNamed);
+    }
     if !Holds(NothingGained, before.debt, after.debt, v) {
       return Refused(NothingGained);
     }
@@ -32,6 +35,7 @@ module BaselineChecker {
       case AdoptionKept =>
       case RulesClosed =>
       case OpenKept =>
+      case FaultsNamed =>
       case NothingGained =>
     }
     return Accepted;

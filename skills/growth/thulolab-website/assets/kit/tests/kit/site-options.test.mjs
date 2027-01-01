@@ -104,11 +104,11 @@ test("a heading written as HTML counts for heading levels", async () => {
   assert.deepEqual(headings(make("x", "<h2>A <em>b</em></h2>\n\n#### C\n")).map(([, level, text]) => [level, text]), [[2, "A b"], [4, "C"]]);
 });
 
-test("writing a baseline keeps the rules another checker owns", async () => {
+test("writing a baseline keeps the named faults another checker owns, and drops a count that no rule can name", async () => {
   const { adopt } = await import("../../scripts/lib/baseline.ts");
-  const before = { adopted: { "md.old": 1 }, open: [], places: { "copy.dashes": { "/x/": 2 } } };
+  const before = { adopted: { "md.old": 1 }, open: [], places: { "copy.dashes": { "/x/": ["m", "m"], "/y/": 2 } } };
   const run = { complete: true, crashed: false, held: [], found: { "md.depth": { "a.md": ["m"] } } };
-  assert.deepEqual(JSON.parse(JSON.stringify(adopt(before, { "md.depth": 1 }, run).places)), { "copy.dashes": { "/x/": 2 }, "md.depth": { "a.md": ["m"] } });
+  assert.deepEqual(JSON.parse(JSON.stringify(adopt(before, { "md.depth": 1 }, run).places)), { "copy.dashes": { "/x/": ["m", "m"] }, "md.depth": { "a.md": ["m"] } });
 });
 
 test("the dash rule skips a quoted verse and still reads its citation and the page around it", async () => {
@@ -123,8 +123,9 @@ test("the dash rule skips a quoted verse and still reads its citation and the pa
 test("check-site lowers its own baseline entries with --prune-baseline and leaves the other rules and held pages", async () => {
   const { pruneSiteBaseline } = await import("../../scripts/check-site.ts");
   const { readJson } = await import("../../scripts/lib/content-state.ts");
-  const before = { "copy.dashes": { "/fixed/": 2, "/held/": 1, "/left/": 3 }, "md.depth": { "a.md": 1 } };
+  const adoption = [{ by: "Ana", on: "2026-12-01", rules: { "copy.dashes": 1, "md.depth": 1 } }], list = (n) => Array(n).fill("m");
+  const before = { _adopted: adoption, "copy.dashes": { "/fixed/": list(2), "/held/": list(1), "/left/": list(3) }, "md.depth": { "a.md": list(1) } };
   const path = join(folder({ "b.json": JSON.stringify(before) }), "b.json");
-  assert.equal(pruneSiteBaseline(path, [["copy.dashes", "/left/", "m"]], new Set(["/held/"])), 4);
-  assert.deepEqual(readJson(path, {}), { "copy.dashes": { "/held/": 1, "/left/": 1 }, "md.depth": { "a.md": 1 } });
+  assert.deepEqual(pruneSiteBaseline(path, [["copy.dashes", "/left/", "m"]], new Set(["/held/"])), { code: 0, removed: 4 });
+  assert.deepEqual(readJson(path, {}), { _adopted: adoption, "copy.dashes": { "/held/": list(1), "/left/": list(1) }, "md.depth": { "a.md": list(1) } });
 });

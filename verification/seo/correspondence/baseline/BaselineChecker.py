@@ -24,6 +24,9 @@ class default__:
         if not(BaselinePolicy.default__.Holds(BaselinePolicy.Rule_OpenKept(), (before).debt, (after).debt, v)):
             verdict = Verdict_Refused(BaselinePolicy.Rule_OpenKept())
             return verdict
+        if not(BaselinePolicy.default__.Holds(BaselinePolicy.Rule_FaultsNamed(), (before).debt, (after).debt, v)):
+            verdict = Verdict_Refused(BaselinePolicy.Rule_FaultsNamed())
+            return verdict
         if not(BaselinePolicy.default__.Holds(BaselinePolicy.Rule_NothingGained(), (before).debt, (after).debt, v)):
             verdict = Verdict_Refused(BaselinePolicy.Rule_NothingGained())
             return verdict

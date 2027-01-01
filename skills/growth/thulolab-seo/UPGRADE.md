@@ -23,7 +23,7 @@ node "$SKILL/scripts/certify.mjs" doctor --site "$SITE"
 node "$SKILL/scripts/certify.mjs" migrate --site "$SITE" --dry-run
 ```
 
-2. **Update the website kit** when the report says that it is older than the skill: run `install.mjs` of [thulolab-website](../thulolab-website/SKILL.md), commit, build.
+2. **Update the website kit** when the report says that it is older than the skill: run `install.mjs` of [thulolab-website](../thulolab-website/SKILL.md), then build. Commit after step 3: until then the hook refuses an older content baseline.
 3. **Migrate**, with the name of the person who accepts the known faults in the baseline.
 
 ```sh
@@ -66,7 +66,7 @@ node "$SKILL/scripts/certify.mjs" check-all --site "$SITE"
 | `history.json` | Certified, unless the newest runs share one second. One new scorecard run settles that. |
 | Spending ledger | Dollars become whole millionths. A finer amount is rounded up and named. An unknown bill stays held in full. A ledger with an unreadable amount is left alone. |
 | `page-groups.json` | Each group is frozen at the pages already released. Old written reasons are kept and allow nothing. |
-| Baseline with `"*"` | Each fault is named with its page, in the name given with `--by`. Nothing the old file did not allow is added. |
+| Baseline with `"*"` or counts | Each fault is named with its page, in the name given with `--by`. Nothing the old file did not allow is added. |
 | `opportunities.json` | Certified when it passes against its own `Pages.csv` and `Dates.csv`. Otherwise LEGACY. |
 | `outlook.json` without a certificate | LEGACY, because nobody wrote down its day. Make a new one. |
 | Recorded answer audit | Certified when its questions, captures and review pass. Missing details are never filled in. |

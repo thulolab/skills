@@ -38,9 +38,8 @@ The baseline lets an old site adopt the gate without fixing everything first. It
 - A rule that crashed is never recorded or excused. A partial or crashed run cannot write or prune.
 - Manual tasks, `site.page-groups` and `site.public-pages` never enter the baseline.
 
-A file from an older kit names no faults (`"*"` or a list of pages under a message with holes in it), so `seo/baseline.json` in that form allows nothing. Commit it, build, and run the write command: it keeps only what the older file allowed. An older `seo/content-baseline.json` still works as counts until it is written again.
-
-The dash rule gives one message for a whole page, so one dash swapped for another is not seen. `check-schema.ts` compares counts.
+A file from an older kit names no faults (`"*"` or a list of pages under a message with holes in it), so `seo/baseline.json` in that form allows nothing. Commit it, build, and run the write command: it keeps only what the older file allowed. An older `seo/content-baseline.json` holds counts, which would hide one fault swapped for another. It excuses nothing, `--baseline-vs` refuses it, and so does the commit hook. Run `check-content.ts --write-baseline --by "<name>"` (or `certify.mjs migrate`), then commit it together with the kit. A page with more faults than its count is named and refused: fix the new ones first.
+Two swaps still pass. The dash rule words every dash on a page the same, so one dash can take the place of another. `check-schema.ts` words its faults in its own way, so it lets through as many structured data faults on a page as the baseline names for it.
 
 ## Manual tasks
 

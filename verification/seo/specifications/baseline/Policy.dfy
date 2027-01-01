@@ -13,7 +13,7 @@ module BaselinePolicy {
 
   datatype Answer = Nothing | Written(debt: Debt)
 
-  datatype Rule = AdoptionKept | RulesClosed | OpenKept | NothingGained
+  datatype Rule = AdoptionKept | RulesClosed | OpenKept | FaultsNamed | NothingGained
 
   type Versions = map<string, nat>
 
@@ -44,7 +44,7 @@ module BaselinePolicy {
     if !Live(d, v, p.rule) || p !in d.places then multiset{}
     else
       match d.places[p]
-      case Count(n) => if |texts| <= n then multiset(texts) else multiset{}
+      case Count(_) => multiset{}
       case Named(known) => multiset(texts) * known
   }
 
@@ -80,6 +80,8 @@ module BaselinePolicy {
       Older(before) && !Older(after) ==> forall r <- v :: r in after.adopted
     case OpenKept =>
       after.open <= before.open
+    case FaultsNamed =>
+      AllNamed(after)
     case NothingGained =>
       forall p <- after.places :: Fresh(before, after, v, p.rule) || Covered(before, p, after.places[p])
   }
@@ -102,7 +104,7 @@ module BaselinePolicy {
 
   function AdoptedAt(d: Debt, v: Versions, run: Run, p: Place): Allowed
   {
-    if Standing(d, v, p.rule) then if p in d.places then d.places[p] else Count(0)
+    if Standing(d, v, p.rule) then if p in d.places && (p.rule in v || d.places[p].Named?) then d.places[p] else Named(multiset{})
     else if !Older(d) then Named(multiset(Found(run, p)))
     else if p !in d.places then Named(multiset(Kept(d, p, Found(run, p))))
     else if p.page in run.held then d.places[p]
@@ -112,28 +114,35 @@ module BaselinePolicy {
       case Named(known) => Named(multiset(Found(run, p)) * known)
   }
 
+  predicate Unnamed(d: Debt, v: Versions, run: Run)
+  {
+    exists p <- d.places :: AdoptedAt(d, v, run, p).Count? && Size(AdoptedAt(d, v, run, p)) > 0
+  }
+
   function Adopt(d: Debt, v: Versions, run: Run): Answer
   {
-    if !run.complete || run.crashed then Nothing
+    if !run.complete || run.crashed || Unnamed(d, v, run) then Nothing
     else Written(Debt(
       map r | r in d.adopted.Keys + v.Keys :: if r in v && !Standing(d, v, r) then v[r] else if r in d.adopted then d.adopted[r] else 0,
       map p | p in d.places.Keys + run.found.Keys && Size(AdoptedAt(d, v, run, p)) > 0 :: AdoptedAt(d, v, run, p),
       {}))
   }
 
+  predicate AllNamed(d: Debt)
+  {
+    forall p <- d.places :: d.places[p].Named?
+  }
+
   function PrunedAt(d: Debt, v: Versions, run: Run, p: Place): Allowed
-    requires p in d.places
+    requires p in d.places && d.places[p].Named?
   {
     if p.rule !in v || p.page in run.held then d.places[p]
-    else
-      match d.places[p]
-      case Count(n) => Count(if |Found(run, p)| < n then |Found(run, p)| else n)
-      case Named(known) => Named(multiset(Found(run, p)) * known)
+    else Named(multiset(Found(run, p)) * d.places[p].texts)
   }
 
   function Prune(d: Debt, v: Versions, run: Run): Answer
   {
-    if !run.complete || run.crashed then Nothing
+    if !run.complete || run.crashed || !AllNamed(d) then Nothing
     else Written(d.(places := map p | p in d.places && Size(PrunedAt(d, v, run, p)) > 0 :: PrunedAt(d, v, run, p)))
   }
 }

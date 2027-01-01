@@ -63,7 +63,7 @@ export function surveyKit(job) {
   dates(job, config);
   const books = Object.keys(BOOKS).filter((file) => existsSync(at(file)) && olderBook(at(file)));
   if (!existsSync(at("scripts/page-groups.ts"))) {
-    job.say("open", at("scripts"), `the website kit is older than this skill. Run install.mjs of thulolab-website on this site, commit, build, then run migrate again${books.length ? ". Its baseline has the older form too" : ""}`);
+    job.say("open", at("scripts"), `the website kit is older than this skill. Run install.mjs of thulolab-website on this site, build, run migrate again, then commit it all${books.length ? ". Its baseline has the older form too" : ""}`);
     return;
   }
   const held = json(at(GROUPS)), whole = held !== null && "policyVersion" in held;

@@ -6,7 +6,8 @@ export type Versions = Record<string, number>;
 export type Open = { rule: string; kind: string; page: string | null };
 export type Debt = { adopted: Versions; places: Table<Allowed>; open: Open[] };
 export type Run = { complete: boolean; crashed: boolean; found: Table<string[]>; held: string[] };
-export type Rule = "AdoptionKept" | "RulesClosed" | "OpenKept" | "NothingGained";
+export type Rule = "AdoptionKept" | "RulesClosed" | "OpenKept" | "FaultsNamed" | "NothingGained";
+export type Unnamed = { rule: string; page: string; known: number; found: number; held: boolean; adopted: boolean };
 export type Problem = { rule: Rule; message: string };
 export type Finding = { rule: string; where: string; message: string };
 
@@ -15,6 +16,7 @@ const has = (table: object, key: string): boolean => Object.hasOwn(table, key);
 const size = (allowed: Allowed): number => (typeof allowed === "number" ? allowed : allowed.length);
 const at = <T>(table: Table<T>, rule: string, page: string): T | undefined => (has(table, rule) && has(table[rule], page) ? table[rule][page] : undefined);
 
+export const WRITE = '--write-baseline --by "<name>"';
 export const empty = (): Debt => ({ adopted: {}, places: {}, open: [] });
 export const pageOf = (where: string): string => where.replace(/(\/_astro\/[^"\s]*?)\.[\w-]{8}(?:_[\w-]+)?(\.\w+)/g, "$1.HASH$2");
 export const faultOf = (message: string): string => pageOf(message).replace(PROTECTED, (part) => (/^\d/.test(part) ? "N" : part));
@@ -62,10 +64,10 @@ export const livePlaces = (debt: Debt, versions: Versions): Table<Allowed> => Ob
 
 export function tolerated(debt: Debt, versions: Versions, rule: string, page: string, texts: string[]): string[] {
   const allowed = live(debt, versions, rule) ? at(debt.places, rule, page) : undefined;
-  if (allowed === undefined) return [];
-  if (typeof allowed === "number") return texts.length <= allowed ? texts : [];
-  return shared(texts, allowed);
+  return allowed === undefined || typeof allowed === "number" ? [] : shared(texts, allowed);
 }
+
+export const counts = (debt: Debt): { rule: string; page: string; value: Allowed }[] => spread(debt.places).filter(({ value }) => typeof value === "number");
 
 export function isOlder(debt: Debt): boolean {
   return !Object.keys(debt.adopted).length && (spread(debt.places).length > 0 || debt.open.length > 0);
@@ -74,10 +76,9 @@ export function isOlder(debt: Debt): boolean {
 const sameOpen = (a: Open, b: Open): boolean => a.rule === b.rule && a.kind === b.kind && a.page === b.page;
 const opens = (debt: Debt, rule: string, page: string, text: string): boolean => debt.open.some((o) => o.rule === rule && o.kind === kindOf(text) && (o.page === null || o.page === page));
 
-function gained(before: Debt, rule: string, page: string, now: Allowed): string[] {
+function gained(before: Debt, rule: string, page: string, now: string[]): string[] {
   const known = at(before.places, rule, page);
-  if (typeof known === "number") return size(now) <= known ? [] : [`${size(now)} where ${known} were known`];
-  if (typeof now === "number") return [`a count of ${now} without the faults`];
+  if (typeof known === "number") return now.length <= known ? [] : [`${now.length} where ${known} were known`];
   if (known) return without(now, known);
   return isOlder(before) ? now.filter((text) => !opens(before, rule, page, text)) : now;
 }
@@ -99,25 +100,32 @@ export function growth(before: Debt, after: Debt, versions: Versions): Problem[]
   }
   if (isOlder(before) && !isOlder(after)) for (const rule of Object.keys(versions)) if (!has(after.adopted, rule)) say("RulesClosed", `${rule} is not adopted, so its known gaps could start again`);
   for (const o of after.open) if (!before.open.some((b) => sameOpen(o, b))) say("OpenKept", `${o.rule} "${o.kind}" ${o.page ?? "on every page"}`);
+  for (const { rule, page, value } of counts(after)) say("FaultsNamed", `${rule} ${page}: a count of ${value} without the faults`);
   for (const { rule, page, value } of spread(after.places)) {
-    if (!fresh(before, after, versions, rule)) for (const text of gained(before, rule, page, value)) say("NothingGained", `${rule} ${page}: ${text}`);
+    if (typeof value !== "number" && !fresh(before, after, versions, rule)) for (const text of gained(before, rule, page, value)) say("NothingGained", `${rule} ${page}: ${text}`);
   }
   return out;
 }
 
 const standing = (debt: Debt, versions: Versions, rule: string): boolean => !has(versions, rule) || (has(debt.adopted, rule) && debt.adopted[rule] >= versions[rule]);
 
+export function unnamed(debt: Debt, versions: Versions, run: Run): Unnamed[] {
+  const old = isOlder(debt), held = new Set(run.held);
+  return counts(debt).filter(({ rule }) => has(versions, rule)).map(({ rule, page, value }) => ({
+    rule, page, known: size(value), found: at(run.found, rule, page)?.length ?? 0, held: old && held.has(page), adopted: standing(debt, versions, rule),
+  })).filter((one) => one.adopted || one.held || (old && one.found > one.known));
+}
+
 export function adopt(debt: Debt, versions: Versions, run: Run): Debt | null {
-  if (!run.complete || run.crashed) return null;
+  if (!run.complete || run.crashed || unnamed(debt, versions, run).length) return null;
   const old = isOlder(debt), held = new Set(run.held);
   const value = (rule: string, page: string): Allowed => {
     const known = at(debt.places, rule, page), found = at(run.found, rule, page) ?? [];
-    if (standing(debt, versions, rule)) return known ?? [];
+    if (standing(debt, versions, rule)) return typeof known === "number" ? [] : known ?? [];
     if (!old) return found;
     if (known === undefined) return found.filter((text) => opens(debt, rule, page, text));
     if (held.has(page)) return known;
-    if (typeof known !== "number") return shared(found, known);
-    return found.length <= known ? found : known;
+    return typeof known === "number" ? found : shared(found, known);
   };
   const keys = gather([...spread<unknown>(debt.places), ...spread<unknown>(run.found)]);
   const adopted: Versions = { ...debt.adopted };
@@ -126,12 +134,11 @@ export function adopt(debt: Debt, versions: Versions, run: Run): Debt | null {
 }
 
 export function prune(debt: Debt, versions: Versions, run: Run): Debt | null {
-  if (!run.complete || run.crashed) return null;
+  if (!run.complete || run.crashed || counts(debt).length) return null;
   const held = new Set(run.held);
   const places = spread(debt.places).map(({ rule, page, value }) => {
-    if (!has(versions, rule) || held.has(page)) return { rule, page, value };
-    const found = at(run.found, rule, page) ?? [];
-    return { rule, page, value: typeof value === "number" ? Math.min(value, found.length) : shared(found, value) };
+    if (!has(versions, rule) || held.has(page) || typeof value === "number") return { rule, page, value };
+    return { rule, page, value: shared(at(run.found, rule, page) ?? [], value) };
   });
   return { ...debt, places: gather(places.filter((p) => size(p.value) > 0)) };
 }
