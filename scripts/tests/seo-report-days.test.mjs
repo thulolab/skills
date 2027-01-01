@@ -91,6 +91,7 @@ const daysOf = (...asked) => {
 test("a source is as old as the oldest reading it rests on, and never younger than its certificate", () => {
   const root = temporary(), trends = (name, text) => { save(join(root, name, "multiTimeline.csv"), text); return join(root, name); }, clock = "2026-12-26T10:00:00Z", windows = { current: { start: "2026-08-01", end: "2026-08-28" } };
   writeKeywords(join(root, "brief/keywords"));
+  save(join(root, "policy.json"), { day: "2026-12-24" });
   const existing = { page: "existing", judge: { on: "2026-12-20" }, capabilities: [{ seen: "2026-12-11" }], compares: { rivals: [{ seen: "2026-11-30" }] } };
   const run = { clock, search: null, ai: null, watch: null };
   assert.deepEqual(daysOf(
@@ -98,7 +99,8 @@ test("a source is as old as the oldest reading it rests on, and never younger th
     ["brief", join(root, "brief"), existing, DAY], ["brief", join(root, "brief"), { ...existing, page: "new" }, DAY],
     ["scorecard", root, run, DAY], ["scorecard", root, { ...run, search: { windows } }, DAY], ["scorecard", root, { ...run, ai: { windows } }, DAY], ["scorecard", root, { ...run, ai: { withheld: "no reader" } }, DAY], ["scorecard", root, { ...run, watch: { answer: { current: "2026-12-01" } } }, DAY],
     ["spending", root, { clock: "2026-12-27T01:00:00Z" }, DAY], ["answer-audit", root, { first: "2026-12-20", last: "2026-12-22" }, DAY], ["lifecycle", root, { read: null }, DAY],
-  ), ["2026-11-01", "2026-12-06", "2026-11-30", "2026-06-03", DAY, "2026-08-28", "2026-08-28", DAY, "2026-12-01", DAY, "2026-12-20", null]);
+    ["opportunities", root, { start: "2026-11-01", end: "2026-11-28" }, DAY], ["index-loss", root, { current: "2026-12-02" }, DAY], ["public-pages", root, {}, DAY], ["schedule", root, {}, DAY], ["article", root, {}, DAY],
+  ), ["2026-11-01", "2026-12-06", "2026-11-30", "2026-06-03", DAY, "2026-08-28", "2026-08-28", DAY, "2026-12-01", DAY, "2026-12-20", null, "2026-11-28", "2026-12-02", "2026-12-24", null, null]);
 });
 
 test("the day of a page is that of the reading behind its highest rung, whenever it is judged", () => {

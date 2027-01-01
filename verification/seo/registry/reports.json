@@ -55,6 +55,7 @@
   "assumptions": [
     "nested-certificate",
     "report-statements",
+    "reading-day",
     "editorial-reader",
     "json-adapter",
     "calendar-ordinals",

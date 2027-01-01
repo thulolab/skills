@@ -52,6 +52,12 @@
       "confirmed": "b4451b913cb8ce68bd2d0795cf016774d8f33c8f0efcaca26ae52f7c7022d637"
     },
     {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-kept.ts",
+      "symbols": [
+        "lostSince"
+      ]
+    },
+    {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-start.ts",
       "symbols": [
         "startRecord"
