@@ -26,10 +26,10 @@
         "lock",
         "release"
       ],
-      "confirmed": "e073ed9142332c086f9e8d4acca7ddba1b7a8fd9bccca2a365ef52ac8e17077c"
+      "confirmed": "d0971c117241041cec9eb660b0371b929ae6d15ef2e131b00e8cc794116e0079"
     }
   ],
-  "syncCommit": "e7c98e3",
+  "syncCommit": "433e5024b7b0628163daf4526093d499c6435b3e",
   "mutations": "mutations/lock.json",
   "assumptions": [
     "sqlite-exclusive",
@@ -69,5 +69,15 @@
       "config": "models/lock/Takeover.cfg",
       "breaks": "OneWriter"
     }
-  ]
+  ],
+  "sourceDigest": "bc5e904864b41a651255a3448fcb0f9193a48af602589e64cedfe132c76961f8",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "in sync",
+    "reason": "The only change to the lock since the last record is one exported sentence that names the process holding it. I read take, lock and release against each step of the model: take the lock, write the note, work, remove the note, let go, and a crash at any of them. The order is the same. The model, its 4 processes and 3 crashes, its 832 states and its broken variants did not change.",
+    "states": {
+      "models/lock/Lock.cfg": 832
+    }
+  }
 }
