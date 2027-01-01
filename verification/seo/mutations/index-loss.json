@@ -250,5 +250,12 @@
     "find": "LostPages(f) != {} || CountFell(f)",
     "replace": "LostPages(f) != {}",
     "caughtBy": "IL13_AFallenCountIsNeverSteady"
+  },
+  {
+    "id": "alarm-for-views-starts-early",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": "f.now.traffic.value.impressions, 1000)",
+    "replace": "f.now.traffic.value.impressions * 9 / 10, 1000)",
+    "caughtBy": "IL04_TrafficThreshold"
   }
 ]

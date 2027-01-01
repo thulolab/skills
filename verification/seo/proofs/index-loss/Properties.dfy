@@ -67,6 +67,10 @@ module IndexLossProperties {
     ensures Clicks(q.facts).Falling? <==> 4 * q.facts.now.traffic.value.clicks <= 3 * q.facts.before.traffic.value.clicks
     ensures Clicks(q.facts).Steady? <==> 4 * q.facts.now.traffic.value.clicks > 3 * q.facts.before.traffic.value.clicks
     ensures Severe(Clicks(q.facts)) <==> 2 * q.facts.now.traffic.value.clicks <= q.facts.before.traffic.value.clicks
+    ensures q.facts.before.traffic.value.impressions >= 1000 ==>
+      (Impressions(q.facts).Falling? <==> 4 * q.facts.now.traffic.value.impressions <= 3 * q.facts.before.traffic.value.impressions)
+      && (Impressions(q.facts).Steady? <==> 4 * q.facts.now.traffic.value.impressions > 3 * q.facts.before.traffic.value.impressions)
+      && (Severe(Impressions(q.facts)) <==> 2 * q.facts.now.traffic.value.impressions <= q.facts.before.traffic.value.impressions)
   {
   }
 
