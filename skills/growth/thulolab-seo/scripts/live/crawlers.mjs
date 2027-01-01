@@ -3,6 +3,10 @@ export const WELCOME = [...SEARCH, "GPTBot", "OAI-SearchBot", "ChatGPT-User", "C
 export const TRAINING = ["Amazonbot", "Applebot-Extended", "Bytespider", "CCBot", "ClaudeBot", "Google-Extended", "GPTBot", "meta-externalagent"];
 export const BING_TRAINING = "__usage_ai-training";
 
+const WITHOUT_REQUESTS = ["Google-Extended", "Applebot-Extended", BING_TRAINING];
+export const sendsRequests = (name) => !WITHOUT_REQUESTS.includes(name);
+export const agentOf = (name) => `Mozilla/5.0 (compatible; ${name}/1.0; site-verify asking under this name)`;
+
 export const robotsGroups = (text) => {
   const groups = [];
   let current = null;

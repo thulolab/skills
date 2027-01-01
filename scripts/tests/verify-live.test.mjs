@@ -78,16 +78,29 @@ test("verify-live", async (t) => {
     ["catches training declined in words only", {}, ["--training", "declined"], 1, /Google-Extended may fetch/],
     ["catches Googlebot refused in place of Google-Extended", { robots: managed.replace("User-agent: Google-Extended", "User-agent: Googlebot") }, ["--training", "declined"], 1, /blocks Googlebot[\s\S]*Google-Extended may fetch/],
     ["refuses a training choice it does not know", {}, ["--training", "no"], 2, /--training no must be declined/],
+    ["says what a crawler's name from here does not prove", {}, ["--path", "/a"], 0, /not proof of what the real Googlebot gets[\s\S]*edge UNKNOWN/],
+    ["catches an edge that refuses Googlebot by name", { refuses: /Googlebot/ }, ["--path", "/a"], 1, /as Googlebot: answered 403 for 2 of 2 addresses/],
+    ["catches an edge that refuses an assistant by name", { refuses: /OAI-SearchBot/ }, ["--path", "/a"], 1, /as OAI-SearchBot: answered 403 for 2 of 2/],
+    ["expects no answer for a crawler the owner refuses", { refuses: /GPTBot|ClaudeBot|CCBot/, robots: managed }, ["--path", "/a", "--training", "declined"], 0, /live ok/],
+    ["accepts a refusal when the real crawler was seen at the edge, and says who said so", { refuses: /Googlebot/ }, ["--path", "/a", "--edge-read", "Googlebot"], 0, /answered 403[\s\S]*declared by you with --edge-read and not checked here/],
+    ["refuses an edge reading for a crawler it does not ask as", {}, ["--path", "/a", "--edge-read", "Foo"], 2, /--edge-read Foo/],
+    ["catches other rules in the robots.txt Googlebot gets", { robotsFor: [/Googlebot/, "User-agent: *\nDisallow: /\n"] }, ["--path", "/a"], 1, /as Googlebot: its robots.txt blocks it from 3 addresses that the plain copy allows/],
+    ["catches a page hidden from Googlebot alone", { hidesFrom: /Googlebot/ }, ["--path", "/a"], 1, /\/a as Googlebot: noindex in the X-Robots-Tag header/],
+    ["sends a crawler's name to no other address", { twin: [301, ""] }, ["--path", "/a", "--also", "TWIN"], 0, /live ok/],
     ["catches a retired URL with no redirect", { moves: { "/old": "/b" }, forgot: true }, ["--moved", "FILE"], 1, /old: answered 404, wanted one 301/],
   ];
+  const visits = [];
   await Promise.all(cases.map(([name, site, args, code, pattern]) => t.test(name, async (t) => {
     const server = createServer((request, response) => {
-      const origin = `http://${request.headers.host}`;
+      const origin = `http://${request.headers.host}`, caller = request.headers["user-agent"];
+      visits.push([request.headers.host, caller]);
+      if (site.refuses?.test(caller)) { response.writeHead(403); return response.end("blocked"); }
+      if (site.hidesFrom?.test(caller)) response.setHeader("x-robots-tag", "noindex");
       if (site.twin && request.headers.host.startsWith("localhost")) { response.writeHead(site.twin[0], { location: `http://127.0.0.1:${server.address().port}${site.twin[1] || request.url}` }); return response.end(); }
       const target = site.forgot ? undefined : site.moves?.[request.url]?.match(/\/\S+$/)?.[0];
       if (target) { response.writeHead(301, { location: target }); return response.end(); }
       if (!site.bare) for (const name of ["content-security-policy", "x-content-type-options", "referrer-policy", "permissions-policy"]) response.setHeader(name, "x");
-      if (request.url === "/robots.txt") return response.end(`${site.robots ?? "User-agent: *\nAllow: /\n"}\nSitemap: ${origin}/sitemap.xml\n`);
+      if (request.url === "/robots.txt") return response.end(`${(site.robotsFor?.[0].test(caller) && site.robotsFor[1]) || (site.robots ?? "User-agent: *\nAllow: /\n")}\nSitemap: ${origin}/sitemap.xml\n`);
       if (request.url === "/sitemap.xml") return response.end(`<urlset>${site.empty ? "" : (site.sitemap?.(origin) ?? [`${origin}/a`, `${origin}/b`]).map((url) => `<url><loc>${url}</loc></url>`).join("")}</urlset>`);
       if (site.files?.[request.url]) { const [type, text] = site.files[request.url]; response.setHeader("content-type", type); return response.end(text); }
       if (!["/a", "/b", "/hidden"].includes(request.url)) { response.statusCode = site.missing ?? 404; return response.end("none"); }
@@ -104,4 +117,8 @@ test("verify-live", async (t) => {
     assert.equal(result.code, code, result.out);
     assert.match(result.out, pattern);
   })));
+  const plain = (caller) => caller.includes("site-verify/1.0");
+  assert.ok(visits.some(([host, caller]) => host.startsWith("127.0.0.1") && !plain(caller)));
+  assert.ok(visits.some(([host]) => host.startsWith("localhost")));
+  assert.deepEqual(visits.filter(([host, caller]) => host.startsWith("localhost") && !plain(caller)), []);
 });

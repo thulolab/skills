@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { BING_TRAINING, mayFetch, robotsGroups, TRAINING, WELCOME } from "./live/crawlers.mjs";
+import { agentOf, BING_TRAINING, mayFetch, robotsGroups, SEARCH, sendsRequests, TRAINING, WELCOME } from "./live/crawlers.mjs";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -13,13 +13,14 @@ const { values, positionals } = parseArgs({
     every: { type: "string", default: "15" },
     blocked: { type: "string", multiple: true, default: [] },
     training: { type: "string" },
+    "edge-read": { type: "string", multiple: true, default: [] },
     also: { type: "string", multiple: true, default: [] },
     moved: { type: "string" },
   },
 });
 
 if (!positionals[0]) {
-  console.error("usage: verify-live.mjs https://site [--path /changed]... [--expect '/changed=new sentence']... [--file /llms.txt]... [--every 15] [--blocked GPTBot]... [--training declined] [--also https://other-address]... [--moved seo/retired-urls.json] [--crawl-only]");
+  console.error("usage: verify-live.mjs https://site [--path /changed]... [--expect '/changed=new sentence']... [--file /llms.txt]... [--every 15] [--blocked GPTBot]... [--training declined] [--edge-read Googlebot]... [--also https://other-address]... [--moved seo/retired-urls.json] [--crawl-only]");
   process.exit(2);
 }
 
@@ -48,12 +49,16 @@ if (values.training && values.training !== "declined") refuse(`--training ${valu
 const properName = (name) => [...WELCOME, ...TRAINING].find((known) => known.toLowerCase() === name.toLowerCase()) ?? name;
 const unwelcome = [...new Set([...values.blocked.map(properName), ...(values.training ? TRAINING : [])])];
 const welcome = WELCOME.filter((name) => !unwelcome.includes(name));
+const callers = welcome.filter(sendsRequests);
+const edgeRead = values["edge-read"].map(properName);
+for (const name of edgeRead) if (!callers.includes(name)) refuse(`--edge-read ${name} is not a crawler this run asks as: ${callers.join(", ")}`);
 const problems = [];
 const fail = (where, message) => problems.push(`${where}: ${message}`);
 
-const get = async (url) => {
+const get = async (url, name) => {
+  if (name && new URL(url).origin !== site) throw new Error(`${url} is not on ${site}, so no request carries the name ${name}`);
   try {
-    const response = await fetch(url, { redirect: "manual", headers: { "user-agent": agent }, signal: AbortSignal.timeout(20000) });
+    const response = await fetch(url, { redirect: "manual", headers: { "user-agent": name ? agentOf(name) : agent }, signal: AbortSignal.timeout(20000) });
     return { status: response.status, headers: response.headers, body: await response.text() };
   } catch (error) {
     return { status: 0, headers: new Headers(), body: "", error: error.cause?.code ?? error.name };
@@ -115,8 +120,16 @@ const inspect = (url, { status, headers, body, error }) => {
   return found;
 };
 
+const seen = new Map();
 const checkPage = async (url) => {
-  for (const problem of inspect(url, await get(url))) fail(url, problem);
+  const answer = await get(url);
+  seen.set(url, { status: answer.status, problems: inspect(url, answer) });
+  for (const problem of seen.get(url).problems) fail(url, problem);
+};
+
+const each = async (list, work) => {
+  const queue = [...list];
+  await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await work(queue.shift()); }));
 };
 
 const readSitemap = async (url, depth = 0) => {
@@ -146,8 +159,7 @@ const sample = own.filter((_, index) => index % Number(values.every) === 0);
 const pages = [...new Set([...changed, ...sample, ...files])];
 if (!sample.length) fail("sitemap", "0 pages to check in the sitemap sample, so nothing was verified");
 
-const queue = [...pages];
-await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await checkPage(queue.shift()); }));
+await each(pages, checkPage);
 
 const notes = [];
 if (robots.status === 200) {
@@ -166,6 +178,30 @@ if (robots.status === 200) {
     if (mayFetch(groups, BING_TRAINING, `${site}/`)) notes.push(`Bing's training token ${BING_TRAINING} is not refused, so nothing here shows that Bing leaves these pages out of training`);
   }
 }
+
+const askAs = async (name) => {
+  const robotsUrl = `${site}/robots.txt`, asked = [], refused = [];
+  const rules = robotsGroups(robots.body);
+  for (const url of [robotsUrl, ...(SEARCH.includes(name) && changed.length ? changed : pages.slice(0, 1))]) {
+    const plain = url === robotsUrl ? { status: robots.status } : seen.get(url);
+    if (plain.status !== 200) continue;
+    const answer = await get(url, name);
+    asked.push(url);
+    if (answer.status !== 200) refused.push([url, answer.status || `nothing (${answer.error})`]);
+    else if (url === robotsUrl) {
+      const own = robotsGroups(answer.body), closed = [`${site}/`, ...pages].filter((page) => mayFetch(rules, name, page) && !mayFetch(own, name, page));
+      if (closed.length) fail(`as ${name}`, `its robots.txt blocks it from ${closed.length} addresses that the plain copy allows, first ${closed[0]}`);
+    } else for (const problem of inspect(url, answer).filter((entry) => !plain.problems.includes(entry))) fail(`${url} as ${name}`, problem);
+  }
+  if (!refused.length) return asked.length;
+  const what = `answered ${[...new Set(refused.map(([, status]) => status))].join(" and ")} for ${refused.length} of ${asked.length} addresses, first ${refused[0][0]}, and 200 to the plain request`;
+  if (edgeRead.includes(name)) notes.push(`as ${name}: ${what}. That its real requests get in was declared by you with --edge-read and not checked here`);
+  else fail(`as ${name}`, `${what}. The edge refuses this crawler, or only strangers who use its name. Read its verified requests in the CDN's security log or run a live test in the search engine's URL inspection. Pass --edge-read ${name} only after you saw it get in`);
+  return asked.length;
+};
+const askedAs = [];
+await each(callers, async (name) => askedAs.push(await askAs(name)));
+notes.push(`asked ${askedAs.reduce((sum, count) => sum + count, 0)} times under ${callers.length} crawler names. A request that carries Googlebot's name from this machine is not proof of what the real Googlebot gets, because an edge checks the real one by its address`);
 
 const permanent = [301, 308];
 const oneStep = async (from, to) => {
@@ -206,21 +242,18 @@ const moves = retired.flatMap(([from, value]) => {
   else return [[from, to]];
   return [];
 });
-await Promise.all(Array.from({ length: 4 }, async () => {
-  while (moves.length) {
-    const [from, to] = moves.shift();
-    const old = new URL(from, site).href;
-    if (!to) {
-      const { status } = await get(old);
-      if (![404, 410].includes(status)) fail(old, `is retired and answered ${status || "nothing"}, wanted 404 or 410`);
-      continue;
-    }
-    const target = new URL(to, site).href;
-    await oneStep(old, target);
-    const { status } = await get(target);
-    if (status !== 200) fail(old, `was moved to ${target}, which answers ${status || "nothing"}`);
+await each(moves, async ([from, to]) => {
+  const old = new URL(from, site).href;
+  if (!to) {
+    const { status } = await get(old);
+    if (![404, 410].includes(status)) fail(old, `is retired and answered ${status || "nothing"}, wanted 404 or 410`);
+    return;
   }
-}));
+  const target = new URL(to, site).href;
+  await oneStep(old, target);
+  const { status } = await get(target);
+  if (status !== 200) fail(old, `was moved to ${target}, which answers ${status || "nothing"}`);
+});
 
 const invented = await get(`${site}/verify-live-no-such-page-${Date.now()}`);
 if (invented.status !== 404) fail("404", `an invented path answered ${invented.status}, wanted 404`);
@@ -231,4 +264,4 @@ if (problems.length) {
   console.error(`\n${problems.length} problem(s) on ${pages.length} pages of ${unique.length} in the sitemap`);
   process.exit(1);
 }
-console.log(`${values["crawl-only"] ? "crawl only, " : ""}live ok: ${changed.length} changed and ${pages.filter((url) => !changed.includes(url) && !files.includes(url)).length} sampled pages of ${unique.length} in the sitemap, ${expected.length} new sentences found, ${files.length} files, ${new Set(others).size} other addresses, ${retired.length} retired URLs`);
+console.log(`${values["crawl-only"] ? "crawl only, " : ""}live ok: ${changed.length} changed and ${pages.filter((url) => !changed.includes(url) && !files.includes(url)).length} sampled pages of ${unique.length} in the sitemap, ${expected.length} new sentences found, ${files.length} files, ${new Set(others).size} other addresses, ${retired.length} retired URLs, edge UNKNOWN`);
