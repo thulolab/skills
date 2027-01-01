@@ -4,7 +4,7 @@
     "file": "specifications/page-groups/State.dfy",
     "find": "s.entries + Candidates(s, q)",
     "replace": "Candidates(s, q)",
-    "caughtBy": "PopulationGrows"
+    "caughtBy": "SafeWrite"
   },
   {
     "id": "approval-without-a-limit",
