@@ -42,6 +42,16 @@ test("a run leaves a certified report and history, and an edit to either is foun
   assert.equal(s.go("schedule").status, 0);
 });
 
+test("a report that names the address of another site is refused", () => {
+  const s = site();
+  assert.equal(s.go("run").status, 0);
+  const report = bundle(s);
+  edit(join(report, "report.json"), (r) => { r.origin = "https://elsewhere.example"; });
+  const broken = certify("check", "--bundle", report);
+  assert.equal(broken.status, 2);
+  assert.match(broken.stderr, /another address than the site of the run/);
+});
+
 test("a refused report is neither printed nor stored, and the run exits 1", () => {
   const s = site();
   assert.equal(s.go("run").status, 0);

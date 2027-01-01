@@ -9,7 +9,7 @@
   "policyDigest": "2d5dd11a08167006328b30f4542ab4aba41c1b26a4037befdd79478921f9ccac",
   "checker": {
     "version": "1.1.0",
-    "digest": "7a8de660f3aa31faa1cd076cee8836fb19b6401ea1bb63ed336c1ac4d556e980",
+    "digest": "b127b38aa494f34ff05aadef12744377d606d57ad9a037fffa1389546cbb5c3d",
     "files": {
       "assurance/bundles.mjs": "eb0be0ebc194394518fa7c7731e818f96b590fbc2f876bc066031de0a45f2207",
       "assurance/index_loss.py": "e27d333690fb3c4cf7d8b5eabf339eec253e8d888bbeaf0a3938a506ba31332c",
@@ -33,7 +33,7 @@
       "assurance/kernel/scorecard/module_.py": "75a2a2a49a7d988faae35903ed27b28673a1690783e1eeb9cce7952371099369",
       "assurance/kinds.mjs": "f9bd33f84d4360a7d5baa6035ccb0a673b2478828b4897dac1ffbe68d6a1d088",
       "assurance/reading.py": "1fea2779b5b1d74662f24c6a8d82774ae8a35e71224eb6f01f9d3bd77e85cf5c",
-      "assurance/scorecard.py": "002940e86267e31bd0991f8fab5750a411cc78cee61972320f0158318539a718",
+      "assurance/scorecard.py": "7db12544e3642577b02520461a6cc8ff739d3bbcd9cb9e793f591f289a8c4a2a",
       "assurance/scorecard_sources.py": "8b03ea024ca0aece52995b664c0ab95a186f33f6f008a342dee773f7c4d37346",
       "assurance/scorecard_values.py": "e06a7af6501fda13208698a8ec072c5202ec3ce7569f3a6dbb334cee43ab9e72",
       "assurance/scorecard_watch.py": "159e0b4e5d0a211fe646b233850d48d403ee47f7258a1f9994f77cbfa1fe0144",

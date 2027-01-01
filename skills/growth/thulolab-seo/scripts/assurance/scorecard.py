@@ -258,6 +258,7 @@ def main():
         for key in ("run", "clock", "policy"):
             need(run[key] == report[key], f"the report and the run name another {key}")
         need(run["run"] == args.name and run["config"]["site"] == report["site"] == args.site, "the report belongs to another run or site")
+        need(report["origin"] == run["config"]["origins"][0], "the report names another address than the site of the run")
         need(near(run["clock"], args.as_of), "the as-of date is not the day of the run")
         claim = board(run, report)
     except (Malformed, *UNREADABLE, EOFError, zlib.error) as error:
