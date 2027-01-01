@@ -320,5 +320,19 @@
     "find": "\n      && r.pages[page.via].depth < page.depth",
     "replace": "",
     "caughtBy": "PUB09_EveryPublicPageIsReachedThroughPublicPages"
+  },
+  {
+    "id": "translation-with-another-list",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "r.pages[at].alternates == page.alternates",
+    "replace": "Names(r.pages[at].alternates, page.code, page.url)",
+    "caughtBy": "PUB05_TranslationsNameEachOther"
+  },
+  {
+    "id": "retired-address-still-has-a-file",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": " && m.from !in r.assets",
+    "replace": "",
+    "caughtBy": "PUB06_ARetiredAddressTakesOneStep"
   }
 ]

@@ -129,7 +129,7 @@ module PublicProperties {
 
   lemma PUB05_TranslationsNameEachOther(p: Policy, r: Release, i: int, k: int)
     requires Acceptable(p, r) && 0 <= i < |r.pages| && !r.pages[i].hidden && 0 <= k < |r.pages[i].alternates|
-    ensures exists j :: 0 <= j < |r.pages| && !r.pages[j].hidden && r.pages[j].url == r.pages[i].alternates[k].target && Names(r.pages[j].alternates, r.pages[i].code, r.pages[i].url)
+    ensures exists j :: 0 <= j < |r.pages| && !r.pages[j].hidden && r.pages[j].url == r.pages[i].alternates[k].target && Names(r.pages[j].alternates, r.pages[i].code, r.pages[i].url) && r.pages[j].alternates == r.pages[i].alternates
     ensures forall m :: 0 <= m < k ==> r.pages[i].alternates[m].code != r.pages[i].alternates[k].code
   {
     Item(AlternatesSound, p, r, i);
@@ -178,7 +178,7 @@ module PublicProperties {
 
   lemma PUB06_ARetiredAddressTakesOneStep(p: Policy, r: Release, i: int)
     requires Acceptable(p, r) && 0 <= i < |p.moves| && p.moves[i].end.Moved?
-    ensures p.moves[i].from !in Built(r)
+    ensures p.moves[i].from !in Built(r) + r.assets
     ensures p.moves[i].end.to in Public(r) + r.assets
     ensures forall j :: 0 <= j < |p.moves| ==> p.moves[j].from != p.moves[i].end.to
   {
