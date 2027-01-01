@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { BING_TRAINING, mayFetch, robotsGroups, TRAINING, WELCOME } from "./live/crawlers.mjs";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -11,13 +12,14 @@ const { values, positionals } = parseArgs({
     file: { type: "string", multiple: true, default: [] },
     every: { type: "string", default: "15" },
     blocked: { type: "string", multiple: true, default: [] },
+    training: { type: "string" },
     also: { type: "string", multiple: true, default: [] },
     moved: { type: "string" },
   },
 });
 
 if (!positionals[0]) {
-  console.error("usage: verify-live.mjs https://site [--path /changed]... [--expect '/changed=new sentence']... [--file /llms.txt]... [--every 15] [--blocked GPTBot]... [--also https://other-address]... [--moved seo/retired-urls.json] [--crawl-only]");
+  console.error("usage: verify-live.mjs https://site [--path /changed]... [--expect '/changed=new sentence']... [--file /llms.txt]... [--every 15] [--blocked GPTBot]... [--training declined] [--also https://other-address]... [--moved seo/retired-urls.json] [--crawl-only]");
   process.exit(2);
 }
 
@@ -42,7 +44,10 @@ const files = [...new Set(values.file.map((path) => onSite(path, "--file")))];
 const changed = [...new Set([...values.path.map((path) => onSite(path, "--path")), ...expected.map((entry) => entry.url)])].filter((url) => !files.includes(url));
 if (!changed.length && !files.length && !values["crawl-only"]) refuse("this run names no changed page, so it says nothing about a deploy. Name each one with --expect or --path, or pass --crawl-only for a crawl of the sitemap");
 const agent = "Mozilla/5.0 (compatible; site-verify/1.0)";
-const bots = ["Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot", "CCBot"];
+if (values.training && values.training !== "declined") refuse(`--training ${values.training} must be declined, or left out when training crawlers are welcome`);
+const properName = (name) => [...WELCOME, ...TRAINING].find((known) => known.toLowerCase() === name.toLowerCase()) ?? name;
+const unwelcome = [...new Set([...values.blocked.map(properName), ...(values.training ? TRAINING : [])])];
+const welcome = WELCOME.filter((name) => !unwelcome.includes(name));
 const problems = [];
 const fail = (where, message) => problems.push(`${where}: ${message}`);
 
@@ -66,35 +71,6 @@ const visibleText = (html) =>
 
 const attribute = (tag, name) => decode(tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"))?.slice(1).find((v) => v !== undefined) ?? "");
 const tags = (html, name) => html.match(new RegExp(`<${name}\\b[^>]*>`, "gi")) ?? [];
-
-const robotsGroups = (text) => {
-  const groups = [];
-  let current = null;
-  let readingAgents = false;
-  for (const raw of text.split("\n")) {
-    const line = raw.replace(/#.*/, "").trim();
-    const at = line.indexOf(":");
-    if (at < 0) continue;
-    const key = line.slice(0, at).trim().toLowerCase();
-    const value = line.slice(at + 1).trim();
-    if (key === "user-agent") {
-      if (!readingAgents) groups.push((current = { agents: [], rules: [] }));
-      current.agents.push(value.toLowerCase());
-      readingAgents = true;
-    } else if (key === "allow" || key === "disallow") {
-      readingAgents = false;
-      if (current && value) current.rules.push({ allow: key === "allow", value });
-    }
-  }
-  return groups;
-};
-
-const mayFetchHome = (groups, bot) => {
-  const named = groups.filter((group) => group.agents.includes(bot.toLowerCase()));
-  const chosen = named.length ? named : groups.filter((group) => group.agents.includes("*"));
-  const matching = chosen.flatMap((group) => group.rules).filter((rule) => rule.value === "/" || rule.value === "/*" || rule.value === "/$");
-  return !matching.some((rule) => !rule.allow) || matching.some((rule) => rule.allow);
-};
 
 const inspect = (url, { status, headers, body, error }) => {
   if (!status) return [`no answer (${error})`];
@@ -155,8 +131,6 @@ const robots = await get(`${site}/robots.txt`);
 let sitemaps = [];
 if (robots.status !== 200) fail("robots.txt", `answered ${robots.status}, wanted 200`);
 else {
-  const groups = robotsGroups(robots.body);
-  for (const bot of bots) if (!values.blocked.includes(bot) && !mayFetchHome(groups, bot)) fail("robots.txt", `blocks ${bot}. When that is the owner's policy, pass --blocked ${bot}`);
   sitemaps = [...robots.body.matchAll(/^\s*sitemap:\s*(\S+)/gim)].map((match) => match[1]);
   if (!sitemaps.length) fail("robots.txt", "names no sitemap");
 }
@@ -174,6 +148,24 @@ if (!sample.length) fail("sitemap", "0 pages to check in the sitemap sample, so 
 
 const queue = [...pages];
 await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await checkPage(queue.shift()); }));
+
+const notes = [];
+if (robots.status === 200) {
+  const groups = robotsGroups(robots.body), addresses = [...new Set([`${site}/`, ...pages])];
+  const count = (list) => `${list.length} of ${addresses.length} checked addresses, first ${list[0]}`;
+  for (const name of welcome) {
+    const closed = addresses.filter((url) => !mayFetch(groups, name, url));
+    if (closed.length) fail("robots.txt", `blocks ${name} from ${count(closed)}. When the owner refuses it everywhere, pass --blocked ${name}${TRAINING.includes(name) ? " or --training declined" : ""}`);
+  }
+  for (const name of unwelcome) {
+    const open = addresses.filter((url) => mayFetch(groups, name, url));
+    if (open.length) fail("robots.txt", `${name} may fetch ${count(open)}, and the owner's policy given to this run refuses it`);
+  }
+  if (values.training) {
+    notes.push(`${TRAINING.filter((name) => !mayFetch(groups, name, `${site}/`)).length} training crawlers refused in robots.txt`);
+    if (mayFetch(groups, BING_TRAINING, `${site}/`)) notes.push(`Bing's training token ${BING_TRAINING} is not refused, so nothing here shows that Bing leaves these pages out of training`);
+  }
+}
 
 const permanent = [301, 308];
 const oneStep = async (from, to) => {
@@ -233,6 +225,7 @@ await Promise.all(Array.from({ length: 4 }, async () => {
 const invented = await get(`${site}/verify-live-no-such-page-${Date.now()}`);
 if (invented.status !== 404) fail("404", `an invented path answered ${invented.status}, wanted 404`);
 
+for (const note of notes) console.log(note);
 if (problems.length) {
   console.error(problems.join("\n"));
   console.error(`\n${problems.length} problem(s) on ${pages.length} pages of ${unique.length} in the sitemap`);

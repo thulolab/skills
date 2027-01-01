@@ -19,6 +19,8 @@ const temp = (t) => {
   return dir;
 };
 
+const managed = `User-agent: *\nContent-Signal: search=yes,ai-train=no\nAllow: /\n${["Amazonbot", "Applebot-Extended", "Bytespider", "CCBot", "ClaudeBot", "Google-Extended", "GPTBot", "meta-externalagent"].map((name) => `\nUser-agent: ${name}\nDisallow: /\n`).join("")}`;
+
 test("verify-live", async (t) => {
   const cases = [
     ["accepts a sound site", {}, [], 0, /live ok: 0 changed and 2 sampled/],
@@ -67,6 +69,15 @@ test("verify-live", async (t) => {
     ["catches a record of retired URLs that is a list", { moves: ["/old"] }, ["--moved", "FILE"], 1, /must be one object/],
     ["refuses a run that names no changed page", {}, ["PLAIN"], 2, /names no changed page[\s\S]*--crawl-only/],
     ["counts the pages that had no new sentence", {}, ["--path", "/a", "--expect", "/b=Fresh words"], 0, /2 changed[\s\S]*1 new sentences found/],
+    ["catches Googlebot blocked from the changed page alone", { robots: "User-agent: Googlebot\nDisallow: /a\n\nUser-agent: *\nAllow: /\n" }, ["--path", "/a"], 1, /blocks Googlebot from 1 of 3 checked addresses, first \S+\/a\./],
+    ["catches a page blocked by a pattern", { robots: "User-agent: *\nDisallow: /*a$\n" }, ["--path", "/a"], 1, /blocks Googlebot from 1 of 3/],
+    ["accepts a page that a longer rule opens", { robots: "User-agent: *\nDisallow: /\nAllow: /$\nAllow: /a\nAllow: /b\n" }, ["--path", "/a"], 0, /live ok/],
+    ["catches a crawler that the owner blocks and robots.txt lets in", {}, ["--blocked", "GPTBot"], 1, /GPTBot may fetch 3 of 3 checked addresses/],
+    ["accepts search kept and training declined", { robots: managed }, ["--training", "declined"], 0, /8 training crawlers refused in robots.txt[\s\S]*Bing[\s\S]*not refused[\s\S]*live ok/],
+    ["accepts Bing's training token", { robots: `${managed}\nUser-agent: __usage_ai-training\nDisallow: /\n` }, ["--training", "declined"], 0, /8 training crawlers refused in robots.txt\n/],
+    ["catches training declined in words only", {}, ["--training", "declined"], 1, /Google-Extended may fetch/],
+    ["catches Googlebot refused in place of Google-Extended", { robots: managed.replace("User-agent: Google-Extended", "User-agent: Googlebot") }, ["--training", "declined"], 1, /blocks Googlebot[\s\S]*Google-Extended may fetch/],
+    ["refuses a training choice it does not know", {}, ["--training", "no"], 2, /--training no must be declined/],
     ["catches a retired URL with no redirect", { moves: { "/old": "/b" }, forgot: true }, ["--moved", "FILE"], 1, /old: answered 404, wanted one 301/],
   ];
   await Promise.all(cases.map(([name, site, args, code, pattern]) => t.test(name, async (t) => {
