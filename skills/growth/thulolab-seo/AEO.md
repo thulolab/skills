@@ -114,7 +114,7 @@ Done when every lost buyer prompt maps to a fix or to a stated reason for leavin
 
 ## Re-ask
 
-Two to four weeks after a fix ships, and right after each App Store launch, ask the same prompts the same way into a new dated folder. Keep the earlier results untouched. Write before and after into the fix file and `report.md`, retrieved first. Claim a gain only when the re-ask shows it, and name the sample size.
+Count from the day the page or listing is live. Ask again 14 to 28 days later, and right after each App Store launch: the same prompts, the same way, into a new dated folder. This is the one rule for every re-ask, of a fix or of a new page. Keep the earlier results untouched. Write before and after into the fix file and `report.md`, retrieved first. Claim a gain only when the re-ask shows it, and name the sample size.
 
 Between runs, watch:
 - A GA4 channel group "AI assistants", placed above Referral, with source matching `chatgpt\.com|chat\.openai\.com|perplexity\.ai|gemini\.google\.com|copilot\.microsoft\.com|claude\.ai|openai`.

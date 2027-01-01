@@ -49,7 +49,7 @@ Nobody can mark a page for that box. Google [stopped showing FAQ markup on 7 May
 3. The same answer stands for near copies of the question. Never build a page, or a second answer, for a variation: Google counts that as spam.
 4. Skip with a reason what belongs to another page.
 
-Check that nothing shuts you out: no `nosnippet`, `max-snippet:-1`, and the [Search generative AI control](https://developers.google.com/search/docs/fundamentals/gen-ai-controls) in the Search Console settings does not exclude the site (read 1 January 2027). Four weeks after the page is live, open the question again and note who is named.
+Check that nothing shuts you out: no `nosnippet`, `max-snippet:-1`, and the [Search generative AI control](https://developers.google.com/search/docs/fundamentals/gen-ai-controls) in the Search Console settings does not exclude the site (read 1 January 2027). On the [re-ask date](AEO.md#re-ask), open the question again and note who is named.
 
 ### Back it with what happened
 
