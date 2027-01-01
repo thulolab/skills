@@ -9,7 +9,7 @@ export const RELATIONS = {
 const QUALIFIERS = ["nofollow", "sponsored", "ugc"];
 const INVENTED = ["dofollow", "follow"];
 const KINDS = ["story", "study", "figures"];
-const VAGUE = /^(?:here|click here|this|this (?:page|site|link|article|study|report|post)|(?:the )?(?:link|source|article|study|report|website)|read more|learn more|more|https?:.*)$/i;
+const VAGUE = /^(?:here|click here|this|(?:(?:an?|the|this|that|one) )?(?:page|site|website|link|source|article|study|survey|report|post)|read more|learn more|more|https?:.*)$/i;
 const said = (value, least) => typeof value === "string" && value.trim().length >= least;
 
 const source = (link) => String(link).split("#")[0];

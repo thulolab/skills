@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { caught, run, swap } from "./article-fixture.mjs";
+import { vagueLinks } from "../../skills/growth/thulolab-seo/scripts/article-evidence.mjs";
 
 const diary = "https://diary.example/basil";
 const trial = "https://trial.example/basil?year=2019&page=2";
@@ -57,6 +58,12 @@ test("a source may be one part of a page, and two parts of a page are one source
   caught(moved({ links: [{ link: trial, relation: "paid" }] }), /is evidence and paid/);
   assert.equal(run(swap("[soil](/soil/)", "[soil](/soil/#size)")).code, 0);
   caught(swap("[soil](/soil/)", "[soil](#size)"), /links: 3 pages of the site linked/);
+});
+
+test("link words that only say what kind of thing it is are refused", () => {
+  caught(backed({ text: (one) => one.replace("[bright sill trial]", "[a study]") }), /links: "a study" does not say what/);
+  for (const words of ["A study", "an article", "one report", "that page", "the survey"]) assert.equal(vagueLinks(`See [${words}](https://trial.example/).`).length, 1, words);
+  for (const words of ["a study of 40 pots", "the Wageningen report", "one article by Ruth Stout"]) assert.equal(vagueLinks(`See [${words}](https://trial.example/).`).length, 0, words);
 });
 
 test("a source far from the words it supports is refused", () => {
