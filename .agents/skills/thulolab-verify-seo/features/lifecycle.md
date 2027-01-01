@@ -13,10 +13,14 @@ Start a record and move each rung as [LIFECYCLE.md](../../../../skills/growth/th
 
 ## Driving it with verify.py
 
-Run the helper. In the log, `seo-lifecycle-journey.test.mjs` takes one page from its first draft to the index job with a small site, a Git repository and a local server, then changes the text. `seo-lifecycle.test.mjs` plants one fault for each way a rung can be claimed too early.
+Run `verify.py lifecycle`. It needs Chrome and the site packages, and runs `bun run verify` three times. The about page of the built site climbs from a staged edit to the index job: the staged check, the whole verify command, pictures, the owner's yes, a local host that serves the build and the record of `indexnow.ts`. The planted faults are a start without a prompt or a reason, a check with nothing staged, a release without the owner's yes, a host with the older text, a submission nobody made, a page called indexed on its first day, and words changed after the certificate.
+
+It ends with words that were settled too early: the tool refuses a build nobody committed, they are committed, and `settled` has to pass, because the refusal says so.
+
+`seo-lifecycle.test.mjs` plants one fault for each way a rung can be claimed too early. `seo-lifecycle-journey.test.mjs` runs the same climb with a made-up verify command and no site packages. CI runs it.
 
 ## Gotchas
 
-The journey makes real pictures only when Chrome is installed. Without it the record of the pictures is made up, and the log says so.
+Indexed needs a crawl at least 7 days after the release, and answered a re-ask after 14. Both rest on real days, so no run on one day can reach them. The journey checks that they stay open, and `seo-lifecycle.test.mjs` covers them with invented dates.
 
-The host, the index job and Google are played by the test. A pass says nothing about a live site.
+The host, the index job and Google are played. A pass says nothing about a live site.

@@ -10,7 +10,7 @@ Freeze the brief before giving the editor the article. Run the record command in
 
 ## Driving it with verify.py
 
-Run the helper. Read "a complete record says who judged it and what nobody checked", "no run over readings calls the article verified", "an independent editor can hold a well written page", "the editor cannot replace the brief" and "an editorial hold outweighs a high score". The CLI must print the revision on success and reject an editor who scored an earlier version, empty or duplicated questions, missing verdicts and holds with exit 1.
+Run `verify.py editor`. Read "a complete record says who judged it and what nobody checked", "no run over readings calls the article verified", "an independent editor can hold a well written page", "the editor cannot replace the brief" and "an editorial hold outweighs a high score". The CLI must print the revision on success and reject an editor who scored an earlier version, empty or duplicated questions, missing verdicts and holds with exit 1.
 
 Check "adequate scores" for the 90-point minimum, which comes with a floor of 3 in each dimension, evidence by dimension and the two walkthroughs. Check "claims and planted" for incomplete citations and unsupported headings.
 

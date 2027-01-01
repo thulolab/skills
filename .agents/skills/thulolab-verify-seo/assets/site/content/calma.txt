@@ -1,0 +1,22 @@
+---
+title: Como mantener la calma en una sala
+h1: Como mantener la calma en una sala
+lede: Una sala sigue tranquila cuando todos conocen tres cosas antes de sentarse.
+description: Tres costumbres que mantienen tranquila una sala de lectura compartida, con las palabras para recordarlas.
+path: /es/calma/
+lang: es
+published: PAST
+updated: PAST
+updated_text: PAST
+alternates: en=/calm/ es=/es/calma/
+---
+
+Diga en la puerta para que sirve la sala. Un cartel corto lo hace mejor que una persona que lo repite todo el dia.
+
+## Lleve el ruido afuera
+
+Ponga la tetera, la impresora y los abrigos en el pasillo. A nadie le molesta caminar, y el ruido se va con ellos.
+
+## Cierre siempre a la misma hora
+
+Apague las luces del fondo diez minutos antes. Quien lee termina su pagina y nadie tiene que pedirle que salga. La [primera pagina](/es/) dice las horas.

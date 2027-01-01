@@ -15,9 +15,9 @@ Run `check-article.mjs article.md --ask` and give the output to someone new in a
 
 ## Driving it with verify.py
 
-Run the helper. The log holds three public runs of one page: "accepted" ends with exit 0, "planted" claims help that is not on the page, and "unanswered" gives an answer the page does not hold. The last two end with exit 1 and name `person:`. `question.txt` in the proof folder is what a reader would get for the short workshop draft, which has no qualifying parts. The three record runs use the basil fixture.
+Run `verify.py person`. The log holds three public runs of one page: one that passes, one that claims help the page does not hold, and one with an answer that is not on it. The last two end with exit 1 and name `person:`. `question.txt` in the proof folder is what a reader would get for the short workshop draft, which has no qualifying parts. The three record runs use the basil fixture.
 
-Then check these tests in the log: "each part shows the reader's own life", "a part without a quotation gives the reader something to use" on the basil fixture, "a page answers what the reader came for", and "the question names every part". Between them they plant a story with no help, facts with no use, "nothing" as the result, two open decisions, an undecided sentence that is not on the page, a quotation that is too short, a missing file, the writer as reader and another revision.
+Then check these tests in the log: "each part shows the reader's own life", "a part without a quotation gives the reader something to use" on the basil fixture, "a page answers what the reader came for", and "the question names every part". Between them they plant a story with no help, facts with no use, "nothing" as the result, two open decisions, a missing file, the writer as reader and another revision. "a sentence the reader could not decide after stands on the page" and "words that stand on the page and are too short are refused for their length" plant the other two.
 
 ## Gotchas
 

@@ -14,7 +14,7 @@ Fill `evidence` and `outside` (reserve `links` for internal destinations) in `re
 
 ## Driving it with verify.py
 
-Run the helper. In the log, `article-evidence.test.mjs` drives the public command with an accepted page and planted faults, and `prove.mjs` of `thulolab-article-sources` ends with "Proved.".
+Run `verify.py sources`. The page it accepts has an `evidence.none` reason and no outside link. It refuses a record without `evidence` and a claim marked `unsure`. In the log, `article-evidence.test.mjs` drives the public command with an accepted page and planted faults, and `prove.mjs` of `thulolab-article-sources` ends with "Proved.". `check-quotes.test.mjs` covers the command that compares each quotation with its saved source.
 
 Check `article-told.test.mjs` for the one-sentence mention, incomplete account and two names in one paragraph, names of two letters included. Each array entry needs `named`, `standing` and three distinct excerpts spanning at least 45 words in the source section. For a story use `start/turn/after`. For a study or figures use `did/found/short`, including a digit in `did`. At 1,500 words the array needs three entries, each with a link of its own. These tests call the rule directly and not through the command. A justified `evidence.none` skips this narrative check.
 

@@ -95,6 +95,17 @@ jobs:
         with:
           node-version: ^22.18
       - run: node --test scripts/tests/seo-installed-checker.test.mjs
+  seo-journeys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ^22.18
+      - run: node --test scripts/tests/seo-verification-harness.test.mjs
   seo-migration:
     runs-on: ubuntu-latest
     timeout-minutes: 10

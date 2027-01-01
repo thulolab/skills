@@ -1,0 +1,34 @@
+{
+  "origin": "https://example.test",
+  "name": "example",
+  "languages": {
+    "en": "en",
+    "es": "es-419"
+  },
+  "knownRoutes": [
+    "/",
+    "/es/",
+    "/about/"
+  ],
+  "workerPaths": [],
+  "homeTypes": {
+    "/": [
+      "Organization",
+      "WebSite"
+    ],
+    "/es/": [
+      "Organization",
+      "WebSite"
+    ]
+  },
+  "analytics": {},
+  "noindexPages": {
+    "/thanks/": "the page after a sign-up has nothing to rank for"
+  },
+  "shortPages": [
+    "/",
+    "/es/",
+    "/about/",
+    "/thanks/"
+  ]
+}

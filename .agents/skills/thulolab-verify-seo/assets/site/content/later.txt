@@ -1,0 +1,21 @@
+---
+title: A lamp for every chair in the room
+h1: A lamp for every chair in the room
+lede: One lamp for each chair costs less than one bright light for everyone, and readers stay longer.
+description: Why one lamp for each chair works better than one bright light, what it costs and where to put the switch.
+path: /later/
+lang: en
+published: HELD
+updated: HELD
+updated_text: HELD
+---
+
+Count the chairs that people really use. Buy that many lamps and no more.
+
+## Put the switch where the hand is
+
+A switch on the cord is found in the dark. A switch on the wall is used once, by the first person who comes in.
+
+## Choose a warm bulb
+
+A cold bulb keeps people awake and makes the page look blue. Read [how to keep a room calm](/calm/) for the other habits, and see [who runs this site](/about/).

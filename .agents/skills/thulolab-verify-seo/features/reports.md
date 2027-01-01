@@ -13,7 +13,9 @@ Certify the sources, write `owner-report.json` and run `write` as [REPORTS.md](.
 
 ## Driving it with verify.py
 
-Run the helper. In the log, `seo-owner-reports.test.mjs` writes one report from five certified sources, then edits a date, a number, a price, a recommendation and a reference, and plants one fault for each rule of the record.
+Run `verify.py reports`. It certifies one list of pages, writes a report from it in an installed copy of the skill, and asks where the recommendation came from. The planted faults are a review date, a price, an invented result, another recommendation and a dropped reference, each typed into the page, a promise typed as an opinion, and a source that changed after the report. A page of old free prose has to be called `LEGACY`.
+
+`node --test scripts/tests/seo-owner-reports.test.mjs` covers five kinds of sources and one fault for each rule of the record.
 
 ## Gotchas
 
