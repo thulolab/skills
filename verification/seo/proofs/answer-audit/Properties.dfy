@@ -12,9 +12,11 @@ module AnswerProperties {
 
   lemma AEO01_EveryAnswerIsThereOrExplained(q: Audit, r: Report, e: int, p: int, s: int)
     requires Acceptable(q, r) && 0 <= e < |q.cohorts| && 0 <= p < |q.prompts| && 1 <= s < 1 + Samples(q.terms, q.prompts[p].id)
-    ensures Taken(q, Slot(q.cohorts[e].engine, q.prompts[p].id, s)) != Excused(q, Slot(q.cohorts[e].engine, q.prompts[p].id, s))
+    ensures var slot := Slot(q.cohorts[e].engine, q.prompts[p].id, s); (exists i :: 0 <= i < |q.captures| && q.captures[i].slot == slot) != (exists i :: 0 <= i < |q.gaps| && q.gaps[i].slot == slot && q.gaps[i].reason != "")
   {
     assert Holds(Planned, q, r);
+    var slot := Slot(q.cohorts[e].engine, q.prompts[p].id, s);
+    assert Taken(q, slot) != Excused(q, slot);
   }
 
   lemma AEO01_ABuyerPromptIsAskedAgain(q: Audit, r: Report, e: int, p: int)
@@ -101,7 +103,7 @@ module AnswerProperties {
 
   lemma AEO03_NoEngineIsLeftOut(q: Audit, r: Report, e: int, branded: bool, m: Measure)
     requires Acceptable(q, r) && 0 <= e < |q.cohorts|
-    ensures exists t :: t in r.tallies && t.engine == q.cohorts[e].engine && t.branded == branded && t.measure == m && t.yes == Votes(q.prompts, r.rows, t.engine, branded, m, Yes)
+    ensures exists t :: t in r.tallies && t.engine == q.cohorts[e].engine && t.branded == branded && t.measure == m && t.yes == Votes(q.prompts, r.rows, t.engine, branded, m, Yes) && t.no == Votes(q.prompts, r.rows, t.engine, branded, m, No) && t.unseen == Votes(q.prompts, r.rows, t.engine, branded, m, Unseen)
   {
     assert Holds(CountsKept, q, r);
     EveryEngineIsCounted(q.prompts, r.rows, q.cohorts, e, branded, m);
@@ -138,18 +140,19 @@ module AnswerProperties {
     var k := Source(q, r, i);
   }
 
-  lemma AEO05_ADisputeDoesNotCount(q: Audit, r: Report, i: int, j: int, k: int)
+  lemma AEO05_ADisputeDoesNotCount(q: Audit, r: Report, i: int, j: int, k: int, m: Measure)
     requires Acceptable(q, r) && 0 <= i < |r.rows| && 0 <= j < |q.review.seconds| && 0 <= k < |q.review.labels|
     requires q.review.labels[k].capture == r.rows[i].capture == q.review.seconds[j].capture
-    requires q.review.seconds[j].reader != q.review.reader && q.review.seconds[j].recommended != q.review.labels[k].recommended
-    requires forall s :: 0 <= s < |q.review.settled| ==> q.review.settled[s].capture != r.rows[i].capture || q.review.settled[s].measure != Recommended
-    ensures |r.rows[i].values| == 4 && r.rows[i].values[3] == Unseen
+    requires q.review.seconds[j].reader != q.review.reader
+    requires if m == Named then q.review.seconds[j].named != q.review.labels[k].named else m == Recommended && q.review.seconds[j].recommended != q.review.labels[k].recommended
+    requires forall s :: 0 <= s < |q.review.settled| ==> q.review.settled[s].capture != r.rows[i].capture || q.review.settled[s].measure != m
+    ensures |r.rows[i].values| == 4 && r.rows[i].values[if m == Named then 2 else 3] == Unseen
   {
     var c := Source(q, r, i);
     assert Holds(Reviewed, q, r) && Holds(Bound, q, r);
     assert k == c;
-    assert Disputed(q.review, q.review.labels[c], Recommended) by { assert Other(q.review.seconds[j], Recommended) != First(q.review.labels[c], Recommended); }
-    Unruled(q.review.settled, r.rows[i].capture, Recommended);
+    assert Disputed(q.review, q.review.labels[c], m) by { assert Other(q.review.seconds[j], m) != First(q.review.labels[c], m); }
+    Unruled(q.review.settled, r.rows[i].capture, m);
   }
 
   lemma Unruled(settled: seq<Settled>, capture: Name, m: Measure)
@@ -161,7 +164,7 @@ module AnswerProperties {
   lemma AEO05_AnotherReaderCheckedFive(q: Audit, r: Report)
     requires Acceptable(q, r)
     ensures q.review.clean && |Seconds(q.review)| >= Least(5, |q.captures|)
-    ensures forall c :: c in Seconds(q.review) ==> exists i :: 0 <= i < |q.review.seconds| && q.review.seconds[i].capture == c && q.review.seconds[i].reader != q.review.reader
+    ensures forall c :: c in Seconds(q.review) ==> exists i :: 0 <= i < |q.review.seconds| && q.review.seconds[i].capture == c && q.review.seconds[i].reader != q.review.reader && exists k :: 0 <= k < |q.captures| && q.captures[k].id == c
     ensures |q.review.labels| == |q.captures| && forall i :: 0 <= i < |q.captures| ==> q.review.labels[i].capture == q.captures[i].id
   {
     assert Holds(Reviewed, q, r);
@@ -188,7 +191,7 @@ module AnswerProperties {
 
   lemma AEO06_EveryClaimHasADatedSource(q: Audit, r: Report, i: int)
     requires Acceptable(q, r) && 0 <= i < |q.facts|
-    ensures (q.facts[i].sourced && 0 < q.facts[i].day <= q.today) || exists k :: 0 <= k < |q.facts[i].cites| && q.facts[i].cites[k].passage != "" && 0 < q.facts[i].cites[k].day <= q.today
+    ensures (q.facts[i].truth != Unread && q.facts[i].sourced && 0 < q.facts[i].day <= q.today) || exists k :: 0 <= k < |q.facts[i].cites| && q.facts[i].cites[k].support != Unchecked && q.facts[i].cites[k].passage != "" && 0 < q.facts[i].cites[k].day <= q.today
     ensures r.claims == |q.facts|
   {
     assert Holds(Facts, q, r) && Holds(ClaimsKept, q, r);
@@ -328,7 +331,7 @@ module AnswerProperties {
 
   lemma AEO10_AnAnswerThatWasPaidForIsKept(q: Audit, r: Report, i: int)
     requires Acceptable(q, r) && 0 <= i < |q.asks| && Answers(q.asks[i].sends) > 0
-    ensures Taken(q, q.asks[i].slot) && Cost(q.asks[i].sends) >= 0 && r.spent == Spent(q.asks)
+    ensures (exists k :: 0 <= k < |q.captures| && q.captures[k].slot == q.asks[i].slot && q.captures[k].paid) && Cost(q.asks[i].sends) >= 0 && r.spent == Spent(q.asks)
   {
     assert Holds(Paid, q, r) && Holds(HeadKept, q, r);
     CostKnown(q.asks[i].sends);

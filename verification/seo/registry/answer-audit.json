@@ -111,7 +111,9 @@
       "promise": "Every total counts its rows, and yes, no and unknown add up to the panel for each engine",
       "lemmas": [
         "AEO03_EveryCountAddsUp",
-        "AEO03_NoEngineIsLeftOut"
+        "AEO03_NoEngineIsLeftOut",
+        "AEO03_ARowCountsAsItStands",
+        "AEO03_NoRowCountsAsUnknown"
       ],
       "mutation": "unknown-counted-as-no"
     },
@@ -168,7 +170,8 @@
       "lemmas": [
         "AEO09_OnlyTheSameQuestionsAreCompared",
         "AEO09_TheChangeIsGainsMinusLosses",
-        "AEO09_AnEarlierAnswerIsNotUsedAgain"
+        "AEO09_AnEarlierAnswerIsNotUsedAgain",
+        "AEO09_TheNextAuditComparesWithWhatWasAsked"
       ],
       "mutation": "other-prompts-compared"
     },
@@ -177,15 +180,17 @@
       "promise": "Every paid answer has one settled ask, and every ask that was answered has its capture",
       "lemmas": [
         "AEO10_NoPaidAnswerIsUnaccounted",
-        "AEO10_AnAnswerThatWasPaidForIsKept"
+        "AEO10_AnAnswerThatWasPaidForIsKept",
+        "AEO10_AnAnswerHasOneAsk"
       ],
       "mutation": "paid-answer-without-an-ask"
     },
     {
       "id": "SEO-AEO-011",
-      "promise": "No answer or review comes from the future, and the review follows the answers",
+      "promise": "No answer is dated more than one day after the certificate or its review, and no review is dated after the certificate. The one day is allowed because an answer carries its time in UTC and the other two a local day",
       "lemmas": [
-        "AEO11_NothingIsFromTheFuture"
+        "AEO11_NothingIsFromTheFuture",
+        "AEO11_OneDayAheadIsAllowed"
       ],
       "mutation": "review-from-the-future"
     },

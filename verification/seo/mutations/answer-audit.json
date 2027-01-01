@@ -467,5 +467,110 @@
     "find": "if r.due != w.due {",
     "replace": "if false {",
     "caughtBy": "Check"
+  },
+  {
+    "id": "gap-without-a-reason",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": " && q.gaps[i].reason != \"\"",
+    "replace": "",
+    "caughtBy": "AEO01_EveryAnswerIsThereOrExplained"
+  },
+  {
+    "id": "no-and-unknown-change-places",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "Votes(prompts, rows, engine, branded, m, No), Votes(prompts, rows, engine, branded, m, Unseen)",
+    "replace": "Votes(prompts, rows, engine, branded, m, Unseen), Votes(prompts, rows, engine, branded, m, No)",
+    "caughtBy": "AEO03_NoEngineIsLeftOut"
+  },
+  {
+    "id": "answer-to-another-prompt-counts",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "rows[0].slot.engine == engine && rows[0].slot.prompt == prompt && |rows[0]",
+    "replace": "rows[0].slot.engine == engine && |rows[0]",
+    "caughtBy": "AEO03_NoRowCountsAsUnknown"
+  },
+  {
+    "id": "disputed-name-takes-the-first-reader",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "Judged(q.review, l, Named)",
+    "replace": "First(l, Named)",
+    "caughtBy": "AEO05_ADisputeDoesNotCount"
+  },
+  {
+    "id": "check-of-an-unknown-answer",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": "q.captures[k].id == v.seconds[i].capture",
+    "replace": "true",
+    "caughtBy": "AEO05_AnotherReaderCheckedFive"
+  },
+  {
+    "id": "unread-citation-is-a-source",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "c.support != Unchecked && ",
+    "replace": "",
+    "caughtBy": "AEO06_EveryClaimHasADatedSource"
+  },
+  {
+    "id": "unread-fact-is-sourced",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "(f.truth != Unread && f.sourced && 0 < f.day <= today) ||",
+    "replace": "(f.sourced && 0 < f.day <= today) ||",
+    "caughtBy": "AEO06_EveryClaimHasADatedSource"
+  },
+  {
+    "id": "later-answer-to-another-question",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": " && Stands(q.prompts[p].words, c.at, c.text)",
+    "replace": "",
+    "caughtBy": "AEO08_ADayThatPassedWasAsked"
+  },
+  {
+    "id": "later-answer-is-a-stub",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "|c.text| >= Whole && ",
+    "replace": "",
+    "caughtBy": "AEO08_ADayThatPassedWasAsked"
+  },
+  {
+    "id": "two-asks-for-one-answer",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "q.asks[i].slot != q.asks[j].slot",
+    "replace": "true",
+    "caughtBy": "AEO10_AnAnswerHasOneAsk"
+  },
+  {
+    "id": "answered-ask-with-a-free-capture",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "q.captures[k].slot == a.slot && q.captures[k].paid))",
+    "replace": "q.captures[k].slot == a.slot))",
+    "caughtBy": "AEO10_AnAnswerThatWasPaidForIsKept"
+  },
+  {
+    "id": "answer-two-days-ahead",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": "q.captures[i].day <= v.day + 1",
+    "replace": "q.captures[i].day <= v.day + 2",
+    "caughtBy": "AEO11_NothingIsFromTheFuture"
+  },
+  {
+    "id": "answer-one-day-ahead-refused",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": "q.captures[i].day <= v.day + 1",
+    "replace": "q.captures[i].day <= v.day",
+    "caughtBy": "AEO11_OneDayAheadIsAllowed"
+  },
+  {
+    "id": "earlier-wrapper-is-typed",
+    "file": "specifications/answer-audit/Policy.dfy",
+    "find": " && r.wrapper == q.wrapper",
+    "replace": "",
+    "caughtBy": "AEO09_TheNextAuditComparesWithWhatWasAsked"
+  },
+  {
+    "id": "another-model-answered",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": " && c.model in q.cohorts[e].models",
+    "replace": "",
+    "caughtBy": "AEO09_TheNextAuditComparesWithWhatWasAsked"
   }
 ]
