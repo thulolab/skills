@@ -16,7 +16,7 @@ node scripts/check-seo-coverage.mjs --final
 node scripts/check-seo-drift.mjs
 ```
 
-`all` runs `proofs`, `models` and `correspondence`, which also run alone. `mutate <area>` breaks the rules of one area. `setup` downloads the pinned Dafny (about 55 MB) and TLC (about 5 MB) into `.scratch/tools`. Both are MIT, with checksums in `verification/seo/tools.lock.json`. TLC needs Java 21. Ask the user before the first download. Use this archive, not the deprecated Homebrew formula.
+`all` runs `proofs`, `models` and `correspondence`, which also run alone. For one area run `node scripts/prove-seo.mjs <area>`, `mutate <area>` to break its rules, and the tests that name the script you changed: `node --test $(grep -l opportunities.py scripts/tests/*.test.mjs)`. The proof does not read the script itself, so only those tests tell a wrong script from a right one. `correspondence` covers `budget`, `public-pages`, `release`, `run-store` and `schedule`. `setup` downloads the pinned Dafny (about 55 MB) and TLC (about 5 MB) into `.scratch/tools`. Both are MIT, with checksums in `verification/seo/tools.lock.json`. TLC needs Java 21. Ask the user before the first download. Use this archive, not the deprecated Homebrew formula.
 
 ## What is proved
 
@@ -67,9 +67,9 @@ node scripts/check-seo-trials.mjs summarize --phase pilot --trials <folder>
 ## Read the result
 
 - **`verified, 0 errors`, then `shipped checker matches`**: the proof holds and the installed checker came from it.
-- **`proof failed`**: Dafny names the lemma. Ask whether the rule was meant to change. If not, the edit is the bug. Keep the lemma.
-- **`changed since commit`**: covered code moved. Read its diff against `Policy.dfy`, then refresh the record as below.
-- **`shipped checker differs`**: run `node scripts/prove-seo.mjs generate`. Never edit `scripts/assurance/kernel` or a file in `scripts/assurance/manifest` by hand.
+- **`proof failed`**: Dafny prints the file and line of the lemma. Ask whether the rule was meant to change. If not, the edit is the bug. Keep the lemma.
+- **`changed since commit`**: covered code moved, by any edit, right or wrong. Read its diff against `Policy.dfy` and pass the tests of the area, then refresh the record as below. `refresh` runs no test.
+- **`shipped checker differs`**: read the diff of the files it names and pass the tests of the area first, because `generate` takes the files as they are, also a wrong one. Then run `node scripts/prove-seo.mjs generate`. Never edit `scripts/assurance/kernel` or a file in `scripts/assurance/manifest` by hand.
 - **`Invariant ... is violated`**: TLC prints the steps that break the rule. Read them with `/statechart`, then replay them against the real code as a test. If the code cannot do it, the model is wrong.
 - **`reached N states`**: the bounds moved. Say why before you record the new number.
 - **`the code and the proved rule disagree`**: it prints the case. Run that case by hand.
