@@ -87,6 +87,9 @@ test("verify-live", async (t) => {
     ["catches other rules in the robots.txt Googlebot gets", { robotsFor: [/Googlebot/, "User-agent: *\nDisallow: /\n"] }, ["--path", "/a"], 1, /as Googlebot: its robots.txt blocks it from 3 addresses that the plain copy allows/],
     ["catches a page hidden from Googlebot alone", { hidesFrom: /Googlebot/ }, ["--path", "/a"], 1, /\/a as Googlebot: noindex in the X-Robots-Tag header/],
     ["sends a crawler's name to no other address", { twin: [301, ""] }, ["--path", "/a", "--also", "TWIN"], 0, /live ok/],
+    ["catches a sitemap that is a web page", { files: { "/sitemap.xml": ["text/html", "<h1>Home</h1>"] } }, ["--path", "/a"], 1, /sitemap.xml: is not a sitemap this script can read/],
+    ["catches an empty part of a sitemap index", { files: { "/sitemap.xml": ["text/xml", "<sitemapindex><sitemap><loc>ORIGIN/one.xml</loc></sitemap><sitemap><loc>ORIGIN/two.xml</loc></sitemap></sitemapindex>"], "/one.xml": ["text/xml", "<urlset><url><loc>ORIGIN/a</loc></url></urlset>"], "/two.xml": ["text/xml", "<urlset></urlset>"] } }, ["--path", "/a"], 1, /two.xml: lists 0 addresses/],
+    ["catches a sitemap index that never reaches pages", { files: { "/sitemap.xml": ["text/xml", "<sitemapindex><sitemap><loc>ORIGIN/sitemap.xml</loc></sitemap></sitemapindex>"] } }, ["--path", "/a"], 1, /is an index inside more than 3 others, so its pages were not read/],
     ["catches a retired URL with no redirect", { moves: { "/old": "/b" }, forgot: true }, ["--moved", "FILE"], 1, /old: answered 404, wanted one 301/],
   ];
   const visits = [];
@@ -100,9 +103,9 @@ test("verify-live", async (t) => {
       const target = site.forgot ? undefined : site.moves?.[request.url]?.match(/\/\S+$/)?.[0];
       if (target) { response.writeHead(301, { location: target }); return response.end(); }
       if (!site.bare) for (const name of ["content-security-policy", "x-content-type-options", "referrer-policy", "permissions-policy"]) response.setHeader(name, "x");
+      if (site.files?.[request.url]) { const [type, text] = site.files[request.url]; response.setHeader("content-type", type); return response.end(text.replaceAll("ORIGIN", origin)); }
       if (request.url === "/robots.txt") return response.end(`${(site.robotsFor?.[0].test(caller) && site.robotsFor[1]) || (site.robots ?? "User-agent: *\nAllow: /\n")}\nSitemap: ${origin}/sitemap.xml\n`);
       if (request.url === "/sitemap.xml") return response.end(`<urlset>${site.empty ? "" : (site.sitemap?.(origin) ?? [`${origin}/a`, `${origin}/b`]).map((url) => `<url><loc>${url}</loc></url>`).join("")}</urlset>`);
-      if (site.files?.[request.url]) { const [type, text] = site.files[request.url]; response.setHeader("content-type", type); return response.end(text); }
       if (!["/a", "/b", "/hidden"].includes(request.url)) { response.statusCode = site.missing ?? 404; return response.end("none"); }
       response.setHeader("content-type", site.type ?? "text/html");
       if (site.header) response.setHeader("x-robots-tag", site.header);
@@ -121,4 +124,23 @@ test("verify-live", async (t) => {
   assert.ok(visits.some(([host, caller]) => host.startsWith("127.0.0.1") && !plain(caller)));
   assert.ok(visits.some(([host]) => host.startsWith("localhost")));
   assert.deepEqual(visits.filter(([host, caller]) => host.startsWith("localhost") && !plain(caller)), []);
+});
+
+test("a www address that fails is named, and one that does not exist is said to be absent", async (t) => {
+  const dir = temp(t), fake = join(dir, "fake.mjs");
+  writeFileSync(fake, `globalThis.fetch = async (address) => {
+    const url = new URL(address), headers = { "content-security-policy": "x", "x-content-type-options": "x", "referrer-policy": "x", "permissions-policy": "x", "strict-transport-security": "x" };
+    if (url.hostname === "www.example.test") throw Object.assign(new TypeError("fetch failed"), { cause: { code: process.env.WWW } });
+    if (url.protocol === "http:") return new Response("", { status: 301, headers: { location: "https://example.test" + url.pathname } });
+    if (url.pathname === "/robots.txt") return new Response("User-agent: *\\nAllow: /\\nSitemap: https://example.test/sitemap.xml");
+    if (url.pathname === "/sitemap.xml") return new Response("<urlset><url><loc>https://example.test/a</loc></url></urlset>");
+    if (url.pathname !== "/a") return new Response("none", { status: 404 });
+    return new Response("<title>Page</title><link rel=canonical href=https://example.test/a><h1>Page</h1><p>" + "Plain text. ".repeat(40), { headers: { ...headers, "content-type": "text/html" } });
+  };`);
+  const ask = (code) => new Promise((resolve) => execFile(process.execPath, ["--import", fake, script, "https://example.test", "--path", "/a"], { encoding: "utf8", env: { ...process.env, WWW: code } }, (error, stdout, stderr) => resolve({ code: error ? error.code : 0, out: stdout + stderr })));
+  const absent = await ask("ENOTFOUND"), broken = await ask("ETIMEDOUT");
+  assert.equal(absent.code, 0, absent.out);
+  assert.match(absent.out, /www.example.test does not exist/);
+  assert.equal(broken.code, 1, broken.out);
+  assert.match(broken.out, /https:\/\/www.example.test\/a: no answer \(ETIMEDOUT\)/);
 });

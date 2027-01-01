@@ -135,8 +135,11 @@ const each = async (list, work) => {
 const readSitemap = async (url, depth = 0) => {
   const { status, body } = await get(url);
   if (status !== 200) { fail(url, `answered ${status}, wanted 200`); return []; }
+  if (!/<(?:urlset|sitemapindex)\b/i.test(body)) { fail(url, "is not a sitemap this script can read"); return []; }
   const locations = [...body.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/g)].map((match) => decode(match[1]));
-  if (!/<sitemapindex/i.test(body) || depth > 2) return locations;
+  if (!locations.length) fail(url, "lists 0 addresses");
+  if (!/<sitemapindex/i.test(body)) return locations;
+  if (depth > 2) { fail(url, "is an index inside more than 3 others, so its pages were not read"); return []; }
   return (await Promise.all(locations.map((location) => readSitemap(location, depth + 1)))).flat();
 };
 
@@ -218,7 +221,9 @@ const others = values.also.map((address) => new URL(address).origin);
 if (home.protocol === "https:") {
   others.push(`http://${home.host}`);
   const twin = home.hostname.startsWith("www.") ? home.hostname.slice(4) : home.hostname.split(".").length === 2 ? `www.${home.hostname}` : "";
-  if (twin && (await get(`https://${twin}/`)).status) others.push(`https://${twin}`);
+  if (twin && (await get(`https://${twin}/`)).error === "ENOTFOUND") notes.push(`${twin} does not exist, so no redirect from it was checked`);
+  else if (twin) others.push(`https://${twin}`);
+  else notes.push(`no www address was tried for ${home.hostname}. Name one with --also when it exists`);
 }
 await Promise.all([...new Set(others)].map((origin) => oneStep(origin + probe, site + probe)));
 
