@@ -4,6 +4,7 @@ import { checkEvidence, vagueLinks } from "./article-evidence.mjs";
 import { toldFaults } from "./article-told.mjs";
 import { openingFaults, prefaceFaults } from "./article-opening.mjs";
 import { checkEditor, checkTask } from "./article-review.mjs";
+import { checkFindings, checkReading, plantedCopy } from "./article-facts.mjs";
 import { checkPerson, question } from "./article-person.mjs";
 import { checkListener, checkVoice } from "./article-voice.mjs";
 import { createHash } from "node:crypto";
@@ -194,14 +195,7 @@ if (values.record) {
   for (const line of sentences) if (!claims.some((claim) => claimText(claim.quote) && bare(claim.quote) === line.trim())) fail("claims", `nobody checked: "${short(line)}"`);
   const readings = (kind) => (existsSync(values.readings) ? readdirSync(values.readings).filter((name) => name.startsWith(kind) && name.endsWith(".json")).sort((one, two) => one.localeCompare(two, "en", { numeric: true })).map((name) => JSON.parse(readFileSync(join(values.readings, name), "utf8"))) : []);
   const planted = record.planted ?? [];
-  const distinct = (key) => new Set(planted.map(row => words(String(row[key])))).size === planted.length;
-  if (!distinct("real") || !distinct("false") || planted.some(row => words(String(row.real)) === words(String(row.false)))) fail("facts", "plant distinct changes in separate passages");
-  let copy = raw;
-  for (const { real, false: wrong } of planted) {
-    if (!real || !wrong || !copy.includes(real)) fail("facts", `a planted mistake does not stand on real words: "${short(String(real))}"`);
-    else copy = copy.replace(real, () => wrong);
-  }
-  if (planted.length < 2) fail("facts", `${planted.length} mistakes planted, plant 2 to test the reader`);
+  const copy = plantedCopy({ planted, raw, fail, words, short });
   const id = (name) => typeof name === "string" ? name.trim().toLowerCase() : "";
   const editor = readings("editor").at(-1);
   const facts = readings("facts").at(-1);
@@ -224,30 +218,8 @@ if (values.record) {
   const mean = same.reduce((sum, one) => sum + Number(one.mark), 0) / same.length;
   if (names.size > 1 && !(mean >= Number(values.mark))) fail("visitor", `${same.map((one) => one.mark).join(", ")} on this text, the bar for all of them together is ${values.mark}`);
   if (names.size > 1) console.log(`visitors: ${mean.toFixed(2)} (bar ${values.mark}, target ${TARGET})${mean >= Number(values.mark) && mean < TARGET ? ". Passes, but below the target: try the changes they named" : ""}`);
-  for (const [kind, text] of [["facts", hashOf(copy)], ["visitor", textHash]]) {
-    const reading = kind === "facts" ? facts : readings(kind).at(-1);
-    if (!reading) {
-      fail(kind, `no ${kind}*.json in ${values.readings}. The reader writes it`);
-      continue;
-    }
-    if (!id(reading.by) || !id(record.writer) || id(reading.by) === id(record.writer)) fail(kind, "the reader is the writer, or one of them has no name");
-    if (reading.text !== text) fail(kind, `read another text (${reading.text}); this one is ${text}. Read it again`);
-    if (kind === "facts") {
-      if (id(reading.by) === id(editor?.by)) fail(kind, "the fact reader is the editor");
-      const found = new Set();
-      for (const finding of reading.wrong ?? []) {
-        if (!id(finding.opened) || !id(finding.why)) fail(kind, "each finding needs its source and reason");
-        if (!id(finding.quote) || !copy.includes(finding.quote)) fail(kind, "quote the exact altered copy");
-        else found.add(finding.quote);
-      }
-      for (const { false: wrong } of planted) {
-        const hit = [...found].find(quote => quote.includes(wrong));
-        if (hit) found.delete(hit);
-        else fail(kind, `the reader missed a planted mistake, so the reading proves nothing: "${short(String(wrong))}"`);
-      }
-      for (const one of reading.wrong ?? []) if (String(one.quote ?? "").trim().length > 7 && body.includes(one.quote) && !(record.answered ?? []).some((answer) => answer.quote === one.quote && String(answer.why ?? "").trim().length > 20)) fail(kind, `still in the text: "${short(one.quote)}". Fix it, or say in "answered" why it is right`);
-    }
-  }
+  for (const [kind, reading, text] of [["facts", facts, hashOf(copy)], ["visitor", readings("visitor").at(-1), textHash]]) checkReading({ kind, reading, text, writer: record.writer, directory: values.readings, fail, id });
+  if (facts) checkFindings({ reading: facts, editor, answered: record.answered, planted, copy, body, fail, id, short });
 } else console.log(`draft check: ${sentences.length} sentences need a source in the record`);
 
 for (const problem of problems) console.log(problem);
