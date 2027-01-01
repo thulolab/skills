@@ -5,7 +5,7 @@ module BriefChecker {
 
   datatype Verdict = Accepted | Rejected(rule: Rule)
 
-  const Order: seq<Rule> := [FieldsFilled, CapabilitiesShown, NewPageDecided, JudgedByAnother, ReviewDue]
+  const Order: seq<Rule> := [FieldsFilled, CapabilitiesShown, NewPageDecided, JudgedByAnother, ReviewDue, ComparisonFair]
 
   method Check(q: Request, b: Brief) returns (v: Verdict)
     ensures v.Accepted? <==> Acceptable(q, b)
@@ -19,7 +19,7 @@ module BriefChecker {
       }
     }
     forall rule: Rule ensures Holds(rule, q, b) {
-      assert Order[0] == FieldsFilled && Order[1] == CapabilitiesShown && Order[2] == NewPageDecided && Order[3] == JudgedByAnother && Order[4] == ReviewDue;
+      assert Order[0] == FieldsFilled && Order[1] == CapabilitiesShown && Order[2] == NewPageDecided && Order[3] == JudgedByAnother && Order[4] == ReviewDue && Order[5] == ComparisonFair;
     }
     return Accepted;
   }

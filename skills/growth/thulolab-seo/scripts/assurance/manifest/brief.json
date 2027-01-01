@@ -3,17 +3,17 @@
   "kind": "seo.brief",
   "specification": {
     "id": "SEO-BRF",
-    "version": 1,
-    "digest": "67a9c4b510fa11c75a933d25d0c43d14a426362950307b33a474f7a1a9dc57a5"
+    "version": 2,
+    "digest": "31c476db09c5d31d69e528a89ac1ab39319b7b854a55db7065b8f1cdece25e61"
   },
-  "policyDigest": "fba5e269d44127807a87d6df82c9a1d1b63ead42a4c7437b61bfbb708e1c3224",
+  "policyDigest": "ae3ff46a7e1139e46154dd5201c417cb5dfff64e01129f8194e99333b756c564",
   "checker": {
     "version": "1.0.0",
-    "digest": "b9d16e0aac9ab185f06cd390cb1d52eb78ecc2eb47a3334dffb1605de1dde2fa",
+    "digest": "242ad452add941e9bddc068c9482da0169d5b05e4f7b2af83837b29c326db094",
     "files": {
-      "assurance/briefs.py": "65a59067837946d33c4d9a8c80ab41b56b5d7ec29b076e8cecde6b080ccdfc28",
-      "assurance/kernel/briefs/BriefChecker.py": "62eb1ef20b6d19b8fba92670c71d9ce120b28dd0c7450bf58d577118ca8e0cbf",
-      "assurance/kernel/briefs/BriefPolicy.py": "58cc0c2f6c8695d759bc62ddd887893f146a949a75c5221ec3a06cf815eee6e5",
+      "assurance/briefs.py": "8c1e2fccadfe9c2a5b3f08b17fb15531d3d06856c5416742e3cac877d6e53439",
+      "assurance/kernel/briefs/BriefChecker.py": "e27c5c7caad623896acb13db3be566bdda6300f657fba7bb3ea4e34947ef8e56",
+      "assurance/kernel/briefs/BriefPolicy.py": "e5401fac843f81447bc302d3bd1a2bd5718778c590558f23687797488c65bc5a",
       "assurance/kernel/briefs/module_.py": "70d59cdfbbb4baa79fa51fe00b3b80982ffd9e662dcaa751e3dae3fe3f0157d0",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
@@ -29,6 +29,7 @@
     "SEO-BRF-003",
     "SEO-BRF-004",
     "SEO-BRF-005",
-    "SEO-BRF-006"
+    "SEO-BRF-006",
+    "SEO-BRF-007"
   ]
 }

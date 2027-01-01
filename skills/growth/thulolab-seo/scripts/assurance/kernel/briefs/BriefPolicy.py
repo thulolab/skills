@@ -12,6 +12,15 @@ class default__:
     def Shown(c, b):
         return (((((c).claim) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")))) and (((c).evidence) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))) and (((c).seen) <= ((b).judged))) and (((c).released) <= ((b).live))
     @staticmethod
+    def ReadFairly(r, b):
+        return (((((r).name) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")))) and (((r).source) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))) and (((r).better) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))) and (((r).seen) <= ((b).judged))
+    @staticmethod
+    def Fair(c, b):
+        def lambda0_(forall_var_0_):
+            d_0_i_: int = forall_var_0_
+            return not (((0) <= (d_0_i_)) and ((d_0_i_) < (len((c).rivals)))) or (default__.ReadFairly(((c).rivals)[d_0_i_], b))
+        return not ((c).is_Compares) or (((((((c).disclosure) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")))) and (((c).test) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))) and ((len((c).rivals)) > (0))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((c).rivals)), True, lambda0_))) and (not ((c).first) or (((c).evidence) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))))
+    @staticmethod
     def Allows(d, b):
         return ((((((d).creates) and (((d).page) == ((b).page))) and (((b).query) in ((d).phrases))) and (((d).country) == ((b).country))) and (((d).language) == ((b).language))) and (((d).on) <= ((b).judged))
     @staticmethod
@@ -36,7 +45,10 @@ class default__:
             if source0_.is_JudgedByAnother:
                 return (((((b).useful) and (((b).judge) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))) and (((b).writer) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))) and (((b).judge) != ((b).writer))) and (((b).judged) <= ((q).asOf))
         if True:
-            return (((b).judged) <= ((b).live)) and (((b).review) >= (((b).live) + (28)))
+            if source0_.is_ReviewDue:
+                return (((b).judged) <= ((b).live)) and (((b).review) >= (((b).live) + (28)))
+        if True:
+            return default__.Fair((b).comparison, b)
 class Decided:
     @classmethod
     def default(cls, ):
@@ -69,20 +81,62 @@ class Capability_Capability(Capability, NamedTuple('Capability', [('claim', Any)
         return isinstance(__o, Capability_Capability) and self.claim == __o.claim and self.evidence == __o.evidence and self.seen == __o.seen and self.released == __o.released
     def __hash__(self) -> int:
         return super().__hash__()
+class Rival:
+    @classmethod
+    def default(cls, ):
+        return lambda: Rival_Rival(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), int(0))
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Rival(self) -> bool:
+        return isinstance(self, Rival_Rival)
+class Rival_Rival(Rival, NamedTuple('Rival', [('name', Any), ('source', Any), ('better', Any), ('seen', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'BriefPolicy.Rival.Rival({self.name.VerbatimString(True)}, {self.source.VerbatimString(True)}, {self.better.VerbatimString(True)}, {_dafny.string_of(self.seen)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rival_Rival) and self.name == __o.name and self.source == __o.source and self.better == __o.better and self.seen == __o.seen
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Comparison:
+    @classmethod
+    def default(cls, ):
+        return lambda: Comparison_NoComparison()
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_NoComparison(self) -> bool:
+        return isinstance(self, Comparison_NoComparison)
+    @property
+    def is_Compares(self) -> bool:
+        return isinstance(self, Comparison_Compares)
+class Comparison_NoComparison(Comparison, NamedTuple('NoComparison', [])):
+    def __dafnystr__(self) -> str:
+        return f'BriefPolicy.Comparison.NoComparison'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Comparison_NoComparison)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Comparison_Compares(Comparison, NamedTuple('Compares', [('disclosure', Any), ('test', Any), ('rivals', Any), ('first', Any), ('evidence', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'BriefPolicy.Comparison.Compares({self.disclosure.VerbatimString(True)}, {self.test.VerbatimString(True)}, {_dafny.string_of(self.rivals)}, {_dafny.string_of(self.first)}, {self.evidence.VerbatimString(True)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Comparison_Compares) and self.disclosure == __o.disclosure and self.test == __o.test and self.rivals == __o.rivals and self.first == __o.first and self.evidence == __o.evidence
+    def __hash__(self) -> int:
+        return super().__hash__()
 class Brief:
     @classmethod
     def default(cls, ):
-        return lambda: Brief_Brief(False, _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.Seq({}), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), int(0), int(0), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), int(0), False)
+        return lambda: Brief_Brief(False, _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.Seq({}), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), int(0), int(0), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), int(0), False, Comparison.default()())
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Brief(self) -> bool:
         return isinstance(self, Brief_Brief)
-class Brief_Brief(Brief, NamedTuple('Brief', [('isNew', Any), ('page', Any), ('reader', Any), ('takeaway', Any), ('query', Any), ('country', Any), ('language', Any), ('capabilities', Any), ('next_', Any), ('measure', Any), ('live', Any), ('review', Any), ('writer', Any), ('judge', Any), ('judged', Any), ('useful', Any)])):
+class Brief_Brief(Brief, NamedTuple('Brief', [('isNew', Any), ('page', Any), ('reader', Any), ('takeaway', Any), ('query', Any), ('country', Any), ('language', Any), ('capabilities', Any), ('next_', Any), ('measure', Any), ('live', Any), ('review', Any), ('writer', Any), ('judge', Any), ('judged', Any), ('useful', Any), ('comparison', Any)])):
     def __dafnystr__(self) -> str:
-        return f'BriefPolicy.Brief.Brief({_dafny.string_of(self.isNew)}, {self.page.VerbatimString(True)}, {self.reader.VerbatimString(True)}, {self.takeaway.VerbatimString(True)}, {self.query.VerbatimString(True)}, {self.country.VerbatimString(True)}, {self.language.VerbatimString(True)}, {_dafny.string_of(self.capabilities)}, {self.next_.VerbatimString(True)}, {self.measure.VerbatimString(True)}, {_dafny.string_of(self.live)}, {_dafny.string_of(self.review)}, {self.writer.VerbatimString(True)}, {self.judge.VerbatimString(True)}, {_dafny.string_of(self.judged)}, {_dafny.string_of(self.useful)})'
+        return f'BriefPolicy.Brief.Brief({_dafny.string_of(self.isNew)}, {self.page.VerbatimString(True)}, {self.reader.VerbatimString(True)}, {self.takeaway.VerbatimString(True)}, {self.query.VerbatimString(True)}, {self.country.VerbatimString(True)}, {self.language.VerbatimString(True)}, {_dafny.string_of(self.capabilities)}, {self.next_.VerbatimString(True)}, {self.measure.VerbatimString(True)}, {_dafny.string_of(self.live)}, {_dafny.string_of(self.review)}, {self.writer.VerbatimString(True)}, {self.judge.VerbatimString(True)}, {_dafny.string_of(self.judged)}, {_dafny.string_of(self.useful)}, {_dafny.string_of(self.comparison)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Brief_Brief) and self.isNew == __o.isNew and self.page == __o.page and self.reader == __o.reader and self.takeaway == __o.takeaway and self.query == __o.query and self.country == __o.country and self.language == __o.language and self.capabilities == __o.capabilities and self.next_ == __o.next_ and self.measure == __o.measure and self.live == __o.live and self.review == __o.review and self.writer == __o.writer and self.judge == __o.judge and self.judged == __o.judged and self.useful == __o.useful
+        return isinstance(__o, Brief_Brief) and self.isNew == __o.isNew and self.page == __o.page and self.reader == __o.reader and self.takeaway == __o.takeaway and self.query == __o.query and self.country == __o.country and self.language == __o.language and self.capabilities == __o.capabilities and self.next_ == __o.next_ and self.measure == __o.measure and self.live == __o.live and self.review == __o.review and self.writer == __o.writer and self.judge == __o.judge and self.judged == __o.judged and self.useful == __o.useful and self.comparison == __o.comparison
     def __hash__(self) -> int:
         return super().__hash__()
 class Request:
@@ -104,7 +158,7 @@ class Request_Request(Request, NamedTuple('Request', [('asOf', Any), ('decisions
 class Rule:
     @_dafny.classproperty
     def AllSingletonConstructors(cls):
-        return [Rule_FieldsFilled(), Rule_CapabilitiesShown(), Rule_NewPageDecided(), Rule_JudgedByAnother(), Rule_ReviewDue()]
+        return [Rule_FieldsFilled(), Rule_CapabilitiesShown(), Rule_NewPageDecided(), Rule_JudgedByAnother(), Rule_ReviewDue(), Rule_ComparisonFair()]
     @classmethod
     def default(cls, ):
         return lambda: Rule_FieldsFilled()
@@ -125,6 +179,9 @@ class Rule:
     @property
     def is_ReviewDue(self) -> bool:
         return isinstance(self, Rule_ReviewDue)
+    @property
+    def is_ComparisonFair(self) -> bool:
+        return isinstance(self, Rule_ComparisonFair)
 class Rule_FieldsFilled(Rule, NamedTuple('FieldsFilled', [])):
     def __dafnystr__(self) -> str:
         return f'BriefPolicy.Rule.FieldsFilled'
@@ -158,5 +215,12 @@ class Rule_ReviewDue(Rule, NamedTuple('ReviewDue', [])):
         return f'BriefPolicy.Rule.ReviewDue'
     def __eq__(self, __o: object) -> bool:
         return isinstance(__o, Rule_ReviewDue)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_ComparisonFair(Rule, NamedTuple('ComparisonFair', [])):
+    def __dafnystr__(self) -> str:
+        return f'BriefPolicy.Rule.ComparisonFair'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_ComparisonFair)
     def __hash__(self) -> int:
         return super().__hash__()

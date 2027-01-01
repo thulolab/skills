@@ -3,7 +3,7 @@
   "owner": "seo",
   "specification": {
     "id": "SEO-BRF",
-    "version": 1
+    "version": 2
   },
   "checkerVersion": "1.0.0",
   "policy": "specifications/product-brief/Policy.dfy",
@@ -35,7 +35,8 @@
     "python-runtime",
     "sha256",
     "nested-certificate",
-    "judged-facts"
+    "judged-facts",
+    "declared-comparison"
   ],
   "properties": [
     {
@@ -79,6 +80,15 @@
       "promise": "A brief that keeps every rule is accepted",
       "lemmas": [
         "BRF06_ASoundBriefIsAccepted"
+      ]
+    },
+    {
+      "id": "SEO-BRF-007",
+      "promise": "A comparison that includes us says so, gives its test, credits each rival from a page that was read, and puts us first only with evidence",
+      "lemmas": [
+        "BRF07_AComparisonSaysWhoWeAreAndHowWeTested",
+        "BRF07_EveryRivalIsReadAndCredited",
+        "BRF07_FirstPlaceNeedsEvidence"
       ]
     }
   ],

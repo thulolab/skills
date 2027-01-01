@@ -82,5 +82,61 @@
     "find": "if !Holds(Order[i], q, b) {",
     "replace": "if false {",
     "caughtBy": "Check"
+  },
+  {
+    "id": "comparison-hides-us",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "c.disclosure != \"\" && ",
+    "replace": "",
+    "caughtBy": "BRF07_AComparisonSaysWhoWeAreAndHowWeTested"
+  },
+  {
+    "id": "comparison-without-a-test",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "c.test != \"\" && ",
+    "replace": "",
+    "caughtBy": "BRF07_AComparisonSaysWhoWeAreAndHowWeTested"
+  },
+  {
+    "id": "comparison-with-nobody",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "|c.rivals| > 0 && ",
+    "replace": "",
+    "caughtBy": "BRF07_AComparisonSaysWhoWeAreAndHowWeTested"
+  },
+  {
+    "id": "rival-without-a-source",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "r.source != \"\" && ",
+    "replace": "",
+    "caughtBy": "BRF07_EveryRivalIsReadAndCredited"
+  },
+  {
+    "id": "rival-never-better",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && r.better != \"\"",
+    "replace": "",
+    "caughtBy": "BRF07_EveryRivalIsReadAndCredited"
+  },
+  {
+    "id": "rival-read-after-the-judgement",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && r.seen <= b.judged",
+    "replace": "",
+    "caughtBy": "BRF07_EveryRivalIsReadAndCredited"
+  },
+  {
+    "id": "first-place-for-free",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && (c.first ==> c.evidence != \"\")",
+    "replace": "",
+    "caughtBy": "BRF07_FirstPlaceNeedsEvidence"
+  },
+  {
+    "id": "fair-second-place-refused",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "(c.first ==> c.evidence != \"\")",
+    "replace": "c.evidence != \"\"",
+    "caughtBy": "BRF06_ASoundBriefIsAccepted"
   }
 ]

@@ -22,7 +22,7 @@ class default__:
         return v
     @_dafny.classproperty
     def Order(instance):
-        return _dafny.SeqWithoutIsStrInference([BriefPolicy.Rule_FieldsFilled(), BriefPolicy.Rule_CapabilitiesShown(), BriefPolicy.Rule_NewPageDecided(), BriefPolicy.Rule_JudgedByAnother(), BriefPolicy.Rule_ReviewDue()])
+        return _dafny.SeqWithoutIsStrInference([BriefPolicy.Rule_FieldsFilled(), BriefPolicy.Rule_CapabilitiesShown(), BriefPolicy.Rule_NewPageDecided(), BriefPolicy.Rule_JudgedByAnother(), BriefPolicy.Rule_ReviewDue(), BriefPolicy.Rule_ComparisonFair()])
 class Verdict:
     @classmethod
     def default(cls, ):

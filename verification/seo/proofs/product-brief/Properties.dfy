@@ -3,6 +3,12 @@ include "../../specifications/product-brief/Policy.dfy"
 module BriefProperties {
   import opened BriefPolicy
 
+  ghost predicate SoundComparison(c: Comparison, judged: int)
+    requires c.Compares?
+  {
+    c.disclosure != "" && c.test != "" && c.rivals != [] && (c.first ==> c.evidence != "") && forall r :: r in c.rivals ==> r.name != "" && r.source != "" && r.better != "" && r.seen <= judged
+  }
+
   lemma BRF01_NothingIsLeftBlank(q: Request, b: Brief)
     requires Acceptable(q, b)
     ensures b.page != "" && b.reader != "" && b.takeaway != "" && b.query != "" && b.country != "" && b.language != "" && b.next != "" && b.measure != ""
@@ -49,12 +55,41 @@ module BriefProperties {
     assert Holds(ReviewDue, q, b);
   }
 
+  lemma BRF07_AComparisonSaysWhoWeAreAndHowWeTested(q: Request, b: Brief)
+    requires Acceptable(q, b) && b.comparison.Compares?
+    ensures b.comparison.disclosure != "" && b.comparison.test != "" && b.comparison.rivals != []
+  {
+    assert Holds(ComparisonFair, q, b);
+  }
+
+  lemma BRF07_EveryRivalIsReadAndCredited(q: Request, b: Brief, r: Rival)
+    requires Acceptable(q, b) && b.comparison.Compares? && r in b.comparison.rivals
+    ensures r.name != "" && r.source != "" && r.better != "" && r.seen <= b.judged
+  {
+    assert Holds(ComparisonFair, q, b);
+    var i :| 0 <= i < |b.comparison.rivals| && b.comparison.rivals[i] == r;
+    assert ReadFairly(b.comparison.rivals[i], b);
+  }
+
+  lemma BRF07_FirstPlaceNeedsEvidence(q: Request, b: Brief)
+    requires Acceptable(q, b) && b.comparison.Compares? && b.comparison.first
+    ensures b.comparison.evidence != ""
+  {
+    assert Holds(ComparisonFair, q, b);
+  }
+
   lemma BRF06_ASoundBriefIsAccepted(q: Request, b: Brief)
     requires Holds(FieldsFilled, q, b) && |b.capabilities| > 0 && forall c :: c in b.capabilities ==> c.claim != "" && c.evidence != "" && c.seen <= b.judged && c.released <= b.live
     requires !b.isNew && b.useful && b.judge != "" && b.writer != "" && b.judge != b.writer && b.judged <= q.asOf
     requires b.judged <= b.live && b.review >= b.live + 28
+    requires b.comparison.NoComparison? || SoundComparison(b.comparison, b.judged)
     ensures Acceptable(q, b)
   {
+    if b.comparison.Compares? {
+      forall i | 0 <= i < |b.comparison.rivals| ensures ReadFairly(b.comparison.rivals[i], b) {
+        assert b.comparison.rivals[i] in b.comparison.rivals;
+      }
+    }
     forall i | 0 <= i < |b.capabilities| ensures Shown(b.capabilities[i], b) {
       assert b.capabilities[i] in b.capabilities;
     }

@@ -25,6 +25,7 @@
 | lookup-runs-outside | the paid lookup runs in another tool, inside the limits of the quote | the row count and the bill of each source are compared with the quote afterwards |
 | build-matched | `coverage.py` reads the live build and finds each phrase as a reader would | tests with accents, other scripts, hidden, moved and unreadable pages. A page whose title, h1 or description says the phrase has to be considered |
 | judged-facts | fit, served, missing, needs, the groups and the value of a promise are a person's judgement | the record names who judged and when |
+| declared-comparison | a page that compares us with others says so in `compares` | none. CONTENT.md asks for it, and the reviewer reads the page |
 | sha256 | two different files never share a digest | none |
 | kit-correspondence | `page-groups.ts` agrees with the proved checker beyond the cases compared | every case of a small world, 20 planted faults |
 | baseline-correspondence | `baseline.ts` agrees with the proved rule beyond the cases compared | 37,824 cases of a small world, 19 planted faults |
