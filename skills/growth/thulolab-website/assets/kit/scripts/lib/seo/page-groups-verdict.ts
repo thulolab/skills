@@ -1,0 +1,91 @@
+import { type SiteCtx } from "./context.ts";
+import { approvalFaults, authorized, candidates, decide, groupAt, HOUSE_LIMIT, POLICY_VERSION, populations, type ApprovalFault, type Refusal, type Request } from "./page-groups.ts";
+import { GROUPS_FILE, LEDGER_FILE, loadRecord, MIGRATE, requestOf, stripLanguage, type Loaded } from "./page-groups-record.ts";
+
+export type Hit = [where: string, message: string];
+export type Judged = { hits: Hit[]; loaded: Loaded; request: Request };
+
+const RESTORE = " Restore both " + GROUPS_FILE + " and " + LEDGER_FILE + " from git.";
+export const FAULTS: Record<ApprovalFault, string> = {
+  group: "names a group that is not listed",
+  version: "was made under another policyVersion, this kit reads " + POLICY_VERSION,
+  owner: "has nobody in approvedBy",
+  size: "does not raise the size the group already had",
+  previous: "has a previousSize above what the group was allowed then",
+  released: "has a previousSize above the pages ever released",
+  future: "has a date that has not come",
+  source: "names no evidence file that exists in this site",
+  indexed: "has an indexed count that does not fit previousSize",
+  seen: "needs withImpressions between 1 and previousSize: people have to see the earlier pages first",
+  period: "has a period that is the wrong way round or ends after the approval",
+  stale: "repeats evidence from before the last approval",
+  scope: "lists a folder its group does not have",
+};
+
+const some = (list: string[], n = 3): string => list.slice(0, n).join(", ") + (list.length > n ? " and " + (list.length - n) + " more" : "");
+const folderOf = (url: string): string => url.replace(/[^/]+\/$/, "");
+
+function explain({ rule, at }: Refusal, { record, problem }: Loaded, request: Request): Hit[] {
+  if (record.kind !== "present") {
+    if (problem === "missing") return [[GROUPS_FILE, "is missing, so nothing says how many pages each group may have. Run " + MIGRATE + " and commit what it writes."]];
+    if (problem === "old") return [[GROUPS_FILE, "holds the older list of folders and reasons, which no longer allows anything. Run " + MIGRATE + " and commit what it writes."]];
+    return [[GROUPS_FILE, "cannot be used: " + problem + "." + RESTORE]];
+  }
+  const { state } = record, { pages } = request;
+  const next = candidates(state, pages);
+  switch (rule) {
+    case "GroupsSound": return [[GROUPS_FILE, "the group " + state.groups[at].id + " has a folder that another group already has, perhaps in another language. Each folder and its translations belong to one group."]];
+    case "LedgerSound": return [[LEDGER_FILE, "the line for " + state.entries[at].url + " does not fit the rest." + RESTORE]];
+    case "InventoryKept": return [[LEDGER_FILE, "has no line for " + request.published[at] + ", which seo/published-urls.txt lists, so the count is too low." + RESTORE]];
+    case "FrozenSound": return [[GROUPS_FILE, "the group " + state.groups[at].id + " has a frozen size above the pages ever released. Only " + MIGRATE + " sets it." + RESTORE]];
+    case "ApprovalsSound": return [[GROUPS_FILE, "approval " + (at + 1) + " for " + state.approvals[at].group + " " + approvalFaults(state, at, request.today).map((f) => FAULTS[f]).join("; it ") + "."]];
+    case "PagesGrouped": {
+      const open = new Map<string, number>();
+      for (const p of pages) if (groupAt(state.groups, p.url) === "") open.set(folderOf(p.url), (open.get(folderOf(p.url)) ?? 0) + 1);
+      return [...open].sort().map(([folder, n]) => {
+        const owner = groupAt(state.groups, stripLanguage(folder));
+        return [folder, n + " pages belong to no group. " + (folder !== stripLanguage(folder) && owner ? "Add this folder to the scope of " + owner + ", whose pages it translates, in " : "Name a group for this folder, or add it to the group it grew out of, in ") + GROUPS_FILE + ". A new group starts with " + HOUSE_LIMIT + " pages and frozen 0."];
+      });
+    }
+    case "OneLivePage": return [[next[at].url, "takes the place of " + next[at].identity + ", and another live page already does. One earlier page leads to one new page."]];
+    case "TwinsTogether": {
+      const [one, other] = request.twins[at];
+      return [[other, "is a translation of " + one + " and sits in another group. Put both folders in one scope in " + GROUPS_FILE + "."]];
+    }
+    case "WithinAuthorized": {
+      const after = populations([...state.entries, ...next]), before = populations(state.entries);
+      return state.groups.filter((g) => (after.get(g.id)?.size ?? 0) > authorized(g, state.approvals)).map((g) => {
+        const had = before.get(g.id)?.size ?? 0;
+        return [g.id, "would have " + after.get(g.id)!.size + " pages ever released, translations included, and may have " + authorized(g, state.approvals) + " (" + had + " recorded). Removing or renaming pages frees no room. Publish fewer, or wait until Search Console shows people seeing the earlier ones, ask the owner, then run node scripts/page-groups.ts approve."];
+      });
+    }
+    case "Recorded": {
+      const kept = new Set(state.entries.map((e) => e.group + "\t" + e.url));
+      const open = next.filter((e) => !kept.has(e.group + "\t" + e.url)).map((e) => e.url);
+      return [[LEDGER_FILE, "does not have " + some(open) + ". Run node scripts/check-seo.ts --write-urls and commit what it writes."]];
+    }
+    case "StateReadable": return [[GROUPS_FILE, "cannot be used." + RESTORE]];
+  }
+}
+
+export function judgeWith(loaded: Loaded, request: Request): Hit[] {
+  const refusal = decide(loaded.record, request);
+  return refusal ? explain(refusal, loaded, request) : [];
+}
+
+export function judge(c: SiteCtx, recording: boolean): Judged {
+  const loaded = loadRecord(c.web), request = requestOf(c, recording);
+  return { hits: judgeWith(loaded, request), loaded, request };
+}
+
+export function lostRecords(before: { groups: string; ledger: string }, after: { groups: string; ledger: string }): string[] {
+  const lines = (text: string) => text.split("\n").filter(Boolean);
+  const kept = new Set(lines(after.ledger)), old = JSON.parse(before.groups), now = JSON.parse(after.groups);
+  const out = lines(before.ledger).filter((line) => !kept.has(line)).map((line) => LEDGER_FILE + " lost " + line.replaceAll("\t", " "));
+  for (const [id, group] of Object.entries<{ scope: string[]; frozen: number }>(old.groups)) {
+    if (!now.groups?.[id]) out.push(GROUPS_FILE + " lost the group " + id);
+    else if (now.groups[id].frozen !== group.frozen) out.push(GROUPS_FILE + " changed the frozen size of " + id);
+  }
+  old.approvals.forEach((a: unknown, i: number) => { if (JSON.stringify(now.approvals?.[i]) !== JSON.stringify(a)) out.push(GROUPS_FILE + " changed or dropped approval " + (i + 1)); });
+  return out;
+}

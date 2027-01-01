@@ -15,9 +15,12 @@ import { options } from "./gate-options.ts";
 import { Evidence, writeWhole } from "./gate-evidence.ts";
 import { buildIdentity } from "./build-identity.ts";
 import { EXTERNAL_SECONDS, runExternal, type ExternalResult } from "./gate-external.ts";
-import { largeNewGroups } from "./page-groups.ts";
-import { listArticles } from "../../../site/lib/release.ts";
+import { recordRelease, replaceFile } from "./page-groups-record.ts";
+import { judge } from "./page-groups-verdict.ts";
+import { GROUP_RULE } from "./rules-site-groups.ts";
 import { CONFIG } from "../../../site/lib/site-config.ts";
+
+const isFirm = (rule: string) => rule.startsWith("manual.") || rule === GROUP_RULE;
 
 const EXTERNAL_RUNS: [name: string, script: string, args: string[]][] = [
   ["check-schema", "check-schema.ts", []],
@@ -92,24 +95,25 @@ export async function runChecks(o: ReturnType<typeof options>, stdinText: string
   if (o["write-urls"]) {
     const urls = [...ctx.indexable, ...ctx.pdfs.map((f) => f.slice(ctx.root.length))];
     const known = existsSync(SEO("published-urls.txt")) ? readFileSync(SEO("published-urls.txt"), "utf8").split("\n").filter(Boolean) : [];
-    const large = largeNewGroups(ctx.indexable, known, listArticles(web).map((a) => a.path), readJson<Record<string, string>>("page-groups.json", {}), CONFIG.editorial.newPages);
-    for (const [folder, n] of large) console.error(`FAIL: ${n} new pages in ${folder}, the limit is ${CONFIG.editorial.newPages}. Publish a few, wait until Google shows them, then record the owner's yes and that evidence for ${folder} in seo/page-groups.json.`);
-    if (large.length) return 1;
+    const { hits, loaded, request } = judge(ctx, true);
+    for (const [where, message] of hits) console.error(`FAIL: ${where}: ${message}`);
+    if (hits.length || loaded.record.kind !== "present") return 1;
+    recordRelease(ctx, loaded.record.state, request);
     const all = [...new Set([...known, ...urls])].sort();
-    writeFileSync(SEO("published-urls.txt"), all.join("\n") + "\n");
-    console.log(`wrote seo/published-urls.txt (${all.length} URLs)`);
+    replaceFile(SEO("published-urls.txt"), all.join("\n") + "\n");
+    console.log(`wrote seo/published-urls.txt (${all.length} URLs) and seo/released-pages.txt`);
     return 0;
   }
 
   const eligible = ctx.indexable.size;
   const population = (rule: string) => (PAGE_RULES.some((r) => r.id === rule) ? eligible : rule.startsWith("pdf.") ? ctx.pdfs.length : Infinity);
   const entryOf = (f: Finding) => baseline[f.rule]?.[kindOf(f.message)];
-  const tolerated = (f: Finding) => { if (f.rule.startsWith("manual.")) return false; const e = entryOf(f); return e === "*" || (Array.isArray(e) && e.includes(f.where)); };
+  const tolerated = (f: Finding) => { if (isFirm(f.rule)) return false; const e = entryOf(f); return e === "*" || (Array.isArray(e) && e.includes(f.where)); };
 
   if (o["write-baseline"]) {
     const next: Baseline = {};
     const by = new Map<string, Set<string>>();
-    for (const f of findings.filter((x) => !x.rule.startsWith("manual."))) { const k = f.rule + "\t" + kindOf(f.message); if (!by.has(k)) by.set(k, new Set()); by.get(k)!.add(f.where); }
+    for (const f of findings.filter((x) => !isFirm(x.rule))) { const k = f.rule + "\t" + kindOf(f.message); if (!by.has(k)) by.set(k, new Set()); by.get(k)!.add(f.where); }
     for (const [key, wheres] of [...by].sort()) {
       const [rule, kind] = key.split("\t");
       (next[rule] ??= {})[kind] = wheres.size >= 0.9 * population(rule) ? "*" : [...wheres].sort();

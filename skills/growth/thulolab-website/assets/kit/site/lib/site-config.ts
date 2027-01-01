@@ -54,7 +54,6 @@ export type Editorial = {
   from: Record<string, string>;
   perDay: number;
   perWeek: number;
-  newPages: number;
   faqHeadings: string[];
   sharedHeading: number;
   allowedHeadings: string[];

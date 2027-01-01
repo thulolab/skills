@@ -6,7 +6,7 @@ export type Scope = { all: boolean; pages: Set<string>; pdfs: Set<string>; sourc
 
 const PUBLIC = CONFIG.paths.public + "/";
 const PICTURE = /\.(webp|jpg|jpeg|png|svg|gif|avif)$/;
-const NEUTRAL = /^(tests\/|README|docs\/|\.logs\/|\.gitignore$|research\/|seo\/(published-urls\.txt|checklist\/[^/]+\.md|attestations\.json|checklist-ids\.txt)$)/;
+const NEUTRAL = /^(tests\/|README|docs\/|\.logs\/|\.gitignore$|research\/|seo\/(published-urls\.txt|released-pages\.txt|checklist\/[^/]+\.md|attestations\.json|checklist-ids\.txt)$)/;
 
 export function scopeOf(changed: string[], sources: Source[], c: SiteCtx): Scope {
   const scope: Scope = { all: false, pages: new Set(), pdfs: new Set(), sources: new Set() };

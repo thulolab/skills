@@ -13,7 +13,7 @@ const CONFIG = "site.config.json";
 
 export const SCRIPTS = {
   "build:site": "node scripts/build.mjs",
-  build: "node scripts/build.mjs && node scripts/check-site.ts && node scripts/check-schema.ts && node scripts/check-content.ts",
+  build: "node scripts/build.mjs && node scripts/check-site.ts && node scripts/check-schema.ts && node scripts/check-content.ts && node scripts/page-groups.ts check",
   test: "node scripts/run-tests.mjs",
   "check:kit": "node scripts/check-kit.mjs",
   "check:pages": "node scripts/check-schema.ts && node scripts/check-site.ts && node scripts/check-content.ts",
@@ -189,6 +189,7 @@ export function install(dir) {
     seeded.push("seo/checklist-ids.txt");
   }
   if (seeded.length) log.push("seeded " + seeded.join(", "));
+  if (!existsSync(join(site, "seo/released-pages.txt"))) log.push("the site has no count of its released pages yet, and its build stops without one. Build it with node scripts/build.mjs, run node scripts/page-groups.ts migrate, then commit what it writes.");
   const pkg = readJson(pkgPath);
   const scripts = scriptsFor(pkg.scripts ?? {});
   const kept = stepsOf(scripts.verify);

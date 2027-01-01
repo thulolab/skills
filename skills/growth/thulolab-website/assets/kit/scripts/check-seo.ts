@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { websiteRoot } from "./lib/data-files.ts";
 import { checklistFiles } from "./lib/seo/checklist.ts";
@@ -20,6 +20,8 @@ import { coverageProblems } from "./lib/seo/gate-coverage.ts";
 import { options } from "./lib/seo/gate-options.ts";
 import { CONFIG } from "../site/lib/site-config.ts";
 import { runChecks } from "./lib/seo/gate-run.ts";
+import { GROUPS_FILE, LEDGER_FILE } from "./lib/seo/page-groups-record.ts";
+import { lostRecords } from "./lib/seo/page-groups-verdict.ts";
 
 const CONTENT_BASELINE = "content-baseline.json";
 
@@ -62,6 +64,16 @@ function seoCacheKey(o: Record<string, any>): string {
   return h.digest("hex");
 }
 
+function lostSince(ref: string): string[] {
+  const then = (file: string) => { try { return git("show", `${ref}:./${file}`); } catch { return null; } };
+  const now = (file: string) => (existsSync(resolve(web, file)) ? readFileSync(resolve(web, file), "utf8") : null);
+  const [ledger, groups] = [then(LEDGER_FILE), then(GROUPS_FILE)];
+  if (ledger === null || groups === null) return [];
+  const [ledgerNow, groupsNow] = [now(LEDGER_FILE), now(GROUPS_FILE)];
+  if (ledgerNow === null || groupsNow === null) return [`${ledgerNow === null ? LEDGER_FILE : GROUPS_FILE} is gone`];
+  try { return lostRecords({ ledger, groups }, { ledger: ledgerNow, groups: groupsNow }); } catch (error) { return [`${GROUPS_FILE} cannot be read: ${(error as Error).message}`]; }
+}
+
 async function runMain(): Promise<number> {
   const o = options();
   if (o["list-rules"]) { for (const r of [...PAGE_RULES, ...SITE_RULES, ...PDF_RULES, ...SOURCE_RULES]) console.log(r.id.padEnd(24), r.summary); for (const r of [...CONTENT_SOURCE_RULES, ...CONTENT_PAGE_RULES, ...CONTENT_SITE_RULES]) console.log(("content:" + r.id).padEnd(24), r.summary); return 0; }
@@ -93,7 +105,10 @@ async function runMain(): Promise<number> {
     try { grown = baselineGrowth(resolve(web, ".."), o["baseline-vs"], readJson<Record<string, Record<string, number>>>(CONTENT_BASELINE, {}), "website/seo/" + (legacy ? "baseline.json" : CONTENT_BASELINE)); } catch { /* no earlier file */ }
     for (const g of grown.slice(0, 40)) console.log("error: content baseline gained", g);
     if (grown.length) console.log(`FAIL: seo/${CONTENT_BASELINE} gained ${grown.length} entries against ${o["baseline-vs"]}. Fix the failure instead of recording it.`);
-    return added.length || grown.length ? 1 : 0;
+    const lost = lostSince(o["baseline-vs"]);
+    for (const l of lost.slice(0, 40)) console.log("error:", l);
+    if (lost.length) console.log(`FAIL: the record of released pages lost ${lost.length} entries against ${o["baseline-vs"]}. It only grows: restore them from git.`);
+    return added.length || grown.length || lost.length ? 1 : 0;
   }
 
   return runChecks(o, stdinText);
