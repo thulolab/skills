@@ -4,6 +4,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { writeOutlook, writeTitleTest } from "./seo-bundles.mjs";
 
 const root = join(import.meta.dirname, "../..");
 const pythons = ["python3", "/usr/bin/python3"].filter((name, index) => index === 0 || existsSync(name));
@@ -32,6 +33,16 @@ for (const python of pythons) {
       const edited = certify("check");
       assert.equal(edited.status, 1);
       assert.match(edited.stderr, /FAIL SEO-OPP-005/);
+      const season = join(home, "season"), titleTest = join(home, "title-test");
+      const issue = (kind, folder, ...more) => spawnSync(process.execPath, [join(skill, "scripts/certify.mjs"), "issue", "--kind", kind, "--bundle", folder, "--site", "site.example", "--run", "june", ...more], options);
+      writeOutlook(season, "Month,a\n2023-12,20\n2024-01,30\n2024-12,20\n2025-01,30\n2025-12,20\n2026-01,20\n", "2026-12-26", join(skill, "scripts"));
+      const outlook = issue("outlook", season, "--as-of", "2026-12-26");
+      assert.equal(outlook.status, 0, outlook.stderr);
+      writeTitleTest(titleTest, { url: "https://site.example/a", scripts: join(skill, "scripts") });
+      assert.match(issue("experiment", titleTest).stderr, /FAIL SEO-EXP-002/);
+      assert.equal(issue("opportunities", join(titleTest, "baseline")).status, 0);
+      const experiment = issue("experiment", titleTest);
+      assert.equal(experiment.status, 0, experiment.stderr);
       assert.equal(readdirSync(skill, { recursive: true }).some((name) => String(name).includes("__pycache__")), false);
     } finally {
       rmSync(home, { recursive: true });

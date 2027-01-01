@@ -1,6 +1,77 @@
 {
   "schema": 1,
   "kinds": {
+    "seo.experiment": {
+      "specification": {
+        "id": "SEO-EXP",
+        "version": 1,
+        "digest": "10629d2a9f40602c8088abcb89e88dab171ce300e64d60cabc1be3f2f14b25d7"
+      },
+      "policyDigest": "ff2ca750c37da4cca79d5be548cfae55cbaaa3adceaadd0c1f6de0d67f4d56e3",
+      "checker": {
+        "version": "1.0.0",
+        "digest": "18d14c976799840f73fe47902d86c8f8fc0745906fa1c8df62a30e856b76e54c",
+        "files": {
+          "assurance/experiments.py": "d40649a23dac13ba3fa2d6adac0b2fee33052447361c35d114d3b48228521ad8",
+          "assurance/kernel/experiments/ExperimentChecker.py": "5768ffb3b52a26b807420cc090ef59fb6daa2bfd3b5ab1548ca8190478a9885d",
+          "assurance/kernel/experiments/ExperimentPolicy.py": "09474ce9dc39ff1dc26598014dbdb58384afc0dc8ea81c2873af5753e23759b7",
+          "assurance/kernel/experiments/module_.py": "a8097e209f65d3ae0c3caaf6f70756035c84fd321b1e592585cec341735763c7",
+          "assurance/kernel/opportunities/OpportunityChecker.py": "752a4001fa20ab1038cf0abf0de0ee30512c53c826c0832c661579f9d181b948",
+          "assurance/kernel/opportunities/OpportunityPolicy.py": "cb0efa7c68efd30d67a7575bf86e212b5a726941002bde25add739a34fd202a1",
+          "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+          "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+          "assurance/kinds.mjs": "dd70c3ce2aadc95d84602fc2869415a0bfd2c5537f09a54fe91223d7b5af1529",
+          "assurance/opportunities.py": "65bd38761dd1fc1adb8db27e298db52b06be08cf1cc6e5199d3641eca3acf944",
+          "assurance/reading.py": "d91e33fe6c2e4bdcff559aacc876ec7309457368713f531827ede61153b1b258",
+          "certify.mjs": "aa2c10f628faf808de313c5adbfce29000953e17ec2a0430cb50767bd92ede06"
+        }
+      },
+      "properties": [
+        "SEO-EXP-001",
+        "SEO-EXP-002",
+        "SEO-EXP-003",
+        "SEO-EXP-004",
+        "SEO-EXP-005",
+        "SEO-EXP-006",
+        "SEO-EXP-007",
+        "SEO-EXP-008"
+      ]
+    },
+    "seo.outlook": {
+      "specification": {
+        "id": "SEO-FC",
+        "version": 1,
+        "digest": "775d5ac06f9c7eb79b2d0ebaab32a99810a395a3321f077dfca12eb3fb9e2ed4"
+      },
+      "policyDigest": "62b9005d5d7780197f811960655bd12e3fc49973129c1ffc3cf7b72ff34d03a0",
+      "checker": {
+        "version": "1.0.0",
+        "digest": "2a96a57c5db365825fe28a24654b929b95dc020b6dd3a65966082d1bacdf0fb5",
+        "files": {
+          "assurance/forecast.py": "84736455aee407599984d7e234cb0995565d70364fc96ce27841ade9ad0ba63a",
+          "assurance/kernel/forecast/ForecastChecker.py": "d561064512ad61f26b113002a6a783ca41f1d3fd420dd8dd289840335c36ddb4",
+          "assurance/kernel/forecast/ForecastPolicy.py": "8097408f98fbf483d27243346051beb6aad1a58c3ced4686dc7bc24235ceff8a",
+          "assurance/kernel/forecast/module_.py": "5f14c2a4ee2cd180186b43bb4c530dc078957eca4c9dea1d098b3e56768c94a4",
+          "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+          "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+          "assurance/kinds.mjs": "dd70c3ce2aadc95d84602fc2869415a0bfd2c5537f09a54fe91223d7b5af1529",
+          "assurance/reading.py": "d91e33fe6c2e4bdcff559aacc876ec7309457368713f531827ede61153b1b258",
+          "certify.mjs": "aa2c10f628faf808de313c5adbfce29000953e17ec2a0430cb50767bd92ede06"
+        }
+      },
+      "properties": [
+        "SEO-FC-001",
+        "SEO-FC-002",
+        "SEO-FC-003",
+        "SEO-FC-004",
+        "SEO-FC-005",
+        "SEO-FC-006",
+        "SEO-FC-007",
+        "SEO-FC-008",
+        "SEO-FC-009",
+        "SEO-FC-010"
+      ]
+    },
     "seo.opportunities": {
       "specification": {
         "id": "SEO-OPP",
@@ -10,15 +81,17 @@
       "policyDigest": "b503c1b7c2195010a05f0772764693390ee763747928bded481291bc64423e7b",
       "checker": {
         "version": "1.0.0",
-        "digest": "0fba3a70cbdee78c832379b544daf78852b8808b9858b18d92f34879c8d18b18",
+        "digest": "855ba05f5f382bdd9586dbcbb253900b76a73cc21fd71c402553b4b4121569eb",
         "files": {
           "assurance/kernel/opportunities/OpportunityChecker.py": "752a4001fa20ab1038cf0abf0de0ee30512c53c826c0832c661579f9d181b948",
           "assurance/kernel/opportunities/OpportunityPolicy.py": "cb0efa7c68efd30d67a7575bf86e212b5a726941002bde25add739a34fd202a1",
           "assurance/kernel/opportunities/module_.py": "4c3fb0e33a04e03aa034fdab08eb067bb26b04bb940215f25136b1964e3fbcee",
           "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
           "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-          "assurance/opportunities.py": "c81afc0bb1ada780f4cd68aa95554cf521548f7fd68cc31e82d56ff8df44bc22",
-          "certify.mjs": "e6a51d17840cab911dca97c28bbe2ecd463794b4dc040b2713a3a12f50e75c5d"
+          "assurance/kinds.mjs": "dd70c3ce2aadc95d84602fc2869415a0bfd2c5537f09a54fe91223d7b5af1529",
+          "assurance/opportunities.py": "65bd38761dd1fc1adb8db27e298db52b06be08cf1cc6e5199d3641eca3acf944",
+          "assurance/reading.py": "d91e33fe6c2e4bdcff559aacc876ec7309457368713f531827ede61153b1b258",
+          "certify.mjs": "aa2c10f628faf808de313c5adbfce29000953e17ec2a0430cb50767bd92ede06"
         }
       },
       "properties": [

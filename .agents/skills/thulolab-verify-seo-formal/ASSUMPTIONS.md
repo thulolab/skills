@@ -15,6 +15,8 @@
 | sqlite-exclusive | `BEGIN EXCLUSIVE` admits one connection, and the system frees it when the process dies | eight competing processes, a paused one and a killed one in `seo-lock-recovery.test.mjs` |
 | local-state-folder | the state folder is on a local disk used by one machine | stated in SCORECARD.md, not checked |
 | atomic-rename, fsync-durable | a rename on a local disk happens whole or not at all, and synced data survives | the file and its folder are synced before the run counts as stored |
+| trends-zero | a 0, `<1` or empty cell in a Trends export means too few searches to count | FORECAST.md says so, and tests hold it |
+| nested-certificate | `certify.mjs` checks the list's own certificate before the experiment checker reads the list | tests with a missing, stale, edited and borrowed list certificate. The list's rules are checked again inside the proved checker |
 | sha256 | two different files never share a digest | none |
 | kit-correspondence | `page-groups.ts` agrees with the proved checker beyond the cases compared | every case of a small world, 20 planted faults |
 | build-adapter | `page-groups-record.ts` reads pages, translations, articles and redirects from the build as they are | tests on built sites |

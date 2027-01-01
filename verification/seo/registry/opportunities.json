@@ -20,7 +20,9 @@
   },
   "shipped": [
     "certify.mjs",
-    "assurance/opportunities.py"
+    "assurance/kinds.mjs",
+    "assurance/opportunities.py",
+    "assurance/reading.py"
   ],
   "covered": [
     {

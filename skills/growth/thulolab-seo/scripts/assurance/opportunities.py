@@ -1,8 +1,6 @@
 import argparse
 import csv
-import datetime as dt
 import io
-import json
 import re
 import sys
 from fractions import Fraction
@@ -10,13 +8,12 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 here = Path(__file__).resolve().parent
-sys.path[:0] = [str(here / "kernel/runtime"), str(here / "kernel/opportunities")]
+sys.path[:0] = [str(here), str(here / "kernel/opportunities")]
 
-import _dafny
+from reading import MAX_ROWS, UNREADABLE, Malformed, answer, fraction, listed, need, ordinal, read_json, sealed
 import OpportunityChecker as checker
 import OpportunityPolicy as policy
 
-MAX_ROWS = 50000
 ACTIONS = {
     "review-title": policy.Action_ReviewTitle,
     "improve-existing": policy.Action_ImproveExisting,
@@ -33,15 +30,6 @@ PROPERTY = {
     "Ordered": "SEO-OPP-006",
     "TargetRule": "SEO-OPP-007",
 }
-
-
-class Malformed(Exception):
-    pass
-
-
-def need(held, message):
-    if not held:
-        raise Malformed(message)
 
 
 def read_rows(path, fields):
@@ -66,18 +54,6 @@ def position(text):
     return Fraction(text)
 
 
-def ordinal(text):
-    need(isinstance(text, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", text), f"{text!r} is not a YYYY-MM-DD date")
-    try:
-        return dt.date.fromisoformat(text).toordinal()
-    except ValueError as error:
-        raise Malformed(f"{text}: {error}") from None
-
-
-def sealed(text):
-    return _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, text))
-
-
 def page(url, clicks, impressions, place):
     return policy.Page_Page(sealed(url), clicks, impressions, place.numerator, place.denominator)
 
@@ -96,37 +72,32 @@ def source_page(row, site):
     return page(url, count(row["Clicks"]), count(row["Impressions"]), position(row["Position"]))
 
 
-def unique_keys(pairs):
-    keys = [key for key, _ in pairs]
-    need(len(set(keys)) == len(keys), "the report repeats a field")
-    return dict(pairs)
-
-
-def refuse_constant(name):
-    raise Malformed(f"the report holds {name}")
-
-
 def reported(entry):
     need(isinstance(entry, dict) and set(entry) == {"url", "clicks", "impressions", "position", "action"}, "each reported page needs exactly url, clicks, impressions, position and action")
     need(isinstance(entry["url"], str) and entry["action"] in ACTIONS, f"unknown class {entry['action']!r}")
     need(all(type(entry[key]) is int for key in ("clicks", "impressions")), "clicks and impressions must be whole numbers")
-    need(isinstance(entry["position"], str), "position must be a number")
-    return policy.Entry_Entry(page(entry["url"], entry["clicks"], entry["impressions"], position(entry["position"])), ACTIONS[entry["action"]]())
-
-
-class Exact(str):
-    pass
+    return policy.Entry_Entry(page(entry["url"], entry["clicks"], entry["impressions"], fraction(entry["position"], "position")), ACTIONS[entry["action"]]())
 
 
 def read_report(path):
-    report = json.loads(Path(path).read_bytes().decode("utf-8"), parse_float=Exact, parse_constant=refuse_constant, object_pairs_hook=unique_keys)
-    need(isinstance(report, dict) and set(report) == {"start", "end", "pages"} and isinstance(report["pages"], list), "the report needs exactly start, end and pages")
+    report = read_json(path, ("start", "end", "pages"))
+    need(isinstance(report["pages"], list), "pages must be a list")
     need(len(report["pages"]) <= MAX_ROWS, f"more than {MAX_ROWS} reported pages")
-    for entry in report["pages"]:
-        if isinstance(entry, dict) and not isinstance(entry.get("position"), Exact):
-            need(type(entry.get("position")) is int, "position must be a number")
-            entry["position"] = str(entry["position"])
     return report
+
+
+def read_list(pages, dates, report, asof, site, target):
+    days = [ordinal(row["Date"]) for row in read_rows(dates, ("Date",))]
+    need(len(days) <= 400, "more than 400 dates")
+    rows = [source_page(row, site) for row in read_rows(pages, ("Top pages", "Clicks", "Impressions", "Position"))]
+    asked = policy.Option_None() if target is None else policy.Option_Some(sealed(target))
+    request = policy.Request_Request(listed(rows), listed(days), ordinal(asof), asked)
+    return request, policy.Report_Report(ordinal(report["start"]), ordinal(report["end"]), listed(map(reported, report["pages"])))
+
+
+def refusal(verdict, report, asof):
+    rule = type(verdict.rule).__name__[len("Rule_"):]
+    return PROPERTY[rule], explain(rule, verdict.at, report, asof)
 
 
 def explain(rule, at, report, asof):
@@ -153,23 +124,16 @@ def main():
     parser.add_argument("--target")
     args = parser.parse_args()
     try:
-        days = [ordinal(row["Date"]) for row in read_rows(args.dates, ("Date",))]
-        need(len(days) <= 400, "more than 400 dates")
-        pages = [source_page(row, args.site) for row in read_rows(args.pages, ("Top pages", "Clicks", "Impressions", "Position"))]
         report = read_report(args.report)
-        target = policy.Option_None() if args.target is None else policy.Option_Some(sealed(args.target))
-        request = policy.Request_Request(_dafny.SeqWithoutIsStrInference(pages), _dafny.SeqWithoutIsStrInference(days), ordinal(args.as_of), target)
-        claim = policy.Report_Report(ordinal(report["start"]), ordinal(report["end"]), _dafny.SeqWithoutIsStrInference(map(reported, report["pages"])))
-    except (Malformed, OSError, UnicodeError, csv.Error, json.JSONDecodeError, RecursionError) as error:
-        print(json.dumps({"verdict": "malformed", "message": str(error)}))
-        return 2
+        request, claim = read_list(args.pages, args.dates, report, args.as_of, args.site, args.target)
+    except (Malformed, *UNREADABLE) as error:
+        return answer("malformed", message=str(error))
     verdict = checker.default__.Check(request, claim)
     if verdict.is_Accepted:
-        print(json.dumps({"verdict": "accepted", "pages": len(pages), "reported": len(report["pages"])}))
-        return 0
-    rule = type(verdict.rule).__name__[len("Rule_"):]
-    print(json.dumps({"verdict": "rejected", "property": PROPERTY[rule], "message": explain(rule, verdict.at, report, args.as_of)}))
-    return 1
+        return answer("accepted")
+    name, message = refusal(verdict, report, args.as_of)
+    return answer("rejected", property=name, message=message)
 
 
-sys.exit(main())
+if __name__ == "__main__":
+    sys.exit(main())

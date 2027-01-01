@@ -56,6 +56,9 @@ const needDafny = () => {
 };
 
 const sources = (entry) => [entry.policy, ...(entry.support ?? []), entry.checker, ...entry.proofs].filter(Boolean);
+const reused = (entry) => (entry.kernel?.reuses ?? []).map(registry);
+const withoutImports = (text) => text.split("\n").filter((line) => !line.startsWith("import ")).join("\n");
+const built = new Map();
 
 const explore = (base, model) => {
   const spec = join(base, model.spec), meta = mkdtempSync(join(tmpdir(), "seo-tlc-"));
@@ -144,7 +147,13 @@ const correspond = (area) => {
 };
 
 const build = (area) => {
+  if (!built.has(area)) built.set(area, translateKernel(area));
+  return built.get(area);
+};
+
+const translateKernel = (area) => {
   const entry = registry(area);
+  const lent = Object.assign({}, ...(entry.kernel.reuses ?? []).map((name) => build(name).files));
   const dir = mkdtempSync(join(tmpdir(), "seo-kernel-"));
   try {
     const made = translate(area, entry.checker, dir);
@@ -153,9 +162,17 @@ const build = (area) => {
       const name = path.slice(made.length + 1);
       if (name === "__main__.py") continue;
       const shared = name.startsWith("_dafny/") || name.startsWith("System_/");
+      const text = plain(readFileSync(path, "utf8"));
+      const lender = reused(entry).find(({ kernel }) => kernel.modules.includes(name));
+      if (lender) {
+        const place = join("assurance/kernel", lender.kernel.folder, name);
+        if (withoutImports(text) !== withoutImports(lent[place])) die(`${area}: translates ${name} differently from the area that owns it`);
+        files[place] = lent[place];
+        continue;
+      }
       if (!shared && name !== "module_.py" && !entry.kernel.modules.includes(name)) die(`${area}: translation made ${name}, which the registry does not list`);
       if (shared && entry.kernel.home) continue;
-      files[join(entry.kernel.home ? "" : "assurance/kernel", shared ? "runtime" : entry.kernel.folder, name)] = plain(readFileSync(path, "utf8"));
+      files[join(entry.kernel.home ? "" : "assurance/kernel", shared ? "runtime" : entry.kernel.folder, name)] = text;
     }
     return { entry, files };
   } finally {
@@ -169,7 +186,7 @@ const manifestEntry = (entry, files) => {
   for (const name of entry.shipped) listed[name] = sha(readFileSync(join(scripts, name)));
   const ordered = Object.fromEntries(Object.entries(listed).sort(([a], [b]) => a < b ? -1 : 1));
   return {
-    specification: { ...entry.specification, digest: sha(sources(entry).map((path) => sha(readFileSync(join(home, path)))).join("\n")) },
+    specification: { ...entry.specification, digest: sha([...sources(entry), ...reused(entry).flatMap(sources)].map((path) => sha(readFileSync(join(home, path)))).join("\n")) },
     policyDigest: sha(readFileSync(join(home, entry.policy))),
     checker: { version: entry.checkerVersion, digest: sha(JSON.stringify(ordered)), files: ordered },
     properties: entry.properties.map((property) => property.id),
@@ -181,6 +198,7 @@ const expected = () => {
   const kinds = {};
   for (const area of areas().filter((name) => registry(name).kernel)) {
     const made = build(area);
+    for (const [name, text] of Object.entries(made.files)) if ((files[join(base(made.entry), name)] ?? text) !== text) die(`${area}: translates ${name} differently from an earlier area`);
     for (const [name, text] of Object.entries(made.files)) files[join(base(made.entry), name)] = text;
     if (made.entry.kind) kinds[made.entry.kind] = manifestEntry(made.entry, made.files);
   }
@@ -205,7 +223,7 @@ const same = () => {
   console.log(`shipped checker matches the proved source, ${Object.keys(files).length} files`);
 };
 
-const failures = (output, base) => [...output.matchAll(/^(.+\.dfy)\((\d+),\d+\): Error:/gm)].map(([, path, line]) => {
+const failures = (output, base) => [...output.matchAll(/^(.+\.dfy)\((\d+),\d+\): Error: (?!Verification of .* timed out)/gm)].map(([, path, line]) => {
   const file = path.startsWith("/") ? path : join(root, path);
   const above = readFileSync(existsSync(file) ? file : join(base, path), "utf8").split("\n").slice(0, Number(line)).reverse();
   return above.map((text) => text.match(/^\s*(?:ghost )?(?:lemma|method|function|predicate) (\w+)/)?.[1]).find(Boolean);

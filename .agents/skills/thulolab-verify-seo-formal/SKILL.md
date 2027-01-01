@@ -1,6 +1,6 @@
 ---
 name: thulolab-verify-seo-formal
-description: "Machine-checked proofs behind certified thulolab-seo outputs. Use when adding or changing an SEO script or output, opportunities.py, certify.mjs, page-groups.ts, anything under scripts/assurance or verification/seo, a threshold those rules use, or when a proof, mutant or drift check fails."
+description: "Machine-checked proofs behind certified thulolab-seo outputs. Use when adding or changing an SEO script or output, opportunities.py, certify.mjs, next-month.py, page-groups.ts, anything under scripts/assurance or verification/seo, a threshold those rules use, or when a proof, mutant or drift check fails."
 ---
 
 # Prove the SEO rules
@@ -24,6 +24,8 @@ node scripts/check-seo-coverage.mjs
 | Area | Harm if it breaks | Scope | Left out |
 |---|---|---|---|
 | `opportunities` | a page that earns clicks gets a new title, or a page silently leaves the list | any number of pages, any whole counts, any decimal position | reading CSV and JSON, whether Google's numbers are right, the order of pages that tie, whether the advice helps |
+| `forecast` | an article is planned for a month that never rises, or on a year nobody measured | any number of series and readings, medians in exact numbers | reading CSV and JSON, the day count, whether Trends is right, whether the rise comes back |
+| `experiments` | a title that works is changed, or the result is read against the wrong weeks | any list the `opportunities` checker accepts, any dates | whether the new title is true, whether only the title changed, the result of the test |
 | `run-store` | the owner reads an old scorecard as the current one, or a limit deletes the newest run | the ordering and pruning rule for any number of runs; storing, pruning, crashing and reading in every order for 2 writers, 1 reader and 4 runs | power loss on a disk that ignores `fsync`, network folders, two writers at once (the lock is its own area) |
 | `budget` | the owner pays more than the cap, or twice for one answer | the admission rule for any ledger, price and order of events; two sessions, three asks, two retries, one crash and four sends in every order | what the provider really bills; `budget.mjs` itself, which is compared with the rule on sampled ledgers |
 | `lock` | two scorecards write for one site and lose each other's history or spend twice | 4 processes and up to 3 crashes at any step; a run that keeps trying gets its turn. `retired` holds the old takeover, which must keep failing | a model only, no proof for more processes; network folders; a run of the older skill starting in the same instant |
@@ -62,7 +64,8 @@ Report a product bug separately, with the input that shows it. Fix it in its own
 
 1. Change `specifications/<area>/Policy.dfy`, the lemma that states the promise, and the script.
 2. Raise `specification.version` in the registry. Old certificates turn stale, as they should.
-3. Keep one mutant for each rule in `mutations/<area>.json`, with the lemma that must catch it.
-4. Run `generate`, then all four commands above.
+3. When another area rests on this one (`kernel.reuses` in its registry), prove that area again too.
+4. Keep one mutant for each rule in `mutations/<area>.json`, with the lemma that must catch it.
+5. Run `generate`, then all four commands above.
 
 Use `maintain-formal-verification-skill` after a refactor of covered code and every four weeks.

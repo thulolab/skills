@@ -1,0 +1,112 @@
+{
+  "kind": "seo.experiment",
+  "owner": "seo",
+  "specification": {
+    "id": "SEO-EXP",
+    "version": 1
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/experiments/Policy.dfy",
+  "checker": "specifications/experiments/Checker.dfy",
+  "proofs": [
+    "proofs/experiments/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "ExperimentPolicy.py",
+      "ExperimentChecker.py"
+    ],
+    "folder": "experiments",
+    "reuses": [
+      "opportunities"
+    ]
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/experiments.py",
+    "assurance/opportunities.py",
+    "assurance/reading.py"
+  ],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/opportunities.py",
+      "symbols": [
+        "check_days",
+        "classify"
+      ],
+      "confirmed": "6eab4ea0535280413e0c1a6db124f6e0936a0c531960bf38c01978890e059aa5"
+    }
+  ],
+  "mutations": "mutations/experiments.json",
+  "assumptions": [
+    "csv-adapter",
+    "json-adapter",
+    "calendar-ordinals",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256",
+    "nested-certificate"
+  ],
+  "properties": [
+    {
+      "id": "SEO-EXP-001",
+      "promise": "A title test opens only on a page with zero clicks, at least 50 impressions and position 20 or better",
+      "lemmas": [
+        "EXP01_OnlyAnEligiblePageOpens",
+        "EXP01_AnotherPageOfTheSameNameCannotHelp"
+      ]
+    },
+    {
+      "id": "SEO-EXP-002",
+      "promise": "A list that breaks any opportunity rule opens no title test",
+      "lemmas": [
+        "EXP02_ARefusedListOpensNothing"
+      ]
+    },
+    {
+      "id": "SEO-EXP-003",
+      "promise": "The baseline is the list's own period and ends before the change",
+      "lemmas": [
+        "EXP03_BaselineEndsBeforeTheChange"
+      ]
+    },
+    {
+      "id": "SEO-EXP-004",
+      "promise": "The baseline ended at most 10 days before the change",
+      "lemmas": [
+        "EXP04_BaselineIsRecent"
+      ]
+    },
+    {
+      "id": "SEO-EXP-005",
+      "promise": "The review comes after 28 whole days of the change",
+      "lemmas": [
+        "EXP05_ReviewFollowsTheMeasuredDays"
+      ]
+    },
+    {
+      "id": "SEO-EXP-006",
+      "promise": "Both periods are 28 days, share no day and hold each weekday four times",
+      "lemmas": [
+        "EXP06_PeriodsAreComparable"
+      ]
+    },
+    {
+      "id": "SEO-EXP-007",
+      "promise": "The measure is clicks and CTR on the same queries",
+      "lemmas": [
+        "EXP07_MeasureIsNamed"
+      ]
+    },
+    {
+      "id": "SEO-EXP-008",
+      "promise": "A plan that keeps every rule is accepted",
+      "lemmas": [
+        "EXP08_ASoundPlanIsAccepted"
+      ]
+    }
+  ],
+  "syncCommit": "559096a"
+}

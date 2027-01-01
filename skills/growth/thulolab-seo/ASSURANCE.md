@@ -20,6 +20,8 @@ Put the output and the files it came from in one folder, under the names below. 
 | Kind | Folder holds | Rules |
 |---|---|---|
 | `opportunities` | `Pages.csv`, `Dates.csv`, `opportunities.json` | [GUERRILLA.md](GUERRILLA.md#find-an-opening) |
+| `outlook` | `multiTimeline.csv`, `outlook.json` | [FORECAST.md](FORECAST.md) |
+| `experiment` | `experiment.json`, and `baseline/` with a certified `opportunities` folder | [GUERRILLA.md](GUERRILLA.md#open-a-title-test) |
 
 ```sh
 node "$SKILL/scripts/certify.mjs" issue --kind opportunities --bundle "$BUNDLE" --site example.com --run 2027-01
@@ -28,18 +30,18 @@ node "$SKILL/scripts/certify.mjs" explain --bundle "$BUNDLE"
 node "$SKILL/scripts/certify.mjs" check-all --root seo/
 ```
 
-For a report made with `--check-title`, add `--target` with the same URL to `issue`. It needs Node and Python 3.9 or newer, nothing else.
+For a report made with `--check-title`, add `--target` with the same URL to `issue`. For an outlook made with `--as-of`, pass the same date. An experiment rests on its list: when the list goes stale, so does the experiment. `check-article.mjs` refuses a seasonal claim or a title test without its certificate. It needs Node and Python 3.9 or newer, nothing else.
 
 `check` runs the checker again and compares every field, so a certificate that only says CERTIFIED is worth nothing. Any changed input, output or checker makes it stale.
 
 | Exit | Meaning | Do |
 |---|---|---|
 | 0 | every rule holds | use the output |
-| 1 | a rule is broken, named as `SEO-OPP-...` | make the output again from the export |
+| 1 | a rule is broken, named as `SEO-OPP-...`, `SEO-FC-...` or `SEO-EXP-...` | make the output again from the export |
 | 2 | the command or a file cannot be read | fix what the message names |
 | 3 | no certificate, or a stale one | find what changed, then issue again |
 | 4 | the checker is not the released one | reinstall the skill |
 | 5 | an input is missing | put the original export back |
 | 6 | the checker did not finish | fix the cause, never use the output |
 
-A certificate says the output follows our rule on these files. It does not say that Search Console counted right, who issued it, or that acting on it will help.
+A certificate says the output follows our rule on these files. It does not say that Search Console or Trends counted right, who issued it, or that acting on it will help.

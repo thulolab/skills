@@ -1,22 +1,14 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { isDeepStrictEqual, parseArgs } from "node:util";
+import { KINDS } from "./assurance/kinds.mjs";
 
 const here = import.meta.dirname;
 const CERTIFICATE = "certificate.json";
 const EXIT = { rejected: 1, malformed: 2, stale: 3, unsupported: 4, unavailable: 5, crashed: 6 };
-const KINDS = {
-  opportunities: {
-    id: "seo.opportunities",
-    inputs: ["Pages.csv", "Dates.csv"],
-    output: "opportunities.json",
-    fix: "Regenerate opportunities.json from the original export with opportunities.py, then issue a new certificate.",
-    command: (dir, record) => [join(here, "assurance/opportunities.py"), join(dir, "Pages.csv"), join(dir, "Dates.csv"), join(dir, "opportunities.json"), "--as-of", record.asOf, "--site", record.site, ...(record.target === null ? [] : [`--target=${record.target}`])],
-  },
-};
 
 class Refusal extends Error {
   constructor(code, label, message, fix) {
@@ -60,13 +52,28 @@ const installed = (kind) => {
   return entry;
 };
 
+const resting = ({ on, folder, property }, bundle, site) => {
+  try {
+    return check(join(bundle, folder), { kind: on, site });
+  } catch (error) {
+    if (!(error instanceof Refusal)) throw error;
+    const refusal = new Refusal("stale", property, `${folder}/ has no valid certificate, so nothing may rest on it.\n${error.message}`);
+    refusal.code = error.code;
+    throw refusal;
+  }
+};
+
 const judge = (kind, entry, bundle, record) => {
+  const base = kind.rests && resting(kind.rests, bundle, record.site);
   const names = [...kind.inputs, kind.output];
   const bytes = Object.fromEntries(names.map((name) => [name, readBytes(join(bundle, name), "unavailable", "bundle", kind.fix)]));
   const dir = mkdtempSync(join(tmpdir(), "seo-certify-"));
   try {
-    for (const name of names) writeFileSync(join(dir, name), bytes[name]);
-    const answer = spawnSync("python3", ["-I", "-B", ...kind.command(dir, record)], { encoding: "utf8", timeout: 60000, maxBuffer: 1 << 24 });
+    for (const name of names) {
+      mkdirSync(dirname(join(dir, name)), { recursive: true });
+      writeFileSync(join(dir, name), bytes[name]);
+    }
+    const answer = spawnSync("python3", ["-I", "-B", ...kind.command(dir, record, base)], { encoding: "utf8", timeout: 60000, maxBuffer: 1 << 24 });
     let verdict;
     try {
       verdict = JSON.parse(answer.stdout);
@@ -97,17 +104,18 @@ const judge = (kind, entry, bundle, record) => {
   };
 };
 
-const checkRecord = (record) => {
+const checkRecord = (kind, record) => {
   if (!filled(record.site) || !/^[a-z0-9.-]+$/.test(record.site)) throw new Refusal("malformed", "record", "Name the site as a bare lower-case domain, such as example.com.");
   if (!filled(record.run)) throw new Refusal("malformed", "record", "Name the run.");
   if (record.target !== null && !filled(record.target)) throw new Refusal("malformed", "record", "The target must be a page URL.");
+  if (record.target !== null && !kind.targeted) throw new Refusal("malformed", "record", `${kind.id} takes no --target.`);
   if (!realDay(record.asOf)) throw new Refusal("malformed", "record", "The as-of date must be a real YYYY-MM-DD date.");
-  if (record.asOf > today()) throw new Refusal("rejected", "SEO-OPP-009", `The as-of date ${record.asOf} is in the future.`);
+  if (record.asOf > today()) throw new Refusal("rejected", kind.future, `The as-of date ${record.asOf} is in the future.`);
   return record;
 };
 
 const issue = (kind, bundle, options) => {
-  const record = checkRecord({ site: options.site, run: options.run, target: options.target ?? null, asOf: options["as-of"] ?? today() });
+  const record = checkRecord(kind, { site: options.site, run: options.run, target: options.target ?? null, asOf: options["as-of"] ?? today() });
   const certificate = judge(kind, installed(kind), bundle, record);
   const path = join(bundle, CERTIFICATE);
   const draft = `${path}.${process.pid}`;
@@ -130,9 +138,9 @@ const check = (bundle, options) => {
   for (const key of ["site", "run"]) if (options[key] !== undefined && options[key] !== certificate[key]) throw new Refusal("stale", "certificate", `The certificate belongs to ${key} ${certificate[key]}, not ${options[key]}.`, kind.fix);
   const entry = installed(kind);
   const { site, run, target, asOf } = certificate;
-  const fresh = judge(kind, entry, bundle, checkRecord({ site, run, target, asOf }));
+  const fresh = judge(kind, entry, bundle, checkRecord(kind, { site, run, target, asOf }));
   const changed = [...new Set([...Object.keys(fresh), ...Object.keys(certificate)])].filter((key) => !isDeepStrictEqual(fresh[key], certificate[key]));
-  if (changed.length) throw new Refusal("stale", "certificate", `These parts changed after the certificate was issued: ${changed.join(", ")}.`, "Check what changed, then issue a new certificate.");
+  if (changed.length) throw new Refusal("stale", `certificate of ${entry.specification.id}`, `These parts changed after the certificate was issued: ${changed.join(", ")}.`, "Check what changed, then issue a new certificate.");
   return certificate;
 };
 
@@ -140,12 +148,13 @@ const describe = (certificate) => `CERTIFIED ${certificate.kind} for ${certifica
 
 const explain = (bundle, options) => {
   const certificate = check(bundle, options);
+  const { kind } = stored(bundle);
   console.log([
     describe(certificate),
-    certificate.target === null ? "Covers every page in the export." : `Covers the title test for ${certificate.target} only.`,
+    kind.covers(JSON.parse(readFileSync(join(bundle, kind.output), "utf8")), certificate),
     `Proved rules applied: ${certificate.properties.join(", ")} (${certificate.specification.id} version ${certificate.specification.version}).`,
-    "Taken on trust: that Search Console exported these numbers, and that the file readers understood them.",
-    "Not claimed: that acting on this list will change rankings, clicks or sales.",
+    `Taken on trust: ${kind.trusts}.`,
+    `Not claimed: ${kind.unclaimed}.`,
   ].join("\n"));
 };
 
