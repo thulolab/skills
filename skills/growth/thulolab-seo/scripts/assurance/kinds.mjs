@@ -114,9 +114,9 @@ export const KINDS = {
     future: "SEO-SC-017",
     fix: "Run the scorecard again with this version of the skill. If it is refused again, report it with the run id.",
     command: (dir, record) => [join(here, "scorecard.py"), join(dir, "run.json.gz"), join(dir, "report.json"), "--as-of", record.asOf, "--site", record.site, "--name", record.run],
-    covers: (report) => `Covers run ${report.run} of ${report.clock}: both scores and their page types, the change since the earlier build, gains, ${report.tasks.length} tasks and their order, search and Google AI figures, the brand split, link ratings and the named gaps. ${onIndex(report.watch)}`,
+    covers: (report) => `Covers run ${report.run} of ${report.clock}: both scores and their page types, the change since the earlier build, gains, ${report.tasks.length} tasks and their order, the drops, search and Google AI figures, the brand split, link ratings and the named gaps. Every other value is the one the run was sealed with. ${onIndex(report.watch)}`,
     trusts: "the checks that built the run, the numbers each source sent, the stored earlier build and work list, the reviewer's marks, and that the file readers understood them",
-    unclaimed: "that a fix will change rankings or traffic, that a rating or an answer review is right, or that the printed text rounds well",
+    unclaimed: "that navigation, the gate verdict, answer figures or the count of one page were worked out right before the run was sealed, that a fix will change rankings or traffic, that a rating or an answer review is right, or that the printed text rounds well",
   },
   history: {
     id: "seo.history",

@@ -7,7 +7,20 @@ module TaskPolicy {
   datatype Table = Table(now: bool, before: bool, rows: map<int, Clicks>)
   datatype Exposure = NoData | Seen(clicks: int, now: Option<int>, before: Option<int>, whole: bool)
   datatype Gains = Gains(technical: Option<real>, content: Option<real>)
-  datatype Task = Task(id: int, tier: int, critical: bool, routes: seq<int>, findings: seq<int>, exposure: Exposure, ranked: bool, gains: Option<Gains>)
+  datatype Task = Task(id: int, tier: int, critical: bool, routes: seq<int>, findings: seq<int>, exposure: Exposure, ranked: bool, gains: Option<Gains>, grounds: seq<Ground>)
+  datatype Ground = Blocker | Missing | Gone | Broken | Chain | Outside | Wrong | Lost | Fault(weight: int)
+
+  function TierOf(g: Ground): int {
+    match g
+    case Blocker => 0
+    case Missing => 0
+    case Chain => 2
+    case Outside => 2
+    case Fault(weight) => if weight == 0 then 2 else weight
+    case _ => 1
+  }
+
+  predicate TierHolds(t: Task) { |t.grounds| > 0 && forall i :: 0 <= i < |t.grounds| ==> TierOf(t.grounds[i]) == t.tier }
 
   function Counted(o: Option<int>): int { if o.Some? then o.value else 0 }
 

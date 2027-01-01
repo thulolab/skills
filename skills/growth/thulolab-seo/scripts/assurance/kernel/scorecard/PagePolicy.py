@@ -49,6 +49,40 @@ class default__:
         return hresult_
         return hresult_
     @staticmethod
+    def DropOf(r):
+        d_0_c_ = default__.Changed(r)
+        if (d_0_c_).is_Some:
+            if ((d_0_c_).value) < (0):
+                return ScorePolicy.Option_Some((0) - ((d_0_c_).value))
+            elif True:
+                return ScorePolicy.Option_None()
+        elif (((((r).before).is_Some) and (((((r).before).value).clicks).is_Some)) and ((((((r).before).value).clicks).value) > (0))) and ((((r).now).is_None) or (((((r).now).value).clicks).is_None)):
+            return (((r).before).value).clicks
+        elif True:
+            return ScorePolicy.Option_None()
+    @staticmethod
+    def DropsIn(rows):
+        hresult_: _dafny.MultiSet = _dafny.MultiSet({})
+        d_0_k_: int
+        d_0_k_ = 0
+        d_1_all_: _dafny.Seq
+        d_1_all_ = _dafny.SeqWithoutIsStrInference([])
+        while (d_0_k_) < (len(rows)):
+            d_2_d_: ScorePolicy.Option
+            d_2_d_ = default__.DropOf((rows)[d_0_k_])
+            if (d_2_d_).is_Some:
+                d_1_all_ = (d_1_all_) + (_dafny.SeqWithoutIsStrInference([Move_Move(((rows)[d_0_k_]).key, (d_2_d_).value)]))
+            d_0_k_ = (d_0_k_) + (1)
+        hresult_ = _dafny.MultiSet(d_1_all_)
+        return hresult_
+        return hresult_
+    @staticmethod
+    def DropsFit(rows, told):
+        def lambda0_(forall_var_0_):
+            d_0_i_: int = forall_var_0_
+            return not (((1) <= (d_0_i_)) and ((d_0_i_) < (len(told)))) or ((((told)[(d_0_i_) - (1)]).change) >= (((told)[d_0_i_]).change))
+        return ((_dafny.MultiSet(told)) == (default__.DropsIn(rows))) and (_dafny.quantifier(_dafny.IntegerRange(1, len(told)), True, lambda0_))
+    @staticmethod
     def Side(r, now):
         d_0_side_ = ((r).now if now else (r).before)
         if (d_0_side_).is_Some:

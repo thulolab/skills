@@ -25,7 +25,7 @@ export function judge(pairs) {
     const folders = pairs.map(([snap, report], i) => {
       const dir = join(home, `${i}_${snap.run}`);
       mkdirSync(dir);
-      writeFileSync(join(dir, "run.json.gz"), sealRun(snap));
+      writeFileSync(join(dir, "run.json.gz"), sealRun({ ...snap, reportDigest: snap.reportDigest ?? digest(analyze(snap)) }));
       writeFileSync(join(dir, "report.json"), JSON.stringify(report));
       return dir;
     });

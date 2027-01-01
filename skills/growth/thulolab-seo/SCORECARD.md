@@ -127,11 +127,11 @@ A report is printed or stored only after the proved checker accepts it. Otherwis
 
 | Folder in the site's [state folder](#when-something-is-missing) | Kind | Covers |
 |---|---|---|
-| `reports/<run id>/` | `scorecard` | scores, changes, gains, tasks, search, Google AI, brand split, link ratings, gaps, the index verdict with its reasons and lost pages |
+| `reports/<run id>/` | `scorecard` | scores, changes, gains, tasks, drops, search, Google AI, brand split, link ratings, gaps, the index verdict with its reasons and lost pages. Every other value is the one the run was sealed with |
 | the state folder itself | `history` | which runs are stored, what was removed, which is latest, when the weekly and monthly jobs last ended well |
 | `spending/` | `spending` | what paid asks cost, hold and leave open |
 
-Check one with `node scripts/certify.mjs check --bundle <folder>`, and read `explain` for what it leaves out. Navigation, answer figures, dropped pages and the printed wording are tested, not certified.
+Check one with `node scripts/certify.mjs check --bundle <folder>`, and read `explain` for what it leaves out. Navigation, the gate verdict, answer figures and which page had which count cannot be edited after the run, but that they were worked out right is tested, not certified. So is the printed wording.
 
 `schedule` checks the history. When it does not hold, the plan exits 1, and a tick does one plain run, which lists the stored runs again, and exits 1.
 

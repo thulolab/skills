@@ -51,6 +51,38 @@ module PagePolicy {
     return multiset(all);
   }
 
+  function DropOf(r: Row): Option<int> {
+    var c := Changed(r);
+    if c.Some? then (if c.value < 0 then Some(-c.value) else None)
+    else if r.before.Some? && r.before.value.clicks.Some? && r.before.value.clicks.value > 0 && (r.now.None? || r.now.value.clicks.None?) then r.before.value.clicks
+    else None
+  }
+
+  function DropsIn(rows: seq<Row>): multiset<Move> {
+    if |rows| == 0 then multiset{}
+    else
+      var d := DropOf(rows[|rows| - 1]);
+      DropsIn(rows[..|rows| - 1]) + (if d.Some? then multiset{Move(rows[|rows| - 1].key, d.value)} else multiset{})
+  } by method {
+    var k := 0;
+    var all: seq<Move> := [];
+    while k < |rows|
+      invariant 0 <= k <= |rows|
+      invariant multiset(all) == DropsIn(rows[..k])
+    {
+      assert rows[..k + 1][..k] == rows[..k];
+      var d := DropOf(rows[k]);
+      if d.Some? { all := all + [Move(rows[k].key, d.value)]; }
+      k := k + 1;
+    }
+    assert rows[..k] == rows;
+    return multiset(all);
+  }
+
+  predicate DropsFit(rows: seq<Row>, told: seq<Move>) {
+    multiset(told) == DropsIn(rows) && forall i :: 1 <= i < |told| ==> told[i - 1].change >= told[i].change
+  }
+
   function Side(r: Row, now: bool): Pair {
     var side := if now then r.now else r.before;
     if side.Some? then side.value else Pair(None, None)

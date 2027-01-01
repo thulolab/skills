@@ -3,9 +3,9 @@
   "owner": "scorecard",
   "specification": {
     "id": "SEO-SC",
-    "version": 2
+    "version": 3
   },
-  "checkerVersion": "1.1.0",
+  "checkerVersion": "1.2.0",
   "policy": "specifications/scorecard/Policy.dfy",
   "support": [
     "specifications/scorecard/Tasks.dfy",
@@ -15,6 +15,7 @@
     "specifications/scorecard/Links.dfy",
     "specifications/scorecard/Board.dfy",
     "specifications/scorecard/Watch.dfy",
+    "specifications/scorecard/Claims.dfy",
     "specifications/scorecard/Rules.dfy"
   ],
   "checker": "specifications/scorecard/Checker.dfy",
@@ -38,6 +39,7 @@
       "LinkPolicy.py",
       "WatchPolicy.py",
       "ScorecardBoard.py",
+      "ScorecardClaims.py",
       "ScorecardRules.py",
       "ScorecardChecker.py"
     ],
@@ -52,6 +54,7 @@
     "assurance/bundles.mjs",
     "assurance/index_loss.py",
     "assurance/scorecard.py",
+    "assurance/scorecard_parts.py",
     "assurance/scorecard_sources.py",
     "assurance/scorecard_watch.py",
     "assurance/scorecard_values.py",
@@ -148,6 +151,7 @@
     "source-envelopes",
     "retired-list",
     "float-rounding",
+    "report-bytes",
     "dafny-verifier",
     "dafny-python-translation",
     "python-runtime",
@@ -229,10 +233,11 @@
     },
     {
       "id": "SEO-SC-008",
-      "promise": "Tasks have one order, with blocked pages first and priority pages first inside a tier",
+      "promise": "Tasks have one order, with blocked pages first and priority pages first inside a tier, and the findings of a task decide its tier",
       "lemmas": [
         "TK01_TwoTasksHaveOneOrder",
-        "TK02_BlocksComeBeforeEverythingElse"
+        "TK02_BlocksComeBeforeEverythingElse",
+        "RP19_BlockedPageComesFirst"
       ],
       "mutation": "tier-ignored"
     },
@@ -249,12 +254,13 @@
     },
     {
       "id": "SEO-SC-010",
-      "promise": "Earlier work ends in one outcome, closes only after a new test, and keeps its first date until then",
+      "promise": "Earlier work ends in one outcome, closes only after a new test, and keeps its first date while it stays in the same task",
       "lemmas": [
         "TK06_ItemClosesOnlyAfterANewTest",
         "TK07_NoBuildClosesNothing",
         "RP09_ClosedOnlyAfterANewTest",
-        "RP10_UnfinishedItemKeepsItsFirstDate"
+        "RP10_UnfinishedItemKeepsItsFirstDate",
+        "RP20_OpenItemKeepsItsFirstDate"
       ],
       "mutation": "closed-without-a-build"
     },
@@ -270,11 +276,13 @@
     },
     {
       "id": "SEO-SC-012",
-      "promise": "Every page that moved is listed, a loss needs a count in both windows, and the page join loses no click",
+      "promise": "Every page that moved is listed, every loss is in the drops, a loss needs a count in both windows, and the page join loses no click. Which page has which count is held by the seal of SEO-SC-023, not proved",
       "lemmas": [
         "SR05_LossNeedsACountInBothWindows",
         "SR06_EveryMovedPageIsListed",
-        "SR07_JoinLosesNoClick"
+        "SR07_JoinLosesNoClick",
+        "RP21_EveryDropIsListed",
+        "DropCounts"
       ],
       "mutation": "missing-row-read-as-a-loss"
     },
@@ -366,6 +374,22 @@
         "RP18_NextRunComparesWithAWholeReading"
       ],
       "mutation": "part-reading-replaces-a-whole-one"
+    },
+    {
+      "id": "SEO-SC-022",
+      "promise": "Every part whose source was collected is in the report, and no part is there without its source",
+      "lemmas": [
+        "RP22_CollectedPartIsInTheReport"
+      ],
+      "mutation": "part-of-the-report-left-out"
+    },
+    {
+      "id": "SEO-SC-023",
+      "promise": "The report has the digest the run was sealed with, so no value, name or list was changed, moved or taken out afterwards. The digest says that nothing changed, not that an unproved figure is right",
+      "lemmas": [
+        "RP23_ReportHasTheSealOfItsRun"
+      ],
+      "mutation": "changed-after-the-seal"
     }
   ],
   "syncCommit": "da5a1a9"

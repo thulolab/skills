@@ -14,6 +14,7 @@ module ScorecardProperties {
   import opened WorkPolicy
   import opened PagePolicy
   import opened ScorecardBoard
+  import opened ScorecardClaims
   import opened ScorecardRules
   import opened ScorecardChecker
   import opened ScoreProperties
@@ -188,5 +189,53 @@ module ScorecardProperties {
   {
     assert Holds(FollowRule, b);
     WT09_FollowedPageIsNeverDropped(b.watch.value, base, url);
+  }
+
+  lemma RP19_BlockedPageComesFirst(b: Board, i: nat, j: nat)
+    requires Acceptable(b) && i < |b.tasks| && j < |b.tasks| && Blocker in b.tasks[i].grounds && b.tasks[j].tier > 0
+    ensures b.tasks[i].tier == 0 && i < j
+  {
+    assert Holds(TierRule, b) && Holds(OrderRule, b);
+    assert TierHolds(b.tasks[i]);
+    if j < i { TK02_BlocksComeBeforeEverythingElse(b.tasks, j, i); }
+  }
+
+  lemma RP20_OpenItemKeepsItsFirstDate(b: Board, i: nat)
+    requires Acceptable(b) && i < |b.items| && Open in b.items[i].told && b.items[i].stays
+    ensures b.items[i].kept == Some(b.items[i].since)
+  {
+    assert Holds(ItemRule, b);
+    assert ItemHolds(b.items[i]);
+  }
+
+  lemma RP21_EveryDropIsListed(b: Board, k: nat)
+    requires Acceptable(b) && k < |Counting(b)| && DropOf(Counting(b)[k]).Some?
+    ensures Move(Counting(b)[k].key, DropOf(Counting(b)[k]).value) in b.drops
+  {
+    assert Holds(DropRule, b);
+    DropCounts(Counting(b), k);
+  }
+
+  lemma DropCounts(rows: seq<Row>, k: nat)
+    requires k < |rows| && DropOf(rows[k]).Some?
+    ensures Move(rows[k].key, DropOf(rows[k]).value) in DropsIn(rows)
+  {
+    var n := |rows| - 1;
+    if k < n { assert rows[..n][k] == rows[k]; DropCounts(rows[..n], k); }
+  }
+
+  lemma RP22_CollectedPartIsInTheReport(b: Board, i: nat)
+    requires Acceptable(b) && i < |b.sections|
+    ensures b.sections[i].shown && !b.sections[i].bare ==> b.sections[i].there
+    ensures !b.sections[i].shown ==> !b.sections[i].there
+  {
+    assert Holds(PartRule, b);
+  }
+
+  lemma RP23_ReportHasTheSealOfItsRun(b: Board)
+    requires Acceptable(b)
+    ensures b.told == b.sealed
+  {
+    assert Holds(SealRule, b);
   }
 }

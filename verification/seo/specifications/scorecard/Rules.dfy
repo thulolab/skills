@@ -1,4 +1,4 @@
-include "Board.dfy"
+include "Claims.dfy"
 
 module ScorecardRules {
   import opened ScorePolicy
@@ -8,44 +8,10 @@ module ScorecardRules {
   import opened PagePolicy
   import opened LinkPolicy
   import opened ScorecardBoard
+  import opened ScorecardClaims
   import W = WatchPolicy
 
-  datatype Rule = ScoreRule | TypeRule | ChangeRule | GainRule | TaskRule | OrderRule | CompleteRule | ItemRule | SearchRule | PageRule | AiRule | BrandRule | RatingRule | QueueRule | SourceRule | WatchRule | LossRule | FollowRule
-
-  predicate ScoreHolds(c: Category, built: bool) {
-    if built then c.told.Some? && SameGrade(c.told.value, GradeOf(c.checks, Everywhere)) else c.told.None?
-  }
-
-  function Typed(types: seq<TypeView>): set<int> { if |types| == 0 then {} else Typed(types[..|types| - 1]) + types[|types| - 1].scope }
-
-  predicate TypesHold(c: Category, built: bool) {
-    if !built then |c.types| == 0
-    else
-      (forall i :: 0 <= i < |c.types| ==> SameGrade(c.types[i].told, GradeOf(c.checks, Only(c.types[i].scope))))
-      && var typed := Typed(c.types); forall k :: 0 <= k < |c.checks| ==> c.checks[k].eligible <= typed
-  }
-
-  predicate ChangeHolds(c: Category, built: bool) {
-    if !built then c.change == Nothing
-    else
-      SameChange(c.change, ChangeOf(c.earlier, c.checks, Everywhere))
-      && forall i :: 0 <= i < |c.types| ==> Agrees(c.types[i].matched, ChangeOf(c.earlier, c.checks, Only(c.types[i].still)).matched)
-  }
-
-  function SiteOf(b: Board): Site { Site(b.technical.checks, b.content.checks, b.built, b.priority, b.table) }
-
-  predicate GainsHold(b: Board) {
-    var site, technical, content := SiteOf(b), Ready(b.technical.checks), Ready(b.content.checks);
-    (forall i :: 0 <= i < |b.tasks| ==> SameGains(b.tasks[i].gains, GainsWith(site, technical, content, b.tasks[i].findings)))
-    && (!b.built ==> |b.batches| == 0)
-    && forall i :: 0 <= i < |b.batches| ==>
-         var ids := Ids(b.batches[i].findings);
-         Agrees(b.batches[i].told.technical, GainWhen(technical, b.technical.checks, ids)) && Agrees(b.batches[i].told.content, GainWhen(content, b.content.checks, ids))
-  }
-
-  predicate PagesHold(p: Option<Part>) { p.Some? && p.value.pages.Some? ==> PagesFit(p.value.feed, p.value.pages.value) }
-
-  function FeedIn(p: Option<Part>): Option<Feed> { if p.Some? then Some(p.value.feed) else None }
+  datatype Rule = ScoreRule | TypeRule | ChangeRule | GainRule | TaskRule | OrderRule | CompleteRule | ItemRule | SearchRule | PageRule | AiRule | BrandRule | RatingRule | QueueRule | SourceRule | WatchRule | LossRule | FollowRule | PartRule | TierRule | DropRule | SealRule
 
   predicate Holds(r: Rule, b: Board) {
     match r
@@ -69,5 +35,9 @@ module ScorecardRules {
     case WatchRule => b.watching == b.watch.Some? && (b.watch.Some? ==> W.ReportFits(b.watch.value))
     case LossRule => b.watch.Some? ==> W.WorkFits(b.watch.value) && forall i :: 0 <= i < |b.watch.value.waiting| ==> W.PageFits(b.watch.value, b.watch.value.waiting[i])
     case FollowRule => b.watch.Some? ==> W.NextFits(b.watch.value)
+    case PartRule => forall i :: 0 <= i < |b.sections| ==> b.sections[i].there == (b.sections[i].shown && !b.sections[i].bare)
+    case TierRule => forall i :: 0 <= i < |b.tasks| ==> TierHolds(b.tasks[i])
+    case DropRule => DropsFit(Counting(b), b.drops)
+    case SealRule => b.told == b.sealed
   }
 }

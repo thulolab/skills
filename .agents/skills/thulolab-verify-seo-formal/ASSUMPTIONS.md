@@ -10,6 +10,7 @@
 | source-envelopes | the gate, the exports and the earlier run say what happened | each source's digest, checked before the run is scored |
 | retired-list | `seo/retired-urls.json` holds only addresses somebody meant to take out of search | the page is named in the report as removed, never dropped in silence |
 | float-rounding | a number in the report may be off by 0.000000001 from the exact fraction | stated in the rule, and a planted point more is refused |
+| report-bytes | `scorecard_parts.py` writes a report as the same bytes as `stable` in the scorecard, and two reports never share a SHA-256 digest | one value of every kind is compared with the script, 180 random reports have to agree, and a wrong byte refuses a sound report, never the reverse |
 | dafny-verifier | Dafny 4.11.0 and its Z3 accept only true statements | pinned archive with a checksum |
 | dafny-python-translation | the generated Python does what the proved source says | planted faults in the real script, random exports |
 | python-runtime | Python 3.9 or newer runs it as written | installed-copy test on each Python found |

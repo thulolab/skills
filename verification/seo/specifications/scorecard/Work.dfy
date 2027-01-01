@@ -25,11 +25,12 @@ module WorkPolicy {
         else if m.evaluated then Closed else Superseded
   }
 
-  datatype Item = Item(was: Option<Member>, since: int, told: seq<Fate>, kept: Option<int>)
+  datatype Item = Item(was: Option<Member>, since: int, told: seq<Fate>, kept: Option<int>, stays: bool)
 
   predicate ItemHolds(i: Item) {
     i.was.Some? && i.told == [FateOf(i.was.value)]
     && (FateOf(i.was.value) in {Carried, Excepted} ==> i.kept == Some(i.since))
+    && (FateOf(i.was.value) == Open ==> i.kept == if i.stays then Some(i.since) else None)
     && (FateOf(i.was.value) in {Closed, Superseded} ==> i.kept == None)
   }
 

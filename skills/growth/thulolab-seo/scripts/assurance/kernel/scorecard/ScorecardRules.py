@@ -17,107 +17,29 @@ import IndexLossAnswers as IndexLossAnswers
 import IndexLossPolicy as IndexLossPolicy
 import WatchPolicy as WatchPolicy
 import ScorecardBoard as ScorecardBoard
+import ScorecardClaims as ScorecardClaims
 class default__:
     def  __init__(self):
         pass
-    @staticmethod
-    def ScoreHolds(c, built):
-        if built:
-            return (((c).told).is_Some) and (ScorePolicy.default__.SameGrade(((c).told).value, ScorePolicy.default__.GradeOf((c).checks, ScorePolicy.Scope_Everywhere())))
-        elif True:
-            return ((c).told).is_None
-    @staticmethod
-    def Typed(types):
-        d_0___accumulator_ = _dafny.Set({})
-        while True:
-            with _dafny.label():
-                if (len(types)) == (0):
-                    return (_dafny.Set({})) | (d_0___accumulator_)
-                elif True:
-                    d_0___accumulator_ = (((types)[(len(types)) - (1)]).scope) | (d_0___accumulator_)
-                    in0_ = _dafny.SeqWithoutIsStrInference((types)[:(len(types)) - (1):])
-                    types = in0_
-                    raise _dafny.TailCall()
-                break
-    @staticmethod
-    def TypesHold(c, built):
-        pat_let_tv0_ = c
-        pat_let_tv1_ = c
-        pat_let_tv2_ = c
-        if not(built):
-            return (len((c).types)) == (0)
-        elif True:
-            def lambda0_(forall_var_0_):
-                d_0_i_: int = forall_var_0_
-                return not (((0) <= (d_0_i_)) and ((d_0_i_) < (len((c).types)))) or (ScorePolicy.default__.SameGrade((((c).types)[d_0_i_]).told, ScorePolicy.default__.GradeOf((c).checks, ScorePolicy.Scope_Only((((c).types)[d_0_i_]).scope))))
-            def iife0_(_pat_let2_0):
-                def iife1_(d_1_typed_):
-                    def lambda1_(forall_var_1_):
-                        d_2_k_: int = forall_var_1_
-                        return not (((0) <= (d_2_k_)) and ((d_2_k_) < (len((pat_let_tv1_).checks)))) or (((((pat_let_tv2_).checks)[d_2_k_]).eligible).issubset(d_1_typed_))
-                    return _dafny.quantifier(_dafny.IntegerRange(0, len((pat_let_tv0_).checks)), True, lambda1_)
-                return iife1_(_pat_let2_0)
-            return (_dafny.quantifier(_dafny.IntegerRange(0, len((c).types)), True, lambda0_)) and (iife0_(default__.Typed((c).types)))
-    @staticmethod
-    def ChangeHolds(c, built):
-        if not(built):
-            return ((c).change) == (ScorePolicy.default__.Nothing)
-        elif True:
-            def lambda0_(forall_var_0_):
-                d_0_i_: int = forall_var_0_
-                return not (((0) <= (d_0_i_)) and ((d_0_i_) < (len((c).types)))) or (ScorePolicy.default__.Agrees((((c).types)[d_0_i_]).matched, (ScorePolicy.default__.ChangeOf((c).earlier, (c).checks, ScorePolicy.Scope_Only((((c).types)[d_0_i_]).still))).matched))
-            return (ScorePolicy.default__.SameChange((c).change, ScorePolicy.default__.ChangeOf((c).earlier, (c).checks, ScorePolicy.Scope_Everywhere()))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((c).types)), True, lambda0_))
-    @staticmethod
-    def SiteOf(b):
-        return TaskPolicy.Site_Site(((b).technical).checks, ((b).content).checks, (b).built, (b).priority, (b).table)
-    @staticmethod
-    def GainsHold(b):
-        pat_let_tv0_ = b
-        pat_let_tv1_ = b
-        pat_let_tv2_ = b
-        pat_let_tv3_ = b
-        d_0_site_ = default__.SiteOf(b)
-        d_1_technical_ = ScorePolicy.default__.Ready(((b).technical).checks)
-        d_2_content_ = ScorePolicy.default__.Ready(((b).content).checks)
-        def lambda0_(forall_var_0_):
-            d_3_i_: int = forall_var_0_
-            return not (((0) <= (d_3_i_)) and ((d_3_i_) < (len((b).tasks)))) or (TaskPolicy.default__.SameGains((((b).tasks)[d_3_i_]).gains, TaskPolicy.default__.GainsWith(d_0_site_, d_1_technical_, d_2_content_, (((b).tasks)[d_3_i_]).findings)))
-        def lambda1_(forall_var_1_):
-            def iife0_(_pat_let3_0):
-                def iife1_(d_5_ids_):
-                    return (ScorePolicy.default__.Agrees(((((pat_let_tv0_).batches)[d_4_i_]).told).technical, ScorePolicy.default__.GainWhen(d_1_technical_, ((pat_let_tv1_).technical).checks, d_5_ids_))) and (ScorePolicy.default__.Agrees(((((pat_let_tv2_).batches)[d_4_i_]).told).content, ScorePolicy.default__.GainWhen(d_2_content_, ((pat_let_tv3_).content).checks, d_5_ids_)))
-                return iife1_(_pat_let3_0)
-            d_4_i_: int = forall_var_1_
-            return not (((0) <= (d_4_i_)) and ((d_4_i_) < (len((b).batches)))) or (iife0_(TaskPolicy.default__.Ids((((b).batches)[d_4_i_]).findings)))
-        return ((_dafny.quantifier(_dafny.IntegerRange(0, len((b).tasks)), True, lambda0_)) and (not (not((b).built)) or ((len((b).batches)) == (0)))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((b).batches)), True, lambda1_))
-    @staticmethod
-    def PagesHold(p):
-        return not (((p).is_Some) and ((((p).value).pages).is_Some)) or (PagePolicy.default__.PagesFit(((p).value).feed, (((p).value).pages).value))
-    @staticmethod
-    def FeedIn(p):
-        if (p).is_Some:
-            return ScorePolicy.Option_Some(((p).value).feed)
-        elif True:
-            return ScorePolicy.Option_None()
     @staticmethod
     def Holds(r, b):
         pat_let_tv0_ = b
         source0_ = r
         if True:
             if source0_.is_ScoreRule:
-                return (default__.ScoreHolds((b).technical, (b).built)) and (default__.ScoreHolds((b).content, (b).built))
+                return (ScorecardClaims.default__.ScoreHolds((b).technical, (b).built)) and (ScorecardClaims.default__.ScoreHolds((b).content, (b).built))
         if True:
             if source0_.is_TypeRule:
-                return (default__.TypesHold((b).technical, (b).built)) and (default__.TypesHold((b).content, (b).built))
+                return (ScorecardClaims.default__.TypesHold((b).technical, (b).built)) and (ScorecardClaims.default__.TypesHold((b).content, (b).built))
         if True:
             if source0_.is_ChangeRule:
-                return (default__.ChangeHolds((b).technical, (b).built)) and (default__.ChangeHolds((b).content, (b).built))
+                return (ScorecardClaims.default__.ChangeHolds((b).technical, (b).built)) and (ScorecardClaims.default__.ChangeHolds((b).content, (b).built))
         if True:
             if source0_.is_GainRule:
-                return default__.GainsHold(b)
+                return ScorecardClaims.default__.GainsHold(b)
         if True:
             if source0_.is_TaskRule:
-                d_0_site_ = default__.SiteOf(b)
+                d_0_site_ = ScorecardClaims.default__.SiteOf(b)
                 def lambda0_(forall_var_0_):
                     d_1_i_: int = forall_var_0_
                     return not (((0) <= (d_1_i_)) and ((d_1_i_) < (len((b).tasks)))) or (TaskPolicy.default__.FactsHold(d_0_site_, (b).tasks, ((b).tasks)[d_1_i_]))
@@ -139,10 +61,10 @@ class default__:
                 return not (((b).search).is_Some) or ((SourcePolicy.default__.FeedFits((((b).search).value).feed)) and (SourcePolicy.default__.FiguresFit((((b).search).value).feed, (((b).search).value).figures)))
         if True:
             if source0_.is_PageRule:
-                return (default__.PagesHold((b).search)) and (default__.PagesHold((b).ai))
+                return (ScorecardClaims.default__.PagesHold((b).search)) and (ScorecardClaims.default__.PagesHold((b).ai))
         if True:
             if source0_.is_AiRule:
-                return not (((b).ai).is_Some) or ((SourcePolicy.default__.FeedFits((((b).ai).value).feed)) and (SourcePolicy.default__.SubsetFits((((b).ai).value).feed, default__.FeedIn((b).search), (((b).ai).value).withheld, (((b).ai).value).figures)))
+                return not (((b).ai).is_Some) or ((SourcePolicy.default__.FeedFits((((b).ai).value).feed)) and (SourcePolicy.default__.SubsetFits((((b).ai).value).feed, ScorecardClaims.default__.FeedIn((b).search), (((b).ai).value).withheld, (((b).ai).value).figures)))
         if True:
             if source0_.is_BrandRule:
                 def lambda2_(forall_var_2_):
@@ -184,11 +106,29 @@ class default__:
                     return not (((0) <= (d_9_i_)) and ((d_9_i_) < (len((((b).watch).value).waiting)))) or (WatchPolicy.default__.PageFits(((b).watch).value, ((((b).watch).value).waiting)[d_9_i_]))
                 return not (((b).watch).is_Some) or ((WatchPolicy.default__.WorkFits(((b).watch).value)) and (_dafny.quantifier(_dafny.IntegerRange(0, len((((b).watch).value).waiting)), True, lambda7_)))
         if True:
-            return not (((b).watch).is_Some) or (WatchPolicy.default__.NextFits(((b).watch).value))
+            if source0_.is_FollowRule:
+                return not (((b).watch).is_Some) or (WatchPolicy.default__.NextFits(((b).watch).value))
+        if True:
+            if source0_.is_PartRule:
+                def lambda8_(forall_var_8_):
+                    d_10_i_: int = forall_var_8_
+                    return not (((0) <= (d_10_i_)) and ((d_10_i_) < (len((b).sections)))) or (((((b).sections)[d_10_i_]).there) == (((((b).sections)[d_10_i_]).shown) and (not((((b).sections)[d_10_i_]).bare))))
+                return _dafny.quantifier(_dafny.IntegerRange(0, len((b).sections)), True, lambda8_)
+        if True:
+            if source0_.is_TierRule:
+                def lambda9_(forall_var_9_):
+                    d_11_i_: int = forall_var_9_
+                    return not (((0) <= (d_11_i_)) and ((d_11_i_) < (len((b).tasks)))) or (TaskPolicy.default__.TierHolds(((b).tasks)[d_11_i_]))
+                return _dafny.quantifier(_dafny.IntegerRange(0, len((b).tasks)), True, lambda9_)
+        if True:
+            if source0_.is_DropRule:
+                return PagePolicy.default__.DropsFit(ScorecardClaims.default__.Counting(b), (b).drops)
+        if True:
+            return ((b).told) == ((b).sealed)
 class Rule:
     @_dafny.classproperty
     def AllSingletonConstructors(cls):
-        return [Rule_ScoreRule(), Rule_TypeRule(), Rule_ChangeRule(), Rule_GainRule(), Rule_TaskRule(), Rule_OrderRule(), Rule_CompleteRule(), Rule_ItemRule(), Rule_SearchRule(), Rule_PageRule(), Rule_AiRule(), Rule_BrandRule(), Rule_RatingRule(), Rule_QueueRule(), Rule_SourceRule(), Rule_WatchRule(), Rule_LossRule(), Rule_FollowRule()]
+        return [Rule_ScoreRule(), Rule_TypeRule(), Rule_ChangeRule(), Rule_GainRule(), Rule_TaskRule(), Rule_OrderRule(), Rule_CompleteRule(), Rule_ItemRule(), Rule_SearchRule(), Rule_PageRule(), Rule_AiRule(), Rule_BrandRule(), Rule_RatingRule(), Rule_QueueRule(), Rule_SourceRule(), Rule_WatchRule(), Rule_LossRule(), Rule_FollowRule(), Rule_PartRule(), Rule_TierRule(), Rule_DropRule(), Rule_SealRule()]
     @classmethod
     def default(cls, ):
         return lambda: Rule_ScoreRule()
@@ -248,6 +188,18 @@ class Rule:
     @property
     def is_FollowRule(self) -> bool:
         return isinstance(self, Rule_FollowRule)
+    @property
+    def is_PartRule(self) -> bool:
+        return isinstance(self, Rule_PartRule)
+    @property
+    def is_TierRule(self) -> bool:
+        return isinstance(self, Rule_TierRule)
+    @property
+    def is_DropRule(self) -> bool:
+        return isinstance(self, Rule_DropRule)
+    @property
+    def is_SealRule(self) -> bool:
+        return isinstance(self, Rule_SealRule)
 class Rule_ScoreRule(Rule, NamedTuple('ScoreRule', [])):
     def __dafnystr__(self) -> str:
         return f'ScorecardRules.Rule.ScoreRule'
@@ -372,5 +324,33 @@ class Rule_FollowRule(Rule, NamedTuple('FollowRule', [])):
         return f'ScorecardRules.Rule.FollowRule'
     def __eq__(self, __o: object) -> bool:
         return isinstance(__o, Rule_FollowRule)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_PartRule(Rule, NamedTuple('PartRule', [])):
+    def __dafnystr__(self) -> str:
+        return f'ScorecardRules.Rule.PartRule'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_PartRule)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_TierRule(Rule, NamedTuple('TierRule', [])):
+    def __dafnystr__(self) -> str:
+        return f'ScorecardRules.Rule.TierRule'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_TierRule)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_DropRule(Rule, NamedTuple('DropRule', [])):
+    def __dafnystr__(self) -> str:
+        return f'ScorecardRules.Rule.DropRule'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_DropRule)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_SealRule(Rule, NamedTuple('SealRule', [])):
+    def __dafnystr__(self) -> str:
+        return f'ScorecardRules.Rule.SealRule'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_SealRule)
     def __hash__(self) -> int:
         return super().__hash__()

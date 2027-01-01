@@ -3,13 +3,13 @@
   "kind": "seo.scorecard",
   "specification": {
     "id": "SEO-SC",
-    "version": 2,
-    "digest": "53a9b2ebef0b738b285c8de3771b5b59c26422400a1efc53f8306bd91b0e66a1"
+    "version": 3,
+    "digest": "75188eb21d7ab9e96012e259101f947361a2c88577810ccd2858dbd863922d00"
   },
   "policyDigest": "2d5dd11a08167006328b30f4542ab4aba41c1b26a4037befdd79478921f9ccac",
   "checker": {
-    "version": "1.1.0",
-    "digest": "170a4d96f92518943ca5767af45f3b59028a05ca91371b55956a729dca0d9162",
+    "version": "1.2.0",
+    "digest": "278adcb6b49f515fe14cf219427efc9456dd76595cd8282e1f71aecee1616bcb",
     "files": {
       "assurance/bundles.mjs": "a8c5fad9bfb51075079af5ce622b8cbe093ed4868f441670cd1ea6b415b42ef2",
       "assurance/index_loss.py": "e27d333690fb3c4cf7d8b5eabf339eec253e8d888bbeaf0a3938a506ba31332c",
@@ -21,19 +21,21 @@
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
       "assurance/kernel/scorecard/LinkPolicy.py": "b15f7671386fb6c4f59e7fca6b4c6f67b56baccded7d503f001b455074967238",
-      "assurance/kernel/scorecard/PagePolicy.py": "4a05932f8ea4d06c4c6bdecea2147d0432d0e49a5f505ca56b27c446f93cbaac",
+      "assurance/kernel/scorecard/PagePolicy.py": "92db83d732e09e9cc443d2c8c48b655710b58c721843142f5ea172ec1e1170d2",
       "assurance/kernel/scorecard/ScorePolicy.py": "0ed273bb7a0c26c11d5306d5b89e17917efda286989708760c1f8783849cca68",
-      "assurance/kernel/scorecard/ScorecardBoard.py": "823c118bc5e35aa35a8aafa580e0db6ddbbc3835f74240c464ed93d4be49bb30",
-      "assurance/kernel/scorecard/ScorecardChecker.py": "94901cef7d82a4ba0096b1c843301cbe1991277fce690e3584f01aae269c266c",
-      "assurance/kernel/scorecard/ScorecardRules.py": "341b3a67f73c529544b24ca4a23a6c4819393a4c006f5171c7e364520e60e8c4",
+      "assurance/kernel/scorecard/ScorecardBoard.py": "37c68a24fc9da0033138ecada18edae25e733bef4362b45134d8fab9b71cea07",
+      "assurance/kernel/scorecard/ScorecardChecker.py": "c0c090a4bfd7180ec4f01a712f35929b6dffa28240df1c43737785eda038617a",
+      "assurance/kernel/scorecard/ScorecardClaims.py": "1062705f798c7019bb1d8629da2b523a14c341a08d974a22e0dd2f014eca478b",
+      "assurance/kernel/scorecard/ScorecardRules.py": "593c3cedbec8d2c150449b185a4619545545a57ed2e03e7602828610adec429d",
       "assurance/kernel/scorecard/SourcePolicy.py": "75e6e997d285076b690e0d65446aadf808a9deddd34a3df5b09cfd6246f9b994",
-      "assurance/kernel/scorecard/TaskPolicy.py": "65b1b9d59fb16ccfe76677293c64301eb7095a98b46b457d419004a696bdc91a",
+      "assurance/kernel/scorecard/TaskPolicy.py": "48f907acd07510b18f5cce9b8a75ee026de3ad1e0ebfe1637fbd8b62e9d9bb8e",
       "assurance/kernel/scorecard/WatchPolicy.py": "299d2fb9bca99e7d3e800f08221bf1d0bbed7c6752dcb020768f25f16ca00c10",
-      "assurance/kernel/scorecard/WorkPolicy.py": "0b04242604edb0b31b6b5b7752d2e0d1da60dece4b93bc6ca0347a063f388855",
-      "assurance/kernel/scorecard/module_.py": "75a2a2a49a7d988faae35903ed27b28673a1690783e1eeb9cce7952371099369",
-      "assurance/kinds.mjs": "4de18b79de8c12c14ed795bd1041355abf1d8c331a054c6e9291bd20424a3fbf",
+      "assurance/kernel/scorecard/WorkPolicy.py": "7e99f674f643602f7c7a32c866ceb92ab92cff3a9f39366c2fe2e6dcd2bdce1f",
+      "assurance/kernel/scorecard/module_.py": "443b61f586e2e93b8eb6259dd875a690b98c6b3c862adf59f45bbb80b5632d31",
+      "assurance/kinds.mjs": "7595b76ff54224447a2a23e6d108c8af954fc68b3d8ea9358f61ac2b780c438f",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
-      "assurance/scorecard.py": "7db12544e3642577b02520461a6cc8ff739d3bbcd9cb9e793f591f289a8c4a2a",
+      "assurance/scorecard.py": "faeb7d06d1d15e2925a278d508769a3a95e871c9260be58292b968866d326963",
+      "assurance/scorecard_parts.py": "927441f484754de139fe880858fa86bc4ce26f5cf1dc497cd5e0ac43fb431259",
       "assurance/scorecard_sources.py": "8b03ea024ca0aece52995b664c0ab95a186f33f6f008a342dee773f7c4d37346",
       "assurance/scorecard_values.py": "e06a7af6501fda13208698a8ec072c5202ec3ce7569f3a6dbb334cee43ab9e72",
       "assurance/scorecard_watch.py": "159e0b4e5d0a211fe646b233850d48d403ee47f7258a1f9994f77cbfa1fe0144",
@@ -61,6 +63,8 @@
     "SEO-SC-018",
     "SEO-SC-019",
     "SEO-SC-020",
-    "SEO-SC-021"
+    "SEO-SC-021",
+    "SEO-SC-022",
+    "SEO-SC-023"
   ]
 }

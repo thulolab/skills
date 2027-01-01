@@ -10,7 +10,8 @@ here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here / "kernel/scorecard"), str(here / "kernel/index-loss")]
 sys.setrecursionlimit(20000)
 
-from reading import UNREADABLE, Malformed, answer, listed, load_json, near, need
+from reading import UNREADABLE, Malformed, answer, listed, load_json, near, need, sealed
+from scorecard_parts import drops, grounds, seals, sections
 from scorecard_sources import coverage, feeds, rated, splits
 from scorecard_values import Names, grouped, option, real
 from scorecard_watch import MARK, watch
@@ -33,10 +34,12 @@ PROPERTY = {
     "GainRule": ("SEO-SC-006", "A task or batch names a gain that its fixes would not bring."),
     "TaskRule": ("SEO-SC-007", "A task has the wrong clicks, priority mark or rank basis."),
     "OrderRule": ("SEO-SC-008", "The tasks are not in the order the rules give."),
+    "TierRule": ("SEO-SC-008", "A task is not in the group its findings give, such as a blocked page that is not among the first."),
     "CompleteRule": ("SEO-SC-009", "An open fault is in no task or in two, or a task names something that is not open."),
     "ItemRule": ("SEO-SC-010", "Earlier work was closed without a new test, lost or given another date."),
     "SearchRule": ("SEO-SC-011", "The search figures do not follow from the collected windows and totals."),
     "PageRule": ("SEO-SC-012", "The page gains and losses do not follow from the collected pages."),
+    "DropRule": ("SEO-SC-012", "A page that lost clicks is missing from the drops, or stands there with another loss."),
     "AiRule": ("SEO-SC-013", "The Google AI figures do not fit inside the web totals."),
     "BrandRule": ("SEO-SC-014", "The brand split does not add up to the property total."),
     "RatingRule": ("SEO-SC-015", "A linking domain counts a rating that does not hold for it."),
@@ -45,13 +48,15 @@ PROPERTY = {
     "WatchRule": ("SEO-SC-018", "The index verdict, a reason or a page is not what the two readings give, or is left out."),
     "LossRule": ("SEO-SC-020", "A page that left the index, the verdict or a reason is missing from the work list, or an earlier lost page was closed without a reading."),
     "FollowRule": ("SEO-SC-021", "The reading kept for the next run is not the one that was made, or drops a page."),
+    "PartRule": ("SEO-SC-022", "A part of the report is missing although its source was collected, or is there without one."),
+    "SealRule": ("SEO-SC-023", "The report was changed after the run was sealed: a value, a name or a list is not the one the run was stored with."),
 }
 
 
 def opened(raw):
-    sealed = re.fullmatch(rb'\{"digest":"([0-9a-f]{64})","snapshot":(.*)\}', raw, re.DOTALL)
-    need(sealed and hashlib.sha256(sealed[2]).hexdigest().encode() == sealed[1], "the stored run was changed after it was stored")
-    return load_json(sealed[2])
+    found = re.fullmatch(rb'\{"digest":"([0-9a-f]{64})","snapshot":(.*)\}', raw, re.DOTALL)
+    need(found and hashlib.sha256(found[2]).hexdigest().encode() == found[1], "the stored run was changed after it was stored")
+    return load_json(found[2])
 
 
 def place(finding):
@@ -126,7 +131,7 @@ def unpublished(gate, config):
     built = {entry["route"] for entry in gate["routes"]}
     intended = {*config["routes"]["intended"], *(route for route in told["known"] if "*" not in route), *(entry["route"] for entry in told["sources"] if not entry.get("held"))}
     settled = {*built, *(route for route in told["known"] if route not in told["unserved"]), *(route for route, to in told["retired"].items() if to)}
-    return (intended - settled) | {route for route in told["historical"] if route not in settled | intended and not route.endswith(".pdf")}
+    return intended - settled, {route for route in told["historical"] if route not in settled | intended and not route.endswith(".pdf")}
 
 
 def open_work(gate, config, today, facts):
@@ -144,7 +149,7 @@ def open_work(gate, config, today, facts):
     turns = gate["graph"]["redirects"]
     edges = [*gate["graph"]["broken"], *(edge for edge in turns if edge.get("loop") or (not edge.get("countedBy") and edge["hops"] > 1))]
     due |= {f"link|{edge['source']}|{edge['target']}" for edge in edges}
-    due |= {f"publication|{route}" for route in unpublished(gate, config)}
+    due |= {f"publication|{route}" for route in set().union(*unpublished(gate, config))}
     due |= {f"external|{entry['name']}" for entry in gate["external"] if entry["outcome"] == "violations"}
     return faults, due, held
 
@@ -172,7 +177,7 @@ def fates(report):
 
 
 def items(report, ledger, told, tester, names, watched):
-    after = report["next"]["ledger"]
+    after, now = report["next"]["ledger"], {task["id"]: set(task["members"]) for task in report["tasks"]}
     made = []
     for task, entry in (ledger or {}).items():
         for member, since in entry["members"].items():
@@ -180,8 +185,8 @@ def items(report, ledger, told, tester, names, watched):
                 continue
             fates = told.pop((task, member), []) + ([work.Fate_Open()] if member in tester.opened else [])
             kept = after.get(task, {"members": {}})["members"].get(member)
-            made.append(work.Item_Item(scores.Option_Some(tester.member(member)), names[since], listed(fates), option(names.__getitem__, kept)))
-    return made + [work.Item_Item(scores.Option_None(), 0, listed(fates), scores.Option_None()) for fates in told.values()]
+            made.append(work.Item_Item(scores.Option_Some(tester.member(member)), names[since], listed(fates), option(names.__getitem__, kept), member in now.get(task, ())))
+    return made + [work.Item_Item(scores.Option_None(), 0, listed(fates), scores.Option_None(), False) for fates in told.values()]
 
 
 def table_of(pages, names):
@@ -194,11 +199,11 @@ def gains(told):
     return order.Gains_Gains(*(option(real, told[name]) for name in CATEGORIES))
 
 
-def tasks_of(report, names):
+def tasks_of(report, names, ground):
     places = {name: at for at, name in enumerate(sorted(task["id"] for task in report["tasks"]))}
     need(len(places) == len(report["tasks"]), "two tasks have one id")
     seen = lambda told: order.Exposure_NoData() if told is None else order.Exposure_Seen(told["clicks"], *(option(int, told[period]) for period in PERIODS), told["whole"])
-    return [order.Task_Task(places[task["id"]], task["tier"], task["critical"], listed(names[route] for route in task["routes"]), listed(names[fault] for fault in task["findings"]), seen(task["exposure"]), task["exposureRanked"], option(gains, task["gain"])) for task in report["tasks"]]
+    return [order.Task_Task(places[task["id"]], task["tier"], task["critical"], listed(names[route] for route in task["routes"]), listed(names[fault] for fault in task["findings"]), seen(task["exposure"]), task["exposureRanked"], option(gains, task["gain"]), ground(task)) for task in report["tasks"]]
 
 
 def board(run, report):
@@ -213,7 +218,7 @@ def board(run, report):
     opened = {member for task in report["tasks"] for member in task["members"]}
     tester = Tester(gate, checks, opened, held, answers is not None)
     pages = report["search"]["pages"] if usable("search") and report["search"] else None
-    tasks = tasks_of(report, names)
+    tasks = tasks_of(report, names, grounds(gate, unpublished(gate, config)[0] if gate else ()))
     batches = []
     if report["batch"]:
         for key, chosen in (("top", tasks[:3]), ("all", tasks)):
@@ -242,6 +247,10 @@ def board(run, report):
         len(unplanned),
         watching,
         option(lambda made: made, watched),
+        listed(sections(envelopes, report, config, gate)),
+        usable("search"),
+        drops(report, names),
+        *map(sealed, seals(run, report)),
     )
 
 

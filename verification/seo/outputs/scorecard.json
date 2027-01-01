@@ -118,7 +118,7 @@
       "consumers": ["site owner", "skills/growth/thulolab-seo/SCORECARD.md"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "order and closure follow the rule, and every open fault is in one task", "class": "CERTIFIED"},
+        {"promise": "tier, order and closure follow the rule, every open fault is in one task, and open work keeps its first date while it stays in its task", "class": "CERTIFIED"},
         {"promise": "a page that left the index is a task until it is read as indexed or retired, with the verdict and the reason for UNKNOWN", "class": "CERTIFIED"},
         {"promise": "the first task matters most to the owner", "class": "JUDGED"}
       ],
@@ -136,7 +136,8 @@
         {"promise": "scores, gains, changes, tasks, search, brand and link figures follow from the stored run", "class": "CERTIFIED"},
         {"promise": "partial, missing and old sources are named", "class": "CERTIFIED"},
         {"promise": "a followed page that left the Google index is named even when clicks hold, and a missing or part inspection reads as UNKNOWN", "class": "CERTIFIED"},
-        {"promise": "navigation, answer figures, dropped pages and the printed text", "class": "TESTED"}
+        {"promise": "every collected part is there, each page that lost clicks is in the drops, and nothing was changed after the run was sealed", "class": "CERTIFIED"},
+        {"promise": "navigation, the gate verdict, answer figures, which page had which count and the printed text are worked out right", "class": "TESTED"}
       ],
       "trusted": ["the analyser"],
       "tests": ["scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-score.test.mjs", "scripts/tests/seo-scorecard-properties.test.mjs", "scripts/tests/seo-scorecard-certificate.test.mjs", "scripts/tests/seo-scorecard-index-loss.test.mjs"],

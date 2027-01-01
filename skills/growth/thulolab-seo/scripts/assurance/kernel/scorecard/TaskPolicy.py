@@ -10,6 +10,36 @@ class default__:
     def  __init__(self):
         pass
     @staticmethod
+    def TierOf(g):
+        source0_ = g
+        if True:
+            if source0_.is_Blocker:
+                return 0
+        if True:
+            if source0_.is_Missing:
+                return 0
+        if True:
+            if source0_.is_Chain:
+                return 2
+        if True:
+            if source0_.is_Outside:
+                return 2
+        if True:
+            if source0_.is_Fault:
+                d_0_weight_ = source0_.weight
+                if (d_0_weight_) == (0):
+                    return 2
+                elif True:
+                    return d_0_weight_
+        if True:
+            return 1
+    @staticmethod
+    def TierHolds(t):
+        def lambda0_(forall_var_0_):
+            d_0_i_: int = forall_var_0_
+            return not (((0) <= (d_0_i_)) and ((d_0_i_) < (len((t).grounds)))) or ((default__.TierOf(((t).grounds)[d_0_i_])) == ((t).tier))
+        return ((len((t).grounds)) > (0)) and (_dafny.quantifier(_dafny.IntegerRange(0, len((t).grounds)), True, lambda0_))
+    @staticmethod
     def Counted(o):
         if (o).is_Some:
             return (o).value
@@ -219,17 +249,113 @@ class Gains_Gains(Gains, NamedTuple('Gains', [('technical', Any), ('content', An
 class Task:
     @classmethod
     def default(cls, ):
-        return lambda: Task_Task(int(0), int(0), False, _dafny.Seq({}), _dafny.Seq({}), Exposure.default()(), False, ScorePolicy.Option.default()())
+        return lambda: Task_Task(int(0), int(0), False, _dafny.Seq({}), _dafny.Seq({}), Exposure.default()(), False, ScorePolicy.Option.default()(), _dafny.Seq({}))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Task(self) -> bool:
         return isinstance(self, Task_Task)
-class Task_Task(Task, NamedTuple('Task', [('id_', Any), ('tier', Any), ('critical', Any), ('routes', Any), ('findings', Any), ('exposure', Any), ('ranked', Any), ('gains', Any)])):
+class Task_Task(Task, NamedTuple('Task', [('id_', Any), ('tier', Any), ('critical', Any), ('routes', Any), ('findings', Any), ('exposure', Any), ('ranked', Any), ('gains', Any), ('grounds', Any)])):
     def __dafnystr__(self) -> str:
-        return f'TaskPolicy.Task.Task({_dafny.string_of(self.id_)}, {_dafny.string_of(self.tier)}, {_dafny.string_of(self.critical)}, {_dafny.string_of(self.routes)}, {_dafny.string_of(self.findings)}, {_dafny.string_of(self.exposure)}, {_dafny.string_of(self.ranked)}, {_dafny.string_of(self.gains)})'
+        return f'TaskPolicy.Task.Task({_dafny.string_of(self.id_)}, {_dafny.string_of(self.tier)}, {_dafny.string_of(self.critical)}, {_dafny.string_of(self.routes)}, {_dafny.string_of(self.findings)}, {_dafny.string_of(self.exposure)}, {_dafny.string_of(self.ranked)}, {_dafny.string_of(self.gains)}, {_dafny.string_of(self.grounds)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Task_Task) and self.id_ == __o.id_ and self.tier == __o.tier and self.critical == __o.critical and self.routes == __o.routes and self.findings == __o.findings and self.exposure == __o.exposure and self.ranked == __o.ranked and self.gains == __o.gains
+        return isinstance(__o, Task_Task) and self.id_ == __o.id_ and self.tier == __o.tier and self.critical == __o.critical and self.routes == __o.routes and self.findings == __o.findings and self.exposure == __o.exposure and self.ranked == __o.ranked and self.gains == __o.gains and self.grounds == __o.grounds
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Ground:
+    @classmethod
+    def default(cls, ):
+        return lambda: Ground_Blocker()
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Blocker(self) -> bool:
+        return isinstance(self, Ground_Blocker)
+    @property
+    def is_Missing(self) -> bool:
+        return isinstance(self, Ground_Missing)
+    @property
+    def is_Gone(self) -> bool:
+        return isinstance(self, Ground_Gone)
+    @property
+    def is_Broken(self) -> bool:
+        return isinstance(self, Ground_Broken)
+    @property
+    def is_Chain(self) -> bool:
+        return isinstance(self, Ground_Chain)
+    @property
+    def is_Outside(self) -> bool:
+        return isinstance(self, Ground_Outside)
+    @property
+    def is_Wrong(self) -> bool:
+        return isinstance(self, Ground_Wrong)
+    @property
+    def is_Lost(self) -> bool:
+        return isinstance(self, Ground_Lost)
+    @property
+    def is_Fault(self) -> bool:
+        return isinstance(self, Ground_Fault)
+class Ground_Blocker(Ground, NamedTuple('Blocker', [])):
+    def __dafnystr__(self) -> str:
+        return f'TaskPolicy.Ground.Blocker'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Ground_Blocker)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Ground_Missing(Ground, NamedTuple('Missing', [])):
+    def __dafnystr__(self) -> str:
+        return f'TaskPolicy.Ground.Missing'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Ground_Missing)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Ground_Gone(Ground, NamedTuple('Gone', [])):
+    def __dafnystr__(self) -> str:
+        return f'TaskPolicy.Ground.Gone'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Ground_Gone)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Ground_Broken(Ground, NamedTuple('Broken', [])):
+    def __dafnystr__(self) -> str:
+        return f'TaskPolicy.Ground.Broken'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Ground_Broken)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Ground_Chain(Ground, NamedTuple('Chain', [])):
+    def __dafnystr__(self) -> str:
+        return f'TaskPolicy.Ground.Chain'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Ground_Chain)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Ground_Outside(Ground, NamedTuple('Outside', [])):
+    def __dafnystr__(self) -> str:
+        return f'TaskPolicy.Ground.Outside'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Ground_Outside)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Ground_Wrong(Ground, NamedTuple('Wrong', [])):
+    def __dafnystr__(self) -> str:
+        return f'TaskPolicy.Ground.Wrong'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Ground_Wrong)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Ground_Lost(Ground, NamedTuple('Lost', [])):
+    def __dafnystr__(self) -> str:
+        return f'TaskPolicy.Ground.Lost'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Ground_Lost)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Ground_Fault(Ground, NamedTuple('Fault', [('weight', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'TaskPolicy.Ground.Fault({_dafny.string_of(self.weight)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Ground_Fault) and self.weight == __o.weight
     def __hash__(self) -> int:
         return super().__hash__()
 class Site:

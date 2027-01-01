@@ -274,14 +274,14 @@
   },
   {
     "id": "missing-build-may-show-a-score",
-    "file": "specifications/scorecard/Rules.dfy",
+    "file": "specifications/scorecard/Claims.dfy",
     "find": "SameGrade(c.told.value, GradeOf(c.checks, Everywhere)) else c.told.None?",
     "replace": "SameGrade(c.told.value, GradeOf(c.checks, Everywhere)) else true",
     "caughtBy": "RP03_MissingBuildShowsNoScore"
   },
   {
     "id": "page-in-no-type",
-    "file": "specifications/scorecard/Rules.dfy",
+    "file": "specifications/scorecard/Claims.dfy",
     "find": "==> c.checks[k].eligible <= typed",
     "replace": "==> c.checks[k].eligible <= typed || |c.types| == 0",
     "caughtBy": "RP04_EveryCheckedPageIsInAType"
@@ -453,5 +453,54 @@
     "find": "case FollowRule => b.watch.Some? ==> W.NextFits(b.watch.value)",
     "replace": "case FollowRule => true",
     "caughtBy": "RP18_NextRunComparesWithAWholeReading"
+  },
+  {
+    "id": "part-of-the-report-left-out",
+    "file": "specifications/scorecard/Rules.dfy",
+    "find": "b.sections[i].there == (b.sections[i].shown && !b.sections[i].bare)",
+    "replace": "(b.sections[i].there ==> b.sections[i].shown)",
+    "caughtBy": "RP22_CollectedPartIsInTheReport"
+  },
+  {
+    "id": "part-without-a-source",
+    "file": "specifications/scorecard/Rules.dfy",
+    "find": "b.sections[i].there == (b.sections[i].shown && !b.sections[i].bare)",
+    "replace": "(b.sections[i].shown && !b.sections[i].bare ==> b.sections[i].there)",
+    "caughtBy": "RP22_CollectedPartIsInTheReport"
+  },
+  {
+    "id": "blocked-page-in-a-later-tier",
+    "file": "specifications/scorecard/Tasks.dfy",
+    "find": "case Blocker => 0",
+    "replace": "case Blocker => 2",
+    "caughtBy": "RP19_BlockedPageComesFirst"
+  },
+  {
+    "id": "tier-without-a-ground",
+    "file": "specifications/scorecard/Rules.dfy",
+    "find": "case TierRule => forall i :: 0 <= i < |b.tasks| ==> TierHolds(b.tasks[i])",
+    "replace": "case TierRule => true",
+    "caughtBy": "RP19_BlockedPageComesFirst"
+  },
+  {
+    "id": "open-work-dated-anew",
+    "file": "specifications/scorecard/Work.dfy",
+    "find": "i.kept == if i.stays then Some(i.since) else None",
+    "replace": "i.stays ==> i.kept.Some?",
+    "caughtBy": "RP20_OpenItemKeepsItsFirstDate"
+  },
+  {
+    "id": "drop-left-out",
+    "file": "specifications/scorecard/Pages.dfy",
+    "find": "multiset(told) == DropsIn(rows) && forall",
+    "replace": "multiset(told) <= DropsIn(rows) && forall",
+    "caughtBy": "RP21_EveryDropIsListed"
+  },
+  {
+    "id": "changed-after-the-seal",
+    "file": "specifications/scorecard/Rules.dfy",
+    "find": "case SealRule => b.told == b.sealed",
+    "replace": "case SealRule => |b.told| == |b.sealed|",
+    "caughtBy": "RP23_ReportHasTheSealOfItsRun"
   }
 ]

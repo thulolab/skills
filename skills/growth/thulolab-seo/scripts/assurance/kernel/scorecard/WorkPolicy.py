@@ -64,7 +64,7 @@ class default__:
                     return Fate_Superseded()
     @staticmethod
     def ItemHolds(i):
-        return (((((i).was).is_Some) and (((i).told) == (_dafny.SeqWithoutIsStrInference([default__.FateOf(((i).was).value)])))) and (not ((default__.FateOf(((i).was).value)) in (_dafny.Set({Fate_Carried(), Fate_Excepted()}))) or (((i).kept) == (ScorePolicy.Option_Some((i).since))))) and (not ((default__.FateOf(((i).was).value)) in (_dafny.Set({Fate_Closed(), Fate_Superseded()}))) or (((i).kept) == (ScorePolicy.Option_None())))
+        return ((((((i).was).is_Some) and (((i).told) == (_dafny.SeqWithoutIsStrInference([default__.FateOf(((i).was).value)])))) and (not ((default__.FateOf(((i).was).value)) in (_dafny.Set({Fate_Carried(), Fate_Excepted()}))) or (((i).kept) == (ScorePolicy.Option_Some((i).since))))) and (not ((default__.FateOf(((i).was).value)) == (Fate_Open())) or (((i).kept) == ((ScorePolicy.Option_Some((i).since) if (i).stays else ScorePolicy.Option_None()))))) and (not ((default__.FateOf(((i).was).value)) in (_dafny.Set({Fate_Closed(), Fate_Superseded()}))) or (((i).kept) == (ScorePolicy.Option_None())))
     @staticmethod
     def TestedAgain(m):
         def lambda0_():
@@ -234,16 +234,16 @@ class Member_Member(Member, NamedTuple('Member', [('kind', Any), ('open_', Any),
 class Item:
     @classmethod
     def default(cls, ):
-        return lambda: Item_Item(ScorePolicy.Option.default()(), int(0), _dafny.Seq({}), ScorePolicy.Option.default()())
+        return lambda: Item_Item(ScorePolicy.Option.default()(), int(0), _dafny.Seq({}), ScorePolicy.Option.default()(), False)
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Item(self) -> bool:
         return isinstance(self, Item_Item)
-class Item_Item(Item, NamedTuple('Item', [('was', Any), ('since', Any), ('told', Any), ('kept', Any)])):
+class Item_Item(Item, NamedTuple('Item', [('was', Any), ('since', Any), ('told', Any), ('kept', Any), ('stays', Any)])):
     def __dafnystr__(self) -> str:
-        return f'WorkPolicy.Item.Item({_dafny.string_of(self.was)}, {_dafny.string_of(self.since)}, {_dafny.string_of(self.told)}, {_dafny.string_of(self.kept)})'
+        return f'WorkPolicy.Item.Item({_dafny.string_of(self.was)}, {_dafny.string_of(self.since)}, {_dafny.string_of(self.told)}, {_dafny.string_of(self.kept)}, {_dafny.string_of(self.stays)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Item_Item) and self.was == __o.was and self.since == __o.since and self.told == __o.told and self.kept == __o.kept
+        return isinstance(__o, Item_Item) and self.was == __o.was and self.since == __o.since and self.told == __o.told and self.kept == __o.kept and self.stays == __o.stays
     def __hash__(self) -> int:
         return super().__hash__()

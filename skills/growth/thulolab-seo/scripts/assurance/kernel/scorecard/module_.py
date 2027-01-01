@@ -17,6 +17,7 @@ import IndexLossAnswers as IndexLossAnswers
 import IndexLossPolicy as IndexLossPolicy
 import WatchPolicy as WatchPolicy
 import ScorecardBoard as ScorecardBoard
+import ScorecardClaims as ScorecardClaims
 import ScorecardRules as ScorecardRules
 import ScorecardChecker as ScorecardChecker
 import IndexLossChecker as IndexLossChecker
