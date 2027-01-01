@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { article, caught, run, script, swap } from "./article-fixture.mjs";
+import { TITLE_MEASURE, certifier, change, writeOutlook, writeTitleTest } from "./seo-bundles.mjs";
 
 test("a checked article is verified", () => {
   const { code, out } = run();
@@ -87,33 +88,55 @@ test("an article needs an editing decision and a defensible keyword plan", () =>
   caught({ record: (r) => { r.search.ranking[1].site = "https://www.a.example/other"; } }, /titles of 3 ranking pages/);
   caught({ record: (r) => { delete r.search.trends; } }, /choose seasonal or evergreen/);
   caught({ record: (r) => { r.search.trends.target = "2027-01"; } }, /omit seasonal claims/);
-  const plan = (series, target) => ({
+  caught({ record: (r) => { r.search.trends.check = "No recurring lift"; } }, /date the check/);
+  caught({ record: (r) => { r.search.trends.check = "2024-01-02: no recurring lift"; } }, /date the check/);
+});
+
+test("a seasonal claim needs a certified outlook for a month still ahead", () => {
+  const today = new Date().toLocaleDateString("sv"), year = Number(today.slice(0, 4));
+  const monthOf = (from, step) => new Date(Date.UTC(from, Number(today.slice(5, 7)) - 1 + step, 1)).toISOString().slice(0, 7);
+  const target = monthOf(year, 1);
+  const rows = (from) => [3, 2, 1].flatMap((ago) => [`${monthOf(from - ago, 0)},20,20`, `${monthOf(from - ago, 1)},${40 - ago},${ago === 1 ? 100 : 20}`]);
+  const plan = (series, edit = () => {}, { from = year, asOf = today } = {}) => ({
     record: (r, at) => {
-      const csv = at("trends.csv", "Month,Basil,Spike\n2023-12,20,20\n2024-01,30,20\n2024-12,20,20\n2025-01,40,100\n2025-12,20,20\n2026-01,35,20\n");
-      r.search.trends = { mode: "seasonal", csv, asOf: "2026-12-26", explore: "https://trends.google.com/trends/explore?geo=US", evidence: "Competing queries in one US chart", series, target };
+      const bundle = join(dirname(at("trends", "")), "season");
+      writeOutlook(bundle, ["Month,Basil,Spike", ...rows(from)].join("\n") + "\n", asOf);
+      const issued = certifier()("issue", "--kind", "outlook", "--bundle", bundle, "--site", "site.example", "--run", "r1", "--as-of", asOf);
+      assert.equal(issued.status, 0, issued.stderr);
+      r.search.trends = { mode: "seasonal", bundle, explore: "https://trends.google.com/trends/explore?geo=US", evidence: "Competing queries in one US chart", series, target };
+      edit(r.search.trends, bundle);
     },
   });
-  caught(plan("Spike", "2027-01"), /found hold/);
-  caught(plan("Basil", "2027-02"), /need a recurring candidate for 2027-01/);
-  const late = plan("Basil", "2026-01");
-  caught({ record: (r, at) => { late.record(r, at); r.search.trends.asOf = "2025-12-26"; r.search.trends.csv = at("old.csv", "Month,Basil\n2022-12,20\n2023-01,30\n2023-12,20\n2024-01,30\n2024-12,20\n2025-01,40\n"); } }, /2026-01 has passed/);
-  const ok = run(plan("Basil", "2027-01"));
+  const ok = run(plan("Basil"));
   assert.equal(ok.code, 0, ok.out);
   assert.match(ok.out, /3\/3 historical rises/);
+  caught(plan("Spike"), /found hold/);
+  caught(plan("Basil", (trends) => { trends.target = monthOf(year, 2); }), new RegExp(`need a recurring candidate for ${target}`));
+  caught(plan("Basil", (trends) => { trends.target = monthOf(year - 1, 1); }, { from: year - 1, asOf: `${monthOf(year - 1, 0)}-01` }), /has passed/);
+  caught(plan("Basil", (trends) => { delete trends.bundle; trends.csv = "trends.csv"; }), /name the folder with the certified outlook/);
+  caught(plan("Basil", (trends, bundle) => unlinkSync(join(bundle, "certificate.json"))), /certificate\.json is missing/);
+  caught(plan("Spike", (trends, bundle) => change(join(bundle, "outlook.json"), (o) => { o.results.find((row) => row.series === "Spike").status = "candidate"; })), /SEO-FC-006/);
 });
 
 test("a title experiment requires a matching baseline before the change", () => {
-  const proposal = clicks => ({ record: (r, at) => {
-    const plan = r.search.experiment;
-    plan.action = "title";
-    plan.metric = "clicks and CTR on the same queries";
-    plan.pages = at("Pages.csv", "Top pages,Clicks,Impressions,Position\n" + plan.url + "," + clicks + ",77,12");
-    plan.dates = at("Dates.csv", "Date\n" + Array.from({length: 28}, (_, i) => "2025-01-" + String(i + 1).padStart(2, "0")).join("\n"));
+  const url = "https://site.example/basil";
+  const proposal = (edit = () => {}, options = {}) => ({ record: (r, at) => {
+    const bundle = join(dirname(at("title", "")), "title-test");
+    const plan = writeTitleTest(bundle, { url, ...options });
+    assert.equal(plan.certifyList().status, 0);
+    certifier()("issue", "--kind", "experiment", "--bundle", bundle, "--site", "site.example", "--run", "r1");
+    Object.assign(r.search.experiment, { action: "title", url, metric: TITLE_MEASURE, bundle, start: plan.start, review: plan.review });
+    edit(r.search.experiment, bundle);
   } });
-  const result = run(proposal(0));
+  const result = run(proposal());
   assert.equal(result.code, 0, result.out);
-  caught(proposal(1), /Hold title experiment/);
-  caught({ record: r => { r.search.experiment.review = "2025-01-01"; } }, /review date after/);
+  caught(proposal(() => {}, { clicks: 1 }), /certificate\.json is missing/);
+  caught(proposal(() => {}, { gap: 400 }), /certificate\.json is missing/);
+  caught(proposal((plan, bundle) => unlinkSync(join(bundle, "baseline/certificate.json"))), /SEO-EXP-002/);
+  caught(proposal((plan, bundle) => change(join(bundle, "experiment.json"), (e) => { e.url = "https://site.example/other"; })), /SEO-EXP-001/);
+  caught(proposal((plan) => { plan.url = "https://site.example/other"; }), /url is https:\/\/site\.example\/other here/);
+  caught(proposal((plan) => { delete plan.bundle; Object.assign(plan, { pages: "Pages.csv", dates: "Dates.csv" }); }), /name the folder with the certified experiment/);
+  caught({ record: r => { r.search.experiment.review = "2025-01-01"; } }, /2025-03-01 or later/);
   caught({ record: r => { r.search.experiment.action = "link-exchange"; } }, /organic tactic/);
 });
 

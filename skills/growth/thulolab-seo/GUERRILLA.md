@@ -25,19 +25,34 @@ Before acting on the list, save it as `opportunities.json` beside both exports a
 | refresh | replace the outdated or failing passage, same address | clicks on the same queries |
 | resource | publish the checklist, template or tool the strong results leave to the reader, at a stable link | uses, links, shares |
 | internal-link | link from a page readers already visit, at the unanswered question | onward visits |
-| title | only when the command above allows it; keep the body unchanged | clicks and CTR on the same queries |
+| title | only with a [certified title test](#open-a-title-test); keep the body unchanged | clicks and CTR on the same queries |
 | new-intent | show why no existing page can serve the task, then link it from its hub | indexing, impressions |
 
 Outreach is a complete, useful reply that states who we are, kept as a draft until the owner says send. Paid links, link swaps, bulk comments and doorway pages are out: [spam policies](https://developers.google.com/search/docs/essentials/spam-policies).
 
+## Open a title test
+
+Make a folder whose `baseline/` holds the two exports, `opportunities.json` and its certificate. Write `experiment.json` beside `baseline/`, then certify the folder:
+
+```json
+{ "action": "title", "url": "https://example.org/page/", "metric": "clicks and CTR on the same queries",
+  "baseline": { "start": "2026-11-30", "end": "2026-12-27" }, "start": "2027-01-01", "review": "2027-01-29" }
+```
+
+```sh
+node "$SKILL/scripts/certify.mjs" issue --kind experiment --bundle "$TEST" --site example.org --run 2027-01
+```
+
+It refuses a page the certified list does not call `review-title`, a baseline that ends on or after the start or more than 10 days before it, and a review before 28 whole days. Search Console lags about three days, so 10 leaves a week to write the title (house default).
+
 ## Save the decision
 
-Put this under `search.experiment`. `pages` and `dates` are for a title test only. For a new page, `basis` is the documented need. `metric` is the measure from the table: one of them where it lists several. The review comes after 28 whole days of the change, so it compares like with like.
+Put this under `search.experiment`. `bundle` is the certified folder of a title test, and its dates, address and measure must match. Other actions omit it. For a new page, `basis` is the documented need. `metric` is the measure from the table: one of them where it lists several. The review comes after 28 whole days of the change, so it compares like with like.
 
 ```json
 { "action": "refresh", "url": "https://example.org/page/", "basis": "28 days, 127 impressions, 2 clicks, position 16.5",
   "quote": "exact words from the article", "metric": "clicks on the same queries",
-  "start": "2027-01-01", "review": "2027-01-29", "pages": "Pages.csv", "dates": "Dates.csv" }
+  "start": "2027-01-01", "review": "2027-01-29" }
 ```
 
 At the review, record keep, revise or revert with both numbers. If demand moved or an update overlapped, say the cause is unknown.
