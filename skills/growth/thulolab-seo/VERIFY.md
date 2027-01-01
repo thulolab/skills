@@ -1,6 +1,6 @@
 # Verify an article
 
-Verified means the last command here prints it, for the exact text. Name every gap, and leave the page unpublished until it does. Then the owner decides; no agent approves publication.
+A page is ready for the owner when the last command here prints `record complete` for the exact text. That says JUDGED by its readers and never verified ([ASSURANCE.md](ASSURANCE.md)): a script sees what they wrote, not who they are. Report each `not checked` line it prints, and leave the page unpublished until the record is complete. Then the owner decides; no agent approves publication.
 
 **The bar:** visitors average **9.25** and none is below 8, every visitor finishes their task, the editor gives 90 of 100 with no dimension below 3. **Aim for 10.** The script holds the bar and refuses a lower one. An editor or a visitor who knows what passes does not count.
 

@@ -7,10 +7,38 @@ import { dirname, join } from "node:path";
 import { article, caught, run, script, swap } from "./article-fixture.mjs";
 import { TITLE_MEASURE, certifier, change, writeOutlook, writeTitleTest } from "./seo-bundles.mjs";
 
-test("a checked article is verified", () => {
+test("a complete record says who judged it and what nobody checked", () => {
   const { code, out } = run();
   assert.equal(code, 0, out);
-  assert.match(out, /^verified: [0-9a-f]{16}/m);
+  assert.match(out, /^record complete: [0-9a-f]{16}, JUDGED by 7 readers\. No script can confirm who they are/m);
+  assert.match(out, /^TESTED: .*1 quotations word for word, 4 internal links in .*pages\.tsv/m);
+  assert.match(out, /^not checked: copies of our other articles, --archive is missing$/m);
+  assert.match(out, /^not checked: a story and a study, the record says why there is none$/m);
+  assert.doesNotMatch(out, /pages is missing|floor of 4/);
+});
+
+test("no run over readings calls the article verified", () => {
+  const draft = join(mkdtempSync(join(tmpdir(), "draft-")), "draft.md");
+  writeFileSync(draft, article);
+  const bare = spawnSync("node", [script, draft, "--source", draft], { encoding: "utf8" });
+  assert.equal(bare.status, 0, bare.stdout);
+  assert.match(bare.stdout, /text rules pass\. No record was given, so no claim and no reader was checked/);
+  const refused = run({ record: (one) => { one.claims.pop(); } });
+  assert.equal(refused.code, 1);
+  assert.match(refused.out, /to fix\. The record is not complete/);
+  for (const out of [run().out, bare.stdout, refused.out]) assert.doesNotMatch(out, /verified/i);
+});
+
+test("each check that a flag turns off is named", () => {
+  const archive = mkdtempSync(join(tmpdir(), "archive-"));
+  const off = run({ args: () => ["--links", "0", "--emergency", "--archive", archive] });
+  assert.equal(off.code, 0, off.out);
+  assert.match(off.out, /^not checked: the floor of 4 linked pages, --links is 0$/m);
+  assert.match(off.out, /^not checked: an emergency in the opening, --emergency$/m);
+  assert.match(off.out, /^not checked: copies of our other articles, .* holds none$/m);
+  const draft = join(archive, "draft.md");
+  writeFileSync(draft, article);
+  assert.match(spawnSync("node", [script, draft, "--source", draft, "--links", "four"], { encoding: "utf8" }).stdout, /^not checked: the floor of 4 linked pages, --links is four$[\s\S]*^not checked: the list of the site's pages, --pages is missing$/m);
 });
 
 test("mistakes in the text are named", () => {
@@ -36,7 +64,7 @@ test("writing that readers left at is named", () => {
 });
 
 test("filler, unproven experience and a copied page are named", () => {
-  assert.match(run(swap("If yours keeps dying", "It is important to note that light helps. If yours keeps dying")).out, /^look: "It is important to note"[\s\S]*^verified/m);
+  assert.match(run(swap("If yours keeps dying", "It is important to note that light helps. If yours keeps dying")).out, /^look: "It is important to note"[\s\S]*^record complete/m);
   caught(swap("See [pots]", "We tested 14 windowsills for a year. See [pots]"), /nobody checked: "We tested 14 windowsills/);
   const folder = mkdtempSync(join(tmpdir(), "archive-"));
   writeFileSync(join(folder, "old.md"), article.replace("Windowsill", "Balcony"));

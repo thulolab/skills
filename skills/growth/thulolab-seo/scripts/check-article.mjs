@@ -4,6 +4,7 @@ import { checkEvidence, vagueLinks } from "./article-evidence.mjs";
 import { toldFaults } from "./article-told.mjs";
 import { openingFaults, prefaceFaults } from "./article-opening.mjs";
 import { checkEditor, checkTask } from "./article-review.mjs";
+import { LINKS, tested, unchecked, verdict } from "./article-claim.mjs";
 import { checkFindings, checkReading, plantedCopy } from "./article-facts.mjs";
 import { checkPerson, question } from "./article-person.mjs";
 import { checkListener, checkVoice } from "./article-voice.mjs";
@@ -25,7 +26,7 @@ const { values, positionals } = parseArgs({
     emergency: { type: "boolean" },
     "outside-links": { type: "boolean" },
     page: { type: "string" },
-    links: { type: "string", default: "4" },
+    links: { type: "string", default: String(LINKS) },
     mark: { type: "string", default: "9.25" },
     replaces: { type: "string" },
   },
@@ -146,6 +147,7 @@ const shape = (text) => {
   const said = own.replace(/^>.*$/gm, "").replace(/\{\{[^}]*\}\}/g, "").replace(/\]\([^)]*\)/g, "]");
   return { heads: [...own.matchAll(/^## (.+)$/gm)].map((match) => words(match[1])), list: words(said.replace(/^#.*$/gm, "")).split(" ") };
 };
+let compared = 0;
 if (values.archive) {
   const mine = shape(raw);
   const own = [file, values.replaces].filter(Boolean).map((path) => realpathSync(path));
@@ -153,6 +155,7 @@ if (values.archive) {
   for (const name of readdirSync(values.archive, { recursive: true }).map(String).filter((one) => one.endsWith(".md"))) {
     const path = join(values.archive, name);
     if (own.includes(realpathSync(path))) continue;
+    compared++;
     const text = readFileSync(path, "utf8");
     const other = shape(text);
     const copied = other.list.slice(0, -9).map((_, index) => other.list.slice(index, index + 10).join(" ")).find((run) => runs.has(run) && !/\d{3}/.test(run));
@@ -170,8 +173,10 @@ const checkable = /\b(?:1[0-9]|20)\d\d\b|\d+ ?(?:%|percent)|\b(?:stud(?:y|ies)|r
 const metadata = ["title", "seo_title", "description"].map(field);
 const sentences = [...metadata, ...plain.split("\n").flatMap((line) => line.replace(/^#+\s*/, "").split("|").map(part => part.trim()))].flatMap((line) => line.split(/(?<=[.!?]["”]?)\s+/)).filter((line) => checkable.test(line));
 
-if (values.record) {
-  const record = JSON.parse(readFileSync(values.record, "utf8"));
+const given = values.record ? JSON.parse(readFileSync(values.record, "utf8")) : null;
+let readers = [];
+if (given) {
+  const record = given;
   const inText = (quote) => typeof quote === "string" && quote.trim().length > 11 && body.includes(quote);
   checkSearch(record.search ?? {}, fail, inText, { path: file, text: raw });
   checkEvidence({ record, body, outside, page: values.page, fail });
@@ -211,8 +216,11 @@ if (values.record) {
     if (!inText(one.remember)) fail("memory", `${one.by} could not name a line they would remember`);
     if (String(one.send ?? "").trim().length < 15) fail("memory", `${one.by} would send it to nobody`);
   }
-  checkListener({ listener: readings("listener").at(-1), staff: [...staff, ...same.map((one) => id(one.by))], textHash, heads: [...body.matchAll(/^## (.+)$/gm)].map((match) => match[1]), directory: values.readings, fail, id, words });
-  checkPerson({ person: readings("person").at(-1), staff: [...staff, ...same.map((one) => id(one.by))], textHash, body, directory: values.readings, fail, id, words });
+  const listener = readings("listener").at(-1);
+  const person = readings("person").at(-1);
+  readers = [asker, editor?.by, facts?.by, ...same.map((one) => one.by), listener?.by, person?.by].map(id).filter(Boolean);
+  checkListener({ listener, staff: [...staff, ...same.map((one) => id(one.by))], textHash, heads: [...body.matchAll(/^## (.+)$/gm)].map((match) => match[1]), directory: values.readings, fail, id, words });
+  checkPerson({ person, staff: [...staff, ...same.map((one) => id(one.by))], textHash, body, directory: values.readings, fail, id, words });
   const names = new Set(same.map((one) => id(one.by)));
   if (names.size !== same.length) fail("visitor", "duplicate visitor on this text");
   if (names.size < 2) fail("visitor", `${names.size} visitors read this exact text, 2 are needed, so one kind reader cannot pass it`);
@@ -224,5 +232,7 @@ if (values.record) {
 } else console.log(`draft check: ${sentences.length} sentences need a source in the record`);
 
 for (const problem of problems) console.log(problem);
-console.log(problems.length ? `${problems.length} to fix. Not verified.` : values.record ? `verified: ${textHash}` : "text rules pass. Not verified without --record.");
+if (!problems.length) console.log(`TESTED: ${tested({ values, quotes, inside, outside, compared, record: given })}`);
+for (const gap of unchecked({ values, outside, compared, record: given })) console.log(`not checked: ${gap}`);
+console.log(verdict({ problems, record: given, textHash, readers }));
 process.exitCode = problems.length ? 1 : 0;
