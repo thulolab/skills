@@ -46,6 +46,16 @@ test("whoever wrote the questions judges nothing else", () => {
   caught({ readings: (all) => { all["person-1.json"].by = all["questions-1.json"].by; } }, /person: someone who has not worked on the page/);
 });
 
+test("the fact reader meets one wrong context and one overstatement", () => {
+  caught({ record: (one) => { delete one.planted[0].kind; } }, /facts: plant one wrong context and one overstatement/);
+  caught({ record: (one) => { one.planted[1].kind = "context"; } }, /facts: plant one wrong context and one overstatement/);
+  caught({ record: (one) => { one.planted[0].kind = "typo"; } }, /facts: plant one wrong context and one overstatement/);
+});
+
+test("the visitors come with different situations", () => {
+  caught({ readings: (all) => { all["visitor-2.json"].task.scenario = " Dry topsoil"; } }, /visitor: every visitor came with the same situation/);
+});
+
 test("an editorial hold outweighs a high score", () => {
   caught({ readings: (all) => { all["editor-1.json"].verdict = "HOLD FOR VERIFICATION"; } }, /HOLD FOR VERIFICATION/);
   caught({ readings: (all) => { delete all["editor-1.json"].verdict; } }, /READY FOR EDITOR/);

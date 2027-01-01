@@ -55,7 +55,7 @@ Use [VERIFY.md](../thulolab-seo/VERIFY.md) for exact prompts, thresholds and for
 
 - **Visitors.** Give one the ordinary task and one a difficult exception. First ask what the opening promises and what they would do next. Let each choose a route. Record the first point they would stop, whether the task was already complete, what earned another minute and the exact words behind it. After the unprompted task, get a full reading in page order. Capture the opening, a turn in the middle and the payoff as exact visible excerpts. Ask for their own explanation and remaining uncertainty. Preserve those observations separately from the studio JSON.
 - **Editor.** Compare the title's promise to the actual ending. Mark the first paragraph that could disappear without cost. Test every critical question, the strongest objection and what another page cannot already give. Ask where a pattern or link interrupts the story.
-- **Fact reader.** Follow the isolated two-error test in VERIFY.md. Check primary material and the unaltered copy too. Destroy the deliberately false copy. Never build it. The facts hash belongs to that altered copy.
+- **Fact reader.** Follow the isolated two-error test in VERIFY.md, with one wrong context and one overstatement. Check primary material and the unaltered copy too. Destroy the deliberately false copy. Never build it. The facts hash belongs to that altered copy.
 - **Listener.** Give the spoken version once. Check both the retelling and where the listener lost the thread. If the qualification disappeared, repair the surrounding explanation.
 - **Intended reader.** Use the studio --ask prompt. Require them to point to the actual answer and the part they could apply. Do not infer connection from compliments.
 

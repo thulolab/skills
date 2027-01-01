@@ -52,7 +52,7 @@ export const run = (change = {}) => {
     opening: { what: "Water basil when the top of the soil feels dry", why: "Wet roots can rot.", who: "If yours keeps dying", trust: "See [pots](/pots/), [light](/light/)" },
     background: { none: "A watering rule. It has no history the reader needs before watering a pot." },
     claims: ["Water basil when the top", "Wet roots can rot.", "Basil likes warm feet", "A 2019 study found that basil on a bright sill grew twice as fast.", "Choose a bright sill."].map((quote) => ({ quote, opened: "Garden Book page 12", says: "the same, in the same strength", against: "looked for a second study", verdict: "confirmed" })),
-    planted: [{ real: "feels dry", false: "feels soaked" }, { real: "twice as fast", false: "ten times as fast" }],
+    planted: [{ kind: "context", real: "feels dry", false: "feels soaked" }, { kind: "overstatement", real: "twice as fast", false: "ten times as fast" }],
   };
   record.search.page = at("search-page.json", JSON.stringify({ path, on: new Date().toISOString().slice(0, 10), country: "us", query: "grow basil indoors", learned: "They head each part with the words people type, and so does this page.", own: {}, skipped: {}, answer: [],
     searches: [{ text: "grow basil indoors", kind: "volume", count: 900 }],

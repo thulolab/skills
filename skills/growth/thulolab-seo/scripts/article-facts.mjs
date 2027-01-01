@@ -7,6 +7,7 @@ export const plantedCopy = ({ planted, raw, fail, words, short }) => {
     else copy = copy.replace(real, () => wrong);
   }
   if (planted.length < 2) fail("facts", `${planted.length} mistakes planted, plant 2 to test the reader`);
+  if (!["context", "overstatement"].every((kind) => planted.some((row) => row.kind === kind))) fail("facts", "plant one wrong context and one overstatement, and name each in kind");
   return copy;
 };
 

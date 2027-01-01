@@ -223,6 +223,7 @@ if (given) {
   checkPerson({ person, staff: [...staff, ...same.map((one) => id(one.by))], textHash, body, directory: values.readings, fail, id, words });
   const names = new Set(same.map((one) => id(one.by)));
   if (names.size !== same.length) fail("visitor", "duplicate visitor on this text");
+  if (names.size > 1 && new Set(same.map((one) => id(one.task?.scenario))).size < 2) fail("visitor", "every visitor came with the same situation. Give each another one");
   if (names.size < 2) fail("visitor", `${names.size} visitors read this exact text, 2 are needed, so one kind reader cannot pass it`);
   const mean = same.reduce((sum, one) => sum + Number(one.mark), 0) / same.length;
   if (names.size > 1 && !(mean >= Number(values.mark))) fail("visitor", `${same.map((one) => one.mark).join(", ")} on this text, the bar for all of them together is ${values.mark}`);
