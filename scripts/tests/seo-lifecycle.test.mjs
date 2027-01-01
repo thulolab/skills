@@ -173,6 +173,16 @@ test("links and index readings nobody could read stay unknown, and are never cou
   assert.equal(whyOf(s.draft(), "indexed").why, "no-record");
 });
 
+test("a record may be up to the end of the next UTC day, and not a moment later", (t) => {
+  const s = scene(t);
+  const sent = (at) => change(s.at("submission.json"), (one) => { one.sent[URL_OF].at = at; });
+  sent("2026-12-27T23:59:59Z");
+  s.write();
+  assert.equal(s.issue().status, 0);
+  sent("2026-12-28T00:00:00Z");
+  assert.equal(s.draft().property, "SEO-LIF-014");
+});
+
 test("the verdict is bound to its text, its yes and its site", (t) => {
   const s = scene(t);
   s.write();

@@ -282,13 +282,20 @@ module LifecycleProperties {
     assert Holds(Scoped, q, r);
   }
 
-  lemma LIF14_TheRecordIsOfThisSiteAndNotFromTomorrow(q: Record, r: Report)
+  lemma LIF14_TheRecordIsOfThisSiteAndNothingIsLaterThanTheNextDay(q: Record, r: Report)
     requires Acceptable(q, r)
     ensures q.host == q.site
+    ensures q.staged.Some? ==> q.staged.value.at < q.today + 2 * 86400000
+    ensures q.settled.Some? ==> q.settled.value.at < q.today + 2 * 86400000
+    ensures q.look.Some? ==> q.look.value.judged < q.today + 2 * 86400000
     ensures q.deployment.Some? ==> q.deployment.value.at < q.today + 2 * 86400000
     ensures q.live.Some? ==> q.live.value.at < q.today + 2 * 86400000
     ensures q.sent.Some? ==> q.sent.value.at < q.today + 2 * 86400000
+    ensures q.reading.Some? ==> q.reading.value.day < q.today + 2 * 86400000
     ensures q.reading.Some? ==> q.reading.value.crawled < q.today + 2 * 86400000
+    ensures q.reading.Some? ==> q.reading.value.crawled < q.reading.value.day + 2 * 86400000
+    ensures q.asked.Some? ==> q.asked.value.first <= q.asked.value.last < q.today + 2 * 86400000
+    ensures forall i :: 0 <= i < |q.yeses| ==> q.yeses[i].at < q.today + 2 * 86400000
   {
     assert Holds(OwnSite, q, r);
     assert Holds(Dated, q, r);

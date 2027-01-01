@@ -305,14 +305,91 @@
     "file": "specifications/lifecycle/Policy.dfy",
     "find": "\n    && (q.deployment.Some? ==> InTime(q, q.deployment.value.at))",
     "replace": "",
-    "caughtBy": "LIF14_TheRecordIsOfThisSiteAndNotFromTomorrow"
+    "caughtBy": "LIF14_TheRecordIsOfThisSiteAndNothingIsLaterThanTheNextDay"
+  },
+  {
+    "id": "a-staged-check-from-next-week",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "\n    && (q.staged.Some? ==> InTime(q, q.staged.value.at))",
+    "replace": "",
+    "caughtBy": "LIF14_TheRecordIsOfThisSiteAndNothingIsLaterThanTheNextDay"
+  },
+  {
+    "id": "a-verify-run-from-next-week",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "\n    && (q.settled.Some? ==> InTime(q, q.settled.value.at))",
+    "replace": "",
+    "caughtBy": "LIF14_TheRecordIsOfThisSiteAndNothingIsLaterThanTheNextDay"
+  },
+  {
+    "id": "a-look-from-next-week",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "\n    && (q.look.Some? ==> InTime(q, q.look.value.judged))",
+    "replace": "",
+    "caughtBy": "LIF14_TheRecordIsOfThisSiteAndNothingIsLaterThanTheNextDay"
+  },
+  {
+    "id": "a-live-check-from-next-week",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "\n    && (q.live.Some? ==> InTime(q, q.live.value.at))",
+    "replace": "",
+    "caughtBy": "LIF14_TheRecordIsOfThisSiteAndNothingIsLaterThanTheNextDay"
+  },
+  {
+    "id": "a-submission-from-next-week",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "\n    && (q.sent.Some? ==> InTime(q, q.sent.value.at))",
+    "replace": "",
+    "caughtBy": "LIF14_TheRecordIsOfThisSiteAndNothingIsLaterThanTheNextDay"
+  },
+  {
+    "id": "an-index-reading-from-next-week",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "InTime(q, q.reading.value.day) && ",
+    "replace": "",
+    "caughtBy": "LIF14_TheRecordIsOfThisSiteAndNothingIsLaterThanTheNextDay"
+  },
+  {
+    "id": "a-crawl-from-next-week",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "InTime(q, q.reading.value.crawled) && ",
+    "replace": "",
+    "caughtBy": "LIF14_TheRecordIsOfThisSiteAndNothingIsLaterThanTheNextDay"
+  },
+  {
+    "id": "a-crawl-after-its-reading",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": " && q.reading.value.crawled < q.reading.value.day + 2 * DayLong",
+    "replace": "",
+    "caughtBy": "LIF14_TheRecordIsOfThisSiteAndNothingIsLaterThanTheNextDay"
+  },
+  {
+    "id": "answers-from-next-week",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "InTime(q, q.asked.value.last) && ",
+    "replace": "",
+    "caughtBy": "LIF14_TheRecordIsOfThisSiteAndNothingIsLaterThanTheNextDay"
+  },
+  {
+    "id": "the-first-answer-after-the-last",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": " && q.asked.value.first <= q.asked.value.last",
+    "replace": "",
+    "caughtBy": "LIF14_TheRecordIsOfThisSiteAndNothingIsLaterThanTheNextDay"
+  },
+  {
+    "id": "a-yes-from-next-week",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "\n    && (forall i :: 0 <= i < |q.yeses| ==> InTime(q, q.yeses[i].at))",
+    "replace": "",
+    "caughtBy": "LIF14_TheRecordIsOfThisSiteAndNothingIsLaterThanTheNextDay"
   },
   {
     "id": "a-page-of-another-site",
     "file": "specifications/lifecycle/Policy.dfy",
     "find": "case OwnSite => q.host == q.site",
     "replace": "case OwnSite => true",
-    "caughtBy": "LIF14_TheRecordIsOfThisSiteAndNotFromTomorrow"
+    "caughtBy": "LIF14_TheRecordIsOfThisSiteAndNothingIsLaterThanTheNextDay"
   },
   {
     "id": "the-index-is-read-too-soon",

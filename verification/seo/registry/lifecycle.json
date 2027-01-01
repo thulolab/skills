@@ -178,9 +178,9 @@
     },
     {
       "id": "SEO-LIF-014",
-      "promise": "The record is of this site and holds nothing from after the day of the certificate",
+      "promise": "The record is of this site and holds nothing from later than the end of the next UTC day after the day of the certificate. That one day is open because the day of a certificate is a local day and moments are counted in UTC",
       "lemmas": [
-        "LIF14_TheRecordIsOfThisSiteAndNotFromTomorrow"
+        "LIF14_TheRecordIsOfThisSiteAndNothingIsLaterThanTheNextDay"
       ],
       "mutation": "a-deployment-from-next-week"
     },
