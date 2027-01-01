@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ^22.18
-      - run: node scripts/check-seo-coverage.mjs
+      - run: node scripts/check-seo-coverage.mjs --final
       - run: node --test scripts/tests/seo-assurance-inventory.test.mjs scripts/tests/seo-shipped-imports.test.mjs scripts/tests/seo-coverage-match.test.mjs
   seo-proof:
     runs-on: ubuntu-latest

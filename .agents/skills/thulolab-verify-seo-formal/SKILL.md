@@ -12,7 +12,7 @@ node scripts/prove-seo.mjs setup
 node scripts/prove-seo.mjs all
 node scripts/prove-seo.mjs mutations
 node --test scripts/tests/seo-*.test.mjs
-node scripts/check-seo-coverage.mjs
+node scripts/check-seo-coverage.mjs --final
 node scripts/check-seo-drift.mjs
 ```
 

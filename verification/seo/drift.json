@@ -214,7 +214,7 @@
   "commands": [
     "node scripts/check-skills.mjs",
     "node --test scripts/tests/*.test.mjs",
-    "node scripts/check-seo-coverage.mjs",
+    "node scripts/check-seo-coverage.mjs --final",
     "node --test scripts/tests/seo-assurance-inventory.test.mjs scripts/tests/seo-shipped-imports.test.mjs scripts/tests/seo-coverage-match.test.mjs",
     "node scripts/prove-seo.mjs setup",
     "node scripts/prove-seo.mjs proofs",
