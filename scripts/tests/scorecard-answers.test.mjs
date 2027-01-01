@@ -168,16 +168,26 @@ test("a crash after the reservation still counts against the cap", () => {
 
 test("the prompt reaches claude on stdin from an empty folder, with a cost cap", async () => {
   const dir = mkdtempSync(join(tmpdir(), "scorecard-fake-")), fake = join(dir, "claude");
-  writeFileSync(fake, `#!/usr/bin/env node\nimport("node:fs").then((fs) => { fs.writeFileSync(${JSON.stringify(join(dir, "seen.json"))}, JSON.stringify({ args: process.argv.slice(2), input: fs.readFileSync(0, "utf8"), files: fs.readdirSync(".") })); console.log(${JSON.stringify(events("fine"))}); });\n`);
+  writeFileSync(fake, `#!/usr/bin/env node\nimport("node:fs").then((fs) => { fs.writeFileSync(${JSON.stringify(join(dir, "seen.json"))}, JSON.stringify({ args: process.argv.slice(2), input: fs.readFileSync(0, "utf8"), plain: fs.fstatSync(0).isFile(), files: fs.readdirSync(".") })); console.log(${JSON.stringify(events("fine"))}); });\n`);
   chmodSync(fake, 0o755);
   const got = await askClaude("--help; $(touch x)", 0.5, fake), seen = JSON.parse(readFileSync(join(dir, "seen.json"), "utf8"));
   assert.equal(got.text, "fine");
   assert.equal(seen.input, "--help; $(touch x)");
+  assert.equal(seen.plain, true, "the prompt comes from a file, so its end never depends on a busy parent");
   assert.deepEqual(seen.files, []);
   assert.equal(seen.args[seen.args.indexOf("--max-budget-usd") + 1], "0.5");
   assert.ok(!seen.args.some((a) => a.includes("touch")));
   assert.deepEqual(readdirSync(dir).sort(), ["claude", "seen.json"]);
   assert.match((await askClaude("x", 1, join(dir, "none"))).outcome, /did not start/);
+});
+
+test("a claude that does not end is stopped and reported as not finished, with its bill unknown", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "scorecard-fake-")), fake = join(dir, "claude");
+  writeFileSync(fake, "#!/bin/sh\nexec sleep 600\n");
+  chmodSync(fake, 0o755);
+  const got = await askClaude("x", 0.5, fake, 1);
+  assert.deepEqual([got.ok, got.usd], [false, null]);
+  assert.match(got.outcome, /did not finish in 1 seconds/);
 });
 
 const PAID = { prompts: 99, usd: 99, usdPerCall: 0.5, retries: 0, acceptOverrun: true };

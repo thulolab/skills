@@ -7,7 +7,7 @@ import { SITE_RULES } from "../../scripts/lib/seo/rules-site.ts";
 import { SOURCE_RULES } from "../../scripts/lib/seo/rules-source.ts";
 import { checklistItems, coverage, MANUAL_GROUPS } from "../../scripts/lib/seo/coverage.ts";
 import { PDF_RULES } from "../../scripts/lib/seo/rules-pdf.ts";
-import { realEnv, repo } from "./seo-helpers.mjs";
+import { checkListed, realEnv, repo } from "./seo-helpers.mjs";
 
 test("every checklist item is mapped, every rule and manual group is used, and every n/a has a reason", () => {
   const run = spawnSync(process.execPath, ["scripts/check-seo.ts", "--coverage"], { cwd: repo, encoding: "utf8", env: realEnv() });
@@ -50,13 +50,13 @@ const built = existsSync(repo + paths.built + "/index.html");
 test("the real site passes the fast rules, and a staged markdown change is checked on its own pages", { skip: !built && "needs a build" }, () => {
   const run = spawnSync(process.execPath, ["scripts/check-seo.ts", "--rule", "html.structure", "--rule", "meta.canonical", "--rule", "site.robots", "--rule", "site.sitemap"], { cwd: repo, encoding: "utf8", env: realEnv() });
   assert.equal(run.status, 0, run.stdout + run.stderr);
-  const staged = spawnSync(process.execPath, ["scripts/check-seo.ts", "--files-from-stdin", "--rule", "md.images"], { cwd: repo, env: realEnv(), input: "website/" + paths.content + "/" + readdirSync(repo + paths.content).filter((n) => n.endsWith(".md"))[0] + "\0", encoding: "utf8" });
+  const staged = checkListed(["website/" + paths.content + "/" + readdirSync(repo + paths.content).filter((n) => n.endsWith(".md"))[0]], "--rule", "md.images");
   assert.equal(staged.status, 0, staged.stdout + staged.stderr);
   assert.match(staged.stdout, /1 markdown files/);
 });
 
 test("--base and --staged accept a change with nothing in the website", { skip: !built && "needs a build" }, () => {
-  const none = spawnSync(process.execPath, ["scripts/check-seo.ts", "--files-from-stdin"], { cwd: repo, env: realEnv(), input: "App/Views/Home.swift\0", encoding: "utf8" });
+  const none = checkListed(["App/Views/Home.swift"]);
   assert.equal(none.status, 0, none.stdout + none.stderr);
 });
 

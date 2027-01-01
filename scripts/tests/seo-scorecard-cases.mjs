@@ -1,10 +1,10 @@
-import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { analyze } from "../../skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs";
 import { sealRun } from "../../skills/growth/thulolab-seo/scripts/scorecard/runs.mjs";
 import { digest } from "../../skills/growth/thulolab-seo/scripts/scorecard/util.mjs";
+import { runWithInput } from "../with-input.mjs";
 import { addDays } from "./seo-bundles.mjs";
 import { answerRows, fault, gateRows, gateSource, linkRows, makeConfig, mark, NOW, pageRows, rating, searchRows, snapshot, source, unitRow } from "./scorecard-fixture.mjs";
 
@@ -29,7 +29,7 @@ export function judge(pairs) {
       writeFileSync(join(dir, "report.json"), JSON.stringify(report));
       return dir;
     });
-    const out = spawnSync("python3", ["-I", "-B", "-c", DRIVER, ASSURANCE], { input: folders.join("\n"), encoding: "utf8", maxBuffer: 1 << 26 });
+    const out = runWithInput("python3", ["-I", "-B", "-c", DRIVER, ASSURANCE], folders.join("\n"));
     if (out.status !== 0) throw new Error(out.stderr);
     return out.stdout.trim().split("\n").map((line) => JSON.parse(line));
   } finally { rmSync(home, { recursive: true }); }

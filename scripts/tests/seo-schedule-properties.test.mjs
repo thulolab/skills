@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { allCases } from "../../verification/seo/correspondence/schedule-cases.mjs";
+import { runWithInput } from "../with-input.mjs";
 import { change, certifier, inFolder, source } from "./seo-bundles.mjs";
 
 const root = join(import.meta.dirname, "../..");
@@ -13,7 +14,7 @@ const kit = join(root, "skills/growth/thulolab-website/assets/kit");
 const rules = join(kit, "scripts/lib/release-plan.ts");
 const kernel = join(source, "assurance/kernel");
 const cases = allCases();
-const proved = spawnSync("python3", ["-I", join(root, "verification/seo/correspondence/decide-schedule.py"), join(kernel, "runtime"), join(kernel, "schedule")], { encoding: "utf8", input: cases.map((one) => JSON.stringify(one)).join("\n") + "\n", maxBuffer: 1 << 28 });
+const proved = runWithInput("python3", ["-I", join(root, "verification/seo/correspondence/decide-schedule.py"), join(kernel, "runtime"), join(kernel, "schedule")], cases.map((one) => JSON.stringify(one)).join("\n") + "\n");
 const answers = proved.stdout.trim().split("\n").map((line) => JSON.parse(line).judged);
 const unlike = (judge) => cases.findIndex(({ q, m, entries }, i) => (judge(q, m, entries)?.rule ?? null) !== answers[i]);
 

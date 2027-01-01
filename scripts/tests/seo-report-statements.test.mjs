@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { analyze } from "../../skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs";
+import { runWithInput } from "../with-input.mjs";
 import { golden, makeConfig, searchRows, snapshot, source } from "./scorecard-fixture.mjs";
 import { source as scripts } from "./seo-bundles.mjs";
 import { world } from "./seo-scorecard-cases.mjs";
@@ -23,7 +23,7 @@ for kind, output in found:
 print(json.dumps(told))
 `;
 const say = (...pairs) => {
-  const answer = spawnSync("python3", ["-I", "-B", "-c", DRIVER, join(scripts, "assurance")], { input: JSON.stringify(pairs), encoding: "utf8", maxBuffer: 1 << 26 });
+  const answer = runWithInput("python3", ["-I", "-B", "-c", DRIVER, join(scripts, "assurance")], JSON.stringify(pairs));
   assert.equal(answer.status, 0, answer.stderr);
   const told = JSON.parse(answer.stdout);
   for (const { facts, unknown } of told) for (const one of [...facts, ...unknown]) assert.ok(one.sound, one.text);

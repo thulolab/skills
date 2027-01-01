@@ -131,6 +131,7 @@ const correspond = (area) => {
   const dir = mkdtempSync(join(tmpdir(), "seo-compare-"));
   try {
     const answer = run(process.execPath, [join(home, entry.correspondence), translate(area, entry.compared ?? entry.policy, dir)]);
+    if (answer.error) die(`${area}: the comparison did not finish, so it says nothing: ${answer.error.message}`);
     if (answer.status !== 0) die(`${area}: the code and the proved rule disagree\n${answer.stdout}${answer.stderr}`);
     console.log(`${area}: ${answer.stdout.trim()}`);
   } finally {

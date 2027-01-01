@@ -13,8 +13,10 @@ export function oldPack(at = OLD) {
   if (!has()) git("fetch", "--quiet", "--depth=1", "origin", at);
   if (!has()) throw new Error(`git does not hold commit ${at}, whose scripts write the old records. Fetch the whole history first`);
   const pack = mkdtempSync(join(realpathSync(tmpdir()), "seo-old-pack-"));
-  const packed = git("archive", at, "skills/growth", "skills/engineering/thulolab-setup", "scripts");
-  execFileSync("tar", ["-x", "-C", pack], { input: packed.stdout });
+  const packed = join(pack, "packed.tar");
+  git("archive", "--output", packed, at, "skills/growth", "skills/engineering/thulolab-setup", "scripts");
+  execFileSync("tar", ["-xf", packed, "-C", pack]);
+  rmSync(packed);
   return pack;
 }
 

@@ -1,18 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { allCases, digestOf, FAULTS, planted, seal, sound } from "../../verification/seo/correspondence/public-pages-cases.mjs";
+import { runWithInput } from "../with-input.mjs";
 import { certifier, inFolder, source } from "./seo-bundles.mjs";
 
 const root = join(import.meta.dirname, "../..");
 const rules = join(root, "skills/growth/thulolab-website/assets/kit/scripts/lib/public-pages.ts");
 const kernel = join(source, "assurance/kernel");
 const cases = allCases();
-const proved = spawnSync("python3", ["-I", join(root, "verification/seo/correspondence/decide-public-pages.py"), join(kernel, "runtime"), join(kernel, "public-pages")], { encoding: "utf8", input: cases.map((one) => JSON.stringify(one)).join("\n") + "\n", maxBuffer: 1 << 28 });
+const proved = runWithInput("python3", ["-I", join(root, "verification/seo/correspondence/decide-public-pages.py"), join(kernel, "runtime"), join(kernel, "public-pages")], cases.map((one) => JSON.stringify(one)).join("\n") + "\n");
 const answers = proved.stdout.trim().split("\n").map((line) => JSON.parse(line));
 const first = (judge, { policy, release }) => { const fault = judge(policy, release, digestOf(release.build.files))[0]; return fault ? [fault.rule, fault.at] : null; };
 const same = (judge, i) => { try { return JSON.stringify(first(judge, cases[i])) === JSON.stringify(answers[i]); } catch { return false; } };

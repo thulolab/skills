@@ -1,5 +1,5 @@
-import { spawnSync } from "node:child_process";
 import { join } from "node:path";
+import { runWithInput } from "../../../scripts/with-input.mjs";
 import { doomedRuns, inCommitOrder, nextPlace } from "../../../skills/growth/thulolab-seo/scripts/scorecard/runs.mjs";
 
 const kernel = process.argv[2];
@@ -43,7 +43,7 @@ for case, answer in pairs:
 print(len(pairs), "cases of up to 4 runs, the code and the proved rule agree" if not wrong else "cases compared")
 sys.exit(1 if wrong or not pairs else 0)
 `;
-const result = spawnSync("python3", ["-I", "-c", python, join(kernel)], { input: JSON.stringify(cases.map((one, index) => [one, answers[index]])), encoding: "utf8", maxBuffer: 1 << 26 });
+const result = runWithInput("python3", ["-I", "-c", python, join(kernel)], JSON.stringify(cases.map((one, index) => [one, answers[index]])));
 process.stdout.write(result.stdout);
 process.stderr.write(result.stderr);
 process.exitCode = result.status ?? 1;

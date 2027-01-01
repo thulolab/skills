@@ -1,7 +1,7 @@
-import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { runWithInput } from "../../../scripts/with-input.mjs";
 
 const kit = join(import.meta.dirname, "../../../skills/growth/thulolab-website/assets/kit");
 export const source = join(kit, "site/lib/release.ts");
@@ -14,7 +14,7 @@ const worlds = [[], ...kinds.map((kind) => [kind]), ...kinds.flatMap((one, i) =>
 const page = ({ published, draft }, i) => `---\npath: /${i}/\n${published && `published: ${published}\n`}${draft ? "draft: yes\n" : ""}---\nBody\n`;
 
 const answered = (command, args, input, env = {}) => {
-  const made = spawnSync(command, args, { encoding: "utf8", input: JSON.stringify(input), maxBuffer: 1 << 28, env: { ...process.env, SITE_TODAY: NOWS[0], ...env } });
+  const made = runWithInput(command, args, JSON.stringify(input), { env: { ...process.env, SITE_TODAY: NOWS[0], ...env } });
   if (made.status !== 0) throw new Error(made.stderr);
   return JSON.parse(made.stdout);
 };

@@ -2,6 +2,7 @@
 
 The part of the next [changelog](CHANGELOG.md) section about checkers that refused honest work or let a wrong record pass. The checks themselves are in [CHANGELOG-SEO.md](CHANGELOG-SEO.md). Newest first. Each entry says what an existing project must do.
 
+- **thulolab-seo**: a paid Claude ask gets its prompt from a file. Before, on a busy Mac the program could wait for the end of its prompt until it was stopped after 300 seconds, with the bill unknown. A stopped ask now says that it did not finish. Nothing to do.
 - **thulolab-seo**: the run history gets no certificate while `runs/` holds a file that ends in `.json.gz` and is not named like a stored run, as the scorecard already refused to run. Before, the history was certified without it. Move the named file out of `runs/`, or update the skill when a newer copy wrote it.
 - **thulolab-seo**: an owner report lists each source by its id, kind, day and certificate, and no longer prints the folder or the run name, because anybody can type a claim there. `owner-report.mjs explain` still shows both. Write each report again with `owner-report.mjs write`.
 - **thulolab-seo**: two names count as one person in every check when only capitals, spaces or the way an accent is stored differ, in briefs, articles, answer audits and owner reports. Before, a brief by "Sam Lee" could be judged by "sam lee", and an article or a report had the same gap with a double space or an accent. Have another person judge or read the ones it refuses. The reader behind each certificate changed with it, so issue every certificate again.

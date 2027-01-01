@@ -1,17 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import * as kit from "../../skills/growth/thulolab-website/assets/kit/scripts/lib/baseline.ts";
+import { runWithInput } from "../with-input.mjs";
 import { allCases } from "./baseline-cases.mjs";
 
 const root = join(import.meta.dirname, "../..");
 const lib = join(root, "skills/growth/thulolab-website/assets/kit/scripts/lib");
 const cases = allCases();
-const proved = spawnSync("python3", [join(root, "verification/seo/correspondence/decide-baseline.py")], { encoding: "utf8", input: cases.map((c) => JSON.stringify(c)).join("\n") + "\n", maxBuffer: 1 << 27 });
+const proved = runWithInput("python3", [join(root, "verification/seo/correspondence/decide-baseline.py")], cases.map((c) => JSON.stringify(c)).join("\n") + "\n");
 const answers = proved.stdout.trim().split("\n");
 
 const shown = (d, { spread }) => d && {

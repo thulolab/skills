@@ -1,17 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { decide } from "../../skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups.ts";
+import { runWithInput } from "../with-input.mjs";
 import { allCases } from "./page-groups-cases.mjs";
 
 const root = join(import.meta.dirname, "../..");
 const kit = join(root, "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups.ts");
 const cases = allCases();
-const proved = spawnSync("python3", [join(root, "verification/seo/correspondence/decide-page-groups.py")], { encoding: "utf8", input: cases.map((c) => JSON.stringify(c)).join("\n") + "\n", maxBuffer: 1 << 26 });
+const proved = runWithInput("python3", [join(root, "verification/seo/correspondence/decide-page-groups.py")], cases.map((c) => JSON.stringify(c)).join("\n") + "\n");
 const answers = proved.stdout.trim().split("\n").map((line) => JSON.parse(line));
 const firstDifference = (judge) => cases.findIndex((c, i) => JSON.stringify(judge(c.record, c.request, c.limit)) !== JSON.stringify(answers[i]));
 

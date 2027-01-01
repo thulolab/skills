@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { runWithInput } from "../../../scripts/with-input.mjs";
 import { admission, liability } from "../../../skills/growth/thulolab-seo/scripts/scorecard/budget.mjs";
 
 const kernel = process.argv[2], now = "2027-01-01T00:00:00.000Z";
@@ -50,7 +50,7 @@ for case, (code, reserved, costs) in pairs:
 print(len(pairs), "cases of up to 3 asks, the code and the proved rule agree" if not wrong else "cases compared")
 sys.exit(1 if wrong or not pairs else 0)
 `;
-const result = spawnSync("python3", ["-I", "-c", python, kernel], { input: JSON.stringify(cases.map((one, index) => [one, answers[index]])), encoding: "utf8", maxBuffer: 1 << 28 });
+const result = runWithInput("python3", ["-I", "-c", python, kernel], JSON.stringify(cases.map((one, index) => [one, answers[index]])));
 process.stdout.write(result.stdout);
 process.stderr.write(result.stderr);
 process.exitCode = result.status ?? 1;
