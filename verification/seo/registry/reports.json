@@ -37,6 +37,7 @@
     "assurance/bundles.mjs",
     "assurance/reports.py",
     "assurance/report_offers.py",
+    "assurance/report_words.py",
     "assurance/report_days.py",
     "assurance/reading.py"
   ],
