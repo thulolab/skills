@@ -9,7 +9,7 @@
   "policyDigest": "1e577469db83d5787c3ab9919bb9c423f7905ad39a8422f42a16a289f8f057eb",
   "checker": {
     "version": "1.0.0",
-    "digest": "43f877541d59e4b0ca97a6f5341aaab4bc42da62709c75764cdcb50e83fb5998",
+    "digest": "71251d27d8bd5ba83e7fe4f1d49c903b0c2dfb277a8ca49183b7483429e8ad6d",
     "files": {
       "assurance/article_text.py": "b0d9c74bc5c927533d68cfacd228af9e19ae8b644c605544a4f02fad9848ec49",
       "assurance/articles.py": "fdc3e46068f4b041c41318d8da0cfd356d5c8518a5f5642af9405c3a298ab096",
@@ -23,7 +23,7 @@
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
       "assurance/kinds.mjs": "f9bd33f84d4360a7d5baa6035ccb0a673b2478828b4897dac1ffbe68d6a1d088",
       "assurance/reading.py": "1fea2779b5b1d74662f24c6a8d82774ae8a35e71224eb6f01f9d3bd77e85cf5c",
-      "certify.mjs": "2546304332248ff63c08dbf647da68564f134f922efe1a4768877603be54f277"
+      "certify.mjs": "e9589a7e9aa09f9c22d9a933b23b666d9a311432648aa926c972a7e50f377e2b"
     }
   },
   "properties": [

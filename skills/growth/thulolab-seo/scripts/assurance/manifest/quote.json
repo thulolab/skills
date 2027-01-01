@@ -9,7 +9,7 @@
   "policyDigest": "614b67638faeb2360a78bec750a9a407dd5f5acbe76614ace14f53e431dd6801",
   "checker": {
     "version": "1.0.0",
-    "digest": "b0cf942101ab3f06ee647faeb1c895d07dd51a30687dab84dbdcf17581578371",
+    "digest": "3ffa2173b45cc60679925e10bb3a8192849d16a74132225145284d3299bd4446",
     "files": {
       "assurance/bundles.mjs": "eb0be0ebc194394518fa7c7731e818f96b590fbc2f876bc066031de0a45f2207",
       "assurance/kernel/quotes/QuoteChecker.py": "a0b65c236e2fa47d0bb1a10c660dc9f71ec5ef178197ab5d970d18bc29862736",
@@ -21,7 +21,7 @@
       "assurance/phrases.py": "3dd961a71bf9534e3246208d5f503dec13cde6607a18fb92085c3366f5029029",
       "assurance/quotes.py": "0c528885e6c8a538e4c6923bd651d6b4295a29a6137ddbb591bb5a217f2be74f",
       "assurance/reading.py": "1fea2779b5b1d74662f24c6a8d82774ae8a35e71224eb6f01f9d3bd77e85cf5c",
-      "certify.mjs": "2546304332248ff63c08dbf647da68564f134f922efe1a4768877603be54f277"
+      "certify.mjs": "e9589a7e9aa09f9c22d9a933b23b666d9a311432648aa926c972a7e50f377e2b"
     }
   },
   "properties": [

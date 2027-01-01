@@ -1,0 +1,132 @@
+{
+  "outputs": [
+    {
+      "id": "upgrade.report",
+      "producer": {
+        "path": "skills/growth/thulolab-seo/scripts/assurance/upgrade.mjs",
+        "entry": "function told"
+      },
+      "writes": [
+        "the report of doctor and migrate on stdout"
+      ],
+      "consumers": [
+        "site owner",
+        "skills/growth/thulolab-seo/UPGRADE.md"
+      ],
+      "owner": "thulolab-seo",
+      "properties": [
+        {
+          "promise": "looking changes no file, and unsupported, ambiguous and open records are named",
+          "class": "TESTED"
+        }
+      ],
+      "trusted": [
+        "the file system"
+      ],
+      "tests": [
+        "scripts/tests/seo-upgrade.test.mjs"
+      ],
+      "acceptance": {
+        "command": "node --test scripts/tests/seo-upgrade.test.mjs"
+      }
+    },
+    {
+      "id": "upgrade.record",
+      "producer": {
+        "path": "skills/growth/thulolab-seo/scripts/assurance/upgrade.mjs",
+        "entry": "function planned"
+      },
+      "writes": [
+        "upgrade.json in seo/assurance and in the scorecard state"
+      ],
+      "consumers": [
+        "skills/growth/thulolab-seo/scripts/assurance/legacy.mjs",
+        "skills/growth/thulolab-seo/scripts/assurance/sweep.mjs"
+      ],
+      "owner": "thulolab-seo",
+      "properties": [
+        {
+          "promise": "the legacy list is written once, and an output made or edited later is not on it",
+          "class": "TESTED"
+        }
+      ],
+      "trusted": [
+        "git history, which shows that a lost record existed",
+        "nobody edits the record by hand"
+      ],
+      "tests": [
+        "scripts/tests/seo-upgrade.test.mjs"
+      ],
+      "acceptance": {
+        "command": "node --test scripts/tests/seo-upgrade.test.mjs"
+      }
+    },
+    {
+      "id": "upgrade.changes",
+      "producer": {
+        "path": "skills/growth/thulolab-seo/scripts/assurance/upgrade-apply.mjs",
+        "entry": "export function apply"
+      },
+      "writes": [
+        "the replaced records and their originals",
+        "journal.json while an upgrade runs"
+      ],
+      "consumers": [
+        "skills/growth/thulolab-seo/scripts/certify.mjs",
+        "skills/growth/thulolab-seo/scripts/scorecard/store.mjs"
+      ],
+      "owner": "thulolab-seo",
+      "properties": [
+        {
+          "promise": "a stop at any write leaves whole files, and the next run finishes the upgrade",
+          "class": "TESTED"
+        },
+        {
+          "promise": "originals are kept, and a second run changes nothing",
+          "class": "TESTED"
+        }
+      ],
+      "trusted": [
+        "a rename on a local disk is atomic",
+        "the scorecard lock"
+      ],
+      "tests": [
+        "scripts/tests/seo-upgrade.test.mjs"
+      ],
+      "acceptance": {
+        "command": "node --test scripts/tests/seo-upgrade.test.mjs"
+      }
+    },
+    {
+      "id": "upgrade.sweep",
+      "producer": {
+        "path": "skills/growth/thulolab-seo/scripts/assurance/sweep.mjs",
+        "entry": "const sweep"
+      },
+      "writes": [
+        "the verdict of check-all on stdout"
+      ],
+      "consumers": [
+        "site owner",
+        "skills/growth/thulolab-seo/ASSURANCE.md"
+      ],
+      "owner": "thulolab-seo",
+      "properties": [
+        {
+          "promise": "each output under the folder is checked again, and only an unchanged output of the closed list is called legacy",
+          "class": "TESTED"
+        }
+      ],
+      "trusted": [
+        "the file system"
+      ],
+      "tests": [
+        "scripts/tests/seo-upgrade.test.mjs",
+        "scripts/tests/seo-installed-checker.test.mjs"
+      ],
+      "acceptance": {
+        "command": "node --test scripts/tests/seo-upgrade.test.mjs"
+      }
+    }
+  ]
+}

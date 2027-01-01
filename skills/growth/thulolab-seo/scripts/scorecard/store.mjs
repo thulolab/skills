@@ -9,9 +9,9 @@ export { latestRun, listRuns, loadRun, newRunId, readRunFile, saveRun } from "./
 
 const HISTORY = { version: 1, gate: [], answers: [], links: null, ledger: null, index: null, jobs: {}, done: {}, store: null };
 
+export const statePath = (site, env = process.env) => join(env.SCORECARD_HOME || join(env.XDG_STATE_HOME || join(homedir(), ".local/state"), "thulolab-scorecard"), site);
 export function stateFor(site, env = process.env) {
-  const root = env.SCORECARD_HOME || join(env.XDG_STATE_HOME || join(homedir(), ".local/state"), "thulolab-scorecard");
-  const path = join(root, site);
+  const path = statePath(site, env);
   mkdirSync(join(path, "runs"), { recursive: true, mode: 0o700 });
   return path;
 }

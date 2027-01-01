@@ -50,6 +50,8 @@
 | state-adapter | the JSON and the list of released pages are read into the record the proof talks about | tests with lost, broken and older files |
 | owner-approval | the name, date and numbers in an approval are true | none |
 | git-history | nobody rewrites the record files or a baseline together with the commit that held them | `--baseline-vs` in the commit hook and on each PR |
+| upgrade-record | nobody edits `upgrade.json` by hand, and a site keeps it in git | a changed legacy file fails its digest, and a record that git knows and the folder lacks is refused |
+| upgrade-writer | nobody edits a record in the instant between the last check and the write | the scorecard lock, and digests read again before the first write |
 
 A certificate also takes the export itself on trust. It shows who issued it nowhere.
 

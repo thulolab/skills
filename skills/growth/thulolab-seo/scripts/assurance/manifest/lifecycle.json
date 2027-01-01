@@ -9,7 +9,7 @@
   "policyDigest": "6740315967debbba159723f6030be81b702fe1f77b8e44e5e62a170555bce4a8",
   "checker": {
     "version": "1.0.0",
-    "digest": "7dad95510b8d9434c77c8a44dc016fa686d4e50c7aaa6ed9df9bc713cea6d98e",
+    "digest": "b2baa001adde29cf31bf371fe08f9734c4fbda17ac5a6ffc899cd6422ad84f1a",
     "files": {
       "assurance/article_text.py": "b0d9c74bc5c927533d68cfacd228af9e19ae8b644c605544a4f02fad9848ec49",
       "assurance/bundles.mjs": "eb0be0ebc194394518fa7c7731e818f96b590fbc2f876bc066031de0a45f2207",
@@ -23,7 +23,7 @@
       "assurance/kinds.mjs": "f9bd33f84d4360a7d5baa6035ccb0a673b2478828b4897dac1ffbe68d6a1d088",
       "assurance/lifecycle.py": "6907a3e332578eb7f9009dc8891550fd540d7321afbbb846c0679d77e8028887",
       "assurance/reading.py": "1fea2779b5b1d74662f24c6a8d82774ae8a35e71224eb6f01f9d3bd77e85cf5c",
-      "certify.mjs": "2546304332248ff63c08dbf647da68564f134f922efe1a4768877603be54f277"
+      "certify.mjs": "e9589a7e9aa09f9c22d9a933b23b666d9a311432648aa926c972a7e50f377e2b"
     }
   },
   "properties": [

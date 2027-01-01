@@ -8,6 +8,7 @@ import { KINDS } from "./assurance/kinds.mjs";
 
 const here = import.meta.dirname;
 const CERTIFICATE = "certificate.json";
+const AROUND = { doctor: "upgrade.mjs", migrate: "upgrade.mjs", "check-all": "sweep.mjs" };
 const EXIT = { rejected: 1, malformed: 2, stale: 3, unsupported: 4, unavailable: 5, crashed: 6 };
 
 class Refusal extends Error {
@@ -178,46 +179,21 @@ const explain = (bundle, options) => {
   ].join("\n"));
 };
 
-const folders = (dir) => {
-  const entries = readdirSync(dir, { withFileTypes: true });
-  const names = entries.filter((entry) => entry.isFile()).map((entry) => entry.name);
-  const outputs = Object.values(KINDS).map((kind) => kind.output);
-  const own = names.some((name) => name === CERTIFICATE || outputs.includes(name)) ? [dir] : [];
-  return [...own, ...entries.filter((entry) => entry.isDirectory() && ![".git", "node_modules"].includes(entry.name)).flatMap((entry) => folders(join(dir, entry.name)))];
-};
-
-const checkAll = (root, options) => {
-  if (!existsSync(root)) throw new Refusal("malformed", "folder", `${root} does not exist.`);
-  const found = folders(root);
-  if (!found.length) throw new Refusal("stale", "certificate", `No certified output under ${root}.`);
-  let code = 0;
-  for (const dir of found) {
-    try {
-      console.log(`${describe(check(dir, options))}: ${dir}`);
-    } catch (error) {
-      if (!(error instanceof Refusal)) throw error;
-      console.error(`${dir}\n${error.message}`);
-      code ||= error.code;
-    }
-  }
-  return code;
-};
-
 const main = () => {
+  if (Object.hasOwn(AROUND, process.argv[2] ?? "")) return spawnSync(process.execPath, [join(here, "assurance", AROUND[process.argv[2]]), ...process.argv.slice(2)], { stdio: "inherit" }).status ?? EXIT.crashed;
   let parsed;
   try {
-    parsed = parseArgs({ allowPositionals: true, options: Object.fromEntries(["kind", "bundle", "root", "site", "run", "target", "as-of"].map((name) => [name, { type: "string" }])) });
+    parsed = parseArgs({ allowPositionals: true, options: Object.fromEntries(["kind", "bundle", "site", "run", "target", "as-of"].map((name) => [name, { type: "string" }])) });
   } catch (error) {
     throw new Refusal("malformed", "command", error.message);
   }
   const { values: options, positionals } = parsed;
   const [command, ...rest] = positionals;
-  const needs = { issue: ["kind", "bundle", "site", "run"], check: ["bundle"], explain: ["bundle"], "check-all": ["root"] }[command];
+  const needs = { issue: ["kind", "bundle", "site", "run"], check: ["bundle"], explain: ["bundle"] }[command];
   const missing = needs?.filter((name) => !options[name]);
   if (!needs || rest.length || missing.length || (options.kind && !Object.hasOwn(KINDS, options.kind))) {
-    throw new Refusal("malformed", "command", `usage: ${basename(import.meta.filename)} issue --kind <${Object.keys(KINDS).join("|")}> --bundle <folder> --site <domain> --run <id> [--target <url>] [--as-of <date>]\n       check | explain --bundle <folder> [--kind <kind>] [--site <domain>] [--run <id>]\n       check-all --root <folder>`);
+    throw new Refusal("malformed", "command", `usage: ${basename(import.meta.filename)} issue --kind <${Object.keys(KINDS).join("|")}> --bundle <folder> --site <domain> --run <id> [--target <url>] [--as-of <date>]\n       check | explain --bundle <folder> [--kind <kind>] [--site <domain>] [--run <id>]\n       check-all --root <folder> | --site <folder>\n       doctor | migrate [--dry-run] --site <folder>`);
   }
-  if (command === "check-all") return checkAll(resolve(options.root), options);
   const bundle = resolve(options.bundle);
   if (command === "issue") issue(KINDS[options.kind], bundle, options);
   if (command === "check") console.log(describe(check(bundle, options)));

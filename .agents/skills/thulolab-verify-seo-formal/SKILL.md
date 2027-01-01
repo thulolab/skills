@@ -50,6 +50,8 @@ The areas reach running code differently. Every area with a `kind` ships the che
 
 `answer-audit` and `article-records` have no TLA+ model. Both judge files that are already there. Crashes and competing asks while answers are bought belong to `budget` and `lock`.
 
+The upgrade of older projects (`upgrade.mjs`, `sweep.mjs` and their `upgrade-*.mjs` files) has no area either. It is TESTED: `seo-upgrade.test.mjs` lets the code of commit 559096a write the old records, upgrades them without a proof tool on the PATH, and stops the upgrade at every write. Every certificate it issues comes from `certify.mjs issue`. A clone without that commit has to fetch the whole history first.
+
 The baseline and the page groups stay outside any certificate. The gate judges them again on every run against git and the owner's approval, and nobody receives a copy to check.
 
 A `run-store`, `lock`, `budget`, `schedule` or `lifecycle` property backed by a lemma holds at every size. One backed only by a model rule holds inside the bounds above, so never call it proved beyond them. What we trust without proof is in [ASSUMPTIONS.md](ASSUMPTIONS.md).

@@ -41,6 +41,7 @@ The scorecard and the site's checks need Node 22.18 or a later 22, or Node 24.2 
 | How far is this page or article, and what comes next? | [LIFECYCLE.md](LIFECYCLE.md) |
 | A deploy went out, or the monthly technical pass | [LIVE.md](LIVE.md) |
 | Certify an output, or say how sure a claim is | [ASSURANCE.md](ASSURANCE.md) |
+| The skill was updated, or a project holds records from before certificates | [UPGRADE.md](UPGRADE.md) |
 | Something passed every check and was still wrong | [FAILURES.md](FAILURES.md) |
 
 ## Verification ladder
