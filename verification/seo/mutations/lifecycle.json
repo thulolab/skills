@@ -390,5 +390,19 @@
     "find": "case Submitted => LookedUp(q, held)",
     "replace": "case Submitted => if q.sent.Some? then Some(q.sent.value.at) else None",
     "caughtBy": "LIF18_TheDayIsOfTheReadingBehindTheHighestRung"
+  },
+  {
+    "id": "one-late-answer-renews-the-others",
+    "file": "specifications/lifecycle/Days.dfy",
+    "find": "Oldest(q.prompts, q.asked.value.rows)",
+    "replace": "Some(q.asked.value.last)",
+    "caughtBy": "LIF18_TheDayIsOfTheReadingBehindTheHighestRung"
+  },
+  {
+    "id": "the-answers-of-other-pages-set-the-day",
+    "file": "specifications/lifecycle/Days.dfy",
+    "find": "rows[0].prompt !in prompts || ",
+    "replace": "",
+    "caughtBy": "OldestIsTheLeast"
   }
 ]

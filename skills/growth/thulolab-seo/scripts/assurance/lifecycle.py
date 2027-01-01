@@ -194,9 +194,10 @@ class Reader:
         found = self.saved("answers.json")
         if found is None:
             return None
-        report = read_any(self.bundle / filled(found.get("audit"), "the folder of the audit") / "answer-audit.json")
+        folder = self.bundle / filled(found.get("audit"), "the folder of the audit")
+        report, answered = read_any(folder / "answer-audit.json"), {one["id"]: one["capturedAt"] for one in read_any(folder / "audit.json")["captures"]}
         worded = {one["id"]: flat(one["prompt"]) for one in report["prompts"]}
-        rows = [types.Row_Row(self.at("prompt", worded[one["prompt"]]), LINKS[one["cited"]]()) for one in report["rows"]]
+        rows = [types.Row_Row(self.at("prompt", worded[one["prompt"]]), LINKS[one["cited"]](), moment(answered[one["capture"]])) for one in report["rows"]]
         return types.Asked_Asked(moment(report["first"]), moment(report["last"]), listed(rows))
 
     def read(self):

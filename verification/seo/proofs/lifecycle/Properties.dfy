@@ -304,6 +304,17 @@ module LifecycleProperties {
     assert Holds(Followed, q, r);
   }
 
+  lemma OldestIsTheLeast(prompts: seq<Name>, rows: seq<Row>)
+    ensures Oldest(prompts, rows).None? <==> forall row :: row in rows ==> row.prompt !in prompts
+    ensures Oldest(prompts, rows).Some? ==> exists row :: row in rows && row.prompt in prompts && row.at == Oldest(prompts, rows).value && forall other :: other in rows && other.prompt in prompts ==> row.at <= other.at
+  {
+    if rows != [] {
+      OldestIsTheLeast(prompts, rows[1..]);
+      assert forall row :: row in rows <==> row == rows[0] || row in rows[1..];
+      if rows[0].prompt in prompts && Oldest(prompts, rows) == Some(rows[0].at) { assert rows[0] in rows; }
+    }
+  }
+
   predicate Supports(q: Record)
   {
     q.reading.Some? && q.deployment.Some? && q.reading.value.url == q.url && q.reading.value.indexed && q.reading.value.canonical == q.url && q.deployment.value.at <= q.reading.value.crawled
@@ -317,7 +328,7 @@ module LifecycleProperties {
     ensures r.reached == Some(Seen) ==> q.look.Some? && r.read == Some(Midnight(q.look.value.judged))
     ensures r.reached == Some(Deployed) || r.reached == Some(Submitted) ==> exists at :: r.read == Some(Midnight(at)) && ((q.live.Some? && at == q.live.value.at) || (Supports(q) && at == q.reading.value.day))
     ensures r.reached == Some(Indexed) ==> q.reading.Some? && r.read == Some(Midnight(q.reading.value.day))
-    ensures r.reached == Some(Answered) ==> q.asked.Some? && r.read == Some(Midnight(q.asked.value.last))
+    ensures r.reached == Some(Answered) ==> q.asked.Some? && exists row :: row in q.asked.value.rows && row.prompt in q.prompts && r.read == Some(Midnight(row.at)) && forall other :: other in q.asked.value.rows && other.prompt in q.prompts ==> row.at <= other.at
   {
     assert Holds(Followed, q, r);
     TopIsLast(q, 7, 0);
@@ -326,6 +337,11 @@ module LifecycleProperties {
       assert Own(q, Ladder[top]) == Done;
       var held := OwnIndexed(q) == Done;
       if top == 4 { ClearBelow(q, 4, 3); assert Holds(Scoped, q, r); }
+      if top == 6 {
+        LIF12_EveryPromptWasAskedAgain(q, r);
+        assert q.prompts[0] in q.prompts;
+        OldestIsTheLeast(q.prompts, q.asked.value.rows);
+      }
       assert MomentOf(q, Ladder[top], held).Some?;
       assert r.read == Some(Midnight(MomentOf(q, Ladder[top], held).value));
     }

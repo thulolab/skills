@@ -4,25 +4,25 @@
   "specification": {
     "id": "SEO-LIF",
     "version": 3,
-    "digest": "db6c98c4fc2ad55c78c20446b3e36e0fcaa00a5d3a111aacf1b78bab91442089"
+    "digest": "f6eba0ec4dc432f401b9ddeada47ab83525c2b27e1edf55889313bfd0d5a4ed9"
   },
   "policyDigest": "27578a38dcfccd81333422ec53724a9692eb4e14952c70cadb244fe89d58b547",
   "checker": {
     "version": "1.1.0",
-    "digest": "b97ada8296d9314c24ac533b62dbec869f602d8b29404a3a5ef0460b7c92a5d9",
+    "digest": "c474891bbf805a0bfde5f504a5e17407da4abc6e7b63166c2144b4719a6a6de0",
     "files": {
       "assurance/article_text.py": "b0d9c74bc5c927533d68cfacd228af9e19ae8b644c605544a4f02fad9848ec49",
-      "assurance/bundles.mjs": "842720b80ed5735c70aadafded899c37c03da751db383c3624a097ccaa087289",
+      "assurance/bundles.mjs": "d8d949aaef22c85b9dd9602279042923008a5786ddb1f0b418079bdbce1094f4",
       "assurance/kernel/lifecycle/LifecycleChecker.py": "b1efedff67b6204827eaef4e9e03b05bd27dc7276420099335b3de98810ddb70",
-      "assurance/kernel/lifecycle/LifecycleDays.py": "279175815d5af52e98be3da315814167377e2e0b790bac0fa7c05950604c2c54",
+      "assurance/kernel/lifecycle/LifecycleDays.py": "19516f44e3922e322b6b681325a5ef7dd223d3c82d9ec28fbc508e64e336d5e9",
       "assurance/kernel/lifecycle/LifecyclePolicy.py": "a1b7b833e8d8c823cce5c4707e0e5d2f204a4039ebd64e2ddc1183bf07b057da",
       "assurance/kernel/lifecycle/LifecycleRecord.py": "530da1eb06d411c06697dba8e67f42d0a819b74fc0f1ebdf3d51c99dda2cc6a6",
-      "assurance/kernel/lifecycle/LifecycleTypes.py": "29f8d4afa93d67f8bc1ed6233e4ef75d2c3b6f6405c3ed04f3b54bbab10943cd",
+      "assurance/kernel/lifecycle/LifecycleTypes.py": "957c51dcb3673899b42a23b825b7c22221d278f53527c8821613a92525c67f38",
       "assurance/kernel/lifecycle/module_.py": "69000bea567b3c5f056e2999b6a38b7f1823bbee922cb0e592735258dc33e042",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
       "assurance/kinds.mjs": "d87e6af3881e6d7cdd5b7f545c5a43bec533bc7d658653e715fa3b85b771459e",
-      "assurance/lifecycle.py": "3f3abaa5b3125566f1e8b220ca3fb51e4399a51e7917557aafffad37c9d78aaf",
+      "assurance/lifecycle.py": "813e4a633dcdfd492bf2e2b5b61daface67228c37b45d186d73faf1fb0cde91e",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
     }

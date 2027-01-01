@@ -20,6 +20,16 @@ class default__:
     def LookedUp(q, held):
         return default__.Newest((LifecycleTypes.Option_Some((((q).live).value).at) if ((q).live).is_Some else LifecycleTypes.Option_None()), (LifecycleTypes.Option_Some((((q).reading).value).day) if (held) and (((q).reading).is_Some) else LifecycleTypes.Option_None()))
     @staticmethod
+    def Oldest(prompts, rows):
+        if (rows) == (_dafny.SeqWithoutIsStrInference([])):
+            return LifecycleTypes.Option_None()
+        elif True:
+            d_0_rest_ = default__.Oldest(prompts, _dafny.SeqWithoutIsStrInference((rows)[1::]))
+            if ((((rows)[0]).prompt) not in (prompts)) or (((d_0_rest_).is_Some) and (((d_0_rest_).value) < (((rows)[0]).at))):
+                return d_0_rest_
+            elif True:
+                return LifecycleTypes.Option_Some(((rows)[0]).at)
+    @staticmethod
     def MomentOf(q, rung, held):
         source0_ = rung
         if True:
@@ -54,6 +64,6 @@ class default__:
                     return LifecycleTypes.Option_None()
         if True:
             if ((q).asked).is_Some:
-                return LifecycleTypes.Option_Some((((q).asked).value).last)
+                return default__.Oldest((q).prompts, (((q).asked).value).rows)
             elif True:
                 return LifecycleTypes.Option_None()

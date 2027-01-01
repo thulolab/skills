@@ -325,17 +325,17 @@ class Link_Unread(Link, NamedTuple('Unread', [])):
 class Row:
     @classmethod
     def default(cls, ):
-        return lambda: Row_Row(int(0), Link.default()())
+        return lambda: Row_Row(int(0), Link.default()(), int(0))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Row(self) -> bool:
         return isinstance(self, Row_Row)
-class Row_Row(Row, NamedTuple('Row', [('prompt', Any), ('link', Any)])):
+class Row_Row(Row, NamedTuple('Row', [('prompt', Any), ('link', Any), ('at', Any)])):
     def __dafnystr__(self) -> str:
-        return f'LifecycleTypes.Row.Row({_dafny.string_of(self.prompt)}, {_dafny.string_of(self.link)})'
+        return f'LifecycleTypes.Row.Row({_dafny.string_of(self.prompt)}, {_dafny.string_of(self.link)}, {_dafny.string_of(self.at)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Row_Row) and self.prompt == __o.prompt and self.link == __o.link
+        return isinstance(__o, Row_Row) and self.prompt == __o.prompt and self.link == __o.link and self.at == __o.at
     def __hash__(self) -> int:
         return super().__hash__()
 class Asked:

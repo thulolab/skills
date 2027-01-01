@@ -35,7 +35,7 @@ export const lifecycleFiles = (bundle) => {
     ...from(page?.article, "article", "SEO-LIF-005", "verdict.json"),
     ...from(page?.schedule, "schedule", "SEO-LIF-008", "release-plan.json"),
     ...from(held.index?.readings, "index-loss", "SEO-LIF-011", "current.json"),
-    ...from(held.answers?.audit, "answer-audit", "SEO-LIF-012", "answer-audit.json"),
+    ...from(held.answers?.audit, "answer-audit", "SEO-LIF-012", "answer-audit.json", "audit.json"),
   ];
   const sources = (Array.isArray(page?.sources) ? page.sources : []).map((path) => `${page.root}/${path}`);
   const inputs = ["page.json", ...names(bundle, /\.json$/).filter((name) => EVIDENCE.includes(name.slice(0, -5))), ...new Set(sources), ...rests.flatMap(({ folder, names: files }) => files.map((name) => `${folder}/${name}`))];

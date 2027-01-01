@@ -15,7 +15,7 @@ module LifecycleTypes {
   datatype Sent = Sent(url: Name, accepted: bool, waiting: bool, at: int)
   datatype Reading = Reading(url: Name, indexed: bool, canonical: Name, crawled: int, day: int)
   datatype Link = Linked | Unlinked | Unread
-  datatype Row = Row(prompt: Name, link: Link)
+  datatype Row = Row(prompt: Name, link: Link, at: int)
   datatype Asked = Asked(first: int, last: int, rows: seq<Row>)
   datatype Skip = Skip(rung: Rung, reasoned: bool)
 }

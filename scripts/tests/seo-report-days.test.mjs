@@ -108,6 +108,9 @@ test("the day of a page is that of the reading behind its highest rung, whenever
   const drafted = (day) => JSON.parse(spawnSync("python3", ["-I", "-B", join(source, "assurance/lifecycle.py"), page, "--as-of", day, "--site", SITE, "--draft"], { encoding: "utf8" }).stdout);
   const told = (...wanted) => { for (const day of [DAY, "2027-09-30"]) { const { reached, read } = drafted(day); assert.deepEqual([reached, read], wanted, day); } };
   told("answered", "2026-12-20");
+  const audit = join(ready.root, "answers-2026-12-20"), { prompts } = JSON.parse(readFileSync(join(audit, "answer-audit.json"), "utf8")), mine = prompts.find(({ prompt }) => prompt === "question number 1 about focus").id;
+  change(join(audit, "audit.json"), ({ captures }) => captures.forEach((one) => { one.capturedAt = one.prompt === mine ? "2026-12-18T10:00:00Z" : one.prompt === "p05" ? "2026-12-17T10:00:00Z" : one.capturedAt; }));
+  told("answered", "2026-12-18");
   rmSync(at("answers.json"));
   change(at("live.json"), (live) => { live.at = "2026-12-09T09:00:00Z"; });
   told("indexed", "2026-12-20");

@@ -210,10 +210,11 @@
     },
     {
       "id": "SEO-LIF-018",
-      "promise": "The record names the day of the reading that supports its highest rung, which an index reading that did not pass and a submission never do, and issuing the certificate again does not move that day",
+      "promise": "The record names the day of the reading that supports its highest rung, which an index reading that did not pass and a submission never do. For answers it is the oldest one to a prompt of this page. Issuing the certificate again does not move that day",
       "lemmas": [
         "LIF18_TheDayIsOfTheReadingBehindTheHighestRung",
         "LIF18_IssuingAgainKeepsTheDay",
+        "OldestIsTheLeast",
         "TheDayChangesNoState",
         "TheDayChangesNoTop",
         "SamePromptsAsked"

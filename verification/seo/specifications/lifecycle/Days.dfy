@@ -17,6 +17,14 @@ module LifecycleDays {
     )
   }
 
+  function Oldest(prompts: seq<Name>, rows: seq<Row>): Option<int>
+  {
+    if rows == [] then None
+    else
+      var rest := Oldest(prompts, rows[1..]);
+      if rows[0].prompt !in prompts || (rest.Some? && rest.value < rows[0].at) then rest else Some(rows[0].at)
+  }
+
   function MomentOf(q: Record, rung: Rung, held: bool): Option<int>
   {
     match rung
@@ -26,6 +34,6 @@ module LifecycleDays {
     case Deployed => LookedUp(q, held)
     case Submitted => LookedUp(q, held)
     case Indexed => if q.reading.Some? then Some(q.reading.value.day) else None
-    case Answered => if q.asked.Some? then Some(q.asked.value.last) else None
+    case Answered => if q.asked.Some? then Oldest(q.prompts, q.asked.value.rows) else None
   }
 }
