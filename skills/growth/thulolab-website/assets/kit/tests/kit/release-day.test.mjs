@@ -12,8 +12,8 @@ const step = (name, broken) => 'import { appendFileSync } from "node:fs"; append
 function site(dates, { reviews, build = "false", check = "false" } = {}) {
   const root = folder(Object.fromEntries(dates.map((day, i) => ["content/a" + i + ".md", post(day)])));
   cpSync(join(WEB, "site"), join(root, "site"), { recursive: true });
-  mkdirSync(join(root, "scripts"));
-  for (const name of ["verify-release.mjs", "last-release.ts"]) cpSync(join(WEB, "scripts", name), join(root, "scripts", name));
+  mkdirSync(join(root, "scripts/lib"), { recursive: true });
+  for (const name of ["lib/node-version.mjs", "verify-release.mjs", "last-release.ts"]) cpSync(join(WEB, "scripts", name), join(root, "scripts", name));
   writeFileSync(join(root, "scripts/build.mjs"), step("build", build));
   writeFileSync(join(root, "scripts/check-seo.ts"), step("check", check));
   writeFileSync(join(root, "site.config.json"), JSON.stringify({ ...CONFIG, release: reviews ?? CONFIG.release }));

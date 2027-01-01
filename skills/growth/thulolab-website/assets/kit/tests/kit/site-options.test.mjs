@@ -13,7 +13,7 @@ function postbuild(files, plugin) {
   const config = { ...JSON.parse(BASE), postbuild: plugin ? ["tools/plugin.mjs"] : [] };
   config.paths = { ...config.paths, built: "dist/app" };
   const root = folder({ "site.config.json": JSON.stringify(config), "public/_headers": "/*\n", ...(plugin ? { "tools/plugin.mjs": plugin } : {}), ...files });
-  for (const path of ["tools/postbuild.mjs", "site/lib/site-config.ts"]) {
+  for (const path of ["tools/postbuild.mjs", "scripts/lib/node-version.mjs", "site/lib/site-config.ts"]) {
     mkdirSync(join(root, path, ".."), { recursive: true });
     cpSync(join(WEB, path), join(root, path));
   }

@@ -8,7 +8,7 @@ import { bundledFiles } from "../../integrations/build-inputs.ts";
 import { folder, WEB } from "./with-config.mjs";
 
 const BASE = JSON.parse(readFileSync(join(import.meta.dirname, "site.config.json"), "utf8"));
-const COPIED = ["scripts/build.mjs", ...readdirSync(join(WEB, "scripts/lib")).filter((name) => name.startsWith("build-")).map((name) => "scripts/lib/" + name), "site/lib/site-config.ts"];
+const COPIED = ["scripts/build.mjs", ...readdirSync(join(WEB, "scripts/lib")).filter((name) => name.startsWith("build-")).map((name) => "scripts/lib/" + name), "scripts/lib/node-version.mjs", "site/lib/site-config.ts"];
 const BUNDLE = 'import { appendFileSync } from "node:fs"; appendFileSync(process.env.BUILD_READS_FILE, JSON.stringify("bundle") + "\\n");';
 const PAGE = 'import { mkdirSync, writeFileSync } from "node:fs"; mkdirSync("dist", { recursive: true }); writeFileSync("dist/index.html", "page");';
 
