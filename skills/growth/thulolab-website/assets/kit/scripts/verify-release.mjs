@@ -5,15 +5,14 @@ import { copyFileSync, existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { lastWaiting } from "../site/lib/release.ts";
 import { CONFIG, envName } from "../site/lib/site-config.ts";
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const run = (args, env = {}) => spawnSync(process.execPath, args, { cwd: web, stdio: "inherit", env: { ...process.env, ...env } }).status === 0;
 
-const lastResult = spawnSync(process.execPath, ["scripts/last-release.ts"], { cwd: web, encoding: "utf8" });
-const last = (lastResult.stdout ?? "").trim();
-const today = new Date().toISOString().slice(0, 10);
-if (lastResult.status !== 0 || !/^\d{4}-\d{2}-\d{2}$/.test(last) || last <= today) {
+const last = lastWaiting(web);
+if (last === null) {
   console.log("No article is waiting for its date.");
   process.exit(0);
 }

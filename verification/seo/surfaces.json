@@ -85,7 +85,7 @@
   "skills/growth/thulolab-website/assets/kit/scripts/seo-crawl-requests.ts": {"network": 1, "outputs": ["live.crawl"]},
   "skills/growth/thulolab-website/assets/kit/scripts/seo-crawl.ts": {"file": 1, "stdout": true, "outputs": ["live.crawl"]},
   "skills/growth/thulolab-website/assets/kit/scripts/shift-release.ts": {"stdout": true, "outputs": ["publishing.shifted-dates"]},
-  "skills/growth/thulolab-website/assets/kit/scripts/verify-release.mjs": {"file": 2, "process": 2, "stdout": true, "outputs": ["publishing.release-check"]},
+  "skills/growth/thulolab-website/assets/kit/scripts/verify-release.mjs": {"file": 2, "process": 1, "stdout": true, "outputs": ["publishing.release-check"]},
   "skills/growth/thulolab-website/assets/kit/site/lib/release.ts": {"outputs": ["publishing.held-pages"]},
   "skills/growth/thulolab-website/assets/kit/tools/postbuild.mjs": {"file": 3, "stdout": true, "outputs": ["publishing.postbuild"]},
   "skills/growth/thulolab-website/scripts/install.mjs": {"file": 8, "process": 4, "stdout": true, "outputs": ["website.install"]}

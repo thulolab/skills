@@ -46,12 +46,13 @@
       "id": "publishing.last-release",
       "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/last-release.ts", "entry": "console.log"},
       "writes": ["the last waiting date"],
-      "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/verify-release.mjs"],
+      "consumers": ["skills/growth/thulolab-website/SKILL.md"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "a failure is not read as no waiting article", "class": "UNKNOWN", "target": "CERTIFIED"}
+        {"promise": "a failure is not read as no waiting article", "class": "TESTED", "target": "CERTIFIED"}
       ],
       "trusted": ["the article dates"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/release-day.test.mjs"],
       "acceptance": {"pending": "stage 9"}
     },
     {
@@ -61,10 +62,11 @@
       "consumers": ["site owner"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "the site passes as it will stand on the last date", "class": "UNKNOWN", "target": "CERTIFIED"}
+        {"promise": "the site passes as it will stand on the last date", "class": "TESTED"}
       ],
       "trusted": ["the build"],
-      "acceptance": {"pending": "stage 9"}
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/release-day.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-website/assets/kit/scripts/verify-release.mjs"}
     },
     {
       "id": "publishing.redirects",

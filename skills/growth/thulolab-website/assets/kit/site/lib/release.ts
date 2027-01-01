@@ -1,22 +1,22 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { isDay } from "./calendar.ts";
 import { ROOT } from "./paths.ts";
 import { CONFIG, envName, ORIGIN, OTHER_LANGS, siteEnv } from "./site-config.ts";
 
 export const LANGS = OTHER_LANGS;
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 export function today(): string {
   const pinned = siteEnv("TODAY");
   if (pinned !== undefined) {
-    if (!ISO.test(pinned)) throw new Error(envName("TODAY") + ' must be YYYY-MM-DD, got "' + pinned + '"');
+    if (!isDay(pinned)) throw new Error(envName("TODAY") + ' must be a real day written YYYY-MM-DD, got "' + pinned + '"');
     return pinned;
   }
   return new Date().toISOString().slice(0, 10);
 }
 
 export function isReleased(published: string, now: string = today()): boolean {
-  return Boolean(ISO.test(published)) && published <= now;
+  return isDay(published) && published <= now;
 }
 
 export interface Listed {
@@ -44,11 +44,11 @@ export const isOut = (article: Listed, now: string = today()): boolean => articl
 function reviewGate(root: string): (rel: string, published: string) => boolean {
   const { reviews, reviewedFrom } = CONFIG.release;
   if (!reviews) return () => true;
-  if (!ISO.test(reviewedFrom)) throw new Error("release.reviewedFrom in site.config.json must be YYYY-MM-DD: the day from which an article needs a review to go live.");
+  if (!isDay(reviewedFrom)) throw new Error("release.reviewedFrom in site.config.json must be YYYY-MM-DD: the day from which an article needs a review to go live.");
   const file = resolve(root, reviews);
   if (!existsSync(file)) throw new Error(reviews + " does not exist in " + root + ", so no review can be read. Set release.reviews in site.config.json to the file that records them.");
   const passed = JSON.parse(readFileSync(file, "utf8"));
-  return (rel, published) => (ISO.test(published) && published < reviewedFrom) || Object.hasOwn(passed, rel);
+  return (rel, published) => (isDay(published) && published < reviewedFrom) || Object.hasOwn(passed, rel);
 }
 
 export function frontMatter(text: string): Record<string, string> {
@@ -110,6 +110,13 @@ export function listArticles(root: string = ROOT): Listed[] {
       reviewed: reviewed(rel, meta.published ?? ""),
     };
   });
+}
+
+export function lastWaiting(root: string = ROOT, now: string = today()): string | null {
+  const articles = listArticles(root).filter((a) => a.meta.draft !== "yes");
+  const undated = articles.find((a) => a.published !== "" && a.published !== "queue" && !isDay(a.published));
+  if (undated) throw new Error(undated.file + ": published " + undated.published + " is not a real day, so the last release day cannot be read.");
+  return articles.filter((a) => isDay(a.published) && a.published > now && a.reviewed).map((a) => a.published).sort().at(-1) ?? null;
 }
 
 export function heldArticles(root: string = ROOT, now: string = today()): Listed[] {
