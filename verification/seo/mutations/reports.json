@@ -25,21 +25,21 @@
     "file": "specifications/reports/Text.dfy",
     "find": "NumberWords + DayWords + PromiseWords + ResultWords",
     "replace": "NumberWords + DayWords + ResultWords",
-    "caughtBy": "RPT02_TypedWordsHoldNoFigureAddressOrPromise"
+    "caughtBy": "PlainHoldsNone"
   },
   {
     "id": "a-result-is-typed",
     "file": "specifications/reports/Text.dfy",
     "find": "NumberWords + DayWords + PromiseWords + ResultWords",
     "replace": "NumberWords + DayWords + PromiseWords",
-    "caughtBy": "RPT02_TypedWordsHoldNoFigureAddressOrPromise"
+    "caughtBy": "PlainHoldsNone"
   },
   {
     "id": "a-number-is-spelled-out",
     "file": "specifications/reports/Text.dfy",
     "find": "NumberWords + DayWords + PromiseWords + ResultWords",
     "replace": "DayWords + PromiseWords + ResultWords",
-    "caughtBy": "RPT02_TypedWordsHoldNoFigureAddressOrPromise"
+    "caughtBy": "PlainHoldsNone"
   },
   {
     "id": "a-digit-is-typed",
@@ -53,14 +53,14 @@
     "file": "specifications/reports/Text.dfy",
     "find": "predicate Writes(c: char) { Letter(c) ||",
     "replace": "predicate Writes(c: char) { Letter(c) || c == '/' ||",
-    "caughtBy": "RPT02_TypedWordsHoldNoFigureAddressOrPromise"
+    "caughtBy": "PlainHoldsNone"
   },
   {
     "id": "a-domain-is-typed",
     "file": "specifications/reports/Text.dfy",
     "find": "(s[i] == '.' || s[i] == ':' ==> Ends(s, i + 1))",
     "replace": "true",
-    "caughtBy": "RPT02_TypedWordsHoldNoFigureAddressOrPromise"
+    "caughtBy": "PlainHoldsNone"
   },
   {
     "id": "the-action-is-not-read",

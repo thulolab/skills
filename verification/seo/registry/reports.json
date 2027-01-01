@@ -86,6 +86,7 @@
       "lemmas": [
         "Letters",
         "PlainIsBare",
+        "PlainHoldsNone",
         "RPT02_TypedWordsHoldNoFigureAddressOrPromise"
       ],
       "mutation": "a-promise-is-typed"
