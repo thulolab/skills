@@ -41,7 +41,7 @@
         "adopt",
         "prune"
       ],
-      "confirmed": "1ebeaaa6ff1967c27b38d7910e6ec32418bcd85d9c25ab1ce9acb9d15165d0f0"
+      "confirmed": "48ef128cd10990f8a64f7943b56dd62df8fb6f17493a1250857da4789bbfc70a"
     },
     {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/baseline-files.ts",
@@ -53,7 +53,7 @@
         "adoptBook",
         "pruneBook"
       ],
-      "confirmed": "41761ba2e3948c2ec9971c6d403411120445b34923a111085b261142729287db"
+      "confirmed": "b088fbf388113ca0f417eb4701cf943411e3bfd0da8e6e1138bd1317035e6165"
     },
     {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-baseline.ts",
@@ -63,7 +63,7 @@
         "staleGaps",
         "changeBaseline"
       ],
-      "confirmed": "1c60d80d998893463f85bc8c4d2c9bb7197d60d916f689847bf07922d091443b"
+      "confirmed": "1bb22ed22e020c4258def1df2a82035349fd686fc404770949a33996cedd407c"
     },
     {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/kind.ts",
@@ -77,13 +77,14 @@
       "symbols": [
         "judge"
       ],
-      "confirmed": "723c7d57786cf8e61fc35a5e5f75d866330db36497bf73eafec2005a280f2e7e"
+      "confirmed": "8e82683db40bb6b3ae60eabcd01f824e31e091529f7544d234c857c6cc69de52"
     },
     {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/baseline-record.ts",
       "symbols": [
         "certifyChange"
-      ]
+      ],
+      "confirmed": "bfba20239bd7e455ee50aad2886bf59f749cec147b2bf2582a74ed3d245398ad"
     }
   ],
   "mutations": "mutations/baseline.json",
@@ -202,5 +203,12 @@
       "mutation": "a-fault-typed-in-is-certified"
     }
   ],
-  "syncCommit": "3235d94"
+  "syncCommit": "ff423f068b7df57d280523008078b81591171dcb",
+  "sourceDigest": "99c8f9ef4948e5f5a8d6e8bba58cfdde48d0740915e2d7f99c414a0b2c79e046",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record a bare count of faults excuses nothing and no comparison accepts one, and every adoption or pruning of the baseline is certified as a change. The rules for tolerated, unnamed, adopted and pruned faults were compared case by case with the code of the kit and with the shipped reader. The proof run verified 71 items with no error, and the comparison passed with each of its 23 planted faults noticed. The lemma and the mutant about counts were replaced by stricter ones, and no property was taken away. Read again after that: the day of an adoption now comes from one shared function, the earlier of the local and the UTC day, and no rule changed."
+  }
 }
