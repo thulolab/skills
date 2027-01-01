@@ -172,11 +172,11 @@
       "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/run-tests.mjs"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "a repository without its hooks fails", "class": "TESTED"}
+        {"promise": "a repository without its hooks fails", "class": "TESTED", "target": "CERTIFIED"}
       ],
       "trusted": ["Git"],
       "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/hooks.test.mjs"],
-      "acceptance": {"command": "node --test skills/growth/thulolab-website/assets/kit/tests/kit/hooks.test.mjs"}
+      "acceptance": {"pending": "stage 10"}
     },
     {
       "id": "website.test-report",

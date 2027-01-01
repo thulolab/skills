@@ -268,11 +268,11 @@
       "consumers": ["the host"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "each plug-in runs once and a missing build is refused", "class": "TESTED"}
+        {"promise": "each plug-in runs once and a missing build is refused", "class": "TESTED", "target": "CERTIFIED"}
       ],
       "trusted": ["the site's plug-ins"],
       "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/site-options.test.mjs"],
-      "acceptance": {"command": "node --test skills/growth/thulolab-website/assets/kit/tests/kit/site-options.test.mjs"}
+      "acceptance": {"pending": "stage 10"}
     }
   ]
 }

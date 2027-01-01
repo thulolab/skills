@@ -35,6 +35,7 @@ A `run-store`, `lock` or `budget` property backed by a lemma holds at every size
 `verification/seo/outputs/<family>.json` lists each thing the SEO skills write, print or send: its producer, consumers, owner, trusted parts and one class for each promise. `verification/seo/surfaces.json` counts the writes, network and process calls in each producing file. `node scripts/check-seo-coverage.mjs` finds those calls itself and fails on any that are not listed.
 
 - `class` is what holds today. `target` is what the named stage still has to reach. Delete the target once it is reached.
+- A path in the website kit names the source. Run the copy inside an installed site, where the kit's own tests also run.
 - PROVED and CERTIFIED need a `certify.mjs check` command. An existing check that proves less goes in `check`, and the output stays pending.
 - `--final` refuses every pending output. Run it before a release that claims the work is finished.
 - **`is not registered`** or **`now has`**: a script gained an output. Describe the output first, then correct the count.
