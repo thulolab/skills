@@ -82,8 +82,8 @@
         {"promise": "a listed fault in the text or record fails", "class": "TESTED"}
       ],
       "trusted": ["the record"],
-      "tests": ["scripts/tests/check-article.test.mjs", "scripts/tests/article-flow.test.mjs"],
-      "acceptance": {"command": "node --test scripts/tests/check-article.test.mjs"}
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/check-article.test.mjs", "scripts/tests/article-flow.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/check-article.mjs <article.md> --record <record.json> --readings <readings> --source <source.tsv> --pages <pages.tsv>"}
     },
     {
       "id": "article.verdict",
@@ -111,23 +111,24 @@
         {"promise": "the link helps the reader", "class": "JUDGED"}
       ],
       "trusted": ["the build"],
-      "tests": ["scripts/tests/article-flow.test.mjs"],
-      "acceptance": {"command": "node --test scripts/tests/article-flow.test.mjs"}
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/article-flow.test.mjs"],
+      "acceptance": {"command": "python3 skills/growth/thulolab-article/scripts/links.py <build> <address>"}
     },
     {
       "id": "article.screenshots",
       "producer": {"path": "skills/growth/thulolab-seo/scripts/view-page.mjs", "entry": "positionals"},
-      "writes": ["PNG files under .logs/pages/<time>"],
+      "writes": ["PNG files under .logs/pages/<time>", "the record named by --record"],
       "consumers": ["article reviewer", "site owner"],
       "owner": "thulolab-seo",
       "properties": [
         {"promise": "each picture has the width it names, and a page that is not there fails", "class": "TESTED"},
+        {"promise": "the pictures and the built page are still the ones of the recorded look", "class": "TESTED"},
         {"promise": "contents links lead to their headings", "class": "TESTED"},
         {"promise": "the page looks right", "class": "JUDGED"}
       ],
       "trusted": ["Chrome", "the local server"],
-      "tests": ["scripts/tests/view-page.test.mjs"],
-      "acceptance": {"command": "node --test scripts/tests/view-page.test.mjs"}
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/view-page.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/view-page.mjs <build> --check <look.json>"}
     }
   ]
 }

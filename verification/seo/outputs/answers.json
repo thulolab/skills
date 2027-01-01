@@ -11,8 +11,8 @@
         {"promise": "what the provider then bills", "class": "EVIDENCED"}
       ],
       "trusted": ["the provider's price, and its own limit for one call"],
-      "tests": ["scripts/tests/check-answers-config.test.mjs"],
-      "acceptance": {"command": "node --test scripts/tests/check-answers-config.test.mjs"}
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/check-answers-config.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/scorecard.mjs schedule --site <site>"}
     },
     {
       "id": "answers.budget-ledger",
@@ -78,11 +78,13 @@
       "consumers": ["the person who pastes"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "every planned prompt is there word for word and filled answers are kept", "class": "TESTED"}
+        {"promise": "every planned prompt is there word for word and filled answers are kept", "class": "TESTED"},
+        {"promise": "a pasted answer that is short, reused or without its settings is refused", "class": "TESTED"},
+        {"promise": "the person pasted the words of pack.md unchanged", "class": "UNKNOWN"}
       ],
       "trusted": ["the person who pastes"],
-      "tests": ["scripts/tests/scorecard-answers.test.mjs"],
-      "acceptance": {"command": "node --test scripts/tests/scorecard-answers.test.mjs"}
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/scorecard-answers.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/scorecard.mjs refresh --offline --site <site>"}
     },
     {
       "id": "answers.audit",
@@ -108,8 +110,8 @@
         {"promise": "each label is right", "class": "JUDGED"}
       ],
       "trusted": ["the reviewer"],
-      "tests": ["scripts/tests/check-answers.test.mjs"],
-      "acceptance": {"command": "node --test scripts/tests/check-answers.test.mjs"}
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/check-answers.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/check-answers.mjs <aeo>"}
     },
     {
       "id": "answers.verdict",
@@ -121,8 +123,8 @@
         {"promise": "a missing, short, repeated or leaking answer fails", "class": "TESTED"}
       ],
       "trusted": ["the answer files"],
-      "tests": ["scripts/tests/skill-scripts.test.mjs", "scripts/tests/scorecard-answers.test.mjs"],
-      "acceptance": {"command": "node --test scripts/tests/skill-scripts.test.mjs"}
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/skill-scripts.test.mjs", "scripts/tests/scorecard-answers.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/check-answers.mjs <aeo>"}
     },
     {
       "id": "answers.review",

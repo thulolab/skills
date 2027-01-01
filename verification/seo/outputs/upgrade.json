@@ -24,10 +24,11 @@
         "the file system"
       ],
       "tests": [
+        "scripts/tests/seo-acceptance-files.test.mjs",
         "scripts/tests/seo-upgrade.test.mjs"
       ],
       "acceptance": {
-        "command": "node --test scripts/tests/seo-upgrade.test.mjs"
+        "command": "node skills/growth/thulolab-seo/scripts/certify.mjs doctor --site <site>"
       }
     },
     {
@@ -55,10 +56,11 @@
         "nobody edits the record by hand"
       ],
       "tests": [
+        "scripts/tests/seo-acceptance-files.test.mjs",
         "scripts/tests/seo-upgrade.test.mjs"
       ],
       "acceptance": {
-        "command": "node --test scripts/tests/seo-upgrade.test.mjs"
+        "command": "node skills/growth/thulolab-seo/scripts/certify.mjs doctor --site <site>"
       }
     },
     {
@@ -84,6 +86,10 @@
         {
           "promise": "originals are kept, and a second run changes nothing",
           "class": "TESTED"
+        },
+        {
+          "promise": "nobody edited an original kept under originals/",
+          "class": "UNKNOWN"
         }
       ],
       "trusted": [
@@ -91,10 +97,11 @@
         "the scorecard lock"
       ],
       "tests": [
+        "scripts/tests/seo-acceptance-files.test.mjs",
         "scripts/tests/seo-upgrade.test.mjs"
       ],
       "acceptance": {
-        "command": "node --test scripts/tests/seo-upgrade.test.mjs"
+        "command": "node skills/growth/thulolab-seo/scripts/certify.mjs check-all --site <site>"
       }
     },
     {
@@ -121,11 +128,12 @@
         "the file system"
       ],
       "tests": [
+        "scripts/tests/seo-acceptance-files.test.mjs",
         "scripts/tests/seo-upgrade.test.mjs",
         "scripts/tests/seo-installed-checker.test.mjs"
       ],
       "acceptance": {
-        "command": "node --test scripts/tests/seo-upgrade.test.mjs"
+        "command": "node skills/growth/thulolab-seo/scripts/certify.mjs check-all --site <site>"
       }
     }
   ]

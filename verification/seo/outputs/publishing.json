@@ -77,11 +77,12 @@
       "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/indexnow.ts", "skills/growth/thulolab-website/assets/kit/integrations/sitemap-by-language.ts"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "a date moves only when the page's words changed, and changed words move it", "class": "TESTED"}
+        {"promise": "a date moves only when the page's words changed, and changed words move it", "class": "TESTED"},
+        {"promise": "the first date of a page, which is typed, is the real one", "class": "UNKNOWN"}
       ],
       "trusted": ["the committed state file"],
-      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/sitemap-dates.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/sitemap-by-language.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/sitemap-release-days.test.mjs"],
-      "acceptance": {"command": "node --test skills/growth/thulolab-website/tests/kit-tests.test.mjs"}
+      "tests": ["scripts/tests/seo-acceptance-site.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/sitemap-dates.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/sitemap-by-language.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/sitemap-release-days.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-website/assets/kit/scripts/check-staged.ts"}
     },
     {
       "id": "publishing.build",
@@ -90,11 +91,12 @@
       "consumers": ["the host", "skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "a saved build is used only for the same inputs", "class": "TESTED"}
+        {"promise": "a saved build is used only for the same inputs", "class": "TESTED"},
+        {"promise": "a released page that the build lost fails the gate", "class": "TESTED"}
       ],
       "trusted": ["Astro", "the clock"],
-      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/build-staged.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/build-cache-state.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/build-cache-prune.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/build-inputs.test.mjs", "skills/growth/thulolab-website/tests/kit-tests.test.mjs"],
-      "acceptance": {"command": "node --test skills/growth/thulolab-website/tests/kit-tests.test.mjs"}
+      "tests": ["scripts/tests/seo-acceptance-site.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/build-staged.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/build-cache-state.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/build-cache-prune.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/build-inputs.test.mjs", "skills/growth/thulolab-website/tests/kit-tests.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts"}
     },
     {
       "id": "publishing.postbuild",
@@ -103,11 +105,12 @@
       "consumers": ["the host"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "each plug-in runs once and a missing build is refused", "class": "TESTED"}
+        {"promise": "each plug-in runs once and a missing build is refused", "class": "TESTED"},
+        {"promise": "a headers file without its rules fails the gate", "class": "TESTED"}
       ],
       "trusted": ["the site's plug-ins"],
-      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/site-options.test.mjs", "skills/growth/thulolab-website/tests/kit-tests.test.mjs"],
-      "acceptance": {"command": "node --test skills/growth/thulolab-website/tests/kit-tests.test.mjs"}
+      "tests": ["scripts/tests/seo-acceptance-site.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/site-options.test.mjs", "skills/growth/thulolab-website/tests/kit-tests.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts"}
     }
   ]
 }

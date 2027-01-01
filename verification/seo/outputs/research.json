@@ -246,8 +246,8 @@
         {"promise": "a page that could not be read is named", "class": "TESTED"}
       ],
       "trusted": ["the build is the one that is live"],
-      "tests": ["scripts/tests/seo-coverage-match.test.mjs"],
-      "acceptance": {"command": "node --test scripts/tests/seo-coverage-match.test.mjs"}
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/seo-coverage-match.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind keywords --bundle <folder>"}
     }
   ]
 }

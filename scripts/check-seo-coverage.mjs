@@ -8,7 +8,8 @@ const root = resolve(values.root);
 const GROWTH = "skills/growth", KIT = `${GROWTH}/thulolab-website/assets/kit`;
 const CERTIFY = `${GROWTH}/thulolab-seo/scripts/certify.mjs`;
 const KINDS = `${GROWTH}/thulolab-seo/scripts/assurance/kinds.mjs`;
-const OUTPUTS = "verification/seo/outputs", SURFACES = "verification/seo/surfaces.json", REGISTRY = "verification/seo/registry";
+const JUDGES = ["check", "check-all", "doctor"];
+const OUTPUTS = "verification/seo/outputs", SURFACES = "verification/seo/surfaces.json", DRIFT = "verification/seo/drift.json", REGISTRY = "verification/seo/registry";
 const CLASSES = ["PROVED", "CERTIFIED", "TESTED", "EVIDENCED", "JUDGED", "UNKNOWN"];
 const NEEDS_CERTIFICATE = ["PROVED", "CERTIFIED"];
 const LAST_STAGE = 22;
@@ -52,16 +53,20 @@ const kindsOf = () => {
   return kinds;
 };
 
-const checkCommand = (where, label, command, kinds) => {
+const runsSuite = (command) => isText(command) && command.split(/\s+/).includes("--test");
+
+const checkCommand = (where, label, command, kinds, waits) => {
   if (!isText(command)) return fail(where, `${label} is not a command`);
   const words = command.split(/\s+/), script = words.slice(1).find((word) => !word.startsWith("-"));
   if (!["node", "python3", "sh"].includes(words[0]) || !script) return fail(where, `${label} must run one script of this repository with node, python3 or sh, not "${command}"`);
   if (!isFile(script)) return fail(where, `${label} runs ${script}, which does not exist`);
-  if (words[1] === "--test") return script.startsWith(`${KIT}/`) ? fail(where, `${label} runs ${script}, and the kit's tests run only inside an installed site`) : undefined;
+  if (runsSuite(command)) return waits ? undefined : fail(where, `${label} runs a test suite, and a suite never reads the owner's file. Name the command that reads it and refuses a wrong one. Only for a part of the pack itself write "about": "tool" and leave the acceptance out`);
   const read = [...imports(script)].map(text).join("\n");
   for (const flag of words.slice(words.indexOf(script) + 1).filter((word) => word.startsWith("--"))) if (!read.includes(flag) && !new RegExp(`["']?\\b${flag.slice(2)}\\b["']?\\s*[:\\]]`).test(read)) fail(where, `${label} passes ${flag}, which ${script} never reads`);
-  const kind = words[words.indexOf("--kind") + 1];
-  if (script === CERTIFY && (!words.includes("--kind") || !kinds.includes(kind))) fail(where, `${label} must name a certificate kind that exists: ${kinds.join(", ")}`);
+  const kind = words[words.indexOf("--kind") + 1], verb = words[words.indexOf(script) + 1];
+  if (script !== CERTIFY) return;
+  if (!JUDGES.includes(verb)) fail(where, `${label} must run check, check-all or doctor, and ${verb} judges nothing`);
+  else if (verb === "check" && (!words.includes("--kind") || !kinds.includes(kind))) fail(where, `${label} must name a certificate kind that exists: ${kinds.join(", ")}`);
 };
 
 const checkProducer = (where, producer) => {
@@ -70,7 +75,7 @@ const checkProducer = (where, producer) => {
   if (!text(producer.path).includes(producer.entry)) fail(where, `its producer ${producer.path} has no ${producer.entry}`);
 };
 
-const checkEntry = (where, entry, kinds) => {
+const checkEntry = (where, entry, kinds, waits) => {
   checkProducer(where, entry.producer);
   for (const name of ["writes", "consumers", "trusted"]) if (!isList(entry[name])) fail(where, `${name} must be a list with at least one line`);
   for (const path of [...(entry.consumers ?? []), ...(entry.tests ?? [])]) if (/^(?:skills|scripts|verification|\.github)\//.test(path) && !isFile(path)) fail(where, `names ${path}, which does not exist`);
@@ -83,9 +88,12 @@ const checkEntry = (where, entry, kinds) => {
     if (target !== undefined && target === now) fail(where, `"${promise}" has reached its target. Remove the target`);
     if (now === "TESTED" && !isList(entry.tests)) fail(where, `"${promise}" is TESTED, so list the test files in tests`);
   }
-  const { command, pending } = entry.acceptance ?? {};
-  if ((command === undefined) === (pending === undefined)) fail(where, "needs either an acceptance command that exists today or a pending stage, and not both");
-  if (command !== undefined) checkCommand(where, "its acceptance", command, kinds);
+  const { command, pending } = entry.acceptance ?? {}, tool = entry.about === "tool";
+  if (!tool && entry.about !== undefined) fail(where, `about can only be "tool", not ${JSON.stringify(entry.about)}`);
+  if (tool && (entry.acceptance !== undefined || entry.check !== undefined)) fail(where, "is a tool of the pack, so it has tests and no acceptance, check or pending stage");
+  if (tool && !isList(entry.tests)) fail(where, "is a tool of the pack, so list its test files in tests");
+  if (!tool && (command === undefined) === (pending === undefined)) fail(where, "needs either an acceptance command that exists today or a pending stage, and not both");
+  if (command !== undefined) checkCommand(where, "its acceptance", command, kinds, waits);
   if (entry.check !== undefined) checkCommand(where, "its partial check", entry.check, kinds);
   if (pending !== undefined) {
     const stage = Number(/^stage (\d+)$/.exec(pending)?.[1]);
@@ -97,7 +105,7 @@ const checkEntry = (where, entry, kinds) => {
   for (const property of properties) if (NEEDS_CERTIFICATE.includes(property.class) && !certified) fail(where, `"${property.promise}" is ${property.class}, which needs a certify.mjs check as its acceptance`);
 };
 
-const readOutputs = (kinds) => {
+const readOutputs = (kinds, awaited) => {
   const entries = new Map(), files = walk(OUTPUTS).filter((path) => path.endsWith(".json"));
   if (!files.length) fail(OUTPUTS, "has no family file, so no output was checked");
   for (const path of files) {
@@ -108,7 +116,7 @@ const readOutputs = (kinds) => {
       if (!isText(entry.id)) fail(where, "has no id");
       else if (entries.has(entry.id)) fail(where, "has an id another output already uses");
       else entries.set(entry.id, entry);
-      checkEntry(where, entry, kinds);
+      checkEntry(where, entry, kinds, Object.hasOwn(awaited, entry.id));
     }
   }
   return entries;
@@ -137,7 +145,12 @@ const checkKinds = (kinds, entries) => {
   }
 };
 
-const kinds = kindsOf(), entries = readOutputs(kinds), found = discover();
+const checkAwaited = (kinds, entries, awaited) => {
+  for (const [id, kind] of Object.entries(awaited)) if (kinds.includes(kind) || !runsSuite(entries.get(id)?.acceptance?.command)) fail(DRIFT, `${id} no longer waits for the kind ${kind}. Accept it by certify.mjs check --kind ${kind}, then take it out of awaitsKind`);
+};
+
+const awaited = (isFile(DRIFT) && json(DRIFT)?.awaitsKind) || {}, kinds = kindsOf(), entries = readOutputs(kinds, awaited), found = discover();
+checkAwaited(kinds, entries, awaited);
 checkSurfaces(found, entries);
 checkKinds(kinds, entries);
 if (problems.length) {
@@ -145,5 +158,5 @@ if (problems.length) {
   console.error(`\n${problems.length} problem(s) in ${entries.size} outputs and ${found.size} producing files`);
   process.exit(1);
 }
-const waiting = [...entries.values()].filter((entry) => entry.acceptance.pending).length;
-console.log(`seo outputs ok: ${entries.size} outputs, ${entries.size - waiting} accepted by a command, ${waiting} pending a stage, ${found.size} producing files, ${kinds.length} certificate kinds`);
+const waiting = [...entries.values()].filter((entry) => entry.acceptance?.pending).length, tools = [...entries.values()].filter((entry) => entry.about === "tool").length, late = Object.keys(awaited);
+console.log(`seo outputs ok: ${entries.size} outputs, ${entries.size - waiting - tools - late.length} accepted by a command that reads the file, ${tools} tools with their own tests, ${late.length} waiting for a kind${late.length ? ` (${late.join(", ")})` : ""}, ${waiting} pending a stage, ${found.size} producing files, ${kinds.length} certificate kinds`);

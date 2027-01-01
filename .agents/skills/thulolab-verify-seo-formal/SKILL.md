@@ -30,9 +30,11 @@ A `run-store`, `lock`, `budget`, `schedule` or `lifecycle` property backed by a 
 
 `verification/seo/outputs/<family>.json` lists each thing the SEO skills write, print or send: its producer, consumers, owner, trusted parts and one class for each promise. `verification/seo/surfaces.json` counts the writes, network and process calls in each producing file. `node scripts/check-seo-coverage.mjs` finds those calls itself and fails on any that are not listed.
 
-- `class` is what holds today. `target` is what the named stage still has to reach. Delete the target once it is reached.
+- `class` is what holds today. `target` is what the named stage still has to reach.
 - A path in the website kit names the source. Run the copy inside an installed site, where the kit's own tests also run.
-- PROVED and CERTIFIED need a `certify.mjs check` command. An existing check that proves less goes in `check`, and the output stays pending.
+- `acceptance` reads the owner's file and refuses a wrong one. A test suite never does. `seo-acceptance-*.test.mjs` plants the faults.
+- PROVED and CERTIFIED need `certify.mjs check`.
+- `"about": "tool"`: a part of the pack itself, with `tests` and no acceptance.
 - `--final` refuses every pending output. Run it before a release that claims the work is finished.
 - **`is not registered`** or **`now has`**: a script gained an output. Describe the output first, then correct the count.
 - The scan reads the code and cannot see a write reached through a computed name. List such an output by hand.
@@ -82,7 +84,8 @@ Report a product bug separately, with the input that shows it. Fix it in its own
 
 - `protects`: the broken variant each domain must keep. `waits` names the stage that still owes one.
 - `state`: every file that names a protected file and writes something, or calls its writer. A new one fails until somebody has read it against the proof.
-- `testedHereOnly`: outputs that only a test in this repository checks. A new output needs an acceptance an installed copy can run, or a line here.
+- `testedHereOnly`: the tools. Any other output needs an acceptance an installed copy can run.
+- `awaitsKind`: outputs that wait for a kind of another branch, refused once it is there.
 - `commands`: what CI has to run. A job that is gone or may fail without stopping the run is refused.
 
 After you read the changes and committed them, one command renews a record:

@@ -17,6 +17,7 @@
     },
     {
       "id": "scorecard.search-requests",
+      "about": "tool",
       "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/search-api.mjs", "entry": "export function client"},
       "writes": ["read-only requests to Google"],
       "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/search-collect.mjs"],
@@ -25,8 +26,7 @@
         {"promise": "a refused or cut reply is never read as zero", "class": "TESTED"}
       ],
       "trusted": ["Google's service"],
-      "tests": ["scripts/tests/scorecard-search.test.mjs"],
-      "acceptance": {"command": "node --test scripts/tests/scorecard-search.test.mjs"}
+      "tests": ["scripts/tests/scorecard-search.test.mjs"]
     },
     {
       "id": "scorecard.link-import",
@@ -54,8 +54,8 @@
         {"promise": "the rating itself", "class": "JUDGED"}
       ],
       "trusted": ["the reviewer's reading"],
-      "tests": ["scripts/tests/seo-link-review.test.mjs", "scripts/tests/scorecard.test.mjs"],
-      "acceptance": {"command": "node --test scripts/tests/seo-link-review.test.mjs"}
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/seo-link-review.test.mjs", "scripts/tests/scorecard.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/scorecard.mjs refresh --offline --site <site>"}
     },
     {
       "id": "scorecard.brand-demand",
@@ -175,6 +175,7 @@
     },
     {
       "id": "scorecard.lock",
+      "about": "tool",
       "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/lock.mjs", "entry": "export function lock"},
       "writes": ["lock and lock.sqlite in the state folder"],
       "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/commands.mjs"],
@@ -183,8 +184,7 @@
         {"promise": "two runs of one site never write together", "class": "TESTED"}
       ],
       "trusted": ["SQLite and the system free the lock when a process dies", "a local disk"],
-      "tests": ["scripts/tests/seo-lock-recovery.test.mjs", "scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-faults.test.mjs"],
-      "acceptance": {"command": "node --test scripts/tests/seo-lock-recovery.test.mjs"}
+      "tests": ["scripts/tests/seo-lock-recovery.test.mjs", "scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-faults.test.mjs"]
     },
     {
       "id": "scorecard.schedule",
@@ -210,11 +210,12 @@
         {"promise": "a failed or partial gate run is not read as a clean one", "class": "TESTED"}
       ],
       "trusted": ["the website kit"],
-      "tests": ["scripts/tests/scorecard-gate.test.mjs"],
-      "acceptance": {"command": "node --test scripts/tests/scorecard-gate.test.mjs"}
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/scorecard-gate.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind scorecard --bundle <state>/reports/<run-id>"}
     },
     {
       "id": "scorecard.suffix-list",
+      "about": "tool",
       "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/pin-suffixes.mjs", "entry": "writeFileSync"},
       "writes": ["assets/public-suffix/suffixes-NN.txt and source.json"],
       "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/domains.mjs"],
@@ -223,11 +224,11 @@
         {"promise": "domains are split by the pinned list", "class": "TESTED"}
       ],
       "trusted": ["publicsuffix.org"],
-      "tests": ["scripts/tests/scorecard-links.test.mjs"],
-      "acceptance": {"command": "node --test scripts/tests/scorecard-links.test.mjs"}
+      "tests": ["scripts/tests/scorecard-links.test.mjs"]
     },
     {
       "id": "scorecard.make-wrapper",
+      "about": "tool",
       "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/scorecard.mjs", "entry": "FROM_MAKE"},
       "writes": ["the skill's output, passed through"],
       "consumers": ["site owner"],
@@ -236,8 +237,7 @@
         {"promise": "typed values reach the skill unchanged and no shell reads them", "class": "TESTED"}
       ],
       "trusted": ["the installed skill"],
-      "tests": ["skills/growth/thulolab-website/tests/install-scorecard.test.mjs"],
-      "acceptance": {"command": "node --test skills/growth/thulolab-website/tests/install-scorecard.test.mjs"}
+      "tests": ["skills/growth/thulolab-website/tests/install-scorecard.test.mjs"]
     }
   ]
 }

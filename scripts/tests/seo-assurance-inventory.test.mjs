@@ -105,7 +105,13 @@ test("a deleted producer and a producer without its entry are refused", (t) => {
 const FAULTS = {
   "a command whose script does not exist": [(entry) => { entry.acceptance.command = "node scripts/not-there.mjs"; }, /runs scripts\/not-there\.mjs, which does not exist/],
   "a command with an option its script never reads": [(entry) => { entry.acceptance.command += " --magic"; }, /passes --magic, which .* never reads/],
-  "a kit test, which only an installed site can run": [(entry) => { entry.acceptance.command = `node --test ${KIT}/tests/kit/hooks.test.mjs`; }, /the kit's tests run only inside an installed site/],
+  "a suite as the acceptance of a file": [(entry) => { entry.acceptance.command = "node --test scripts/tests/opportunities.test.mjs"; }, /its acceptance runs a test suite, and a suite never reads the owner's file/],
+  "a suite as a partial check": [(entry) => { entry.check = "node --test scripts/tests/opportunities.test.mjs"; }, /its partial check runs a test suite/],
+  "a class of output nobody knows": [(entry) => { entry.about = "helper"; }, /about can only be "tool"/],
+  "a tool with an acceptance": [(entry) => { entry.about = "tool"; }, /is a tool of the pack, so it has tests and no acceptance, check or pending stage/],
+  "a tool without a test": [(entry) => { entry.about = "tool"; delete entry.acceptance; delete entry.tests; }, /is a tool of the pack, so list its test files in tests/],
+  "a tool that claims a certificate": [(entry) => { entry.about = "tool"; delete entry.acceptance; entry.tests = ["scripts/tests/opportunities.test.mjs"]; }, /is CERTIFIED, which needs a certify\.mjs check/],
+  "a certify command that judges nothing": [(entry) => { entry.acceptance.command = entry.acceptance.command.replace(" check --kind opportunities", " migrate"); }, /must run check, check-all or doctor/],
   "a certificate kind that does not exist": [(entry) => { entry.acceptance.command = entry.acceptance.command.replace("--kind opportunities", "--kind rivals"); }, /must name a certificate kind that exists: opportunities/],
   "a class outside the six": [(entry) => { entry.properties[0].class = "VERIFIED"; }, /has the class "VERIFIED"\. Use one of PROVED/],
   "a property without a class": [(entry) => { delete entry.properties[0].class; }, /has the class undefined/],
@@ -145,13 +151,35 @@ test("a final release accepts no pending output, and passes once none is left", 
   change(root, "verification/seo/outputs/research.json", (value) => { Object.assign(value.outputs.find(({ id }) => id === "research.outlook"), { acceptance: { pending: "stage 13" }, properties: [{ promise: "the month is right", class: "TESTED", target: "CERTIFIED" }] }); });
   refused(root, /research\.outlook: is still pending stage 13/, "--final");
   writeFileSync(research, before);
-  const command = "node --test scripts/tests/next-month.test.mjs";
+  const command = `node ${SCRIPTS}/check-answers.mjs <aeo>`;
   for (const name of readdirSync(join(root, "verification/seo/outputs"))) change(root, `verification/seo/outputs/${name}`, (value) => {
-    for (const entry of value.outputs.filter((entry) => entry.acceptance.pending)) Object.assign(entry, { acceptance: { command }, tests: ["scripts/tests/next-month.test.mjs"], properties: [{ promise: "finished", class: "TESTED" }] });
+    for (const entry of value.outputs.filter((entry) => entry.acceptance?.pending)) Object.assign(entry, { acceptance: { command }, tests: ["scripts/tests/next-month.test.mjs"], properties: [{ promise: "finished", class: "TESTED" }] });
   });
   const answer = check(root, "--final");
   assert.equal(answer.status, 0, answer.stderr);
   assert.match(answer.stdout, / 0 pending a stage/);
+});
+
+test("an output may wait for a kind only while the kind is missing and a suite stands in for it", (t) => {
+  const root = copy(t), DRIFT = "verification/seo/drift.json", suite = { command: "node --test scripts/tests/opportunities.test.mjs" };
+  const waits = (kind) => change(root, DRIFT, (value) => { value.awaitsKind = { ...value.awaitsKind, "research.search-page": kind }; });
+  waits("rivals");
+  refused(root, /research\.search-page no longer waits for the kind rivals/);
+  change(root, FAMILY, (value) => { output(value, "research.search-page").acceptance = suite; });
+  const answer = check(root);
+  assert.equal(answer.status, 0, answer.stderr);
+  assert.match(answer.stdout, /1 waiting for a kind \(research\.search-page\)|\d+ waiting for a kind \([^)]*research\.search-page\)/);
+  waits("opportunities");
+  refused(root, /research\.search-page no longer waits for the kind opportunities/);
+  waits("rivals");
+  change(root, DRIFT, (value) => { value.awaitsKind["research.gone"] = "rivals"; });
+  refused(root, /research\.gone no longer waits for the kind rivals/);
+});
+
+test("the last line counts the tools apart from what a command accepts", () => {
+  const [, all, accepted, tools, waiting] = /(\d+) outputs, (\d+) accepted by a command that reads the file, (\d+) tools with their own tests, (\d+) waiting for a kind/.exec(check(REPO).stdout).map(Number);
+  assert.equal(accepted + tools + waiting, all);
+  assert.ok(tools > 0 && accepted > tools);
 });
 
 test("a certificate kind needs a registry area and an output", (t) => {

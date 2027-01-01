@@ -95,15 +95,16 @@ const checkOutputs = () => {
   const outputs = walk("verification/seo/outputs").filter((path) => path.endsWith(".json")).flatMap((path) => json(path).outputs);
   const kinds = new Set(registry.areas().map(registry.entryOf).map(({ kind }) => kind));
   const here = [];
-  for (const { id, acceptance } of outputs) {
+  for (const { id, about, acceptance } of outputs) {
     const command = acceptance?.command;
+    if (about === "tool") here.push(id);
     if (!command) continue;
     if (command.includes(CERTIFY)) {
       const kind = command.split(CERTIFY)[1].split(" ")[0];
       if (!kinds.has(`seo.${kind}`) || !existsSync(at(`${MANIFESTS}/${kind}.json`))) fail(id, `is accepted by the kind ${kind}, which no installed copy has`);
     } else if (command.includes(" --test ") || !command.split(" ")[1].startsWith("skills/")) here.push(id);
   }
-  for (const id of here) if (!plan.testedHereOnly.includes(id)) fail(id, "has no acceptance that runs in an installed copy, only a test in this repository. Give it one, or add it to testedHereOnly in verification/seo/drift.json");
+  for (const id of here) if (!plan.testedHereOnly.includes(id)) fail(id, "has no acceptance that runs in an installed copy, only a test in this repository. Give it one, or for a tool of the pack add it to testedHereOnly in verification/seo/drift.json");
   for (const id of plan.testedHereOnly) if (!here.includes(id)) fail("drift.json", `testedHereOnly names ${id}, which is gone or has an installed acceptance now`);
 };
 
