@@ -262,7 +262,7 @@ module KeywordChecker {
   method JudgedAt(q: Request, e: Record) returns (at: int)
     ensures at == -1 <==> Holds(Judged, q, e)
   {
-    if e.judge == "" || e.judged > q.asOf {
+    if e.judge == "" || e.judged > q.asOf || q.site.on > e.judged {
       return |q.sources|;
     }
     for i := 0 to |q.sources|
@@ -270,6 +270,13 @@ module KeywordChecker {
     {
       if q.sources[i].on > e.judged {
         return i;
+      }
+    }
+    for i := 0 to |q.results|
+      invariant forall k :: 0 <= k < i ==> q.results[k].on <= e.judged
+    {
+      if q.results[i].on > e.judged {
+        return |q.sources| + 1 + i;
       }
     }
     return -1;

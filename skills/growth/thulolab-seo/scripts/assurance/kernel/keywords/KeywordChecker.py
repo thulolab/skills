@@ -236,13 +236,18 @@ class default__:
     @staticmethod
     def JudgedAt(q, e):
         at: int = int(0)
-        if (((e).judge) == (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")))) or (((e).judged) > ((q).asOf)):
+        if ((((e).judge) == (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")))) or (((e).judged) > ((q).asOf))) or ((((q).site).on) > ((e).judged)):
             at = len((q).sources)
             return at
         hi0_ = len((q).sources)
         for d_0_i_ in range(0, hi0_):
             if ((((q).sources)[d_0_i_]).on) > ((e).judged):
                 at = d_0_i_
+                return at
+        hi1_ = len((q).results)
+        for d_1_i_ in range(0, hi1_):
+            if ((((q).results)[d_1_i_]).on) > ((e).judged):
+                at = ((len((q).sources)) + (1)) + (d_1_i_)
                 return at
         at = -1
         return at

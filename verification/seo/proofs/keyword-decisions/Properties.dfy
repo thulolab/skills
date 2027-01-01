@@ -187,6 +187,14 @@ module KeywordProperties {
     assert Holds(Judged, q, e);
   }
 
+  lemma KEY08_TheResultsAndThePagesWereReadBefore(q: Request, e: Record, r: int)
+    requires Acceptable(q, e)
+    ensures q.site.on <= e.judged
+    ensures 0 <= r < |q.results| ==> q.results[r].on <= e.judged
+  {
+    assert Holds(Judged, q, e);
+  }
+
   lemma KEY10_AWindowIsClosedAndSized(q: Request, e: Record, s: int)
     requires Acceptable(q, e) && 0 <= s < |q.sources| && q.sources[s].kind == SearchConsole
     ensures q.sources[s].window.Timed? && q.sources[s].window.end < q.sources[s].on

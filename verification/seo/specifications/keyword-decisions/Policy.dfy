@@ -170,7 +170,9 @@ module KeywordPolicy {
     case ReviewSet =>
       forall g :: 0 <= g < |e.groups| ==> ReviewHeld(q, e.groups[g])
     case Judged =>
-      e.judge != "" && e.judged <= q.asOf && forall i :: 0 <= i < |q.sources| ==> q.sources[i].on <= e.judged
+      e.judge != "" && q.site.on <= e.judged <= q.asOf
+      && (forall i :: 0 <= i < |q.sources| ==> q.sources[i].on <= e.judged)
+      && forall i :: 0 <= i < |q.results| ==> q.results[i].on <= e.judged
   }
 
   ghost predicate Acceptable(q: Request, e: Record)

@@ -32,6 +32,8 @@ def subject(rule, at, request, evidence, record):
         return f"Group {record['groups'][at]['id']}"
     if rule == "LookupCovered" and at >= len(sources):
         return f"Results page {evidence['results'][at - len(sources)]['id']}"
+    if rule == "Judged" and at > len(sources):
+        return f"Results page {evidence['results'][at - len(sources) - 1]['id']}"
     if rule in BY_SOURCE or (rule == "SourcesKept" and at < len(sources)):
         return f"Source {sources[at]['id']}" if at < len(sources) else "The record"
     if rule == "LookupWithinYes":
@@ -58,7 +60,7 @@ def explain(rule, at, request, claim, evidence, record, as_of):
         "ResultsSupport": f"{who} makes a new page without support: a results page from the last 30 days, searched with its own question or one of its own phrases, in the same market, with three different sites and at least one result of the kind it wants to make.",
         "PurposeDistinct": f"{who} repeats the need or the address of another group, or its new page has no address or one that exists.",
         "ReasonGiven": f"{who} needs the question it answers and a reason for its decision.",
-        "Judged": f"{who}: name who judged the groups, on a day after every source was read and not after {as_of}.",
+        "Judged": f"{who}: name who judged the groups, on a day when every source, results page and coverage.json had been read, and not after {as_of}. Look at what is newer, then write that day.",
         "LookupCovered": f"{who} has a cost nobody approved. A free one says quote null and charged 0. A paid one names a quote of the same provider, lookup and market, spelled as in the quote, with its rival or its search among the targets, run within 30 days after the yes and inside its rows.",
         "LookupWithinYes": f"{who} was used for more than the owner approved. Quotes with the same approval share one yes, whatever their id, and a bill nobody knows counts in full. Tell the owner the real amount.",
         "ReviewSet": f"{who} needs its next action and a review date. Work on a page also needs a measure, and its review comes 28 days or more after {as_of}.",

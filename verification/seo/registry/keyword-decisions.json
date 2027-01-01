@@ -135,10 +135,11 @@
     },
     {
       "id": "SEO-KEY-008",
-      "promise": "Every decision has its question and reason, and a person judged it after the evidence",
+      "promise": "Every decision has its question and reason, and a person judged it on or after the day every source, results page and list of our pages was read",
       "lemmas": [
         "KEY08_EveryDecisionHasAReason",
-        "KEY08_SomebodyJudgedAfterTheEvidence"
+        "KEY08_SomebodyJudgedAfterTheEvidence",
+        "KEY08_TheResultsAndThePagesWereReadBefore"
       ],
       "mutation": "no-reason"
     },

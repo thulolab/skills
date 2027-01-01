@@ -98,6 +98,7 @@ const evidenceFaults = {
   "a results page of the phrase of another group": ["SEO-KEY-005", (e) => { e.results[0].query = "recipe cost calculator"; }],
   "a results page without its kind of result": ["SEO-KEY-005", (e) => { for (const one of e.results[0].top) one.format = "guide"; }],
   "a results page from two sites": ["SEO-KEY-005", (e) => { e.results[0].top[2].url = "https://www.result0.example/other"; }],
+  "a results page read after the judgement": ["SEO-KEY-008", (e) => { e.results[1].on = "2026-06-15"; }, /Results page sums: name who judged/],
   "an old results page": ["SEO-KEY-005", (e) => { e.results[0].on = "2026-05-15"; }],
 };
 
@@ -222,4 +223,11 @@ test("a checker that was edited to skip a rule is not the released one", () => i
   cpSync(source, scripts, { recursive: true });
   writeFileSync(kernel, readFileSync(kernel, "utf8").replace("DecisionFollows", "ReasonGiven"));
   withRecord(({ dir }) => refused(issuer("keywords", dir, scripts)(), 4, /not the released checker file/));
+}));
+
+test("a list of our pages read after the judgement is refused until somebody looks again", () => withRecord(({ dir, issue }) => {
+  change(join(dir, "coverage.json"), (found) => { found.on = "2026-06-15"; });
+  refused(issue(), 1, /FAIL SEO-KEY-008\nThe record: name who judged the groups/);
+  change(join(dir, "decisions.json"), (record) => { record.judge.on = "2026-06-15"; });
+  assert.equal(issue().status, 0);
 }));

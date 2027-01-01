@@ -3,28 +3,28 @@
   "kind": "seo.quote",
   "specification": {
     "id": "SEO-QTE",
-    "version": 2,
-    "digest": "f68e1c12db5a9f0d9aba093c394cfd7276e2196b298ba97f67f9c1ac8d0a5ed1"
+    "version": 3,
+    "digest": "f873a0e943345a0485e1f3e282f124b97cecb208d5fb4311bc89b1e7f63d552b"
   },
-  "policyDigest": "f8852fb8ddcf72f8c69a4340d2d45c0af2fea0a23f3be62125e70f82d0f3dc74",
+  "policyDigest": "1fe4c3a8735860869f005262e5bdacce01558ddf5b470fc049975537b9cf4b66",
   "checker": {
-    "version": "1.1.0",
-    "digest": "b1c902a536fbe94f8e61329d138addd6eccd3ddbd14aabaeda563e6be3cb695b",
+    "version": "1.2.0",
+    "digest": "8d008c7bf5507c2455dc2fbe38134cfb10792a7e398cf2138798a476f6bb98b9",
     "files": {
-      "assurance/bundles.mjs": "003801c1fdd88a22622f45316824bdd91df14752b6bda229c13ae278a303ae65",
-      "assurance/kernel/quotes/QuoteChecker.py": "39db4d2451515e398cf6c28046c7c740240dc36b6b34d0635550f58b58767440",
-      "assurance/kernel/quotes/QuotePolicy.py": "a920a67aff6d484efada552a7751fae5302a98b729b91c4a303ff8de2500fc59",
+      "assurance/bundles.mjs": "849b1f48ce7dc6530034c1ab32a38d66fc24f0ba107711d4f6e27bf875fa5680",
+      "assurance/kernel/quotes/QuoteChecker.py": "c7e0ad83734055a99187b6a227732ed1b38c3cda2b7f44cccdf93d1b036dab2b",
+      "assurance/kernel/quotes/QuotePolicy.py": "3a61bb3cbc15af27215555c9a84c56513d73de8db3669e8deb45aa20ff06c94b",
       "assurance/kernel/quotes/module_.py": "ae27f06ddfb4866ea60613e4d9dd9c202dddeaa2797feda56f8f7d8e8e7a8516",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
       "assurance/kinds.mjs": "7fa82a9fa9f8918b96a68eeffbd1500f5582c52d1d7f8df7d9f553d47ff077be",
       "assurance/phrases.py": "3dd961a71bf9534e3246208d5f503dec13cde6607a18fb92085c3366f5029029",
-      "assurance/quotes.py": "aab21c0f9021c954d2b79970d8dc6a290ca59a5790f47c46140b77e9b1eeb7ae",
+      "assurance/quotes.py": "5c27636349b6e9f2cb9eff706bd5c804af8e1b97f97271fd9f84192febb0617b",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
-      "assurance/yeses.mjs": "dfe1a23071ece36a219aca558a2db6f68de8194a58adbe57a468df9db4de9560",
-      "assurance/yeses.py": "4beb4f16cc01ed11f70e335bc71788d153ebfc5567a9c08915004b979e7fd655",
-      "certify.mjs": "a83d6237b20d0b41aad271fc6284fc344e57a031bd4bca1be906b11a04692d25"
+      "assurance/yeses.mjs": "36d6f3749c2c1317e22fd5df3b446d3eb15a99bafbb2cf477feaa39a81e612f9",
+      "assurance/yeses.py": "55b2c3b986606afc50f9d688fc7d6f9e6de41349e8588a00c64f1356a963deb8",
+      "certify.mjs": "7977f1c9957b9347a62af2a42adf1d4b43e745f013415d7a4a2b51771e9a24ad"
     }
   },
   "properties": [
@@ -34,6 +34,8 @@
     "SEO-QTE-004",
     "SEO-QTE-005",
     "SEO-QTE-006",
-    "SEO-QTE-007"
+    "SEO-QTE-007",
+    "SEO-QTE-008",
+    "SEO-QTE-009"
   ]
 }

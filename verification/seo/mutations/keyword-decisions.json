@@ -226,9 +226,23 @@
   {
     "id": "judged-before-the-evidence",
     "file": "specifications/keyword-decisions/Policy.dfy",
-    "find": " && forall i :: 0 <= i < |q.sources| ==> q.sources[i].on <= e.judged",
+    "find": "\n      && (forall i :: 0 <= i < |q.sources| ==> q.sources[i].on <= e.judged)",
     "replace": "",
     "caughtBy": "KEY08_SomebodyJudgedAfterTheEvidence"
+  },
+  {
+    "id": "judged-before-the-results-page",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "\n      && forall i :: 0 <= i < |q.results| ==> q.results[i].on <= e.judged",
+    "replace": "",
+    "caughtBy": "KEY08_TheResultsAndThePagesWereReadBefore"
+  },
+  {
+    "id": "judged-before-the-list-of-pages",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "q.site.on <= e.judged <= q.asOf",
+    "replace": "e.judged <= q.asOf",
+    "caughtBy": "KEY08_TheResultsAndThePagesWereReadBefore"
   },
   {
     "id": "cost-without-a-quote",
