@@ -19,7 +19,7 @@ module KeywordEvidence {
 
   datatype Shape = Article | Product | Tool | ShapeUnknown
 
-  datatype Results = Results(market: Market, on: int, sites: seq<string>, shapes: seq<Shape>)
+  datatype Results = Results(query: string, market: Market, on: int, sites: seq<string>, shapes: seq<Shape>)
 
   datatype Inventory = Inventory(pages: seq<string>, unread: int, on: int)
 

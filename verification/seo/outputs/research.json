@@ -212,7 +212,7 @@
       "consumers": ["skills/growth/thulolab-seo/scripts/certify.mjs", "skills/growth/thulolab-seo/COVERAGE.md"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "a new page rests on a results page of the last 30 days with three sites and its kind of result", "class": "CERTIFIED"},
+        {"promise": "a new page rests on a results page of the last 30 days, of a search for its own question or phrase, with three sites and its kind of result", "class": "CERTIFIED"},
         {"promise": "these results stood there on that day", "class": "EVIDENCED"}
       ],
       "trusted": ["what the reader of the results page wrote down"],

@@ -292,17 +292,17 @@ class Shape_ShapeUnknown(Shape, NamedTuple('ShapeUnknown', [])):
 class Results:
     @classmethod
     def default(cls, ):
-        return lambda: Results_Results(Market.default()(), int(0), _dafny.Seq({}), _dafny.Seq({}))
+        return lambda: Results_Results(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), Market.default()(), int(0), _dafny.Seq({}), _dafny.Seq({}))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Results(self) -> bool:
         return isinstance(self, Results_Results)
-class Results_Results(Results, NamedTuple('Results', [('market', Any), ('on', Any), ('sites', Any), ('shapes', Any)])):
+class Results_Results(Results, NamedTuple('Results', [('query', Any), ('market', Any), ('on', Any), ('sites', Any), ('shapes', Any)])):
     def __dafnystr__(self) -> str:
-        return f'KeywordEvidence.Results.Results({_dafny.string_of(self.market)}, {_dafny.string_of(self.on)}, {_dafny.string_of(self.sites)}, {_dafny.string_of(self.shapes)})'
+        return f'KeywordEvidence.Results.Results({self.query.VerbatimString(True)}, {_dafny.string_of(self.market)}, {_dafny.string_of(self.on)}, {_dafny.string_of(self.sites)}, {_dafny.string_of(self.shapes)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Results_Results) and self.market == __o.market and self.on == __o.on and self.sites == __o.sites and self.shapes == __o.shapes
+        return isinstance(__o, Results_Results) and self.query == __o.query and self.market == __o.market and self.on == __o.on and self.sites == __o.sites and self.shapes == __o.shapes
     def __hash__(self) -> int:
         return super().__hash__()
 class Inventory:

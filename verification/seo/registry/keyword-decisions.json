@@ -3,9 +3,9 @@
   "owner": "seo",
   "specification": {
     "id": "SEO-KEY",
-    "version": 2
+    "version": 3
   },
-  "checkerVersion": "1.1.0",
+  "checkerVersion": "1.2.0",
   "policy": "specifications/keyword-decisions/Policy.dfy",
   "support": [
     "specifications/keyword-decisions/Evidence.dfy",
@@ -101,9 +101,10 @@
     },
     {
       "id": "SEO-KEY-005",
-      "promise": "A new page has a fit, demand, and a results page of the last 30 days with three sites and its kind of result",
+      "promise": "A new page has a fit, demand, and a results page of the last 30 days with three sites and its kind of result, from a search for its own question or one of its own phrases",
       "lemmas": [
-        "KEY05_ANewPageHasDemandAndAResultsPage"
+        "KEY05_ANewPageHasDemandAndAResultsPage",
+        "KEY05_TheResultsPageIsOfThisSearch"
       ],
       "mutation": "a-tracked-word-is-demand"
     },

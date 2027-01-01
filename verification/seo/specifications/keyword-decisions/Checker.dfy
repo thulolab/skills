@@ -196,9 +196,9 @@ module KeywordChecker {
     ensures at == -1 <==> Holds(ResultsSupport, q, e)
   {
     for i := 0 to |e.groups|
-      invariant forall k :: 0 <= k < i ==> Supported(q, e.groups[k])
+      invariant forall k :: 0 <= k < i ==> Supported(q, e, k)
     {
-      if !(Supported(q, e.groups[i])) {
+      if !(Supported(q, e, i)) {
         return i;
       }
     }

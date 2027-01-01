@@ -80,6 +80,9 @@ const evidenceFaults = {
   "a source from tomorrow": ["SEO-KEY-002", (e) => { sourceOf(e, "suggest").on = "2026-06-16"; }],
   "a thread read before it was posted": ["SEO-KEY-002", (e) => { sourceOf(e, "thread").posted = "2026-06-06"; }],
   "a source of another language": ["SEO-KEY-002", (e) => { sourceOf(e, "suggest").language = "es"; }],
+  "a results page of another search": ["SEO-KEY-005", (e) => { for (const page of e.results) page.query = "used tractor parts"; }, /one of its own phrases/],
+  "a results page of the phrase of another group": ["SEO-KEY-005", (e) => { e.results[0].query = "recipe cost calculator"; }],
+  "a results page without its kind of result": ["SEO-KEY-005", (e) => { for (const one of e.results[0].top) one.format = "guide"; }],
   "a results page from two sites": ["SEO-KEY-005", (e) => { e.results[0].top[2].url = "https://www.result0.example/other"; }],
   "an old results page": ["SEO-KEY-005", (e) => { e.results[0].on = "2026-05-15"; }],
 };
@@ -100,6 +103,15 @@ test("two lookups on one yes pass while both bills fit it, and a second yes of a
   copied(apart, 132000, 132000);
   apart.quotes[1].approval.on = "2026-06-03";
   for (const sources of [shared, apart]) withRecord(({ issue }) => assert.equal(issue().status, 0, issue().stderr), { sources });
+});
+
+test("a results page searched with the question or the phrase counts in any case, accent and punctuation, and an empty search is unreadable", () => {
+  const sources = evidence();
+  sources.results[0].query = "WHICH app plans meals, for free";
+  sources.results[1].query = "Récipe cost: calculator!";
+  withRecord(({ issue }) => assert.equal(issue().status, 0, issue().stderr), { sources });
+  sources.results[0].query = "?!";
+  withRecord(({ issue }) => refused(issue(), 2, /needs its query/), { sources });
 });
 
 test("an unknown bill inside one yes is accepted, and its source stays unknown", () => {
@@ -147,9 +159,9 @@ const facts = ["yes", "no", "unknown"].flatMap((fit) => Object.keys(SERVED).flat
 const own = [`https://${SITE}/plan/`, `https://${SITE}/about/`];
 
 const everyCase = () => {
-  const sources = { sources: [{ id: "list", kind: "volume", ref: "volume.csv", ...market, on: "2026-06-04", rows: facts.length, quote: null, charged: 0 }], quotes: [], results: [{ id: "all", query: "every kind", ...market, on: "2026-06-10", top: ["guide", "product", "tool"].map((format, index) => ({ url: `https://r${index}.example/`, format })) }] };
+  const sources = { sources: [{ id: "list", kind: "volume", ref: "volume.csv", ...market, on: "2026-06-04", rows: facts.length, quote: null, charged: 0 }], quotes: [], results: facts.map((_, place) => ({ id: `r${place}`, query: `case ${place}`, ...market, on: "2026-06-10", top: ["guide", "product", "tool"].map((format, index) => ({ url: `https://r${index}.example/`, format })) })) };
   const phrases = "phrase,country,language,source,value,position,page\n" + facts.map(({ wanted }, index) => `case ${index},us,en,list,${wanted ? 10 : ""},,\n`).join("");
-  const record = { judge: { by: "Reviewer", on: "2026-06-14" }, groups: facts.map((fact, index) => ({ id: `g${index}`, ...market, need: `need ${index}`, fit: fact.fit, served: fact.served === "unknown" ? "unknown" : fact.served === "none" ? { none: "site" } : { pages: own.slice(0, SERVED[fact.served]) }, missing: fact.missing, needs: fact.needs, results: "all", considered: [], page: `https://${SITE}/new-${index}/`, decision: table(fact), reason: "because", action: "do it", measure: "clicks", review: "2026-07-13" })), phrases: facts.map(({ wanted }, index) => ({ phrase: `case ${index}`, ...market, group: `g${index}`, demand: wanted ? { estimate: 10 } : "unknown", recurring: false })) };
+  const record = { judge: { by: "Reviewer", on: "2026-06-14" }, groups: facts.map((fact, index) => ({ id: `g${index}`, ...market, need: `need ${index}`, fit: fact.fit, served: fact.served === "unknown" ? "unknown" : fact.served === "none" ? { none: "site" } : { pages: own.slice(0, SERVED[fact.served]) }, missing: fact.missing, needs: fact.needs, results: `r${index}`, considered: [], page: `https://${SITE}/new-${index}/`, decision: table(fact), reason: "because", action: "do it", measure: "clicks", review: "2026-07-13" })), phrases: facts.map(({ wanted }, index) => ({ phrase: `case ${index}`, ...market, group: `g${index}`, demand: wanted ? { estimate: 10 } : "unknown", recurring: false })) };
   return { sources, phrases, record };
 };
 

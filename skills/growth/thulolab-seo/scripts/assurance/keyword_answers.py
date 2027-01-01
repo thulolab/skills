@@ -53,7 +53,7 @@ def explain(rule, at, request, claim, evidence, record, as_of):
         "AbsenceHeld": f"{who} makes a claim about our pages that its evidence cannot carry. Pages must be in coverage.json, once each. No page is shown by a coverage.json of the last 30 days with nothing unread, never by an export that is cut, filtered or hides queries. Otherwise write unknown.",
         "DecisionFollows": f"{who} is decided as {group.get('decision')}. Its own facts (fit, served, missing, needs and demand) lead to another decision. COVERAGE.md has the table.",
         "PagesConsidered": f"{who} already stands in the title, h1 or description of a page. List that page under considered and say why it does not serve the need, or improve it.",
-        "ResultsSupport": f"{who} makes a new page without support: a results page from the last 30 days, in the same market, with three different sites and at least one result of the kind it wants to make.",
+        "ResultsSupport": f"{who} makes a new page without support: a results page from the last 30 days, searched with its own question or one of its own phrases, in the same market, with three different sites and at least one result of the kind it wants to make.",
         "PurposeDistinct": f"{who} repeats the need or the address of another group, or its new page has no address or one that exists.",
         "ReasonGiven": f"{who} needs the question it answers and a reason for its decision.",
         "Judged": f"{who}: name who judged the groups, on a day after every source was read and not after {as_of}.",

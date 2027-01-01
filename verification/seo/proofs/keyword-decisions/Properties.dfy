@@ -106,9 +106,24 @@ module KeywordProperties {
   {
     assert Holds(DecisionFollows, q, e) && Holds(ResultsSupport, q, e);
     KEY04_OneRuleOneDecision(e.groups[g], Wanted(q, e, g));
-    assert Supported(q, e.groups[g]);
+    assert Supported(q, e, g);
     var i :| 0 <= i < |q.phrases| && i < |e.lines| && e.lines[i].group == g && PhraseWanted(q, q.phrases[i]);
     var r :| 0 <= r < |q.phrases[i].seen| && ShowsDemand(q, q.phrases[i].seen[r]);
+  }
+
+  lemma KEY05_TheResultsPageIsOfThisSearch(q: Request, e: Record, g: int)
+    requires Acceptable(q, e) && 0 <= g < |e.groups| && Creates(e.groups[g].decision)
+    ensures 0 <= e.groups[g].results < |q.results|
+    ensures var query := q.results[e.groups[g].results].query;
+      query != "" && (query == e.groups[g].need || exists i :: 0 <= i < |q.phrases| && i < |e.lines| && e.lines[i].group == g && e.lines[i].text == query)
+  {
+    assert Holds(PhrasesKept, q, e) && Holds(ResultsSupport, q, e);
+    assert Supported(q, e, g);
+    var query := q.results[e.groups[g].results].query;
+    if query != e.groups[g].need {
+      var i :| 0 <= i < |q.phrases| && i < |e.lines| && e.lines[i].group == g && q.phrases[i].text == query;
+      assert LineKept(q, e, i);
+    }
   }
 
   lemma KEY06_ACutExportNeverShowsAbsence(q: Request, e: Record, g: int)
@@ -290,11 +305,11 @@ module KeywordProperties {
 
   lemma KEY12_ASoundRecordIsAccepted(m: Market, asOf: int, text: string, page: string, need: string, words: string, volume: int)
     requires text != "" && page != "" && need != "" && words != "" && volume >= 1
-    ensures var q := Request(asOf, [Source(SearchConsole, m, asOf, Nothing, 1, Timed(asOf - 30, asOf - 3, 0, "web", false, true, false, 1000), "", Nothing, Some(0))], [], [Phrase(text, m, [Reading(0, Some(volume), Nothing, "")], [])], Inventory([page], 0, asOf), [Results(m, asOf, ["a", "b", "c"], [Tool])]);
+    ensures var q := Request(asOf, [Source(SearchConsole, m, asOf, Nothing, 1, Timed(asOf - 30, asOf - 3, 0, "web", false, true, false, 1000), "", Nothing, Some(0))], [], [Phrase(text, m, [Reading(0, Some(volume), Nothing, "")], [])], Inventory([page], 0, asOf), [Results(text, m, asOf, ["a", "b", "c"], [Tool])]);
       var g := Group(m, need, Fits, NoPageBySite, "", Tool, 0, [], page + "x", CreateTool, words, words, words, Some(asOf + 28));
       Acceptable(q, Record([Line(text, m, 0, Observed(volume), false)], [g], words, asOf))
   {
-    var q := Request(asOf, [Source(SearchConsole, m, asOf, Nothing, 1, Timed(asOf - 30, asOf - 3, 0, "web", false, true, false, 1000), "", Nothing, Some(0))], [], [Phrase(text, m, [Reading(0, Some(volume), Nothing, "")], [])], Inventory([page], 0, asOf), [Results(m, asOf, ["a", "b", "c"], [Tool])]);
+    var q := Request(asOf, [Source(SearchConsole, m, asOf, Nothing, 1, Timed(asOf - 30, asOf - 3, 0, "web", false, true, false, 1000), "", Nothing, Some(0))], [], [Phrase(text, m, [Reading(0, Some(volume), Nothing, "")], [])], Inventory([page], 0, asOf), [Results(text, m, asOf, ["a", "b", "c"], [Tool])]);
     var g := Group(m, need, Fits, NoPageBySite, "", Tool, 0, [], page + "x", CreateTool, words, words, words, Some(asOf + 28));
     var e := Record([Line(text, m, 0, Observed(volume), false)], [g], words, asOf);
     var p, r := q.phrases[0], q.results[0];
@@ -311,7 +326,9 @@ module KeywordProperties {
     assert sites == {r.sites[0], r.sites[1], r.sites[2]};
     assert |sites| == 3;
     assert r.shapes[0] == Tool;
-    assert Supported(q, g);
+    assert q.phrases[0].text == r.query;
+    assert SearchedFor(q, e, 0, r.query);
+    assert Supported(q, e, 0);
     assert CountIn(p.seen, 1, 0) == 1 by { assert CountIn(p.seen, 0, 0) == 0; }
     assert Count(q.phrases, 1, 0) == 1 by { assert Count(q.phrases, 0, 0) == 0; }
     forall rule: Rule ensures Holds(rule, q, e) {

@@ -180,7 +180,7 @@ class default__:
         at: int = int(0)
         hi0_ = len((e).groups)
         for d_0_i_ in range(0, hi0_):
-            if not(KeywordPolicy.default__.Supported(q, ((e).groups)[d_0_i_])):
+            if not(KeywordPolicy.default__.Supported(q, e, d_0_i_)):
                 at = d_0_i_
                 return at
         at = -1

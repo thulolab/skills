@@ -91,12 +91,20 @@ module KeywordPolicy {
       forall h :: 0 <= h < |q.phrases[i].heads| ==> q.phrases[i].heads[h] in e.groups[e.lines[i].group].considered
   }
 
-  predicate Supported(q: Request, g: Group)
+  predicate SearchedFor(q: Request, e: Record, j: int, query: string)
+    requires 0 <= j < |e.groups|
   {
+    query != "" && (query == e.groups[j].need || exists i :: 0 <= i < |q.phrases| && i < |e.lines| && e.lines[i].group == j && q.phrases[i].text == query)
+  }
+
+  predicate Supported(q: Request, e: Record, j: int)
+    requires 0 <= j < |e.groups|
+  {
+    var g := e.groups[j];
     Creates(g.decision) ==>
       0 <= g.results < |q.results|
       && var r := q.results[g.results];
-      r.market == g.market && Recent(q, r.on) && ShapeOf(g.decision) in r.shapes
+      SearchedFor(q, e, j, r.query) && r.market == g.market && Recent(q, r.on) && ShapeOf(g.decision) in r.shapes
       && |set i | 0 <= i < |r.sites| :: r.sites[i]| >= 3
   }
 
@@ -179,7 +187,7 @@ module KeywordPolicy {
     case PagesConsidered =>
       forall i :: 0 <= i < |q.phrases| ==> HeadsConsidered(q, e, i)
     case ResultsSupport =>
-      forall g :: 0 <= g < |e.groups| ==> Supported(q, e.groups[g])
+      forall g :: 0 <= g < |e.groups| ==> Supported(q, e, g)
     case PurposeDistinct =>
       forall g :: 0 <= g < |e.groups| ==> PurposeHeld(q, e, g)
     case ReasonGiven =>

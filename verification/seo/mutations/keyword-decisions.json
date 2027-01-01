@@ -133,6 +133,13 @@
     "caughtBy": "KEY05_ANewPageHasDemandAndAResultsPage"
   },
   {
+    "id": "a-results-page-of-another-search",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "SearchedFor(q, e, j, r.query) && r.market",
+    "replace": "r.market",
+    "caughtBy": "KEY05_TheResultsPageIsOfThisSearch"
+  },
+  {
     "id": "old-results-page",
     "file": "specifications/keyword-decisions/Policy.dfy",
     "find": "r.market == g.market && Recent(q, r.on)",

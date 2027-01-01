@@ -88,24 +88,32 @@ class default__:
             return not (((0) <= (d_0_h_)) and ((d_0_h_) < (len((((q).phrases)[i]).heads)))) or ((((((q).phrases)[i]).heads)[d_0_h_]) in ((((e).groups)[(((e).lines)[i]).group]).considered))
         return not ((((i) < (len((e).lines))) and (((0) <= ((((e).lines)[i]).group)) and (((((e).lines)[i]).group) < (len((e).groups))))) and (KeywordRecord.default__.Creates((((e).groups)[(((e).lines)[i]).group]).decision))) or (_dafny.quantifier(_dafny.IntegerRange(0, len((((q).phrases)[i]).heads)), True, lambda0_))
     @staticmethod
-    def Supported(q, g):
-        pat_let_tv0_ = g
-        pat_let_tv1_ = q
-        pat_let_tv2_ = g
+    def SearchedFor(q, e, j, query):
+        def lambda0_(exists_var_0_):
+            d_0_i_: int = exists_var_0_
+            return (((((0) <= (d_0_i_)) and ((d_0_i_) < (len((q).phrases)))) and ((d_0_i_) < (len((e).lines)))) and (((((e).lines)[d_0_i_]).group) == (j))) and (((((q).phrases)[d_0_i_]).text) == (query))
+        return ((query) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")))) and (((query) == ((((e).groups)[j]).need)) or (_dafny.quantifier(_dafny.IntegerRange(0, len((q).phrases)), False, lambda0_)))
+    @staticmethod
+    def Supported(q, e, j):
+        pat_let_tv0_ = q
+        pat_let_tv1_ = e
+        pat_let_tv2_ = j
+        pat_let_tv3_ = q
+        d_0_g_ = ((e).groups)[j]
         def iife0_(_pat_let0_0):
-            def iife1_(d_0_r_):
+            def iife1_(d_1_r_):
                 def iife2_():
                     coll0_ = _dafny.Set()
                     compr_0_: int
-                    for compr_0_ in _dafny.IntegerRange(0, len((d_0_r_).sites)):
-                        d_1_i_: int = compr_0_
-                        if ((0) <= (d_1_i_)) and ((d_1_i_) < (len((d_0_r_).sites))):
-                            coll0_ = coll0_.union(_dafny.Set([((d_0_r_).sites)[d_1_i_]]))
+                    for compr_0_ in _dafny.IntegerRange(0, len((d_1_r_).sites)):
+                        d_2_i_: int = compr_0_
+                        if ((0) <= (d_2_i_)) and ((d_2_i_) < (len((d_1_r_).sites))):
+                            coll0_ = coll0_.union(_dafny.Set([((d_1_r_).sites)[d_2_i_]]))
                     return _dafny.Set(coll0_)
-                return (((((d_0_r_).market) == ((pat_let_tv0_).market)) and (default__.Recent(pat_let_tv1_, (d_0_r_).on))) and ((KeywordRecord.default__.ShapeOf((pat_let_tv2_).decision)) in ((d_0_r_).shapes))) and ((len(iife2_()
+                return ((((default__.SearchedFor(pat_let_tv0_, pat_let_tv1_, pat_let_tv2_, (d_1_r_).query)) and (((d_1_r_).market) == ((d_0_g_).market))) and (default__.Recent(pat_let_tv3_, (d_1_r_).on))) and ((KeywordRecord.default__.ShapeOf((d_0_g_).decision)) in ((d_1_r_).shapes))) and ((len(iife2_()
                 )) >= (3))
             return iife1_(_pat_let0_0)
-        return not (KeywordRecord.default__.Creates((g).decision)) or ((((0) <= ((g).results)) and (((g).results) < (len((q).results)))) and (iife0_(((q).results)[(g).results])))
+        return not (KeywordRecord.default__.Creates((d_0_g_).decision)) or ((((0) <= ((d_0_g_).results)) and (((d_0_g_).results) < (len((q).results)))) and (iife0_(((q).results)[(d_0_g_).results])))
     @staticmethod
     def Distinct(a, b):
         return (not (((a).market) == ((b).market)) or (((a).need) != ((b).need))) and (not ((KeywordRecord.default__.Creates((a).decision)) and (KeywordRecord.default__.Creates((b).decision))) or (((a).page) != ((b).page)))

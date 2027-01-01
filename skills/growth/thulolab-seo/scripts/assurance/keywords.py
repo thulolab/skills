@@ -98,9 +98,10 @@ def site_of(url, what):
 def read_results(found):
     what = f"results page {found.get('id')}"
     with_keys(found, ("id", "query", "country", "language", "on", "top"), what)
-    need(words(found["query"], f"{what}: query") and isinstance(found["top"], list), f"{what} needs its query and a list of results in top")
+    query = normalise(words(found["query"], f"{what}: query"))
+    need(query and isinstance(found["top"], list), f"{what} needs its query and a list of results in top")
     top = [with_keys(row, ("url", "format"), f"{what}: each result") for row in found["top"]]
-    return evidence.Results_Results(place(found, what), ordinal(found["on"]), listed([sealed(site_of(row["url"], what)) for row in top]), listed([SHAPES[choice(row["format"], FORMATS, f"{what}: format")]() for row in top]))
+    return evidence.Results_Results(sealed(query), place(found, what), ordinal(found["on"]), listed([sealed(site_of(row["url"], what)) for row in top]), listed([SHAPES[choice(row["format"], FORMATS, f"{what}: format")]() for row in top]))
 
 
 def read_inventory(path, site):
