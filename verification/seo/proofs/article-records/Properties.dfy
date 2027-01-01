@@ -27,7 +27,7 @@ module ArticleProperties {
     ensures v.rounds == |q.rounds| >= 2
     ensures Roles(q.rounds[i].panel, Editor) == Roles(q.rounds[i].panel, Facts) == Roles(q.rounds[i].panel, Person) == Roles(q.rounds[i].panel, Listener) == 1
     ensures Roles(q.rounds[i].panel, Visitor) >= 2
-    ensures exists a, b :: 0 <= a < b < |q.rounds[i].panel| && q.rounds[i].panel[a].task != q.rounds[i].panel[b].task
+    ensures exists a, b :: 0 <= a < b < |q.rounds[i].panel| && q.rounds[i].panel[a].role == Visitor && q.rounds[i].panel[b].role == Visitor && q.rounds[i].panel[a].task != q.rounds[i].panel[b].task
   {
     assert Holds(Rounds, q, v) && Holds(VerdictKept, q, v);
     assert PanelWhole(q.rounds[i]);
@@ -44,7 +44,7 @@ module ArticleProperties {
   }
 
   lemma ART03_NobodyReadsTwice(q: Record, v: Verdict, i: int, a: int, j: int, b: int)
-    requires Acceptable(q, v) && 0 <= i <= j < |q.rounds| && 0 <= a < |q.rounds[i].panel| && 0 <= b < |q.rounds[j].panel| && Later(i, a, j, b)
+    requires Acceptable(q, v) && 0 <= i <= j < |q.rounds| && 0 <= a < |q.rounds[i].panel| && 0 <= b < |q.rounds[j].panel| && (i < j || a < b)
     ensures q.rounds[i].panel[a].who != q.rounds[j].panel[b].who && q.rounds[i].panel[a].file != q.rounds[j].panel[b].file
     ensures q.rounds[j].panel[b].who != q.writer && q.rounds[j].panel[b].who != q.asker && q.writer != q.asker
   {
@@ -66,6 +66,14 @@ module ArticleProperties {
       var c :| 0 <= c < |next.findings| && next.findings[c].id == id;
       ART04_AFindingIsClosedByAFreshReader(q, v, i + 1, c);
     }
+  }
+
+  lemma ART04_TwoFindingsOfARoundAreNeverOne(q: Record, v: Verdict, i: int, a: int, b: int)
+    requires Acceptable(q, v) && 0 <= i < |q.rounds| && 0 <= a < b < |q.rounds[i].findings|
+    ensures q.rounds[i].findings[a].id != q.rounds[i].findings[b].id
+  {
+    assert Holds(Findings, q, v);
+    assert FindingsKept(q, i);
   }
 
   lemma ART04_AFailedDraftChanges(q: Record, v: Verdict, i: int)
@@ -101,7 +109,7 @@ module ArticleProperties {
     requires Acceptable(q, v)
     ensures |q.edit.ratings| == 8 && v.score >= 360 && v.editor == q.edit.who
     ensures v.score == 15 * q.edit.ratings[0] + 20 * q.edit.ratings[1] + 20 * q.edit.ratings[2] + 10 * q.edit.ratings[3] + 15 * q.edit.ratings[4] + 10 * q.edit.ratings[5] + 5 * q.edit.ratings[6] + 5 * q.edit.ratings[7]
-    ensures forall i :: 0 <= i < 8 ==> q.edit.ratings[i] >= 3
+    ensures forall i :: 0 <= i < 8 ==> 3 <= q.edit.ratings[i] <= 4
   {
     assert Holds(Editing, q, v) && Holds(VerdictKept, q, v) && Holds(Text, q, v);
     SumOfEight(q.edit.ratings);
@@ -124,9 +132,46 @@ module ArticleProperties {
 
   lemma ART07_TheFinalEditorScoredIt(q: Record, v: Verdict)
     requires Acceptable(q, v)
-    ensures q.rounds != [] && EditedBy(Final(q).panel, v.editor)
+    ensures q.rounds != [] && exists a :: 0 <= a < |Final(q).panel| && Final(q).panel[a].role == Editor && Final(q).panel[a].who == v.editor
   {
     assert Holds(Editing, q, v) && Holds(VerdictKept, q, v);
+    assert EditedBy(Final(q).panel, q.edit.who);
+  }
+
+  ghost predicate Dressed(text: string, a: int, b: int)
+  {
+    0 <= a <= b <= |text| && forall k :: a <= k < b ==> text[k] in [' ', '\t', '*', '_', '`', '#', '>', '-', '"', '\'']
+  }
+
+  lemma WhereItOpens(text: string, at: int) returns (from: int)
+    requires 0 <= at <= |text| && Opens(text, at)
+    ensures Dressed(text, from, at)
+    ensures from == 0 || text[from - 1] in ['\n', '|'] || (from < at && text[from] == ' ' && text[from - 1] in ['.', '!', '?'])
+  {
+    if at == 0 || text[at - 1] in "\n|" { return at; }
+    if at >= 2 && text[at - 1] == ' ' && text[at - 2] in ".!?" { return at - 1; }
+    from := WhereItOpens(text, at - 1);
+  }
+
+  lemma WhereItCloses(text: string, to: int) returns (end: int)
+    requires 0 <= to <= |text| && Closes(text, to)
+    ensures Dressed(text, to, end)
+    ensures end == |text| || text[end] in ['\n', '|']
+    decreases |text| - to
+  {
+    if to == |text| || text[to] in "\n|" { return to; }
+    end := WhereItCloses(text, to + 1);
+  }
+
+  lemma ART08_AShortClaimIsAWholeSentence(q: Record, v: Verdict, i: int) returns (from: int, end: int)
+    requires Acceptable(q, v) && 0 <= i < |q.claims| && |q.claims[i].quote.words| < 12
+    ensures var p := q.claims[i].quote; var to := p.at + |p.words|; Stands(p, q.whole) && Dressed(q.whole, from, p.at) && Dressed(q.whole, to, end) && (from == 0 || q.whole[from - 1] in ['\n', '|'] || (from < p.at && q.whole[from] == ' ' && q.whole[from - 1] in ['.', '!', '?'])) && (end == |q.whole| || q.whole[end] in ['\n', '|'] || (to < end && p.words[|p.words| - 1] in ['.', '!', '?']))
+  {
+    assert Holds(Claims, q, v);
+    var p := q.claims[i].quote;
+    var to := p.at + |p.words|;
+    from := WhereItOpens(q.whole, p.at);
+    if Closes(q.whole, to) { end := WhereItCloses(q.whole, to); } else { end := to + 1; }
   }
 
   lemma ART08_EveryClaimStandsInTheText(q: Record, v: Verdict, i: int)
@@ -189,6 +234,11 @@ module ArticleProperties {
     assert a in q.search.hosts && b in q.search.hosts && c in q.search.hosts;
   }
 
+  lemma ART10_OneDayAheadIsAllowed(today: int, day: int)
+    ensures Recent(today, day) <==> -1 <= today - day <= 31
+  {
+  }
+
   lemma ART10_EachRankingSiteIsOnTheSavedPage(q: Record, v: Verdict, i: int)
     requires Acceptable(q, v) && 0 <= i < |q.search.hosts|
     ensures exists k :: 0 <= k < |q.search.shown| && q.search.shown[k].host == q.search.hosts[i] && q.search.shown[k].day <= q.today + 1 && q.today - q.search.shown[k].day <= 31
@@ -218,6 +268,14 @@ module ArticleProperties {
     var h := q.hunt.hits[i];
     assert Stands(h.place, q.hunt.found[h.finding].words);
     assert q.hunt.found[h.finding].words[h.place.at..h.place.at + |h.place.words|] == q.hunt.planted[i].wrong;
+  }
+
+  lemma ART13_APlantedErrorIsNotWhatTheTextSays(text: string, planted: seq<Planted>, i: int)
+    requires Plants(text, planted) && 0 <= i < |planted|
+    ensures planted[i].wrong != planted[i].right.words
+    decreases i
+  {
+    if i > 0 { ART13_APlantedErrorIsNotWhatTheTextSays(Altered(text, planted[0]), planted[1..], i - 1); }
   }
 
   lemma ART13_TheCopyIsThisTextWithBothKindsOfError(q: Record, v: Verdict)

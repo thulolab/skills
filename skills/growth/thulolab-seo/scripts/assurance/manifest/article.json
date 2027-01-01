@@ -4,16 +4,16 @@
   "specification": {
     "id": "SEO-ART",
     "version": 4,
-    "digest": "db7ab95ba605027da65d5678e9d0dd12b9316249bad3278339028420e572f4cd"
+    "digest": "196e7b2f48441c29bb22b99337ac93a0dcc16d0fbddcd52963cde3b3c74de225"
   },
   "policyDigest": "b7688521ac73fc76a919f94c1ebfeead672c8aef8a374254d636c5e382ccf325",
   "checker": {
     "version": "1.0.0",
-    "digest": "8d6396c44dd4204f41c44bda612b871c37e18bd579e1c4e439c69fd86254139c",
+    "digest": "3993c0e815f2e6482fe99692c48193c6bf3c07d45089eb7994cf1e790c4b3dac",
     "files": {
       "assurance/article_text.py": "b0d9c74bc5c927533d68cfacd228af9e19ae8b644c605544a4f02fad9848ec49",
-      "assurance/articles.py": "c9d0883b9c587f414bc79d8f5f482a2374baff5bf3a48738d18c69bb1cfbd6dc",
-      "assurance/bundles.mjs": "849b1f48ce7dc6530034c1ab32a38d66fc24f0ba107711d4f6e27bf875fa5680",
+      "assurance/articles.py": "156da9ff0edce496064860f92eb82d403e0d600b9aa37b56fdc0f82391325d63",
+      "assurance/bundles.mjs": "003801c1fdd88a22622f45316824bdd91df14752b6bda229c13ae278a303ae65",
       "assurance/kernel/article-records/ArticleChecker.py": "5e9c6ffba0433285a138079ea4fce2e5ae8d429aea6784abc6a0086bee53a7c4",
       "assurance/kernel/article-records/ArticlePlaces.py": "201350f0864795da82dbfa554e5a27c16c468cebe5db6695c6970ba6d1a40cd2",
       "assurance/kernel/article-records/ArticlePolicy.py": "efc003c43eb465c7d719d97b680d9a296112598e5286c436ffb6fed222c0a670",
@@ -26,8 +26,8 @@
       "assurance/kinds.mjs": "7fa82a9fa9f8918b96a68eeffbd1500f5582c52d1d7f8df7d9f553d47ff077be",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
-      "assurance/yeses.mjs": "36d6f3749c2c1317e22fd5df3b446d3eb15a99bafbb2cf477feaa39a81e612f9",
-      "certify.mjs": "7977f1c9957b9347a62af2a42adf1d4b43e745f013415d7a4a2b51771e9a24ad"
+      "assurance/yeses.mjs": "dfe1a23071ece36a219aca558a2db6f68de8194a58adbe57a468df9db4de9560",
+      "certify.mjs": "a83d6237b20d0b41aad271fc6284fc344e57a031bd4bca1be906b11a04692d25"
     }
   },
   "properties": [

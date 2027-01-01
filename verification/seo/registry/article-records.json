@@ -91,7 +91,8 @@
       "promise": "Every finding is closed by a member of a later panel, and a failed draft changes before the next one",
       "lemmas": [
         "ART04_AFindingIsClosedByAFreshReader",
-        "ART04_AFailedDraftChanges"
+        "ART04_AFailedDraftChanges",
+        "ART04_TwoFindingsOfARoundAreNeverOne"
       ],
       "mutation": "finding-not-retested"
     },
@@ -125,7 +126,8 @@
       "promise": "At least five different claims were confirmed in an opened source and stand in the text word for word, each with 12 characters or more or as a whole sentence, and the answer stands within 700 characters of the article's first line",
       "lemmas": [
         "ART08_EveryClaimStandsInTheText",
-        "ART08_TheAnswerStandsEarlyInTheArticle"
+        "ART08_TheAnswerStandsEarlyInTheArticle",
+        "ART08_AShortClaimIsAWholeSentence"
       ],
       "mutation": "four-claims-enough"
     },
@@ -141,11 +143,12 @@
     },
     {
       "id": "SEO-ART-010",
-      "promise": "The search page is for this query and country and shows the three ranking sites or more that the record names, five search results and a search count, each read at most 31 days ago",
+      "promise": "The search page is for this query and country and shows the three ranking sites or more that the record names, five search results and a search count, each read at most 31 days ago. A reading may be dated one day ahead, because its day is a day in UTC and the day of the certificate is a local day",
       "lemmas": [
         "ART10_TheSearchIsThisOneAndRecent",
         "ART10_EachRankingSiteIsOnTheSavedPage",
-        "ART10_FiveResultsAndACountWereReadLately"
+        "ART10_FiveResultsAndACountWereReadLately",
+        "ART10_OneDayAheadIsAllowed"
       ],
       "mutation": "search-for-another-query"
     },
@@ -172,7 +175,8 @@
         "ART13_TheLastFactReaderFoundEachPlantedError",
         "ART13_TheCopyIsThisTextWithBothKindsOfError",
         "ART13_ItIsTheReaderOfTheLastPanel",
-        "ART13_OneFindingCountsForOneError"
+        "ART13_OneFindingCountsForOneError",
+        "ART13_APlantedErrorIsNotWhatTheTextSays"
       ],
       "mutation": "planted-error-missed"
     }

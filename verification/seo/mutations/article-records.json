@@ -432,5 +432,75 @@
     "find": "if !HuntWon(q) {",
     "replace": "if false {",
     "caughtBy": "Check"
+  },
+  {
+    "id": "visitor-and-editor-had-other-tasks",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": "r.panel[i].role == Visitor && r.panel[j].role == Visitor && ",
+    "replace": "",
+    "caughtBy": "ART02_TwoWholePanelsReadIt"
+  },
+  {
+    "id": "two-findings-with-one-id",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": " && forall b :: a < b < |r.findings| ==> r.findings[a].id != r.findings[b].id",
+    "replace": "",
+    "caughtBy": "ART04_TwoFindingsOfARoundAreNeverOne"
+  },
+  {
+    "id": "rating-above-four",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "3 <= q.edit.ratings[i] <= 4",
+    "replace": "3 <= q.edit.ratings[i]",
+    "caughtBy": "ART07_TheScoreIsTheWeightedSum"
+  },
+  {
+    "id": "search-two-days-ahead",
+    "file": "specifications/article-records/Search.dfy",
+    "find": "day <= today + 1",
+    "replace": "day <= today + 2",
+    "caughtBy": "ART10_OneDayAheadIsAllowed"
+  },
+  {
+    "id": "search-one-day-ahead-refused",
+    "file": "specifications/article-records/Search.dfy",
+    "find": "day <= today + 1",
+    "replace": "day <= today",
+    "caughtBy": "ART10_OneDayAheadIsAllowed"
+  },
+  {
+    "id": "planted-error-says-the-same",
+    "file": "specifications/article-records/Places.dfy",
+    "find": " && planted[0].wrong != planted[0].right.words",
+    "replace": "",
+    "caughtBy": "ART13_APlantedErrorIsNotWhatTheTextSays"
+  },
+  {
+    "id": "short-claim-starts-in-a-sentence",
+    "file": "specifications/article-records/Places.dfy",
+    "find": "(Dressing(text[at - 1]) && (Opens(",
+    "replace": "(true && (Opens(",
+    "caughtBy": "WhereItOpens"
+  },
+  {
+    "id": "short-claim-stops-in-a-sentence",
+    "file": "specifications/article-records/Places.dfy",
+    "find": "(p.words[|p.words| - 1] in \".!?\" && Dressing(text[to]))",
+    "replace": "Dressing(text[to])",
+    "caughtBy": "ART08_AShortClaimIsAWholeSentence"
+  },
+  {
+    "id": "editor-of-another-role-scored-it",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "panel[a].role == Editor && panel[a].who == who",
+    "replace": "panel[a].who == who",
+    "caughtBy": "ART07_TheFinalEditorScoredIt"
+  },
+  {
+    "id": "one-person-reads-two-rounds",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": "i < j || (i == j && a < b)",
+    "replace": "i == j && a < b",
+    "caughtBy": "ART03_NobodyReadsTwice"
   }
 ]
