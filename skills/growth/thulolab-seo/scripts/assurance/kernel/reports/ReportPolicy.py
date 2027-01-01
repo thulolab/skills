@@ -54,13 +54,15 @@ class default__:
         return (((q).facts) != (_dafny.SeqWithoutIsStrInference([]))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((q).facts)), True, lambda0_))
     @staticmethod
     def Recent(q, id_):
-        pat_let_tv0_ = q
-        d_0_fact_ = ReportFinding.default__.FactAt((q).facts, id_)
-        def iife0_(_pat_let0_0):
-            def iife1_(d_1_source_):
-                return (((d_1_source_).is_Some) and (((d_1_source_).value).dated)) and ((((pat_let_tv0_).today).at) <= (((((d_1_source_).value).asOf).at) + (default__.RecentDays)))
-            return iife1_(_pat_let0_0)
-        return ((d_0_fact_).is_Some) and (iife0_(ReportFinding.default__.SourceAt((q).sources, ((d_0_fact_).value).source)))
+        def lambda0_():
+            source0_ = ((ReportFinding.default__.Shown(q, id_)).value).read
+            if True:
+                if source0_.is_None:
+                    return False
+            if True:
+                d_0_day_ = source0_.value
+                return ((d_0_day_) <= (((q).today).at)) and ((((q).today).at) <= ((d_0_day_) + (default__.RecentDays)))
+        return ((ReportFinding.default__.Shown(q, id_)).is_Some) and (lambda0_())
     @staticmethod
     def InTime(q):
         def lambda0_(forall_var_0_):
@@ -109,10 +111,10 @@ class default__:
             d_1_i_: int = forall_var_1_
             return not (((0) <= (d_1_i_)) and ((d_1_i_) < (len((q).opinions)))) or ((ReportText.default__.Filled((((q).opinions)[d_1_i_]).text)) and (ReportText.default__.Plain((((q).opinions)[d_1_i_]).text)))
         def lambda2_(forall_var_2_):
-            def iife0_(_pat_let1_0):
+            def iife0_(_pat_let0_0):
                 def iife1_(d_3_d_):
                     return (((((ReportText.default__.Filled((d_3_d_).text)) and (ReportText.default__.Plain((d_3_d_).text))) and (ReportText.default__.Filled((d_3_d_).blocks))) and (ReportText.default__.Plain((d_3_d_).blocks))) and (ReportText.default__.Filled((d_3_d_).next_))) and (ReportText.default__.Plain((d_3_d_).next_))
-                return iife1_(_pat_let1_0)
+                return iife1_(_pat_let0_0)
             d_2_i_: int = forall_var_2_
             return not (((0) <= (d_2_i_)) and ((d_2_i_) < (len((q).doubts)))) or (iife0_(((q).doubts)[d_2_i_]))
         return ((_dafny.quantifier(_dafny.IntegerRange(0, len((q).advice)), True, lambda0_)) and (_dafny.quantifier(_dafny.IntegerRange(0, len((q).opinions)), True, lambda1_))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((q).doubts)), True, lambda2_))

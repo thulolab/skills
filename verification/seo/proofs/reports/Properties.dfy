@@ -215,14 +215,18 @@ module ReportProperties {
 
   lemma RPT10_AdviceRestsOnARecentReading(q: Request, told: seq<string>, a: Advice, k: nat)
     requires Acceptable(q, told) && a in q.advice && a.status.Recommended? && k < |a.evidence|
-    ensures FactAt(q.facts, a.evidence[k]).Some?
-    ensures SourceAt(q.sources, FactAt(q.facts, a.evidence[k]).value.source).Some?
-    ensures SourceAt(q.sources, FactAt(q.facts, a.evidence[k]).value.source).value.dated
-    ensures q.today.at - 35 <= SourceAt(q.sources, FactAt(q.facts, a.evidence[k]).value.source).value.asOf.at <= q.today.at
+    ensures Shown(q, a.evidence[k]).Some? && Shown(q, a.evidence[k]).value.read.Some?
+    ensures q.today.at - 35 <= Shown(q, a.evidence[k]).value.read.value <= q.today.at
   {
     assert Holds(Timely, q, told);
     assert Recent(q, a.evidence[k]);
-    SourceIn(q.sources, FactAt(q.facts, a.evidence[k]).value.source);
+  }
+
+  lemma RPT10_NoSourceIsFromAfterTheReport(q: Request, told: seq<string>, s: Source)
+    requires Acceptable(q, told) && s in q.sources
+    ensures s.asOf.at <= q.today.at
+  {
+    assert Holds(Timely, q, told);
   }
 
   lemma RPT11_AShareHasItsWholeAndAChangeItsStart(q: Request, told: seq<string>, f: Fact)

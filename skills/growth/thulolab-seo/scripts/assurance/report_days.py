@@ -23,9 +23,15 @@ def briefed(folder, found):
     return [found["judge"]["on"], *(one["seen"] for one in [*found["capabilities"], *rivals]), *decided]
 
 
+def parts_of(found):
+    seen = {one["source"]: one["observedAt"] for one in found["sources"]}
+    read = {key: found[key]["windows"]["current"]["end"] for key in ("search", "ai") if found[key] and not found[key].get("withheld")}
+    read |= {"gate": seen.get("gate"), "answers": found["answers"] and seen["answers"], "index": (found.get("watch") or {}).get("answer", {}).get("current")}
+    return {key: day[:10] for key, day in read.items() if day}
+
+
 def scored(folder, found):
-    windows = [found[key]["windows"]["current"]["end"] for key in ("search", "ai") if found[key] and not found[key].get("withheld")]
-    return [found["clock"], *windows, *([found["watch"]["answer"]["current"]] if found.get("watch") else [])]
+    return [found["clock"], *parts_of(found).values()]
 
 
 DAYS = {

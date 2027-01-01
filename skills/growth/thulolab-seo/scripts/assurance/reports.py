@@ -24,7 +24,7 @@ RULES = {
     "Named": ("SEO-RPT-016", "Every id is one capital letter with one to three digits, such as F12, and names one thing."),
     "Bound": ("SEO-RPT-001", "A fact names no statement of its source. owner-report.mjs facts --source <folder> lists them."),
     "Sound": ("SEO-RPT-003", "A source holds an empty value or a statement this skill cannot print."),
-    "Timely": ("SEO-RPT-010", "A source is dated after the day of the report, or a recommendation rests on a reading older than 35 days, or on a source that holds no reading day. A new certificate does not make a reading new: read it again."),
+    "Timely": ("SEO-RPT-010", "A source is dated after the day of the report, or a recommendation rests on a fact read more than 35 days ago, or on one that holds no reading day. A new certificate does not make a reading new: read it again."),
     "Complete": ("SEO-RPT-005", "A recommendation needs a decision, an action and a measure, and each piece of evidence is a fact of this report. A rejected one needs a reason and neither action nor measure."),
     "Backed": ("SEO-RPT-006", "A recommendation needs evidence about its own subject, and a decision that evidence backs or a judgement of this report."),
     "Live": ("SEO-RPT-008", "A recommendation is done only when a lifecycle record shows that its page is deployed."),
@@ -61,8 +61,9 @@ def opened(folder, site):
     found = read_any(folder / OFFERS[kind][0])
     host = urlsplit(found["origin"]).hostname if kind == "scorecard" else certificate["site"]
     host = site if host == f"www.{site}" else host
-    offers, gaps = offers_of(kind, found, host)
-    return dict(kind=certificate["kind"], site=host, named=certificate["site"], run=certificate["run"], day=read_on(kind, folder, found, certificate["asOf"]), issued=certificate["asOf"], output=certificate["output"]["path"], offers=offers, gaps=gaps)
+    day = read_on(kind, folder, found, certificate["asOf"])
+    offers, gaps = offers_of(kind, found, host, day)
+    return dict(kind=certificate["kind"], site=host, named=certificate["site"], run=certificate["run"], day=day, issued=certificate["asOf"], output=certificate["output"]["path"], offers=offers, gaps=gaps)
 
 
 def sources_of(bundle, record, site):
@@ -119,14 +120,14 @@ def refusal(verdict, request):
 
 def statement(offer):
     basis = spoken(finding.default__.Mark(offer.basis))
-    return {"say": spoken(offer.say), "about": spoken(offer.about), "class": basis, "text": "".join(spoken(one.text) for one in offer.bits), "subject": spoken(offer.subject), "backs": [spoken(one) for one in offer.backs], "due": spoken(offer.due.value.text) if offer.due.is_Some else None, "deployed": offer.live}
+    return {"say": spoken(offer.say), "about": spoken(offer.about), "class": basis, "text": "".join(spoken(one.text) for one in offer.bits), "subject": spoken(offer.subject), "backs": [spoken(one) for one in offer.backs], "due": spoken(offer.due.value.text) if offer.due.is_Some else None, "deployed": offer.live, "read": str(dt.date.fromordinal(offer.read.value)) if offer.read.is_Some else None}
 
 
 def explained(request, sources, record):
     from_, rules = {one["id"]: one for one in sources}, finding.default__
     for fact in request.facts:
         source = from_[spoken(fact.source)]
-        yield {"id": spoken(fact.id_), **statement(rules.Found(request, fact).value), "from": f"{source['folder']}/{source['output']}", "kind": source["kind"], "run": source["run"], "day": source["day"]}
+        yield {"id": spoken(fact.id_), **statement(rules.Found(request, fact).value), "from": f"{source['folder']}/{source['output']}", "kind": source["kind"], "run": source["run"]}
     for one in request.advice:
         certified = rules.BasisOf(request, one).is_Certified
         yield {"id": spoken(one.id_), "class": spoken(rules.Mark(rules.BasisOf(request, one))), "text": f"{spoken(one.about)}: {spoken(one.decision)}", "evidence": [spoken(name) for name in one.evidence], "judgement": spoken(one.judgement.value) if one.judgement.is_Some else None, "decided": "a certified rule" if certified else "a person", "review": None if one.status.is_Rejected else spoken(rules.ReviewAt(request, one).text), "reviewed": "the earliest date of its evidence" if rules.Soonest(request, one.evidence).is_Some else f"{LATER} days after the report, because no evidence names a date"}

@@ -52,7 +52,7 @@ test("a report is written from its records, certified, and every claim says wher
   assert.equal(textOf(s.bundle), text);
   const all = tool("explain", "--bundle", s.bundle);
   held(all);
-  assert.match(all.stdout, /F1 \[EVIDENCED\][^]*?From .*june\/baseline\/opportunities\.json \(seo\.opportunities, run one, as of 2026-12-21\)/);
+  assert.match(all.stdout, /F1 \[EVIDENCED\][^]*?From .*june\/baseline\/opportunities\.json \(seo\.opportunities, run one, read on 2026-12-21\)/);
   const one = tool("explain", "--bundle", s.bundle, "A1");
   assert.match(one.stdout, /Decided by a certified rule\. Evidence: F1, F3\. Review 2027-01-22: the earliest date of its evidence\./);
   assert.doesNotMatch(one.stdout, /F1 \[/);

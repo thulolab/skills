@@ -224,17 +224,17 @@ class Date_Date(Date, NamedTuple('Date', [('at', Any), ('text', Any)])):
 class Offer:
     @classmethod
     def default(cls, ):
-        return lambda: Offer_Offer(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), Basis.default()(), _dafny.Seq({}), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.Seq({}), Option.default()(), False)
+        return lambda: Offer_Offer(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), Basis.default()(), _dafny.Seq({}), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.Seq({}), Option.default()(), False, Option.default()())
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Offer(self) -> bool:
         return isinstance(self, Offer_Offer)
-class Offer_Offer(Offer, NamedTuple('Offer', [('say', Any), ('about', Any), ('basis', Any), ('bits', Any), ('subject', Any), ('backs', Any), ('due', Any), ('live', Any)])):
+class Offer_Offer(Offer, NamedTuple('Offer', [('say', Any), ('about', Any), ('basis', Any), ('bits', Any), ('subject', Any), ('backs', Any), ('due', Any), ('live', Any), ('read', Any)])):
     def __dafnystr__(self) -> str:
-        return f'ReportTypes.Offer.Offer({self.say.VerbatimString(True)}, {self.about.VerbatimString(True)}, {_dafny.string_of(self.basis)}, {_dafny.string_of(self.bits)}, {self.subject.VerbatimString(True)}, {_dafny.string_of(self.backs)}, {_dafny.string_of(self.due)}, {_dafny.string_of(self.live)})'
+        return f'ReportTypes.Offer.Offer({self.say.VerbatimString(True)}, {self.about.VerbatimString(True)}, {_dafny.string_of(self.basis)}, {_dafny.string_of(self.bits)}, {self.subject.VerbatimString(True)}, {_dafny.string_of(self.backs)}, {_dafny.string_of(self.due)}, {_dafny.string_of(self.live)}, {_dafny.string_of(self.read)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Offer_Offer) and self.say == __o.say and self.about == __o.about and self.basis == __o.basis and self.bits == __o.bits and self.subject == __o.subject and self.backs == __o.backs and self.due == __o.due and self.live == __o.live
+        return isinstance(__o, Offer_Offer) and self.say == __o.say and self.about == __o.about and self.basis == __o.basis and self.bits == __o.bits and self.subject == __o.subject and self.backs == __o.backs and self.due == __o.due and self.live == __o.live and self.read == __o.read
     def __hash__(self) -> int:
         return super().__hash__()
 class Gap:

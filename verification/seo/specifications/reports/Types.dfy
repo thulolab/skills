@@ -5,6 +5,6 @@ module ReportTypes {
   datatype Bit = Word(text: string) | Cell(kind: Kind, text: string)
   datatype Date = Date(at: int, text: string)
 
-  datatype Offer = Offer(say: string, about: string, basis: Basis, bits: seq<Bit>, subject: string, backs: seq<string>, due: Option<Date>, live: bool)
+  datatype Offer = Offer(say: string, about: string, basis: Basis, bits: seq<Bit>, subject: string, backs: seq<string>, due: Option<Date>, live: bool, read: Option<int>)
   datatype Gap = Gap(bits: seq<Bit>, next: string)
 }

@@ -1,10 +1,12 @@
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { runWithInput } from "../with-input.mjs";
+import { filled, label } from "./answer-fixture.mjs";
+import { site } from "./scorecard-site.mjs";
 import { certifier, change, source, writeTitleTest } from "./seo-bundles.mjs";
 import { issuer, quote, save, writeKeywords } from "./seo-keyword-bundles.mjs";
 import { climb, put, sha, TOOL, upstream, URL_OF } from "./seo-ladder-fixture.mjs";
@@ -93,14 +95,29 @@ test("a source is as old as the oldest reading it rests on, and never younger th
   writeKeywords(join(root, "brief/keywords"));
   save(join(root, "policy.json"), { day: "2026-12-24" });
   const existing = { page: "existing", listed: "published-urls.txt", judge: { on: "2026-12-20" }, capabilities: [{ seen: "2026-12-11" }], compares: { rivals: [{ seen: "2026-11-30" }] } };
-  const run = { clock, search: null, ai: null, watch: null };
+  const run = { clock, search: null, ai: null, watch: null, answers: null, sources: [{ source: "answers", observedAt: "2026-10-02T10:00:00Z" }] };
   assert.deepEqual(daysOf(
     ["outlook", trends("monthly", "Month,tomato\n2026-11,3\n2026-09,1\n"), {}, DAY], ["outlook", trends("weekly", "Week,tomato\n2026-12-06,3\n"), {}, DAY],
     ["brief", join(root, "brief"), existing, DAY], ["brief", join(root, "brief"), { ...existing, page: "new", listed: null }, DAY], ["brief", join(root, "brief"), { ...existing, listed: null }, DAY],
-    ["scorecard", root, run, DAY], ["scorecard", root, { ...run, search: { windows } }, DAY], ["scorecard", root, { ...run, ai: { windows } }, DAY], ["scorecard", root, { ...run, ai: { withheld: "no reader" } }, DAY], ["scorecard", root, { ...run, watch: { answer: { current: "2026-12-01" } } }, DAY],
+    ["scorecard", root, run, DAY], ["scorecard", root, { ...run, search: { windows } }, DAY], ["scorecard", root, { ...run, ai: { windows } }, DAY], ["scorecard", root, { ...run, ai: { withheld: "no reader" } }, DAY], ["scorecard", root, { ...run, watch: { answer: { current: "2026-12-01" } } }, DAY], ["scorecard", root, { ...run, answers: { lostBuyers: [] } }, DAY],
     ["spending", root, { clock: "2026-12-27T01:00:00Z" }, DAY], ["answer-audit", root, { first: "2026-12-20", last: "2026-12-22" }, DAY], ["lifecycle", root, { read: null }, DAY],
     ["opportunities", root, { start: "2026-11-01", end: "2026-11-28" }, DAY], ["index-loss", root, { current: "2026-12-02" }, DAY], ["public-pages", root, {}, DAY], ["schedule", root, {}, DAY], ["article", root, {}, DAY],
-  ), ["2026-11-01", "2026-12-06", "2026-11-30", "2026-06-03", "2026-06-03", DAY, "2026-08-28", "2026-08-28", DAY, "2026-12-01", DAY, "2026-12-20", null, "2026-11-28", "2026-12-02", "2026-12-24", null, null]);
+  ), ["2026-11-01", "2026-12-06", "2026-11-30", "2026-06-03", "2026-06-03", DAY, "2026-08-28", "2026-08-28", DAY, "2026-12-01", "2026-10-02", DAY, "2026-12-20", null, "2026-11-28", "2026-12-02", "2026-12-24", null, null]);
+});
+
+test("a scorecard task is as old as what it was read from, whenever the scorecard ran", async () => {
+  const day = new Date(Date.now() - 80 * 86400000).toISOString().slice(0, 10), h = await filled(), from = join(h.dir, "answers-2026-12-20"), [{ id }] = label(h, (review) => { review.date = day; }), s = site();
+  change(join(from, "audit.json"), ({ captures }) => captures.forEach((one) => { one.capturedAt = `${day}T10:00:00Z`; }));
+  save(join(from, "facts.json"), { version: 1, assertions: [{ id: "f1", capture: id, span: "compares several focus apps", citations: [], truth: { status: "wrong", evidenceUrl: "https://example.com/pricing", date: day }, correction: "State the new limit", owner: "ana" }] });
+  cpSync(h.dir, join(s.repo, "aeo"), { recursive: true });
+  s.set((config) => { config.answers = h.config.answers; config.freshness = { ...config.freshness, answers: 90 }; });
+  const { json } = s.go("run", "--json"), folder = join(s.state, "reports", json.run), host = new URL(json.origin).hostname, told = factsOf(folder, "--site", json.site), fact = told.facts.find(({ about }) => about === json.tasks.find(({ kind }) => kind === "wrong-fact").id);
+  assert.deepEqual([told.day, fact.read, told.facts.find(({ say }) => say === "score").read], [day, day, json.clock.slice(0, 10)]);
+  const bundle = reportFolder(s.repo), now = new Date(), today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+  save(join(bundle, "owner-report.json"), { ...empty, writer: "Ana", reader: "Bo", sources: [{ id: "S1", folder: relative(bundle, folder) }], facts: [{ id: "F1", source: "S1", say: fact.say, about: fact.about }], recommendations: [{ id: "A1", about: fact.subject, decision: "clear the task", action: "correct the page", measure: "the same question asked again", reason: "", evidence: ["F1"], judgement: null, status: "recommended" }] });
+  const answer = tool("write", "--bundle", bundle, "--site", host, "--as-of", today);
+  assert.equal(answer.status, 1, "the report was accepted");
+  assert.match(answer.stderr, /FAIL SEO-RPT-010/);
 });
 
 test("the day of a page is that of the reading behind its highest rung, whenever it is judged", () => {

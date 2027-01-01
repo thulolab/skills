@@ -3,6 +3,7 @@ from fractions import Fraction
 
 from reading import Exact, flat, listed, ordinal, sealed
 import ReportTypes as types
+from report_days import parts_of
 
 BASIS = {"CERTIFIED": types.Basis_Certified, "EVIDENCED": types.Basis_Evidenced, "TESTED": types.Basis_Tested, "JUDGED": types.Basis_Judged}
 HOLE = re.compile(r"\{(\w+)\}")
@@ -57,9 +58,13 @@ def bits(template, **cells):
     return listed(made)
 
 
-def offer(say, about, basis, line, subject=None, backs=(), due=None, live=False):
+def read_at(day):
+    return types.Option_None() if day is None else types.Option_Some(ordinal(day))
+
+
+def offer(say, about, basis, line, subject=None, backs=(), due=None, live=False, read=None):
     when = types.Option_None() if due is None else types.Option_Some(types.Date_Date(ordinal(due[:10]), sealed(due[:10])))
-    return types.Offer_Offer(sealed(say), sealed(flat(about)), BASIS[basis](), line, sealed(flat(subject or about)), listed(map(sealed, backs)), when, live)
+    return types.Offer_Offer(sealed(say), sealed(flat(about)), BASIS[basis](), line, sealed(flat(subject or about)), listed(map(sealed, backs)), when, live, read_at(read))
 
 
 def gap(line, then):
@@ -152,7 +157,7 @@ def schedule(plan, site):
         yield offer("date", row["path"], "CERTIFIED", bits("{path} is planned for {on}.", path=page(row["path"]), on=day(row["published"])), backs=["publish on the planned day"], due=row["published"])
 
 
-def traffic(say, lead, told, origin):
+def traffic(say, lead, told, origin, read):
     spans, then = told["windows"], {key: told[key]["comparison"].get("previous") for key in ("clicks", "impressions")}
     now = {key: told[key]["value"] for key in then}
     if None in now.values():
@@ -162,37 +167,46 @@ def traffic(say, lead, told, origin):
     counts = {f"{key}{when}": many(kind if known else "Amount", held[key], key[:-1]) for when, kind, held in (("", "Now", now), ("_then", "Before", then)) for key in now if held[key] is not None}
     days = {f"{edge}{when}": day(spans[period][edge]) for when, period in (("", "current"), ("_then", "previous")) for edge in ("start", "end") if spans.get(period)}
     line = lead + " {clicks} and {impressions} from {start} to {end}" + (", against {clicks_then} and {impressions_then} from {start_then} to {end_then}." if known else ".")
-    yield offer(say, origin, "EVIDENCED", bits(line, **counts, **days))
+    yield offer(say, origin, "EVIDENCED", bits(line, **counts, **days), read=read)
 
 
 def failed_check(task):
     first, *rest = task["members"][0].split("|")
     check = name(rest[0] if first == "external" else first)
     if task["routes"]:
-        return "the check {check} fails on {pages}.", dict(check=check, pages=many("Amount", len(task["routes"]), "page"))
-    return "the check {check} fails for the site as a whole.", dict(check=check)
+        return "the check {check} fails on {pages}", dict(check=check, pages=many("Amount", len(task["routes"]), "page"))
+    return "the check {check} fails for the site as a whole", dict(check=check)
 
 
 def index_task(task, verdict):
     if task["members"]:
-        return "{pages} left Google's index.", dict(pages=many("Amount", len(task["members"]), "page"))
+        return "{pages} left Google's index, read on", dict(pages=many("Amount", len(task["members"]), "page"))
     if verdict == "investigate-site":
-        return "figures of Google's index or of Google Search went down past a limit.", {}
-    return "pages that were in Google's index were not read.", {}
+        return "figures of Google's index or of Google Search went down past a limit, read on", {}
+    return "pages that were in Google's index were not read, tried on", {}
+
+
+def task_told(task, report, days):
+    if task["kind"] == "index-loss":
+        verdict = report["watch"]["answer"]["verdict"]
+        both = verdict == "investigate-site" and not task["members"] and "search" in days
+        return *index_task(task, verdict), min(days["index"], days["search"]) if both else days["index"]
+    line, cells = failed_check(task)
+    return (line + ", answered on", cells, days["answers"]) if task["kind"] == "wrong-fact" else (line + ", tested on", cells, days["gate"])
 
 
 def scorecard(report, site):
-    origin = report["origin"]
+    origin, days = report["origin"], parts_of(report)
     for key, told in report["categories"].items():
         if told["value"] is not None:
-            yield offer("score", key, "CERTIFIED", bits("The {part} score is {value} points in the run of {on}.", part=name(key), value=amount(told["value"]), on=day(report["clock"])), subject=origin)
+            yield offer("score", key, "CERTIFIED", bits("The {part} score is {value} points in the run of {on}.", part=name(key), value=amount(told["value"]), on=day(report["clock"])), subject=origin, read=days["gate"])
     if report["search"]:
-        yield from traffic("search", "Google Search brought", report["search"], origin)
+        yield from traffic("search", "Google Search brought", report["search"], origin, days["search"])
     if report["ai"] and not report["ai"].get("withheld"):
-        yield from traffic("google-ai", "Of the search figures, Google AI answers brought", report["ai"], origin)
+        yield from traffic("google-ai", "Of the search figures, Google AI answers brought", report["ai"], origin, days["ai"])
     for task in report["tasks"]:
-        line = index_task(task, report["watch"]["answer"]["verdict"]) if task["kind"] == "index-loss" else failed_check(task)
-        yield offer("task", task["id"], "CERTIFIED", bits("Task {id} is open in the run of {on}: " + line[0], id=name(task["id"]), on=day(report["clock"]), **line[1]), backs=["clear the task"])
+        line, cells, read = task_told(task, report, days)
+        yield offer("task", task["id"], "CERTIFIED", bits("Task {id} is open in the run of {on}: " + line + " {read}.", id=name(task["id"]), on=day(report["clock"]), read=day(read), **cells), backs=["clear the task"], read=read)
     sources = {"gate": "the build check", "search": "search figures", "ai": "Google AI figures", "brand": "the brand split", "index": "index status", "links": "linking sites", "answers": "recorded answers"}
     for found in report["gaps"]:
         yield gap(bits(f"The scorecard has no complete reading of {sources[found['source']]}."), "Collect it and run the scorecard again.")
@@ -281,6 +295,6 @@ OFFERS = {
 }
 
 
-def offers_of(kind, found, site):
+def offers_of(kind, found, site, day=None):
     made = list(OFFERS[kind][1](found, site))
-    return [one for one in made if isinstance(one, types.Offer_Offer)], [one for one in made if isinstance(one, types.Gap_Gap)]
+    return [one if one.read.is_Some else one._replace(read=read_at(day)) for one in made if isinstance(one, types.Offer_Offer)], [one for one in made if isinstance(one, types.Gap_Gap)]

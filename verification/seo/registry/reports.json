@@ -3,7 +3,7 @@
   "owner": "seo",
   "specification": {
     "id": "SEO-RPT",
-    "version": 2
+    "version": 3
   },
   "checkerVersion": "1.0.0",
   "policy": "specifications/reports/Policy.dfy",
@@ -153,9 +153,10 @@
     },
     {
       "id": "SEO-RPT-010",
-      "promise": "An open recommendation rests only on sources that hold the day they were read, at most 35 days before the report and never after it. The day of a certificate does not count",
+      "promise": "An open recommendation rests only on facts that hold the day they were read, at most 35 days before the report and never after it. The day of a certificate or of another fact in the same source does not count",
       "lemmas": [
-        "RPT10_AdviceRestsOnARecentReading"
+        "RPT10_AdviceRestsOnARecentReading",
+        "RPT10_NoSourceIsFromAfterTheReport"
       ],
       "mutation": "advice-on-an-old-reading"
     },

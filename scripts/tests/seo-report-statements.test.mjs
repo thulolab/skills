@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { analyze } from "../../skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs";
 import { runWithInput } from "../with-input.mjs";
-import { golden, makeConfig, searchRows, snapshot, source } from "./scorecard-fixture.mjs";
+import { gateSource, golden, makeConfig, searchRows, snapshot, source } from "./scorecard-fixture.mjs";
 import { source as scripts } from "./seo-bundles.mjs";
 import { world } from "./seo-scorecard-cases.mjs";
 
@@ -49,14 +49,22 @@ test("figures without an earlier window make no comparison, and unknown figures 
   has(missing, /no complete reading of Google AI figures/);
 });
 
+test("each fact of a scorecard holds the day of its own source, and a task says it", () => {
+  const found = golden(), [gate] = found.sources;
+  found.sources[0] = gateSource(gate.rows, { observedAt: "2026-12-24T09:00:00.000Z" });
+  const [told] = say(["scorecard", analyze(found)]), read = Object.fromEntries(told.facts.map(({ say: name, read: day }) => [name, day]));
+  assert.deepEqual(read, { score: "2026-12-24", search: "2026-12-25", "google-ai": "2026-12-25", task: "2026-12-24" });
+  has(told, /^Task \w+ is open in the run of 2026-12-29: the check [\w.]+ fails on \d+ pages?, tested on 2026-12-24\.$/);
+});
+
 test("a task about Google's index has its sentence, whether pages left, figures went down or nobody read them", () => {
   const task = (report) => report.tasks.find(({ kind }) => kind === "index-loss");
   const sortOf = (report) => (task(report).members.length ? "left" : report.watch.answer.verdict === "investigate-site" ? "down" : "unread"), found = {};
   for (let seed = 1; seed <= 60 && Object.keys(found).length < 3; seed += 1) for (const [, report] of world(seed)) if (task(report)) found[sortOf(report)] ??= report;
   const [left, down, unread] = say(...["left", "down", "unread"].map((sort) => ["scorecard", found[sort]]));
-  has(left, /^Task \w+ is open in the run of 2026-12-\d\d: [\d,]+ pages? left Google's index\.$/);
-  has(down, /^Task \w+ is open in the run of 2026-12-\d\d: figures of Google's index or of Google Search went down past a limit\.$/);
-  has(unread, /^Task \w+ is open in the run of 2026-12-\d\d: pages that were in Google's index were not read\.$/);
+  has(left, /^Task \w+ is open in the run of 2026-12-\d\d: [\d,]+ pages? left Google's index, read on 2026-12-\d\d\.$/);
+  has(down, /^Task \w+ is open in the run of 2026-12-\d\d: figures of Google's index or of Google Search went down past a limit, read on 2026-1[12]-\d\d\.$/);
+  has(unread, /^Task \w+ is open in the run of 2026-12-\d\d: pages that were in Google's index were not read, tried on 2026-12-\d\d\.$/);
   assert.ok([left, down, unread].every((told) => !lines(told).some((line) => /check index fails/.test(line))));
 });
 

@@ -45,9 +45,10 @@ module ReportPolicy {
 
   predicate Recent(q: Request, id: string)
   {
-    var fact := FactAt(q.facts, id);
-    fact.Some? && var source := SourceAt(q.sources, fact.value.source);
-      source.Some? && source.value.dated && q.today.at <= source.value.asOf.at + RecentDays
+    Shown(q, id).Some? &&
+      match Shown(q, id).value.read
+      case None => false
+      case Some(day) => day <= q.today.at && q.today.at <= day + RecentDays
   }
 
   predicate InTime(q: Request)

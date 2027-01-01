@@ -151,7 +151,7 @@
     "file": "specifications/reports/Policy.dfy",
     "find": "q.sources[i].asOf.at <= q.today.at",
     "replace": "true",
-    "caughtBy": "RPT10_AdviceRestsOnARecentReading"
+    "caughtBy": "RPT10_NoSourceIsFromAfterTheReport"
   },
   {
     "id": "a-share-without-its-whole",
@@ -240,7 +240,21 @@
   {
     "id": "advice-on-a-source-without-a-reading-day",
     "file": "specifications/reports/Policy.dfy",
-    "find": "source.value.dated && ",
+    "find": "case None => false",
+    "replace": "case None => true",
+    "caughtBy": "RPT10_AdviceRestsOnARecentReading"
+  },
+  {
+    "id": "a-fact-as-new-as-its-source",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "day <= q.today.at && q.today.at <= day + RecentDays",
+    "replace": "SourceAt(q.sources, FactAt(q.facts, id).value.source).value.asOf.at + RecentDays >= q.today.at",
+    "caughtBy": "RPT10_AdviceRestsOnARecentReading"
+  },
+  {
+    "id": "a-fact-read-tomorrow",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "day <= q.today.at && ",
     "replace": "",
     "caughtBy": "RPT10_AdviceRestsOnARecentReading"
   }
