@@ -32,15 +32,16 @@ cd "$(mktemp -d)" && claude -p "<prompt> Answer as you would for a user asking t
 
 - Record engine, date, country and signed-in state with each answer. Country changes the result (observed: a non-US connection returned more Android apps, and one answer in the wrong language).
 - One sample per prompt shows a direction. Take 3 for the 10 prompts closest to buying.
-- After saving, open every answer file: it holds the prompt, a whole answer and its sources. Observed: some saved files were corrupt and had been scored.
+- After saving, open every answer file: it holds the prompt, a whole answer and its sources, or the line `Sources: none`. Observed: some saved files were corrupt and had been scored.
+- Write how each engine was asked in `answers-<date>/settings.json`: `{ "claude": { "date": "2027-01-05", "country": "US", "signedIn": false } }`. A recorded audit keeps this in `audit.json`.
 
 Done when this exits 0:
 
 ```bash
-node .agents/skills/thulolab-seo/scripts/check-answers.mjs aeo --answers answers-<date> --since <last run's prompts.md>
+node .agents/skills/thulolab-seo/scripts/check-answers.mjs aeo --answers answers-<date> --since <last run's prompts.md> --before-scoring
 ```
 
-It fails on a missing answer without a reason, a stub, one answer saved under two ids, raw response data, a session token, a reworded prompt, and answers nobody scored. Give the reason for a gap in `<engine>/not-run.md`, one `- p07: <reason>` line each.
+It fails on a missing answer without a reason, a stub, one answer saved under two ids, a file it did not read, raw response data, a session token, a missing setting, and a panel outside 35 to 90 prompts (`--panel <n>` when the owner chose another size). Against the last run it fails on a reworded, dropped or added prompt. Give the reason for a gap in `<engine>/not-run.md`, and for a dropped or added prompt in `prompts.md`, one `- p07: <reason>` line each. It does not check whether a discovery prompt names the brand.
 
 ### Recorded audits for the scorecard
 
@@ -75,7 +76,9 @@ Split every count by engine, language, prompt type, and category against buyer w
 
 Engines differ, so read each one's sources (observed): ChatGPT returns aggregators, app sites, YouTube, Reddit and Google Play. Claude returns almost only App Store listings and weighs the name and first line, so its fix is often the listing, which belongs to `thulolab-aso`.
 
-Done when `check-answers.mjs` exits 0 again after scoring and the report's totals equal the counts it prints.
+`check-answers.mjs` reads the scores row by row. For a recorded audit they are in `review.json`. Otherwise run openaeo's `score_answers.py aeo --answers aeo/answers-<date>`, read each answer, fill its `recommended` list, and run it again. Add `"retrieved": "yes"` or `"no"` to a row when you saw the search trace, after the last run of `score_answers.py`, which drops it. Without it the count is unknown. An answer to a branded prompt always counts as named, because its file holds the prompt.
+
+Done when `check-answers.mjs` exits 0 without `--before-scoring`, and the report's totals equal the counts it prints for each engine.
 
 ## 4. Wrong facts
 

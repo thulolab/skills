@@ -47,5 +47,9 @@ Each row passed the checks of its day. Observed on two sites, late 2026.
 | A page hidden from search on purpose was reported as deleted | the guard read the sitemap as the list of pages online | `site.urls-stable` looks at the built page and the noindex allow-list |
 | A merged article sent its readers to a page that was held for two more months, so they got a 404 | the page existed in the source, and the live check skipped redirects whose target was not built | `site.redirects`, and `verify-live.mjs --moved` |
 | Pages hidden from search were still handed to assistants and feed readers | hiding changed the page and the sitemap, and nothing read `llms.txt` or the feeds against the list | `site.hidden-lists` |
+| A live check said "live ok" for a changed page it had not read, a sample of nothing and a move it could not parse | each was skipped without a word. Found by planting the faults, not on a site | `verify-live.mjs` names what it could not read and fails |
+| A CDN that refuses Googlebot would pass the live check | robots.txt was read only under the script's own name, and the page said a crawler's name proved the CDN's rules | `verify-live.mjs` asks under each crawler's name and still ends with `edge UNKNOWN` |
+| A site that kept search and declined AI training failed on four crawlers | the check knew one policy | `verify-live.mjs --training declined`, which fails when robots.txt does not carry it out |
+| A results file with the sentence "claude was never scored" passed as scored | the check looked for the engine's name in the file | `check-answers.mjs` reads one score for each answer and prints the totals |
 
 Add a row whenever something slips, in the same PR as the rule that now catches it.

@@ -11,17 +11,28 @@ The build passing says nothing about what visitors and crawlers receive.
    node .agents/skills/thulolab-seo/scripts/verify-live.mjs https://<site> --expect "/<path>=<new sentence>" --every 15 --moved website/seo/retired-urls.json
    ```
 
-   It checks the changed URLs and every 15th sitemap URL: 200 with no redirect, title, one h1, a canonical naming itself, translations that are published, no noindex in the page or header, text present without JavaScript, JSON-LD that parses, and the sentence. For the site it checks robots.txt against 11 crawlers, sitemap duplicates and hosts, and that an invented path answers 404. It also follows the addresses beside the site: `http`, `www` or its opposite, and each `--also <origin>` answer one permanent redirect to the same page. It reads the security headers the site really sends. A crawler the owner blocks on purpose is passed with `--blocked <name>`.
+   It checks the changed URLs and every 15th sitemap URL: 200 with no redirect, title, one h1, a canonical naming itself, translations that are published, no noindex in the page or header, text present without JavaScript, JSON-LD that parses, and the sentence. For the site it checks each sitemap file, sitemap duplicates and hosts, and that an invented path answers 404. It also follows the addresses beside the site: `http`, `www` or its opposite, and each `--also <origin>` answer one permanent redirect to the same page. It reads the security headers the site really sends.
 
-3. **Each removed or renamed URL**: `--moved` follows every line of `seo/retired-urls.json` and wants one 301 straight to a page that answers 200. Leave it out on a site without that file.
+   A run that names no changed URL is refused. Anything it could not read is a failure with its name: a page that is not HTML, a sitemap part, a retired note, a sample size. Name a file that is not a page with `--file /llms.txt`. `--path` without `--expect` proves that the page answers, not that the new text is on it.
+
+   **Crawlers**: 11 names must be allowed by robots.txt on every checked page. Pass the owner's policy when it differs, and the run then fails if robots.txt does not carry it out:
+
+   | The owner wants | Pass |
+   |---|---|
+   | one crawler refused | `--blocked <name>` |
+   | search kept, AI training declined (what Cloudflare writes for Training: Disallow) | `--training declined` |
+
+   The run also asks for robots.txt and the changed pages under each allowed crawler's name, on this site only. A refusal fails: the edge stops that crawler, or stops strangers who use its name. Read its verified requests in the CDN's security log, or run the live test in URL Inspection, and pass `--edge-read <name>` only after you saw it get in.
+
+3. **Each removed or renamed URL**: `--moved` follows every line of `seo/retired-urls.json` and wants one 301 or 308 straight to a page that answers 200, or a 404 or 410 when the note gives a reason and no address. Write a move as `moved to /new-address` and nothing after it. Leave the flag out on a site without that file.
 4. **Sitemap and feeds** list the new pages with today's date and none that wait.
 5. **The index job's log** names the URLs it sent.
 
-Done when `verify-live.mjs` exits 0 and its last line, with the page counts, is in the PR or report.
+Done when `verify-live.mjs` exits 0 and its last lines, with the page counts and what stays unknown, are in the PR or report.
 
 ## Monthly crawl
 
-Run `verify-live.mjs` with `--every 1` for the rows it covers (observed: a 2,400 URL site takes minutes, so run it in the background), and the site's own crawler, at 5 requests a second or fewer, for the rest:
+Run `verify-live.mjs` with `--crawl-only --every 1` for the rows it covers (observed: a 2,400 URL site takes minutes, so run it in the background), and the site's own crawler, at 5 requests a second or fewer, for the rest:
 
 | Check | Passes when |
 |---|---|
@@ -41,7 +52,7 @@ Run `verify-live.mjs` with `--every 1` for the rows it covers (observed: a 2,400
 | Preview hosts | workers.dev and preview addresses closed or noindex |
 | Status and speed | no server errors; one page per template in PageSpeed |
 
-A crawler identity in the user agent proves the robots rules and the CDN's rules for that name. It does not prove the real bot's address gets through: read crawler hits in the CDN logs or Clarity for that.
+A request that carries Googlebot's name from your machine is not proof of what the real Googlebot gets, because a CDN checks the real one by its address. That is why `verify-live.mjs` ends with `edge UNKNOWN`. Read crawler hits in the CDN logs or Clarity before you say that a crawler gets in.
 
 For a ranking loss or an AI visibility discrepancy, follow [SEARCH.md](SEARCH.md) before changing text or crawler settings.
 
