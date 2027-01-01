@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "kind": "seo.brief",
+  "specification": {
+    "id": "SEO-BRF",
+    "version": 1,
+    "digest": "67a9c4b510fa11c75a933d25d0c43d14a426362950307b33a474f7a1a9dc57a5"
+  },
+  "policyDigest": "fba5e269d44127807a87d6df82c9a1d1b63ead42a4c7437b61bfbb708e1c3224",
+  "checker": {
+    "version": "1.0.0",
+    "digest": "b9d16e0aac9ab185f06cd390cb1d52eb78ecc2eb47a3334dffb1605de1dde2fa",
+    "files": {
+      "assurance/briefs.py": "65a59067837946d33c4d9a8c80ab41b56b5d7ec29b076e8cecde6b080ccdfc28",
+      "assurance/kernel/briefs/BriefChecker.py": "62eb1ef20b6d19b8fba92670c71d9ce120b28dd0c7450bf58d577118ca8e0cbf",
+      "assurance/kernel/briefs/BriefPolicy.py": "58cc0c2f6c8695d759bc62ddd887893f146a949a75c5221ec3a06cf815eee6e5",
+      "assurance/kernel/briefs/module_.py": "70d59cdfbbb4baa79fa51fe00b3b80982ffd9e662dcaa751e3dae3fe3f0157d0",
+      "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+      "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+      "assurance/kinds.mjs": "4253db0edb3597e3aabb09725c90e008ced88056040b25e4e8b5f4eb5961f365",
+      "assurance/phrases.py": "3dd961a71bf9534e3246208d5f503dec13cde6607a18fb92085c3366f5029029",
+      "assurance/reading.py": "3934c6a0973ba8a79c36a358f5eec2e420f773f25b557e5e4179cd28d6d81687",
+      "certify.mjs": "2609b0c80c2b2790ba84d0ca24301ba20624b6f56df7906cb810eb2a56a0e90c"
+    }
+  },
+  "properties": [
+    "SEO-BRF-001",
+    "SEO-BRF-002",
+    "SEO-BRF-003",
+    "SEO-BRF-004",
+    "SEO-BRF-005",
+    "SEO-BRF-006"
+  ]
+}

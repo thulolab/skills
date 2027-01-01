@@ -41,10 +41,9 @@ const readJson = (path, bytes) => {
 };
 
 const installed = (kind) => {
-  const path = join(here, "assurance/manifest.json");
-  const manifest = readJson(path, readBytes(path, "unsupported", "checker", "Reinstall the skill."));
-  const entry = manifest.kinds?.[kind.id];
-  if (manifest.schema !== 1 || !entry) throw new Refusal("unsupported", "checker", `This install has no checker for ${kind.id}.`, "Update the skill.");
+  const path = join(here, "assurance/manifest", `${kind.id.replace(/^seo\./, "")}.json`);
+  const entry = readJson(path, readBytes(path, "unsupported", "checker", "Reinstall the skill."));
+  if (entry.schema !== 2 || entry.kind !== kind.id) throw new Refusal("unsupported", "checker", `This install has no checker for ${kind.id}.`, "Update the skill.");
   for (const [name, digest] of Object.entries(entry.checker.files)) {
     const file = join(here, name);
     if (!existsSync(file) || sha(readFileSync(file)) !== digest) throw new Refusal("unsupported", "checker", `${name} is not the released checker file.`, "Reinstall the skill, then issue the certificate again.");

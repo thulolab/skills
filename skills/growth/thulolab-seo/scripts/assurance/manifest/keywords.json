@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "kind": "seo.keywords",
+  "specification": {
+    "id": "SEO-KEY",
+    "version": 1,
+    "digest": "d9fae63081675d051f993d930827859a3c237a74db1d02b58d40ab21c14ab3a1"
+  },
+  "policyDigest": "4b8e18911db3596070aa600e76d64118facbeb61ba5b170cd8a2c883b8485df0",
+  "checker": {
+    "version": "1.0.0",
+    "digest": "5461153e24d41ab58253bd1241a788bd4c7813e5075f6c6aac90d9242fdef37f",
+    "files": {
+      "assurance/kernel/keywords/KeywordChecker.py": "7e32ed14ef4ab030e982b14d534e4b5d281ba7fd13a632af8e2dd91128516b7c",
+      "assurance/kernel/keywords/KeywordEvidence.py": "5143a33ae2568749c150790b7136bc25f2f8596d69958f9bc4660e8c1f45bc16",
+      "assurance/kernel/keywords/KeywordPolicy.py": "f5a9345a569a38be15fc44963110fe76c9f3d31fa9ff75d3c56fc8915121d989",
+      "assurance/kernel/keywords/KeywordRecord.py": "92e20170a68bf245ff842db5213cf43b483ce6d17532e0da14f9c431de5d5149",
+      "assurance/kernel/keywords/module_.py": "e83e19735c743d04665a41452ed499e96db2a98efaed0602b0465ed2b5a61dea",
+      "assurance/kernel/quotes/QuoteChecker.py": "a0b65c236e2fa47d0bb1a10c660dc9f71ec5ef178197ab5d970d18bc29862736",
+      "assurance/kernel/quotes/QuotePolicy.py": "92f4ef1643aa4d59ffa0a2c3ea1810d5d7ee57f3aa0f169e7d3e49a5c7d9b5d1",
+      "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+      "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+      "assurance/keyword_answers.py": "8871963d36ccd4575b9577c913fa863beae26b2489ba8e0e4bf4d6f478b2da21",
+      "assurance/keywords.py": "5522982360e54cee3f0ccfa6861b88b634f02c968c9aa0178632f78f4a2efde0",
+      "assurance/kinds.mjs": "4253db0edb3597e3aabb09725c90e008ced88056040b25e4e8b5f4eb5961f365",
+      "assurance/phrases.py": "3dd961a71bf9534e3246208d5f503dec13cde6607a18fb92085c3366f5029029",
+      "assurance/quotes.py": "0c528885e6c8a538e4c6923bd651d6b4295a29a6137ddbb591bb5a217f2be74f",
+      "assurance/reading.py": "3934c6a0973ba8a79c36a358f5eec2e420f773f25b557e5e4179cd28d6d81687",
+      "certify.mjs": "2609b0c80c2b2790ba84d0ca24301ba20624b6f56df7906cb810eb2a56a0e90c"
+    }
+  },
+  "properties": [
+    "SEO-KEY-001",
+    "SEO-KEY-002",
+    "SEO-KEY-003",
+    "SEO-KEY-004",
+    "SEO-KEY-005",
+    "SEO-KEY-006",
+    "SEO-KEY-007",
+    "SEO-KEY-008",
+    "SEO-KEY-009",
+    "SEO-KEY-010",
+    "SEO-KEY-011",
+    "SEO-KEY-012"
+  ]
+}

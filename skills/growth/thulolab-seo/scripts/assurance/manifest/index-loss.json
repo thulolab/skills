@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "kind": "seo.index-loss",
+  "specification": {
+    "id": "SEO-IL",
+    "version": 1,
+    "digest": "089a5df650d4bf4bacfa84847d065dbad93db35a402fee4cd2032a68ce52bbb8"
+  },
+  "policyDigest": "af963fdf15bb6f2c4511a378f04d638411f8f17f4465c8949d4abd3b1e533ee0",
+  "checker": {
+    "version": "1.0.0",
+    "digest": "5685fae12a9ce11794d2af7ea61708bc59ca58d9c25fa0348dc617c392e20308",
+    "files": {
+      "assurance/index_loss.py": "ebd7b289fc136f730c232d82f0990a0eb45b54606e2f8c747846c30fcb42c26e",
+      "assurance/kernel/index-loss/IndexLossAnswers.py": "d1e2f99cf9028b0f24b57ab0b64b5faf6edefe22b45804afe617b817ea6036cb",
+      "assurance/kernel/index-loss/IndexLossChecker.py": "eaf553260f862da16816981ceb756730cefa090d5ceffcc7113fb5b2b3965ea0",
+      "assurance/kernel/index-loss/IndexLossPolicy.py": "553c1b81bccc8c35fe5646dc1c84c8ba8562dfa88ae455dfe33e4cfbc892c44d",
+      "assurance/kernel/index-loss/IndexLossReadings.py": "d50c585e423827ed54dff869580245884d0986313551eb43ad595427ef7e82df",
+      "assurance/kernel/index-loss/IndexLossSignals.py": "c0a1ef175588680226df615c0ae7e9c33750f84f1cb75bc446072c400e316974",
+      "assurance/kernel/index-loss/module_.py": "d5322ff1ee4c86d1fef70be71eb55b3af93189d7dd7cc6e5473673fae804d274",
+      "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+      "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+      "assurance/kinds.mjs": "4253db0edb3597e3aabb09725c90e008ced88056040b25e4e8b5f4eb5961f365",
+      "assurance/reading.py": "3934c6a0973ba8a79c36a358f5eec2e420f773f25b557e5e4179cd28d6d81687",
+      "certify.mjs": "2609b0c80c2b2790ba84d0ca24301ba20624b6f56df7906cb810eb2a56a0e90c"
+    }
+  },
+  "properties": [
+    "SEO-IL-001",
+    "SEO-IL-002",
+    "SEO-IL-003",
+    "SEO-IL-004",
+    "SEO-IL-005",
+    "SEO-IL-006",
+    "SEO-IL-007",
+    "SEO-IL-008",
+    "SEO-IL-009",
+    "SEO-IL-010",
+    "SEO-IL-011",
+    "SEO-IL-012"
+  ]
+}

@@ -193,16 +193,16 @@ const manifestEntry = (entry, files) => {
   };
 };
 
+const manifests = join(scripts, "assurance/manifest");
+
 const expected = () => {
   const files = {};
-  const kinds = {};
   for (const area of areas().filter((name) => registry(name).kernel)) {
     const made = build(area);
     for (const [name, text] of Object.entries(made.files)) if ((files[join(base(made.entry), name)] ?? text) !== text) die(`${area}: translates ${name} differently from an earlier area`);
     for (const [name, text] of Object.entries(made.files)) files[join(base(made.entry), name)] = text;
-    if (made.entry.kind) kinds[made.entry.kind] = manifestEntry(made.entry, made.files);
+    if (made.entry.kind) files[join(manifests, `${made.entry.kind.replace(/^seo\./, "")}.json`)] = JSON.stringify({ schema: 2, kind: made.entry.kind, ...manifestEntry(made.entry, made.files) }, null, 2) + "\n";
   }
-  files[join(scripts, "assurance/manifest.json")] = JSON.stringify({ schema: 1, kinds }, null, 2) + "\n";
   return files;
 };
 
@@ -211,14 +211,14 @@ const generate = () => {
     mkdirSync(dirname(name), { recursive: true });
     writeFileSync(name, text);
   }
-  console.log("wrote the generated checkers and manifest");
+  console.log("wrote the generated checkers and their manifests");
 };
 
 const same = () => {
   const files = expected();
   const stale = Object.entries(files).filter(([name, text]) => !existsSync(name) || readFileSync(name, "utf8") !== text).map(([name]) => name);
   const kernels = [join(scripts, "assurance/kernel"), ...areas().map(registry).filter((entry) => entry.kernel?.home).map((entry) => join(base(entry), entry.kernel.folder))];
-  const extra = kernels.filter(existsSync).flatMap(walk).filter((path) => path.endsWith(".py") && !(path in files));
+  const extra = [...kernels.filter(existsSync).flatMap(walk).filter((path) => path.endsWith(".py")), ...(existsSync(manifests) ? walk(manifests) : []), join(scripts, "assurance/manifest.json")].filter((path) => existsSync(path) && !(path in files));
   if (stale.length || extra.length) die(`shipped checker differs from the proved source: ${[...stale, ...extra].map((path) => path.slice(root.length + 1)).join(", ")}. Run: node scripts/prove-seo.mjs generate`);
   console.log(`shipped checker matches the proved source, ${Object.keys(files).length} files`);
 };

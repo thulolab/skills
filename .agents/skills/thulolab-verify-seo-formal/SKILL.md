@@ -59,7 +59,7 @@ A `run-store`, `lock`, `budget` or `schedule` property backed by a lemma holds a
 - **`verified, 0 errors`, then `shipped checker matches`**: the proof holds and the installed checker came from it.
 - **`proof failed`**: Dafny names the lemma. Ask whether the rule was meant to change. If not, the edit is the bug. Keep the lemma.
 - **`changed since commit`**: covered code moved. Read its diff against `Policy.dfy`. Record the new SHA-256 and commit in the registry only when they still agree.
-- **`shipped checker differs`**: run `node scripts/prove-seo.mjs generate`. Never edit `scripts/assurance/kernel`, the folders in `verification/seo/correspondence` or `manifest.json` by hand.
+- **`shipped checker differs`**: run `node scripts/prove-seo.mjs generate`. Never edit `scripts/assurance/kernel`, the folders in `verification/seo/correspondence` or a file in `scripts/assurance/manifest` by hand.
 - **`Invariant ... is violated`**: TLC prints the steps that break the rule. Read them with `/statechart`, then replay them against the real code as a test. If the code cannot do it, the model is wrong.
 - **`reached N states`**: the bounds moved. Say why before you record the new number.
 - **`the code and the proved rule disagree`**: it prints the case. Run that case by hand.

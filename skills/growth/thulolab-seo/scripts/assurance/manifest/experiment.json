@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "kind": "seo.experiment",
+  "specification": {
+    "id": "SEO-EXP",
+    "version": 1,
+    "digest": "10629d2a9f40602c8088abcb89e88dab171ce300e64d60cabc1be3f2f14b25d7"
+  },
+  "policyDigest": "ff2ca750c37da4cca79d5be548cfae55cbaaa3adceaadd0c1f6de0d67f4d56e3",
+  "checker": {
+    "version": "1.0.0",
+    "digest": "d04f7b81504eb4ccb4e86c439afdfb7c31f786fe8dbf4267b49aa9737e54e472",
+    "files": {
+      "assurance/experiments.py": "d40649a23dac13ba3fa2d6adac0b2fee33052447361c35d114d3b48228521ad8",
+      "assurance/kernel/experiments/ExperimentChecker.py": "5768ffb3b52a26b807420cc090ef59fb6daa2bfd3b5ab1548ca8190478a9885d",
+      "assurance/kernel/experiments/ExperimentPolicy.py": "09474ce9dc39ff1dc26598014dbdb58384afc0dc8ea81c2873af5753e23759b7",
+      "assurance/kernel/experiments/module_.py": "a8097e209f65d3ae0c3caaf6f70756035c84fd321b1e592585cec341735763c7",
+      "assurance/kernel/opportunities/OpportunityChecker.py": "752a4001fa20ab1038cf0abf0de0ee30512c53c826c0832c661579f9d181b948",
+      "assurance/kernel/opportunities/OpportunityPolicy.py": "cb0efa7c68efd30d67a7575bf86e212b5a726941002bde25add739a34fd202a1",
+      "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+      "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+      "assurance/kinds.mjs": "4253db0edb3597e3aabb09725c90e008ced88056040b25e4e8b5f4eb5961f365",
+      "assurance/opportunities.py": "65bd38761dd1fc1adb8db27e298db52b06be08cf1cc6e5199d3641eca3acf944",
+      "assurance/reading.py": "3934c6a0973ba8a79c36a358f5eec2e420f773f25b557e5e4179cd28d6d81687",
+      "certify.mjs": "2609b0c80c2b2790ba84d0ca24301ba20624b6f56df7906cb810eb2a56a0e90c"
+    }
+  },
+  "properties": [
+    "SEO-EXP-001",
+    "SEO-EXP-002",
+    "SEO-EXP-003",
+    "SEO-EXP-004",
+    "SEO-EXP-005",
+    "SEO-EXP-006",
+    "SEO-EXP-007",
+    "SEO-EXP-008"
+  ]
+}
