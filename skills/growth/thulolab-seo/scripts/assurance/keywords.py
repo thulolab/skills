@@ -10,6 +10,7 @@ sys.path[:0] = [str(here), str(here / "kernel/keywords")]
 from reading import UNREADABLE, Malformed, answer, listed, need, ordinal, read_json, sealed, with_keys
 from phrases import market, normalise, read_phrases, words
 import quotes
+import yeses
 import KeywordChecker as checker
 import KeywordEvidence as evidence
 import KeywordRecord as records
@@ -161,7 +162,7 @@ def read_line(found, groups):
     return records.Line_Line(sealed(words(found["phrase"], what)), place(found, what), groups.get(found["group"], NOWHERE) if isinstance(found["group"], str) else NOWHERE, read_demand(found["demand"], what), found["recurring"])
 
 
-def read_bundle(folder, as_of, site):
+def read_bundle(folder, as_of, site, beside):
     told = read_json(folder / "sources.json", ("sources", "quotes", "results"))
     record = read_json(folder / "decisions.json", ("judge", "groups", "phrases"))
     asked, sources, results = (named(told[key], key) for key in ("quotes", "sources", "results"))
@@ -175,9 +176,10 @@ def read_bundle(folder, as_of, site):
         phrases.append(evidence.Phrase_Phrase(sealed(text), evidence.Market_Market(sealed(country), sealed(language)), listed(readings), listed(map(sealed, heads[(text, language)]))))
     bids = [quotes.read_quote({key: value for key, value in with_keys(one, ("id", *quotes.KEYS), "each quote").items() if key != "id"}) for one in told["quotes"]]
     judge = with_keys(record["judge"], ("by", "on"), "the judge")
-    request = evidence.Request_Request(ordinal(as_of), listed([read_source(one, asked) for one in told["sources"]]), listed(bids), listed(phrases), inventory, listed([read_results(one, asked) for one in told["results"]]))
+    others = yeses.beside_record(beside, told)
+    request = evidence.Request_Request(ordinal(as_of), listed([read_source(one, asked) for one in told["sources"]]), listed(bids), listed(phrases), inventory, listed([read_results(one, asked) for one in told["results"]]), listed([bill for _, bill in others]))
     claim = records.Record_Record(listed([read_line(one, groups) for one in record["phrases"]]), listed([read_group(one, sources, results) for one in record["groups"]]), sealed(words(judge["by"], "the judge")), ordinal(judge["on"]))
-    return request, claim, told, record
+    return request, claim, told, record, others
 
 
 def main():
@@ -185,9 +187,10 @@ def main():
     parser.add_argument("bundle", type=Path)
     for name in ("--as-of", "--site"):
         parser.add_argument(name, required=True)
+    parser.add_argument("--yeses", type=Path, required=True)
     args = parser.parse_args()
     try:
-        request, claim, told, record = read_bundle(args.bundle, args.as_of, args.site)
+        request, claim, told, record, others = read_bundle(args.bundle, args.as_of, args.site, args.yeses)
     except (Malformed, *UNREADABLE) as error:
         return answer("malformed", message=str(error))
     verdict = checker.default__.Check(request, claim)
@@ -199,7 +202,8 @@ def main():
         return answer("rejected", property="SEO-KEY-009", message=f"The quote {found['id']} breaks {name}. {message}")
     rule = type(verdict.rule).__name__[len("Rule_"):]
     name, message = explain(rule, verdict.at, request, claim, told, record, args.as_of)
-    return answer("rejected", property=name, message=message)
+    shared = yeses.sharing(others, request.quotes[verdict.at].approval) if rule == "LookupWithinYes" else []
+    return answer("rejected", property=name, message=message + (f" The same yes paid in {yeses.places(shared)}." if shared else ""))
 
 
 if __name__ == "__main__":

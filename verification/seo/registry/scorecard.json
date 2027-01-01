@@ -52,6 +52,7 @@
     "certify.mjs",
     "assurance/kinds.mjs",
     "assurance/bundles.mjs",
+    "assurance/yeses.mjs",
     "assurance/index_loss.py",
     "assurance/scorecard.py",
     "assurance/scorecard_parts.py",

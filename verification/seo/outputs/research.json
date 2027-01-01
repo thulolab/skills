@@ -201,6 +201,7 @@
       "properties": [
         {"promise": "no use inside the limits costs more than the owner approved", "class": "PROVED"},
         {"promise": "the total adds up and the approval covers provider, market, targets and limits", "class": "CERTIFIED"},
+        {"promise": "the yes was not spent by another record under the site's seo folder", "class": "CERTIFIED"},
         {"promise": "the price was read on a date", "class": "EVIDENCED"}
       ],
       "trusted": ["the owner said yes", "the provider's price page", "the lookup is run inside the limits"],

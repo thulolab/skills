@@ -233,11 +233,11 @@ module KeywordProperties {
 
   lemma KEY12_ASoundRecordIsAccepted(m: Market, asOf: int, text: string, page: string, need: string, words: string, volume: int)
     requires text != "" && page != "" && need != "" && words != "" && volume >= 1
-    ensures var q := Request(asOf, [Source(SearchConsole, m, asOf, Nothing, 1, Timed(asOf - 30, asOf - 3, 0, "web", false, true, false, 1000), "", Cost("", "", Nothing, Some(0)))], [], [Phrase(text, m, [Reading(0, Some(volume), Nothing, "")], [])], Inventory([page], 0, asOf), [Results(text, m, asOf, ["a", "b", "c"], [Tool], text, Cost("", "", Nothing, Some(0)))]);
+    ensures var q := Request(asOf, [Source(SearchConsole, m, asOf, Nothing, 1, Timed(asOf - 30, asOf - 3, 0, "web", false, true, false, 1000), "", Cost("", "", Nothing, Some(0)))], [], [Phrase(text, m, [Reading(0, Some(volume), Nothing, "")], [])], Inventory([page], 0, asOf), [Results(text, m, asOf, ["a", "b", "c"], [Tool], text, Cost("", "", Nothing, Some(0)))], []);
       var g := Group(m, need, Fits, NoPageBySite, "", Tool, 0, [], page + "x", CreateTool, words, words, words, Some(asOf + 28));
       Acceptable(q, Record([Line(text, m, 0, Observed(volume), false)], [g], words, asOf))
   {
-    var q := Request(asOf, [Source(SearchConsole, m, asOf, Nothing, 1, Timed(asOf - 30, asOf - 3, 0, "web", false, true, false, 1000), "", Cost("", "", Nothing, Some(0)))], [], [Phrase(text, m, [Reading(0, Some(volume), Nothing, "")], [])], Inventory([page], 0, asOf), [Results(text, m, asOf, ["a", "b", "c"], [Tool], text, Cost("", "", Nothing, Some(0)))]);
+    var q := Request(asOf, [Source(SearchConsole, m, asOf, Nothing, 1, Timed(asOf - 30, asOf - 3, 0, "web", false, true, false, 1000), "", Cost("", "", Nothing, Some(0)))], [], [Phrase(text, m, [Reading(0, Some(volume), Nothing, "")], [])], Inventory([page], 0, asOf), [Results(text, m, asOf, ["a", "b", "c"], [Tool], text, Cost("", "", Nothing, Some(0)))], []);
     var g := Group(m, need, Fits, NoPageBySite, "", Tool, 0, [], page + "x", CreateTool, words, words, words, Some(asOf + 28));
     var e := Record([Line(text, m, 0, Observed(volume), false)], [g], words, asOf);
     var p, r := q.phrases[0], q.results[0];

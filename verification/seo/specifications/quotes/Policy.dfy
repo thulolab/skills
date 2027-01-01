@@ -7,7 +7,9 @@ module QuotePolicy {
 
   datatype Quote = Quote(scope: Scope, price: Price, total: int, approval: Approval)
 
-  datatype Rule = ScopeNamed | LimitsSet | PriceSound | TotalAdds | Approved | TotalCovered | ScopeCovered | ApprovalCurrent
+  datatype Rule = ScopeNamed | LimitsSet | PriceSound | TotalAdds | Approved | TotalCovered | ScopeCovered | ApprovalCurrent | YesUnspent
+
+  datatype Paid = Paid(yes: Approval, amount: int)
 
   function Cost(requests: int, rows: int, p: Price): int
   {
@@ -28,7 +30,33 @@ module QuotePolicy {
     yes.Approval? && yes.on <= day <= yes.on + 30
   }
 
-  predicate Holds(rule: Rule, q: Quote, asOf: int)
+  predicate SameYes(a: Approval, b: Approval)
+  {
+    a.Approval? && b.Approval? && a.person == b.person && a.on == b.on && a.currency == b.currency && a.total == b.total
+    && Covers(a.scope, b.scope) && Covers(b.scope, a.scope)
+  }
+
+  function Share(one: Paid, yes: Approval): int
+  {
+    if SameYes(one.yes, yes) && one.amount > 0 then one.amount else 0
+  }
+
+  function Spent(paid: seq<Paid>, yes: Approval): int
+  {
+    if |paid| == 0 then 0 else Spent(paid[..|paid| - 1], yes) + Share(paid[|paid| - 1], yes)
+  } by method {
+    var total := 0;
+    for i := 0 to |paid|
+      invariant total == Spent(paid[..i], yes)
+    {
+      assert paid[..i + 1][..i] == paid[..i];
+      total := total + Share(paid[i], yes);
+    }
+    assert paid[..|paid|] == paid;
+    return total;
+  }
+
+  predicate Holds(rule: Rule, q: Quote, asOf: int, paid: seq<Paid>)
   {
     match rule
     case ScopeNamed =>
@@ -48,10 +76,12 @@ module QuotePolicy {
       q.approval.Approval? ==> Covers(q.approval.scope, q.scope)
     case ApprovalCurrent =>
       q.approval.Approval? ==> q.price.read <= q.approval.on && q.approval.on - q.price.read <= 30 && YesCurrent(q.approval, asOf)
+    case YesUnspent =>
+      q.approval.Approval? && Spent(paid, q.approval) > 0 ==> q.total + Spent(paid, q.approval) <= q.approval.total
   }
 
-  ghost predicate Acceptable(q: Quote, asOf: int)
+  ghost predicate Acceptable(q: Quote, asOf: int, paid: seq<Paid>)
   {
-    forall rule: Rule :: Holds(rule, q, asOf)
+    forall rule: Rule :: Holds(rule, q, asOf, paid)
   }
 }

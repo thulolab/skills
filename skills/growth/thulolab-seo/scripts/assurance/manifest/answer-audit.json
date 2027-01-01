@@ -3,31 +3,31 @@
   "kind": "seo.answer-audit",
   "specification": {
     "id": "SEO-AEO",
-    "version": 3,
-    "digest": "1fef61b235fc9253dc2466095e9e3373c5e194fbdeb905ae34f17130eceb09c3"
+    "version": 2,
+    "digest": "19bab38d21cd9257535fb1856f44a1a2e6a86ff1c89f17f994d4d299a3a34b64"
   },
-  "policyDigest": "01cab5403bda6776d0f1d544d203a2e284c661cb38d74c9bda64173c97bb0a95",
+  "policyDigest": "adeb62d123e9a5df2dec32c225e18504a3fd5feccb812cbc6f864c068003bfbe",
   "checker": {
     "version": "1.0.0",
-    "digest": "dbcf0461be031af6a6e70ffcc7a30d6b058ff99ba6f7111c22c8a1f7368a0105",
+    "digest": "5f22cefa3d21da6e5528202fdc1b2fc905dbd4faa810586d6f6fe2b60bc5148b",
     "files": {
-      "assurance/answers.py": "649acaab1ff4feb2ed19e089acadce0b79f67cd2a268a5e948850ab2ea98f715",
-      "assurance/bundles.mjs": "30a75f9a41c6ab969388d556ccc2b234e870c9294beae929cb5f64d4ac362437",
-      "assurance/kernel/answer-audit/AnswerChecker.py": "c546c8b6158c7bd27c2a769441d22eaffc703b174f223f31ae20903840047357",
-      "assurance/kernel/answer-audit/AnswerCounts.py": "ac7b57ce9665ded09c34352ee804790a4cf8654b33043b854f3af26db5b2cf74",
-      "assurance/kernel/answer-audit/AnswerDues.py": "cb8dd1504f505b2bdbc85413852e5c14dc98bcf849c990bc7bd7411c131b0293",
-      "assurance/kernel/answer-audit/AnswerOpen.py": "82cbec4cbc3f5bbee72c47c5d21e313def8af86a1779356b38a6d0f63150ac64",
-      "assurance/kernel/answer-audit/AnswerPolicy.py": "9eb0f7bae73b56f6caf65445f8a4598f9b518f135a291c23492f5f5b005a77f9",
-      "assurance/kernel/answer-audit/AnswerRecord.py": "bc57510391b74ecc2e9ec53918478539277ea104fca575b57f78c93a8f50c889",
-      "assurance/kernel/answer-audit/AnswerReport.py": "cc2883025e04e37d21fa150ec21d4b2a422f4d468939be406f6fa2a8db384a6f",
+      "assurance/answers.py": "ab1cdaf72a85f8757288c85f58fd95cf942771ee964cabbc7c15d1ab1d148569",
+      "assurance/bundles.mjs": "842720b80ed5735c70aadafded899c37c03da751db383c3624a097ccaa087289",
+      "assurance/kernel/answer-audit/AnswerChecker.py": "7da28766d71478dcece1ef2861b9fb5b1ae474b80a8da581a7767028404d7796",
+      "assurance/kernel/answer-audit/AnswerCounts.py": "e82fc37397701f3518cb9dc82f4a7052e24e671ddb63037c24afe2ace22f41ec",
+      "assurance/kernel/answer-audit/AnswerDues.py": "b796bbaf90eb270472904c4e1a27b7b791788df91552036d630404a82395c477",
+      "assurance/kernel/answer-audit/AnswerPolicy.py": "a996e20926640fa1d949a572938fab9e0cfd19a012811fae5bddb5b236f90984",
+      "assurance/kernel/answer-audit/AnswerRecord.py": "76e88ba40f84a654f7d56f1326ed9f2ef9833ab543cd096884c4b2b035abf9d0",
+      "assurance/kernel/answer-audit/AnswerReport.py": "acbd47e9b3aac73080f59c0b64b34293462bee0e04392f17ce2e68048c79b336",
       "assurance/kernel/answer-audit/AnswerRules.py": "9da394190ea5d0a53df1f9991c838b9e18c2aaed36ee008c41369b4e2a481afb",
       "assurance/kernel/answer-audit/AnswerTypes.py": "ee5db6ccc446104acd5349d4448bcaf5c6cbf54c5c7f4b8412f5bed20d286a34",
-      "assurance/kernel/answer-audit/module_.py": "15d8c10d83bbc9b67d9cc3f2c0db3c208aeea14963e0a57452d9ed964466bdfa",
+      "assurance/kernel/answer-audit/module_.py": "9557c5545672151235e326dc1f8d869cad13d181ad1edd0e265885dc9266bcd5",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "6eed3f3f25defdc88b6460f25590f4c23d220b7aae2bfa2f6825049528ab8229",
+      "assurance/kinds.mjs": "b1612f42e888f2277236065682c615b6024dad96f840da8c2e5300e02b20f002",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
-      "certify.mjs": "120d377854778e83a609769cf8809b9a012c4e6a5063519742687ef9c22a83ce"
+      "assurance/yeses.mjs": "dfe1a23071ece36a219aca558a2db6f68de8194a58adbe57a468df9db4de9560",
+      "certify.mjs": "b6a9c64fc8d6fae7377ec2c408eacc877652e5d08238f37bc9c210ef8b72f10c"
     }
   },
   "properties": [
@@ -42,8 +42,6 @@
     "SEO-AEO-009",
     "SEO-AEO-010",
     "SEO-AEO-011",
-    "SEO-AEO-012",
-    "SEO-AEO-013",
-    "SEO-AEO-014"
+    "SEO-AEO-012"
   ]
 }

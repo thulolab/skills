@@ -22,6 +22,7 @@
     "certify.mjs",
     "assurance/kinds.mjs",
     "assurance/bundles.mjs",
+    "assurance/yeses.mjs",
     "assurance/briefs.py",
     "assurance/phrases.py",
     "assurance/reading.py"

@@ -21,7 +21,27 @@ class default__:
     def YesCurrent(yes, day):
         return ((yes).is_Approval) and ((((yes).on) <= (day)) and ((day) <= (((yes).on) + (30))))
     @staticmethod
-    def Holds(rule, q, asOf):
+    def SameYes(a, b):
+        return ((((((((a).is_Approval) and ((b).is_Approval)) and (((a).person) == ((b).person))) and (((a).on) == ((b).on))) and (((a).currency) == ((b).currency))) and (((a).total) == ((b).total))) and (default__.Covers((a).scope, (b).scope))) and (default__.Covers((b).scope, (a).scope))
+    @staticmethod
+    def Share(one, yes):
+        if (default__.SameYes((one).yes, yes)) and (((one).amount) > (0)):
+            return (one).amount
+        elif True:
+            return 0
+    @staticmethod
+    def Spent(paid, yes):
+        hresult_: int = int(0)
+        d_0_total_: int
+        d_0_total_ = 0
+        hi0_ = len(paid)
+        for d_1_i_ in range(0, hi0_):
+            d_0_total_ = (d_0_total_) + (default__.Share((paid)[d_1_i_], yes))
+        hresult_ = d_0_total_
+        return hresult_
+        return hresult_
+    @staticmethod
+    def Holds(rule, q, asOf, paid):
         source0_ = rule
         if True:
             if source0_.is_ScopeNamed:
@@ -48,7 +68,10 @@ class default__:
             if source0_.is_ScopeCovered:
                 return not (((q).approval).is_Approval) or (default__.Covers(((q).approval).scope, (q).scope))
         if True:
-            return not (((q).approval).is_Approval) or ((((((q).price).read) <= (((q).approval).on)) and (((((q).approval).on) - (((q).price).read)) <= (30))) and (default__.YesCurrent((q).approval, asOf)))
+            if source0_.is_ApprovalCurrent:
+                return not (((q).approval).is_Approval) or ((((((q).price).read) <= (((q).approval).on)) and (((((q).approval).on) - (((q).price).read)) <= (30))) and (default__.YesCurrent((q).approval, asOf)))
+        if True:
+            return not ((((q).approval).is_Approval) and ((default__.Spent(paid, (q).approval)) > (0))) or ((((q).total) + (default__.Spent(paid, (q).approval))) <= (((q).approval).total))
 class Scope:
     @classmethod
     def default(cls, ):
@@ -126,7 +149,7 @@ class Quote_Quote(Quote, NamedTuple('Quote', [('scope', Any), ('price', Any), ('
 class Rule:
     @_dafny.classproperty
     def AllSingletonConstructors(cls):
-        return [Rule_ScopeNamed(), Rule_LimitsSet(), Rule_PriceSound(), Rule_TotalAdds(), Rule_Approved(), Rule_TotalCovered(), Rule_ScopeCovered(), Rule_ApprovalCurrent()]
+        return [Rule_ScopeNamed(), Rule_LimitsSet(), Rule_PriceSound(), Rule_TotalAdds(), Rule_Approved(), Rule_TotalCovered(), Rule_ScopeCovered(), Rule_ApprovalCurrent(), Rule_YesUnspent()]
     @classmethod
     def default(cls, ):
         return lambda: Rule_ScopeNamed()
@@ -156,6 +179,9 @@ class Rule:
     @property
     def is_ApprovalCurrent(self) -> bool:
         return isinstance(self, Rule_ApprovalCurrent)
+    @property
+    def is_YesUnspent(self) -> bool:
+        return isinstance(self, Rule_YesUnspent)
 class Rule_ScopeNamed(Rule, NamedTuple('ScopeNamed', [])):
     def __dafnystr__(self) -> str:
         return f'QuotePolicy.Rule.ScopeNamed'
@@ -210,5 +236,28 @@ class Rule_ApprovalCurrent(Rule, NamedTuple('ApprovalCurrent', [])):
         return f'QuotePolicy.Rule.ApprovalCurrent'
     def __eq__(self, __o: object) -> bool:
         return isinstance(__o, Rule_ApprovalCurrent)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_YesUnspent(Rule, NamedTuple('YesUnspent', [])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Rule.YesUnspent'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_YesUnspent)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Paid:
+    @classmethod
+    def default(cls, ):
+        return lambda: Paid_Paid(Approval.default()(), int(0))
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Paid(self) -> bool:
+        return isinstance(self, Paid_Paid)
+class Paid_Paid(Paid, NamedTuple('Paid', [('yes', Any), ('amount', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Paid.Paid({_dafny.string_of(self.yes)}, {_dafny.string_of(self.amount)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Paid_Paid) and self.yes == __o.yes and self.amount == __o.amount
     def __hash__(self) -> int:
         return super().__hash__()

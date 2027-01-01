@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { KINDS } from "./assurance/kinds.mjs";
+import { yesesBeside } from "./assurance/yeses.mjs";
 
 const here = import.meta.dirname;
 const CERTIFICATE = "certificate.json";
@@ -75,7 +76,7 @@ const shaped = (kind, bundle) => {
   return { ...kind, ...shape };
 };
 
-const judge = (asked, entry, bundle, record) => {
+const judge = (asked, entry, bundle, record, issuedOn) => {
   const kind = shaped(asked, bundle);
   const bases = [kind.rests ?? []].flat().map((rest) => resting(rest, bundle, record.site));
   const names = [...kind.inputs, kind.output];
@@ -91,6 +92,7 @@ const judge = (asked, entry, bundle, record) => {
       mkdirSync(dirname(join(dir, name)), { recursive: true });
       writeFileSync(join(dir, name), bytes[name]);
     }
+    if (kind.yeses) writeFileSync(join(dirname(dir), "yeses.json"), JSON.stringify(yesesBeside(bundle, record.asOf, issuedOn)));
     const answer = spawnSync("python3", ["-I", "-B", ...kind.command(dir, record, ...bases)], { encoding: "utf8", timeout: 300000, maxBuffer: 1 << 24 });
     let verdict;
     try {
@@ -134,7 +136,7 @@ const checkRecord = (kind, record) => {
 
 const issue = (kind, bundle, options) => {
   const record = checkRecord(kind, { site: options.site, run: options.run, target: options.target ?? null, asOf: options["as-of"] ?? today() });
-  const certificate = judge(kind, installed(kind), bundle, record);
+  const certificate = judge(kind, installed(kind), bundle, record, today());
   const path = join(bundle, CERTIFICATE);
   const draft = `${path}.${process.pid}`;
   writeFileSync(draft, JSON.stringify(certificate, null, 2) + "\n", { flag: "wx" });

@@ -9,6 +9,7 @@ from reading import UNREADABLE, Malformed, answer, listed, need, ordinal, person
 from phrases import market, words
 import QuoteChecker as checker
 import QuotePolicy as policy
+import yeses
 
 SCOPE = ("provider", "lookup", "targets", "country", "language", "calls", "rows")
 KEYS = (*SCOPE, "price", "total", "approval")
@@ -21,6 +22,7 @@ PROPERTY = {
     "TotalCovered": "SEO-QTE-001",
     "ScopeCovered": "SEO-QTE-003",
     "ApprovalCurrent": "SEO-QTE-004",
+    "YesUnspent": "SEO-QTE-007",
 }
 
 
@@ -54,10 +56,11 @@ def dollars(value):
     return f"{value / 1000000:.6f} dollars"
 
 
-def refusal(verdict, found, as_of):
+def refusal(verdict, found, as_of, beside=()):
     rule = type(verdict.rule).__name__[len("Rule_"):]
     price, yes = found["price"], found["approval"] or {}
     cost = found["calls"] * (price["perCall"] + found["rows"] * price["perRow"])
+    told = yeses.sharing(beside, read_quote(found).approval)
     return PROPERTY[rule], {
         "ScopeNamed": "The quote must name its provider, lookup, targets, country and language.",
         "LimitsSet": "The quote needs a limit of at least one call and one row for each call.",
@@ -67,6 +70,7 @@ def refusal(verdict, found, as_of):
         "TotalCovered": f"The owner approved {dollars(yes.get('total', 0))} in {yes.get('currency')}. The quote costs {dollars(found['total'])} in {price['currency']}.",
         "ScopeCovered": "The owner approved another provider, lookup, market, target or limit than this quote has. Ask again.",
         "ApprovalCurrent": f"The price was read on {price['readOn']} and approved on {yes.get('on')}. The yes must follow the reading by at most 30 days, may not come after {as_of}, and is good for 30 days. Read the price again and ask again.",
+        "YesUnspent": f"This yes was used before: {dollars(sum(bill.amount for _, bill in told))} in {yeses.places(told)}. The owner approved {dollars(yes.get('total', 0))} once and this quote costs {dollars(found['total'])}. Ask the owner again.",
     }[rule]
 
 
@@ -74,15 +78,17 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("quote", type=Path)
     parser.add_argument("--as-of", required=True)
+    parser.add_argument("--yeses", type=Path, required=True)
     args = parser.parse_args()
     try:
         found = read_json(args.quote, KEYS)
-        verdict = checker.default__.Check(read_quote(found), ordinal(args.as_of))
+        beside = yeses.beside_quote(args.yeses)
+        verdict = checker.default__.Check(read_quote(found), ordinal(args.as_of), listed([bill for _, bill in beside]))
     except (Malformed, *UNREADABLE) as error:
         return answer("malformed", message=str(error))
     if verdict.is_Accepted:
         return answer("accepted")
-    name, message = refusal(verdict, found, args.as_of)
+    name, message = refusal(verdict, found, args.as_of, beside)
     return answer("rejected", property=name, message=message)
 
 

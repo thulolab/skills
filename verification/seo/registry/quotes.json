@@ -23,6 +23,8 @@
     "assurance/kinds.mjs",
     "assurance/bundles.mjs",
     "assurance/quotes.py",
+    "assurance/yeses.mjs",
+    "assurance/yeses.py",
     "assurance/phrases.py",
     "assurance/reading.py"
   ],
@@ -87,6 +89,16 @@
         "QTE06_AnExactYesIsAccepted"
       ],
       "mutation": "exact-yes-refused"
+    },
+    {
+      "id": "SEO-QTE-007",
+      "promise": "A yes that other records under the site's seo folder have used pays only for what they left of it",
+      "lemmas": [
+        "QTE07_ASpentYesDoesNotPayAgain",
+        "QTE07_AYesIsKnownByWhatItSays",
+        "SpentHoldsEach"
+      ],
+      "mutation": "spent-yes-pays-again"
     }
   ],
   "syncCommit": "93e5996"

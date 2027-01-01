@@ -25,7 +25,7 @@ module KeywordEvidence {
 
   datatype Inventory = Inventory(pages: seq<string>, unread: int, on: int)
 
-  datatype Request = Request(asOf: int, sources: seq<Source>, quotes: seq<Quotes.Quote>, phrases: seq<Phrase>, site: Inventory, results: seq<Results>)
+  datatype Request = Request(asOf: int, sources: seq<Source>, quotes: seq<Quotes.Quote>, phrases: seq<Phrase>, site: Inventory, results: seq<Results>, elsewhere: seq<Quotes.Paid>)
 
   predicate From(q: Request, r: Reading, kind: Kind)
   {

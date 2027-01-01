@@ -28,6 +28,7 @@
     "certify.mjs",
     "assurance/kinds.mjs",
     "assurance/bundles.mjs",
+    "assurance/yeses.mjs",
     "assurance/public_pages.py",
     "assurance/reading.py"
   ],

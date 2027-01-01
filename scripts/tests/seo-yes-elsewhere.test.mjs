@@ -1,0 +1,96 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { certifier, change, inFolder } from "./seo-bundles.mjs";
+import { SITE, checker, evidence, issuer, quote, save, writeKeywords } from "./seo-keyword-bundles.mjs";
+
+const passed = (answer) => assert.equal(answer.status, 0, answer.stdout + answer.stderr);
+const refused = (answer, code, pattern) => {
+  assert.equal(answer.status, code, answer.stdout + answer.stderr);
+  assert.match(answer.stderr, pattern);
+};
+const site = (work) => inFolder((root) => {
+  const at = (name) => join(root, "site/seo", name);
+  const record = (name, charged, edit = () => {}) => {
+    const sources = evidence();
+    Object.assign(sources.sources[1], { charged, ref: name + ".csv" });
+    edit(sources);
+    writeKeywords(at(name), { sources });
+    return at(name);
+  };
+  const quoted = (name, edit) => { save(join(at(name), "quote.json"), quote(edit)); return at(name); };
+  return work({ root, at, record, quoted });
+});
+const half = (q) => { q.rows = 450; q.total = 66000; };
+
+test("one yes that pays in the records of two months is refused in the second, and the first is named", () => site(({ record }) => {
+  const may = record("keywords/may", 100000), june = record("keywords/june", 32001);
+  refused(issuer("keywords", june)(), 1, /FAIL SEO-KEY-009\nQuote q1 was used for more[^]*The same yes paid in seo\/keywords\/may\/sources\.json/);
+  refused(issuer("keywords", may)(), 1, /FAIL SEO-KEY-009/);
+  change(join(june, "sources.json"), (e) => { e.sources[1].charged = 32000; });
+  passed(issuer("keywords", june)());
+  passed(issuer("keywords", may)());
+}));
+
+test("an unknown bill in another record counts in full, and a yes of another day does not count", () => site(({ record }) => {
+  const may = record("keywords/may", null), june = record("keywords/june", 1);
+  refused(issuer("keywords", june)(), 1, /FAIL SEO-KEY-009/);
+  change(join(may, "sources.json"), (e) => { e.quotes[0].approval.on = "2026-06-03"; });
+  passed(issuer("keywords", june)());
+}));
+
+test("the copy of a record in the folder of a brief is the same lookup and counts once", () => site(({ at, record }) => {
+  const june = record("keywords/june", 132000);
+  cpSync(june, at("briefs/app/keywords"), { recursive: true });
+  passed(issuer("keywords", june)());
+  passed(issuer("keywords", at("briefs/app/keywords"))());
+}));
+
+test("a quote is refused once its yes was used, and the certificate from before the lookup still holds", () => site(({ record, quoted }) => {
+  const first = quoted("quotes/rival"), again = quoted("quotes/rival-again");
+  passed(certifier()("issue", "--kind", "quote", "--bundle", first, "--site", SITE, "--run", "r", "--as-of", "2026-06-02"));
+  record("keywords/june", 12360);
+  for (const dir of [first, again]) refused(issuer("quote", dir)(), 1, /FAIL SEO-QTE-007\nThis yes was used before: 0\.012360 dollars in seo\/keywords\/june\/sources\.json/);
+  passed(checker("quote", first)());
+}));
+
+test("a certified quote whose lookup is not recorded yet holds its yes", () => site(({ quoted }) => {
+  const first = quoted("quotes/one"), copy = quoted("quotes/two");
+  passed(certifier()("issue", "--kind", "quote", "--bundle", first, "--site", SITE, "--run", "r", "--as-of", "2026-06-10"));
+  refused(issuer("quote", copy)(), 1, /FAIL SEO-QTE-007[^]*0\.132000 dollars in seo\/quotes\/one\/quote\.json/);
+  passed(checker("quote", first)());
+}));
+
+test("two halves of one yes are quoted, used and recorded", () => site(({ record, quoted }) => {
+  const one = quoted("quotes/one", half), two = quoted("quotes/two", half), three = quoted("quotes/three", half);
+  passed(certifier()("issue", "--kind", "quote", "--bundle", one, "--site", SITE, "--run", "r", "--as-of", "2026-06-02"));
+  record("keywords/may", 60000, (e) => { half(e.quotes[0]); });
+  passed(certifier()("issue", "--kind", "quote", "--bundle", two, "--site", SITE, "--run", "r", "--as-of", "2026-06-05"));
+  refused(issuer("quote", three)(), 1, /FAIL SEO-QTE-007/);
+  passed(issuer("keywords", record("keywords/june", 66000, (e) => { half(e.quotes[0]); }))());
+}));
+
+test("a yes that was used today does not pay a second time today", () => site(({ at, quoted }) => {
+  const now = new Date(), today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+  const fresh = (q) => { q.price.readOn = q.approval.on = today; }, dir = quoted("quotes/now", fresh), issue = () => certifier()("issue", "--kind", "quote", "--bundle", dir, "--site", SITE, "--run", "r");
+  passed(issue());
+  const sources = evidence();
+  fresh(sources.quotes[0]);
+  sources.sources[1].on = today;
+  save(join(at("keywords/now"), "sources.json"), sources);
+  refused(issue(), 1, /FAIL SEO-QTE-007/);
+  passed(checker("quote", dir)());
+}));
+
+test("a record that cannot be read stops the quote and is named", () => site(({ at, record, quoted }) => {
+  const dir = quoted("quotes/rival");
+  mkdirSync(at("keywords/broken"), { recursive: true });
+  for (const text of ["{", JSON.stringify({ ...evidence(), quotes: [{ id: "q1" }] })]) {
+    writeFileSync(join(at("keywords/broken"), "sources.json"), text);
+    refused(issuer("quote", dir)(), 2, /seo\/keywords\/broken\/sources\.json cannot be read, so nobody can see whether it spent this yes/);
+    refused(issuer("keywords", record("keywords/june", 1))(), 2, /broken/);
+  }
+  rmSync(at("keywords/broken"), { recursive: true });
+  passed(issuer("keywords", record("keywords/june", 1))());
+}));

@@ -48,14 +48,12 @@ class default__:
     def Costs(q):
         return (_dafny.SeqWithoutIsStrInference([(((q).sources)[d_0_i_]).cost for d_0_i_ in range(len((q).sources))])) + (_dafny.SeqWithoutIsStrInference([(((q).results)[d_1_i_]).cost for d_1_i_ in range(len((q).results))]))
     @staticmethod
-    def SameYes(a, b):
-        return ((((((((a).is_Approval) and ((b).is_Approval)) and (((a).person) == ((b).person))) and (((a).on) == ((b).on))) and (((a).currency) == ((b).currency))) and (((a).total) == ((b).total))) and (QuotePolicy.default__.Covers((a).scope, (b).scope))) and (QuotePolicy.default__.Covers((b).scope, (a).scope))
-    @staticmethod
-    def Bill(q, c, k):
-        if ((((c).quote).is_Some) and (((0) <= (((c).quote).value)) and ((((c).quote).value) < (len((q).quotes))))) and (default__.SameYes((((q).quotes)[((c).quote).value]).approval, (((q).quotes)[k]).approval)):
-            if ((c).charged).is_Some:
-                return ((c).charged).value
-            elif True:
-                return (((q).quotes)[((c).quote).value]).total
+    def PaidFor(q, c):
+        if (((c).quote).is_Some) and (((0) <= (((c).quote).value)) and ((((c).quote).value) < (len((q).quotes)))):
+            return QuotePolicy.Paid_Paid((((q).quotes)[((c).quote).value]).approval, (((c).charged).value if ((c).charged).is_Some else (((q).quotes)[((c).quote).value]).total))
         elif True:
-            return 0
+            return QuotePolicy.Paid_Paid(QuotePolicy.Approval_NoApproval(), 0)
+    @staticmethod
+    def AllPaid(q):
+        d_0_costs_ = default__.Costs(q)
+        return (_dafny.SeqWithoutIsStrInference([default__.PaidFor(q, (d_0_costs_)[d_1_i_]) for d_1_i_ in range(len(d_0_costs_))])) + ((q).elsewhere)

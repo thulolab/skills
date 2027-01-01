@@ -38,23 +38,16 @@ module KeywordLookups {
     seq(|q.sources|, i requires 0 <= i < |q.sources| => q.sources[i].cost) + seq(|q.results|, i requires 0 <= i < |q.results| => q.results[i].cost)
   }
 
-  predicate SameYes(a: Quotes.Approval, b: Quotes.Approval)
+  function PaidFor(q: Request, c: Cost): Quotes.Paid
   {
-    a.Approval? && b.Approval? && a.person == b.person && a.on == b.on && a.currency == b.currency && a.total == b.total
-    && Quotes.Covers(a.scope, b.scope) && Quotes.Covers(b.scope, a.scope)
+    if c.quote.Some? && 0 <= c.quote.value < |q.quotes|
+    then Quotes.Paid(q.quotes[c.quote.value].approval, if c.charged.Some? then c.charged.value else q.quotes[c.quote.value].total)
+    else Quotes.Paid(Quotes.NoApproval, 0)
   }
 
-  function Bill(q: Request, c: Cost, k: int): int
-    requires 0 <= k < |q.quotes|
+  function AllPaid(q: Request): seq<Quotes.Paid>
   {
-    if c.quote.Some? && 0 <= c.quote.value < |q.quotes| && SameYes(q.quotes[c.quote.value].approval, q.quotes[k].approval)
-    then (if c.charged.Some? then c.charged.value else q.quotes[c.quote.value].total)
-    else 0
-  }
-
-  ghost function Spent(q: Request, n: nat, k: int): int
-    requires n <= |Costs(q)| && 0 <= k < |q.quotes|
-  {
-    if n == 0 then 0 else Spent(q, n - 1, k) + Bill(q, Costs(q)[n - 1], k)
+    var costs := Costs(q);
+    seq(|costs|, i requires 0 <= i < |costs| => PaidFor(q, costs[i])) + q.elsewhere
   }
 }

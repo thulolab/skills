@@ -340,16 +340,16 @@ class Inventory_Inventory(Inventory, NamedTuple('Inventory', [('pages', Any), ('
 class Request:
     @classmethod
     def default(cls, ):
-        return lambda: Request_Request(int(0), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}), Inventory.default()(), _dafny.Seq({}))
+        return lambda: Request_Request(int(0), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}), Inventory.default()(), _dafny.Seq({}), _dafny.Seq({}))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Request(self) -> bool:
         return isinstance(self, Request_Request)
-class Request_Request(Request, NamedTuple('Request', [('asOf', Any), ('sources', Any), ('quotes', Any), ('phrases', Any), ('site', Any), ('results', Any)])):
+class Request_Request(Request, NamedTuple('Request', [('asOf', Any), ('sources', Any), ('quotes', Any), ('phrases', Any), ('site', Any), ('results', Any), ('elsewhere', Any)])):
     def __dafnystr__(self) -> str:
-        return f'KeywordEvidence.Request.Request({_dafny.string_of(self.asOf)}, {_dafny.string_of(self.sources)}, {_dafny.string_of(self.quotes)}, {_dafny.string_of(self.phrases)}, {_dafny.string_of(self.site)}, {_dafny.string_of(self.results)})'
+        return f'KeywordEvidence.Request.Request({_dafny.string_of(self.asOf)}, {_dafny.string_of(self.sources)}, {_dafny.string_of(self.quotes)}, {_dafny.string_of(self.phrases)}, {_dafny.string_of(self.site)}, {_dafny.string_of(self.results)}, {_dafny.string_of(self.elsewhere)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Request_Request) and self.asOf == __o.asOf and self.sources == __o.sources and self.quotes == __o.quotes and self.phrases == __o.phrases and self.site == __o.site and self.results == __o.results
+        return isinstance(__o, Request_Request) and self.asOf == __o.asOf and self.sources == __o.sources and self.quotes == __o.quotes and self.phrases == __o.phrases and self.site == __o.site and self.results == __o.results and self.elsewhere == __o.elsewhere
     def __hash__(self) -> int:
         return super().__hash__()

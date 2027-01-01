@@ -98,9 +98,30 @@
     "caughtBy": "QTE06_AnExactYesIsAccepted"
   },
   {
+    "id": "spent-yes-pays-again",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "q.approval.Approval? && Spent(paid, q.approval) > 0 ==> q.total + Spent(paid, q.approval) <= q.approval.total",
+    "replace": "true",
+    "caughtBy": "QTE07_ASpentYesDoesNotPayAgain"
+  },
+  {
+    "id": "yes-known-by-its-letters",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "a.Approval? && b.Approval? && a.person == b.person",
+    "replace": "a.Approval? && b.Approval? && a != b && a.person == b.person",
+    "caughtBy": "QTE07_AYesIsKnownByWhatItSays"
+  },
+  {
+    "id": "bill-below-zero-frees-the-yes",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": " && one.amount > 0 then",
+    "replace": " then",
+    "caughtBy": "SpentHoldsEach"
+  },
+  {
     "id": "checker-skips-a-rule",
     "file": "specifications/quotes/Checker.dfy",
-    "find": "if !Holds(Order[i], q, asOf) {",
+    "find": "if !Holds(Order[i], q, asOf, paid) {",
     "replace": "if false {",
     "caughtBy": "Check"
   }

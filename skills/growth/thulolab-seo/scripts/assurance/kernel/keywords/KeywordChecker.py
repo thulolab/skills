@@ -212,19 +212,13 @@ class default__:
     @staticmethod
     def LookupWithinYesAt(q, e):
         at: int = int(0)
-        d_0_costs_: _dafny.Seq
-        d_0_costs_ = KeywordLookups.default__.Costs(q)
+        d_0_paid_: _dafny.Seq
+        d_0_paid_ = KeywordLookups.default__.AllPaid(q)
         hi0_ = len((q).quotes)
         for d_1_k_ in range(0, hi0_):
-            if ((((q).quotes)[d_1_k_]).approval).is_Approval:
-                d_2_spent_: int
-                d_2_spent_ = 0
-                hi1_ = len(d_0_costs_)
-                for d_3_i_ in range(0, hi1_):
-                    d_2_spent_ = (d_2_spent_) + (KeywordLookups.default__.Bill(q, (d_0_costs_)[d_3_i_], d_1_k_))
-                if (d_2_spent_) > (((((q).quotes)[d_1_k_]).approval).total):
-                    at = d_1_k_
-                    return at
+            if (((((q).quotes)[d_1_k_]).approval).is_Approval) and ((QuotePolicy.default__.Spent(d_0_paid_, (((q).quotes)[d_1_k_]).approval)) > (((((q).quotes)[d_1_k_]).approval).total)):
+                at = d_1_k_
+                return at
         at = -1
         return at
         return at
@@ -260,7 +254,7 @@ class default__:
         for d_0_k_ in range(0, hi0_):
             d_1_one_: QuoteChecker.Verdict
             out0_: QuoteChecker.Verdict
-            out0_ = QuoteChecker.default__.Check(((q).quotes)[d_0_k_], KeywordLookups.default__.JudgedOn(((q).quotes)[d_0_k_], (q).asOf))
+            out0_ = QuoteChecker.default__.Check(((q).quotes)[d_0_k_], KeywordLookups.default__.JudgedOn(((q).quotes)[d_0_k_], (q).asOf), _dafny.SeqWithoutIsStrInference([]))
             d_1_one_ = out0_
             if not((d_1_one_).is_Accepted):
                 v = Verdict_QuoteRejected(d_0_k_, d_1_one_)

@@ -235,20 +235,12 @@ module KeywordChecker {
   method LookupWithinYesAt(q: Request, e: Record) returns (at: int)
     ensures at == -1 <==> Holds(LookupWithinYes, q, e)
   {
-    var costs := Costs(q);
+    var paid := AllPaid(q);
     for k := 0 to |q.quotes|
-      invariant forall j :: 0 <= j < k && q.quotes[j].approval.Approval? ==> Spent(q, |Costs(q)|, j) <= q.quotes[j].approval.total
+      invariant forall j :: 0 <= j < k && q.quotes[j].approval.Approval? ==> Quotes.Spent(AllPaid(q), q.quotes[j].approval) <= q.quotes[j].approval.total
     {
-      if q.quotes[k].approval.Approval? {
-        var spent := 0;
-        for i := 0 to |costs|
-          invariant spent == Spent(q, i, k)
-        {
-          spent := spent + Bill(q, costs[i], k);
-        }
-        if spent > q.quotes[k].approval.total {
-          return k;
-        }
+      if q.quotes[k].approval.Approval? && Quotes.Spent(paid, q.quotes[k].approval) > q.quotes[k].approval.total {
+        return k;
       }
     }
     return -1;
@@ -288,9 +280,9 @@ module KeywordChecker {
     ensures v.Rejected? ==> v.rule == LookupCovered
   {
     for k := 0 to |q.quotes|
-      invariant forall j :: 0 <= j < k ==> Quotes.Acceptable(q.quotes[j], JudgedOn(q.quotes[j], q.asOf))
+      invariant forall j :: 0 <= j < k ==> Quotes.Acceptable(q.quotes[j], JudgedOn(q.quotes[j], q.asOf), [])
     {
-      var one := QuoteChecker.Check(q.quotes[k], JudgedOn(q.quotes[k], q.asOf));
+      var one := QuoteChecker.Check(q.quotes[k], JudgedOn(q.quotes[k], q.asOf), []);
       if !one.Accepted? {
         return QuoteRejected(k, one);
       }

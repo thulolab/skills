@@ -162,11 +162,11 @@ module KeywordPolicy {
     case ReasonGiven =>
       forall g :: 0 <= g < |e.groups| ==> e.groups[g].need != "" && e.groups[g].reason != ""
     case LookupCovered =>
-      (forall k :: 0 <= k < |q.quotes| ==> Quotes.Acceptable(q.quotes[k], JudgedOn(q.quotes[k], q.asOf)))
+      (forall k :: 0 <= k < |q.quotes| ==> Quotes.Acceptable(q.quotes[k], JudgedOn(q.quotes[k], q.asOf), []))
       && (forall i :: 0 <= i < |q.sources| ==> LookupHeld(q, q.sources[i]))
       && forall i :: 0 <= i < |q.results| ==> PageHeld(q, q.results[i])
     case LookupWithinYes =>
-      forall k :: 0 <= k < |q.quotes| && q.quotes[k].approval.Approval? ==> Spent(q, |Costs(q)|, k) <= q.quotes[k].approval.total
+      forall k :: 0 <= k < |q.quotes| && q.quotes[k].approval.Approval? ==> Quotes.Spent(AllPaid(q), q.quotes[k].approval) <= q.quotes[k].approval.total
     case ReviewSet =>
       forall g :: 0 <= g < |e.groups| ==> ReviewHeld(q, e.groups[g])
     case Judged =>

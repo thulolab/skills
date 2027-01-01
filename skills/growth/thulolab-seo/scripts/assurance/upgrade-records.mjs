@@ -60,7 +60,8 @@ export function surveyCertificates(job, folders) {
   const bundles = folders.map((dir) => ({ dir, names: readdirSync(dir) })).map(({ dir, names }) => ({ dir, sealed: names.includes(CERTIFICATE), outputs: names.filter((name) => outputs.includes(name)) }))
     .filter(({ dir, sealed, outputs: found }) => sealed || (found.length && dir !== job.state)).sort((a, b) => byDepth(a.dir, b.dir));
   job.sealed ||= bundles.some(({ sealed }) => sealed);
-  for (const { dir } of bundles) job.copyIn(dir);
+  const bought = folders.filter((dir) => existsSync(join(dir, "sources.json")) && !bundles.some((one) => one.dir === dir));
+  for (const dir of [...bundles.map((one) => one.dir), ...bought]) job.copyIn(dir);
   for (const { dir, sealed, outputs: found } of bundles) {
     if (sealed) certified(job, dir);
     else for (const output of found) bare(job, dir, output);

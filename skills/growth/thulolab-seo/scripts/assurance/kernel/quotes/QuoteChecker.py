@@ -10,11 +10,11 @@ class default__:
     def  __init__(self):
         pass
     @staticmethod
-    def Check(q, asOf):
+    def Check(q, asOf, paid):
         v: Verdict = Verdict.default()()
         hi0_ = len(default__.Order)
         for d_0_i_ in range(0, hi0_):
-            if not(QuotePolicy.default__.Holds((default__.Order)[d_0_i_], q, asOf)):
+            if not(QuotePolicy.default__.Holds((default__.Order)[d_0_i_], q, asOf, paid)):
                 v = Verdict_Rejected((default__.Order)[d_0_i_])
                 return v
         v = Verdict_Accepted()
@@ -22,7 +22,7 @@ class default__:
         return v
     @_dafny.classproperty
     def Order(instance):
-        return _dafny.SeqWithoutIsStrInference([QuotePolicy.Rule_ScopeNamed(), QuotePolicy.Rule_LimitsSet(), QuotePolicy.Rule_PriceSound(), QuotePolicy.Rule_TotalAdds(), QuotePolicy.Rule_Approved(), QuotePolicy.Rule_TotalCovered(), QuotePolicy.Rule_ScopeCovered(), QuotePolicy.Rule_ApprovalCurrent()])
+        return _dafny.SeqWithoutIsStrInference([QuotePolicy.Rule_ScopeNamed(), QuotePolicy.Rule_LimitsSet(), QuotePolicy.Rule_PriceSound(), QuotePolicy.Rule_TotalAdds(), QuotePolicy.Rule_Approved(), QuotePolicy.Rule_TotalCovered(), QuotePolicy.Rule_ScopeCovered(), QuotePolicy.Rule_ApprovalCurrent(), QuotePolicy.Rule_YesUnspent()])
 class Verdict:
     @classmethod
     def default(cls, ):

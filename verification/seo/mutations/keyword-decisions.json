@@ -289,7 +289,7 @@
   {
     "id": "bills-above-the-yes",
     "file": "specifications/keyword-decisions/Policy.dfy",
-    "find": "Spent(q, |Costs(q)|, k) <= q.quotes[k].approval.total",
+    "find": "Quotes.Spent(AllPaid(q), q.quotes[k].approval) <= q.quotes[k].approval.total",
     "replace": "true",
     "caughtBy": "KEY09_AllBillsStayInsideTheYes"
   },
@@ -303,9 +303,16 @@
   {
     "id": "a-copied-yes-pays-again",
     "file": "specifications/keyword-decisions/Lookups.dfy",
-    "find": "0 <= c.quote.value < |q.quotes| && SameYes(q.quotes[c.quote.value].approval, q.quotes[k].approval)",
-    "replace": "c.quote.value == k && q.quotes[k].approval.Approval?",
-    "caughtBy": "KEY09_ACopiedYesPaysOnce"
+    "find": "then Quotes.Paid(q.quotes[c.quote.value].approval, if",
+    "replace": "then Quotes.Paid(if c.quote.value == 0 then q.quotes[0].approval else Quotes.NoApproval, if",
+    "caughtBy": "KEY09_AnUnknownBillCountsInFull"
+  },
+  {
+    "id": "other-records-unseen",
+    "file": "specifications/keyword-decisions/Lookups.dfy",
+    "find": " + q.elsewhere",
+    "replace": "",
+    "caughtBy": "KEY09_ABillInAnotherRecordCounts"
   },
   {
     "id": "open-window",
@@ -401,7 +408,7 @@
   {
     "id": "unsound-quote-in-the-record",
     "file": "specifications/keyword-decisions/Policy.dfy",
-    "find": "(forall k :: 0 <= k < |q.quotes| ==> Quotes.Acceptable(q.quotes[k], JudgedOn(q.quotes[k], q.asOf)))\n      && ",
+    "find": "(forall k :: 0 <= k < |q.quotes| ==> Quotes.Acceptable(q.quotes[k], JudgedOn(q.quotes[k], q.asOf), []))\n      && ",
     "replace": "",
     "caughtBy": "KEY09_ACostIsPaidByAYes"
   }
