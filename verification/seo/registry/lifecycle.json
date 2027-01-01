@@ -43,7 +43,7 @@
         "steps",
         "judge"
       ],
-      "confirmed": "8ae0e40d1ee19fbfea678618ae6597ae46107336fd4a7a051e504af3febb90d2"
+      "confirmed": "fd4d970c787d02cbfbce4a79cc3739d67ae632b8f62b72d494c8e7f91d27457e"
     }
   ],
   "mutations": "mutations/lifecycle.json",
@@ -224,7 +224,7 @@
       "mutation": "an-old-page-reads-as-today"
     }
   ],
-  "syncCommit": "83813a4",
+  "syncCommit": "2736e1dd7e637e31a0fbfd05c61daed885d0e4a9",
   "models": [
     {
       "spec": "models/lifecycle/Ladder.tla",
@@ -236,5 +236,15 @@
         "IndexedIsTrue"
       ]
     }
-  ]
+  ],
+  "sourceDigest": "8f5a7bef3d230ef262d55620d057eb6c95e335ed3358555497c49a907a73cbc6",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record the report names the day of the reading behind its highest rung, an answer whose links nobody could read is counted apart, and a kept build is named by output, commit and uncommitted changes. Every rung was compared with the recorder and with the shipped reader, which take the same fields. The promise on days hid that a moment may lie up to the end of the next UTC day, so the promise, the lemma and eleven broken variants now cover every limited record. The rule, the model and its bounds did not change.",
+    "states": {
+      "models/lifecycle/Ladder.cfg": 228754
+    }
+  }
 }
