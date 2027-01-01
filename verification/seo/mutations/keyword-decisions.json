@@ -411,5 +411,12 @@
     "find": "(forall k :: 0 <= k < |q.quotes| ==> Quotes.Acceptable(q.quotes[k], JudgedOn(q.quotes[k], q.asOf), []))\n      && ",
     "replace": "",
     "caughtBy": "KEY09_ACostIsPaidByAYes"
+  },
+  {
+    "id": "page-with-nothing-missing-stays-unknown",
+    "file": "specifications/keyword-decisions/Record.dfy",
+    "find": "else if g.missing != \"\" then ImproveExisting\n      else Defer",
+    "replace": "else if g.missing != \"\" then ImproveExisting\n      else Unknown",
+    "caughtBy": "KEY04_OneRuleOneDecision"
   }
 ]

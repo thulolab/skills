@@ -85,6 +85,7 @@ module KeywordProperties {
     ensures Creates(Decide(g, wanted)) ==> ShapeOf(Decide(g, wanted)) == g.shape
     ensures g.fit == FitUnknown || (g.fit == Fits && g.served == ServedUnknown) ==> Decide(g, wanted) == Unknown
     ensures g.fit == Fits && (g.served.NoPageBySite? || g.served.NoPageByExport?) && !wanted ==> Decide(g, wanted) == Defer
+    ensures g.fit == Fits && g.served.ByPages? && |g.served.urls| == 1 && g.missing == "" ==> Decide(g, wanted) == Defer
   {
   }
 
