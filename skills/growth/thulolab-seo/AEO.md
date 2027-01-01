@@ -41,7 +41,7 @@ Done when this exits 0:
 node .agents/skills/thulolab-seo/scripts/check-answers.mjs aeo --answers answers-<date> --since <last run's prompts.md> --before-scoring
 ```
 
-It fails on a missing answer without a reason, a stub, one answer saved under two ids, a file it did not read, raw response data, a session token, a missing setting, and a panel outside 35 to 90 prompts (`--panel <n>` when the owner chose another size). Against the last run it fails on a reworded, dropped or added prompt. Give the reason for a gap in `<engine>/not-run.md`, and for a dropped or added prompt in `prompts.md`, one `- p07: <reason>` line each. It does not check whether a discovery prompt names the brand.
+It fails on a missing answer without a reason, a stub, one answer saved under two ids, a file it did not read, raw response data, a session token, a missing setting, and a panel outside 35 to 90 prompts (`--panel <n>` when the owner chose another size). Against the last run it fails on a reworded, dropped or added prompt. Give the reason for a gap in `<engine>/not-run.md`, and for a dropped or added prompt in `prompts.md`, one `- p07: <reason>` line each. With `--config seo/scorecard.config.json` it also fails on a discovery prompt that names the brand.
 
 ### Recorded audits for the scorecard
 
@@ -110,7 +110,7 @@ Usual order (house default):
 
 Informational articles that target no lost prompt wait until the next measurement.
 
-Done when every lost buyer prompt maps to a fix or to a stated reason for leaving it.
+Write each fix and each reason for leaving a prompt in `answers-<date>/fixes.json`. Done when `check-answers.mjs aeo --answers answers-<date> --config seo/scorecard.config.json` exits 0: it fails on a lost buyer prompt without one.
 
 ## Re-ask
 

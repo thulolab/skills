@@ -2,6 +2,7 @@
 
 The part of the next [changelog](CHANGELOG.md) section about outputs that are proved, certified or refused. Newest first. Each entry says what an existing project must do.
 
+- **thulolab-seo**: `check-answers.mjs --config seo/scorecard.config.json` fails on a lost buyer prompt without a fix or a reason in `fixes.json`, and on a discovery prompt that names the brand. Without `--config` it says that it checked neither. An existing project adds the option to its command and writes the missing entries. An answer from a chat with earlier context no longer counts in the totals, as in the scorecard.
 - **thulolab-seo**: one rule says when to ask the AI engines again, for a fix and for a new page: 14 to 28 days after it is live. Nothing to change in a project.
 - **thulolab-seo**, **thulolab-article**: `search-page.ts --check --pages pages.tsv` refuses a skipped need that is left to a page we do not have, and `finish.mjs` passes its own `--pages` on. Without the list it prints what it did not check. A record that names a page that was moved or removed needs that reason corrected.
 - **thulolab-seo**: `check-article.mjs` refuses one person as both the listener and the intended reader, as `finish.mjs` already did. An article record with the same name in both readings needs one of the two read again by someone new.

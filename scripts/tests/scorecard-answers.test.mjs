@@ -1,50 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { analyzeAnswers, compareAudits } from "../../skills/growth/thulolab-seo/scripts/scorecard/answers.mjs";
 import { askClaude, readStream } from "../../skills/growth/thulolab-seo/scripts/scorecard/answers-claude.mjs";
-import { refreshAnswers } from "../../skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs";
 import { collectAnswers } from "../../skills/growth/thulolab-seo/scripts/scorecard/answers-read.mjs";
 import { budget } from "../../skills/growth/thulolab-seo/scripts/scorecard/budget.mjs";
-import { answerRows, makeConfig, mark, NOW, prompts } from "./scorecard-fixture.mjs";
+import { CHECK, edit, filled, home, label, packOf, promptTable, refresh, WORDS } from "./answer-fixture.mjs";
+import { answerRows, mark, NOW, prompts } from "./scorecard-fixture.mjs";
 
-const CHECK = join(import.meta.dirname, "../../skills/growth/thulolab-seo/scripts/check-answers.mjs");
-const WORDS = "This answer compares several focus apps and says what each one does well, with prices and limits for each of them. ".repeat(3);
-const promptTable = (list) => "| id | prompt | type | words | lang |\n|---|---|---|---|---|\n" + list.map((p) => `| ${p.id} | ${p.prompt} | ${p.type} | ${p.words} | ${p.lang} |`).join("\n") + "\n";
-function home(more = {}, list = prompts(35, 5)) {
-  const root = mkdtempSync(join(tmpdir(), "scorecard-aeo-")), base = join(root, "website"), dir = join(root, "aeo");
-  mkdirSync(base, { recursive: true });
-  mkdirSync(dir);
-  writeFileSync(join(dir, "prompts.md"), promptTable(list));
-  const config = makeConfig();
-  return { root, base, dir, state: join(root, "state"), config: { ...config, answers: { ...config.answers, repeats: 0, ...more }, budgets: { ...config.budgets, ...more.budgets } } };
-}
-const refresh = (h, more = {}) => refreshAnswers({ config: h.config, base: h.base, state: h.state, audit: "2026-12-20", offline: false, say: () => {}, ...more });
-const packOf = (h) => join(h.base, "seo/scorecard/answers/2026-12-20/chatgpt/responses.json");
-const edit = (path, fn) => { const value = JSON.parse(readFileSync(path, "utf8")); fn(value); writeFileSync(path, JSON.stringify(value)); };
-async function filled(change = () => {}) {
-  const h = home();
-  await refresh(h);
-  edit(packOf(h), (pack) => {
-    pack.settings.signedIn = false;
-    pack.responses.forEach((r, i) => Object.assign(r, { text: WORDS + "See [ours](https://example.com/pricing).".repeat(i < 9 ? 1 : 0), capturedAt: "2026-12-20T10:00:00Z", trace: { complete: i < 22, urls: i < 14 ? ["https://example.com/"] : ["https://other.org/"] } }));
-    change(pack);
-  });
-  await refresh(h);
-  return h;
-}
 const read = (h) => collectAnswers({ config: h.config, base: h.base, now: NOW });
-const label = (h, change = () => {}) => {
-  const { captures } = JSON.parse(readFileSync(join(h.dir, "answers-2026-12-20/audit.json"), "utf8"));
-  const labels = Object.fromEntries(captures.map((c, i) => [c.id, { named: i < 11 ? "yes" : "no", recommended: i < 6 ? "yes" : "no", loss: i < 6 ? null : "not in the running" }]));
-  const review = { version: 1, reviewer: "ana", freshContext: true, date: "2026-12-21", labels, checks: [0, 1, 7, 12, 30].map((i) => ({ capture: captures[i].id, by: "ben", named: labels[captures[i].id].named, recommended: labels[captures[i].id].recommended })) };
-  change(review, captures);
-  writeFileSync(join(h.dir, "answers-2026-12-20/review.json"), JSON.stringify(review));
-  return captures;
-};
 
 test("retrieval counts observed traces only, and each measure keeps its own base", () => {
   const rows = answerRows((i) => mark(i < 14 ? "yes" : i < 22 ? "no" : "unknown", i < 9 ? "yes" : "no", i < 11 ? "yes" : "no", i < 6 ? "yes" : "no"));

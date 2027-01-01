@@ -2,9 +2,10 @@
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
+import { lostBuyers, planFor, readConfig, readPlan } from "./answers-plan.mjs";
 import { captureProblems, fileText, review } from "./scorecard/answers-read.mjs";
 import { panelDigest, panelProblems, readPrompts } from "./scorecard/prompts.mjs";
-import { InvalidData, isDate, readJson } from "./scorecard/util.mjs";
+import { InvalidData, isDate, readJson, UsageError } from "./scorecard/util.mjs";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -13,18 +14,32 @@ const { values, positionals } = parseArgs({
     results: { type: "string" },
     since: { type: "string" },
     panel: { type: "string" },
+    config: { type: "string" },
     "before-scoring": { type: "boolean", default: false },
   },
 });
 
 const root = positionals[0];
 if (!root) {
-  console.error("usage: check-answers.mjs aeo [--answers answers-2027-01-05] [--results results.json] [--since aeo-old/prompts.md] [--panel 12] [--before-scoring]");
+  console.error("usage: check-answers.mjs aeo [--answers answers-2027-01-05] [--results results.json] [--since aeo-old/prompts.md] [--panel 12] [--config seo/scorecard.config.json] [--before-scoring]");
   process.exit(2);
 }
 
 if (values.panel && !/^[1-9]\d*$/.test(values.panel)) {
   console.error(`--panel ${values.panel} is not a whole number of prompts`);
+  process.exit(2);
+}
+
+let config = null;
+if (values.config) {
+  try { config = readConfig(values.config); } catch (error) {
+    if (!(error instanceof InvalidData) && !(error instanceof UsageError)) throw error;
+    console.error(error.message);
+    process.exit(2);
+  }
+}
+if (config && values.panel) {
+  console.error("--panel is for a run without --config. The config names its own panel size");
   process.exit(2);
 }
 
@@ -61,9 +76,9 @@ for (const [id, row] of prompts) {
 const branded = [...prompts.keys()].filter((id) => id.startsWith("b")).length;
 const panel = values.panel ? { unbranded: [0, prompts.size], branded } : { unbranded: [35, 90], branded: 5 };
 if (values.panel && prompts.size !== Number(values.panel)) fail("prompts.md", `holds ${prompts.size} prompts and --panel says ${values.panel}`);
-for (const problem of panelProblems(prompts, { language: "en", answers: { panel, buyers: [], competitors: [] } })) fail("prompts.md", problem);
+for (const problem of panelProblems(prompts, config ?? { language: "en", answers: { panel, buyers: [], competitors: [] } })) fail("prompts.md", problem);
 
-const notes = ["whether a discovery prompt names the brand was not checked here"];
+const notes = config ? [] : ["not checked without --config: whether a discovery prompt names the brand, and whether every lost buyer prompt has a fix or a reason"];
 if (!values.since) notes.push("not compared with an earlier run: no --since was given");
 else if (existsSync(values.since) && existsSync(promptsFile) && realpathSync(values.since) === realpathSync(promptsFile)) fail(values.since, "is this run's own prompts.md, so nothing was compared");
 else {
@@ -149,10 +164,10 @@ const scoresFromReview = () => {
   if (!read) return [];
   for (const problem of read.problems) fail("review.json", problem);
   if (read.pending) { fail("review.json", `the answers are not scored: ${read.pending}`); return []; }
-  return primary.flatMap(({ id, engine, prompt }) => {
+  return primary.flatMap(({ id, engine, prompt, context }) => {
     const label = read.labels[id];
     if (!label) fail(`${engine}/${prompt}`, "has no label in review.json");
-    return label ? [{ engine, id: prompt, named: label.named, recommended: label.recommended }] : [];
+    return label && (context ?? audit.engines[engine]?.context) === "fresh" ? [{ engine, id: prompt, named: label.named, recommended: label.recommended }] : [];
   });
 };
 
@@ -184,6 +199,11 @@ const scoresFromResults = () => {
 };
 
 const scores = values["before-scoring"] ? [] : existsSync(join(folder, "review.json")) && audit ? scoresFromReview() : scoresFromResults();
+if (config && !values["before-scoring"]) {
+  const plan = attempt("fixes.json", () => readPlan(folder)), lost = lostBuyers(scores.map(({ id, ...row }) => ({ ...row, prompt: id })), config.answers.buyers);
+  if (plan) for (const one of lost) if (!planFor(plan, one)) fail(`${one.engine}/${one.prompt}`, "a lost buyer prompt without a fix or a reason. Add it to fixes.json");
+  notes.push(`${lost.length} lost buyer prompts, each with a fix or a reason`);
+}
 const totals = (list) => MEASURES.filter((measure) => list.some((row) => row[measure])).map((measure) => {
   const count = (value) => list.filter((row) => row[measure] === value).length;
   return `${measure} ${count("yes")}/${count("yes") + count("no")}${count("unknown") ? ` and ${count("unknown")} unknown` : ""}`;
