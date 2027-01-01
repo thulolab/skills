@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { loadConfig } from "./scorecard/config.mjs";
-import { latestRun, loadRun, stateFor } from "./scorecard/store.mjs";
+import { latestRun, loadRun, stateOf as stateFor } from "./scorecard/store.mjs";
 import { UsageError } from "./scorecard/util.mjs";
 
 const HARMLESS = ["row-cap"];
@@ -34,7 +34,7 @@ export const trafficOf = (run, period) => {
 const main = () => {
   const { values } = parseArgs({ options: Object.fromEntries(["site", "config", "from", "to", "out"].map((name) => [name, { type: "string" }])) });
   if (!values.site || !values.from || !values.out) throw new UsageError("usage: index-snapshot.mjs --site <folder> --from <older run> [--to <newer run>] --out <new folder> [--config <file>]");
-  const { config } = loadConfig(values.site, values.config), state = stateFor(config.site);
+  const { config } = loadConfig(values.site, values.config), state = stateFor(config);
   const older = loadRun(state, values.from), newer = values.to ? loadRun(state, values.to) : latestRun(state);
   const site = new URL(config.origins[0]).hostname.replace(/^www\./, "");
   const reading = (run, period) => ({ site, date: (sourceOf(run, "index")?.observedAt ?? run.clock).slice(0, 10), index: null, pages: pagesOf(run), traffic: trafficOf(newer, period) });

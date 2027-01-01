@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, symlinkSync } from "node:fs";
 import { basename, join } from "node:path";
 import { isExact, ledgers } from "../scorecard/budget.mjs";
 import { loadRun, nextPlace, storedRuns } from "../scorecard/runs.mjs";
-import { findHistory, retain } from "../scorecard/store.mjs";
+import { addressOf, belongs, findHistory, retain } from "../scorecard/store.mjs";
 import { byText, InvalidData, readJson, stable, writeJson } from "../scorecard/util.mjs";
 
 const UNIT = 1000000;
@@ -51,13 +51,16 @@ function history(job, list) {
   const { state, name, now } = job, path = join(state, "history.json");
   if (!list.length) return;
   const { start, fault, history: held } = findHistory(state);
+  const { value: last } = readable(() => loadRun(state, list.at(-1).run)), address = held.store?.address ?? addressOf(last?.config ?? job.config.config);
+  const { fault: taken } = readable(() => job.config && belongs(state, address, job.config.config));
+  if (taken) { job.say("open", path, taken); return; }
   if (start === "Go") return;
   if (start === "Rebuild") { job.say("open", path, fault); return; }
   if (start === "Settle") { job.say("open", path, "the newest runs share one second, so no latest run can be named. Run the scorecard once, which settles it"); return; }
   const copy = job.staged(state);
   mkdirSync(copy, { recursive: true });
   symlinkSync(join(state, "runs"), join(copy, "runs"));
-  const { history: next } = retain(copy, null, { ...held, store: { site: name, since: now } }, neverRemoved);
+  const { history: next } = retain(copy, null, { ...held, store: { site: name, address, since: now } }, neverRemoved);
   const issued = job.certify("issue", "--kind", "history", "--bundle", copy, "--site", name, "--run", next.store.latest);
   if (issued.code) { job.say("open", path, `the list of runs was refused. Run the scorecard once. ${issued.why}`); return; }
   job.change(path, join(state, "certificate.json"));

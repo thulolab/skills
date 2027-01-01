@@ -162,6 +162,32 @@ test("a run never starts from a missing or edited history, and rebuild brings th
   assert.equal(s.go("run").status, 0);
 });
 
+test("a second site with the same id is refused by every command, and a moved site keeps its history", () => {
+  const one = site(), two = site([HOME, A, { url: "/c/", title: "Another example page to read" }]);
+  for (const name of readdirSync(two.site, { recursive: true }).filter((file) => /^(site\.config\.json|seo.scorecard\.config\.json|dist.*\.(html|xml|txt|json))$/.test(file))) {
+    const path = join(two.site, name);
+    writeFileSync(path, readFileSync(path, "utf8").replaceAll("example.test", "other.test"));
+  }
+  two.env.SCORECARD_HOME = one.env.SCORECARD_HOME;
+  assert.equal(one.go("run").status, 0);
+  const held = shape(one), [name] = runsOf(one);
+  for (const args of [["run"], ["refresh"], ["replay", "--run", "latest"], ["detail", "--run", name.slice(10, -8)], ["schedule"], ["schedule", "--tick"], ["budget"], ["rebuild"]]) {
+    const refused = two.go(...args);
+    assert.deepEqual([refused.status, refused.stdout], [1, ""], args.join(" "));
+    assert.match(refused.stderr, /the id example belongs to example\.test[^]*Give other\.test an id of its own/);
+  }
+  assert.deepEqual(shape(one), held);
+  assert.equal(JSON.parse(readFileSync(join(one.state, "history.json"), "utf8")).store.address, "example.test");
+  assert.match(certify("explain", "--bundle", one.state).stdout, /stored runs of example\.test/);
+  rmSync(join(one.state, "history.json"));
+  const rebuilt = two.go("rebuild");
+  assert.equal(rebuilt.status, 1);
+  assert.match(rebuilt.stderr, /belongs to example\.test/);
+  assert.equal(one.go("rebuild").status, 0);
+  two.set((config) => { config.origins.push("https://www.example.test"); });
+  assert.equal(two.go("run").status, 0);
+});
+
 test("a run whose history was never written is taken in before the next one", () => {
   const s = site([HOME, { ...A, description: "short" }, B]), path = join(s.state, "history.json");
   s.go("run");

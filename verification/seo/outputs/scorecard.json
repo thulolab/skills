@@ -166,6 +166,7 @@
       "properties": [
         {"promise": "what was removed follows the limit, and never the newest run or one the history needs", "class": "CERTIFIED"},
         {"promise": "a run never starts from a missing or edited history while runs are stored", "class": "CERTIFIED"},
+        {"promise": "the runs belong to one site's address, and another site with the same id is refused", "class": "TESTED"},
         {"promise": "replay gives the stored report", "class": "TESTED"}
       ],
       "trusted": ["the file system"],

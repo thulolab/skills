@@ -76,6 +76,7 @@ def main():
         folder = load_json(Path(args.folder).read_bytes(), list)
         need(history.get("store"), "the history was written by an older version. Run: certify.mjs migrate --site <folder>")
         need(history["store"]["site"] == args.site and history["store"]["latest"] == args.name, "the history belongs to another site or latest run")
+        need(isinstance(history["store"].get("address"), str) and history["store"]["address"], "the history does not say which address its runs are of")
         claim = board(history, folder)
     except (Malformed, *UNREADABLE) as error:
         return answer("malformed", message=str(error))

@@ -16,7 +16,7 @@ import { analyzeSearch, inspectionList } from "./search.mjs";
 import { currentHistory } from "./rebuild.mjs";
 import { certifiedStatement } from "./spending.mjs";
 import { collectSearch, inspectUrls } from "./search-collect.mjs";
-import { advance, HELD, latestRun, loadRun, lock, newRunId, priorFor, readHistory, retain, saveRun, stateFor, writeHistory } from "./store.mjs";
+import { advance, HELD, latestRun, loadRun, lock, newRunId, priorFor, readHistory, retain, saveRun, stateOf, writeHistory } from "./store.mjs";
 import { digest, InvalidData, isDate, pacificDate, readJson, readJsonOr, stable, UsageError, writeJson, writeWhole } from "./util.mjs";
 
 
@@ -60,7 +60,7 @@ export function exitCode(report, config, strict) {
 }
 
 export async function runScorecard(o, say) {
-  const { config } = loadConfig(o.site, o.config), state = stateFor(config.site);
+  const { config } = loadConfig(o.site, o.config), state = stateOf(config);
   const held = lock(state);
   if (!held.ok) return { code: 1, error: HELD(held.holder) + ". Try again when it ends." };
   try { return await underLock(o, config, state, say); } finally { held.release(); }
@@ -69,7 +69,7 @@ export async function runScorecard(o, say) {
 async function underLock(o, config, state, say, failed = false) {
   const now = new Date().toISOString(), run = newRunId(now, [config.site, process.pid, process.hrtime.bigint().toString()]);
   const inventories = deployments(config, o.site);
-  const history = currentHistory(state, say);
+  const history = currentHistory(config, say);
   const sources = await gather({ config, site: o.site, now, run, offline: o.offline, say, history });
   const snapshot = JSON.parse(stable({ schema: SCHEMA, policy: POLICY, run, site: config.site, clock: new Date().toISOString(), config, sources, deployments: inventories, prior: priorFor(state, history, sources) }));
   const report = analyze(snapshot), sealed = { ...snapshot, reportDigest: digest(report) };
@@ -95,11 +95,11 @@ function openAudit(config, site, now) {
 }
 
 export async function refreshScorecard(o, say) {
-  const { config } = loadConfig(o.site, o.config), state = stateFor(config.site);
+  const { config } = loadConfig(o.site, o.config), state = stateOf(config);
   const held = lock(state);
   if (!held.ok) return { code: 1, error: HELD(held.holder) + ". Try again when it ends." };
   try {
-    readHistory(state);
+    readHistory(stateOf(config));
     const notes = [];
     let failed = false;
     if (config.answers) {
@@ -135,7 +135,7 @@ export async function refreshScorecard(o, say) {
 
 function stored(o) {
   if (!o.run) throw new UsageError("name a run with --run. The last line of every report shows its id");
-  const { config } = loadConfig(o.site, o.config), state = stateFor(config.site), snapshot = o.run === "latest" ? latestRun(state) : loadRun(state, o.run);
+  const { config } = loadConfig(o.site, o.config), state = stateOf(config), snapshot = o.run === "latest" ? latestRun(state) : loadRun(state, o.run);
   const { reportDigest, ...inputs } = snapshot, report = analyze(inputs);
   if (digest(report) !== reportDigest) throw new InvalidData(`run ${snapshot.run} does not give the same report with this version of the skill. Use the version that made it, or start a new run`);
   checkReport(snapshot, report);
@@ -154,7 +154,7 @@ function soundHistory(state) {
 }
 
 export async function scheduleScorecard(o, script, say) {
-  const { config, path } = loadConfig(o.site, o.config), state = stateFor(config.site), now = new Date().toISOString();
+  const { config, path } = loadConfig(o.site, o.config), state = stateOf(config), now = new Date().toISOString();
   const sound = soundHistory(state), history = sound.history ?? readHistory(state), shown = sound.text ? [sound.text] : [], code = sound.ok ? 0 : 1;
   const links = Object.values(history.links ?? {}).map((p) => p.observedAt).sort().at(-1) ?? null;
   const jobs = due(history.jobs, now, links), plan = jobs.map((j) => `${j.due ? "due now " : "not due "} ${j.id.padEnd(16)} every ${j.every} days, last ${j.last ?? "never"}: ${j.what}`);

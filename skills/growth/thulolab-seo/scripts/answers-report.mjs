@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { lostBuyers, openIn, planFor, readPlan, unansweredIn, waitingIn } from "./answers-plan.mjs";
 import { ownsUrl } from "./scorecard/config.mjs";
 import { MEASURES } from "./scorecard/answers.mjs";
-import { stateFor } from "./scorecard/store.mjs";
+import { stateOf } from "./scorecard/store.mjs";
 import { InvalidData, readJson, UsageError } from "./scorecard/util.mjs";
 
 const SETTINGS = ["surface", "locale", "signedIn", "context", "method"];
@@ -78,7 +78,7 @@ export const answerReport = ({ audit, prompts, labels, config, plan, facts, ledg
 
 const ledgerOf = (audit, config, given) => {
   const paid = Object.entries(audit.engines).filter(([, { method }]) => !BY_HAND.includes(method)).map(([engine]) => engine);
-  const path = given ?? (paid.length ? join(stateFor(config.site), "audits", `${audit.audit}.json`) : null);
+  const path = given ?? (paid.length ? join(stateOf(config), "audits", `${audit.audit}.json`) : null);
   if (path && !existsSync(path)) throw new UsageError(`${paid.join(", ")} was paid for and ${path} is missing. Pass the ledger of this audit with --ledger`);
   return path;
 };

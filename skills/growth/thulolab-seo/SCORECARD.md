@@ -7,7 +7,7 @@ It never gives one score for the whole site, never forecasts rankings or traffic
 ## Set up
 
 1. Install or upgrade the website kit ([thulolab-website](../thulolab-website/SKILL.md#site-scorecard)). It adds the `make` targets, two `.gitignore` lines and `seo/scorecard.config.json`.
-2. Fill the config. `site` is a short id that names the private history folder, so never change it later. A wrong or unknown setting is named and the run stops.
+2. Fill the config. `site` is a short id that names the private history folder, so never change it later and never share it: a second site with the same id is refused. After a move, keep the old address in `origins` after the new one. A wrong or unknown setting is named and the run stops.
 3. Turn a source off by setting it to `null`: `search`, `brand`, `links` or `answers`. List in `required` the ones without which a run has failed. A required source that is missing, invalid or stale fails the run. A partial one fails it only under `STRICT=1`.
 4. Run `make scorecard` from the site root.
 

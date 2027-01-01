@@ -16,6 +16,18 @@ export function stateFor(site, env = process.env) {
   return path;
 }
 
+const hostOf = (origin) => new URL(origin).hostname.replace(/^www\./, "");
+export const addressOf = (config) => hostOf(config.origins[0]);
+export function belongs(state, address, config) {
+  if (!address || config.origins.map(hostOf).includes(address)) return;
+  throw new InvalidData(`the id ${config.site} belongs to ${address}, whose runs are in ${state}. Give ${addressOf(config)} an id of its own: "site" in seo/scorecard.config.json. If ${address} moved to this address, keep the old one in "origins" after the new one`);
+}
+export function stateOf(config, env) {
+  const state = stateFor(config.site, env);
+  belongs(state, heldIn(join(state, "history.json")).held?.store?.address, config);
+  return state;
+}
+
 function heldIn(path) {
   if (!existsSync(path)) return { found: "Absent", why: "is missing" };
   let value;
@@ -86,7 +98,7 @@ export function advance(history, snapshot, report) {
   next.links = report.next.links;
   next.ledger = report.next.ledger;
   if (report.next.index) next.index = report.next.index;
-  next.store = { ...history.store, site: snapshot.site, since: history.store?.since ?? snapshot.clock };
+  next.store = { ...history.store, site: snapshot.site, address: history.store?.address ?? addressOf(snapshot.config), since: history.store?.since ?? snapshot.clock };
   return next;
 }
 

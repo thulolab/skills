@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { budget, counts, dollars, ledgers, liability, live, overrun, toUnits, WINDOW } from "./budget.mjs";
 import { certifySpending } from "./certificate.mjs";
 import { loadConfig } from "./config.mjs";
-import { HELD, lock, stateFor } from "./store.mjs";
+import { HELD, lock, stateOf } from "./store.mjs";
 import { InvalidData, sum, UsageError } from "./util.mjs";
 
 const openAsks = (all) => Object.entries(all).flatMap(([audit, { calls }]) => Object.entries(calls).flatMap(([key, call]) => {
@@ -29,7 +29,7 @@ export function certifiedStatement(config, state) {
 }
 
 export function budgetScorecard(o) {
-  const { config } = loadConfig(o.site, o.config), state = stateFor(config.site), folder = join(state, "audits");
+  const { config } = loadConfig(o.site, o.config), state = stateOf(config), folder = join(state, "audits");
   if (o.settle) {
     const [, audit, key] = o.settle.match(/^([^/]+)\/(.+)$/) ?? [];
     if (!audit || !existsSync(join(folder, `${audit}.json`))) throw new UsageError(`--settle takes an open ask as the budget command prints it, not ${o.settle}`);
