@@ -159,5 +159,19 @@
     "find": " || group.opener == Migration then",
     "replace": " then",
     "caughtBy": "GRP13_AfterAdoptionOnlyAPersonOpensAGroup"
+  },
+  {
+    "id": "new-group-with-a-frozen-size",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "    && (groups[i].frozen != 0 ==> groups[i].opener == Migration)\n",
+    "replace": "",
+    "caughtBy": "GRP12_ANewGroupHasNoFrozenSize"
+  },
+  {
+    "id": "frozen-size-raised-later",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": " && earlier[k].frozen == g.frozen",
+    "replace": "",
+    "caughtBy": "GRP13_EveryGroupHasSomebodyBehindIt"
   }
 ]

@@ -49,6 +49,8 @@ const faults = {
   "a new group that claims the migration": ["group.opener === MIGRATION && !had.length", "false"],
   "an opening written over": ["e.opener !== group.opener || e.day !== group.day", "false"],
   "a frozen size typed by hand": ["g.frozen > (released.get(g.id)?.size ?? 0)", "false"],
+  "a frozen size in a new group": ["group.frozen !== 0 && group.opener !== MIGRATION", "false"],
+  "a frozen size raised later": ["e.frozen !== group.frozen", "false"],
   "one folder in two groups": ["s.path !== t.path && s.key !== t.key", "true"],
   "translations in two groups": ["groupAt(state.groups, one) !== groupAt(state.groups, other)", "false"],
   "two live pages in one place": ["firstUrl.get(e.url) !== i || firstIdentity.get(e.identity) !== i", "false"],

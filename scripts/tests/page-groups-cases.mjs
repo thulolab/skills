@@ -56,8 +56,10 @@ const records = () => {
   const lost = ["missing", "corrupt"].flatMap((kind) => [true, false].map((recording) => make({ kind }, request({ recording }))));
   const kept = product(subsets(urls), subsets(urls), subsets(urls)).map(([published, had, articles]) => make(present({ entries: had.map((u) => entry(ownerOf(u), u)), articles }), request({ published })));
   const frozen = product([-1, 0, 1, 2, 3], subsets(urls), subsets(urls), [1, 2]).map(([n, had, live, limit]) =>
-    make(present({ groups: [group("a", ["/a/"], n), group("b", ["/b/"])], entries: had.map((u) => entry(ownerOf(u), u)) }), request({ pages: live.map((u) => page(u)) }), limit));
-  return [...lost, ...kept, ...frozen];
+    make(present({ groups: [group("a", ["/a/"], n, "migrate"), group("b", ["/b/"])], entries: had.map((u) => entry(ownerOf(u), u)) }), request({ pages: live.map((u) => page(u)) }), limit));
+  const typed = product([0, 1, 2], [0, 1, 2], ["owner", "migrate"], subsets(urls), [true, false]).map(([n, before, opener, had, known]) =>
+    make(present({ groups: [group("a", ["/a/"], n, opener), group("b", ["/b/"])], entries: had.map((u) => entry(ownerOf(u), u)) }), request({ earlier: [group("b", ["/b/"]), ...(known ? [group("a", ["/a/"], before, opener)] : [])] }), 1));
+  return [...lost, ...kept, ...frozen, ...typed];
 };
 
 const openings = () => {

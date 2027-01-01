@@ -22,7 +22,7 @@ export const FAULTS: Record<ApprovalFault, string> = {
   scope: "lists a folder its group does not have",
 };
 
-const OPENINGS: Record<Exclude<OpeningFault, "changed">, string> = {
+const OPENINGS: Record<Exclude<OpeningFault, "sized" | "changed" | "frozen">, string> = {
   unnamed: "is new and nobody is named for it",
   future: "was opened on a day that has not come",
   claimed: "claims to come from the migration, and the earlier record does not have it",
@@ -41,7 +41,9 @@ export function openingHits(groups: Group[], today: number, earlier: Group[] | n
   return groups.flatMap((group): Hit[] => {
     const fault = openingFault(group, today, earlier);
     if (!fault) return [];
+    if (fault === "sized") return [[GROUPS_FILE, "the group " + group.id + " has a frozen size, and only a group from " + MIGRATE + " has one. Set it to 0."]];
     if (fault === "changed") return [[GROUPS_FILE, "changed who opened " + group.id + " or when. Restore it from git."]];
+    if (fault === "frozen") return [[GROUPS_FILE, "changed the frozen size of " + group.id + ". Restore it from git. A larger total needs node scripts/page-groups.ts approve."]];
     const inside = groupAbove(groups, group).map(([folder, above]) => " " + folder + " belongs to the group " + above + " above it until somebody opens it apart.").join("");
     return [[GROUPS_FILE, "the group " + group.id + " " + OPENINGS[fault] + "." + inside + " Take it out of the file, ask the owner, then run " + OPEN + ' --group ' + group.id + " --folder " + group.scopes.map((s) => s.path).join(" --folder ") + ' --by "<owner>".']];
   });
@@ -105,10 +107,7 @@ export function lostRecords(before: { groups: string; ledger: string }, after: {
   const lines = (text: string) => text.split("\n").filter(Boolean);
   const kept = new Set(lines(after.ledger)), old = JSON.parse(before.groups), now = JSON.parse(after.groups);
   const out = lines(before.ledger).filter((line) => !kept.has(line)).map((line) => LEDGER_FILE + " lost " + line.replaceAll("\t", " "));
-  for (const [id, group] of Object.entries<{ scope: string[]; frozen: number }>(old.groups)) {
-    if (!now.groups?.[id]) out.push(GROUPS_FILE + " lost the group " + id);
-    else if (now.groups[id].frozen !== group.frozen) out.push(GROUPS_FILE + " changed the frozen size of " + id);
-  }
+  for (const id of Object.keys(old.groups)) if (!now.groups?.[id]) out.push(GROUPS_FILE + " lost the group " + id);
   old.approvals.forEach((a: unknown, i: number) => { if (JSON.stringify(now.approvals?.[i]) !== JSON.stringify(a)) out.push(GROUPS_FILE + " changed or dropped approval " + (i + 1)); });
   return out;
 }

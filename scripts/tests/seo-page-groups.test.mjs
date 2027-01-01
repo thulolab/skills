@@ -150,7 +150,7 @@ test("a lost, broken or shortened record refuses, and starting again is refused 
   put(made, "seo/page-groups.json", "{");
   refused(groups(made, "check"), /Restore both .* from git/);
   put(made, "seo/page-groups.json", file.replace('"frozen": 0', '"frozen": 500'));
-  refused(groups(made, "check"), /has a frozen size above the pages ever released/);
+  refused(groups(made, "check"), /changed the frozen size of guides/);
   rmSync(join(made, "seo/page-groups.json"));
   refused(groups(made, "check"), /page-groups\.json is missing/);
   rmSync(join(made, "seo/released-pages.txt"));

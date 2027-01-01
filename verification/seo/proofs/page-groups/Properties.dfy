@@ -315,11 +315,22 @@ module GroupProperties {
     assert |after - before| == 0;
   }
 
+  lemma GRP12_ANewGroupHasNoFrozenSize(limit: int, s: State, q: Request, g: int)
+    requires limit >= 0 && Acceptable(limit, Present(s), q) && 0 <= g < |s.groups|
+    requires q.earlier.Some? && !HasGroup(q.earlier.value, s.groups[g].id)
+    requires forall i :: 0 <= i < |s.approvals| ==> s.approvals[i].group != s.groups[g].id
+    ensures s.groups[g].frozen == 0 && |Population(After(s, q.pages), s.groups[g].id)| <= limit
+  {
+    assert Holds(GroupsOpened, limit, Present(s), q);
+    assert ItemOk(GroupsOpened, limit, Present(s), q, g);
+    GRP01_NewGroupStopsAtTheLimit(limit, s, q, g);
+  }
+
   lemma GRP13_EveryGroupHasSomebodyBehindIt(limit: int, s: State, q: Request, g: int)
     requires Acceptable(limit, Present(s), q) && 0 <= g < |s.groups|
     ensures s.groups[g].opener != "" && s.groups[g].day <= q.today
     ensures q.earlier.Some? && !HasGroup(q.earlier.value, s.groups[g].id) ==> s.groups[g].opener != Migration
-    ensures q.earlier.Some? ==> forall k :: 0 <= k < |q.earlier.value| && q.earlier.value[k].id == s.groups[g].id ==> q.earlier.value[k].opener == s.groups[g].opener && q.earlier.value[k].day == s.groups[g].day
+    ensures q.earlier.Some? ==> forall k :: 0 <= k < |q.earlier.value| && q.earlier.value[k].id == s.groups[g].id ==> q.earlier.value[k].opener == s.groups[g].opener && q.earlier.value[k].day == s.groups[g].day && q.earlier.value[k].frozen == s.groups[g].frozen
   {
     assert Holds(GroupsOpened, limit, Present(s), q);
     assert ItemOk(GroupsOpened, limit, Present(s), q, g);

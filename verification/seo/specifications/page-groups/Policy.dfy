@@ -42,7 +42,7 @@ module GroupPolicy {
   predicate Kept(g: Group, earlier: seq<Group>)
   {
     (g.opener == Migration ==> HasGroup(earlier, g.id))
-    && forall k :: 0 <= k < |earlier| && earlier[k].id == g.id ==> earlier[k].opener == g.opener && earlier[k].day == g.day
+    && forall k :: 0 <= k < |earlier| && earlier[k].id == g.id ==> earlier[k].opener == g.opener && earlier[k].day == g.day && earlier[k].frozen == g.frozen
   }
 
   predicate OpenedOk(groups: seq<Group>, today: int, earlier: Option<seq<Group>>, i: int)
@@ -50,6 +50,7 @@ module GroupPolicy {
     0 <= i < |groups|
     && groups[i].opener != ""
     && groups[i].day <= today
+    && (groups[i].frozen != 0 ==> groups[i].opener == Migration)
     && (earlier.Some? ==> Kept(groups[i], earlier.value))
   }
 

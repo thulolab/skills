@@ -73,11 +73,11 @@ class default__:
     def Kept(g, earlier):
         def lambda0_(forall_var_0_):
             d_0_k_: int = forall_var_0_
-            return not ((((0) <= (d_0_k_)) and ((d_0_k_) < (len(earlier)))) and ((((earlier)[d_0_k_]).id_) == ((g).id_))) or (((((earlier)[d_0_k_]).opener) == ((g).opener)) and ((((earlier)[d_0_k_]).day) == ((g).day)))
+            return not ((((0) <= (d_0_k_)) and ((d_0_k_) < (len(earlier)))) and ((((earlier)[d_0_k_]).id_) == ((g).id_))) or ((((((earlier)[d_0_k_]).opener) == ((g).opener)) and ((((earlier)[d_0_k_]).day) == ((g).day))) and ((((earlier)[d_0_k_]).frozen) == ((g).frozen)))
         return (not (((g).opener) == (GroupState.default__.Migration)) or (default__.HasGroup(earlier, (g).id_))) and (_dafny.quantifier(_dafny.IntegerRange(0, len(earlier)), True, lambda0_))
     @staticmethod
     def OpenedOk(groups, today, earlier, i):
-        return (((((0) <= (i)) and ((i) < (len(groups)))) and ((((groups)[i]).opener) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))) and ((((groups)[i]).day) <= (today))) and (not ((earlier).is_Some) or (default__.Kept((groups)[i], (earlier).value)))
+        return ((((((0) <= (i)) and ((i) < (len(groups)))) and ((((groups)[i]).opener) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))) and ((((groups)[i]).day) <= (today))) and (not ((((groups)[i]).frozen) != (0)) or ((((groups)[i]).opener) == (GroupState.default__.Migration)))) and (not ((earlier).is_Some) or (default__.Kept((groups)[i], (earlier).value)))
     @staticmethod
     def HasPath(scopes, path):
         def lambda0_(exists_var_0_):

@@ -13,7 +13,7 @@ export type Page = { url: string; sources: string[] };
 export type Request = { today: number; published: string[]; pages: Page[]; twins: [one: string, other: string][]; recording: boolean; earlier: Group[] | null };
 export type Rule = "StateReadable" | "GroupsSound" | "GroupsOpened" | "LedgerSound" | "InventoryKept" | "FrozenSound" | "ApprovalsSound" | "PagesGrouped" | "OneLivePage" | "TwinsTogether" | "WithinAuthorized" | "Recorded";
 export type Refusal = { rule: Rule; at: number };
-export type OpeningFault = "unnamed" | "future" | "claimed" | "changed";
+export type OpeningFault = "unnamed" | "future" | "sized" | "claimed" | "changed" | "frozen";
 export type ApprovalFault = "group" | "version" | "owner" | "size" | "previous" | "released" | "future" | "source" | "indexed" | "seen" | "period" | "stale" | "scope";
 
 const covers = (scope: Scope, url: string): boolean => url.startsWith(scope.path) && (scope.deep || !url.slice(scope.path.length, url.length - 1).includes("/"));
@@ -82,10 +82,12 @@ export function approvalFaults(state: State, at: number, today: number, limit = 
 export function openingFault(group: Group, today: number, earlier: Group[] | null): OpeningFault | null {
   if (!group.opener) return "unnamed";
   if (group.day > today) return "future";
+  if (group.frozen !== 0 && group.opener !== MIGRATION) return "sized";
   if (!earlier) return null;
   const had = earlier.filter((e) => e.id === group.id);
   if (group.opener === MIGRATION && !had.length) return "claimed";
-  return had.some((e) => e.opener !== group.opener || e.day !== group.day) ? "changed" : null;
+  if (had.some((e) => e.opener !== group.opener || e.day !== group.day)) return "changed";
+  return had.some((e) => e.frozen !== group.frozen) ? "frozen" : null;
 }
 
 const pathSound = (path: string): boolean => path.startsWith("/") && path.endsWith("/");

@@ -2,7 +2,7 @@
   "owner": "website",
   "specification": {
     "id": "GRP",
-    "version": 2
+    "version": 3
   },
   "policy": "specifications/page-groups/Policy.dfy",
   "support": [
@@ -200,9 +200,10 @@
     },
     {
       "id": "GRP-12",
-      "promise": "A group frozen at adoption gains no page without an approval",
+      "promise": "A frozen size comes only from the adoption, a group opened later has none, and a frozen group gains no page without an approval",
       "lemmas": [
-        "GRP12_FrozenGroupsStayFrozen"
+        "GRP12_FrozenGroupsStayFrozen",
+        "GRP12_ANewGroupHasNoFrozenSize"
       ],
       "mutation": "frozen-size-typed-by-hand"
     },

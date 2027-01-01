@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { add, against, change, commit, everywhere, full, groups, ok, open, read, refused, started, urls, write } from "./page-groups-site.mjs";
+import { add, against, change, commit, everywhere, full, groups, ok, open, put, read, refused, started, urls, write } from "./page-groups-site.mjs";
 
 test("a group typed into the file without a person is refused at every door", () => {
   const made = full();
@@ -47,6 +47,30 @@ test("open writes the folder, the person and the day, and the group starts at te
   commit(made);
   change(made, (file) => { file.groups.cities.openedBy = "somebody else"; });
   everywhere(made, /changed who opened cities/);
+});
+
+test("a frozen size typed into a new group is refused, with its pages typed into the count too", () => {
+  const made = full();
+  commit(made);
+  ok(open(made, "cities", "/cities/"));
+  add(made, urls("/cities/", 0, 500));
+  const typed = urls("/cities/", 0, 500).map((url) => "cities\t" + url + "\n").join("");
+  put(made, "seo/released-pages.txt", read(made, "seo/released-pages.txt") + typed);
+  everywhere(made, /cities: would have 500 pages ever released, translations included, and may have 10/);
+  change(made, (file) => { file.groups.cities.frozen = 500; });
+  everywhere(made, /cities has a frozen size, and only a group from .*migrate has one/);
+  refused(against(made), /cities has a frozen size, and only a group from/);
+});
+
+test("a frozen size from the migration cannot be raised afterwards at any door", () => {
+  const made = full(), frozen = (size) => change(made, (file) => { file.groups.guides.frozen = size; });
+  frozen(500);
+  everywhere(made, /has a frozen size above the pages ever released/);
+  frozen(0);
+  commit(made);
+  frozen(10);
+  everywhere(made, /changed the frozen size of guides/);
+  refused(against(made), /changed the frozen size of guides/);
 });
 
 test("only the migration opens groups without a person, and only where there was no record", () => {
