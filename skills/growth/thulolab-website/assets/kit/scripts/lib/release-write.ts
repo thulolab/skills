@@ -56,7 +56,7 @@ export function recover(root: string): string[] {
 export function writeTogether(root: string, changes: Change[], fault: () => string | null): void {
   const path = join(root, JOURNAL), draft = path + "." + process.pid;
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(draft, JSON.stringify({ pid: process.pid, changes } satisfies Journal));
+  writeFileSync(draft, JSON.stringify({ pid: process.pid, changes: [] } satisfies Journal));
   try {
     linkSync(draft, path);
   } catch (error) {
@@ -66,9 +66,14 @@ export function writeTogether(root: string, changes: Change[], fault: () => stri
     rmSync(draft);
   }
   const written: Change[] = [];
+  const unchanged = ({ file, before }: Change) => {
+    if (readFileSync(join(root, file), "utf8") !== before) throw new Error(file + " changed while the dates were being written.");
+  };
   try {
+    changes.forEach(unchanged);
+    replaceFile(path, JSON.stringify({ pid: process.pid, changes } satisfies Journal));
     for (const change of changes) {
-      if (readFileSync(join(root, change.file), "utf8") !== change.before) throw new Error(change.file + " changed while the dates were being written.");
+      unchanged(change);
       written.push(change);
       replaceFile(join(root, change.file), change.after);
     }

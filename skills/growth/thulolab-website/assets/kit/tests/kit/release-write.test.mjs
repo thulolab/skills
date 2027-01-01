@@ -38,6 +38,17 @@ test("a run killed at any step leaves all old dates or all new ones once it is r
   assert.deepEqual([...endings].sort(), ["finished", "mixed", "whole"]);
 });
 
+test("a run that planned from older text and stopped is put back without touching an article", () => {
+  for (let step = 0; step < 6; step++) {
+    const site = made();
+    names.forEach((name) => writeFileSync(site.at(name), "later " + name));
+    killedAt(step, site);
+    recover(site.root);
+    refuseUnfinished(site.root);
+    assert.deepEqual(site.now(), ["later", "later", "later"]);
+  }
+});
+
 test("a fault found after writing puts every file back", () => {
   const site = made();
   assert.throws(() => writeTogether(site.root, site.changes, () => "wrong dates."), /wrong dates\. Every date is back/);
@@ -64,7 +75,7 @@ test("a second writer, and a recovery while the first may still run, are refused
 
 test("a recovery leaves an article edited since alone, and can be finished later", () => {
   const site = made();
-  for (let step = 4; !(existsSync(site.at(JOURNAL)) && site.now()[0] === "after"); step++) {
+  for (let step = 6; !(existsSync(site.at(JOURNAL)) && site.now()[0] === "after"); step++) {
     names.forEach((name) => writeFileSync(site.at(name), "before " + name));
     if (existsSync(site.at(JOURNAL))) recover(site.root);
     killedAt(step, site);
