@@ -286,9 +286,9 @@ module KeywordChecker {
     ensures v.Rejected? ==> v.rule == LookupCovered
   {
     for k := 0 to |q.quotes|
-      invariant forall j :: 0 <= j < k ==> Quotes.Acceptable(q.quotes[j], q.asOf)
+      invariant forall j :: 0 <= j < k ==> Quotes.Acceptable(q.quotes[j], JudgedOn(q.quotes[j], q.asOf))
     {
-      var one := QuoteChecker.Check(q.quotes[k], q.asOf);
+      var one := QuoteChecker.Check(q.quotes[k], JudgedOn(q.quotes[k], q.asOf));
       if !one.Accepted? {
         return QuoteRejected(k, one);
       }

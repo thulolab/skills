@@ -45,14 +45,14 @@ const august = (root, build) => {
 };
 const sources = {
   experiment: [(folder) => { held(writeTitleTest(folder, { url: PAGE, first: "2026-08-01" }).certifyList()); issued("experiment", folder, DAY); }, "2026-08-28"],
-  quote: [(folder) => { save(join(folder, "quote.json"), quote()); issued("quote", folder, DAY); }, "2026-06-01"],
+  quote: [(folder) => { save(join(folder, "quote.json"), quote()); issued("quote", folder, "2026-07-02"); }, "2026-06-01", "2026-07-07"],
   keywords: [(folder) => { writeKeywords(folder); held(issuer("keywords", folder)()); }, "2026-06-03"],
   brief: [(folder) => { writeBrief(folder); issued("brief", folder, DAY); }, "2026-06-12"],
 };
-for (const [kind, [make, read]] of Object.entries(sources)) test(`issuing the ${kind} certificate again does not make its reading new`, () => {
+for (const [kind, [make, read, day = DAY]] of Object.entries(sources)) test(`issuing the ${kind} certificate again does not make its reading new`, () => {
   const root = temporary(), folder = join(root, kind);
   make(folder);
-  const answer = advise(root, folder, DAY);
+  const answer = advise(root, folder, day);
   assert.equal(answer.status, 1, "the report was accepted");
   assert.match(answer.stderr, /FAIL SEO-RPT-010/);
   assert.equal(factsOf(folder).day, read);

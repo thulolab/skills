@@ -65,8 +65,15 @@
   {
     "id": "yes-from-tomorrow",
     "file": "specifications/quotes/Policy.dfy",
-    "find": "q.price.read <= q.approval.on <= asOf",
-    "replace": "q.price.read <= q.approval.on",
+    "find": "yes.on <= day <= yes.on + 30",
+    "replace": "day <= yes.on + 30",
+    "caughtBy": "QTE04_TheYesCameAfterAFreshPrice"
+  },
+  {
+    "id": "old-yes",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "yes.on <= day <= yes.on + 30",
+    "replace": "yes.on <= day",
     "caughtBy": "QTE04_TheYesCameAfterAFreshPrice"
   },
   {

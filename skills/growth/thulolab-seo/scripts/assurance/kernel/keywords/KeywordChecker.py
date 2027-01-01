@@ -257,7 +257,7 @@ class default__:
         for d_0_k_ in range(0, hi0_):
             d_1_one_: QuoteChecker.Verdict
             out0_: QuoteChecker.Verdict
-            out0_ = QuoteChecker.default__.Check(((q).quotes)[d_0_k_], (q).asOf)
+            out0_ = QuoteChecker.default__.Check(((q).quotes)[d_0_k_], KeywordPolicy.default__.JudgedOn(((q).quotes)[d_0_k_], (q).asOf))
             d_1_one_ = out0_
             if not((d_1_one_).is_Accepted):
                 v = Verdict_QuoteRejected(d_0_k_, d_1_one_)

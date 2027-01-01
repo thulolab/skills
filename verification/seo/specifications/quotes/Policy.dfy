@@ -23,6 +23,11 @@ module QuotePolicy {
     && forall i :: 0 <= i < |asked.targets| ==> asked.targets[i] in wide.targets
   }
 
+  predicate YesCurrent(yes: Approval, day: int)
+  {
+    yes.Approval? && yes.on <= day <= yes.on + 30
+  }
+
   predicate Holds(rule: Rule, q: Quote, asOf: int)
   {
     match rule
@@ -42,7 +47,7 @@ module QuotePolicy {
     case ScopeCovered =>
       q.approval.Approval? ==> Covers(q.approval.scope, q.scope)
     case ApprovalCurrent =>
-      q.approval.Approval? ==> q.price.read <= q.approval.on <= asOf && q.approval.on - q.price.read <= 30
+      q.approval.Approval? ==> q.price.read <= q.approval.on && q.approval.on - q.price.read <= 30 && YesCurrent(q.approval, asOf)
   }
 
   ghost predicate Acceptable(q: Quote, asOf: int)

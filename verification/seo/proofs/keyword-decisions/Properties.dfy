@@ -191,14 +191,21 @@ module KeywordProperties {
     requires Acceptable(q, e) && 0 <= s < |q.sources| && q.sources[s].charged != Some(0)
     ensures q.sources[s].quote.Some? && 0 <= q.sources[s].quote.value < |q.quotes|
     ensures var t := q.quotes[q.sources[s].quote.value];
-      Quotes.Acceptable(t, q.asOf) && t.approval.Approval? && t.approval.on <= q.sources[s].on <= t.approval.on + 30
+      t.approval.Approval? && t.approval.on <= q.asOf && Quotes.Acceptable(t, t.approval.on) && t.approval.on <= q.sources[s].on <= t.approval.on + 30
       && t.scope.country == q.sources[s].market.country && t.scope.language == q.sources[s].market.language
       && (q.sources[s].kind == Rival ==> q.sources[s].site in t.approval.scope.targets)
   {
     assert Holds(LookupCovered, q, e);
     assert LookupHeld(q, q.sources[s]);
     var t := q.quotes[q.sources[s].quote.value];
-    assert Quotes.Holds(Quotes.ScopeCovered, t, q.asOf);
+    assert Quotes.Acceptable(t, JudgedOn(t, q.asOf));
+    assert Quotes.Holds(Quotes.ApprovalCurrent, t, JudgedOn(t, q.asOf)) && Quotes.Holds(Quotes.ScopeCovered, t, JudgedOn(t, q.asOf));
+  }
+
+  lemma KEY09_AYesStaysGoodForTheLookupItPaid(t: Quotes.Quote, asOf: int, later: int)
+    requires t.approval.Approval? && t.approval.on <= asOf <= later
+    ensures JudgedOn(t, asOf) == JudgedOn(t, later) == t.approval.on
+  {
   }
 
   lemma KEY09_AllBillsStayInsideTheYes(q: Request, e: Record, k: int)
@@ -206,7 +213,7 @@ module KeywordProperties {
     ensures q.quotes[k].approval.Approval? && Spent(q, |q.sources|, k) <= q.quotes[k].approval.total
   {
     assert Holds(LookupCovered, q, e) && Holds(LookupWithinYes, q, e);
-    assert Quotes.Holds(Quotes.Approved, q.quotes[k], q.asOf);
+    assert Quotes.Holds(Quotes.Approved, q.quotes[k], JudgedOn(q.quotes[k], q.asOf));
   }
 
   lemma KEY09_AnUnknownBillCountsInFull(q: Request, s: Source, k: int)
@@ -242,7 +249,7 @@ module KeywordProperties {
       var s := q.sources[n - 1];
       assert Holds(LookupCovered, q, e);
       assert LookupHeld(q, s);
-      if s.quote.Some? { CostIsNeverNegative(q.quotes[s.quote.value], q.asOf); }
+      if s.quote.Some? { CostIsNeverNegative(q.quotes[s.quote.value], JudgedOn(q.quotes[s.quote.value], q.asOf)); }
     }
   }
 

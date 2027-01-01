@@ -66,7 +66,7 @@ def refusal(verdict, found, as_of):
         "Approved": "Nobody has approved this quote. Show the owner the scope and the total, and run nothing until they say yes.",
         "TotalCovered": f"The owner approved {dollars(yes.get('total', 0))} in {yes.get('currency')}. The quote costs {dollars(found['total'])} in {price['currency']}.",
         "ScopeCovered": "The owner approved another provider, lookup, market, target or limit than this quote has. Ask again.",
-        "ApprovalCurrent": f"The price was read on {price['readOn']} and approved on {yes.get('on')}. The yes must follow the reading by at most 30 days and may not come after {as_of}.",
+        "ApprovalCurrent": f"The price was read on {price['readOn']} and approved on {yes.get('on')}. The yes must follow the reading by at most 30 days, may not come after {as_of}, and is good for 30 days. Read the price again and ask again.",
     }[rule]
 
 

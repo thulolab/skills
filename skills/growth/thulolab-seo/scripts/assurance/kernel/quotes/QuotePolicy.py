@@ -18,6 +18,9 @@ class default__:
             return not (((0) <= (d_0_i_)) and ((d_0_i_) < (len((asked).targets)))) or ((((asked).targets)[d_0_i_]) in ((wide).targets))
         return ((((((((wide).provider) == ((asked).provider)) and (((wide).lookup) == ((asked).lookup))) and (((wide).country) == ((asked).country))) and (((wide).language) == ((asked).language))) and (((asked).requests) <= ((wide).requests))) and (((asked).rows) <= ((wide).rows))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((asked).targets)), True, lambda0_))
     @staticmethod
+    def YesCurrent(yes, day):
+        return ((yes).is_Approval) and ((((yes).on) <= (day)) and ((day) <= (((yes).on) + (30))))
+    @staticmethod
     def Holds(rule, q, asOf):
         source0_ = rule
         if True:
@@ -45,7 +48,7 @@ class default__:
             if source0_.is_ScopeCovered:
                 return not (((q).approval).is_Approval) or (default__.Covers(((q).approval).scope, (q).scope))
         if True:
-            return not (((q).approval).is_Approval) or ((((((q).price).read) <= (((q).approval).on)) and ((((q).approval).on) <= (asOf))) and (((((q).approval).on) - (((q).price).read)) <= (30)))
+            return not (((q).approval).is_Approval) or ((((((q).price).read) <= (((q).approval).on)) and (((((q).approval).on) - (((q).price).read)) <= (30))) and (default__.YesCurrent((q).approval, asOf)))
 class Scope:
     @classmethod
     def default(cls, ):

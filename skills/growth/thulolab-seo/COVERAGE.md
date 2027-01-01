@@ -115,7 +115,7 @@ Show the owner the scope and the total. After their yes, `approval` holds `by`, 
 node "$SKILL/scripts/certify.mjs" issue --kind quote --bundle "$QUOTE" --site example.com --run 2027-01
 ```
 
-A nonzero exit means do not run the lookup. Afterwards copy the quote into `quotes` with an `id`, and give the source that id and the real bill in `charged`. Write `null` when nobody knows the bill: it then counts in full. A source that cost nothing has `"quote": null, "charged": 0`. One yes pays once: quotes with the same `approval` share it, whatever their `id` and however the name is spelled in capitals. A bill above the yes is refused. Write the real amount, stop, and tell the owner.
+Issue it on the day of the lookup. A yes is good for 30 days, and after that the price is read and the owner asked again. A nonzero exit means do not run the lookup. Afterwards copy the quote into `quotes` with an `id`, and give the source that id and the real bill in `charged`. Write `null` when nobody knows the bill: it then counts in full. A source that cost nothing has `"quote": null, "charged": 0`. One yes pays once: quotes with the same `approval` share it, whatever their `id` and however the name is spelled in capitals. A bill above the yes is refused. Write the real amount, stop, and tell the owner.
 
 ## Certify the record
 

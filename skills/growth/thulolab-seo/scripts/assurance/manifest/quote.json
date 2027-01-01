@@ -3,25 +3,25 @@
   "kind": "seo.quote",
   "specification": {
     "id": "SEO-QTE",
-    "version": 1,
-    "digest": "78222f07daf042f9a0bf059e033a4af5816079fe431f1e75837a130ee304b545"
+    "version": 2,
+    "digest": "99917da43615e22d260e6a0c43439e7a135a9c389116c5e4926288464ef30fa0"
   },
-  "policyDigest": "614b67638faeb2360a78bec750a9a407dd5f5acbe76614ace14f53e431dd6801",
+  "policyDigest": "1d6afdea8d4524b07fd676adbfdaa4ddc9ab630177923d25e9525e9040010d10",
   "checker": {
-    "version": "1.0.0",
-    "digest": "760de08c8ca3637f855d477be36a713763a8bb057748057e957388decde82117",
+    "version": "1.1.0",
+    "digest": "32b16d173cc608772f361393524a7b82be63fe4a9ae7022b92b756ea54cae6c9",
     "files": {
-      "assurance/bundles.mjs": "30a75f9a41c6ab969388d556ccc2b234e870c9294beae929cb5f64d4ac362437",
+      "assurance/bundles.mjs": "842720b80ed5735c70aadafded899c37c03da751db383c3624a097ccaa087289",
       "assurance/kernel/quotes/QuoteChecker.py": "a0b65c236e2fa47d0bb1a10c660dc9f71ec5ef178197ab5d970d18bc29862736",
-      "assurance/kernel/quotes/QuotePolicy.py": "92f4ef1643aa4d59ffa0a2c3ea1810d5d7ee57f3aa0f169e7d3e49a5c7d9b5d1",
+      "assurance/kernel/quotes/QuotePolicy.py": "5337f00c38a521789feb192a873742651ec0400268ed3620bc99a3362c1eb314",
       "assurance/kernel/quotes/module_.py": "ae27f06ddfb4866ea60613e4d9dd9c202dddeaa2797feda56f8f7d8e8e7a8516",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "6eed3f3f25defdc88b6460f25590f4c23d220b7aae2bfa2f6825049528ab8229",
+      "assurance/kinds.mjs": "d87e6af3881e6d7cdd5b7f545c5a43bec533bc7d658653e715fa3b85b771459e",
       "assurance/phrases.py": "3dd961a71bf9534e3246208d5f503dec13cde6607a18fb92085c3366f5029029",
-      "assurance/quotes.py": "ba15a78823bf877ab01aa599c53a18c23c20e6348c4252a1962932384267fe5b",
+      "assurance/quotes.py": "e4342c53bf6f84f86d08b03570c4b9329650dc703594b0a8e19b31a1df676cd4",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
-      "certify.mjs": "120d377854778e83a609769cf8809b9a012c4e6a5063519742687ef9c22a83ce"
+      "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
     }
   },
   "properties": [

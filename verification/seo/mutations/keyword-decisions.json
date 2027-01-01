@@ -240,9 +240,16 @@
   {
     "id": "lookup-before-the-yes",
     "file": "specifications/keyword-decisions/Policy.dfy",
-    "find": "t.approval.on <= s.on <= t.approval.on + 30",
-    "replace": "s.on <= t.approval.on + 30",
+    "find": "Quotes.YesCurrent(t.approval, s.on)",
+    "replace": "t.approval.Approval? && s.on <= t.approval.on + 30",
     "caughtBy": "KEY09_APaidLookupHadAYes"
+  },
+  {
+    "id": "used-yes-expires",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "t.approval.on < asOf then t.approval.on else asOf",
+    "replace": "false then t.approval.on else asOf",
+    "caughtBy": "KEY09_AYesStaysGoodForTheLookupItPaid"
   },
   {
     "id": "another-rival",
@@ -366,7 +373,7 @@
   {
     "id": "unsound-quote-in-the-record",
     "file": "specifications/keyword-decisions/Policy.dfy",
-    "find": "(forall k :: 0 <= k < |q.quotes| ==> Quotes.Acceptable(q.quotes[k], q.asOf))\n      && ",
+    "find": "(forall k :: 0 <= k < |q.quotes| ==> Quotes.Acceptable(q.quotes[k], JudgedOn(q.quotes[k], q.asOf)))\n      && ",
     "replace": "",
     "caughtBy": "KEY09_APaidLookupHadAYes"
   }

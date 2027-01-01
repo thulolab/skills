@@ -120,6 +120,11 @@ module KeywordPolicy {
     && forall i :: 0 <= i < j ==> Distinct(e.groups[i], e.groups[j])
   }
 
+  function JudgedOn(t: Quotes.Quote, asOf: int): int
+  {
+    if t.approval.Approval? && t.approval.on < asOf then t.approval.on else asOf
+  }
+
   predicate LookupHeld(q: Request, s: Source)
   {
     match s.quote
@@ -127,7 +132,7 @@ module KeywordPolicy {
     case Some(k) =>
       0 <= k < |q.quotes| && (s.charged.Some? ==> s.charged.value >= 0)
       && var t := q.quotes[k];
-      t.approval.Approval? && t.approval.on <= s.on <= t.approval.on + 30
+      Quotes.YesCurrent(t.approval, s.on)
       && t.scope.country == s.market.country && t.scope.language == s.market.language
       && s.rows <= t.scope.requests * t.scope.rows
       && (s.kind == Rival ==> s.site in t.scope.targets)
@@ -193,7 +198,7 @@ module KeywordPolicy {
     case ReasonGiven =>
       forall g :: 0 <= g < |e.groups| ==> e.groups[g].need != "" && e.groups[g].reason != ""
     case LookupCovered =>
-      (forall k :: 0 <= k < |q.quotes| ==> Quotes.Acceptable(q.quotes[k], q.asOf))
+      (forall k :: 0 <= k < |q.quotes| ==> Quotes.Acceptable(q.quotes[k], JudgedOn(q.quotes[k], q.asOf)))
       && forall i :: 0 <= i < |q.sources| ==> LookupHeld(q, q.sources[i])
     case LookupWithinYes =>
       forall k :: 0 <= k < |q.quotes| && q.quotes[k].approval.Approval? ==> Spent(q, |q.sources|, k) <= q.quotes[k].approval.total

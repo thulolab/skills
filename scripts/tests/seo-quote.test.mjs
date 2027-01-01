@@ -34,6 +34,7 @@ const faults = {
   "a second request was added after the yes": ["003", (q) => { q.calls = 2; q.total = q.approval.total = 264000; }],
   "the price was 31 days old at the yes": ["004", (q) => { q.price.readOn = "2026-05-02"; }],
   "the yes came before the price": ["004", (q) => { q.approval.on = "2026-05-31"; }],
+  "the yes is 31 days old": ["004", (q) => { q.price.readOn = "2026-05-14"; q.approval.on = "2026-05-15"; }],
   "the yes is dated after today": ["004", (q) => { q.approval.on = "2026-06-16"; }],
   "no limit on rows": ["005", (q) => { q.rows = 0; q.total = 12000; }],
   "no target": ["005", (q) => { q.targets = []; }],
@@ -41,6 +42,8 @@ const faults = {
 };
 
 for (const [name, [property, edit]] of Object.entries(faults)) test(`a quote is refused when ${name}`, () => decide(quote(edit), 1, new RegExp(`FAIL SEO-QTE-${property}\n`)));
+
+test("a yes is good for 30 days", () => decide(quote((q) => { q.price.readOn = "2026-05-14"; q.approval.on = "2026-05-16"; }), 0));
 
 test("a smaller lookup than the owner approved is accepted", () => decide(quote((q) => { q.rows = 100; q.total = 24000; }), 0));
 

@@ -3,9 +3,9 @@
   "owner": "seo",
   "specification": {
     "id": "SEO-KEY",
-    "version": 3
+    "version": 4
   },
-  "checkerVersion": "1.2.0",
+  "checkerVersion": "1.3.0",
   "policy": "specifications/keyword-decisions/Policy.dfy",
   "support": [
     "specifications/keyword-decisions/Evidence.dfy",
@@ -141,6 +141,7 @@
       "promise": "A lookup that cost money had an approved quote first, and all bills on one yes stay inside it. A yes is known by what it says, so a copy under another id is the same yes",
       "lemmas": [
         "KEY09_APaidLookupHadAYes",
+        "KEY09_AYesStaysGoodForTheLookupItPaid",
         "KEY09_AllBillsStayInsideTheYes",
         "KEY09_AnUnknownBillCountsInFull",
         "KEY09_ACopiedYesPaysOnce",

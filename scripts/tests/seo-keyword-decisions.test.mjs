@@ -106,6 +106,13 @@ test("two lookups on one yes pass while both bills fit it, and a second yes of a
   for (const sources of [shared, apart]) withRecord(({ issue }) => assert.equal(issue().status, 0, issue().stderr), { sources });
 });
 
+test("a yes pays for a lookup of its 30 days, whenever the record is certified", () => {
+  const agreed = (on, lookup) => { const e = evidence(); e.quotes[0].price.readOn = e.quotes[0].approval.on = on; sourceOf(e, "rival").on = lookup; return e; };
+  withRecord(({ issue }) => assert.equal(issue().status, 0, issue().stderr), { sources: agreed("2026-05-04", "2026-06-03") });
+  withRecord(({ issue }) => refused(issue(), 1, /FAIL SEO-KEY-009\nSource rival/), { sources: agreed("2026-05-03", "2026-06-03") });
+  withRecord(({ issue }) => refused(issue(), 1, /FAIL SEO-KEY-009\nThe quote q1 breaks SEO-QTE-004/), { sources: agreed("2026-06-16", "2026-06-03") });
+});
+
 test("a results page searched with the question or the phrase counts in any case, accent and punctuation, and an empty search is unreadable", () => {
   const sources = evidence();
   sources.results[0].query = "WHICH app plans meals, for free";

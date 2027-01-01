@@ -52,7 +52,7 @@ module QuoteProperties {
 
   lemma QTE04_TheYesCameAfterAFreshPrice(q: Quote, asOf: int)
     requires Acceptable(q, asOf)
-    ensures q.approval.Approval? && q.price.read <= q.approval.on <= asOf && q.approval.on <= q.price.read + 30
+    ensures q.approval.Approval? && q.price.read <= q.approval.on <= asOf <= q.approval.on + 30 && q.approval.on <= q.price.read + 30
   {
     assert Holds(Approved, q, asOf) && Holds(ApprovalCurrent, q, asOf);
   }
@@ -70,12 +70,12 @@ module QuoteProperties {
     assert s.requests * s.rows * p.perRow >= p.perRow;
   }
 
-  lemma QTE06_AnExactYesIsAccepted(s: Scope, p: Price, person: string, asOf: int)
+  lemma QTE06_AnExactYesIsAccepted(s: Scope, p: Price, person: string, on: int, asOf: int)
     requires s.provider != "" && s.lookup != "" && s.country != "" && s.language != "" && s.targets != [] && "" !in s.targets
     requires s.requests >= 1 && s.rows >= 1 && person != ""
     requires p.currency == "USD" && p.perRequest >= 0 && p.perRow >= 0 && p.perRequest + p.perRow > 0
-    requires p.read <= asOf <= p.read + 30
-    ensures Acceptable(Quote(s, p, Cost(s.requests, s.rows, p), Approval(person, asOf, "USD", Cost(s.requests, s.rows, p), s)), asOf)
+    requires p.read <= on <= p.read + 30 && on <= asOf <= on + 30
+    ensures Acceptable(Quote(s, p, Cost(s.requests, s.rows, p), Approval(person, on, "USD", Cost(s.requests, s.rows, p), s)), asOf)
   {
   }
 }
