@@ -51,7 +51,7 @@
         "answerReport",
         "spentIn"
       ],
-      "confirmed": "ea79f8921ea440ae08ae8fb5292b662bc7087e85917c40f1b22f36a637f1f899"
+      "confirmed": "fd36d581ff7e58854b9c03bc1f673215a227b27401ff8bd873e210dc2dc72e2f"
     },
     {
       "file": "skills/growth/thulolab-seo/scripts/answers-plan.mjs",
@@ -62,14 +62,15 @@
         "openIn",
         "waitingIn"
       ],
-      "confirmed": "8a49f9d70938459795b38bcecbfc90f2cbe78027ac96ada2d62f56427712b918"
+      "confirmed": "e3e2dd255df4282a63e5d4d2956ad1f8fc5269270ace42d650f06619f959058f"
     },
     {
       "file": "skills/growth/thulolab-seo/scripts/scorecard/answers-read.mjs",
       "symbols": [
         "review",
         "fixesOf"
-      ]
+      ],
+      "confirmed": "d10079d2a64c28752092619bad265fe3323690d927c853ae86acf3cb616746a0"
     }
   ],
   "mutations": "mutations/answer-audit.json",
@@ -223,5 +224,12 @@
       "mutation": "loss-in-a-repeat-left-out"
     }
   ],
-  "syncCommit": "3dc8227"
+  "syncCommit": "32a5d9e2dd1404076a2bd6a75cd49202fbfef8c6",
+  "sourceDigest": "45d722c632554b69f43eb57f93cc81e64dd2a303b5101224a4e540f5a2a24257",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record the report names unanswered prompts, open buyer prompts, the number of claims and the days still ahead, and it refuses a fix whose day passed without a new answer. Those rules, the counts, the comparison with an earlier audit and the spending were read against the producer and agree. The lemmas were weaker than their promises for the no and unknown counts, a disputed name, two asks for one answer and the day of an answer, and each now says the whole promise, with a broken variant. One day ahead stays allowed, because moments are in UTC, and the promise says so. No rule was weakened."
+  }
 }
