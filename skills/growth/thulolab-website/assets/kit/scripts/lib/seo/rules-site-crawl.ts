@@ -1,6 +1,5 @@
 import { existsSync, statSync } from "node:fs";
 import { resolve } from "node:path";
-import { diskPath } from "./assets.ts";
 import { pathLang, SITE, type SiteCtx } from "./context.ts";
 import { type Hit, type SiteRule } from "./rules-site.ts";
 import { read } from "./rules-site-helpers.ts";
@@ -88,7 +87,7 @@ export const CRAWL_RULES: SiteRule[] = [
         if (statSync(p).size > 50 * 1024 * 1024) out.push(["/" + f, "is over 50 MB."]);
         const entries = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
         if (entries.length > 50000) out.push(["/" + f, `${entries.length} URLs, the limit is 50,000.`]);
-        const langOfFile = /^sitemap-([a-z]{2})(-pdf)?\.xml$/.exec(f)?.[1];
+        const langOfFile = /^sitemap-([a-z]{2})\.xml$/.exec(f)?.[1];
         for (const e of entries) {
           const loc = /<loc>([^<]+)<\/loc>/.exec(e)?.[1] ?? "";
           const mod = /<lastmod>([^<]+)<\/lastmod>/.exec(e)?.[1];
@@ -104,7 +103,7 @@ export const CRAWL_RULES: SiteRule[] = [
           const doc = c.docs.get(path);
           const modified = doc?.metaContent("property", "article:modified_time");
           if (mod && modified && mod.slice(0, 10) < modified.slice(0, 10)) out.push(["/" + f, `${loc} lastmod ${mod} is older than the article's modified date ${modified}.`]);
-          if (path.endsWith(".pdf") ? !existsSync(diskPath(c.root, path)) : !c.indexable.has(path)) out.push(["/" + f, `${loc} is not an indexable page or an existing PDF.`]);
+          if (!c.indexable.has(path)) out.push(["/" + f, `${loc} is not an indexable page.`]);
         }
       }
       return out;

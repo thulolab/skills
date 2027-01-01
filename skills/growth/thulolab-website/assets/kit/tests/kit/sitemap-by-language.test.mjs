@@ -17,15 +17,15 @@ const write = (root, state, day, env = {}) => withConfig(LAYOUT,
   'import { writeSitemapsByLanguage } from "./integrations/sitemap-by-language.ts"; process.stdout.write(JSON.stringify(await writeSitemapsByLanguage(' + JSON.stringify(root) + ")));",
   { SITE_TODAY: day, SITE_STATE_FILE: state, CI: "", WORKERS_CI: "", ...env });
 
-test("each language and its PDFs get a sitemap, named by one index, and a noindex page is in none", () => {
+test("each language gets a sitemap, named by one index, and a noindex page and a PDF are in none", () => {
   const root = build(), state = join(root, "../" + root.split("/").pop() + "-state.json");
-  assert.equal(write(root, state, "2026-12-01").urls, 3);
+  assert.equal(write(root, state, "2026-12-01").urls, 2);
   const read = (name) => readFileSync(join(root, name), "utf8");
-  assert.deepEqual([...read("sitemap.xml").matchAll(/<loc>([^<]+)/g)].map((m) => m[1]), ["sitemap-en.xml", "sitemap-en-pdf.xml", "sitemap-es.xml"].map((n) => "https://example.test/" + n));
+  assert.deepEqual([...read("sitemap.xml").matchAll(/<loc>([^<]+)/g)].map((m) => m[1]), ["sitemap-en.xml", "sitemap-es.xml"].map((n) => "https://example.test/" + n));
   assert.match(read("sitemap-en.xml"), /hreflang="es" href="https:\/\/example\.test\/es\/"/);
   assert.match(read("sitemap-en.xml"), /<image:loc>https:\/\/example\.test\/a\.webp/);
-  assert.doesNotMatch(read("sitemap-en.xml"), /b\.svg|hidden/);
-  assert.match(read("sitemap-en-pdf.xml"), /card\.pdf/);
+  assert.doesNotMatch(read("sitemap-en.xml"), /b\.svg|hidden|card\.pdf/);
+  assert.equal(existsSync(join(root, "sitemap-en-pdf.xml")), false);
   assert.equal(existsSync(join(root, "sitemap-fr.xml")), false);
 });
 

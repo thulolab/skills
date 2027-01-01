@@ -80,7 +80,6 @@ export async function writeSitemapsByLanguage(root: string, { ci = Boolean(proce
     const same = known?.hash === hash && Boolean(known.lastmod);
     if (ci && !same) warnings.push(url);
     fresh[url] = { hash, lastmod: same ? known.lastmod : today };
-    add(languageOf(url) + "-pdf", "  <url>\n    <loc>" + ORIGIN + url + "</loc>\n    <lastmod>" + fresh[url].lastmod + "</lastmod>\n  </url>");
   }
   if (warnings.length > UNKNOWN_LIMIT) {
     throw new Error(warnings.length + " pages are not in tools/data/sitemap-lastmod.json (limit " + UNKNOWN_LIMIT + "), for example "
@@ -89,7 +88,7 @@ export async function writeSitemapsByLanguage(root: string, { ci = Boolean(proce
   for (const old of readdirSync(root)) if (/^sitemap-.*\.xml$/.test(old)) unlinkSync(join(root, old));
   const index: string[] = [];
   let urls = 0;
-  for (const group of Object.keys(CONFIG.languages).flatMap((lang) => [lang, lang + "-pdf"])) {
+  for (const group of Object.keys(CONFIG.languages)) {
     const entries = groups.get(group);
     if (!entries) continue;
     const name = "sitemap-" + group + ".xml";

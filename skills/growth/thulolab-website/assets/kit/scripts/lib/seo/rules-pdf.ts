@@ -25,7 +25,7 @@ const pdfEach = (c: SiteCtx, kind: "files" | "metadata" | "lang"): Promise<Hit[]
       if (/[A-Z\s_]|[^\x00-\x7f]/.test(name)) out.push([url, "file name has capitals, spaces, underscores or non-ASCII letters."]);
       const size = statSync(f).size;
       if (size > 5_000_000) out.push([url, `${(size / 1e6).toFixed(1)} MB, the ceiling is 5 MB.`]);
-      if (!linked.has(url)) out.push([url, "no page links to this PDF (it is only in the sitemap)."]);
+      if (!linked.has(url)) out.push([url, "no page links to this PDF."]);
       continue;
     }
     try {

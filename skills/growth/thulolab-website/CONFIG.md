@@ -80,7 +80,7 @@ Environment variables, each `<envPrefix>_<NAME>`: `TODAY` (pin the release clock
 | `schema.imageCuts` | share image cuts each article lists; empty for one image |
 | `schema.dateTimes` | true when the site writes times as well as days |
 | `schema.repeatedMeta` | meta tags that may appear twice, such as a light and dark `theme-color` |
-| `sitemap.layout` | `"single"` for one `sitemap.xml`, `"by-language"` for an index with one file per language, images and PDFs |
+| `sitemap.layout` | `"single"` for one `sitemap.xml`, `"by-language"` for an index with one file per language, with images. A PDF is in neither, because its canonical is the page that offers it |
 | `sitemap.skipImages` | endings of images left out of the sitemap |
 | `style.plugins`, `style.variants`, `style.classes` | Tailwind plugins, custom variants and class names `global.css` may define |
 | `style.mailFiles` | mail templates, which may style inline |

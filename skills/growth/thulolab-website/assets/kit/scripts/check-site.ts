@@ -207,13 +207,7 @@ function main(): number {
 
   const indexableUrls = new Set(pages.filter(([, d]) => indexable(d)).map(([u]) => u));
   for (const loc of sitemap.locs) {
-    if (loc.endsWith(".pdf") ? !existsSync(join(root, decodeURIComponent(loc))) : !indexableUrls.has(loc)) problems.push("sitemap lists " + loc + ", which is not an indexable built page.");
-  }
-  if (CONFIG.sitemap.layout === "by-language") {
-    for (const file of filesUnder(root, [".pdf"])) {
-      const url = "/" + relative(root, file).split(sep).join("/");
-      if (!sitemap.locs.has(url)) problems.push(url + ": PDF missing from the sitemap.");
-    }
+    if (!indexableUrls.has(loc)) problems.push("sitemap lists " + loc + ", which is not an indexable built page.");
   }
   for (const url of indexableUrls) {
     if (!sitemap.locs.has(url)) problems.push(url + ": indexable but missing from sitemap.xml");

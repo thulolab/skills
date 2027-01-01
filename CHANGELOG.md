@@ -4,6 +4,8 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
+- **thulolab-website**: no PDF goes in a sitemap. With `sitemap.layout` `by-language` the kit listed every PDF, while each PDF names the page that offers it as its canonical, so a crawl of one site counted 1,540 sitemap errors. `site.sitemap` and `check-site` now refuse a PDF there. A site that upgrades rebuilds and loses its `sitemap-<lang>-pdf.xml` files.
+
 - **thulolab-seo**: `replay --run latest` shows the run stored last, and the retention limit removes the oldest first. Run names now carry milliseconds. Before, two runs in the same second were ordered by chance. Runs stored under the older name still load.
 
 - **thulolab-seo**: COVERAGE.md says how to find what rivals rank for and this site does not: up to three rivals from our own results pages, the lookup priced and agreed before it is bought, phrases grouped by question, and each reason marked seen or guess. In four trial answers, both with the section named a price and neither without it did. AEO.md no longer lists `llms.txt` as a fix for a lost answer, because Google Search does not use it.

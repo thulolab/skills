@@ -42,17 +42,18 @@ test("site.robots fails a site closed to crawlers, with no sitemap line, and a D
   assert.match(await run("site.robots", hides), /blocks the indexable page \/guides\//);
 });
 
-test("site.sitemap fails a URL on another host, a missing lastmod, a future date and a page that is not indexable", async () => {
+test("site.sitemap fails a URL on another host, a missing lastmod, a future date, a page that is not indexable and a PDF", async () => {
   const entry = (loc, mod) => "<url><loc>" + loc + "</loc>" + (mod ? "<lastmod>" + mod + "</lastmod>" : "") + "</url>";
   const pages = { "/": page("Home"), "/old/": page("Old", '<meta name="robots" content="noindex">') };
   const good = site({ "sitemap.xml": URLSET(entry("https://example.test/", "2026-12-01")) }, pages);
   assert.equal(await run("site.sitemap", good), "");
-  const bad = site({ "sitemap.xml": URLSET(entry("https://example.com/", "2026-12-01") + entry("https://example.test/", "") + entry("https://example.test/old/", "2999-01-01") + entry("https://example.test/?a=1", "2026-12-01")) }, pages);
+  const bad = site({ "card.pdf": "pdf", "sitemap.xml": URLSET(entry("https://example.com/", "2026-12-01") + entry("https://example.test/", "") + entry("https://example.test/old/", "2999-01-01") + entry("https://example.test/?a=1", "2026-12-01") + entry("https://example.test/card.pdf", "2026-12-01")) }, pages);
   const out = await run("site.sitemap", bad);
   assert.match(out, /is not an absolute https URL on https:\/\/example.test/);
   assert.match(out, /has no <lastmod>/);
   assert.match(out, /lastmod 2999-01-01 is in the future/);
-  assert.match(out, /is not an indexable page or an existing PDF/);
+  assert.match(out, /\/old\/ is not an indexable page/);
+  assert.match(out, /card\.pdf is not an indexable page/);
   assert.match(out, /has a query, fragment or space/);
   assert.match(await run("site.sitemap", site({}, {})), /missing or lists no sitemaps/);
 });
