@@ -3,7 +3,7 @@
   "owner": "scorecard",
   "specification": {
     "id": "SEO-RUN",
-    "version": 3
+    "version": 4
   },
   "checkerVersion": "1.0.0",
   "policy": "specifications/run-store/Policy.dfy",
@@ -73,6 +73,9 @@
       "symbols": [
         "inCommitOrder",
         "nextPlace",
+        "topOf",
+        "stillExpected",
+        "recalled",
         "doomedRuns",
         "startFrom",
         "storedRuns",
@@ -109,6 +112,7 @@
     "fsync-durable",
     "tlc-explores-all",
     "run-store-correspondence",
+    "history-left-to-read",
     "dafny-verifier",
     "dafny-python-translation",
     "python-runtime",
@@ -231,10 +235,11 @@
     },
     {
       "id": "SEO-RUN-13",
-      "promise": "A run that vanished is named as missing, by the next run and by every later one",
+      "promise": "A run that vanished is named as missing, by the next run and by every later one. After a rebuild this holds while the replaced history can still be read. When it was gone or damaged nobody can know which run vanished before",
       "lemmas": [
         "RUN17_AVanishedRunIsNamed",
         "RUN17_AMissingRunIsNotStored",
+        "RUN19_ARebuildForgetsNothingItCouldRead",
         "IdIsListed",
         "LeftHolds"
       ],
@@ -245,10 +250,11 @@
     },
     {
       "id": "SEO-RUN-14",
-      "promise": "A place is never given twice, also after the run that held it vanished",
+      "promise": "A place is never given twice, also after the run that held it vanished. After a rebuild this holds while the replaced history can still be read. When it was gone or damaged nobody can know the place of a run that vanished before, so it can be given again",
       "lemmas": [
         "RUN16_APlaceIsNeverGivenAgain",
-        "RUN16_TheNextPlaceIsAboveEveryRunEverListed"
+        "RUN16_TheNextPlaceIsAboveEveryRunEverListed",
+        "RUN19_ARebuildForgetsNothingItCouldRead"
       ],
       "rules": [
         "PlacesAreNeverGivenAgain"

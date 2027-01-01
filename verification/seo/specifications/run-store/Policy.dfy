@@ -23,9 +23,16 @@ module RunPolicy {
       if last + 1 > rest then last + 1 else rest
   }
 
-  function PlaceAfter(list: seq<Run>, top: int): int
+  function TopOf(floor: int, list: seq<Run>): int
   {
-    if top + 1 > NextPlace(list) then top + 1 else NextPlace(list)
+    if floor + 1 > NextPlace(list) then floor else NextPlace(list) - 1
+  }
+
+  function PlaceAfter(list: seq<Run>, top: int): int { TopOf(top, list) + 1 }
+
+  function StillExpected(missing: set<Run>, expected: set<Run>, before: set<Run>, removed: set<int>): set<Run>
+  {
+    missing + set run | run in expected + before && run.id !in removed
   }
 
   datatype Found = Absent | Unreadable | Edited | Older | Sealed

@@ -26,11 +26,26 @@ class default__:
             elif True:
                 return d_0_rest_
     @staticmethod
-    def PlaceAfter(list_, top):
-        if ((top) + (1)) > (default__.NextPlace(list_)):
-            return (top) + (1)
+    def TopOf(floor, list_):
+        if ((floor) + (1)) > (default__.NextPlace(list_)):
+            return floor
         elif True:
-            return default__.NextPlace(list_)
+            return (default__.NextPlace(list_)) - (1)
+    @staticmethod
+    def PlaceAfter(list_, top):
+        return (default__.TopOf(top, list_)) + (1)
+    @staticmethod
+    def StillExpected(missing, expected, before, removed):
+        def iife0_():
+            coll0_ = _dafny.Set()
+            compr_0_: Run
+            for compr_0_ in ((expected) | (before)).Elements:
+                d_0_run_: Run = compr_0_
+                if ((d_0_run_) in ((expected) | (before))) and (((d_0_run_).id_) not in (removed)):
+                    coll0_ = coll0_.union(_dafny.Set([d_0_run_]))
+            return _dafny.Set(coll0_)
+        return (missing) | (iife0_()
+        )
     @staticmethod
     def StartFrom(found, stored, placed, tied):
         source0_ = found

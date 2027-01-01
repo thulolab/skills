@@ -60,7 +60,7 @@ def board(history, folder):
         listing(before), listing(here_now), store["keep"] or 0, listed(runs[run] for run in store["removed"]),
         listed(ids[run] for run in references), _dafny.Set(ids[run] for run in needed),
         checker.Option_None() if store["latest"] is None else checker.Option_Some(ids[store["latest"]]),
-        listed(job(name) for name in JOBS), moment(store["since"]) // 1000, listing(expected), listing(missing), store["top"],
+        listed(job(name) for name in JOBS), moment(store["since"]) // 1000, listing(expected), listing(missing), store["floor"], store["top"],
     )
 
 

@@ -17,7 +17,8 @@ export const inCommitOrder = (list) => [...list].sort((a, b) => {
 });
 
 export const highest = (list) => Math.max(0, ...list.map((e) => e.sequence ?? 0));
-export const nextPlace = (list, top = 0) => 1 + Math.max(top, highest(list));
+export const topOf = (floor, list) => Math.max(floor, highest(list));
+export const nextPlace = (list, top = 0) => 1 + topOf(top, list);
 
 export const startFrom = (found, { stored, placed, tied }) => {
   if (found === "Sealed" || (found === "Absent" && !stored)) return "Go";
@@ -35,6 +36,14 @@ export function doomedRuns(list, keep, needed) {
 export function partsOf(file) {
   const [, sequence, run] = FILE.exec(file);
   return { file, run, sequence: sequence ? Number(sequence) : null };
+}
+
+export const stillExpected = ({ missing, expected, before, removed }) => [...new Set([...missing, ...[...expected, ...before].filter((file) => !removed.includes(partsOf(file).run))])];
+
+export function recalled(store) {
+  const named = (list) => Array.isArray(list) && list.every((file) => typeof file === "string" && FILE.test(file));
+  if (![store?.missing, store?.expected, store?.before].every(named) || !Array.isArray(store.removed)) return null;
+  return Number.isInteger(store.top) && store.top >= 0 && store.top <= LAST_PLACE ? { missing: stillExpected(store), floor: store.top } : null;
 }
 
 export function storedRuns(state) {

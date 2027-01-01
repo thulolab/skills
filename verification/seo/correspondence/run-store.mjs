@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runWithInput } from "../../../scripts/with-input.mjs";
-import { doomedRuns, inCommitOrder, nextPlace, startFrom, storedRuns } from "../../../skills/growth/thulolab-seo/scripts/scorecard/runs.mjs";
+import { doomedRuns, inCommitOrder, nextPlace, recalled, startFrom, storedRuns, topOf } from "../../../skills/growth/thulolab-seo/scripts/scorecard/runs.mjs";
 
 const kernel = process.argv[2], reader = join(import.meta.dirname, "../../../skills/growth/thulolab-seo/scripts/assurance");
 const stamps = [["20270101T000001Z", 0], ["20270101T000001007Z", 0], ["20270101T000001500Z", 0], ["20270101T000002Z", 1], ["20270101T000002007Z", 1]];
@@ -28,7 +28,7 @@ const answers = cases.map((one) => {
   const kept = one.runs.filter((_, index) => (one.mask >> index) & 1), ids = new Map(one.runs.map(({ name, id }) => [name, id]));
   const list = one.runs.map((run) => ({ run: run.name, sequence: run.place || null })), idOf = (entry) => ids.get(entry.run);
   one.needed = kept.map(({ id }) => id);
-  return { order: inCommitOrder(list).map(idOf), next: TOPS.map((top) => nextPlace(list, top)), gone: doomedRuns(list, one.keep, new Set(kept.map(({ name }) => name))).map(idOf) };
+  return { order: inCommitOrder(list).map(idOf), next: TOPS.map((top) => nextPlace(list, top)), top: TOPS.map((floor) => topOf(floor, list)), gone: doomedRuns(list, one.keep, new Set(kept.map(({ name }) => name))).map(idOf) };
 });
 
 const clocks = ["20270101T000001Z", "20270101T000001007Z", "20270101T00000100Z", "20270101T0000010071Z", "20270101T000001007123Z", "20270101T000001.007Z", "20270101T000001007", "2027-01-01T000001Z"];
@@ -46,13 +46,25 @@ const readNames = files.map((file) => {
 rmSync(state, { recursive: true });
 if (!readNames.some(([, found]) => found) || !readNames.some(([, found]) => !found)) throw new Error("the names have to hold some that are read and some that are refused");
 const starts = ["Absent", "Unreadable", "Edited", "Older", "Sealed"].flatMap((found) => [0, 1, 2].flatMap((stored) => [false, true].flatMap((placed) => [false, true].map((tied) => [found, stored, placed, tied, startFrom(found, { stored, placed, tied })]))));
+const subsets = [0, 1, 2, 3, 4, 5, 6, 7].map((mask) => [1, 2, 3].filter((place) => (mask >> (place - 1)) & 1));
+const fileOf = (place) => `00000000${place}-20270101T000001007Z-00000${place}.json.gz`;
+const rebuilds = subsets.flatMap((missing) => subsets.flatMap((expected) => subsets.flatMap((before) => subsets.map((removed) => {
+  const known = recalled({ missing: missing.map(fileOf), expected: expected.map(fileOf), before: before.map(fileOf), removed: removed.map((place) => fileOf(place).slice(10, -8)), top: 3 });
+  return [missing, expected, before, removed, known.missing.map((file) => Number(file.slice(0, 9))), known.floor];
+}))));
 const python = `
 import importlib, json, sys
 sys.path.insert(0, sys.argv[1])
 import _dafny, RunPolicy as policy
 rules = policy.default__
 wrong = 0
-pairs, names, tops, starts = json.load(sys.stdin)
+pairs, names, tops, starts, rebuilds = json.load(sys.stdin)
+runs_at = lambda places: _dafny.Set(policy.Run_Run(place, place, 1) for place in places)
+for missing, expected, before, removed, kept, floor in rebuilds:
+    told = rules.StillExpected(runs_at(missing), runs_at(expected), runs_at(before), _dafny.Set(removed))
+    if sorted(run.id_ for run in told.Elements) != sorted(kept) or floor != 3:
+        wrong += 1
+        print("a rebuild keeps other runs", missing, expected, before, removed, kept, floor)
 for found, stored, placed, tied, start in starts:
     told = rules.StartFrom(getattr(policy, f"Found_{found}")(), stored, placed, tied)
     if type(told).__name__ != f"Start_{start}":
@@ -64,7 +76,7 @@ for case, answer in pairs:
     sound = len(ordered) == len(runs) and all(rules.Before(a, b) for i, a in enumerate(ordered) for b in ordered[i + 1:])
     listed = _dafny.SeqWithoutIsStrInference(ordered)
     gone = [run.id_ for run in rules.Doomed(listed, case["keep"], _dafny.Set(case["needed"]))]
-    if not sound or [rules.PlaceAfter(listed, top) for top in tops] != answer["next"] or gone != answer["gone"]:
+    if not sound or [rules.PlaceAfter(listed, top) for top in tops] != answer["next"] or [rules.TopOf(top, listed) for top in tops] != answer["top"] or gone != answer["gone"]:
         wrong += 1
         print("differs", json.dumps([case, answer, gone]))
         if wrong == 3:
@@ -76,10 +88,10 @@ for name, found in names:
     if (told and [told[0], told[2]]) != (found or None):
         wrong += 1
         print("reads a name differently", json.dumps([name, found, told]))
-print(len(pairs), "cases of up to 4 runs and", len(names), "file names and", len(starts), "ways to find the history, the code and the proved rule agree" if not wrong else "cases compared")
+print(len(pairs), "cases of up to 4 runs and", len(names), "file names and", len(starts), "ways to find the history and", len(rebuilds), "histories to rebuild, the code and the proved rule agree" if not wrong else "cases compared")
 sys.exit(1 if wrong or not pairs else 0)
 `;
-const result = runWithInput("python3", ["-I", "-B", "-c", python, kernel, reader], JSON.stringify([cases.map(({ runs, keep, needed }, index) => [{ runs: runs.map(({ id, place, second }) => ({ id, place, second })), keep, needed }, answers[index]]), readNames, TOPS, starts]));
+const result = runWithInput("python3", ["-I", "-B", "-c", python, kernel, reader], JSON.stringify([cases.map(({ runs, keep, needed }, index) => [{ runs: runs.map(({ id, place, second }) => ({ id, place, second })), keep, needed }, answers[index]]), readNames, TOPS, starts, rebuilds]));
 process.stdout.write(result.stdout);
 process.stderr.write(result.stderr);
 process.exitCode = result.status ?? 1;

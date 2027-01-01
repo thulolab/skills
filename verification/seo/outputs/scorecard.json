@@ -170,7 +170,7 @@
         {"promise": "replay gives the stored report", "class": "TESTED"}
       ],
       "trusted": ["the file system"],
-      "tests": ["scripts/tests/seo-retention.test.mjs", "scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-faults.test.mjs", "scripts/tests/seo-scorecard-certificate.test.mjs"],
+      "tests": ["scripts/tests/seo-history-rebuild.test.mjs", "scripts/tests/seo-retention.test.mjs", "scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-faults.test.mjs", "scripts/tests/seo-scorecard-certificate.test.mjs"],
       "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind history --bundle <state>"}
     },
     {

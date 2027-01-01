@@ -121,8 +121,8 @@
   {
     "id": "place-of-a-vanished-run-again",
     "file": "specifications/run-store/Policy.dfy",
-    "find": "if top + 1 > NextPlace(list) then top + 1 else NextPlace(list)",
-    "replace": "NextPlace(list)",
+    "find": "if floor + 1 > NextPlace(list) then floor else NextPlace(list) - 1",
+    "replace": "NextPlace(list) - 1",
     "caughtBy": "RUN16_APlaceIsNeverGivenAgain"
   },
   {
@@ -131,6 +131,20 @@
     "find": "1 + Highest(files \\cup expects)",
     "replace": "1 + Highest(files)",
     "caughtBy": "PlacesAreNeverGivenAgain"
+  },
+  {
+    "id": "a-rebuild-forgets-the-highest-place",
+    "file": "specifications/run-store/Checker.dfy",
+    "find": "floor <= top && ",
+    "replace": "",
+    "caughtBy": "RUN19_ARebuildForgetsNothingItCouldRead"
+  },
+  {
+    "id": "a-rebuild-forgets-the-missing-runs",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "missing + set run",
+    "replace": "set run",
+    "caughtBy": "RUN19_ARebuildForgetsNothingItCouldRead"
   },
   {
     "id": "a-vanished-run-goes-unnamed",
@@ -142,8 +156,8 @@
   {
     "id": "the-highest-place-forgets-a-vanished-run",
     "file": "specifications/run-store/Checker.dfy",
-    "find": "Highest(s.top, s.before + s.expected)",
-    "replace": "Highest(s.top, s.before)",
+    "find": "Highest(s.top, s.floor, s.before + s.expected)",
+    "replace": "Highest(s.top, s.floor, s.before)",
     "caughtBy": "RUN16_TheNextPlaceIsAboveEveryRunEverListed"
   },
   {

@@ -6,7 +6,7 @@ module RunChecker {
   datatype Option<T> = None | Some(value: T)
   datatype Outcome = Outcome(at: int, started: int, code: int)
   datatype Job = Job(date: Option<int>, done: Option<Outcome>)
-  datatype Store = Store(before: seq<Run>, listing: seq<Run>, keep: int, removed: seq<Run>, references: seq<int>, needed: set<int>, latest: Option<int>, jobs: seq<Job>, since: int, expected: seq<Run>, missing: seq<Run>, top: int)
+  datatype Store = Store(before: seq<Run>, listing: seq<Run>, keep: int, removed: seq<Run>, references: seq<int>, needed: set<int>, latest: Option<int>, jobs: seq<Job>, since: int, expected: seq<Run>, missing: seq<Run>, floor: int, top: int)
   datatype Rule = OrderRule | PruneRule | ContentRule | ReferenceRule | LatestRule | JobRule | MissingRule | PlaceRule
   datatype Verdict = Accepted | Rejected(rule: Rule)
 
@@ -38,8 +38,8 @@ module RunChecker {
     j.date.Some? ==> if j.done.Some? then j.done.value.code == 0 && j.done.value.at == j.date.value && j.done.value.started == j.date.value else j.date.value < since
   }
 
-  predicate Highest(top: int, list: seq<Run>) {
-    (forall i :: 0 <= i < |list| ==> list[i].place <= top) && (top == 0 || exists i :: 0 <= i < |list| && list[i].place == top)
+  predicate Highest(top: int, floor: int, list: seq<Run>) {
+    floor <= top && (forall i :: 0 <= i < |list| ==> list[i].place <= top) && (top == 0 || top == floor || exists i :: 0 <= i < |list| && list[i].place == top)
   }
 
   predicate Holds(r: Rule, s: Store) {
@@ -53,7 +53,7 @@ module RunChecker {
     case LatestRule => s.latest == (if |s.listing| == 0 then None else Some(s.listing[|s.listing| - 1].id))
     case JobRule => forall i :: 0 <= i < |s.jobs| ==> Finished(s.jobs[i], s.since)
     case MissingRule => s.missing == Left(s.expected, Ids(s.before))
-    case PlaceRule => Highest(s.top, s.before + s.expected)
+    case PlaceRule => Highest(s.top, s.floor, s.before + s.expected)
   }
 
   const Rules: seq<Rule> := [OrderRule, PruneRule, ContentRule, ReferenceRule, LatestRule, JobRule, MissingRule, PlaceRule]

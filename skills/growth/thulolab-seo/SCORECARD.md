@@ -136,7 +136,7 @@ Check one with `node scripts/certify.mjs check --bundle <folder>`, and read `exp
 
 `schedule` checks the history. When a stored run is gone, the plan exits 1, and a tick does one plain run, which lists the stored runs again, and exits 1.
 
-No run starts from a `history.json` that is gone or was edited while runs are stored, because the open work would be forgotten. `node scripts/scorecard.mjs rebuild --site <folder>` makes it again from the sealed runs and keeps the old file beside it. The weekly and monthly jobs are due again after it.
+No run starts from a `history.json` that is gone or was edited while runs are stored, because the open work would be forgotten. `node scripts/scorecard.mjs rebuild --site <folder>` makes it again from the sealed runs and keeps the old file beside it. The places given and the runs named as missing are kept from the old file. When that one is gone or cannot be read, the command says so: a run that vanished before cannot be named, and its place can be given again. The weekly and monthly jobs are due again after it.
 
 ## When something is missing
 
@@ -156,7 +156,7 @@ Every gap prints its reason and a next step.
 | another scorecard is running | Wait. The lock of a process that died on this machine is taken over |
 | does not give the same report | The skill changed since. Use the version that made the run, or start a new one |
 
-Each run's file starts with its place in the order it was stored, and `--run latest` is the one with the highest place, whatever the clock said. A run that vanished from `runs/` leaves a trace: `latest` refuses while the newest one is gone, the next run names the lost file as missing in the history and in `explain`, and nothing takes its place again. Runs from before places existed keep their ids. If two of those share their last second and nothing stored after them, `latest` says the order is unknown and names both. Pruning keeps the newest `retention.runs` and every run a comparison may still need.
+Each run's file starts with its place in the order it was stored, and `--run latest` is the one with the highest place, whatever the clock said. A run that vanished from `runs/` leaves a trace: `latest` refuses while the newest one is gone, the next run names the lost file as missing in the history and in `explain`, and nothing takes its place again, unless `history.json` itself was lost and had to be rebuilt without it. Runs from before places existed keep their ids. If two of those share their last second and nothing stored after them, `latest` says the order is unknown and names both. Pruning keeps the newest `retention.runs` and every run a comparison may still need.
 
 Runs, history and budgets live outside the checkout in `~/.local/state/thulolab-scorecard/<site>/`, readable only by you. `SCORECARD_HOME` moves them. Every worktree of a site shares them. Imports, ratings and packs under `seo/scorecard/` are ignored by Git. Tokens, addresses and session data are removed from reports and stored runs. Read a report before sharing it: it still shows page addresses and search counts.
 

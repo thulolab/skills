@@ -95,6 +95,28 @@ module StoreProperties {
     RUN16_APlaceIsNeverGivenAgain(now, s.top);
   }
 
+  function These(list: seq<Run>): set<Run> { set run | run in list }
+
+  function Names(list: seq<Run>): set<int> { set run | run in list :: run.id }
+
+  lemma RUN19_ARebuildForgetsNothingItCouldRead(was: Store, s: Store, now: seq<Run>)
+    requires Acceptable(s) && s.floor >= was.top
+    requires These(s.expected) == StillExpected(These(was.missing), These(was.expected), These(was.before), Names(was.removed))
+    ensures was.top <= s.top && was.top < PlaceAfter(now, s.top)
+    ensures forall run :: run in was.missing ==> run.id in Ids(s.listing) || run.id in Ids(s.removed) || run in s.missing
+    ensures forall run :: run in was.before + was.expected && run.id !in Ids(was.removed) ==> run.id in Ids(s.listing) || run.id in Ids(s.removed) || run in s.missing
+  {
+    assert Holds(PlaceRule, s);
+    RUN16_APlaceIsNeverGivenAgain(now, s.top);
+    forall run | run in was.missing || (run in was.before + was.expected && run.id !in Ids(was.removed))
+      ensures run.id in Ids(s.listing) || run.id in Ids(s.removed) || run in s.missing
+    {
+      if run.id in Names(was.removed) { IdIsListed(was.removed, run.id); }
+      assert run in These(s.expected);
+      if run.id !in Ids(s.listing) && run.id !in Ids(s.removed) { RUN17_AVanishedRunIsNamed(s, run); }
+    }
+  }
+
   lemma RUN13_HistoryNamesOnlyStoredRuns(s: Store, i: int)
     requires Acceptable(s) && 0 <= i < |s.references|
     ensures s.references[i] in Ids(s.listing)
