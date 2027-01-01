@@ -208,8 +208,8 @@ const judge = () => {
   return issued.status === 0 ? JSON.parse(draft.stdout) : null;
 };
 
-const tell = ({ url, reached, rungs, outOfScope, citations }) => {
-  console.log(`${url}: highest rung ${reached ?? "none"}`);
+const tell = ({ url, reached, read, rungs, outOfScope, citations }) => {
+  console.log(`${url}: highest rung ${reached ? `${reached}, read on ${read}` : "none"}`);
   for (const { rung, basis, state, why, due } of rungs) {
     const note = state === "out-of-scope" ? `out of scope, ${outOfScope.find((one) => one.rung === rung).reason}` : state === "waits-for-earlier" ? "recorded, but an earlier rung is open" : why ? NEXT[`${rung} ${why}`] ?? NEXT[why] : basis;
     console.log(`  ${state === "done" ? "done" : state === "out-of-scope" ? "left" : "OPEN"} ${rung}: ${note}${due ? `, from ${due}` : ""}`);

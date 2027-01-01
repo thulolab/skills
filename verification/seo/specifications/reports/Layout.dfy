@@ -79,7 +79,7 @@ module ReportLayout {
 
   function SourceLine(s: Source): Line
   {
-    [Fixed("- "), Ref(s.id), Fixed(": "), Value(s.kind), Fixed(", as of "), Value(s.asOf.text), Fixed(", certificate "), Value(s.digest)]
+    [Fixed("- "), Ref(s.id), Fixed(": "), Value(s.kind), Fixed(if s.dated then ", as of " else ", without a reading day, certified on "), Value(s.asOf.text), Fixed(", certificate "), Value(s.digest)]
   }
 
   function SourceLines(sources: seq<Source>): seq<Line>

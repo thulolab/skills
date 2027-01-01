@@ -9,9 +9,9 @@
   "policyDigest": "af963fdf15bb6f2c4511a378f04d638411f8f17f4465c8949d4abd3b1e533ee0",
   "checker": {
     "version": "1.0.0",
-    "digest": "866cfb78e463a0acc82575ba512d9c2b7f6920b5b4561e23a0a5b04adea32d85",
+    "digest": "8b57e188e55e3ea772168ba247118646a4376b2f9ab7b879280c492797699a61",
     "files": {
-      "assurance/bundles.mjs": "a8c5fad9bfb51075079af5ce622b8cbe093ed4868f441670cd1ea6b415b42ef2",
+      "assurance/bundles.mjs": "842720b80ed5735c70aadafded899c37c03da751db383c3624a097ccaa087289",
       "assurance/index_loss.py": "e27d333690fb3c4cf7d8b5eabf339eec253e8d888bbeaf0a3938a506ba31332c",
       "assurance/kernel/index-loss/IndexLossAnswers.py": "d1e2f99cf9028b0f24b57ab0b64b5faf6edefe22b45804afe617b817ea6036cb",
       "assurance/kernel/index-loss/IndexLossChecker.py": "eaf553260f862da16816981ceb756730cefa090d5ceffcc7113fb5b2b3965ea0",
@@ -21,7 +21,7 @@
       "assurance/kernel/index-loss/module_.py": "d5322ff1ee4c86d1fef70be71eb55b3af93189d7dd7cc6e5473673fae804d274",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "7595b76ff54224447a2a23e6d108c8af954fc68b3d8ea9358f61ac2b780c438f",
+      "assurance/kinds.mjs": "d87e6af3881e6d7cdd5b7f545c5a43bec533bc7d658653e715fa3b85b771459e",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
     }

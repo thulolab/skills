@@ -16,8 +16,8 @@ const passed = (answer) => {
 };
 const issue = (kind, bundle, ...more) => passed(certify("issue", "--kind", kind, "--bundle", bundle, "--site", SITE, "--run", "one", "--as-of", DAY, ...more));
 
-export const writeBrief = (folder) => {
-  save(join(folder, "brief.json"), { page: "existing", url: "https://site.example/pricing/", reader: "a parent who plans on Sunday and has ten minutes", takeaway: "what the free plan leaves out", search: { query: "Meal planner price", country: "us", language: "en" }, capabilities: [{ claim: "plans seven days from one list", evidence: "version 2.1 on the store, screenshot plan.png", seen: "2026-06-12", released: "2026-05-02" }], next: "open the store page", measure: "store visits from this page", live: "2026-06-20", review: "2026-07-18", writer: "Writer", judge: { by: "Reviewer", on: "2026-06-14", useful: true }, compares: null });
+export const writeBrief = (folder, edit = {}) => {
+  save(join(folder, "brief.json"), { page: "existing", url: "https://site.example/pricing/", reader: "a parent who plans on Sunday and has ten minutes", takeaway: "what the free plan leaves out", search: { query: "Meal planner price", country: "us", language: "en" }, capabilities: [{ claim: "plans seven days from one list", evidence: "version 2.1 on the store, screenshot plan.png", seen: "2026-06-12", released: "2026-05-02" }], next: "open the store page", measure: "store visits from this page", live: "2026-06-20", review: "2026-07-18", writer: "Writer", judge: { by: "Reviewer", on: "2026-06-14", useful: true }, compares: null, ...edit });
   passed(issuer("brief", folder)());
 };
 

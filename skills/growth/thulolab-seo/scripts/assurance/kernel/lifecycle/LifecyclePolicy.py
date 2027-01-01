@@ -7,6 +7,7 @@ import _dafny as _dafny
 import System_ as System_
 import LifecycleTypes as LifecycleTypes
 import LifecycleRecord as LifecycleRecord
+import LifecycleDays as LifecycleDays
 class default__:
     def  __init__(self):
         pass
@@ -249,8 +250,15 @@ class default__:
             elif True:
                 return LifecycleRecord.Cites_Cites(((d_0_rest_).answers) + (1), ((d_0_rest_).cited) + ((1 if (((rows)[0]).link) == (LifecycleTypes.Link_Linked()) else 0)), ((d_0_rest_).unread) + ((1 if (((rows)[0]).link) == (LifecycleTypes.Link_Unread()) else 0)))
     @staticmethod
+    def ReadOn(q):
+        d_0_top_ = default__.Top(q, len(default__.Ladder))
+        if ((d_0_top_).is_None) or ((LifecycleDays.default__.MomentOf(q, (d_0_top_).value)).is_None):
+            return LifecycleTypes.Option_None()
+        elif True:
+            return LifecycleTypes.Option_Some(default__.Midnight((LifecycleDays.default__.MomentOf(q, (d_0_top_).value)).value))
+    @staticmethod
     def Written(q):
-        return LifecycleRecord.Report_Report((q).url, (q).source, _dafny.SeqWithoutIsStrInference([default__.StateAt(q, d_0_i_) for d_0_i_ in range(len(default__.Ladder))]), default__.Top(q, len(default__.Ladder)), _dafny.SeqWithoutIsStrInference([default__.DueAt(q, d_1_i_) for d_1_i_ in range(len(default__.Ladder))]), (LifecycleTypes.Option_Some(default__.Counted((q).prompts, (((q).asked).value).rows)) if ((default__.StateAt(q, 6)) == (LifecycleRecord.State_Done())) and (((q).asked).is_Some) else LifecycleTypes.Option_None()))
+        return LifecycleRecord.Report_Report((q).url, (q).source, _dafny.SeqWithoutIsStrInference([default__.StateAt(q, d_0_i_) for d_0_i_ in range(len(default__.Ladder))]), default__.Top(q, len(default__.Ladder)), _dafny.SeqWithoutIsStrInference([default__.DueAt(q, d_1_i_) for d_1_i_ in range(len(default__.Ladder))]), (LifecycleTypes.Option_Some(default__.Counted((q).prompts, (((q).asked).value).rows)) if ((default__.StateAt(q, 6)) == (LifecycleRecord.State_Done())) and (((q).asked).is_Some) else LifecycleTypes.Option_None()), default__.ReadOn(q))
     @staticmethod
     def ScopeSound(q):
         def lambda0_(forall_var_0_):

@@ -233,8 +233,15 @@
   {
     "id": "a-typed-label-beside-a-source",
     "file": "specifications/reports/Layout.dfy",
-    "find": "Fixed(\", as of \"), Value(s.asOf.text)",
-    "replace": "Fixed(\", as of \"), Value(s.id)",
+    "find": "Value(s.asOf.text), Fixed(\", certificate \")",
+    "replace": "Value(s.id), Fixed(\", certificate \")",
     "caughtBy": "SourceLineFromRecords"
+  },
+  {
+    "id": "advice-on-a-source-without-a-reading-day",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "source.value.dated && ",
+    "replace": "",
+    "caughtBy": "RPT10_AdviceRestsOnARecentReading"
   }
 ]

@@ -44,10 +44,10 @@ Done when `write` exits 0. Send `owner-report.md` as it is.
 - A share is shown with its whole, and a change with the number before it.
 - A recommendation names its page or search, a decision, an action, a measure and evidence about that same subject. `CERTIFIED` beside it means that a checked rule made the decision. Any other decision names one of the `judgements`.
 - The review day is never typed. It is the earliest date the evidence holds, or 28 days after the report (house default).
-- Open advice rests on readings at most 35 days old (house default). A rejected recommendation has a `reason`, and no action or measure. `done` needs the page's [lifecycle](LIFECYCLE.md) fact, and that page is deployed.
+- Open advice rests on readings at most 35 days old (house default), counted from the oldest day a source was read and never from its certificate. Issue an old certificate again and the reading stays old: read it again. An article verdict, a release plan and a page that reached no rung hold no reading day. Show their facts, and rest the advice on a source that was read. A rejected recommendation has a `reason`, and no action or measure. `done` needs the page's [lifecycle](LIFECYCLE.md) fact, and that page is deployed.
 - All sources are of one site. Spending also needs the scorecard of that site among the sources.
 
-The report names each source by its id, kind, day and certificate, never by its folder or run name.
+The report names each source by its id, kind, reading day and certificate, never by its folder or run name.
 
 Words that somebody typed into a source, such as the name of a search or the reason for a skipped rung, are repeated as they stand.
 

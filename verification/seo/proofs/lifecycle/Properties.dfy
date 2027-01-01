@@ -3,6 +3,7 @@ include "../../specifications/lifecycle/Checker.dfy"
 module LifecycleProperties {
   import opened LifecycleTypes
   import opened LifecycleRecord
+  import opened LifecycleDays
   import opened LifecyclePolicy
 
   lemma ClearBelow(q: Record, place: nat, lower: nat)
@@ -301,6 +302,76 @@ module LifecycleProperties {
   {
     Standing(q, r, 3);
     assert Holds(Followed, q, r);
+  }
+
+  lemma LIF18_TheDayIsOfTheReadingBehindTheHighestRung(q: Record, r: Report)
+    requires Acceptable(q, r)
+    ensures r.read.Some? <==> r.reached.Some?
+    ensures r.reached == Some(Staged) ==> q.staged.Some? && r.read == Some(Midnight(q.staged.value.at))
+    ensures r.reached == Some(Settled) ==> q.settled.Some? && r.read == Some(Midnight(q.settled.value.at))
+    ensures r.reached == Some(Seen) ==> q.look.Some? && r.read == Some(Midnight(q.look.value.judged))
+    ensures r.reached == Some(Deployed) || r.reached == Some(Submitted) ==> exists at :: r.read == Some(Midnight(at)) && ((q.live.Some? && at == q.live.value.at) || (q.sent.Some? && r.reached == Some(Submitted) && at == q.sent.value.at) || (q.reading.Some? && q.reading.value.url == q.url && at == q.reading.value.day))
+    ensures r.reached == Some(Indexed) ==> q.reading.Some? && r.read == Some(Midnight(q.reading.value.day))
+    ensures r.reached == Some(Answered) ==> q.asked.Some? && r.read == Some(Midnight(q.asked.value.last))
+  {
+    assert Holds(Followed, q, r);
+    TopIsLast(q, 7, 0);
+    if r.reached.Some? {
+      var top :| 0 <= top < 7 && StateAt(q, top) == Done && r.reached.value == Ladder[top];
+      assert Own(q, Ladder[top]) == Done;
+      assert MomentOf(q, Ladder[top]).Some?;
+      assert r.read == Some(Midnight(MomentOf(q, Ladder[top]).value));
+    }
+  }
+
+  lemma SamePromptsAsked(q: Record, other: Record, rows: seq<Row>)
+    requires other.prompts == q.prompts && Asks(q, rows)
+    ensures Asks(other, rows)
+  {
+    if !Asks(other, rows) {
+      var i :| 0 <= i < |other.prompts| && !exists k :: 0 <= k < |rows| && rows[k].prompt == other.prompts[i];
+      var asked := q.prompts[i];
+      var k :| 0 <= k < |rows| && rows[k].prompt == asked;
+      assert rows[k].prompt == other.prompts[i];
+    }
+  }
+
+  lemma TheDayChangesNoState(q: Record, later: int, place: nat)
+    requires place < 7
+    ensures StateAt(q.(today := later), place) == StateAt(q, place)
+    ensures Clear(q.(today := later), place) == Clear(q, place)
+  {
+    var moved := q.(today := later);
+    if place > 0 { TheDayChangesNoState(q, later, place - 1); }
+    assert LeftOut(moved, Ladder[place]) == LeftOut(q, Ladder[place]);
+    assert forall act, at :: Allowed(moved, act, at) == Allowed(q, act, at);
+    if q.asked.Some? {
+      if Asks(q, q.asked.value.rows) { SamePromptsAsked(q, moved, q.asked.value.rows); }
+      if Asks(moved, q.asked.value.rows) { SamePromptsAsked(moved, q, q.asked.value.rows); }
+    }
+    assert OwnDeployed(moved) == OwnDeployed(q);
+    assert OwnSubmitted(moved) == OwnSubmitted(q);
+    assert OwnAnswered(moved) == OwnAnswered(q);
+    assert Own(moved, Ladder[place]) == Own(q, Ladder[place]);
+  }
+
+  lemma TheDayChangesNoTop(q: Record, later: int, below: nat)
+    requires below <= 7
+    ensures Top(q.(today := later), below) == Top(q, below)
+  {
+    if below > 0 {
+      TheDayChangesNoState(q, later, below - 1);
+      TheDayChangesNoTop(q, later, below - 1);
+    }
+  }
+
+  lemma LIF18_IssuingAgainKeepsTheDay(q: Record, r: Report, later: int, again: Report)
+    requires Acceptable(q, r) && Acceptable(q.(today := later), again)
+    ensures again.read == r.read && again.reached == r.reached
+  {
+    assert Holds(Followed, q, r);
+    assert Holds(Followed, q.(today := later), again);
+    TheDayChangesNoTop(q, later, 7);
   }
 
   lemma LIF16_OneVerdictFollowsAndItIsAccepted(q: Record, r: Report)

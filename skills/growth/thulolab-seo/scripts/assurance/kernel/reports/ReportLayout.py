@@ -148,7 +148,7 @@ class default__:
                 break
     @staticmethod
     def SourceLine(s):
-        return _dafny.SeqWithoutIsStrInference([Piece_Fixed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "- "))), Piece_Ref((s).id_), Piece_Fixed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ": "))), Piece_Value((s).kind), Piece_Fixed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ", as of "))), Piece_Value(((s).asOf).text), Piece_Fixed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ", certificate "))), Piece_Value((s).digest)])
+        return _dafny.SeqWithoutIsStrInference([Piece_Fixed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "- "))), Piece_Ref((s).id_), Piece_Fixed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ": "))), Piece_Value((s).kind), Piece_Fixed((_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ", as of ")) if (s).dated else _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ", without a reading day, certified on ")))), Piece_Value(((s).asOf).text), Piece_Fixed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ", certificate "))), Piece_Value((s).digest)])
     @staticmethod
     def SourceLines(sources):
         d_0___accumulator_ = _dafny.SeqWithoutIsStrInference([])

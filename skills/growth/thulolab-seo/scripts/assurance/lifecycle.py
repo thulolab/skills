@@ -52,7 +52,7 @@ LINKS = {"yes": types.Link_Linked, "no": types.Link_Unlinked, "unknown": types.L
 CITES = ("answers", "cited", "unread")
 ACCEPTED = (200, 202)
 PAGE = ("version", "url", "root", "sources", "article", "schedule", "prompts", "outOfScope", "authorised")
-REPORT = ("version", "url", "source", "commit", "output", "reached", "rungs", "citations", "authorised", "outOfScope")
+REPORT = ("version", "url", "source", "commit", "output", "reached", "read", "rungs", "citations", "authorised", "outOfScope")
 
 
 def maybe(value):
@@ -240,7 +240,7 @@ def render(reader, report):
         rungs.append(dict(rung=rung, basis=basis, state=shown, why=why, due=day(due.value) if due.is_Some else None))
     reached = name_of(report.reached.value, {name: made for name, (made, _) in RUNGS.items()}) if report.reached.is_Some else None
     cites = {name: getattr(report.cites.value, name) for name in CITES} if report.cites.is_Some else None
-    return dict(version=1, url=reader.url, source=reader.source, reached=reached, rungs=rungs, citations=cites, **reader.told())
+    return dict(version=1, url=reader.url, source=reader.source, reached=reached, read=day(report.read.value) if report.read.is_Some else None, rungs=rungs, citations=cites, **reader.told())
 
 
 def parse(reader, found):
@@ -259,7 +259,7 @@ def parse(reader, found):
         with_keys(cites, CITES, "citations")
         need(all(type(one) is int for one in cites.values()), "citations are whole numbers")
         cites = record.Cites_Cites(*(cites[name] for name in CITES))
-    return record.Report_Report(reader.at("url", found["url"]), reader.at("source", found["source"]), listed(states), maybe(found["reached"] and RUNGS[found["reached"]][0]()), listed(dues), maybe(cites))
+    return record.Report_Report(reader.at("url", found["url"]), reader.at("source", found["source"]), listed(states), maybe(found["reached"] and RUNGS[found["reached"]][0]()), listed(dues), maybe(cites), maybe(None if found["read"] is None else moment(found["read"])))
 
 
 def refusal(verdict):

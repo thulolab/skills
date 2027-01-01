@@ -362,5 +362,19 @@
     "find": "Stands == cert # None /\\ cert.source = head",
     "replace": "Stands == cert # None",
     "caughtBy": "DeployedIsTrue"
+  },
+  {
+    "id": "an-old-page-reads-as-today",
+    "file": "specifications/lifecycle/Policy.dfy",
+    "find": "Some(Midnight(MomentOf(q, top.value).value))",
+    "replace": "Some(Midnight(q.today))",
+    "caughtBy": "LIF18_IssuingAgainKeepsTheDay"
+  },
+  {
+    "id": "a-live-check-renews-the-index-reading",
+    "file": "specifications/lifecycle/Days.dfy",
+    "find": "case Indexed => if q.reading.Some? then Some(q.reading.value.day) else None",
+    "replace": "case Indexed => LookedUp(q)",
+    "caughtBy": "LIF18_TheDayIsOfTheReadingBehindTheHighestRung"
   }
 ]

@@ -9,7 +9,8 @@
   "policy": "specifications/lifecycle/Policy.dfy",
   "support": [
     "specifications/lifecycle/Types.dfy",
-    "specifications/lifecycle/Record.dfy"
+    "specifications/lifecycle/Record.dfy",
+    "specifications/lifecycle/Days.dfy"
   ],
   "checker": "specifications/lifecycle/Checker.dfy",
   "proofs": [
@@ -19,6 +20,7 @@
     "modules": [
       "LifecycleTypes.py",
       "LifecycleRecord.py",
+      "LifecycleDays.py",
       "LifecyclePolicy.py",
       "LifecycleChecker.py"
     ],
@@ -205,6 +207,18 @@
         "IndexedIsTrue"
       ],
       "mutation": "an-older-build-goes-live-again"
+    },
+    {
+      "id": "SEO-LIF-018",
+      "promise": "The record names the day of the reading behind its highest rung, and issuing the certificate again does not move that day",
+      "lemmas": [
+        "LIF18_TheDayIsOfTheReadingBehindTheHighestRung",
+        "LIF18_IssuingAgainKeepsTheDay",
+        "TheDayChangesNoState",
+        "TheDayChangesNoTop",
+        "SamePromptsAsked"
+      ],
+      "mutation": "an-old-page-reads-as-today"
     }
   ],
   "syncCommit": "83813a4",

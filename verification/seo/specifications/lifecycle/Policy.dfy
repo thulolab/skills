@@ -1,9 +1,11 @@
 include "Types.dfy"
 include "Record.dfy"
+include "Days.dfy"
 
 module LifecyclePolicy {
   import opened LifecycleTypes
   import opened LifecycleRecord
+  import opened LifecycleDays
 
   const DayLong: int := 86400000
   const IndexDays: int := 7
@@ -178,6 +180,12 @@ module LifecyclePolicy {
       else Cites(rest.answers + 1, rest.cited + (if rows[0].link == Linked then 1 else 0), rest.unread + (if rows[0].link == Unread then 1 else 0))
   }
 
+  function ReadOn(q: Record): Option<int>
+  {
+    var top := Top(q, |Ladder|);
+    if top.None? || MomentOf(q, top.value).None? then None else Some(Midnight(MomentOf(q, top.value).value))
+  }
+
   function Written(q: Record): Report
   {
     Report(
@@ -185,7 +193,8 @@ module LifecyclePolicy {
       seq(|Ladder|, i requires 0 <= i < |Ladder| => StateAt(q, i)),
       Top(q, |Ladder|),
       seq(|Ladder|, i requires 0 <= i < |Ladder| => DueAt(q, i)),
-      if StateAt(q, 6) == Done && q.asked.Some? then Some(Counted(q.prompts, q.asked.value.rows)) else None
+      if StateAt(q, 6) == Done && q.asked.Some? then Some(Counted(q.prompts, q.asked.value.rows)) else None,
+      ReadOn(q)
     )
   }
 

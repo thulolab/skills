@@ -43,7 +43,7 @@ test("a page whose seven records agree is certified up to answered, and explains
   const issued = s.issue();
   assert.equal(issued.status, 0, issued.stderr);
   assert.equal(s.certified().status, 0);
-  assert.match(certify("explain", "--bundle", s.bundle).stdout, /Highest rung: answered\. Open: none\.[\s\S]*Not claimed: that the page is live or indexed now/);
+  assert.match(certify("explain", "--bundle", s.bundle).stdout, /Highest rung: answered, read on 2026-12-20\. Open: none\.[\s\S]*Not claimed: that the page is live or indexed now/);
 });
 
 const json = (name, edit) => (s) => change(s.at(name), edit);

@@ -133,12 +133,14 @@ test("advice needs a reading from the last five weeks, and a report never looks 
   const s = scene(t), record = june(s.bundle, s.from);
   s.record(record);
   assert.match(s.write(SITE, "2026-12-20").stderr, /FAIL SEO-RPT-010/);
+  change(join(s.from.keywords, "sources.json"), (told) => { for (const one of [...told.sources, ...told.results]) one.on = "2026-06-14"; });
+  held(certify("issue", "--kind", "keywords", "--bundle", s.from.keywords, "--site", SITE, "--run", "june", "--as-of", "2026-06-15"));
   const from = factsOf(s.from.keywords).facts.find(({ backs }) => backs.includes("build a tool"));
   const advice = { ...record.recommendations[0], about: from.subject, decision: "build a tool", evidence: ["F1"] };
   const dated = { ...empty, writer: "Ana", reader: "Bo", sources: [{ id: "S1", folder: relative(s.bundle, s.from.keywords) }], facts: [{ id: "F1", source: "S1", say: from.say, about: from.about }], recommendations: [advice] };
   s.record(dated);
   assert.match(s.write().stderr, /FAIL SEO-RPT-010/);
-  held(s.write(SITE, "2026-07-20"));
+  held(s.write(SITE, "2026-07-19"));
   assert.match(textOf(s.bundle), /Review: overdue since 2026-07-13/);
   s.record({ ...dated, recommendations: [{ ...advice, status: "rejected", action: "", measure: "", reason: "the record is too old" }] });
   held(s.write());

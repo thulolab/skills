@@ -1,0 +1,132 @@
+import test, { after, before } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative } from "node:path";
+import { runWithInput } from "../with-input.mjs";
+import { certifier, change, source, writeTitleTest } from "./seo-bundles.mjs";
+import { issuer, quote, save, writeKeywords } from "./seo-keyword-bundles.mjs";
+import { climb, put, sha, TOOL, upstream } from "./seo-ladder-fixture.mjs";
+import { DAY, empty, factsOf, PAGE, reportFolder, SITE, tool, writeBrief } from "./seo-report-fixture.mjs";
+
+const cleaners = [], ready = {}, certify = certifier();
+const temporary = () => {
+  const root = mkdtempSync(join(tmpdir(), "seo-days-"));
+  cleaners.push(() => rmSync(root, { recursive: true }));
+  return root;
+};
+before(async () => {
+  ready.root = temporary();
+  ready.build = await upstream(ready.root, { after: (clean) => cleaners.push(clean) });
+});
+after(() => cleaners.forEach((clean) => clean()));
+
+const held = (answer) => assert.equal(answer.status, 0, answer.stdout + answer.stderr);
+const issued = (kind, folder, day, ...more) => held(certify("issue", "--kind", kind, "--bundle", folder, "--site", SITE, "--run", "one", "--as-of", day, ...more));
+const advise = (root, folder, day) => {
+  const bundle = reportFolder(root), fact = factsOf(folder).facts.find(({ backs }) => backs.length);
+  save(join(bundle, "owner-report.json"), {
+    ...empty, writer: "Ana", reader: "Bo", sources: [{ id: "S1", folder: relative(bundle, folder) }], facts: [{ id: "F1", source: "S1", say: fact.say, about: fact.about }],
+    recommendations: [{ id: "A1", about: fact.subject, decision: fact.backs[0], action: "do the next step", measure: "clicks on the same searches", reason: "", evidence: ["F1"], judgement: null, status: "recommended" }],
+  });
+  return tool("write", "--bundle", bundle, "--site", SITE, "--as-of", day);
+};
+
+const august = (root, build) => {
+  const page = climb(root, build), at = (name) => join(page, name);
+  for (const name of ["submission.json", "index.json", "answers.json"]) rmSync(at(name));
+  for (const name of ["staged.json", "settled.json", "look.json", "seen.json", "deployment.json", "live.json", "page.json"]) put(at(name), readFileSync(at(name), "utf8").replaceAll("2026-12-0", "2026-08-0"));
+  change(at("seen.json"), (seen) => { seen.look = sha(readFileSync(at("look.json"))); });
+  change(at("page.json"), (one) => { Object.assign(one, { schedule: null, prompts: [], outOfScope: ["submitted", "answered"].map((rung) => ({ rung, reason: "no access", by: "ana", on: "2026-08-01T07:00:00Z" })) }); });
+  return page;
+};
+const sources = {
+  experiment: [(folder) => { held(writeTitleTest(folder, { url: PAGE, first: "2026-08-01" }).certifyList()); issued("experiment", folder, DAY); }, "2026-08-28"],
+  quote: [(folder) => { save(join(folder, "quote.json"), quote()); issued("quote", folder, DAY); }, "2026-06-01"],
+  keywords: [(folder) => { writeKeywords(folder); held(issuer("keywords", folder)()); }, "2026-06-03"],
+  brief: [(folder) => { writeBrief(folder); issued("brief", folder, DAY); }, "2026-06-12"],
+};
+for (const [kind, [make, read]] of Object.entries(sources)) test(`issuing the ${kind} certificate again does not make its reading new`, () => {
+  const root = temporary(), folder = join(root, kind);
+  make(folder);
+  const answer = advise(root, folder, DAY);
+  assert.equal(answer.status, 1, "the report was accepted");
+  assert.match(answer.stderr, /FAIL SEO-RPT-010/);
+  assert.equal(factsOf(folder).day, read);
+});
+
+test("the brief of a new page is as old as the search record that decided it", () => {
+  const root = temporary(), folder = join(root, "brief");
+  writeKeywords(join(folder, "keywords"));
+  held(issuer("keywords", join(folder, "keywords"))());
+  writeBrief(folder, { page: "new", url: "https://site.example/app/", search: { query: "Free meal planner app", country: "us", language: "en" } });
+  assert.equal(factsOf(folder).day, "2026-06-03");
+  held(advise(root, folder, "2026-07-08"));
+  assert.match(advise(root, folder, "2026-07-09").stderr, /FAIL SEO-RPT-010/);
+});
+
+test("an article and a release plan hold no reading day, so no advice rests on them alone", () => {
+  for (const folder of ["work", "site/seo/schedules/2026-11-26-1"].map((name) => join(ready.root, name))) {
+    assert.equal(factsOf(folder).day, null);
+    const answer = advise(ready.root, folder, DAY);
+    assert.equal(answer.status, 1, "the report was accepted");
+    assert.match(answer.stderr, /FAIL SEO-RPT-010/);
+  }
+});
+
+const DRIVER = `
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from report_days import read_on
+print(json.dumps([read_on(kind, Path(folder), found, issued) for kind, folder, found, issued in json.load(sys.stdin)]))
+`;
+const daysOf = (...asked) => {
+  const answer = runWithInput("python3", ["-I", "-B", "-c", DRIVER, join(source, "assurance")], JSON.stringify(asked));
+  assert.equal(answer.status, 0, answer.stderr);
+  return JSON.parse(answer.stdout);
+};
+
+test("a source is as old as the oldest reading it rests on, and never younger than its certificate", () => {
+  const root = temporary(), trends = (name, text) => { save(join(root, name, "multiTimeline.csv"), text); return join(root, name); }, clock = "2026-12-26T10:00:00Z", windows = { current: { start: "2026-08-01", end: "2026-08-28" } };
+  writeKeywords(join(root, "brief/keywords"));
+  const existing = { page: "existing", judge: { on: "2026-12-20" }, capabilities: [{ seen: "2026-12-11" }], compares: { rivals: [{ seen: "2026-11-30" }] } };
+  const run = { clock, search: null, ai: null, watch: null };
+  assert.deepEqual(daysOf(
+    ["outlook", trends("monthly", "Month,tomato\n2026-11,3\n2026-09,1\n"), {}, DAY], ["outlook", trends("weekly", "Week,tomato\n2026-12-06,3\n"), {}, DAY],
+    ["brief", join(root, "brief"), existing, DAY], ["brief", join(root, "brief"), { ...existing, page: "new" }, DAY],
+    ["scorecard", root, run, DAY], ["scorecard", root, { ...run, search: { windows } }, DAY], ["scorecard", root, { ...run, ai: { windows } }, DAY], ["scorecard", root, { ...run, ai: { withheld: "no reader" } }, DAY], ["scorecard", root, { ...run, watch: { answer: { current: "2026-12-01" } } }, DAY],
+    ["spending", root, { clock: "2026-12-27T01:00:00Z" }, DAY], ["answer-audit", root, { first: "2026-12-20", last: "2026-12-22" }, DAY], ["lifecycle", root, { read: null }, DAY],
+  ), ["2026-11-01", "2026-12-06", "2026-11-30", "2026-06-03", DAY, "2026-08-28", "2026-08-28", DAY, "2026-12-01", DAY, "2026-12-20", null]);
+});
+
+test("the day of a page is that of the reading behind its highest rung, whenever it is judged", () => {
+  const page = climb(ready.root, ready.build), at = (name) => join(page, name);
+  const drafted = (day) => JSON.parse(spawnSync("python3", ["-I", "-B", join(source, "assurance/lifecycle.py"), page, "--as-of", day, "--site", SITE, "--draft"], { encoding: "utf8" }).stdout);
+  const told = (...wanted) => { for (const day of [DAY, "2027-09-30"]) { const { reached, read } = drafted(day); assert.deepEqual([reached, read], wanted, day); } };
+  told("answered", "2026-12-20");
+  rmSync(at("answers.json"));
+  change(at("index.json"), (index) => { index.canonical = "https://site.example/other/"; });
+  told("submitted", "2026-12-20");
+  rmSync(at("index.json"));
+  change(at("live.json"), (live) => { live.at = "2026-12-09T09:00:00Z"; });
+  told("submitted", "2026-12-09");
+  change(at("submission.json"), (sent) => { Object.values(sent.sent)[0].at = "2026-12-11T09:00:00Z"; });
+  told("submitted", "2026-12-11");
+  rmSync(at("submission.json"));
+  told("deployed", "2026-12-09");
+  rmSync(at("live.json"));
+  told("seen", "2026-12-01");
+  rmSync(at("staged.json"));
+  told(null, null);
+});
+
+test("a page that was last seen live in August gives no advice today, whenever its record is worked out again", () => {
+  const page = august(ready.root, ready.build), now = new Date(), day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+  held(spawnSync(process.execPath, [TOOL, "report", "--page", page, "--need", "deployed"], { encoding: "utf8" }));
+  const answer = advise(ready.root, page, day);
+  assert.equal(answer.status, 1, "the report was accepted");
+  assert.match(answer.stderr, /FAIL SEO-RPT-010/);
+  assert.equal(factsOf(page).day, "2026-08-02");
+});

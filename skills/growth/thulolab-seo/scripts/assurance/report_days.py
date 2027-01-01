@@ -1,0 +1,53 @@
+import re
+
+from reading import csv_rows, need, ordinal, read_any
+
+STAMP = re.compile(r"[0-9]{4}-[0-9]{2}(-[0-9]{2})?")
+
+
+def exported(path):
+    stamps = [row[0].strip() for row in csv_rows(path) if row and STAMP.fullmatch(row[0].strip())]
+    need(stamps, "the Trends export has no dated row")
+    last = max(stamps)
+    return last if len(last) == 10 else f"{last}-01"
+
+
+def researched(folder, found):
+    told = read_any(folder / "sources.json")
+    return [found["judge"]["on"], read_any(folder / "coverage.json")["on"], *(one["on"] for key in ("sources", "results") for one in told[key])]
+
+
+def briefed(folder, found):
+    rivals, base = (found["compares"] or {"rivals": []})["rivals"], folder / "keywords"
+    decided = researched(base, read_any(base / "decisions.json")) if found["page"] == "new" else []
+    return [found["judge"]["on"], *(one["seen"] for one in [*found["capabilities"], *rivals]), *decided]
+
+
+def scored(folder, found):
+    windows = [found[key]["windows"]["current"]["end"] for key in ("search", "ai") if found[key] and not found[key].get("withheld")]
+    return [found["clock"], *windows, *([found["watch"]["answer"]["current"]] if found.get("watch") else [])]
+
+
+DAYS = {
+    "opportunities": lambda folder, found: [found["end"]],
+    "outlook": lambda folder, found: [exported(folder / "multiTimeline.csv")],
+    "experiment": lambda folder, found: [found["baseline"]["end"]],
+    "index-loss": lambda folder, found: [found["current"]],
+    "quote": lambda folder, found: [found["price"]["readOn"]],
+    "spending": lambda folder, found: [found["clock"]],
+    "keywords": researched,
+    "brief": briefed,
+    "scorecard": scored,
+    "public-pages": lambda folder, found: [read_any(folder / "policy.json")["day"]],
+    "answer-audit": lambda folder, found: [found["first"]],
+    "lifecycle": lambda folder, found: [found["read"]] if found["read"] else [],
+    "schedule": lambda folder, found: [],
+    "article": lambda folder, found: [],
+}
+
+
+def read_on(kind, folder, found, issued):
+    days = [day[:10] for day in DAYS[kind](folder, found)]
+    for day in days:
+        ordinal(day)
+    return min([*days, issued]) if days else None

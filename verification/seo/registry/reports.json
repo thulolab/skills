@@ -37,6 +37,7 @@
     "assurance/bundles.mjs",
     "assurance/reports.py",
     "assurance/report_offers.py",
+    "assurance/report_days.py",
     "assurance/reading.py"
   ],
   "covered": [
@@ -150,7 +151,7 @@
     },
     {
       "id": "SEO-RPT-010",
-      "promise": "An open recommendation rests on readings at most 35 days old and never on one from after the report",
+      "promise": "An open recommendation rests only on sources that hold the day they were read, at most 35 days before the report and never after it. The day of a certificate does not count",
       "lemmas": [
         "RPT10_AdviceRestsOnARecentReading"
       ],

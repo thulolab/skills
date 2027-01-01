@@ -4,28 +4,29 @@
   "specification": {
     "id": "SEO-RPT",
     "version": 2,
-    "digest": "21d0e14c5b53d8c33c65c52e170cd7bf780b78aeab1b1e741f3dd98022b7c2bb"
+    "digest": "b2afd949a8906a0bfc8f8b768cc89a28a8aa4c197f9992a9975803c4dde0b69b"
   },
-  "policyDigest": "678655b370dd9f178faff4be0b974953d46ffca478d2fa8ec51c52485a7cfc31",
+  "policyDigest": "7a54a54483e87d14fcabf14d6c62a2fccd36e48d5f8823f473e8283dc6127a48",
   "checker": {
     "version": "1.0.0",
-    "digest": "2357fd2fd7236035e920a1a04d579bde37ff1c210e413e15ea480eb83ba4db42",
+    "digest": "536d7930cef19920325e8bdb52266d64622ff7d5cb09ace3e8fec7de845df7bc",
     "files": {
-      "assurance/bundles.mjs": "a8c5fad9bfb51075079af5ce622b8cbe093ed4868f441670cd1ea6b415b42ef2",
+      "assurance/bundles.mjs": "842720b80ed5735c70aadafded899c37c03da751db383c3624a097ccaa087289",
       "assurance/kernel/reports/ReportChecker.py": "18358f17405d9613382f74a1cd757bed48c0bc501d5d874e2a4526bc4f866ff5",
       "assurance/kernel/reports/ReportFinding.py": "8766df4f51ed0af40a195bc52e3687cdff20c4e8a3ffd49c09f93c6c598dc271",
-      "assurance/kernel/reports/ReportLayout.py": "a5be1d81e990545f156c0194f113c97fd13cc7074295eb5b95eeb17085901c04",
-      "assurance/kernel/reports/ReportPolicy.py": "008462e3ff679cf0689e2f90c107520321c9b3923a1050e92de194b7104ee715",
-      "assurance/kernel/reports/ReportRecord.py": "9ec67b398c8aba4bf6e7a98ed2f4423022198648cb7e20001eea879443a24294",
+      "assurance/kernel/reports/ReportLayout.py": "7cf223945b5181a491f5691bf0c59435e2bf78b45c0db255ea5b22b7144d95b7",
+      "assurance/kernel/reports/ReportPolicy.py": "312b97b6ee7543156955ed350cd16c4eddaf83e1edbe00778bc2c605c62c78c8",
+      "assurance/kernel/reports/ReportRecord.py": "dc7bd1fcbec5534d690b566513bb0d18347e679f4f6c5325041ac9d6242e36f6",
       "assurance/kernel/reports/ReportText.py": "82476579660773c69816d1466558791a5d445b58dc7e687b11a4869cb6e8bead",
       "assurance/kernel/reports/ReportTypes.py": "f68f34702d944fd0a4b5cf1cb5713c71b2849028039272282eca48aacfc2a6fd",
       "assurance/kernel/reports/module_.py": "ac73c0fa83f4b93a70c4026ed35b9ce948ab6c711c32e13b87afe27ae847192d",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "7595b76ff54224447a2a23e6d108c8af954fc68b3d8ea9358f61ac2b780c438f",
+      "assurance/kinds.mjs": "d87e6af3881e6d7cdd5b7f545c5a43bec533bc7d658653e715fa3b85b771459e",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
+      "assurance/report_days.py": "43acb345f0d3c3ce9dee199168c7e9544c412a8ceac06ec744e11be1d14d37fd",
       "assurance/report_offers.py": "31486aa0a0bbc69c01c53e7728ca0d19d5d70df3834cfe11dfd8159544db4fc2",
-      "assurance/reports.py": "af9a7f49eb80a2b822e4397cf0567ae1977c7ab3b8c617dfa8e1a5eb260483e6",
+      "assurance/reports.py": "ac68d9da23f373649b6490431abeaa9cf7bf23568411c98d88dfafe7cba72219",
       "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
     }
   },

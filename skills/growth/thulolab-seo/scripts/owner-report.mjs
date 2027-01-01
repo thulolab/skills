@@ -60,7 +60,7 @@ const write = ({ bundle, site, "as-of": asOf = today() }) => {
 };
 
 const origin = (claim) => {
-  if (claim.from) return `From ${claim.from} (${claim.kind}, run ${claim.run}, as of ${claim.day}), statement "${claim.say}" about ${claim.about}.`;
+  if (claim.from) return `From ${claim.from} (${claim.kind}, run ${claim.run}, ${claim.day ? `as of ${claim.day}` : "without a reading day"}), statement "${claim.say}" about ${claim.about}.`;
   if (claim.evidence) return `Decided by ${claim.decided}. Evidence: ${claim.evidence.join(", ")}${claim.judgement ? `, judgement ${claim.judgement}` : ""}.${claim.review ? ` Review ${claim.review}: ${claim.reviewed}.` : ""}`;
   return `Typed by ${claim.writer} and read by ${claim.reader}. No record stands behind it.`;
 };

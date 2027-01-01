@@ -36,6 +36,7 @@ export const lifecycleFiles = (bundle) => {
 };
 
 const BY_ID = ["seo.scorecard", "seo.spending"];
+const DATED = { outlook: ["multiTimeline.csv"], keywords: ["sources.json", "coverage.json"], brief: ["keywords/decisions.json", "keywords/sources.json", "keywords/coverage.json"], "public-pages": ["policy.json"] };
 
 export const reportFiles = (bundle, kinds) => {
   const named = read(join(bundle, "owner-report.json"))?.sources, inputs = ["owner-report.json"], rests = [];
@@ -44,7 +45,7 @@ export const reportFiles = (bundle, kinds) => {
     const certificate = read(join(bundle, folder, "certificate.json")), on = Object.keys(kinds).find((name) => kinds[name].id === certificate?.kind);
     if (!on || on === "report") return { inputs, fault: `${folder} holds no certificate that a report can rest on.` };
     rests.push({ on, folder, property: "SEO-RPT-013", ...(BY_ID.includes(certificate.kind) && { site: certificate.site }) });
-    inputs.push(`${folder}/${kinds[on].output}`, `${folder}/certificate.json`);
+    inputs.push(`${folder}/${kinds[on].output}`, `${folder}/certificate.json`, ...(DATED[on] ?? []).map((name) => `${folder}/${name}`).filter((name) => existsSync(join(bundle, name))));
   }
   return { inputs: [...new Set(inputs)], rests };
 };

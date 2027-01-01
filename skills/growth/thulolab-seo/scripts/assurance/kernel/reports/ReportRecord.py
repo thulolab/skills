@@ -9,17 +9,17 @@ import ReportTypes as ReportTypes
 class Source:
     @classmethod
     def default(cls, ):
-        return lambda: Source_Source(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), ReportTypes.Date.default()(), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.Seq({}), _dafny.Seq({}))
+        return lambda: Source_Source(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), ReportTypes.Date.default()(), False, _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.Seq({}), _dafny.Seq({}))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Source(self) -> bool:
         return isinstance(self, Source_Source)
-class Source_Source(Source, NamedTuple('Source', [('id_', Any), ('site', Any), ('kind', Any), ('asOf', Any), ('digest', Any), ('offers', Any), ('gaps', Any)])):
+class Source_Source(Source, NamedTuple('Source', [('id_', Any), ('site', Any), ('kind', Any), ('asOf', Any), ('dated', Any), ('digest', Any), ('offers', Any), ('gaps', Any)])):
     def __dafnystr__(self) -> str:
-        return f'ReportRecord.Source.Source({self.id_.VerbatimString(True)}, {self.site.VerbatimString(True)}, {self.kind.VerbatimString(True)}, {_dafny.string_of(self.asOf)}, {self.digest.VerbatimString(True)}, {_dafny.string_of(self.offers)}, {_dafny.string_of(self.gaps)})'
+        return f'ReportRecord.Source.Source({self.id_.VerbatimString(True)}, {self.site.VerbatimString(True)}, {self.kind.VerbatimString(True)}, {_dafny.string_of(self.asOf)}, {_dafny.string_of(self.dated)}, {self.digest.VerbatimString(True)}, {_dafny.string_of(self.offers)}, {_dafny.string_of(self.gaps)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Source_Source) and self.id_ == __o.id_ and self.site == __o.site and self.kind == __o.kind and self.asOf == __o.asOf and self.digest == __o.digest and self.offers == __o.offers and self.gaps == __o.gaps
+        return isinstance(__o, Source_Source) and self.id_ == __o.id_ and self.site == __o.site and self.kind == __o.kind and self.asOf == __o.asOf and self.dated == __o.dated and self.digest == __o.digest and self.offers == __o.offers and self.gaps == __o.gaps
     def __hash__(self) -> int:
         return super().__hash__()
 class Fact:

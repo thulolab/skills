@@ -16,5 +16,5 @@ module LifecycleRecord {
 
   datatype State = Done | Skipped | Blocked | Lacks(why: Why)
   datatype Cites = Cites(answers: int, cited: int, unread: int)
-  datatype Report = Report(url: Name, source: Name, states: seq<State>, reached: Option<Rung>, dues: seq<Option<int>>, cites: Option<Cites>)
+  datatype Report = Report(url: Name, source: Name, states: seq<State>, reached: Option<Rung>, dues: seq<Option<int>>, cites: Option<Cites>, read: Option<int>)
 }

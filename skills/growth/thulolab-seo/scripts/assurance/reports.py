@@ -16,6 +16,7 @@ import ReportPolicy as policy
 import ReportRecord as parts
 import ReportText as text
 import ReportTypes as types
+from report_days import read_on
 from report_offers import OFFERS, offers_of
 
 RULES = {
@@ -23,7 +24,7 @@ RULES = {
     "Named": ("SEO-RPT-016", "Every id is one capital letter with one to three digits, such as F12, and names one thing."),
     "Bound": ("SEO-RPT-001", "A fact names no statement of its source. owner-report.mjs facts --source <folder> lists them."),
     "Sound": ("SEO-RPT-003", "A source holds an empty value or a statement this skill cannot print."),
-    "Timely": ("SEO-RPT-010", "A source is dated after the day of the report, or a recommendation rests on a reading older than 35 days."),
+    "Timely": ("SEO-RPT-010", "A source is dated after the day of the report, or a recommendation rests on a reading older than 35 days, or on a source that holds no reading day. A new certificate does not make a reading new: read it again."),
     "Complete": ("SEO-RPT-005", "A recommendation needs a decision, an action and a measure, and each piece of evidence is a fact of this report. A rejected one needs a reason and neither action nor measure."),
     "Backed": ("SEO-RPT-006", "A recommendation needs evidence about its own subject, and a decision that evidence backs or a judgement of this report."),
     "Live": ("SEO-RPT-008", "A recommendation is done only when a lifecycle record shows that its page is deployed."),
@@ -33,7 +34,6 @@ RULES = {
 }
 RECORD = ("version", "writer", "reader", "sources", "facts", "recommendations", "judgements", "unknowns")
 STATUS = {"recommended": parts.Status_Recommended, "rejected": parts.Status_Rejected, "done": parts.Status_Finished}
-DAY_OF = {"opportunities": "end", "index-loss": "current", "answer-audit": "last", "scorecard": "clock", "spending": "clock"}
 LATER = 28
 
 
@@ -62,7 +62,7 @@ def opened(folder, site):
     host = urlsplit(found["origin"]).hostname if kind == "scorecard" else certificate["site"]
     host = site if host == f"www.{site}" else host
     offers, gaps = offers_of(kind, found, host)
-    return dict(kind=certificate["kind"], site=host, named=certificate["site"], run=certificate["run"], day=found[DAY_OF[kind]][:10] if kind in DAY_OF else certificate["asOf"], output=certificate["output"]["path"], offers=offers, gaps=gaps)
+    return dict(kind=certificate["kind"], site=host, named=certificate["site"], run=certificate["run"], day=read_on(kind, folder, found, certificate["asOf"]), issued=certificate["asOf"], output=certificate["output"]["path"], offers=offers, gaps=gaps)
 
 
 def sources_of(bundle, record, site):
@@ -92,7 +92,7 @@ def asked(record, sources, site, day):
     need(record["version"] == 1, "owner-report.json must have version 1")
     return parts.Request_Request(
         sealed(site), date(day), date(after(day, LATER)), *(sealed(flat(record[key])) for key in ("writer", "reader")), *(sealed(person(record[key])) for key in ("writer", "reader")),
-        listed(parts.Source_Source(*(sealed(one[key]) for key in ("id", "site", "kind")), date(one["day"]), sealed(one["digest"]), listed(one["offers"]), listed(one["gaps"])) for one in sources),
+        listed(parts.Source_Source(*(sealed(one[key]) for key in ("id", "site", "kind")), date(one["day"] or one["issued"]), one["day"] is not None, sealed(one["digest"]), listed(one["offers"]), listed(one["gaps"])) for one in sources),
         rows(record, "facts", ("id", "source", "say", "about"), parts.Fact_Fact), listed(advised(one) for one in items(record["recommendations"], "recommendations")),
         rows(record, "judgements", ("id", "text"), parts.Opinion_Opinion), rows(record, "unknowns", ("id", "text", "blocks", "next"), parts.Doubt_Doubt),
     )

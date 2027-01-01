@@ -58,7 +58,7 @@ class default__:
         d_0_fact_ = ReportFinding.default__.FactAt((q).facts, id_)
         def iife0_(_pat_let0_0):
             def iife1_(d_1_source_):
-                return ((d_1_source_).is_Some) and ((((pat_let_tv0_).today).at) <= (((((d_1_source_).value).asOf).at) + (default__.RecentDays)))
+                return (((d_1_source_).is_Some) and (((d_1_source_).value).dated)) and ((((pat_let_tv0_).today).at) <= (((((d_1_source_).value).asOf).at) + (default__.RecentDays)))
             return iife1_(_pat_let0_0)
         return ((d_0_fact_).is_Some) and (iife0_(ReportFinding.default__.SourceAt((q).sources, ((d_0_fact_).value).source)))
     @staticmethod

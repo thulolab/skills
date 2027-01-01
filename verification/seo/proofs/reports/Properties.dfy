@@ -205,6 +205,7 @@ module ReportProperties {
     requires Acceptable(q, told) && a in q.advice && a.status.Recommended? && k < |a.evidence|
     ensures FactAt(q.facts, a.evidence[k]).Some?
     ensures SourceAt(q.sources, FactAt(q.facts, a.evidence[k]).value.source).Some?
+    ensures SourceAt(q.sources, FactAt(q.facts, a.evidence[k]).value.source).value.dated
     ensures q.today.at - 35 <= SourceAt(q.sources, FactAt(q.facts, a.evidence[k]).value.source).value.asOf.at <= q.today.at
   {
     assert Holds(Timely, q, told);

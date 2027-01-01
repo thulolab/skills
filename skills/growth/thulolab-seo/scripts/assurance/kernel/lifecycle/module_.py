@@ -7,5 +7,6 @@ import _dafny as _dafny
 import System_ as System_
 import LifecycleTypes as LifecycleTypes
 import LifecycleRecord as LifecycleRecord
+import LifecycleDays as LifecycleDays
 import LifecyclePolicy as LifecyclePolicy
 import LifecycleChecker as LifecycleChecker

@@ -246,16 +246,16 @@ class Cites_Cites(Cites, NamedTuple('Cites', [('answers', Any), ('cited', Any), 
 class Report:
     @classmethod
     def default(cls, ):
-        return lambda: Report_Report(int(0), int(0), _dafny.Seq({}), LifecycleTypes.Option.default()(), _dafny.Seq({}), LifecycleTypes.Option.default()())
+        return lambda: Report_Report(int(0), int(0), _dafny.Seq({}), LifecycleTypes.Option.default()(), _dafny.Seq({}), LifecycleTypes.Option.default()(), LifecycleTypes.Option.default()())
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Report(self) -> bool:
         return isinstance(self, Report_Report)
-class Report_Report(Report, NamedTuple('Report', [('url', Any), ('source', Any), ('states', Any), ('reached', Any), ('dues', Any), ('cites', Any)])):
+class Report_Report(Report, NamedTuple('Report', [('url', Any), ('source', Any), ('states', Any), ('reached', Any), ('dues', Any), ('cites', Any), ('read', Any)])):
     def __dafnystr__(self) -> str:
-        return f'LifecycleRecord.Report.Report({_dafny.string_of(self.url)}, {_dafny.string_of(self.source)}, {_dafny.string_of(self.states)}, {_dafny.string_of(self.reached)}, {_dafny.string_of(self.dues)}, {_dafny.string_of(self.cites)})'
+        return f'LifecycleRecord.Report.Report({_dafny.string_of(self.url)}, {_dafny.string_of(self.source)}, {_dafny.string_of(self.states)}, {_dafny.string_of(self.reached)}, {_dafny.string_of(self.dues)}, {_dafny.string_of(self.cites)}, {_dafny.string_of(self.read)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Report_Report) and self.url == __o.url and self.source == __o.source and self.states == __o.states and self.reached == __o.reached and self.dues == __o.dues and self.cites == __o.cites
+        return isinstance(__o, Report_Report) and self.url == __o.url and self.source == __o.source and self.states == __o.states and self.reached == __o.reached and self.dues == __o.dues and self.cites == __o.cites and self.read == __o.read
     def __hash__(self) -> int:
         return super().__hash__()
