@@ -62,11 +62,16 @@ test("a part without a quotation gives the reader something to use", () => {
 });
 
 test("a page answers what the reader came for and leaves no two decisions open", () => {
-  const open = { quote: "Growers disagree about sun.", decide: "which window to use" };
+  const open = { quote: "Choose a bright sill.", decide: "which window to use" };
   caught({ readings: (all) => { all["person-1.json"].answer = ""; } }, /person: the page does not answer what the reader came for: "When do I water it\?"/);
   caught({ readings: (all) => { all["person-1.json"].came = ""; } }, /question the reader came with is missing/);
   assert.doesNotMatch(run({ readings: (all) => { all["person-1.json"].open = [open]; } }).out, /person:/);
   caught({ readings: (all) => { all["person-1.json"].open = [open, { ...open, decide: "how much sun" }]; } }, /person: the reader cannot decide "how much sun"/);
+});
+
+test("a sentence the reader could not decide after stands on the page", () => {
+  caught({ readings: (all) => { all["person-1.json"].open = [{ quote: "Growers disagree about the sun.", decide: "which window to use" }]; } }, /person: "Growers disagree about the sun\." is not on the page/);
+  caught({ readings: (all) => { all["person-1.json"].open = [{ decide: "which window to use" }]; } }, /person: "" is not on the page/);
 });
 
 test("the question names every part that needs an answer", () => {

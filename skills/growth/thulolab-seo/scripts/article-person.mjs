@@ -43,11 +43,14 @@ export const checkPerson = ({ person, staff, textHash, body, directory, fail, id
   if (!person) return fail("person", `no person*.json in ${directory}. Give the output of --ask to someone new`);
   if (!id(person.by) || staff.includes(id(person.by))) fail("person", "someone who has not worked on the page has to answer");
   if (person.text !== textHash) fail("person", `read another text (${person.text}); this one is ${textHash}`);
-  const stands = (text, where) => tidy(text).length >= QUOTE_MIN && tidy(text).split(/(?<=[.!?:]["']?) /).every((line) => where.includes(line));
+  const found = (quote, where) => tidy(quote) !== "" && tidy(quote).split(/(?<=[.!?:]["']?) /).every((line) => where.includes(line));
+  const stands = (quote, where) => tidy(quote).length >= QUOTE_MIN && found(quote, where);
+  const text = tidy(body.replace(/^(?:> ?|[-*] |\d+\. )/gm, ""));
   if (String(person.came ?? "").trim().length < 10) fail("person", "the question the reader came with is missing");
-  if (!stands(person.answer, tidy(body.replace(/^(?:> ?|[-*] |\d+\. )/gm, "")))) fail("person", `the page does not answer what the reader came for: "${person.came ?? ""}"`);
+  if (!stands(person.answer, text)) fail("person", `the page does not answer what the reader came for: "${person.came ?? ""}"`);
   if (!Array.isArray(person.open)) fail("person", "open must be a list, empty when nothing is left undecided");
   else if (person.open.length > OPEN_MAX) for (const one of person.open) fail("person", `the reader cannot decide "${one.decide}" after "${one.quote}". Answer it, or give a way to choose`);
+  for (const one of Array.isArray(person.open) ? person.open : []) if (!found(one?.quote, text)) fail("person", `"${tidy(one?.quote)}" is not on the page, so nobody can see what was left undecided`);
   const said = new Map((person.parts ?? []).map((one) => [words(String(one.part).replace(/\s*\[life\]\s*$/, "")), one]));
   for (const { part, own, all, life } of usefulParts(body)) {
     const one = said.get(words(part));
