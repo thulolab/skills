@@ -192,20 +192,36 @@ class Window_Timed(Window, NamedTuple('Timed', [('start', Any), ('end', Any), ('
         return isinstance(__o, Window_Timed) and self.start == __o.start and self.end == __o.end and self.months == __o.months and self.search == __o.search and self.filtered == __o.filtered and self.hidden == __o.hidden and self.linked == __o.linked and self.limit == __o.limit
     def __hash__(self) -> int:
         return super().__hash__()
+class Cost:
+    @classmethod
+    def default(cls, ):
+        return lambda: Cost_Cost(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), Maybe.default()(), Maybe.default()())
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Cost(self) -> bool:
+        return isinstance(self, Cost_Cost)
+class Cost_Cost(Cost, NamedTuple('Cost', [('provider', Any), ('lookup', Any), ('quote', Any), ('charged', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'KeywordEvidence.Cost.Cost({self.provider.VerbatimString(True)}, {self.lookup.VerbatimString(True)}, {_dafny.string_of(self.quote)}, {_dafny.string_of(self.charged)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Cost_Cost) and self.provider == __o.provider and self.lookup == __o.lookup and self.quote == __o.quote and self.charged == __o.charged
+    def __hash__(self) -> int:
+        return super().__hash__()
 class Source:
     @classmethod
     def default(cls, ):
-        return lambda: Source_Source(Kind.default()(), Market.default()(), int(0), Maybe.default()(), int(0), Window.default()(), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), Maybe.default()(), Maybe.default()())
+        return lambda: Source_Source(Kind.default()(), Market.default()(), int(0), Maybe.default()(), int(0), Window.default()(), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), Cost.default()())
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Source(self) -> bool:
         return isinstance(self, Source_Source)
-class Source_Source(Source, NamedTuple('Source', [('kind', Any), ('market', Any), ('on', Any), ('posted', Any), ('rows', Any), ('window', Any), ('site', Any), ('quote', Any), ('charged', Any)])):
+class Source_Source(Source, NamedTuple('Source', [('kind', Any), ('market', Any), ('on', Any), ('posted', Any), ('rows', Any), ('window', Any), ('site', Any), ('cost', Any)])):
     def __dafnystr__(self) -> str:
-        return f'KeywordEvidence.Source.Source({_dafny.string_of(self.kind)}, {_dafny.string_of(self.market)}, {_dafny.string_of(self.on)}, {_dafny.string_of(self.posted)}, {_dafny.string_of(self.rows)}, {_dafny.string_of(self.window)}, {self.site.VerbatimString(True)}, {_dafny.string_of(self.quote)}, {_dafny.string_of(self.charged)})'
+        return f'KeywordEvidence.Source.Source({_dafny.string_of(self.kind)}, {_dafny.string_of(self.market)}, {_dafny.string_of(self.on)}, {_dafny.string_of(self.posted)}, {_dafny.string_of(self.rows)}, {_dafny.string_of(self.window)}, {self.site.VerbatimString(True)}, {_dafny.string_of(self.cost)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Source_Source) and self.kind == __o.kind and self.market == __o.market and self.on == __o.on and self.posted == __o.posted and self.rows == __o.rows and self.window == __o.window and self.site == __o.site and self.quote == __o.quote and self.charged == __o.charged
+        return isinstance(__o, Source_Source) and self.kind == __o.kind and self.market == __o.market and self.on == __o.on and self.posted == __o.posted and self.rows == __o.rows and self.window == __o.window and self.site == __o.site and self.cost == __o.cost
     def __hash__(self) -> int:
         return super().__hash__()
 class Reading:
@@ -292,17 +308,17 @@ class Shape_ShapeUnknown(Shape, NamedTuple('ShapeUnknown', [])):
 class Results:
     @classmethod
     def default(cls, ):
-        return lambda: Results_Results(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), Market.default()(), int(0), _dafny.Seq({}), _dafny.Seq({}))
+        return lambda: Results_Results(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), Market.default()(), int(0), _dafny.Seq({}), _dafny.Seq({}), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), Cost.default()())
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Results(self) -> bool:
         return isinstance(self, Results_Results)
-class Results_Results(Results, NamedTuple('Results', [('query', Any), ('market', Any), ('on', Any), ('sites', Any), ('shapes', Any)])):
+class Results_Results(Results, NamedTuple('Results', [('query', Any), ('market', Any), ('on', Any), ('sites', Any), ('shapes', Any), ('target', Any), ('cost', Any)])):
     def __dafnystr__(self) -> str:
-        return f'KeywordEvidence.Results.Results({self.query.VerbatimString(True)}, {_dafny.string_of(self.market)}, {_dafny.string_of(self.on)}, {_dafny.string_of(self.sites)}, {_dafny.string_of(self.shapes)})'
+        return f'KeywordEvidence.Results.Results({self.query.VerbatimString(True)}, {_dafny.string_of(self.market)}, {_dafny.string_of(self.on)}, {_dafny.string_of(self.sites)}, {_dafny.string_of(self.shapes)}, {self.target.VerbatimString(True)}, {_dafny.string_of(self.cost)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Results_Results) and self.query == __o.query and self.market == __o.market and self.on == __o.on and self.sites == __o.sites and self.shapes == __o.shapes
+        return isinstance(__o, Results_Results) and self.query == __o.query and self.market == __o.market and self.on == __o.on and self.sites == __o.sites and self.shapes == __o.shapes and self.target == __o.target and self.cost == __o.cost
     def __hash__(self) -> int:
         return super().__hash__()
 class Inventory:

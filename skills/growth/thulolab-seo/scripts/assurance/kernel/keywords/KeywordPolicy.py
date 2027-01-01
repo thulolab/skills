@@ -8,6 +8,7 @@ import System_ as System_
 import QuotePolicy as QuotePolicy
 import KeywordEvidence as KeywordEvidence
 import KeywordRecord as KeywordRecord
+import KeywordLookups as KeywordLookups
 class default__:
     def  __init__(self):
         pass
@@ -100,7 +101,7 @@ class default__:
         pat_let_tv2_ = j
         pat_let_tv3_ = q
         d_0_g_ = ((e).groups)[j]
-        def iife0_(_pat_let0_0):
+        def iife0_(_pat_let1_0):
             def iife1_(d_1_r_):
                 def iife2_():
                     coll0_ = _dafny.Set()
@@ -112,7 +113,7 @@ class default__:
                     return _dafny.Set(coll0_)
                 return ((((default__.SearchedFor(pat_let_tv0_, pat_let_tv1_, pat_let_tv2_, (d_1_r_).query)) and (((d_1_r_).market) == ((d_0_g_).market))) and (default__.Recent(pat_let_tv3_, (d_1_r_).on))) and ((KeywordRecord.default__.ShapeOf((d_0_g_).decision)) in ((d_1_r_).shapes))) and ((len(iife2_()
                 )) >= (3))
-            return iife1_(_pat_let0_0)
+            return iife1_(_pat_let1_0)
         return not (KeywordRecord.default__.Creates((d_0_g_).decision)) or ((((0) <= ((d_0_g_).results)) and (((d_0_g_).results) < (len((q).results)))) and (iife0_(((q).results)[(d_0_g_).results])))
     @staticmethod
     def Distinct(a, b):
@@ -123,43 +124,6 @@ class default__:
             d_0_i_: int = forall_var_0_
             return not (((0) <= (d_0_i_)) and ((d_0_i_) < (j))) or (default__.Distinct(((e).groups)[d_0_i_], ((e).groups)[j]))
         return (not (KeywordRecord.default__.Creates((((e).groups)[j]).decision)) or ((((((e).groups)[j]).page) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")))) and (((((e).groups)[j]).page) not in (((q).site).pages)))) and (_dafny.quantifier(_dafny.IntegerRange(0, j), True, lambda0_))
-    @staticmethod
-    def JudgedOn(t, asOf):
-        if (((t).approval).is_Approval) and ((((t).approval).on) < (asOf)):
-            return ((t).approval).on
-        elif True:
-            return asOf
-    @staticmethod
-    def LookupHeld(q, s):
-        pat_let_tv0_ = s
-        pat_let_tv1_ = s
-        pat_let_tv2_ = s
-        pat_let_tv3_ = s
-        pat_let_tv4_ = s
-        pat_let_tv5_ = s
-        source0_ = (s).quote
-        if True:
-            if source0_.is_Nothing:
-                return ((s).charged) == (KeywordEvidence.Maybe_Some(0))
-        if True:
-            d_0_k_ = source0_.value
-            def iife0_(_pat_let1_0):
-                def iife1_(d_1_t_):
-                    return ((((QuotePolicy.default__.YesCurrent((d_1_t_).approval, (pat_let_tv0_).on)) and ((((d_1_t_).scope).country) == (((pat_let_tv1_).market).country))) and ((((d_1_t_).scope).language) == (((pat_let_tv2_).market).language))) and (((pat_let_tv3_).rows) <= ((((d_1_t_).scope).requests) * (((d_1_t_).scope).rows)))) and (not (((pat_let_tv4_).kind) == (KeywordEvidence.Kind_Rival())) or (((pat_let_tv5_).site) in (((d_1_t_).scope).targets)))
-                return iife1_(_pat_let1_0)
-            return ((((0) <= (d_0_k_)) and ((d_0_k_) < (len((q).quotes)))) and (not (((s).charged).is_Some) or ((((s).charged).value) >= (0)))) and (iife0_(((q).quotes)[d_0_k_]))
-    @staticmethod
-    def SameYes(a, b):
-        return ((((((((a).is_Approval) and ((b).is_Approval)) and (((a).person) == ((b).person))) and (((a).on) == ((b).on))) and (((a).currency) == ((b).currency))) and (((a).total) == ((b).total))) and (QuotePolicy.default__.Covers((a).scope, (b).scope))) and (QuotePolicy.default__.Covers((b).scope, (a).scope))
-    @staticmethod
-    def Bill(q, s, k):
-        if ((((s).quote).is_Some) and (((0) <= (((s).quote).value)) and ((((s).quote).value) < (len((q).quotes))))) and (default__.SameYes((((q).quotes)[((s).quote).value]).approval, (((q).quotes)[k]).approval)):
-            if ((s).charged).is_Some:
-                return ((s).charged).value
-            elif True:
-                return (((q).quotes)[((s).quote).value]).total
-        elif True:
-            return 0
     @staticmethod
     def ReviewHeld(q, g):
         if KeywordRecord.default__.Acts((g).decision):

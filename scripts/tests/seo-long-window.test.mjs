@@ -7,7 +7,7 @@ const market = { country: "us", language: "en" };
 const MONTHS = [["2026-02-01", "2026-02-28"], ["2026-03-01", "2026-03-31"], ["2026-04-01", "2026-04-30"], ["2026-05-01", "2026-05-31"]];
 
 const record = ({ months = MONTHS, edit = () => {}, values = [40, 55, 60, 70], recurring = true, served = { none: "site" } }) => {
-  const sources = { quotes: [], results: [], sources: months.map(([start, end], index) => ({ id: `m${index}`, kind: "search-console", ref: `${start}.csv`, ...market, on: "2026-06-10", rows: values[index] === undefined ? 0 : 1, window: window(start, end) })) };
+  const sources = { quotes: [], results: [], sources: months.map(([start, end], index) => ({ id: `m${index}`, kind: "search-console", ref: `${start}.csv`, ...market, on: "2026-06-10", rows: values[index] === undefined ? 0 : 1, quote: null, charged: 0, window: window(start, end) })) };
   const unsure = served === "unknown";
   const group = { id: "g", ...market, need: "How do I freeze soup?", fit: "yes", served, missing: "", needs: "unknown", results: null, considered: [], page: "", decision: "unknown", reason: "the results page was not read yet", action: unsure ? "build the site and match the phrase" : "read the results page", measure: "", review: "2026-07-01" };
   const found = { sources, phrases: "phrase,country,language,source,value,position,page\n" + values.map((value, index) => `freeze soup,us,en,m${index},${value},,\n`).join(""), record: { judge: { by: "Reviewer", on: "2026-06-14" }, groups: [group], phrases: [{ phrase: "freeze soup", ...market, group: "g", demand: { observed: Math.max(...values) }, recurring }] } };

@@ -23,7 +23,8 @@
       "owner": "thulolab-seo",
       "properties": [
         {"promise": "each rival row names its market, ranking page, position and source, and its group a decision", "class": "CERTIFIED"},
-        {"promise": "a lookup that cost money had an approved quote first, and its bills stay inside it", "class": "CERTIFIED"},
+        {"promise": "a lookup or results page that cost money names the provider and lookup of a quote approved first, and all bills stay inside it", "class": "CERTIFIED"},
+        {"promise": "the bill of each source is the real one, also where it says that it cost nothing. The price is a typed claim", "class": "JUDGED"},
         {"promise": "rival rankings were observed on a date", "class": "EVIDENCED"}
       ],
       "trusted": ["DataForSEO or OpenSEO answers", "the owner's approval of the price", "the bill as written down"],
@@ -213,9 +214,11 @@
       "owner": "thulolab-seo",
       "properties": [
         {"promise": "a new page rests on a results page of the last 30 days, of a search for its own question or phrase, with three sites and its kind of result", "class": "CERTIFIED"},
+        {"promise": "a results page that was bought names an approved quote for this provider, lookup and search", "class": "CERTIFIED"},
+        {"promise": "a results page that says it cost nothing was free. The price is a typed claim", "class": "JUDGED"},
         {"promise": "these results stood there on that day", "class": "EVIDENCED"}
       ],
-      "trusted": ["what the reader of the results page wrote down"],
+      "trusted": ["what the reader of the results page wrote down", "the bill as written down"],
       "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind keywords --bundle <folder>"}
     },
     {

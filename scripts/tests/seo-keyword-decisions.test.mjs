@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { cpSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { certifier, change, inFolder, source } from "./seo-bundles.mjs";
-import { PHRASES, SITE, checker, decisions, evidence, html, issuer, pages, writeKeywords } from "./seo-keyword-bundles.mjs";
+import { PHRASES, SITE, checker, decisions, evidence, html, issuer, pages, quote, writeKeywords } from "./seo-keyword-bundles.mjs";
 
 const withRecord = (work, options) => inFolder((dir) => {
   writeKeywords(dir, options);
@@ -58,6 +58,12 @@ for (const [name, [property, edit]] of Object.entries(faults)) test(`${name} is 
   withRecord(({ issue }) => refused(issue(), 1, new RegExp(`FAIL ${property}\n`)), { record });
 });
 
+const agreed = (e, change) => { Object.assign(e.quotes[0], change); Object.assign(e.quotes[0].approval.scope, change); };
+const boughtPage = (e, charged, target = e.results[0].query) => {
+  const own = { provider: "DataForSEO", lookup: "ranked keywords" };
+  agreed(e, { targets: ["rival.example", target] });
+  Object.assign(e.results[0], { ...own, quote: "q1", charged });
+};
 const copied = (e, first, second) => {
   const lookup = sourceOf(e, "rival");
   lookup.charged = first;
@@ -67,6 +73,13 @@ const copied = (e, first, second) => {
 
 const evidenceFaults = {
   "a lookup whose cost nobody quoted": ["SEO-KEY-009", (e) => { sourceOf(e, "rival").quote = null; }],
+  "a rival lookup on a yes for another provider": ["SEO-KEY-009", (e) => { agreed(e, { provider: "Ahrefs" }); }, /Source rival has a cost nobody approved[^]*same provider, lookup/],
+  "a rival lookup on a yes for another lookup": ["SEO-KEY-009", (e) => { agreed(e, { lookup: "backlinks" }); }],
+  "a volume lookup on a yes for ranked keywords": ["SEO-KEY-009", (e) => { const one = sourceOf(e, "rival"); Object.assign(one, { kind: "volume", lookup: "search volume" }); delete one.site; }],
+  "a bought suggestion list on no yes": ["SEO-KEY-009", (e) => { Object.assign(sourceOf(e, "suggest"), { provider: "DataForSEO", lookup: "suggestions", charged: 50000 }); }, /Source suggest/],
+  "a bought results page on no yes": ["SEO-KEY-009", (e) => { Object.assign(e.results[0], { provider: "DataForSEO", lookup: "results page", charged: 50000 }); }, /Results page apps has a cost nobody approved/],
+  "a bought results page on the yes of another search": ["SEO-KEY-009", (e) => { boughtPage(e, 0, "recipe cost calculator"); }, /Results page apps/],
+  "a results page and a lookup that together pass one yes": ["SEO-KEY-009", (e) => { boughtPage(e, 119641); }, /Quote q1 was used for more/],
   "a lookup with an unknown cost and no quote": ["SEO-KEY-009", (e) => { Object.assign(sourceOf(e, "rival"), { quote: null, charged: null }); }],
   "a quote the owner never approved": ["SEO-KEY-009", (e) => { e.quotes[0].approval = null; }, /SEO-QTE-002/],
   "a lookup run before the yes": ["SEO-KEY-009", (e) => { sourceOf(e, "rival").on = "2026-06-01"; }],
@@ -113,6 +126,22 @@ test("a yes pays for a lookup of its 30 days, whenever the record is certified",
   withRecord(({ issue }) => refused(issue(), 1, /FAIL SEO-KEY-009\nThe quote q1 breaks SEO-QTE-004/), { sources: agreed("2026-06-16", "2026-06-03") });
 });
 
+test("a bought list and a bought results page pass on a yes of their own, with their bills", () => {
+  const sources = evidence(), suggested = quote((q) => { for (const one of [q, q.approval.scope]) Object.assign(one, { lookup: "suggestions", targets: ["catering"] }); });
+  sources.quotes.push({ id: "q2", ...suggested });
+  Object.assign(sourceOf(sources, "suggest"), { provider: "DataForSEO", lookup: "suggestions", quote: "q2", charged: 132000 });
+  boughtPage(sources, 119640);
+  withRecord(({ issue }) => assert.equal(issue().status, 0, issue().stderr), { sources });
+});
+
+test("a bought list or results page that leaves out its provider or bill is unreadable", () => {
+  for (const [edit, missing] of [[(e) => { sourceOf(e, "suggest").charged = 50000; }, /source suggest needs exactly[^]*provider and lookup/], [(e) => { e.results[0].charged = null; }, /results page apps needs exactly/], [(e) => { delete e.results[0].charged; }, /results page apps needs exactly[^]*quote and charged/], [(e) => { delete sourceOf(e, "gsc").quote; }, /source gsc needs exactly/]]) {
+    const sources = evidence();
+    edit(sources);
+    withRecord(({ issue }) => refused(issue(), 2, missing), { sources });
+  }
+});
+
 test("a results page searched with the question or the phrase counts in any case, accent and punctuation, and an empty search is unreadable", () => {
   const sources = evidence();
   sources.results[0].query = "WHICH app plans meals, for free";
@@ -146,7 +175,7 @@ test("a page nobody could read leaves absence unknown", () => {
 
 test("unknown fields, a borrowed site and an unmatched phrase are refused as unreadable", () => withRecord(({ dir, issue }) => {
   refused(certifier()("issue", "--kind", "keywords", "--bundle", dir, "--site", "other.example", "--run", "r"), 2, /made for site\.example/);
-  change(join(dir, "sources.json"), (e) => { sourceOf(e, "thread").quote = "their own words"; });
+  change(join(dir, "sources.json"), (e) => { sourceOf(e, "thread").said = "their own words"; });
   refused(issue(), 2, /source thread needs exactly/);
   change(join(dir, "sources.json"), () => evidence());
   writeFileSync(join(dir, "phrases.csv"), PHRASES.replace("cheap", "cheapest"));
@@ -167,7 +196,7 @@ const facts = ["yes", "no", "unknown"].flatMap((fit) => Object.keys(SERVED).flat
 const own = [`https://${SITE}/plan/`, `https://${SITE}/about/`];
 
 const everyCase = () => {
-  const sources = { sources: [{ id: "list", kind: "volume", ref: "volume.csv", ...market, on: "2026-06-04", rows: facts.length, quote: null, charged: 0 }], quotes: [], results: facts.map((_, place) => ({ id: `r${place}`, query: `case ${place}`, ...market, on: "2026-06-10", top: ["guide", "product", "tool"].map((format, index) => ({ url: `https://r${index}.example/`, format })) })) };
+  const sources = { sources: [{ id: "list", kind: "volume", ref: "volume.csv", ...market, on: "2026-06-04", rows: facts.length, quote: null, charged: 0 }], quotes: [], results: facts.map((_, place) => ({ id: `r${place}`, query: `case ${place}`, ...market, on: "2026-06-10", quote: null, charged: 0, top: ["guide", "product", "tool"].map((format, index) => ({ url: `https://r${index}.example/`, format })) })) };
   const phrases = "phrase,country,language,source,value,position,page\n" + facts.map(({ wanted }, index) => `case ${index},us,en,list,${wanted ? 10 : ""},,\n`).join("");
   const record = { judge: { by: "Reviewer", on: "2026-06-14" }, groups: facts.map((fact, index) => ({ id: `g${index}`, ...market, need: `need ${index}`, fit: fact.fit, served: fact.served === "unknown" ? "unknown" : fact.served === "none" ? { none: "site" } : { pages: own.slice(0, SERVED[fact.served]) }, missing: fact.missing, needs: fact.needs, results: `r${index}`, considered: [], page: `https://${SITE}/new-${index}/`, decision: table(fact), reason: "because", action: "do it", measure: "clicks", review: "2026-07-13" })), phrases: facts.map(({ wanted }, index) => ({ phrase: `case ${index}`, ...market, group: `g${index}`, demand: wanted ? { estimate: 10 } : "unknown", recurring: false })) };
   return { sources, phrases, record };

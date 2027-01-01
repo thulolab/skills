@@ -65,13 +65,15 @@ A source and a results page in `sources.json`, beside `quotes`:
 
 ```json
 { "id": "may", "kind": "search-console", "ref": "may.csv", "country": "us", "language": "en", "on": "2026-06-04", "rows": 412,
+  "quote": null, "charged": 0,
   "window": { "start": "2026-05-01", "end": "2026-05-31", "search": "web", "filters": ["country: us"], "method": "Search Console export",
     "limit": 1000, "hidden": "unknown", "pages": false, "limits": "rare queries are left out" } }
 { "id": "sums", "query": "recipe cost calculator", "country": "us", "language": "en", "on": "2026-12-30",
+  "provider": "DataForSEO", "lookup": "results page", "quote": "q2", "charged": 2000,
   "top": [{ "url": "https://rival.example/cost", "format": "tool" }] }
 ```
 
-`kind` is search-console, tracked, assistant, suggestion, rival, volume or forum. A rival adds `site`, `quote` and `charged`, a volume lookup `quote` and `charged`, and a forum thread `posted`. `format` is guide, list, video, forum, product, store, tool or other.
+`kind` is search-console, tracked, assistant, suggestion, rival, volume or forum. A rival adds `site`, and a forum thread `posted`. Every source and every results page states its bill, as [below](#quote-a-paid-lookup). `format` is guide, list, video, forum, product, store, tool or other.
 
 ## Look back twelve months
 
@@ -115,7 +117,7 @@ Show the owner the scope and the total. After their yes, `approval` holds `by`, 
 node "$SKILL/scripts/certify.mjs" issue --kind quote --bundle "$QUOTE" --site example.com --run 2027-01
 ```
 
-Issue it on the day of the lookup. A yes is good for 30 days, and after that the price is read and the owner asked again. A nonzero exit means do not run the lookup. Afterwards copy the quote into `quotes` with an `id`, and give the source that id and the real bill in `charged`. Write `null` when nobody knows the bill: it then counts in full. A source that cost nothing has `"quote": null, "charged": 0`. One yes pays once: quotes with the same `approval` share it, whatever their `id` and however the name is spelled in capitals. A bill above the yes is refused. Write the real amount, stop, and tell the owner.
+Issue it on the day of the lookup. A yes is good for 30 days, and after that the price is read and the owner asked again. A nonzero exit means do not run the lookup. Afterwards copy the quote into `quotes` with an `id`, and give the source or the results page that id in `quote`, the real bill in `charged`, and `provider` and `lookup` spelled as in the quote. The yes covers no other provider or lookup. For a rival its site, and for a results page its `query` as written, has to be one of the `targets`. Write `null` in `charged` when nobody knows the bill: it then counts in full. What cost nothing has `"quote": null, "charged": 0` and no provider or lookup. That it was free is your word: no script can see it, so say it only after you looked. One yes pays once: quotes with the same `approval` share it, whatever their `id` and however the name is spelled in capitals. A bill above the yes is refused. Write the real amount, stop, and tell the owner.
 
 ## Certify the record
 

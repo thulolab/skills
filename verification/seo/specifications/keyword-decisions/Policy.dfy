@@ -1,10 +1,12 @@
 include "Evidence.dfy"
 include "Record.dfy"
+include "Lookups.dfy"
 
 module KeywordPolicy {
   import Quotes = QuotePolicy
   import opened KeywordEvidence
   import opened KeywordRecord
+  import opened KeywordLookups
 
   datatype Rule = PhrasesKept | PhraseOnce | SourcesKept | RowsKept | ReadingsReal | DemandKept | WindowSound | RecurringShown | AbsenceHeld | DecisionFollows | PagesConsidered | ResultsSupport | PurposeDistinct | ReasonGiven | LookupCovered | LookupWithinYes | ReviewSet | Judged
 
@@ -120,44 +122,6 @@ module KeywordPolicy {
     && forall i :: 0 <= i < j ==> Distinct(e.groups[i], e.groups[j])
   }
 
-  function JudgedOn(t: Quotes.Quote, asOf: int): int
-  {
-    if t.approval.Approval? && t.approval.on < asOf then t.approval.on else asOf
-  }
-
-  predicate LookupHeld(q: Request, s: Source)
-  {
-    match s.quote
-    case Nothing => s.charged == Some(0)
-    case Some(k) =>
-      0 <= k < |q.quotes| && (s.charged.Some? ==> s.charged.value >= 0)
-      && var t := q.quotes[k];
-      Quotes.YesCurrent(t.approval, s.on)
-      && t.scope.country == s.market.country && t.scope.language == s.market.language
-      && s.rows <= t.scope.requests * t.scope.rows
-      && (s.kind == Rival ==> s.site in t.scope.targets)
-  }
-
-  predicate SameYes(a: Quotes.Approval, b: Quotes.Approval)
-  {
-    a.Approval? && b.Approval? && a.person == b.person && a.on == b.on && a.currency == b.currency && a.total == b.total
-    && Quotes.Covers(a.scope, b.scope) && Quotes.Covers(b.scope, a.scope)
-  }
-
-  function Bill(q: Request, s: Source, k: int): int
-    requires 0 <= k < |q.quotes|
-  {
-    if s.quote.Some? && 0 <= s.quote.value < |q.quotes| && SameYes(q.quotes[s.quote.value].approval, q.quotes[k].approval)
-    then (if s.charged.Some? then s.charged.value else q.quotes[s.quote.value].total)
-    else 0
-  }
-
-  ghost function Spent(q: Request, n: nat, k: int): int
-    requires n <= |q.sources| && 0 <= k < |q.quotes|
-  {
-    if n == 0 then 0 else Spent(q, n - 1, k) + Bill(q, q.sources[n - 1], k)
-  }
-
   predicate ReviewHeld(q: Request, g: Group)
   {
     if Acts(g.decision) then g.action != "" && g.measure != "" && g.review.Some? && g.review.value >= q.asOf + 28
@@ -199,9 +163,10 @@ module KeywordPolicy {
       forall g :: 0 <= g < |e.groups| ==> e.groups[g].need != "" && e.groups[g].reason != ""
     case LookupCovered =>
       (forall k :: 0 <= k < |q.quotes| ==> Quotes.Acceptable(q.quotes[k], JudgedOn(q.quotes[k], q.asOf)))
-      && forall i :: 0 <= i < |q.sources| ==> LookupHeld(q, q.sources[i])
+      && (forall i :: 0 <= i < |q.sources| ==> LookupHeld(q, q.sources[i]))
+      && forall i :: 0 <= i < |q.results| ==> PageHeld(q, q.results[i])
     case LookupWithinYes =>
-      forall k :: 0 <= k < |q.quotes| && q.quotes[k].approval.Approval? ==> Spent(q, |q.sources|, k) <= q.quotes[k].approval.total
+      forall k :: 0 <= k < |q.quotes| && q.quotes[k].approval.Approval? ==> Spent(q, |Costs(q)|, k) <= q.quotes[k].approval.total
     case ReviewSet =>
       forall g :: 0 <= g < |e.groups| ==> ReviewHeld(q, e.groups[g])
     case Judged =>

@@ -232,51 +232,79 @@
   },
   {
     "id": "cost-without-a-quote",
-    "file": "specifications/keyword-decisions/Policy.dfy",
-    "find": "case Nothing => s.charged == Some(0)",
+    "file": "specifications/keyword-decisions/Lookups.dfy",
+    "find": "case Nothing => c.charged == Some(0)",
     "replace": "case Nothing => true",
-    "caughtBy": "KEY09_APaidLookupHadAYes"
+    "caughtBy": "KEY09_ACostIsPaidByAYes"
   },
   {
     "id": "lookup-before-the-yes",
-    "file": "specifications/keyword-decisions/Policy.dfy",
-    "find": "Quotes.YesCurrent(t.approval, s.on)",
-    "replace": "t.approval.Approval? && s.on <= t.approval.on + 30",
-    "caughtBy": "KEY09_APaidLookupHadAYes"
+    "file": "specifications/keyword-decisions/Lookups.dfy",
+    "find": "Quotes.YesCurrent(t.approval, on)",
+    "replace": "t.approval.Approval? && on <= t.approval.on + 30",
+    "caughtBy": "KEY09_ACostIsPaidByAYes"
   },
   {
     "id": "used-yes-expires",
-    "file": "specifications/keyword-decisions/Policy.dfy",
+    "file": "specifications/keyword-decisions/Lookups.dfy",
     "find": "t.approval.on < asOf then t.approval.on else asOf",
     "replace": "false then t.approval.on else asOf",
     "caughtBy": "KEY09_AYesStaysGoodForTheLookupItPaid"
   },
   {
     "id": "another-rival",
-    "file": "specifications/keyword-decisions/Policy.dfy",
-    "find": " && (s.kind == Rival ==> s.site in t.scope.targets)",
-    "replace": "",
+    "file": "specifications/keyword-decisions/Lookups.dfy",
+    "find": "if s.kind == Rival then s.site else \"\"",
+    "replace": "\"\"",
     "caughtBy": "KEY09_APaidLookupHadAYes"
+  },
+  {
+    "id": "another-provider",
+    "file": "specifications/keyword-decisions/Lookups.dfy",
+    "find": "t.scope.provider == c.provider && ",
+    "replace": "",
+    "caughtBy": "KEY09_ACostIsPaidByAYes"
+  },
+  {
+    "id": "another-lookup",
+    "file": "specifications/keyword-decisions/Lookups.dfy",
+    "find": " && t.scope.lookup == c.lookup",
+    "replace": "",
+    "caughtBy": "KEY09_ACostIsPaidByAYes"
+  },
+  {
+    "id": "bought-results-page-unseen",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "\n      && forall i :: 0 <= i < |q.results| ==> PageHeld(q, q.results[i])",
+    "replace": "",
+    "caughtBy": "KEY09_ABoughtResultsPageHadAYes"
+  },
+  {
+    "id": "bill-of-a-results-page-left-out",
+    "file": "specifications/keyword-decisions/Lookups.dfy",
+    "find": " + seq(|q.results|, i requires 0 <= i < |q.results| => q.results[i].cost)",
+    "replace": "",
+    "caughtBy": "KEY09_ABoughtResultsPageCountsOnTheYes"
   },
   {
     "id": "bills-above-the-yes",
     "file": "specifications/keyword-decisions/Policy.dfy",
-    "find": "Spent(q, |q.sources|, k) <= q.quotes[k].approval.total",
+    "find": "Spent(q, |Costs(q)|, k) <= q.quotes[k].approval.total",
     "replace": "true",
     "caughtBy": "KEY09_AllBillsStayInsideTheYes"
   },
   {
     "id": "unknown-bill-is-free",
-    "file": "specifications/keyword-decisions/Policy.dfy",
-    "find": "then s.charged.value else q.quotes[s.quote.value].total",
-    "replace": "then s.charged.value else 0",
+    "file": "specifications/keyword-decisions/Lookups.dfy",
+    "find": "then c.charged.value else q.quotes[c.quote.value].total",
+    "replace": "then c.charged.value else 0",
     "caughtBy": "KEY09_AnUnknownBillCountsInFull"
   },
   {
     "id": "a-copied-yes-pays-again",
-    "file": "specifications/keyword-decisions/Policy.dfy",
-    "find": "0 <= s.quote.value < |q.quotes| && SameYes(q.quotes[s.quote.value].approval, q.quotes[k].approval)",
-    "replace": "s.quote.value == k && q.quotes[k].approval.Approval?",
+    "file": "specifications/keyword-decisions/Lookups.dfy",
+    "find": "0 <= c.quote.value < |q.quotes| && SameYes(q.quotes[c.quote.value].approval, q.quotes[k].approval)",
+    "replace": "c.quote.value == k && q.quotes[k].approval.Approval?",
     "caughtBy": "KEY09_ACopiedYesPaysOnce"
   },
   {
@@ -375,6 +403,6 @@
     "file": "specifications/keyword-decisions/Policy.dfy",
     "find": "(forall k :: 0 <= k < |q.quotes| ==> Quotes.Acceptable(q.quotes[k], JudgedOn(q.quotes[k], q.asOf)))\n      && ",
     "replace": "",
-    "caughtBy": "KEY09_APaidLookupHadAYes"
+    "caughtBy": "KEY09_ACostIsPaidByAYes"
   }
 ]

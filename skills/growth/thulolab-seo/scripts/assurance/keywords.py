@@ -21,7 +21,8 @@ FORMATS = {"guide": "article", "list": "article", "video": "article", "forum": "
 FITS = {"yes": records.Fit_Fits, "no": records.Fit_Misfit, "unknown": records.Fit_FitUnknown}
 DECISIONS = {"improve-existing": records.Decision_ImproveExisting, "merge-existing": records.Decision_MergeExisting, "create-article": records.Decision_CreateArticle, "create-product-page": records.Decision_CreateProductPage, "create-tool": records.Decision_CreateTool, "defer": records.Decision_Defer, "reject": records.Decision_Reject, "unknown": records.Decision_Unknown}
 SOURCE = ("id", "kind", "ref", "country", "language", "on", "rows")
-EXTRA = {"search-console": ("window",), "rival": ("site", "quote", "charged"), "volume": ("quote", "charged"), "forum": ("posted",)}
+RESULTS = ("id", "query", "country", "language", "on", "top")
+EXTRA = {"search-console": ("window",), "rival": ("site",), "forum": ("posted",)}
 WINDOW = ("start", "end", "search", "filters", "method", "limit", "hidden", "pages", "limits")
 GROUP = ("id", "country", "language", "need", "fit", "served", "missing", "needs", "results", "considered", "page", "decision", "reason", "action", "measure", "review")
 NOWHERE = -1
@@ -71,17 +72,24 @@ def window(found, what):
     return evidence.Window_Timed(start, end, months(start, end), sealed(words(found["search"], f"{what}: search")), bool(texts(found["filters"], f"{what}: filters")), hidden, found["pages"], count(found["limit"], f"{what}: limit"))
 
 
+def read_cost(found, keys, asked, what):
+    free = found.get("quote", "") is None and found.get("charged", "") == 0
+    bought = () if free or not {"quote", "charged"} <= set(found) else ("provider", "lookup")
+    with_keys(found, (*keys, "quote", "charged", *bought), what)
+    paid, bill = found["quote"], found["charged"]
+    need(paid is None or isinstance(paid, str), f"{what}: quote is the id of a quote, or null")
+    return evidence.Cost_Cost(*(sealed(words(found.get(key, ""), f"{what}: {key}")) for key in ("provider", "lookup")), maybe(None if paid is None else asked.get(paid, NOWHERE)), maybe(None if bill is None else quotes.amount(bill, f"{what}: charged")))
+
+
 def read_source(found, asked):
     what = f"source {found.get('id')}"
     kind = choice(found.get("kind"), KINDS, f"{what}: kind")
-    with_keys(found, (*SOURCE, *EXTRA.get(found["kind"], ())), what)
+    cost = read_cost(found, (*SOURCE, *EXTRA.get(found["kind"], ())), asked, what)
     need(words(found["ref"], f"{what}: ref"), f"{what} must name its file or address in ref")
-    paid = found.get("quote")
-    bill = found.get("charged", 0)
     return evidence.Source_Source(
         kind(), place(found, what), ordinal(found["on"]), maybe(ordinal(found["posted"]) if "posted" in found else None), count(found["rows"], f"{what}: rows"),
         window(found["window"], f"{what}: window") if "window" in found else evidence.Window_Untimed(),
-        sealed(words(found.get("site", ""), f"{what}: site")), maybe(None if paid is None else asked.get(paid, NOWHERE)), maybe(None if bill is None else quotes.amount(bill, f"{what}: charged")),
+        sealed(words(found.get("site", ""), f"{what}: site")), cost,
     )
 
 
@@ -95,13 +103,13 @@ def site_of(url, what):
     return host[4:] if host.startswith("www.") else host
 
 
-def read_results(found):
+def read_results(found, asked):
     what = f"results page {found.get('id')}"
-    with_keys(found, ("id", "query", "country", "language", "on", "top"), what)
+    cost = read_cost(found, RESULTS, asked, what)
     query = normalise(words(found["query"], f"{what}: query"))
     need(query and isinstance(found["top"], list), f"{what} needs its query and a list of results in top")
     top = [with_keys(row, ("url", "format"), f"{what}: each result") for row in found["top"]]
-    return evidence.Results_Results(sealed(query), place(found, what), ordinal(found["on"]), listed([sealed(site_of(row["url"], what)) for row in top]), listed([SHAPES[choice(row["format"], FORMATS, f"{what}: format")]() for row in top]))
+    return evidence.Results_Results(sealed(query), place(found, what), ordinal(found["on"]), listed([sealed(site_of(row["url"], what)) for row in top]), listed([SHAPES[choice(row["format"], FORMATS, f"{what}: format")]() for row in top]), sealed(words(found["query"], f"{what}: query")), cost)
 
 
 def read_inventory(path, site):
@@ -167,7 +175,7 @@ def read_bundle(folder, as_of, site):
         phrases.append(evidence.Phrase_Phrase(sealed(text), evidence.Market_Market(sealed(country), sealed(language)), listed(readings), listed(map(sealed, heads[(text, language)]))))
     bids = [quotes.read_quote({key: value for key, value in with_keys(one, ("id", *quotes.KEYS), "each quote").items() if key != "id"}) for one in told["quotes"]]
     judge = with_keys(record["judge"], ("by", "on"), "the judge")
-    request = evidence.Request_Request(ordinal(as_of), listed([read_source(one, asked) for one in told["sources"]]), listed(bids), listed(phrases), inventory, listed(map(read_results, told["results"])))
+    request = evidence.Request_Request(ordinal(as_of), listed([read_source(one, asked) for one in told["sources"]]), listed(bids), listed(phrases), inventory, listed([read_results(one, asked) for one in told["results"]]))
     claim = records.Record_Record(listed([read_line(one, groups) for one in record["phrases"]]), listed([read_group(one, sources, results) for one in record["groups"]]), sealed(words(judge["by"], "the judge")), ordinal(judge["on"]))
     return request, claim, told, record
 

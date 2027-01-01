@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { certifier, source } from "./seo-bundles.mjs";
 
 export const SITE = "site.example", AS_OF = "2026-06-15", LATER = "2026-07-13";
-const market = { country: "us", language: "en" };
+const market = { country: "us", language: "en" }, free = { quote: null, charged: 0 };
 
 export const coverage = (...args) => spawnSync("python3", ["-I", join(source, "coverage.py"), ...args], { encoding: "utf8" });
 
@@ -24,17 +24,17 @@ export const quote = (edit = () => {}) => {
 
 export const window = (start, end, more = {}) => ({ start, end, search: "web", filters: [], method: "Search Console export", limit: 1000, hidden: "unknown", pages: false, limits: "rare queries are left out", ...more });
 
-const results = (id, query, formats) => ({ id, query, ...market, on: "2026-06-10", top: formats.map((format, index) => ({ url: `https://result${index}.example/`, format })) });
+const results = (id, query, formats) => ({ id, query, ...market, on: "2026-06-10", ...free, top: formats.map((format, index) => ({ url: `https://result${index}.example/`, format })) });
 
 const wait = { missing: "", needs: "unknown", results: null, considered: [], page: "", measure: "", review: "2026-09-01" };
 const make = { missing: "", considered: [], action: "write the brief", measure: "impressions", review: LATER };
 
 export const evidence = () => ({
   sources: [
-    { id: "gsc", kind: "search-console", ref: "Queries.csv", ...market, on: "2026-06-14", rows: 1, window: window("2026-05-15", "2026-06-11") },
-    { id: "rival", kind: "rival", ref: "rival.csv", ...market, on: "2026-06-03", rows: 3, site: "rival.example", quote: "q1", charged: 12360 },
-    { id: "suggest", kind: "suggestion", ref: "suggest.csv", ...market, on: "2026-06-04", rows: 1 },
-    { id: "thread", kind: "forum", ref: "https://forum.example/t/1", ...market, on: "2026-06-05", rows: 1, posted: "2026-02-01" },
+    { id: "gsc", kind: "search-console", ref: "Queries.csv", ...market, on: "2026-06-14", rows: 1, ...free, window: window("2026-05-15", "2026-06-11") },
+    { id: "rival", kind: "rival", ref: "rival.csv", ...market, on: "2026-06-03", rows: 3, site: "rival.example", provider: "DataForSEO", lookup: "ranked keywords", quote: "q1", charged: 12360 },
+    { id: "suggest", kind: "suggestion", ref: "suggest.csv", ...market, on: "2026-06-04", rows: 1, ...free },
+    { id: "thread", kind: "forum", ref: "https://forum.example/t/1", ...market, on: "2026-06-05", rows: 1, ...free, posted: "2026-02-01" },
   ],
   quotes: [{ id: "q1", ...quote() }],
   results: [results("apps", "free meal planner app", ["product", "store", "guide"]), results("sums", "recipe cost calculator", ["tool", "tool", "guide"])],

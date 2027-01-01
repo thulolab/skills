@@ -8,6 +8,7 @@ import System_ as System_
 import QuotePolicy as QuotePolicy
 import KeywordEvidence as KeywordEvidence
 import KeywordRecord as KeywordRecord
+import KeywordLookups as KeywordLookups
 import KeywordPolicy as KeywordPolicy
 import QuoteChecker as QuoteChecker
 import KeywordChecker as KeywordChecker

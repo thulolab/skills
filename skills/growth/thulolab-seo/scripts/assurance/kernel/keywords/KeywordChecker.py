@@ -8,6 +8,7 @@ import System_ as System_
 import QuotePolicy as QuotePolicy
 import KeywordEvidence as KeywordEvidence
 import KeywordRecord as KeywordRecord
+import KeywordLookups as KeywordLookups
 import KeywordPolicy as KeywordPolicy
 import QuoteChecker as QuoteChecker
 class default__:
@@ -211,16 +212,18 @@ class default__:
     @staticmethod
     def LookupWithinYesAt(q, e):
         at: int = int(0)
+        d_0_costs_: _dafny.Seq
+        d_0_costs_ = KeywordLookups.default__.Costs(q)
         hi0_ = len((q).quotes)
-        for d_0_k_ in range(0, hi0_):
-            if ((((q).quotes)[d_0_k_]).approval).is_Approval:
-                d_1_spent_: int
-                d_1_spent_ = 0
-                hi1_ = len((q).sources)
-                for d_2_i_ in range(0, hi1_):
-                    d_1_spent_ = (d_1_spent_) + (KeywordPolicy.default__.Bill(q, ((q).sources)[d_2_i_], d_0_k_))
-                if (d_1_spent_) > (((((q).quotes)[d_0_k_]).approval).total):
-                    at = d_0_k_
+        for d_1_k_ in range(0, hi0_):
+            if ((((q).quotes)[d_1_k_]).approval).is_Approval:
+                d_2_spent_: int
+                d_2_spent_ = 0
+                hi1_ = len(d_0_costs_)
+                for d_3_i_ in range(0, hi1_):
+                    d_2_spent_ = (d_2_spent_) + (KeywordLookups.default__.Bill(q, (d_0_costs_)[d_3_i_], d_1_k_))
+                if (d_2_spent_) > (((((q).quotes)[d_1_k_]).approval).total):
+                    at = d_1_k_
                     return at
         at = -1
         return at
@@ -257,15 +260,20 @@ class default__:
         for d_0_k_ in range(0, hi0_):
             d_1_one_: QuoteChecker.Verdict
             out0_: QuoteChecker.Verdict
-            out0_ = QuoteChecker.default__.Check(((q).quotes)[d_0_k_], KeywordPolicy.default__.JudgedOn(((q).quotes)[d_0_k_], (q).asOf))
+            out0_ = QuoteChecker.default__.Check(((q).quotes)[d_0_k_], KeywordLookups.default__.JudgedOn(((q).quotes)[d_0_k_], (q).asOf))
             d_1_one_ = out0_
             if not((d_1_one_).is_Accepted):
                 v = Verdict_QuoteRejected(d_0_k_, d_1_one_)
                 return v
         hi1_ = len((q).sources)
         for d_2_i_ in range(0, hi1_):
-            if not(KeywordPolicy.default__.LookupHeld(q, ((q).sources)[d_2_i_])):
+            if not(KeywordLookups.default__.LookupHeld(q, ((q).sources)[d_2_i_])):
                 v = Verdict_Rejected(KeywordPolicy.Rule_LookupCovered(), d_2_i_)
+                return v
+        hi2_ = len((q).results)
+        for d_3_i_ in range(0, hi2_):
+            if not(KeywordLookups.default__.PageHeld(q, ((q).results)[d_3_i_])):
+                v = Verdict_Rejected(KeywordPolicy.Rule_LookupCovered(), (len((q).sources)) + (d_3_i_))
                 return v
         v = Verdict_Accepted()
         return v

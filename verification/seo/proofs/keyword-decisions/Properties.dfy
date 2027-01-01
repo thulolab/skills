@@ -4,7 +4,6 @@ module KeywordProperties {
   import opened KeywordEvidence
   import opened KeywordRecord
   import opened KeywordPolicy
-  import Quotes = QuotePolicy
 
   lemma KEY01_EveryPhraseHasOneGroup(q: Request, e: Record, i: int)
     requires Acceptable(q, e) && 0 <= i < |q.phrases|
@@ -187,84 +186,6 @@ module KeywordProperties {
     assert Holds(Judged, q, e);
   }
 
-  lemma KEY09_APaidLookupHadAYes(q: Request, e: Record, s: int)
-    requires Acceptable(q, e) && 0 <= s < |q.sources| && q.sources[s].charged != Some(0)
-    ensures q.sources[s].quote.Some? && 0 <= q.sources[s].quote.value < |q.quotes|
-    ensures var t := q.quotes[q.sources[s].quote.value];
-      t.approval.Approval? && t.approval.on <= q.asOf && Quotes.Acceptable(t, t.approval.on) && t.approval.on <= q.sources[s].on <= t.approval.on + 30
-      && t.scope.country == q.sources[s].market.country && t.scope.language == q.sources[s].market.language
-      && (q.sources[s].kind == Rival ==> q.sources[s].site in t.approval.scope.targets)
-  {
-    assert Holds(LookupCovered, q, e);
-    assert LookupHeld(q, q.sources[s]);
-    var t := q.quotes[q.sources[s].quote.value];
-    assert Quotes.Acceptable(t, JudgedOn(t, q.asOf));
-    assert Quotes.Holds(Quotes.ApprovalCurrent, t, JudgedOn(t, q.asOf)) && Quotes.Holds(Quotes.ScopeCovered, t, JudgedOn(t, q.asOf));
-  }
-
-  lemma KEY09_AYesStaysGoodForTheLookupItPaid(t: Quotes.Quote, asOf: int, later: int)
-    requires t.approval.Approval? && t.approval.on <= asOf <= later
-    ensures JudgedOn(t, asOf) == JudgedOn(t, later) == t.approval.on
-  {
-  }
-
-  lemma KEY09_AllBillsStayInsideTheYes(q: Request, e: Record, k: int)
-    requires Acceptable(q, e) && 0 <= k < |q.quotes|
-    ensures q.quotes[k].approval.Approval? && Spent(q, |q.sources|, k) <= q.quotes[k].approval.total
-  {
-    assert Holds(LookupCovered, q, e) && Holds(LookupWithinYes, q, e);
-    assert Quotes.Holds(Quotes.Approved, q.quotes[k], JudgedOn(q.quotes[k], q.asOf));
-  }
-
-  lemma KEY09_AnUnknownBillCountsInFull(q: Request, s: Source, k: int)
-    requires 0 <= k < |q.quotes| && q.quotes[k].approval.Approval? && s.quote == Some(k) && s.charged.Nothing?
-    ensures Bill(q, s, k) == q.quotes[k].total
-  {
-  }
-
-  lemma CostIsNeverNegative(t: Quotes.Quote, asOf: int)
-    requires Quotes.Acceptable(t, asOf)
-    ensures t.total >= 0
-  {
-    assert Quotes.Holds(Quotes.LimitsSet, t, asOf) && Quotes.Holds(Quotes.PriceSound, t, asOf) && Quotes.Holds(Quotes.TotalAdds, t, asOf);
-    Grows(t.scope.requests, t.price.perRequest);
-    Grows(t.scope.requests, t.scope.rows);
-    Grows(t.scope.requests * t.scope.rows, t.price.perRow);
-  }
-
-  lemma Grows(a: int, b: int)
-    requires a >= 0 && b >= 0
-    ensures a * b >= 0
-  {
-  }
-
-  lemma SpentHoldsEachBill(q: Request, e: Record, n: nat, k: int, i: int, j: int)
-    requires Acceptable(q, e) && n <= |q.sources| && 0 <= k < |q.quotes|
-    ensures Spent(q, n, k) >= 0
-    ensures 0 <= i < n ==> Spent(q, n, k) >= Bill(q, q.sources[i], k)
-    ensures 0 <= i < j < n ==> Spent(q, n, k) >= Bill(q, q.sources[i], k) + Bill(q, q.sources[j], k)
-  {
-    if n > 0 {
-      SpentHoldsEachBill(q, e, n - 1, k, i, j);
-      var s := q.sources[n - 1];
-      assert Holds(LookupCovered, q, e);
-      assert LookupHeld(q, s);
-      if s.quote.Some? { CostIsNeverNegative(q.quotes[s.quote.value], JudgedOn(q.quotes[s.quote.value], q.asOf)); }
-    }
-  }
-
-  lemma KEY09_ACopiedYesPaysOnce(q: Request, e: Record, i: int, j: int)
-    requires Acceptable(q, e) && 0 <= i < j < |q.sources| && q.sources[i].charged.Some? && q.sources[j].charged.Some?
-    requires q.sources[i].quote.Some? && q.sources[j].quote.Some? && 0 <= q.sources[i].quote.value < |q.quotes| && 0 <= q.sources[j].quote.value < |q.quotes|
-    requires q.quotes[q.sources[i].quote.value].approval == q.quotes[q.sources[j].quote.value].approval
-    ensures q.quotes[q.sources[i].quote.value].approval.Approval?
-    ensures q.sources[i].charged.value + q.sources[j].charged.value <= q.quotes[q.sources[i].quote.value].approval.total
-  {
-    var k := q.sources[i].quote.value;
-    KEY09_AllBillsStayInsideTheYes(q, e, k);
-    SpentHoldsEachBill(q, e, |q.sources|, k, i, j);
-  }
-
   lemma KEY10_AWindowIsClosedAndSized(q: Request, e: Record, s: int)
     requires Acceptable(q, e) && 0 <= s < |q.sources| && q.sources[s].kind == SearchConsole
     ensures q.sources[s].window.Timed? && q.sources[s].window.end < q.sources[s].on
@@ -312,11 +233,11 @@ module KeywordProperties {
 
   lemma KEY12_ASoundRecordIsAccepted(m: Market, asOf: int, text: string, page: string, need: string, words: string, volume: int)
     requires text != "" && page != "" && need != "" && words != "" && volume >= 1
-    ensures var q := Request(asOf, [Source(SearchConsole, m, asOf, Nothing, 1, Timed(asOf - 30, asOf - 3, 0, "web", false, true, false, 1000), "", Nothing, Some(0))], [], [Phrase(text, m, [Reading(0, Some(volume), Nothing, "")], [])], Inventory([page], 0, asOf), [Results(text, m, asOf, ["a", "b", "c"], [Tool])]);
+    ensures var q := Request(asOf, [Source(SearchConsole, m, asOf, Nothing, 1, Timed(asOf - 30, asOf - 3, 0, "web", false, true, false, 1000), "", Cost("", "", Nothing, Some(0)))], [], [Phrase(text, m, [Reading(0, Some(volume), Nothing, "")], [])], Inventory([page], 0, asOf), [Results(text, m, asOf, ["a", "b", "c"], [Tool], text, Cost("", "", Nothing, Some(0)))]);
       var g := Group(m, need, Fits, NoPageBySite, "", Tool, 0, [], page + "x", CreateTool, words, words, words, Some(asOf + 28));
       Acceptable(q, Record([Line(text, m, 0, Observed(volume), false)], [g], words, asOf))
   {
-    var q := Request(asOf, [Source(SearchConsole, m, asOf, Nothing, 1, Timed(asOf - 30, asOf - 3, 0, "web", false, true, false, 1000), "", Nothing, Some(0))], [], [Phrase(text, m, [Reading(0, Some(volume), Nothing, "")], [])], Inventory([page], 0, asOf), [Results(text, m, asOf, ["a", "b", "c"], [Tool])]);
+    var q := Request(asOf, [Source(SearchConsole, m, asOf, Nothing, 1, Timed(asOf - 30, asOf - 3, 0, "web", false, true, false, 1000), "", Cost("", "", Nothing, Some(0)))], [], [Phrase(text, m, [Reading(0, Some(volume), Nothing, "")], [])], Inventory([page], 0, asOf), [Results(text, m, asOf, ["a", "b", "c"], [Tool], text, Cost("", "", Nothing, Some(0)))]);
     var g := Group(m, need, Fits, NoPageBySite, "", Tool, 0, [], page + "x", CreateTool, words, words, words, Some(asOf + 28));
     var e := Record([Line(text, m, 0, Observed(volume), false)], [g], words, asOf);
     var p, r := q.phrases[0], q.results[0];

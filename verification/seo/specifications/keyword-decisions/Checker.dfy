@@ -4,6 +4,7 @@ include "../quotes/Checker.dfy"
 module KeywordChecker {
   import opened KeywordEvidence
   import opened KeywordRecord
+  import opened KeywordLookups
   import opened KeywordPolicy
   import Quotes = QuotePolicy
   import QuoteChecker
@@ -234,15 +235,16 @@ module KeywordChecker {
   method LookupWithinYesAt(q: Request, e: Record) returns (at: int)
     ensures at == -1 <==> Holds(LookupWithinYes, q, e)
   {
+    var costs := Costs(q);
     for k := 0 to |q.quotes|
-      invariant forall j :: 0 <= j < k && q.quotes[j].approval.Approval? ==> Spent(q, |q.sources|, j) <= q.quotes[j].approval.total
+      invariant forall j :: 0 <= j < k && q.quotes[j].approval.Approval? ==> Spent(q, |Costs(q)|, j) <= q.quotes[j].approval.total
     {
       if q.quotes[k].approval.Approval? {
         var spent := 0;
-        for i := 0 to |q.sources|
+        for i := 0 to |costs|
           invariant spent == Spent(q, i, k)
         {
-          spent := spent + Bill(q, q.sources[i], k);
+          spent := spent + Bill(q, costs[i], k);
         }
         if spent > q.quotes[k].approval.total {
           return k;
@@ -298,6 +300,13 @@ module KeywordChecker {
     {
       if !LookupHeld(q, q.sources[i]) {
         return Rejected(LookupCovered, i);
+      }
+    }
+    for i := 0 to |q.results|
+      invariant forall k :: 0 <= k < i ==> PageHeld(q, q.results[k])
+    {
+      if !PageHeld(q, q.results[i]) {
+        return Rejected(LookupCovered, |q.sources| + i);
       }
     }
     return Accepted;

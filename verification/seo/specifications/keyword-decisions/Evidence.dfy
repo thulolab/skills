@@ -11,7 +11,9 @@ module KeywordEvidence {
 
   datatype Window = Untimed | Timed(start: int, end: int, months: int, search: string, filtered: bool, hidden: bool, linked: bool, limit: int)
 
-  datatype Source = Source(kind: Kind, market: Market, on: int, posted: Maybe, rows: int, window: Window, site: string, quote: Maybe, charged: Maybe)
+  datatype Cost = Cost(provider: string, lookup: string, quote: Maybe, charged: Maybe)
+
+  datatype Source = Source(kind: Kind, market: Market, on: int, posted: Maybe, rows: int, window: Window, site: string, cost: Cost)
 
   datatype Reading = Reading(source: int, value: Maybe, rank: Maybe, page: string)
 
@@ -19,7 +21,7 @@ module KeywordEvidence {
 
   datatype Shape = Article | Product | Tool | ShapeUnknown
 
-  datatype Results = Results(query: string, market: Market, on: int, sites: seq<string>, shapes: seq<Shape>)
+  datatype Results = Results(query: string, market: Market, on: int, sites: seq<string>, shapes: seq<Shape>, target: string, cost: Cost)
 
   datatype Inventory = Inventory(pages: seq<string>, unread: int, on: int)
 
