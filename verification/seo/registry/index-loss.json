@@ -41,7 +41,8 @@
       "symbols": [
         "render",
         "signal"
-      ]
+      ],
+      "confirmed": "00f13296f93c299f6998ecd6c4cb5a14412c9d6b023b3aba7e9afa50220a852f"
     }
   ],
   "mutations": "mutations/index-loss.json",
@@ -172,5 +173,13 @@
       ],
       "mutation": "a-small-fall-in-the-count-is-steady"
     }
-  ]
+  ],
+  "syncCommit": "e426c8eb6f41d5dba7ca8f174c88a65f886edc54",
+  "sourceDigest": "ab87fce2d524ebbc7d669daf85640d0597bd5bd20d8a08e0ca45c5cd02676f40",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "This area had no usable record before. Its one new rule says that an indexed count that fell is never steady, also inside the limit, with two lemmas and a broken variant that removes it. I read every signal, class, step and verdict against the page that explains them, and the limits are the same in both. The script that writes the report calls the rules of the checker itself and only turns the answer into text, and that text uses the same names the reader accepts. Read again after that: the lemma on the limits now covers views as it covered clicks, with broken variants."
+  }
 }
