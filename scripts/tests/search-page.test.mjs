@@ -47,6 +47,12 @@ test("a heading nobody searches and a question nobody answers are refused", () =
   caught({ page: { searches, covered: { "why is my basil drooping": "It wants a bigger pot." } } }, /those words are not in it/);
 });
 
+test("an answer right under its heading counts as its first paragraph", () => {
+  const searches = [{ text: "grow basil indoors", kind: "volume", count: 900 }, { text: "why is my basil drooping", kind: "people-also-ask" }];
+  const tight = swap("See [pots]", "## Why is my basil drooping?\nToo much water. Lift the pot, and if it is heavy, wait.\n\nSee [pots]");
+  assert.doesNotMatch(run({ page: { searches, covered: { "why is my basil drooping": "Too much water." } }, ...tight }).out, /search page:/);
+});
+
 test("a page is not a list of typed questions", () => {
   const ask = (mark) => Array.from({ length: 6 }, (_, index) => `${mark} How often do I water pot ${index + 1}?\n\nWhen it feels light.\n\n`).join("");
   caught(swap("See [pots]", ask("##") + "See [pots]"), /parts have a question for a title/);

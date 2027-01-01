@@ -43,7 +43,7 @@ export function searchFor(heading: string, searches: Search[], query: string): S
 }
 
 export function answerTo(question: string, text: string): string[] {
-  const asked = words(question), blocks = text.replace(/^\{\{\/?faq\}\}$/gm, "").split(/\n[ \t]*\n/).map((block) => block.trim());
+  const asked = words(question), blocks = text.replace(/^\{\{\/?faq\}\}$/gm, "").replace(/^(#{1,6} .*)$/gm, "$1\n").split(/\n[ \t]*\n/).map((block) => block.trim());
   return blocks.flatMap((block, i) => {
     const heading = /^#{2,3} (.+)$/.exec(block)?.[1];
     return heading && isQuestion(heading) && shared(asked, words(heading)) >= asked.length * QUESTION_COVERED ? [blocks[i + 1] ?? ""] : [];
