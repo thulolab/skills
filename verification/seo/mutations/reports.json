@@ -257,5 +257,54 @@
     "find": "day <= q.today.at && ",
     "replace": "",
     "caughtBy": "RPT10_AdviceRestsOnARecentReading"
+  },
+  {
+    "id": "a-month-in-capitals-is-typed",
+    "file": "specifications/reports/Text.dfy",
+    "find": "w !in MonthNames && ",
+    "replace": "",
+    "caughtBy": "PlainHoldsNone"
+  },
+  {
+    "id": "a-gap-makes-a-promise",
+    "file": "specifications/reports/Policy.dfy",
+    "find": " && Plain(s.gaps[i].next))",
+    "replace": ")",
+    "caughtBy": "RPT03_AGapAddsNoFigureOrPromise"
+  },
+  {
+    "id": "a-rule-about-another-page-certifies",
+    "file": "specifications/reports/Finding.dfy",
+    "find": "About(q, a, id) && a.decision",
+    "replace": "Shown(q, id).Some? && a.decision",
+    "caughtBy": "RPT06_AdviceIsCertifiedOnlyWhenACertifiedRuleDecidedIt"
+  },
+  {
+    "id": "another-page-is-live",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "About(q, a, a.evidence[k]) && Shown(q, a.evidence[k]).value.live",
+    "replace": "Shown(q, a.evidence[k]).Some? && Shown(q, a.evidence[k]).value.live",
+    "caughtBy": "RPT08_DoneMeansThePageIsLive"
+  },
+  {
+    "id": "the-day-of-a-source-is-not-named",
+    "file": "specifications/reports/Layout.dfy",
+    "find": "Value(s.asOf.text), Fixed(\", certificate \")",
+    "replace": "Value(s.kind), Fixed(\", certificate \")",
+    "caughtBy": "RPT13_EverySourceIsNamedWithItsCertificate"
+  },
+  {
+    "id": "the-day-of-a-certificate-reads-as-a-reading-day",
+    "file": "specifications/reports/Layout.dfy",
+    "find": "Fixed(if s.dated then \", as of \" else \", without a reading day, certified on \")",
+    "replace": "Fixed(\", as of \")",
+    "caughtBy": "RPT13_EverySourceIsNamedWithItsCertificate"
+  },
+  {
+    "id": "an-id-of-any-length",
+    "file": "specifications/reports/Text.dfy",
+    "find": "2 <= |s| <= 4 && ",
+    "replace": "2 <= |s| && ",
+    "caughtBy": "RPT16_AnIdNamesOneThing"
   }
 ]

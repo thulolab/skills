@@ -44,7 +44,7 @@ module ReportProperties {
     requires Plain(text)
     ensures forall c :: c in text ==> !Figure(c) && c != '/' && c != '@'
     ensures forall i :: 0 <= i < |text| - 1 && text[i] == '.' ==> !Letter(text[i + 1])
-    ensures forall w :: w in Words(text, 0, 0) ==> Lowered(w) !in NumberWords && Lowered(w) !in DayWords && Lowered(w) !in PromiseWords && Lowered(w) !in ResultWords
+    ensures forall w :: w in Words(text, 0, 0) ==> Lowered(w) !in NumberWords && Lowered(w) !in DayWords && w !in MonthNames && Lowered(w) !in PromiseWords && Lowered(w) !in ResultWords
   {
     hide NumberWords, DayWords, PromiseWords, ResultWords, MonthNames;
     PlainIsBare(text);
@@ -54,7 +54,7 @@ module ReportProperties {
     requires Acceptable(q, told) && at < |Written(q)| && place < |Written(q)[at]| && Written(q)[at][place].Typed?
     ensures forall c :: c in Written(q)[at][place].text ==> !Figure(c) && c != '/' && c != '@'
     ensures forall i :: 0 <= i < |Written(q)[at][place].text| - 1 && Written(q)[at][place].text[i] == '.' ==> !Letter(Written(q)[at][place].text[i + 1])
-    ensures forall w :: w in Words(Written(q)[at][place].text, 0, 0) ==> Lowered(w) !in NumberWords && Lowered(w) !in DayWords && Lowered(w) !in PromiseWords && Lowered(w) !in ResultWords
+    ensures forall w :: w in Words(Written(q)[at][place].text, 0, 0) ==> Lowered(w) !in NumberWords && Lowered(w) !in DayWords && w !in MonthNames && Lowered(w) !in PromiseWords && Lowered(w) !in ResultWords
   {
     Kept(q, told);
     EveryPieceHasItsPlace(q);
@@ -73,6 +73,17 @@ module ReportProperties {
     assert Holds(Sound, q, []);
     FoundIsRecorded(q, f);
     PlainIsBare(Found(q, f).value.bits[i].text);
+  }
+
+  lemma RPT03_AGapAddsNoFigureOrPromise(q: Request, told: seq<string>, s: Source, g: Gap, i: nat)
+    requires Acceptable(q, told) && s in q.sources && g in s.gaps && i < |g.bits| && g.bits[i].Word?
+    ensures Plain(g.bits[i].text) && Bare(g.bits[i].text) && Plain(g.next) && Bare(g.next)
+  {
+    assert Holds(Sound, q, told);
+    assert SourceSound(s);
+    assert BitsSound(g.bits);
+    PlainIsBare(g.bits[i].text);
+    PlainIsBare(g.next);
   }
 
   ghost predicate Marked(line: Line, marks: set<string>) { |line| > 3 && line[3].Fixed? && line[3].text in marks }
@@ -157,8 +168,8 @@ module ReportProperties {
   lemma RPT06_AdviceIsCertifiedOnlyWhenACertifiedRuleDecidedIt(q: Request, told: seq<string>, a: Advice)
     requires Acceptable(q, told) && a in q.advice
     ensures AdviceLines(q, a)[0][3] == Fixed(Mark(BasisOf(q, a)))
-    ensures BasisOf(q, a).Certified? ==> exists k :: 0 <= k < |a.evidence| && Backs(q, a, a.evidence[k]) && Shown(q, a.evidence[k]).value.basis == Certified
-    ensures a.judgement.None? ==> exists k :: 0 <= k < |a.evidence| && Backs(q, a, a.evidence[k])
+    ensures BasisOf(q, a).Certified? ==> exists k :: 0 <= k < |a.evidence| && Backs(q, a, a.evidence[k]) && Shown(q, a.evidence[k]).value.subject == a.about && a.decision in Shown(q, a.evidence[k]).value.backs && Shown(q, a.evidence[k]).value.basis == Certified
+    ensures a.judgement.None? ==> exists k :: 0 <= k < |a.evidence| && Backs(q, a, a.evidence[k]) && Shown(q, a.evidence[k]).value.subject == a.about
     ensures a.judgement.Some? ==> exists i :: 0 <= i < |q.opinions| && q.opinions[i].id == a.judgement.value
   {
     assert Holds(Complete, q, told) && Holds(Backed, q, told);
@@ -176,7 +187,7 @@ module ReportProperties {
 
   lemma RPT08_DoneMeansThePageIsLive(q: Request, told: seq<string>, a: Advice)
     requires Acceptable(q, told) && a in q.advice && a.status.Finished?
-    ensures exists k :: 0 <= k < |a.evidence| && About(q, a, a.evidence[k]) && Shown(q, a.evidence[k]).value.live
+    ensures exists k :: 0 <= k < |a.evidence| && About(q, a, a.evidence[k]) && Shown(q, a.evidence[k]).value.subject == a.about && Shown(q, a.evidence[k]).value.live
   {
     assert Holds(Live, q, told);
     assert AdviceLive(q, a);
@@ -274,6 +285,7 @@ module ReportProperties {
     ensures SourceAt(q.sources, f.source).value.site == q.site && SourceAt(q.sources, f.source).value.digest != ""
     ensures SourceLine(SourceAt(q.sources, f.source).value) in SourceLines(q.sources)
     ensures Value(SourceAt(q.sources, f.source).value.digest) in SourceLine(SourceAt(q.sources, f.source).value)
+    ensures var s := SourceAt(q.sources, f.source).value; SourceLine(s)[3] == Value(s.kind) && SourceLine(s)[4] == Fixed(if s.dated then ", as of " else ", without a reading day, certified on ") && SourceLine(s)[5] == Value(s.asOf.text)
   {
     assert Holds(Bound, q, told) && Holds(OwnSite, q, told) && Holds(Sound, q, told);
     SourceIn(q.sources, f.source);
@@ -308,6 +320,7 @@ module ReportProperties {
   lemma RPT16_AnIdNamesOneThing(q: Request, told: seq<string>, i: nat, j: nat)
     requires Acceptable(q, told) && i < j < |IdsOf(q)|
     ensures IdsOf(q)[i] != IdsOf(q)[j] && Tag(IdsOf(q)[i]) && Tag(IdsOf(q)[j])
+    ensures forall k :: k == i || k == j ==> 2 <= |IdsOf(q)[k]| <= 4 && 'A' <= IdsOf(q)[k][0] <= 'Z' && forall d :: 1 <= d < |IdsOf(q)[k]| ==> '0' <= IdsOf(q)[k][d] <= '9'
   {
     assert Holds(Named, q, told);
   }

@@ -99,7 +99,8 @@
       "id": "SEO-RPT-003",
       "promise": "The fixed sentences around a value add no figure or listed promise",
       "lemmas": [
-        "RPT03_ATemplateAddsNoFigureOrPromise"
+        "RPT03_ATemplateAddsNoFigureOrPromise",
+        "RPT03_AGapAddsNoFigureOrPromise"
       ],
       "mutation": "a-template-makes-a-promise"
     },
