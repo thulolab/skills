@@ -63,7 +63,7 @@
       "symbols": [
         "GROUP_RULES"
       ],
-      "confirmed": "1491e612c52f88fa64c8d711e19eaa451c50e9cbb27d167dd99812a64822b855"
+      "confirmed": "ce391cb05a997f73bc470c31fcfe180546ccaa2515a6575d3098c1348c700b66"
     },
     {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts",
@@ -185,5 +185,5 @@
       ]
     }
   ],
-  "syncCommit": "f268bf8"
+  "syncCommit": "3235d94"
 }

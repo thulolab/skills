@@ -47,7 +47,7 @@
         "staleGaps",
         "changeBaseline"
       ],
-      "confirmed": "11b30f9e4cb292fa65ec835179f78199b2057053144f89d9a3966c7cbc712960"
+      "confirmed": "1c60d80d998893463f85bc8c4d2c9bb7197d60d916f689847bf07922d091443b"
     },
     {
       "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/kind.ts",
@@ -158,5 +158,5 @@
       ]
     }
   ],
-  "syncCommit": "dbd40c4"
+  "syncCommit": "3235d94"
 }

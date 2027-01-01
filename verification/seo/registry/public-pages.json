@@ -1,0 +1,148 @@
+{
+  "kind": "seo.public-pages",
+  "owner": "website",
+  "specification": {
+    "id": "SEO-PUB",
+    "version": 1
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/public-pages/Policy.dfy",
+  "support": [
+    "specifications/public-pages/Site.dfy",
+    "specifications/public-pages/View.dfy"
+  ],
+  "checker": "specifications/public-pages/Checker.dfy",
+  "proofs": [
+    "proofs/public-pages/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "PublicSite.py",
+      "PublicView.py",
+      "PublicPolicy.py",
+      "PublicChecker.py"
+    ],
+    "folder": "public-pages"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/public_pages.py",
+    "assurance/reading.py"
+  ],
+  "compared": "specifications/public-pages/Checker.dfy",
+  "correspondence": "correspondence/public-pages.mjs",
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/public-pages.ts",
+      "symbols": [
+        "judge"
+      ],
+      "confirmed": "8deaa0a1e0a50b36c9b923a105bde3f1fd0b5ed07554fc821a17e5715d8b8045"
+    }
+  ],
+  "mutations": "mutations/public-pages.json",
+  "assumptions": [
+    "json-adapter",
+    "calendar-ordinals",
+    "public-pages-correspondence",
+    "public-pages-reader",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256"
+  ],
+  "properties": [
+    {
+      "id": "SEO-PUB-010",
+      "promise": "No public page is blocked for a crawler the site welcomes",
+      "lemmas": [
+        "PUB10_NoPublicPageIsBlocked"
+      ]
+    },
+    {
+      "id": "SEO-PUB-011",
+      "promise": "The record belongs to one named build, and every page in it comes from a file of that build",
+      "lemmas": [
+        "PUB11_TheRecordIsOfOneBuild"
+      ]
+    },
+    {
+      "id": "SEO-PUB-001",
+      "promise": "A page that is hidden from search has a recorded reason and is in no sitemap, feed, llms.txt, redirect or language link, and a page meant to be hidden is hidden",
+      "lemmas": [
+        "PUB01_HiddenPagesStayOutOfEveryList",
+        "PUB01_APageMeantToBeHiddenIsHidden"
+      ]
+    },
+    {
+      "id": "SEO-PUB-002",
+      "promise": "An article that waits for its date or review is neither built nor named in any list, and a released one is built",
+      "lemmas": [
+        "PUB02_WaitingPagesAreNowhere",
+        "PUB02_ReleasedPagesAreBuilt"
+      ]
+    },
+    {
+      "id": "SEO-PUB-003",
+      "promise": "Every public page is in the sitemap exactly once, with a real date no later than tomorrow",
+      "lemmas": [
+        "PUB03_EveryPublicPageIsInTheSitemapOnce",
+        "PUB03_SitemapDatesAreReal"
+      ]
+    },
+    {
+      "id": "SEO-PUB-004",
+      "promise": "A public page names itself and nothing else as canonical, and no canonical names a page that does not exist",
+      "lemmas": [
+        "PUB04_ACanonicalNamesARealPage",
+        "PUB04_APublicPageNamesOnlyItself"
+      ]
+    },
+    {
+      "id": "SEO-PUB-005",
+      "promise": "Translations name each other with one list, lead to public pages in the language they say, and are the translations the article declares",
+      "lemmas": [
+        "PUB05_TranslationsNameEachOther",
+        "PUB05_ALanguageLinkLeadsToThatLanguage",
+        "PUB05_TranslationsAreOneArticle",
+        "PUB05_EveryDeclaredTranslationIsLinked"
+      ]
+    },
+    {
+      "id": "SEO-PUB-006",
+      "promise": "A retired address has one answer, leads in one step to an open page or has a recorded reason, and no published address is lost",
+      "lemmas": [
+        "PUB06_ARetiredAddressTakesOneStep",
+        "PUB06_EachRetiredAddressHasOneAnswer",
+        "PUB06_NoPublishedAddressIsLost"
+      ]
+    },
+    {
+      "id": "SEO-PUB-007",
+      "promise": "A feed holds exactly the released public articles of its language, each once",
+      "lemmas": [
+        "PUB07_AFeedHoldsExactlyItsReleasedArticles",
+        "PUB07_AFeedNamesEachArticleOnce"
+      ]
+    },
+    {
+      "id": "SEO-PUB-008",
+      "promise": "Structured data on a public page can be read, has its required fields, says what the page shows and names only what the site answers",
+      "lemmas": [
+        "PUB08_StructuredDataSaysWhatThePageShows",
+        "PUB08_StructuredDataIsWhole",
+        "PUB08_NoStructuredDataIsUnread"
+      ]
+    },
+    {
+      "id": "SEO-PUB-009",
+      "promise": "Every public page is reached from the home page through public pages, and no public page links to an address the site does not answer",
+      "lemmas": [
+        "PUB09_EveryPublicPageIsReachedThroughPublicPages",
+        "PUB09_NoInternalLinkIsDead"
+      ]
+    }
+  ],
+  "syncCommit": "3235d94"
+}

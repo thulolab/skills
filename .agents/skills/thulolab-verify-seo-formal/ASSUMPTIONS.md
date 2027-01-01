@@ -32,6 +32,8 @@
 | baseline-adapter | `baseline-files.ts` reads both files and the git reference into the record the proof talks about | tests with a missing reference, a lost, emptied, older and hand-edited file |
 | fault-identity | one message with its numbers taken out is one fault, and two faults never share it | tests with two pictures, a repeat and a changed number. All dashes on a page share one message |
 | schedule-correspondence | `release-plan.ts` plans and judges as the proved rule does beyond the cases compared | 11,596 plans compared by `prove-seo.mjs schedule`, 14 planted faults. The shipped checker judges each real plan again |
+| public-pages-correspondence | `public-pages.ts` finds what the proved rule finds beyond the cases compared | 4,344 releases that reach all 22 rules, 36 planted faults. The shipped checker judges each certified release again |
+| public-pages-reader | `public-pages-read.ts` reads the built HTML, sitemaps, feeds, redirects, headers and robots file as they are | 28 faults planted in the files of a built site. `--check` reads the build a second time and compares |
 | release-correspondence | `release.ts` decides as the proved rule does beyond the cases compared | every site of up to two articles in a small world, 10 planted faults |
 | article-adapter | the front matter, `alternates`, the review file and the limits are read as they are | kit tests with queued, undated, impossible and unreviewed articles |
 | one-person-recovers | one person runs `--recover` at a time, and nobody saves an article in the instant between the check and the write | none |

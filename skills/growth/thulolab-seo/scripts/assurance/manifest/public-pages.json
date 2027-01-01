@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "kind": "seo.public-pages",
+  "specification": {
+    "id": "SEO-PUB",
+    "version": 1,
+    "digest": "35173c0c33b0c74234254f3183372260fa11975aaca84cb1526063c2494c4aac"
+  },
+  "policyDigest": "018ed622ff9de0a903fe31148f32069d449a3db9c2578664a7e7ec5536c0840e",
+  "checker": {
+    "version": "1.0.0",
+    "digest": "eef1f7ba02303c1054ee4c9991984446d4d0d77cd60cdb8533d559ac6af35cba",
+    "files": {
+      "assurance/kernel/public-pages/PublicChecker.py": "db1377c403499ea6ab8e79e071e5a76e80d138831b1affc27ccdd61bedb8d296",
+      "assurance/kernel/public-pages/PublicPolicy.py": "0443c2407435f4a90e8442015978d2af45021b3c37106cf692ea902f8e399c45",
+      "assurance/kernel/public-pages/PublicSite.py": "1aa6d4b947bd9afe3ccf4a8265aa013a0e6d563040877dd8ea8d6283ed778af5",
+      "assurance/kernel/public-pages/PublicView.py": "4ac65ce18a12d15afd71949052982ac3c81d9e8e04d22722f593c88ec6a2ded6",
+      "assurance/kernel/public-pages/module_.py": "43a708483d5724209c92994239ac91588e3350774b0a1acd54da74cb2c5b4b75",
+      "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+      "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+      "assurance/kinds.mjs": "739662902b0ddd0f209fbca7f34c507ac9257f7a306d4c9a5afcb7a73d2c3748",
+      "assurance/public_pages.py": "740c3c977884f33ec5a1de6b6f9fa9607363baabe38ae968d80d29efe1fbcea9",
+      "assurance/reading.py": "3934c6a0973ba8a79c36a358f5eec2e420f773f25b557e5e4179cd28d6d81687",
+      "certify.mjs": "2609b0c80c2b2790ba84d0ca24301ba20624b6f56df7906cb810eb2a56a0e90c"
+    }
+  },
+  "properties": [
+    "SEO-PUB-010",
+    "SEO-PUB-011",
+    "SEO-PUB-001",
+    "SEO-PUB-002",
+    "SEO-PUB-003",
+    "SEO-PUB-004",
+    "SEO-PUB-005",
+    "SEO-PUB-006",
+    "SEO-PUB-007",
+    "SEO-PUB-008",
+    "SEO-PUB-009"
+  ]
+}

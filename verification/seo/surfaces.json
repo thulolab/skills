@@ -73,6 +73,7 @@
   "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-external.ts": {"process": 1, "outputs": ["website.external-checks"]},
   "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-files.ts": {"process": 1, "outputs": ["website.gate-report"]},
   "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-record.ts": {"file": 2, "outputs": ["website.page-groups"]},
+  "skills/growth/thulolab-website/assets/kit/scripts/public-pages.ts": {"file": 2, "process": 1, "stdout": true, "outputs": ["publishing.public-pages"]},
   "skills/growth/thulolab-website/assets/kit/scripts/page-groups.ts": {"process": 1, "stdout": true, "outputs": ["website.page-groups"]},
   "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts": {"file": 1, "stdout": true, "outputs": ["website.gate-report", "website.published-urls"]},
   "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/link-graph.ts": {"outputs": ["publishing.link-graph"]},
