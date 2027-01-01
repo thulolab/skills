@@ -47,3 +47,10 @@
 | git-history | nobody rewrites the record files or a baseline together with the commit that held them | `--baseline-vs` in the commit hook and on each PR |
 
 A certificate also takes the export itself on trust. It shows who issued it nowhere.
+
+## What the drift check does not see
+
+- A file that covered code reaches through a second import, by starting a process, or under a computed name. Only direct imports are compared.
+- A writer of a protected file that builds its name or its write call at run time.
+- Whether the named reviewer read the changes, or whether the reason is true.
+- A covered function whose meaning changed elsewhere: it finds that a function is gone, not that another one does its work now.

@@ -13,13 +13,14 @@ node scripts/prove-seo.mjs all
 node scripts/prove-seo.mjs mutations
 node --test scripts/tests/seo-*.test.mjs
 node scripts/check-seo-coverage.mjs
+node scripts/check-seo-drift.mjs
 ```
 
-`setup` downloads the pinned Dafny (about 55 MB) and TLC (about 5 MB) into `.scratch/tools`. Both are MIT, with checksums in `verification/seo/tools.lock.json`. TLC needs Java 21. Ask the user before the first download. Use this archive and not Homebrew: that formula is deprecated, and the archive carries its own runtime.
+`all` runs `proofs`, `models` and `correspondence`, which also run alone. `mutate <area>` breaks the rules of one area. `setup` downloads the pinned Dafny (about 55 MB) and TLC (about 5 MB) into `.scratch/tools`. Both are MIT, with checksums in `verification/seo/tools.lock.json`. TLC needs Java 21. Ask the user before the first download. Use this archive and not Homebrew: that formula is deprecated, and the archive carries its own runtime.
 
 ## What is proved
 
-`verification/seo/registry/<area>.json` is the record for each area: every property with its promise and lemmas, the code it covers, the SHA-256 and commit last confirmed, and its assumptions. Read it first.
+`verification/seo/registry/<area>.json` is the record for each area: every property with its promise, its lemmas or model rules, and the broken variant that must fail for it. The fields of the area hold for each of its properties: the code and functions it covers, its assumptions, and the last review with its commit and digest. Read it first.
 
 | Area | Harm if it breaks | Scope | Left out |
 |---|---|---|---|
@@ -90,7 +91,7 @@ node scripts/check-seo-trials.mjs summarize --phase pilot --trials <folder>
 
 - **`verified, 0 errors`, then `shipped checker matches`**: the proof holds and the installed checker came from it.
 - **`proof failed`**: Dafny names the lemma. Ask whether the rule was meant to change. If not, the edit is the bug. Keep the lemma.
-- **`changed since commit`**: covered code moved. Read its diff against `Policy.dfy`. Record the new SHA-256 and commit in the registry only when they still agree.
+- **`changed since commit`**: covered code moved. Read its diff against `Policy.dfy`, then refresh the record as below.
 - **`shipped checker differs`**: run `node scripts/prove-seo.mjs generate`. Never edit `scripts/assurance/kernel`, the folders in `verification/seo/correspondence` or a file in `scripts/assurance/manifest` by hand.
 - **`Invariant ... is violated`**: TLC prints the steps that break the rule. Read them with `/statechart`, then replay them against the real code as a test. If the code cannot do it, the model is wrong.
 - **`reached N states`**: the bounds moved. Say why before you record the new number.
@@ -100,12 +101,37 @@ node scripts/check-seo-trials.mjs summarize --phase pilot --trials <folder>
 
 Report a product bug separately, with the input that shows it. Fix it in its own branch, apart from proof upkeep.
 
+## Keep the records in sync
+
+`node scripts/check-seo-drift.mjs` fails when a proof may no longer describe the code. It needs the whole git history and no Dafny. It compares each area with the commit of its last review: the covered code and every file that code loads directly, the specification, models, broken variants, comparison, readers and tool versions. It also checks that covered functions are still where the registry says, that the shipped checker came from this specification, and what `verification/seo/drift.json` lists:
+
+- `protects`: the broken variant each domain must keep. `waits` names the stage that still owes one.
+- `state`: every file that names a protected file and writes something, or calls its writer. A new one fails until somebody has read it against the proof.
+- `testedHereOnly`: outputs that only a test in this repository checks. A new output needs an acceptance an installed copy can run, or a line here.
+- `commands`: what CI has to run. A job that is gone or may fail without stopping the run is refused.
+
+After you read the changes and committed them, one command renews a record:
+
+```sh
+node scripts/check-seo-drift.mjs refresh <area> --by "<your name>" --outcome "in sync" --reason "<what you read and why the proof still describes it>"
+```
+
+It lists what changed, runs the proof and the broken variants in a clean copy of the commit, and writes the commit, digests and review only when both pass. Commit that file on its own.
+
+- `--outcome "in sync"`: only code changed, and the verification still describes it. `"updated"`: the verification changed too.
+- A bug or a blocked proof keeps the old record, so the check stays red until it is fixed.
+- A model that reaches fewer states also needs `--smaller-model "<why>"`.
+- **`is not in the history of this branch`**: a rebase or a squash replaced the commit. Refresh the area after the last rebase, never before it.
+- Never type a commit, a digest or a review into the registry.
+
+CI runs each part as its own job in `.github/workflows/seo-assurance.yml`, with the commands above. The browser job runs `node scripts/test-without-skips.mjs scripts/tests/view-page.test.mjs`, where a skipped journey fails.
+
 ## Change a rule on purpose
 
 1. Change `specifications/<area>/Policy.dfy`, the lemma that states the promise, and the script.
 2. Raise `specification.version` in the registry. Old certificates turn stale, as they should.
 3. When another area rests on this one (`kernel.reuses` in its registry), prove that area again too.
-4. Keep one mutant for each rule in `mutations/<area>.json`, with the lemma that must catch it.
-5. Run `generate`, then all four commands above.
+4. Keep one mutant for each rule in `mutations/<area>.json`, with the lemma that must catch it. Name one in `mutation` of each property.
+5. Run `generate`, then all the commands above. Refresh the area last.
 
 Use `maintain-formal-verification-skill` after a refactor of covered code and every four weeks.
