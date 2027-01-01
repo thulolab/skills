@@ -46,6 +46,12 @@ test("a preface that introduces its maker is refused, and an ordinary we is not"
   assert.deepEqual(prefaceFaults(`${page}## What helps\n\nOur app reminds you.\n`), []);
 });
 
+test("a paragraph right under its heading counts", () => {
+  const tight = page.replace(/^(## .+)\n\n/gm, "$1\n");
+  assert.notEqual(tight, page);
+  assert.deepEqual(prefaceFaults(tight), []);
+});
+
 test("a page with no headings has nothing to jump over", () => assert.deepEqual(prefaceFaults("Water basil when the soil feels dry."), []));
 
 test("what, why, who and trust must stand in the preface, not under a heading", () => {
