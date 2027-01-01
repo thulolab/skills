@@ -1,0 +1,359 @@
+[
+  {
+    "id": "line-in-another-market",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": " && e.groups[l.group].market == p.market",
+    "replace": "",
+    "caughtBy": "KEY01_EveryPhraseHasOneGroup"
+  },
+  {
+    "id": "line-for-another-phrase",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "l.text == p.text && ",
+    "replace": "",
+    "caughtBy": "KEY01_EveryPhraseHasOneGroup"
+  },
+  {
+    "id": "phrase-listed-twice",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "(q.phrases[i].text, q.phrases[i].market) != (q.phrases[j].text, q.phrases[j].market)",
+    "replace": "true",
+    "caughtBy": "KEY01_NoPhraseIsDecidedTwice"
+  },
+  {
+    "id": "source-of-another-market",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "q.sources[r.source].market == p.market",
+    "replace": "true",
+    "caughtBy": "KEY02_EveryReadingHasADatedSource"
+  },
+  {
+    "id": "rival-without-its-page",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "r.page != \"\" && r.rank.Some?",
+    "replace": "true",
+    "caughtBy": "KEY02_EveryReadingHasADatedSource"
+  },
+  {
+    "id": "thread-posted-after-it-was-read",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": " && s.posted.value <= s.on",
+    "replace": "",
+    "caughtBy": "KEY02_EveryReadingHasADatedSource"
+  },
+  {
+    "id": "phrase-from-nowhere",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "|q.phrases[i].seen| > 0 && forall r",
+    "replace": "forall r",
+    "caughtBy": "KEY02_NoPhraseComesFromNowhere"
+  },
+  {
+    "id": "rows-dropped",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "Count(q.phrases, |q.phrases|, s) == q.sources[s].rows",
+    "replace": "Count(q.phrases, |q.phrases|, s) <= q.sources[s].rows",
+    "caughtBy": "KEY02_ADroppedRowIsSeen"
+  },
+  {
+    "id": "zero-is-a-reading",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "r.value.value >= 1",
+    "replace": "r.value.value >= 0",
+    "caughtBy": "KEY03_UnknownIsNeverZero"
+  },
+  {
+    "id": "estimate-called-observed",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "case Observed(v) =>\n      exists r :: 0 <= r < |p.seen| && From(q, p.seen[r], SearchConsole) && ",
+    "replace": "case Observed(v) =>\n      exists r :: 0 <= r < |p.seen| && ",
+    "caughtBy": "KEY03_ObservedComesFromSearchConsole"
+  },
+  {
+    "id": "known-demand-called-unknown",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "case DemandUnknown =>\n      forall r :: 0 <= r < |p.seen| ==> p.seen[r].value.Nothing?",
+    "replace": "case DemandUnknown =>\n      true",
+    "caughtBy": "KEY03_AnEstimateIsSaidToBeOne"
+  },
+  {
+    "id": "misfit-not-rejected",
+    "file": "specifications/keyword-decisions/Record.dfy",
+    "find": "if g.fit == Misfit then Reject\n    else ",
+    "replace": "",
+    "caughtBy": "KEY04_OneRuleOneDecision"
+  },
+  {
+    "id": "unknown-page-decided",
+    "file": "specifications/keyword-decisions/Record.dfy",
+    "find": "g.served == ServedUnknown || ",
+    "replace": "",
+    "caughtBy": "KEY04_OneRuleOneDecision"
+  },
+  {
+    "id": "two-pages-left-competing",
+    "file": "specifications/keyword-decisions/Record.dfy",
+    "find": "|g.served.urls| > 1 then",
+    "replace": "|g.served.urls| > 2 then",
+    "caughtBy": "KEY04_OneRuleOneDecision"
+  },
+  {
+    "id": "good-page-rewritten",
+    "file": "specifications/keyword-decisions/Record.dfy",
+    "find": "else if g.missing != \"\" then ImproveExisting",
+    "replace": "else if true then ImproveExisting",
+    "caughtBy": "KEY04_OneRuleOneDecision"
+  },
+  {
+    "id": "page-without-demand",
+    "file": "specifications/keyword-decisions/Record.dfy",
+    "find": "else if !wanted then Defer\n    ",
+    "replace": "",
+    "caughtBy": "KEY04_OneRuleOneDecision"
+  },
+  {
+    "id": "article-where-a-tool-wins",
+    "file": "specifications/keyword-decisions/Record.dfy",
+    "find": "case Tool => CreateTool",
+    "replace": "case Tool => CreateArticle",
+    "caughtBy": "KEY04_OneRuleOneDecision"
+  },
+  {
+    "id": "decision-not-compared",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "e.groups[g].decision == Decide(e.groups[g], Wanted(q, e, g))",
+    "replace": "true",
+    "caughtBy": "KEY04_TheRecordFollowsTheRule"
+  },
+  {
+    "id": "a-tracked-word-is-demand",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "r.value.Some? || From(q, r, Suggestion)",
+    "replace": "true",
+    "caughtBy": "KEY05_ANewPageHasDemandAndAResultsPage"
+  },
+  {
+    "id": "old-results-page",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "r.market == g.market && Recent(q, r.on)",
+    "replace": "r.market == g.market",
+    "caughtBy": "KEY05_ANewPageHasDemandAndAResultsPage"
+  },
+  {
+    "id": "one-site-is-enough",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "r.sites[i]| >= 3",
+    "replace": "r.sites[i]| >= 1",
+    "caughtBy": "KEY05_ANewPageHasDemandAndAResultsPage"
+  },
+  {
+    "id": "any-format-supports-it",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": " && ShapeOf(g.decision) in r.shapes",
+    "replace": "",
+    "caughtBy": "KEY05_ANewPageHasDemandAndAResultsPage"
+  },
+  {
+    "id": "cut-export-shows-absence",
+    "file": "specifications/keyword-decisions/Evidence.dfy",
+    "find": " && s.rows < s.window.limit",
+    "replace": "",
+    "caughtBy": "KEY06_ACutExportNeverShowsAbsence"
+  },
+  {
+    "id": "hidden-queries-ignored",
+    "file": "specifications/keyword-decisions/Evidence.dfy",
+    "find": " && !s.window.hidden",
+    "replace": "",
+    "caughtBy": "KEY06_ACutExportNeverShowsAbsence"
+  },
+  {
+    "id": "unread-pages-ignored",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": " && q.site.unread == 0",
+    "replace": "",
+    "caughtBy": "KEY06_NoPageMeansEveryPageWasRead"
+  },
+  {
+    "id": "page-that-does-not-exist",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "urls[i] in q.site.pages && ",
+    "replace": "",
+    "caughtBy": "KEY06_ANamedPageExistsOnce"
+  },
+  {
+    "id": "page-counted-twice",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": " && urls[i] !in urls[..i]",
+    "replace": "",
+    "caughtBy": "KEY06_ANamedPageExistsOnce"
+  },
+  {
+    "id": "existing-page-not-considered",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "q.phrases[i].heads[h] in e.groups[e.lines[i].group].considered",
+    "replace": "true",
+    "caughtBy": "KEY07_APageThatSaysItIsConsidered"
+  },
+  {
+    "id": "two-groups-one-need",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "(a.market == b.market ==> a.need != b.need) && ",
+    "replace": "",
+    "caughtBy": "KEY07_ANewPageHasAPurposeOfItsOwn"
+  },
+  {
+    "id": "new-page-over-an-old-one",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": " && e.groups[j].page !in q.site.pages",
+    "replace": "",
+    "caughtBy": "KEY07_ANewPageHasAPurposeOfItsOwn"
+  },
+  {
+    "id": "no-reason",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": " && e.groups[g].reason != \"\"",
+    "replace": "",
+    "caughtBy": "KEY08_EveryDecisionHasAReason"
+  },
+  {
+    "id": "judged-before-the-evidence",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": " && forall i :: 0 <= i < |q.sources| ==> q.sources[i].on <= e.judged",
+    "replace": "",
+    "caughtBy": "KEY08_SomebodyJudgedAfterTheEvidence"
+  },
+  {
+    "id": "cost-without-a-quote",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "case Nothing => s.charged == Some(0)",
+    "replace": "case Nothing => true",
+    "caughtBy": "KEY09_APaidLookupHadAYes"
+  },
+  {
+    "id": "lookup-before-the-yes",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "t.approval.on <= s.on <= t.approval.on + 30",
+    "replace": "s.on <= t.approval.on + 30",
+    "caughtBy": "KEY09_APaidLookupHadAYes"
+  },
+  {
+    "id": "another-rival",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": " && (s.kind == Rival ==> s.site in t.scope.targets)",
+    "replace": "",
+    "caughtBy": "KEY09_APaidLookupHadAYes"
+  },
+  {
+    "id": "bills-above-the-yes",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "Spent(q.sources, |q.sources|, k, q.quotes[k].total) <= q.quotes[k].approval.total",
+    "replace": "true",
+    "caughtBy": "KEY09_AllBillsStayInsideTheYes"
+  },
+  {
+    "id": "unknown-bill-is-free",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "then s.charged.value else total",
+    "replace": "then s.charged.value else 0",
+    "caughtBy": "KEY09_AnUnknownBillCountsInFull"
+  },
+  {
+    "id": "open-window",
+    "file": "specifications/keyword-decisions/Evidence.dfy",
+    "find": "s.window.end < s.on && ",
+    "replace": "",
+    "caughtBy": "KEY10_AWindowIsClosedAndSized"
+  },
+  {
+    "id": "two-year-window",
+    "file": "specifications/keyword-decisions/Evidence.dfy",
+    "find": "1 <= s.window.months <= 12",
+    "replace": "1 <= s.window.months <= 24",
+    "caughtBy": "KEY10_AWindowIsClosedAndSized"
+  },
+  {
+    "id": "two-months-recur",
+    "file": "specifications/keyword-decisions/Evidence.dfy",
+    "find": "BothMonths(q, p, a, c) && BothMonths(q, p, b, c)",
+    "replace": "BothMonths(q, p, a, c)",
+    "caughtBy": "KEY10_RecurringMeansThreeMonthsApart"
+  },
+  {
+    "id": "any-period-is-a-month",
+    "file": "specifications/keyword-decisions/Evidence.dfy",
+    "find": " && q.sources[r.source].window.months == 1",
+    "replace": "",
+    "caughtBy": "KEY10_AMonthIsWholeAndMeasured"
+  },
+  {
+    "id": "periods-overlap",
+    "file": "specifications/keyword-decisions/Evidence.dfy",
+    "find": " && (a.end < b.start || b.end < a.start)",
+    "replace": "",
+    "caughtBy": "KEY10_ComparablePeriodsShareNoDay"
+  },
+  {
+    "id": "review-next-day",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "g.review.value >= q.asOf + 28",
+    "replace": "g.review.value >= q.asOf + 1",
+    "caughtBy": "KEY11_AnActionIsMeasuredAndReviewed"
+  },
+  {
+    "id": "no-measure",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "g.action != \"\" && g.measure != \"\" && ",
+    "replace": "g.action != \"\" && ",
+    "caughtBy": "KEY11_AnActionIsMeasuredAndReviewed"
+  },
+  {
+    "id": "sound-record-refused",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "q.asOf - 30 <= on <= q.asOf",
+    "replace": "q.asOf - 30 <= on < q.asOf",
+    "caughtBy": "KEY12_ASoundRecordIsAccepted"
+  },
+  {
+    "id": "checker-skips-the-decision",
+    "file": "specifications/keyword-decisions/Checker.dfy",
+    "find": "if aDecisionFollows != -1 {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "checker-skips-the-rows",
+    "file": "specifications/keyword-decisions/Checker.dfy",
+    "find": "if aRowsKept != -1 {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "checker-skips-the-quotes",
+    "file": "specifications/keyword-decisions/Checker.dfy",
+    "find": "if !quotes.Accepted? {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "filtered-export-shows-absence",
+    "file": "specifications/keyword-decisions/Evidence.dfy",
+    "find": " && !s.window.filtered",
+    "replace": "",
+    "caughtBy": "KEY06_ACutExportNeverShowsAbsence"
+  },
+  {
+    "id": "export-without-pages-shows-absence",
+    "file": "specifications/keyword-decisions/Evidence.dfy",
+    "find": " && s.window.linked",
+    "replace": "",
+    "caughtBy": "KEY06_ACutExportNeverShowsAbsence"
+  },
+  {
+    "id": "unsound-quote-in-the-record",
+    "file": "specifications/keyword-decisions/Policy.dfy",
+    "find": "(forall k :: 0 <= k < |q.quotes| ==> Quotes.Acceptable(q.quotes[k], q.asOf))\n      && ",
+    "replace": "",
+    "caughtBy": "KEY09_APaidLookupHadAYes"
+  }
+]

@@ -26,7 +26,7 @@ Before acting on the list, save it as `opportunities.json` beside both exports a
 | resource | publish the checklist, template or tool the strong results leave to the reader, at a stable link | uses, links, shares |
 | internal-link | link from a page readers already visit, at the unanswered question | onward visits |
 | title | only with a [certified title test](#open-a-title-test); keep the body unchanged | clicks and CTR on the same queries |
-| new-intent | show why no existing page can serve the task, then link it from its hub | indexing, impressions |
+| new-intent | a [certified keyword decision](COVERAGE.md#the-decision) that no page serves the task, then link it from its hub | indexing, impressions |
 
 Outreach is a complete, useful reply that states who we are, kept as a draft until the owner says send. Paid links, link swaps, bulk comments and doorway pages are out: [spam policies](https://developers.google.com/search/docs/essentials/spam-policies).
 

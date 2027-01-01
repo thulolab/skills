@@ -3,6 +3,9 @@ import { join } from "node:path";
 const here = import.meta.dirname;
 const SEARCH_CONSOLE = "that Search Console exported these numbers, and that the file readers understood them";
 
+const dollars = (millionths) => `${(millionths / 1e6).toFixed(6)} dollars`;
+const tally = (groups) => Object.entries(Object.groupBy(groups, ({ decision }) => decision)).map(([decision, { length }]) => `${length} ${decision}`).join(", ");
+
 export const KINDS = {
   opportunities: {
     id: "seo.opportunities",
@@ -49,5 +52,39 @@ export const KINDS = {
     covers: (report) => `Covers ${report.baseline} against ${report.current} and ${report.pages.length} inspected pages. The verdict is ${report.verdict}.`,
     trusts: "that Google showed these counts and states on those days, that each reading was taken in one sitting, and that the pages listed as removed were taken out on purpose",
     unclaimed: "why anything fell, that it will come back, or that Google approves of the limits",
+  },
+  quote: {
+    id: "seo.quote",
+    inputs: [],
+    output: "quote.json",
+    future: "SEO-QTE-004",
+    fix: "Correct quote.json, or ask the owner again, before anything is paid.",
+    command: (dir, record) => [join(here, "quotes.py"), join(dir, "quote.json"), "--as-of", record.asOf],
+    covers: (quote) => `Covers ${quote.lookup} from ${quote.provider} for ${quote.targets.join(", ")}: ${quote.calls} calls of up to ${quote.rows} rows, at most ${dollars(quote.total)}, approved by ${quote.approval.by} on ${quote.approval.on}.`,
+    trusts: "that the owner said yes to exactly this, that the provider still asks this price, and that the lookup is run inside these limits",
+    unclaimed: "what the provider will really bill",
+  },
+  keywords: {
+    id: "seo.keywords",
+    inputs: ["sources.json", "phrases.csv", "coverage.json"],
+    output: "decisions.json",
+    future: "SEO-KEY-002",
+    fix: "Correct the record, or write unknown, then issue a new certificate.",
+    command: (dir, record) => [join(here, "keywords.py"), dir, "--as-of", record.asOf, "--site", record.site],
+    covers: (found) => `Covers ${found.phrases.length} phrases in ${found.groups.length} groups, judged by ${found.judge.by} on ${found.judge.on}: ${tally(found.groups)}.`,
+    trusts: "the exports, results pages and prices as written down, the pages coverage.py read, and the judgements in the groups: fit, served, missing, needs and which phrases ask one question",
+    unclaimed: "how many people will come, or that a page will rank",
+  },
+  brief: {
+    id: "seo.brief",
+    inputs: ["keywords/decisions.json", "keywords/certificate.json"],
+    output: "brief.json",
+    rests: { on: "keywords", folder: "keywords", property: "SEO-BRF-003", when: (brief) => brief?.page === "new" },
+    future: "SEO-BRF-004",
+    fix: "Correct brief.json, then issue a new certificate.",
+    command: (dir, record) => [join(here, "briefs.py"), dir, "--as-of", record.asOf],
+    covers: (brief) => `Covers the ${brief.page} page ${brief.url} for "${brief.search.query}", with ${brief.capabilities.length} capabilities, judged by ${brief.judge.by}, reviewed on ${brief.review}.`,
+    trusts: "the evidence behind each capability, and the judge's reading",
+    unclaimed: "that readers will agree, or that the page will rank or sell",
   },
 };

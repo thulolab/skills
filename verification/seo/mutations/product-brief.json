@@ -1,0 +1,86 @@
+[
+  {
+    "id": "blank-next-step",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && b.next != \"\"",
+    "replace": "",
+    "caughtBy": "BRF01_NothingIsLeftBlank"
+  },
+  {
+    "id": "capability-without-evidence",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && c.evidence != \"\"",
+    "replace": "",
+    "caughtBy": "BRF02_EveryCapabilityIsShownAndOut"
+  },
+  {
+    "id": "capability-not-released",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && c.released <= b.live",
+    "replace": "",
+    "caughtBy": "BRF02_EveryCapabilityIsShownAndOut"
+  },
+  {
+    "id": "no-capability",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "|b.capabilities| > 0 && ",
+    "replace": "",
+    "caughtBy": "BRF02_APageNamesACapability"
+  },
+  {
+    "id": "new-page-undecided",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "b.isNew ==> exists i :: 0 <= i < |q.decisions| && Allows(q.decisions[i], b)",
+    "replace": "true",
+    "caughtBy": "BRF03_ANewPageWasDecided"
+  },
+  {
+    "id": "any-decision-allows-it",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "d.creates && ",
+    "replace": "",
+    "caughtBy": "BRF03_ANewPageWasDecided"
+  },
+  {
+    "id": "another-search",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && b.query in d.phrases",
+    "replace": "",
+    "caughtBy": "BRF03_ANewPageWasDecided"
+  },
+  {
+    "id": "writer-judges-alone",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && b.judge != b.writer",
+    "replace": "",
+    "caughtBy": "BRF04_SomebodyElseFoundItUseful"
+  },
+  {
+    "id": "useless-page",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "b.useful && ",
+    "replace": "",
+    "caughtBy": "BRF04_SomebodyElseFoundItUseful"
+  },
+  {
+    "id": "review-a-day-early",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "b.review >= b.live + 28",
+    "replace": "b.review >= b.live + 27",
+    "caughtBy": "BRF05_TheReviewFollowsFourWeeks"
+  },
+  {
+    "id": "sound-review-refused",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "b.review >= b.live + 28",
+    "replace": "b.review > b.live + 28",
+    "caughtBy": "BRF06_ASoundBriefIsAccepted"
+  },
+  {
+    "id": "checker-skips-a-rule",
+    "file": "specifications/product-brief/Checker.dfy",
+    "find": "if !Holds(Order[i], q, b) {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  }
+]

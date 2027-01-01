@@ -23,6 +23,9 @@ Put the output and the files it came from in one folder, under the names below. 
 | `outlook` | `multiTimeline.csv`, `outlook.json` | [FORECAST.md](FORECAST.md) |
 | `experiment` | `experiment.json`, and `baseline/` with a certified `opportunities` folder | [GUERRILLA.md](GUERRILLA.md#open-a-title-test) |
 | `index-loss` | `baseline.json`, `current.json`, `changes.json`, `index-loss.json` | [INDEX-LOSS.md](INDEX-LOSS.md) |
+| `quote` | `quote.json`, before a paid lookup | [COVERAGE.md](COVERAGE.md#quote-a-paid-lookup) |
+| `keywords` | `sources.json`, `phrases.csv`, `coverage.json`, `decisions.json` | [COVERAGE.md](COVERAGE.md#write-the-record) |
+| `brief` | `brief.json`, and for a new page `keywords/` with a certified `keywords` folder | [CONTENT.md](CONTENT.md#record-the-page) |
 
 ```sh
 node "$SKILL/scripts/certify.mjs" issue --kind opportunities --bundle "$BUNDLE" --site example.com --run 2027-01
@@ -38,11 +41,11 @@ For a report made with `--check-title`, add `--target` with the same URL to `iss
 | Exit | Meaning | Do |
 |---|---|---|
 | 0 | every rule holds | use the output |
-| 1 | a rule is broken, named as `SEO-OPP-...`, `SEO-FC-...`, `SEO-EXP-...` or `SEO-IL-...` | make the output again from the export |
+| 1 | a rule is broken, named by its id, such as `SEO-OPP-003` | follow the message: correct the record, or make the output again from the export |
 | 2 | the command or a file cannot be read | fix what the message names |
 | 3 | no certificate, or a stale one | find what changed, then issue again |
 | 4 | the checker is not the released one | reinstall the skill |
 | 5 | an input is missing | put the original export back |
 | 6 | the checker did not finish | fix the cause, never use the output |
 
-A certificate says the output follows our rule on these files. It does not say that Search Console or Trends counted right, who issued it, or that acting on it will help.
+A certificate says the output follows our rule on these files. It does not say that Search Console, Trends or a keyword tool counted right, that a judgement is right, that the owner really said yes, who issued it, or that acting on it will help.

@@ -63,7 +63,14 @@ const resting = ({ on, folder, property }, bundle, site) => {
   }
 };
 
-const judge = (kind, entry, bundle, record) => {
+const shaped = (kind, bundle) => {
+  const path = join(bundle, kind.output);
+  if (!kind.rests?.when || kind.rests.when(readJson(path, readBytes(path, "unavailable", "bundle", kind.fix)))) return kind;
+  return { ...kind, rests: undefined, inputs: kind.inputs.filter((name) => !name.startsWith(`${kind.rests.folder}/`)) };
+};
+
+const judge = (asked, entry, bundle, record) => {
+  const kind = shaped(asked, bundle);
   const base = kind.rests && resting(kind.rests, bundle, record.site);
   const names = [...kind.inputs, kind.output];
   const bytes = Object.fromEntries(names.map((name) => [name, readBytes(join(bundle, name), "unavailable", "bundle", kind.fix)]));

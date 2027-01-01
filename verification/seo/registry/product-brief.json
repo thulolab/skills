@@ -1,0 +1,86 @@
+{
+  "kind": "seo.brief",
+  "owner": "seo",
+  "specification": {
+    "id": "SEO-BRF",
+    "version": 1
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/product-brief/Policy.dfy",
+  "checker": "specifications/product-brief/Checker.dfy",
+  "proofs": [
+    "proofs/product-brief/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "BriefPolicy.py",
+      "BriefChecker.py"
+    ],
+    "folder": "briefs"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/briefs.py",
+    "assurance/phrases.py",
+    "assurance/reading.py"
+  ],
+  "covered": [],
+  "mutations": "mutations/product-brief.json",
+  "assumptions": [
+    "json-adapter",
+    "calendar-ordinals",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256",
+    "nested-certificate",
+    "judged-facts"
+  ],
+  "properties": [
+    {
+      "id": "SEO-BRF-001",
+      "promise": "Address, reader, takeaway, search, next step and measure are filled",
+      "lemmas": [
+        "BRF01_NothingIsLeftBlank"
+      ]
+    },
+    {
+      "id": "SEO-BRF-002",
+      "promise": "Every capability has evidence and is released when the page goes live",
+      "lemmas": [
+        "BRF02_EveryCapabilityIsShownAndOut",
+        "BRF02_APageNamesACapability"
+      ]
+    },
+    {
+      "id": "SEO-BRF-003",
+      "promise": "A new page follows a certified decision to make it for this search, market and address",
+      "lemmas": [
+        "BRF03_ANewPageWasDecided"
+      ]
+    },
+    {
+      "id": "SEO-BRF-004",
+      "promise": "Somebody other than the writer found the promise useful before the page goes live",
+      "lemmas": [
+        "BRF04_SomebodyElseFoundItUseful"
+      ]
+    },
+    {
+      "id": "SEO-BRF-005",
+      "promise": "The review comes after 28 whole days",
+      "lemmas": [
+        "BRF05_TheReviewFollowsFourWeeks"
+      ]
+    },
+    {
+      "id": "SEO-BRF-006",
+      "promise": "A brief that keeps every rule is accepted",
+      "lemmas": [
+        "BRF06_ASoundBriefIsAccepted"
+      ]
+    }
+  ],
+  "syncCommit": "93e5996"
+}

@@ -15,7 +15,28 @@ Choose [one measurable improvement](GUERRILLA.md#select-one-tactic). Finish two 
 
 Identify the unstated question when there is evidence for it. Do not assign an emotion to every reader. Read what ranks: what does each page get right, and what does its reader still have to guess? When only the author can supply what the page needs (a scene, a reason, a doubt), ask up to three questions and keep their phrasing.
 
-**Title.** Use the reader’s language. Check local results for intent, then make the narrowest true promise in your own words. For existing pages use the [title rule](COVERAGE.md#rules).
+**Title.** Use the reader’s language. Check local results for intent, then make the narrowest true promise in your own words. For existing pages use the [title rule](GUERRILLA.md#find-an-opening).
+
+## Record the page
+
+For a landing, product, pricing or tool page, save the answers as `brief.json` in a folder of its own, before the draft. `search` is the phrase the page serves. `next` is the one step a reader takes from it.
+
+```json
+{ "page": "new", "url": "https://example.com/cost/", "reader": "a cook who sells plates and has to set a price",
+  "takeaway": "the cost of one plate, with the oil and salt counted",
+  "search": { "query": "recipe cost calculator", "country": "us", "language": "en" },
+  "capabilities": [{ "claim": "adds up a recipe from store prices", "evidence": "version 2.1 on the App Store, cost.png", "seen": "2026-12-30", "released": "2026-11-02" }],
+  "next": "open the store page", "measure": "store visits from this page", "live": "2027-01-10", "review": "2027-02-07",
+  "writer": "Agent A", "judge": { "by": "Agent B", "on": "2027-01-02", "useful": true } }
+```
+
+A `new` page also needs `keywords/` in that folder: the [certified keyword record](COVERAGE.md#certify-the-record) whose decision makes this page. An `existing` page does not. The judge is not the writer, and starts with a fresh context window when it is an agent. Ask it one question: does this promise matter to that reader?
+
+```sh
+node "$SKILL/scripts/certify.mjs" issue --kind brief --bundle "$BRIEF" --site example.com --run 2027-01
+```
+
+It refuses an empty field, a capability without evidence or not released when the page goes live, a new page nobody decided on, and a review before 28 whole days. It cannot tell whether the promise is good.
 
 ## Rewards on the way
 

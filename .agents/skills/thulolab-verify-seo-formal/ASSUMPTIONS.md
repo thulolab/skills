@@ -19,6 +19,10 @@
 | nested-certificate | `certify.mjs` checks the list's own certificate before the experiment checker reads the list | tests with a missing, stale, edited and borrowed list certificate. The list's rules are checked again inside the proved checker |
 | same-day-readings | the count and the inspected pages of one reading were taken in one sitting, so a state read from a page also holds in the count | INDEX-LOSS.md says so. A count below what the pages show is `UNKNOWN` |
 | removal-list | pages listed as removed were taken out on purpose, and either that list or the list of new pages is whole | each entry needs a date and a reason. Pages missing from both lists are seen only when the number of eligible pages moved |
+| lookup-approval | the owner really gave the yes that `approval` holds, and the bill in `charged` is the real one | none. COVERAGE.md says never to write an approval for them |
+| lookup-runs-outside | the paid lookup runs in another tool, inside the limits of the quote | the row count and the bill of each source are compared with the quote afterwards |
+| build-matched | `coverage.py` reads the live build and finds each phrase as a reader would | tests with accents, other scripts, hidden, moved and unreadable pages. A page whose title, h1 or description says the phrase has to be considered |
+| judged-facts | fit, served, missing, needs, the groups and the value of a promise are a person's judgement | the record names who judged and when |
 | sha256 | two different files never share a digest | none |
 | kit-correspondence | `page-groups.ts` agrees with the proved checker beyond the cases compared | every case of a small world, 20 planted faults |
 | baseline-correspondence | `baseline.ts` agrees with the proved rule beyond the cases compared | 37,824 cases of a small world, 19 planted faults |

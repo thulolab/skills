@@ -24,10 +24,11 @@ Thresholds here are house defaults from two studio sites, dated December 2026. L
 | Plan upcoming demand, research keywords or schedule seasonal content | [FORECAST.md](FORECAST.md), then [COVERAGE.md](COVERAGE.md) |
 | "Do our pages cover our keywords?" | [COVERAGE.md](COVERAGE.md) |
 | Rivals get more search traffic, or rank for phrases we do not | [COVERAGE.md](COVERAGE.md#what-rivals-get-that-we-do-not) |
+| Pay for a keyword or rival lookup | [A certified quote first](COVERAGE.md#quote-a-paid-lookup) |
 | Write or edit a guide, review its voice or audit internal links | [Article](../thulolab-article/SKILL.md#which-skill-leads) leads. Use [ARTICLE.md](ARTICLE.md) for search evidence. |
 | Add true stories, case studies or research, or decide `nofollow` for an outside link | [SOURCES.md](SOURCES.md) |
 | Find what people really ask, in forums | [FORUMS.md](FORUMS.md) |
-| Change another kind of page | [CONTENT.md](CONTENT.md), then [VERIFY.md](VERIFY.md), then steps 1 to 3 below |
+| Change another kind of page | [CONTENT.md](CONTENT.md) and its [certified brief](CONTENT.md#record-the-page), then steps 1 to 3 below |
 | Judge a finished article | [Combined review](../thulolab-article/REVIEW.md) including [independent checks](VERIFY.md) |
 | Decide what a site check should enforce | [GATE.md](GATE.md), rule list in [RULES.md](RULES.md) |
 | Schedule pages, deploys, IndexNow, Bing | [PUBLISHING.md](PUBLISHING.md) |

@@ -58,6 +58,7 @@ An answer to a real question is worth reading, and worth linking to. A list of q
 
 ## Use it
 
+- A question for a page we do not have yet goes into the [keyword record](COVERAGE.md#write-the-record) as a `forum` source, with the day the thread was posted and the day you read it. A thread alone is no demand, so it never starts a page by itself.
 - It decides what the page answers, in what order, and in which words. A need that comes up in several places gets a passage near the top.
 - It is not evidence. A few threads show what can happen, not how common it is. Never write "many people say" from them.
 - Nobody in a thread agreed to be in an article. No quotations, no names, no "one Reddit user". A story comes from [SOURCES.md](SOURCES.md), from somebody who published it.

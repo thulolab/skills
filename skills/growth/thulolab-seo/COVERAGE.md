@@ -1,44 +1,124 @@
 # Keyword coverage
 
-Answers one question: for each phrase people search, does a built, indexable page say it, and where?
+Answers two questions. Does a built, indexable page say what people search? And what do we do about each phrase?
 
-Before proposing more pages, [screen existing opportunities](GUERRILLA.md#find-an-opening).
+Before proposing more pages, [screen existing opportunities](GUERRILLA.md#find-an-opening). That list covers the last 28 days and improves pages we have. This page finds what is missing.
+
+The record is one folder, `$KEYWORDS`. The commands need Python 3.9 and Node.
+
+| File | Holds | Made by |
+|---|---|---|
+| `sources.json` | where each phrase came from, paid quotes, results pages | you, from what you opened |
+| `phrases.csv` | every row of every source | `coverage.py collect` |
+| `coverage.json` | where each phrase stands on the built pages | `coverage.py match` |
+| `decisions.json` | groups, judgements and one decision each | you, from `coverage.py draft` |
 
 ## Steps
 
-1. **Collect phrases** after [checking seasonal opportunities](FORECAST.md), each with source and date: tracked keywords, Search Console queries of the last 28 days, and the phrases assistants searched while answering (`aeo/searches.md`). Done when each source has a count.
-2. **Put them in one file.** List each source in `sources.json` with its market, its file and its row count, then `python3 "$SKILL/scripts/coverage.py" collect sources.json > phrases.csv`. Leave `value` empty when nobody measured it: unknown is not zero.
-3. **Match** against the built pages, not the sources. `python3 "$SKILL/scripts/coverage.py" match phrases.csv dist --site example.com > coverage.json` ignores case, accents and punctuation, and reads only indexable pages in the phrase's language. Three results: in the head (title, h1 or description), body only, nowhere. `coverage.py draft` lists every phrase with its demand, ready for a decision.
-4. **Sort the misses.**
+1. **Collect phrases.** List the sources after [checking seasonal opportunities](FORECAST.md): Search Console queries, tracked keywords, suggestions, [rivals](#what-rivals-get-that-we-do-not), [threads](FORUMS.md), and the phrases assistants searched while answering (`aeo/searches.md`). Give each its market, the day you read it, and its own row count.
+2. **Put them in one file.** `python3 "$SKILL/scripts/coverage.py" collect "$KEYWORDS/sources.json" > "$KEYWORDS/phrases.csv"`. Add sources without a CSV by hand, one row for each phrase. Leave `value` empty when nobody measured it. A zero is refused: unknown is not zero.
+3. **Match** against the built pages, never the sources. `python3 "$SKILL/scripts/coverage.py" match "$KEYWORDS/phrases.csv" dist --site example.com > "$KEYWORDS/coverage.json"`. It ignores case, accents and punctuation, and reads only indexable pages in the phrase's language. Each phrase is in the head (title, h1 or description), in the body only, or nowhere.
+4. **Group by question.** `python3 "$SKILL/scripts/coverage.py" draft "$KEYWORDS" > "$KEYWORDS/decisions.json"` lists every phrase with its demand. Put phrases that ask one question in one group. That is a judgement: name who made it and when.
+5. **Open the results page** for each group worth a page, and record at least three results from different sites.
+6. **Decide** each group with the table below, then [certify the record](#certify-the-record).
+7. **Edit** what was decided. A sentence must read naturally to the visitor. A list of variants is keyword stuffing. An exact-match miss alone never requires a rewrite.
+8. **Measure.** On the review date run step 3 again and record before and after.
 
-   | Class | Meaning | Do |
-   |---|---|---|
-   | A | brand, navigational, off-intent or ambiguous phrase | leave out, with the reason |
-   | B | nobody answers this question on the site | a new page, after checking that no page already serves the intent |
-   | C | the page exists and the wording is missing | add natural wording only when it improves understanding, otherwise record a semantic match |
+## The decision
 
-5. **Edit** by class. A sentence must read naturally to the visitor; a list of variants is keyword stuffing.
-6. **Measure.** Rerun step 3, record before and after, and set a re-check date about 4 weeks out for impressions and position.
+First match wins. `fit`, `served`, `missing` and `needs` are your judgements. The decision is not.
 
-Record a decision for every phrase. An exact-match miss alone never requires a rewrite.
+| Facts | Decision |
+|---|---|
+| `fit` no: brand of another, off-intent, or nothing we can truthfully answer | `reject` |
+| `fit` unknown, or `served` unknown | `unknown` |
+| two or more pages serve the question | `merge-existing`, or give each its own subject |
+| one page serves it and something is `missing` | `improve-existing` |
+| one page serves it and nothing is missing | `defer` |
+| no page, and no suggestion, volume or impression | `defer` |
+| no page, demand, and `needs` is article, product or tool | `create-article`, `create-product-page` or `create-tool` |
+| no page, demand, and `needs` is unknown | `unknown` |
+
+`needs` is what the results page rewards. A calculator is not beaten by an article.
+
+Example: 300 people a month look for a recipe cost calculator, no page of ours has one, and two of three results are tools. That is `create-tool`. A thread asks where somebody's meals went, and nobody measured the search. That is `defer`, with the day to look again.
+
+## Write the record
+
+A group in `decisions.json`, and one of its phrases:
+
+```json
+{ "id": "cost", "country": "us", "language": "en", "need": "What does this recipe cost?",
+  "fit": "yes", "served": { "none": "site" }, "missing": "", "needs": "tool", "results": "sums",
+  "considered": [{ "page": "https://example.com/budget/", "why": "covers the week, not one recipe" }],
+  "page": "https://example.com/cost/", "decision": "create-tool", "reason": "calculators win this search",
+  "action": "write the brief", "measure": "impressions", "review": "2027-01-29" }
+{ "phrase": "recipe cost calculator", "country": "us", "language": "en", "group": "cost",
+  "demand": { "estimate": 300 }, "recurring": false }
+```
+
+- `served` is `{ "pages": [...] }`, `{ "none": "site" }` after step 3 read every page, `{ "none": "<source id>" }` from an export, or `"unknown"`.
+- `demand` is `observed` only from Search Console. Every other number is an `estimate`, never expected visits.
+- `considered` lists each page whose title, h1 or description already says a phrase of the group.
+
+A source and a results page in `sources.json`, beside `quotes`:
+
+```json
+{ "id": "may", "kind": "search-console", "ref": "may.csv", "country": "us", "language": "en", "on": "2026-06-04", "rows": 412,
+  "window": { "start": "2026-05-01", "end": "2026-05-31", "search": "web", "filters": ["country: us"], "method": "Search Console export",
+    "limit": 1000, "hidden": "unknown", "pages": false, "limits": "rare queries are left out" } }
+{ "id": "sums", "query": "recipe cost calculator", "country": "us", "language": "en", "on": "2026-12-30",
+  "top": [{ "url": "https://rival.example/cost", "format": "tool" }] }
+```
+
+`kind` is search-console, tracked, assistant, suggestion, rival, volume or forum. A rival adds `site`, `quote` and `charged`, a volume lookup `quote` and `charged`, and a forum thread `posted`. `format` is guide, list, video, forum, product, store, tool or other.
+
+## Look back twelve months
+
+Use it for phrases that return every year and questions the last 28 days miss. Export each whole month by itself, as its own source. A window is 28 days or 1 to 12 whole months.
+
+- `recurring` takes readings in three separate whole months with the same search type and filters.
+- Search Console hides rare queries and cuts long lists. A phrase missing from an export is unknown, not absent. The record refuses "no page" from an export that is cut, filtered, hides queries or does not link them to pages.
 
 ## What rivals get that we do not
 
-Adds one more source of phrases to step 1. Use the rows the owner already has first.
+Adds one more source to step 1. Use the rows the owner already has first.
 
 1. **Pick the rivals.** Up to three sites that keep appearing on the results pages for our own queries. An app rival with no search traffic has nothing to show here.
-2. **Price the lookup, then ask.** Tell the owner the rival domains, country, language, row limit and total cost. Ask for phrases where the rival stands at 1 to 20, each with **the page that ranks**, position and volume, brand names left out. With OpenSEO connected, call the Skill tool with `openseo:competitor-analysis` (`get_ranked_keywords`, `get_serp_results`, `get_backlinks_overview`). In `seo-utils`, find the lookup with `search_actions`. With neither, quote DataForSEO's ranked keywords: $0.012 a request and $0.00012 a row, about $0.13 for 1,000 rows of one rival (read 2027-01-01, check again).
-3. **Group by question.** Put the rows beside our Search Console queries. Phrases that the same pages rank for are one question and get one page.
-4. **Open the results page** for each group worth having. Note what wins: a guide, a tool, a list, a store page. A calculator is not beaten by an article.
-5. **Say why the rival wins** from its ranking page: what it answers that ours does not, and which sites link to it. Mark each reason seen or guess.
-6. **Sort** with the table in step 4 above. That a rival ranks is no reason for a page: the phrase has to fit what this site can truthfully answer. Volume and position here are the tool's estimates, never expected visits.
+2. **Price the lookup, then ask.** Ask for phrases where the rival stands at 1 to 20, each with **the page that ranks**, position and volume, brand names left out. With OpenSEO connected, call the Skill tool with `openseo:competitor-analysis` (`get_ranked_keywords`, `get_serp_results`, `get_backlinks_overview`). In `seo-utils`, find the lookup with `search_actions`. With neither, quote DataForSEO's ranked keywords: $0.012 a request and $0.00012 a row, about $0.13 for 1,000 rows of one rival (read 2027-01-01, check again). Run nothing before [the quote is certified](#quote-a-paid-lookup).
+3. **Say why the rival wins** from its ranking page: what it answers that ours does not, and which sites link to it. Mark each reason seen or guess.
+4. **Decide** with the same table. That a rival ranks is no reason for a page.
 
-Done when every group has a decision, and the first three have an action, a measure and a review date.
+### Quote a paid lookup
+
+Write `quote.json` in a folder of its own. Money is in whole millionths of a dollar, so $0.012 is 12000. `total` is the most the lookup can cost: `calls`, times the price of a call plus that of every row. `rows` is the limit for one call.
+
+```json
+{ "provider": "DataForSEO", "lookup": "ranked keywords", "targets": ["rival.example"], "country": "us", "language": "en",
+  "calls": 1, "rows": 1000, "price": { "currency": "USD", "perCall": 12000, "perRow": 120, "readOn": "2027-01-01" },
+  "total": 132000, "approval": null }
+```
+
+Show the owner the scope and the total. After their yes, `approval` holds `by`, `on`, `currency`, `total` and `scope`, which repeats the seven fields from `provider` to `rows` as they approved them. Never write it for them.
+
+```sh
+node "$SKILL/scripts/certify.mjs" issue --kind quote --bundle "$QUOTE" --site example.com --run 2027-01
+```
+
+A nonzero exit means do not run the lookup. Afterwards copy the quote into `quotes` with an `id`, and give the source that id and the real bill in `charged`. Write `null` when nobody knows the bill: it then counts in full. A source that cost nothing has `"quote": null, "charged": 0`. A bill above the yes is refused. Write the real amount, stop, and tell the owner.
+
+## Certify the record
+
+```sh
+node "$SKILL/scripts/certify.mjs" issue --kind keywords --bundle "$KEYWORDS" --site example.com --run 2027-01
+```
+
+Done when it exits 0. It refuses a dropped phrase, a decision the table does not give, a new page without demand and a results page, two groups with one question, a rejection without a reason, a gap read from a cut export and a cost nobody approved. It cannot tell whether two phrases ask one question or whether a page fits: those stay judgements.
+
+A new product page or tool goes on to [its brief](CONTENT.md#record-the-page), a new article to [thulolab-article](../thulolab-article/SKILL.md).
 
 ## Rules
 
-- **Titles** change only when Search Console shows 0 clicks, 50 or more impressions and an average position of 20 or better over 28 days. A title that earns clicks stays. This is a house rule for optimization. Correct a misleading or inaccurate title regardless of performance.
-- One page per intent. Two pages quoting the same material for one search compete: merge them or give each its own subject.
+- **Titles** change only by the [title rule](GUERRILLA.md#find-an-opening). Correct a misleading or inaccurate title regardless of performance.
+- One page per intent. Two pages quoting the same material for one search compete.
 - Research each language on its own. Observed: a page on the exact question can reach page one quickly in a less contested language.
-- Demand first. A phrase with no suggestion, volume or impressions behind it gets no page.
-- For volumes and results pages use the OpenSEO plugin or the `seo-utils` MCP when connected. Quote a paid lookup's price before running it.

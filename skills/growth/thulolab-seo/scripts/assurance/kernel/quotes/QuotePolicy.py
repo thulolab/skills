@@ -1,0 +1,211 @@
+import sys
+from typing import Callable, Any, TypeVar, NamedTuple
+from math import floor
+from itertools import count
+import module_ as module_
+import _dafny as _dafny
+import System_ as System_
+class default__:
+    def  __init__(self):
+        pass
+    @staticmethod
+    def Cost(requests, rows, p):
+        return ((requests) * ((p).perRequest)) + (((requests) * (rows)) * ((p).perRow))
+    @staticmethod
+    def Covers(wide, asked):
+        def lambda0_(forall_var_0_):
+            d_0_i_: int = forall_var_0_
+            return not (((0) <= (d_0_i_)) and ((d_0_i_) < (len((asked).targets)))) or ((((asked).targets)[d_0_i_]) in ((wide).targets))
+        return ((((((((wide).provider) == ((asked).provider)) and (((wide).lookup) == ((asked).lookup))) and (((wide).country) == ((asked).country))) and (((wide).language) == ((asked).language))) and (((asked).requests) <= ((wide).requests))) and (((asked).rows) <= ((wide).rows))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((asked).targets)), True, lambda0_))
+    @staticmethod
+    def Holds(rule, q, asOf):
+        source0_ = rule
+        if True:
+            if source0_.is_ScopeNamed:
+                def lambda0_(forall_var_0_):
+                    d_0_i_: int = forall_var_0_
+                    return not (((0) <= (d_0_i_)) and ((d_0_i_) < (len(((q).scope).targets)))) or (((((q).scope).targets)[d_0_i_]) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))
+                return ((((((((q).scope).provider) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")))) and ((((q).scope).lookup) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))) and ((((q).scope).country) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))) and ((((q).scope).language) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))) and ((len(((q).scope).targets)) > (0))) and (_dafny.quantifier(_dafny.IntegerRange(0, len(((q).scope).targets)), True, lambda0_))
+        if True:
+            if source0_.is_LimitsSet:
+                return ((((q).scope).requests) >= (1)) and ((((q).scope).rows) >= (1))
+        if True:
+            if source0_.is_PriceSound:
+                return ((((((q).price).currency) == (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "USD")))) and ((((q).price).perRequest) >= (0))) and ((((q).price).perRow) >= (0))) and (((((q).price).perRequest) + (((q).price).perRow)) > (0))
+        if True:
+            if source0_.is_TotalAdds:
+                return ((q).total) == (default__.Cost(((q).scope).requests, ((q).scope).rows, (q).price))
+        if True:
+            if source0_.is_Approved:
+                return (((q).approval).is_Approval) and ((((q).approval).person) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))
+        if True:
+            if source0_.is_TotalCovered:
+                return not (((q).approval).is_Approval) or (((((q).approval).currency) == (((q).price).currency)) and (((q).total) <= (((q).approval).total)))
+        if True:
+            if source0_.is_ScopeCovered:
+                return not (((q).approval).is_Approval) or (default__.Covers(((q).approval).scope, (q).scope))
+        if True:
+            return not (((q).approval).is_Approval) or ((((((q).price).read) <= (((q).approval).on)) and ((((q).approval).on) <= (asOf))) and (((((q).approval).on) - (((q).price).read)) <= (30)))
+class Scope:
+    @classmethod
+    def default(cls, ):
+        return lambda: Scope_Scope(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.Seq({}), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), int(0), int(0))
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Scope(self) -> bool:
+        return isinstance(self, Scope_Scope)
+class Scope_Scope(Scope, NamedTuple('Scope', [('provider', Any), ('lookup', Any), ('targets', Any), ('country', Any), ('language', Any), ('requests', Any), ('rows', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Scope.Scope({self.provider.VerbatimString(True)}, {self.lookup.VerbatimString(True)}, {_dafny.string_of(self.targets)}, {self.country.VerbatimString(True)}, {self.language.VerbatimString(True)}, {_dafny.string_of(self.requests)}, {_dafny.string_of(self.rows)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Scope_Scope) and self.provider == __o.provider and self.lookup == __o.lookup and self.targets == __o.targets and self.country == __o.country and self.language == __o.language and self.requests == __o.requests and self.rows == __o.rows
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Price:
+    @classmethod
+    def default(cls, ):
+        return lambda: Price_Price(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), int(0), int(0), int(0))
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Price(self) -> bool:
+        return isinstance(self, Price_Price)
+class Price_Price(Price, NamedTuple('Price', [('currency', Any), ('perRequest', Any), ('perRow', Any), ('read', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Price.Price({self.currency.VerbatimString(True)}, {_dafny.string_of(self.perRequest)}, {_dafny.string_of(self.perRow)}, {_dafny.string_of(self.read)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Price_Price) and self.currency == __o.currency and self.perRequest == __o.perRequest and self.perRow == __o.perRow and self.read == __o.read
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Approval:
+    @classmethod
+    def default(cls, ):
+        return lambda: Approval_NoApproval()
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_NoApproval(self) -> bool:
+        return isinstance(self, Approval_NoApproval)
+    @property
+    def is_Approval(self) -> bool:
+        return isinstance(self, Approval_Approval)
+class Approval_NoApproval(Approval, NamedTuple('NoApproval', [])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Approval.NoApproval'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Approval_NoApproval)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Approval_Approval(Approval, NamedTuple('Approval', [('person', Any), ('on', Any), ('currency', Any), ('total', Any), ('scope', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Approval.Approval({self.person.VerbatimString(True)}, {_dafny.string_of(self.on)}, {self.currency.VerbatimString(True)}, {_dafny.string_of(self.total)}, {_dafny.string_of(self.scope)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Approval_Approval) and self.person == __o.person and self.on == __o.on and self.currency == __o.currency and self.total == __o.total and self.scope == __o.scope
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Quote:
+    @classmethod
+    def default(cls, ):
+        return lambda: Quote_Quote(Scope.default()(), Price.default()(), int(0), Approval.default()())
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Quote(self) -> bool:
+        return isinstance(self, Quote_Quote)
+class Quote_Quote(Quote, NamedTuple('Quote', [('scope', Any), ('price', Any), ('total', Any), ('approval', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Quote.Quote({_dafny.string_of(self.scope)}, {_dafny.string_of(self.price)}, {_dafny.string_of(self.total)}, {_dafny.string_of(self.approval)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Quote_Quote) and self.scope == __o.scope and self.price == __o.price and self.total == __o.total and self.approval == __o.approval
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule:
+    @_dafny.classproperty
+    def AllSingletonConstructors(cls):
+        return [Rule_ScopeNamed(), Rule_LimitsSet(), Rule_PriceSound(), Rule_TotalAdds(), Rule_Approved(), Rule_TotalCovered(), Rule_ScopeCovered(), Rule_ApprovalCurrent()]
+    @classmethod
+    def default(cls, ):
+        return lambda: Rule_ScopeNamed()
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_ScopeNamed(self) -> bool:
+        return isinstance(self, Rule_ScopeNamed)
+    @property
+    def is_LimitsSet(self) -> bool:
+        return isinstance(self, Rule_LimitsSet)
+    @property
+    def is_PriceSound(self) -> bool:
+        return isinstance(self, Rule_PriceSound)
+    @property
+    def is_TotalAdds(self) -> bool:
+        return isinstance(self, Rule_TotalAdds)
+    @property
+    def is_Approved(self) -> bool:
+        return isinstance(self, Rule_Approved)
+    @property
+    def is_TotalCovered(self) -> bool:
+        return isinstance(self, Rule_TotalCovered)
+    @property
+    def is_ScopeCovered(self) -> bool:
+        return isinstance(self, Rule_ScopeCovered)
+    @property
+    def is_ApprovalCurrent(self) -> bool:
+        return isinstance(self, Rule_ApprovalCurrent)
+class Rule_ScopeNamed(Rule, NamedTuple('ScopeNamed', [])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Rule.ScopeNamed'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_ScopeNamed)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_LimitsSet(Rule, NamedTuple('LimitsSet', [])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Rule.LimitsSet'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_LimitsSet)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_PriceSound(Rule, NamedTuple('PriceSound', [])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Rule.PriceSound'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_PriceSound)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_TotalAdds(Rule, NamedTuple('TotalAdds', [])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Rule.TotalAdds'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_TotalAdds)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_Approved(Rule, NamedTuple('Approved', [])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Rule.Approved'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_Approved)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_TotalCovered(Rule, NamedTuple('TotalCovered', [])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Rule.TotalCovered'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_TotalCovered)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_ScopeCovered(Rule, NamedTuple('ScopeCovered', [])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Rule.ScopeCovered'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_ScopeCovered)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_ApprovalCurrent(Rule, NamedTuple('ApprovalCurrent', [])):
+    def __dafnystr__(self) -> str:
+        return f'QuotePolicy.Rule.ApprovalCurrent'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_ApprovalCurrent)
+    def __hash__(self) -> int:
+        return super().__hash__()

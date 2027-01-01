@@ -1,0 +1,164 @@
+{
+  "kind": "seo.keywords",
+  "owner": "seo",
+  "specification": {
+    "id": "SEO-KEY",
+    "version": 1
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/keyword-decisions/Policy.dfy",
+  "support": [
+    "specifications/keyword-decisions/Evidence.dfy",
+    "specifications/keyword-decisions/Record.dfy"
+  ],
+  "checker": "specifications/keyword-decisions/Checker.dfy",
+  "proofs": [
+    "proofs/keyword-decisions/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "KeywordEvidence.py",
+      "KeywordRecord.py",
+      "KeywordPolicy.py",
+      "KeywordChecker.py"
+    ],
+    "folder": "keywords",
+    "reuses": [
+      "quotes"
+    ]
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/keywords.py",
+    "assurance/keyword_answers.py",
+    "assurance/quotes.py",
+    "assurance/phrases.py",
+    "assurance/reading.py"
+  ],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/coverage.py",
+      "symbols": [
+        "demand",
+        "match"
+      ],
+      "confirmed": "e1d75ae1cdf427cb8d4664bd9772043c57c9f1d42d528c3d0b27a314a0e009cc"
+    }
+  ],
+  "mutations": "mutations/keyword-decisions.json",
+  "assumptions": [
+    "csv-adapter",
+    "json-adapter",
+    "calendar-ordinals",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256",
+    "lookup-approval",
+    "build-matched",
+    "judged-facts"
+  ],
+  "properties": [
+    {
+      "id": "SEO-KEY-001",
+      "promise": "Every phrase has one line, in one group of its own market, and no phrase is decided twice",
+      "lemmas": [
+        "KEY01_EveryPhraseHasOneGroup",
+        "KEY01_NoPhraseIsDecidedTwice"
+      ]
+    },
+    {
+      "id": "SEO-KEY-002",
+      "promise": "Every phrase names dated sources of its market, and each source's row count matches",
+      "lemmas": [
+        "KEY02_EveryReadingHasADatedSource",
+        "KEY02_NoPhraseComesFromNowhere",
+        "KEY02_ADroppedRowIsSeen"
+      ]
+    },
+    {
+      "id": "SEO-KEY-003",
+      "promise": "Observed demand comes from Search Console only, an estimate is called one, and unknown is never zero",
+      "lemmas": [
+        "KEY03_ObservedComesFromSearchConsole",
+        "KEY03_AnEstimateIsSaidToBeOne",
+        "KEY03_UnknownIsNeverZero"
+      ]
+    },
+    {
+      "id": "SEO-KEY-004",
+      "promise": "One rule gives every group exactly one decision, and the record follows it",
+      "lemmas": [
+        "KEY04_OneRuleOneDecision",
+        "KEY04_TheRecordFollowsTheRule"
+      ]
+    },
+    {
+      "id": "SEO-KEY-005",
+      "promise": "A new page has a fit, demand, and a results page of the last 30 days with three sites and its kind of result",
+      "lemmas": [
+        "KEY05_ANewPageHasDemandAndAResultsPage"
+      ]
+    },
+    {
+      "id": "SEO-KEY-006",
+      "promise": "No page is claimed only after every built page was read, never from a cut, filtered or hidden export",
+      "lemmas": [
+        "KEY06_ACutExportNeverShowsAbsence",
+        "KEY06_NoPageMeansEveryPageWasRead",
+        "KEY06_ANamedPageExistsOnce"
+      ]
+    },
+    {
+      "id": "SEO-KEY-007",
+      "promise": "A page that already says the phrase is considered first, and no two groups share a need or a new address",
+      "lemmas": [
+        "KEY07_APageThatSaysItIsConsidered",
+        "KEY07_ANewPageHasAPurposeOfItsOwn"
+      ]
+    },
+    {
+      "id": "SEO-KEY-008",
+      "promise": "Every decision has its question and reason, and a person judged it after the evidence",
+      "lemmas": [
+        "KEY08_EveryDecisionHasAReason",
+        "KEY08_SomebodyJudgedAfterTheEvidence"
+      ]
+    },
+    {
+      "id": "SEO-KEY-009",
+      "promise": "A lookup that cost money had an approved quote first, and all its bills stay inside the yes",
+      "lemmas": [
+        "KEY09_APaidLookupHadAYes",
+        "KEY09_AllBillsStayInsideTheYes",
+        "KEY09_AnUnknownBillCountsInFull"
+      ]
+    },
+    {
+      "id": "SEO-KEY-010",
+      "promise": "A Search Console window is 28 days or 1 to 12 whole months, and recurring means three separate comparable months",
+      "lemmas": [
+        "KEY10_AWindowIsClosedAndSized",
+        "KEY10_RecurringMeansThreeMonthsApart",
+        "KEY10_AMonthIsWholeAndMeasured",
+        "KEY10_ComparablePeriodsShareNoDay"
+      ]
+    },
+    {
+      "id": "SEO-KEY-011",
+      "promise": "Work on a page has an action, a measure and a review after 28 days, and waiting has a next action and date",
+      "lemmas": [
+        "KEY11_AnActionIsMeasuredAndReviewed"
+      ]
+    },
+    {
+      "id": "SEO-KEY-012",
+      "promise": "A record that keeps every rule is accepted",
+      "lemmas": [
+        "KEY12_ASoundRecordIsAccepted"
+      ]
+    }
+  ],
+  "syncCommit": "93e5996"
+}

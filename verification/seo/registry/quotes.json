@@ -1,0 +1,86 @@
+{
+  "kind": "seo.quote",
+  "owner": "seo",
+  "specification": {
+    "id": "SEO-QTE",
+    "version": 1
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/quotes/Policy.dfy",
+  "checker": "specifications/quotes/Checker.dfy",
+  "proofs": [
+    "proofs/quotes/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "QuotePolicy.py",
+      "QuoteChecker.py"
+    ],
+    "folder": "quotes"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/quotes.py",
+    "assurance/phrases.py",
+    "assurance/reading.py"
+  ],
+  "covered": [],
+  "mutations": "mutations/quotes.json",
+  "assumptions": [
+    "json-adapter",
+    "calendar-ordinals",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256",
+    "lookup-approval",
+    "lookup-runs-outside"
+  ],
+  "properties": [
+    {
+      "id": "SEO-QTE-001",
+      "promise": "No use inside the limits costs more than the owner approved, in whole millionths of a dollar",
+      "lemmas": [
+        "QTE01_NoUseInsideTheLimitsCostsMoreThanTheYes",
+        "QTE01_EveryRequestAndRowIsPaidFor"
+      ]
+    },
+    {
+      "id": "SEO-QTE-002",
+      "promise": "A quote nobody approved is refused",
+      "lemmas": [
+        "QTE02_NoYesNoPaidLookup"
+      ]
+    },
+    {
+      "id": "SEO-QTE-003",
+      "promise": "The approval covers the provider, lookup, market, every target and both limits",
+      "lemmas": [
+        "QTE03_TheYesCoversTheWholeScope"
+      ]
+    },
+    {
+      "id": "SEO-QTE-004",
+      "promise": "The approval follows the reading of the price by at most 30 days",
+      "lemmas": [
+        "QTE04_TheYesCameAfterAFreshPrice"
+      ]
+    },
+    {
+      "id": "SEO-QTE-005",
+      "promise": "The scope is named, limited and priced above nothing in USD",
+      "lemmas": [
+        "QTE05_TheScopeIsNamedAndBounded"
+      ]
+    },
+    {
+      "id": "SEO-QTE-006",
+      "promise": "A quote with an exact approval is accepted",
+      "lemmas": [
+        "QTE06_AnExactYesIsAccepted"
+      ]
+    }
+  ],
+  "syncCommit": "93e5996"
+}
