@@ -141,7 +141,10 @@ test("two outputs cannot share an id", (t) => {
 
 test("a final release accepts no pending output, and passes once none is left", (t) => {
   const root = copy(t);
+  const research = join(root, "verification/seo/outputs/research.json"), before = readFileSync(research, "utf8");
+  change(root, "verification/seo/outputs/research.json", (value) => { Object.assign(value.outputs.find(({ id }) => id === "research.outlook"), { acceptance: { pending: "stage 13" }, properties: [{ promise: "the month is right", class: "TESTED", target: "CERTIFIED" }] }); });
   refused(root, /research\.outlook: is still pending stage 13/, "--final");
+  writeFileSync(research, before);
   const command = "node --test scripts/tests/next-month.test.mjs";
   for (const name of readdirSync(join(root, "verification/seo/outputs"))) change(root, `verification/seo/outputs/${name}`, (value) => {
     for (const entry of value.outputs.filter((entry) => entry.acceptance.pending)) Object.assign(entry, { acceptance: { command }, tests: ["scripts/tests/next-month.test.mjs"], properties: [{ promise: "finished", class: "TESTED" }] });
