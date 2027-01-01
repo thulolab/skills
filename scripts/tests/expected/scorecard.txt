@@ -42,3 +42,5 @@ Sources
 Missing or incomplete
   Prompt audit (partial): 20 planned answers were not captured: repeats wait for the paste pack
     Next: Answer the paste packs, then run make scorecard-refresh with the same AUDIT.
+  Prompt audit (partial): 4 lost buyer prompts without a fix or a reason: p07, p08, p09, p10
+    Next: Add a fix, or an entry under reasons, to fixes.json for each and run again.

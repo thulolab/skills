@@ -48,11 +48,12 @@
       "consumers": ["link reviewer", "skills/growth/thulolab-seo/SCORECARD.md"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "every domain due for review is listed and no typed rating is lost", "class": "UNKNOWN", "target": "CERTIFIED"},
+        {"promise": "every domain due for review is listed and no typed rating is lost", "class": "TESTED"},
         {"promise": "the rating itself", "class": "JUDGED"}
       ],
       "trusted": ["the reviewer's reading"],
-      "acceptance": {"pending": "stage 11"}
+      "tests": ["scripts/tests/seo-link-review.test.mjs", "scripts/tests/scorecard.test.mjs"],
+      "acceptance": {"command": "node --test scripts/tests/seo-link-review.test.mjs"}
     },
     {
       "id": "scorecard.brand-demand",

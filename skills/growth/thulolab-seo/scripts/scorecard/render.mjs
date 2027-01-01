@@ -63,7 +63,7 @@ function changeLines(r) {
   if (b && b.branded.value !== null) out.push(`  Brand clicks: ${number(b.branded.previous)} to ${number(b.current.branded)}, brand share ${b.current.share === null ? "N/A" : pct(100 * b.current.share)}${b.share.value === null ? "" : ` (${signed(b.share.value)} pp)`}`);
   for (const name of CATEGORIES) { const c = r.categories[name]?.change; if (c && c.matched !== null) out.push(`  ${TITLE[name]}: repairs ${signed(c.repairs)}, regressions ${signed(c.regressions)}, raw ${signed(c.raw)} pp${c.entrants.length || c.departures.length ? `, ${plural(c.entrants.length, "page")} newly tested by a check and ${c.departures.length} no longer` : ""}`); }
   if (r.pageChanges && r.pageChanges.added.length + r.pageChanges.removed.length) out.push(`  Pages: ${r.pageChanges.added.length} added, ${r.pageChanges.removed.length} removed`);
-  for (const e of r.answers?.engines ?? []) if (e.comparison.reason === null) out.push(`  ${NAMES[e.engine] ?? e.engine} since ${e.comparison.since}: ` + Object.entries(e.comparison.measures).map(([m, c]) => `${m} +${c.gained.length} -${c.lost.length} of ${c.joint}`).join(", "));
+  for (const e of r.answers?.engines ?? []) if (e.comparison.reason === null) out.push(`  ${NAMES[e.engine] ?? e.engine} since ${e.comparison.since}${e.comparison.model === undefined ? "" : e.comparison.model ? `, model ${e.comparison.model}` : ", model not recorded, so the engine itself may have changed"}: ` + Object.entries(e.comparison.measures).map(([m, c]) => `${m} +${c.gained.length} -${c.lost.length} of ${c.joint}`).join(", "));
   return out.length ? ["", "Changes against the window or run before", ...out] : [];
 }
 

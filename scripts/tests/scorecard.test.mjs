@@ -191,8 +191,8 @@ test("two runs at once: one works, the other says so, and a dead lock is taken o
   assert.ok(!existsSync(join(s.state, "lock")));
   put(s.state, "lock", JSON.stringify({ pid: process.pid, host: hostname(), since: "2026-01-01" }));
   const tick = s.go("schedule", "--tick");
-  assert.equal(tick.status, 0);
-  assert.match(tick.stdout, /Skipped: another scorecard/);
+  assert.equal(tick.status, 1);
+  assert.match(tick.stdout, /Skipped, and still due: another scorecard/);
 });
 
 test("the schedule shows its plan without acting, and a tick runs what is due once", () => {
@@ -225,6 +225,26 @@ test("a scheduled run that fails stays due", () => {
   put(s.site, "scripts/build.mjs", "process.exit(3);");
   assert.equal(s.go("schedule", "--tick").status, 1);
   assert.match(s.go("schedule").stdout, /due now\s+weekly-run/);
+});
+
+test("a refresh keeps the rating a reviewer typed, and a broken review file fails the command and stays", () => {
+  const s = site(), review = join(s.site, "seo/scorecard/link-review.json");
+  s.set((c) => { c.links = { imports: "seo/scorecard/links", ratings: "seo/scorecard/link-ratings.json", sharedHosts: [] }; });
+  const { property } = JSON.parse(readFileSync(join(s.site, "seo/scorecard.config.json"), "utf8"));
+  put(s.site, "seo/scorecard/links/top.csv", "Site,Linking pages,Target pages\nother.org,3,2\n");
+  put(s.site, "seo/scorecard/links/a.import.json", JSON.stringify({ version: 1, kind: "links", provider: "google-search-console", property, observedAt: new Date().toISOString().slice(0, 10), files: { sites: "top.csv" } }));
+  const first = s.go("refresh");
+  assert.equal(first.status, 0, first.stdout + first.stderr);
+  const typed = JSON.parse(readFileSync(review, "utf8"));
+  Object.assign(typed.queue[0].rating, { rating: "ok", reason: "a neutral listing" });
+  writeFileSync(review, JSON.stringify(typed));
+  assert.equal(s.go("refresh").status, 0);
+  assert.equal(JSON.parse(readFileSync(review, "utf8")).queue[0].rating.reason, "a neutral listing");
+  writeFileSync(review, "{ half");
+  const broken = s.go("refresh");
+  assert.equal(broken.status, 1);
+  assert.match(broken.stderr, /was left as it is/);
+  assert.equal(readFileSync(review, "utf8"), "{ half");
 });
 
 test("detail refuses an unknown task in every format", () => {

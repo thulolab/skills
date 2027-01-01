@@ -6,7 +6,7 @@ import { navigation, publication } from "./navigation.mjs";
 import { byType, CATEGORIES, category, comparable, gain, matched, restrict, stableTypes, unitsOf } from "./score.mjs";
 import { analyzeAi, analyzeBrand, analyzeSearch } from "./search.mjs";
 import { buildTasks, settle } from "./triage.mjs";
-import { InvalidData } from "./util.mjs";
+import { InvalidData, plural } from "./util.mjs";
 
 const usable = (e) => !!e && ["complete", "partial"].includes(e.status);
 const shown = (e) => usable(e) || e?.status === "stale";
@@ -70,7 +70,7 @@ export function analyze(snapshot) {
   const ai = shown(sources.ai) ? analyzeAi(sources.ai.rows, shown(sources.search) ? sources.search.rows : null, context) : null;
   const brand = shown(sources.brand) && shown(sources.search) ? analyzeBrand(sources.brand.rows, sources.search.rows, config, snapshot.policy.search) : null;
   const links = shown(sources.links) ? analyzeLinks(sources.links.rows, { config, now: clock, prior: prior.links }) : null;
-  const answers = shown(sources.answers) ? analyzeAnswers(sources.answers.rows, prior.answers) : null;
+  const answers = shown(sources.answers) ? analyzeAnswers(sources.answers.rows, prior.answers, snapshot.policy.answers) : null;
   const pub = gate ? publication(gate, config) : null;
   const fresh = usable(sources.answers) ? answers : null;
   const { tasks, excepted, held, expired } = buildTasks({ gate, units: scored.units, pub, pages: usable(sources.search) ? search.pages : null, answers: fresh, config, today, date: sources.gate?.observedAt ?? clock });
@@ -91,7 +91,12 @@ export function analyze(snapshot) {
     if (ai?.withheld) gaps.push({ source: "ai", status: "invalid", reasons: [{ code: "reconcile", text: `Google AI figures are withheld: ${ai.withheld}`, recovery: "Compare both totals in Search Console for the same dates, then collect again." }] });
     for (const [key, s] of [["clicks", brand?.clicks.current], ["impressions", brand?.impressions.current]]) if (s?.reason && s.unknown === null) gaps.push({ source: "brand", status: "invalid", reasons: [{ ...s.reason, text: `${key}: ${s.reason.text}` }] });
   }
-  const whole = { schema: SCHEMA, policy: legacy ? snapshot.policy : POLICY, run: snapshot.run, site: config.site, origin: config.origins[0], clock, status: gaps.length ? "partial" : "complete" };
+  const unplanned = snapshot.policy.answers > 1 ? [...new Set((fresh?.lostBuyers ?? []).filter((l) => !l.fix && !l.reason).map((l) => l.prompt))].sort() : [];
+  if (unplanned.length) {
+    const open = { code: "no-fix", text: `${plural(unplanned.length, "lost buyer prompt")} without a fix or a reason: ${unplanned.join(", ")}`, recovery: "Add a fix, or an entry under reasons, to fixes.json for each and run again." }, at = gaps.find((g) => g.source === "answers");
+    if (at) at.reasons = [...at.reasons, open]; else gaps.push({ source: "answers", status: "partial", reasons: [open] });
+  }
+  const whole = { schema: SCHEMA, policy: snapshot.policy, run: snapshot.run, site: config.site, origin: config.origins[0], clock, status: gaps.length ? "partial" : "complete" };
   return {
     ...whole, sources: snapshot.sources.map((e) => { const s = sources[e.source]; return { source: s.source, provider: s.provider, scope: s.scope, window: s.window, observedAt: s.observedAt, collectedAt: s.collectedAt, method: s.method, inputDigest: s.inputDigest, status: s.status }; }),
     gate: gate ? { verdict: gate.verdict, status: sources.gate.status, build: gate.build, pages: gate.routes.length, totals: gate.totals, external: gate.external.map(({ name, outcome }) => ({ name, outcome })), completed: gate.units.filter((u) => !u.crashes.length && u.checked > 0).length, crashed: gate.units.filter((u) => u.crashes.length).map((u) => u.id), others: gate.units.filter((u) => !u.category).map((u) => ({ unit: u.id, exclusion: u.exclusion, condition: u.condition, checked: u.checked, crashed: u.crashes.length > 0, failed: gate.findings.filter((f) => f.unit === u.id && f.severity === "error").length })), warnings: gate.findings.filter((f) => f.severity === "warn").length } : { verdict: null, status: sources.gate.status, reason: sources.gate.reasons[0].text },

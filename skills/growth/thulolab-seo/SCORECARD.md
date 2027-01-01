@@ -8,7 +8,7 @@ It never gives one score for the whole site, never forecasts rankings or traffic
 
 1. Install or upgrade the website kit ([thulolab-website](../thulolab-website/SKILL.md#site-scorecard)). It adds the `make` targets, two `.gitignore` lines and `seo/scorecard.config.json`.
 2. Fill the config. `site` is a short id that names the private history folder, so never change it later. A wrong or unknown setting is named and the run stops.
-3. Turn a source off by setting it to `null`: `search`, `brand`, `links` or `answers`. List in `required` the ones without which a run has failed.
+3. Turn a source off by setting it to `null`: `search`, `brand`, `links` or `answers`. List in `required` the ones without which a run has failed. A required source that is missing, invalid or stale fails the run. A partial one fails it only under `STRICT=1`.
 4. Run `make scorecard` from the site root.
 
 | Setting | Meaning |
@@ -42,7 +42,7 @@ Each target takes `CONFIG=`, `JSON=1`, `STRICT=1` and `OFFLINE=1`. Detail also t
 - **replay** works out a stored run again with no network, build or writes. It refuses when this version would give another report.
 - **detail** lists every check, task, page and sample. Splits of AI answers by prompt type and words are in `JSON=1`.
 
-Exit 0 is a valid report, even with gate defects. Exit 1 is a failed required source, invalid supplied data, or `STRICT=1` with any configured source not fresh and complete. Exit 2 is a wrong command.
+Exit 0 is a valid report, even with gate defects. Exit 1 is a failed or stale required source, invalid supplied data, or `STRICT=1` with any configured source not fresh and complete. Exit 2 is a wrong command.
 
 An invalid Google AI or brand export leaves valid web totals visible. Check both windows if a subset exceeds its total. The affected source is invalid and the command exits 1. Missing evidence alone leaves a gap. The brand line names Google, filtered exports or local aliases. Older saved runs replay with their original reconciliation rules.
 
@@ -61,7 +61,7 @@ A 0, `~` or `-` in a Google AI export can mean zero or unavailable, so it stays 
 - **bad**: documented manipulation
 - **unrated**: unknown, or the evidence conflicts
 
-Copy a finished `rating` into `link-ratings.json` with its `fingerprint`, reason, evidence URL, your name and the date. A rating lasts 180 days, and changed evidence brings the domain back sooner. A site export cannot show where a link sits. A domain missing from a sample is not proof of a lost link. This page asks for no outreach and no disavowal.
+Copy a finished `rating` into `link-ratings.json` with its `fingerprint`, reason, evidence URL, your name and the date. Until then a refresh keeps what you typed. A typed rating whose domain left the sample moves to `kept`, and one whose evidence changed says so. A rating lasts 180 days, and changed evidence brings the domain back sooner. A site export cannot show where a link sits. A domain missing from a sample is not proof of a lost link. This page asks for no outreach and no disavowal.
 
 **AI answers.** [AEO.md](AEO.md#recorded-audits-for-the-scorecard).
 
@@ -107,7 +107,7 @@ After an authorized site edit, follow the [verification ladder](SKILL.md#verific
 make scorecard-schedule
 ```
 
-It shows what is due and prints a launchd file and a cron line, and changes nothing. Each day's tick runs the weekly run or the monthly refresh when due and reminds you of the link export. After the owner's yes, `node scripts/scorecard.mjs schedule --install` writes the launchd file and prints the command that starts it. Two runs for one site never overlap: the second one says so and stops. The system frees the lock the moment a run ends or crashes, so there is no lock file to delete by hand. Keep the state folder on a local disk: network folders are not supported, and neither are two machines sharing one. A schedule spends money only when `budgets` allows it.
+It shows what is due and prints a launchd file and a cron line, and changes nothing. Each day's tick runs the weekly run or the monthly refresh when due and reminds you of the link export. After the owner's yes, `node scripts/scorecard.mjs schedule --install` writes the launchd file and prints the command that starts it. Two runs for one site never overlap: the second one says so, stops and exits 1, and a scheduled job it skipped stays due. The system frees the lock the moment a run ends or crashes, so there is no lock file to delete by hand. Keep the state folder on a local disk: network folders are not supported, and neither are two machines sharing one. A schedule spends money only when `budgets` allows it.
 
 ## Paid asks
 
@@ -127,7 +127,8 @@ Every gap prints its reason and a next step.
 | no build tested | Fix the build. Work found earlier stays open |
 | `quota` | Wait 15 minutes and run again. What was read is kept |
 | `auth` | Give the service account read access to the property |
-| before the start date | Nothing. Google AI data starts on 2026-05-18 and the branded split on 2026-02-21 |
+| before the start date | Nothing. Google AI data starts on 2026-05-18 and the branded split on 2026-02-21 ([Google's API reference](https://developers.google.com/webmaster-tools/v1/searchanalytics/query), read 2027-01-01) |
+| lost buyer prompt without a fix or a reason | Add one to `fixes.json` ([AEO](AEO.md#recorded-audits-for-the-scorecard)) |
 | stale | Export or collect again. Importing an old file again does not make it fresh |
 | waiting for the paste pack | Fill `responses.json`, then refresh with the same `AUDIT` |
 | another scorecard is running | Wait. The lock of a process that died on this machine is taken over |

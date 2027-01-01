@@ -1,4 +1,4 @@
-import { metric } from "./contract.mjs";
+import { metric, POLICY } from "./contract.mjs";
 import { stable } from "./util.mjs";
 
 export const MEASURES = ["retrieved", "cited", "named", "recommended"];
@@ -32,16 +32,21 @@ function agreement(captures, primary) {
 const settingsOf = (rows, engine) => Object.fromEntries(SETTINGS.map((k) => [k, rows.engines[engine]?.[k] ?? null]));
 const primaries = (rows, engine) => new Map(rows.captures.filter((c) => c.engine === engine && c.sample === 1 && c.context === "fresh").map((c) => [c.prompt, c]));
 
-export function compareAudits(now, then, engine) {
+const modelsOf = (primary) => [...new Set([...primary.values()].map((c) => c.model ?? null))].sort();
+const nameOf = (models) => (models.length && models.every(Boolean) ? models.join(" and ") : null);
+
+export function compareAudits(now, then, engine, policy = POLICY.answers) {
   const refuse = (why) => ({ reason: why });
   if (!then) return refuse("no earlier audit is stored");
   if (then.audit === now.audit) return refuse("this is the audit already stored");
   if (now.panel !== then.panel) return refuse("the prompts or the wrapper changed");
   if (!then.engines[engine]) return refuse("the engine was not in the earlier audit");
   if (stable(settingsOf(now, engine)) !== stable(settingsOf(then, engine))) return refuse("the collection settings changed");
-  const a = primaries(then, engine), b = primaries(now, engine), ids = now.prompts.map((p) => p.id).filter((id) => id.startsWith("p"));
+  const a = primaries(then, engine), b = primaries(now, engine), was = nameOf(modelsOf(a)), is = nameOf(modelsOf(b));
+  if (policy > 1 && was && is && was !== is) return refuse(`the model changed from ${was} to ${is}`);
+  const ids = now.prompts.map((p) => p.id).filter((id) => id.startsWith("p"));
   return {
-    reason: null, since: then.audit, measures: Object.fromEntries(MEASURES.map((m) => {
+    reason: null, since: then.audit, ...(policy > 1 ? { model: was && is ? is : null } : {}), measures: Object.fromEntries(MEASURES.map((m) => {
       const joint = ids.filter((id) => observable(a.get(id)?.[m]) && observable(b.get(id)?.[m]));
       const moved = (from, to) => joint.filter((id) => a.get(id)[m] === from && b.get(id)[m] === to);
       const gained = moved("no", "yes"), lost = moved("yes", "no");
@@ -50,7 +55,7 @@ export function compareAudits(now, then, engine) {
   };
 }
 
-export function analyzeAnswers(rows, prior) {
+export function analyzeAnswers(rows, prior, policy = POLICY.answers) {
   const byId = new Map(rows.prompts.map((p) => [p.id, p]));
   const ids = [...byId.keys()], plain = ids.filter((id) => id.startsWith("p")), branded = ids.filter((id) => id.startsWith("b"));
   const lostBuyers = [];
@@ -65,7 +70,7 @@ export function analyzeAnswers(rows, prior) {
     }
     return {
       engine, settings: rows.engines[engine], captured: own.length, outside: own.filter((c) => c.context !== "fresh").map((c) => ({ capture: c.id, context: c.context })), incompleteTraces: own.filter((c) => !c.traceComplete).length,
-      unbranded: allOf(plain, primary), branded: allOf(branded, primary), splits: splits(plain, primary, byId), agreement: agreement(own.filter((c) => c.context === "fresh" && c.prompt.startsWith("p")), primary), comparison: compareAudits(rows, prior, engine),
+      unbranded: allOf(plain, primary), branded: allOf(branded, primary), splits: splits(plain, primary, byId), agreement: agreement(own.filter((c) => c.context === "fresh" && c.prompt.startsWith("p")), primary), comparison: compareAudits(rows, prior, engine, policy),
     };
   });
   return { audit: rows.audit, prompts: { unbranded: plain.length, branded: branded.length, buyers: rows.buyers.length }, reviewer: rows.reviewer, engines, samples: rows.captures.map(({ id, engine, prompt, sample, retrieved, cited, named, recommended, file }) => ({ id, engine, prompt, sample, retrieved, cited, named, recommended, file })), lostBuyers, facts: rows.facts, conflicts: rows.conflicts, missing: rows.missing };

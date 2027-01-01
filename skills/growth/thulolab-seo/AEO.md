@@ -51,9 +51,9 @@ It fails on a missing answer without a reason, a stub, one answer saved under tw
 2. Start a reviewer with a fresh context window. It reads every answer file and writes `review.json`: `{ "version": 1, "reviewer", "freshContext": true, "date", "labels": { "<capture id>": { "named", "recommended", "loss", "competitors"?, "collision"? } }, "checks": [], "resolutions": [] }`. The values are yes, no or unknown.
 3. You check five labels across outcomes and engines, or all when there are fewer: `{ "capture", "by", "named", "recommended" }`. Settle each disagreement in `resolutions` with `{ "capture", "measure", "value", "reason" }`. Until then the measure is unknown.
 4. `facts.json` ties each checked claim to its `span` in the answer, its `citations` (`url`, `passage`, `date`, `support`) and the `truth` read from a dated primary source. A page can support a claim that is wrong today.
-5. `fixes.json` maps every lost buyer prompt to a fix (`id`, `type`, `prompts`, `action`, `evidence`, `confirmed`, `owner`, `ship`, `recheck`) or to an entry in `reasons`.
+5. `fixes.json` maps every lost buyer prompt to a fix (`id`, `type`, `prompts`, `action`, `evidence`, `confirmed`, `owner`, `ship`, `recheck`) or to an entry in `reasons`. The report lists the rest as a gap, and `STRICT=1` fails on it.
 
-Two audits are compared only with the same prompts, wrapper and settings, and only on prompts both could observe.
+`freshContext` is the reviewer's own word: no script can check it. Two audits are compared only with the same prompts, wrapper and settings, and only on prompts both could observe. When both recorded which model answered and it changed, they are not compared. When one did not, the report says the model is not recorded.
 
 ## 3. Score
 

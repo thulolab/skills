@@ -7,12 +7,13 @@ import { budget, counts, dollars, ledgers, liability, live, overrun, toUnits, WI
 import { configured, loadConfig } from "./config.mjs";
 import { missing, POLICY, reason, SCHEMA } from "./contract.mjs";
 import { collectGate } from "./gate-collect.mjs";
-import { collectLinks } from "./links-import.mjs";
+import { linkReview } from "./link-review.mjs";
+import { collectLinks, readRatings } from "./links-import.mjs";
 import { definitions, due } from "./schedule.mjs";
 import { analyzeSearch, inspectionList } from "./search.mjs";
 import { collectSearch, inspectUrls } from "./search-collect.mjs";
 import { advance, latestRun, loadRun, lock, newRunId, priorFor, readHistory, retain, saveRun, stateFor, writeHistory } from "./store.mjs";
-import { digest, InvalidData, isDate, pacificDate, readJson, stable, UsageError, writeJson, writeWhole } from "./util.mjs";
+import { digest, InvalidData, isDate, pacificDate, readJson, readJsonOr, stable, UsageError, writeJson, writeWhole } from "./util.mjs";
 
 const HELD = (holder) => `another scorecard for this site is running${holder ? ` (process ${holder.pid} since ${holder.since})` : ""}`;
 
@@ -47,7 +48,7 @@ async function gather({ config, site, now, run, offline, say }) {
   return out;
 }
 
-const VERDICT = { complete: 0, partial: 0, stale: 0, unavailable: 1, invalid: 1 };
+const VERDICT = { complete: 0, partial: 0, stale: 1, unavailable: 1, invalid: 1 };
 export function exitCode(report, config, strict) {
   const of = (source) => report.sources.find((s) => s.source === source)?.status ?? "unavailable";
   if (report.sources.some((s) => s.status === "invalid")) return 1;
@@ -107,9 +108,15 @@ export async function refreshScorecard(o, say) {
     const out = await underLock(o, config, state, say, failed);
     if (out.report.links) {
       const path = join(o.site, "seo/scorecard/link-review.json");
-      const queue = out.report.links.providers.flatMap((p) => p.queue.map((q) => ({ provider: p.provider, why: q.why, targets: q.targets, hosts: q.hosts, sources: q.sources, rating: { scope: { domain: q.domain }, rating: "", placement: "unknown", reason: "", evidenceUrl: "", reviewer: "", date: "", fingerprint: q.fingerprint } })));
-      writeJson(path, { version: 1, run: out.report.run, queue });
-      notes.push(`Link review queue: ${queue.length} domains in ${path}`);
+      try {
+        const review = linkReview(out.report, readJsonOr(path, null), readRatings(join(o.site, config.links.ratings), out.report.clock));
+        writeJson(path, review);
+        notes.push(`Link review queue: ${review.queue.length} domains in ${path}${review.kept ? `. ${review.kept.length} typed ratings whose domain left the queue are under kept` : ""}`);
+      } catch (error) {
+        if (!(error instanceof InvalidData)) throw error;
+        out.code = 1;
+        notes.push(`The link review queue was not renewed and ${path} was left as it is: ${error.message}`);
+      }
     }
     return { ...out, notes };
   } finally { held.release(); }
@@ -173,6 +180,6 @@ export async function scheduleScorecard(o, script, say) {
   const command = wanted.has("monthly-refresh") ? refreshScorecard : wanted.has("weekly-run") ? runScorecard : null;
   if (!command) return { code: 0, text: [...done, "Nothing else is due."].join("\n") + "\n" };
   const out = await command({ ...o, jobs: command === refreshScorecard ? ["weekly-run", "monthly-refresh"] : ["weekly-run"] }, say);
-  if (out.error) return { code: 0, text: [...done, `Skipped: ${out.error}`].join("\n") + "\n" };
+  if (out.error) return { code: 1, text: [...done, `Skipped, and still due: ${out.error}`].join("\n") + "\n" };
   return { ...out, notes: [...done, ...(out.notes ?? [])] };
 }
