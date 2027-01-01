@@ -111,7 +111,7 @@ export async function oldProject(pack) {
   put(join(site, "seo/scorecard.config.json"), { ...config, answers: null });
   const card = join(pack, "skills/growth/thulolab-seo/scripts/scorecard.mjs");
   const runs = [1, 2].map(() => {
-    const second = Math.floor(Date.now() / 1000), one = go(card, "run", "--offline", "--site", site, "--json");
+    const one = go(card, "run", "--offline", "--site", site, "--json"), second = Math.floor(Date.now() / 1000);
     while (Math.floor(Date.now() / 1000) === second) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
     return one;
   });
