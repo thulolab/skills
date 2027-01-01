@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { constants, cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { constants, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -30,11 +30,22 @@ const certify = (...args) => {
   return answer;
 };
 
+const madeAt = (path) => {
+  const stamp = /(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)/.exec(basename(path));
+  return Math.min(lstatSync(path).mtimeMs, stamp ? Date.UTC(stamp[1], stamp[2] - 1, ...stamp.slice(3)) : Infinity);
+};
+const WORKING = /^lock(\.|$)/;
+const olderThan = (root, moment) => foldersIn(root).filter((dir) => dir !== join(root, "upgrade")).flatMap((dir) => readdirSync(dir, { withFileTypes: true }).filter((entry) => !entry.isDirectory() && !WORKING.test(entry.name)).map(({ name }) => join(dir, name))).find((path) => madeAt(path) < moment);
+const RESTORE = { site: "Restore it from git or a backup, or take over the commit that holds it", state: "Restore it from a backup of that folder. Without one, move the folder away, and the next scorecard run starts a new one" };
+
 function recordsOf(site, state) {
   const at = { site: join(site, PLACES.site, RECORD), ...(state ? { state: join(state, PLACES.state, RECORD) } : {}) }, records = {};
   for (const [root, path] of Object.entries(at)) try { records[root] = readRecord(path); } catch (error) { throw new Stop(4, `${path} cannot be used: ${error.message}`); }
   const past = records.site ? null : spawnSync("git", ["log", "-1", "--format=%h", "--", join(PLACES.site, RECORD)], { cwd: site, encoding: "utf8" }).stdout?.trim();
   if (past) throw new Stop(1, `${at.site} existed at commit ${past}. It is written once, so that new work cannot be called legacy. Restore it from git.`);
+  const first = records.site ?? records.state, [lost] = Object.keys(at).filter((root) => first && !records[root]);
+  const older = lost && olderThan({ site, state }[lost], Date.parse(first.at ?? `${first.started}T23:59:59.999`));
+  if (older) throw new Stop(1, `${at[lost]} is gone. ${older} is older than the upgrade of ${first.started}, so that list was written, and nobody can tell now what stood on it. ${RESTORE[lost]}.`);
   return { at, records };
 }
 
@@ -51,7 +62,7 @@ function jobOf(site, options) {
     forget: (path) => { rmSync(staged(path), { force: true }); if (existsSync(path)) copyTo(path, staged(path)); },
     change: (...paths) => { for (const path of paths) changes.set(path, staged(path)); },
     legacy(dir, output, why) {
-      const root = rootOf(dir), record = records[root], path = output ? join(dir, output) : dir;
+      const root = rootOf(dir), record = records[root] ?? (records.site || records.state ? { legacy: [] } : null), path = output ? join(dir, output) : dir;
       if (!output) { say("legacy", path, why); return; }
       if (record && !pinned(baseOf(root), record, dir, output)) { say("open", path, `${why}. It was made after the upgrade, so it is not legacy`); return; }
       if (!record) fresh[root].push({ path: relative(baseOf(root), dir), output, digest: shaOf(path), why: why.replaceAll(join(stage, "tree"), "").replaceAll(baseOf(root) + "/", "") });
@@ -83,7 +94,7 @@ function planned(job) {
     if (held && !own.length) continue;
     const local = (path) => relative(job.baseOf(root), path), target = job.at[root], from = join(job.stage, `${root}-record.json`);
     const entry = { on: job.today, changed: own.map(({ target: path, from: next, before, keep }) => ({ path: local(path), before, after: shaOf(next), kept: keep && local(keep) })) };
-    writeJson(from, { version: 1, place: PLACES[root], started: job.today, from: versionOf(job), legacy: job.fresh[root], ...held, ...job.notes[root], upgrades: [...(held?.upgrades ?? []), entry] });
+    writeJson(from, { version: 1, place: PLACES[root], started: job.today, at: job.now, from: versionOf(job), legacy: job.fresh[root], ...held, ...job.notes[root], upgrades: [...(held?.upgrades ?? []), entry] });
     const before = shaOf(target);
     changes.push({ root, target, from, before, keep: before === null ? null : keepOf(root, target, before) });
   }

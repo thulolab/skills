@@ -94,3 +94,5 @@ New files are made and checked in a temporary folder first. If the upgrade is st
 ## Legacy is a closed list
 
 The list is written once, on the first `migrate`, with the digest of each file. An uncertified output made later, or a legacy one that was edited, is OPEN and fails `check-all`. No option changes that. When `upgrade.json` is lost, restore it from git: `migrate` refuses to write a second one.
+
+There are two lists, one in `seo/assurance/` and one in `assurance/` of the scorecard state. When only one is there and the other folder holds a file older than the first list, `doctor` and `migrate` stop with exit 1 and name both files. The state is not in git, so restore its list from a backup, or move the state folder away and start a new one. A state folder that came into use after the upgrade gets an empty list, and nothing in it is LEGACY. When both lists are gone and git never held the one of the site, nobody can tell, so commit `seo/assurance/`.

@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { AUDIT, commit, exportsIn, filesUnder, EARLIER_RELEASE, json, oldPack, oldProject, put, remove } from "./seo-old-project.mjs";
 import { writeTitleTest } from "./seo-bundles.mjs";
 
@@ -264,7 +265,7 @@ test("an upgrade stopped at any step leaves whole files and finishes on the next
   writeFileSync(killer, KILLER);
   const whole = project({ repo: from.repo, home: from.states });
   ok(whole.certify("migrate"));
-  const local = (p, files) => Object.fromEntries(Object.entries(files).map(([path, digest]) => [relative(p.top, path), digest]));
+  const local = (p, files) => Object.fromEntries(Object.entries(files).map(([path, digest]) => [relative(p.top, path), path.endsWith("/upgrade.json") ? { ...json(path), at: null } : digest]));
   const start = local(from, from.files()), end = local(whole, whole.files());
   const midway = { none: 0, journal: 0 };
   let stops = 0;
@@ -275,7 +276,7 @@ test("an upgrade stopped at any step leaves whole files and finishes on the next
     stops += 1;
     const files = local(p, p.files()), stopped = existsSync(join(p.state, "upgrade/journal.json"));
     const live = Object.entries(files).filter(([path]) => !path.includes("/upgrade/") && !path.includes(".partial-") && !path.includes("/originals/"));
-    for (const [path, digest] of live) assert.ok([start[path], end[path]].includes(digest), `stop ${at}: ${path} is neither old nor new`);
+    for (const [path, digest] of live) assert.ok([start[path], end[path]].some((known) => isDeepStrictEqual(known, digest)), `stop ${at}: ${path} is neither old nor new`);
     for (const path of Object.keys(start)) assert.ok(path in files, `stop ${at}: ${path} is gone`);
     midway[stopped ? "journal" : "none"] += 1;
     if (stopped) ok(p.certify("doctor"), 3);

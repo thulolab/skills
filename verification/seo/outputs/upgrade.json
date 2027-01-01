@@ -52,11 +52,12 @@
         }
       ],
       "trusted": [
-        "git history, which shows that a lost record existed",
+        "git history, or the record in the other folder with the age of the files, which show that a lost record existed",
         "nobody edits the record by hand"
       ],
       "tests": [
         "scripts/tests/seo-acceptance-files.test.mjs",
+        "scripts/tests/seo-upgrade-records.test.mjs",
         "scripts/tests/seo-upgrade.test.mjs"
       ],
       "acceptance": {
