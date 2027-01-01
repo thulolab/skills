@@ -1,13 +1,13 @@
 ---
 name: thulolab-verify-seo
-description: "Verify the thulolab-seo article CLI. Use when changing draft, archive, editor or reader checks. Run positive and planted-failure journeys locally."
+description: "Verify the thulolab-seo article and lifecycle CLIs. Use when changing draft, archive, editor, reader or lifecycle checks. Run positive and planted-failure journeys locally."
 ---
 
 # Verify the article checker
 
 ## Launch
 
-Run from this worktree's root with Node 22.18 or newer and Python 3.9 or newer. No packages, server, credentials or site build are needed. Each command exits on its own.
+Run from this worktree's root with Node 22.18 or newer and Python 3.9 or newer. No packages, credentials or site build are needed. Each command exits on its own.
 
 ```sh
 node --version

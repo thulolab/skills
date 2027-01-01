@@ -185,7 +185,7 @@
       ]
     }
   ],
-  "syncCommit": "c7808ee",
+  "syncCommit": "83813a4",
   "models": [
     {
       "spec": "models/lifecycle/Ladder.tla",

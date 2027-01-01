@@ -71,7 +71,8 @@ test("one page climbs from its first draft to the index job, and a new text star
   await passes("settled", "settled");
 
   if (existsSync(chrome)) await tool("look");
-  else put(join(record, "look.json"), { version: 1, at: new Date().toISOString(), ok: true, folder: "x", pages: [{ path: "/plan/", built: sha(readFileSync(join(root, "dist/plan/index.html"))) }], pictures: [{ name: "x.png", sha256: sha("x") }], faults: [] });
+  else t.diagnostic("no Chrome here, so the record of the pictures is made up");
+  if (!existsSync(chrome)) put(join(record, "look.json"), { version: 1, at: new Date().toISOString(), ok: true, folder: "x", pages: [{ path: "/plan/", built: sha(readFileSync(join(root, "dist/plan/index.html"))) }], pictures: [{ name: "x.png", sha256: sha("x") }], faults: [] });
   assert.equal(report().reached, "settled");
   await passes("seen", "seen", "--by", "ana");
 
