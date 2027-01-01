@@ -112,5 +112,12 @@
       "mutation": "page-of-another-site"
     }
   ],
-  "syncCommit": "93e5996"
+  "syncCommit": "7d3f5af53ee870cdeaa78fbbf13ee5359c76e144",
+  "sourceDigest": "56896044ed5a0530592a5c6540808fe33c9000e4ff216464d2134a7bd60c8920",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "A brief is typed by hand, so no producer is covered and the checker alone holds the rules. Since the recorded commit the specification gained the fair comparison with rivals, the site of the page, and a list or a decision behind a page that is called existing. The adapter was read against each rule and hands over every field that a rule needs. The promises grew from 6 to 8 and the broken variants from 12 to 23, none was dropped, the proof passes with 22 results and the brief tests pass."
+  }
 }
