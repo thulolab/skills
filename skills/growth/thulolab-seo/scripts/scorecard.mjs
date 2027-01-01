@@ -3,7 +3,7 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { detailScorecard, refreshScorecard, replayScorecard, runScorecard, scheduleScorecard } from "./scorecard/commands.mjs";
+import { budgetScorecard, detailScorecard, refreshScorecard, replayScorecard, runScorecard, scheduleScorecard } from "./scorecard/commands.mjs";
 import { figures, renderDetail, renderReport } from "./scorecard/render.mjs";
 import { InvalidData, redact, redactText, UsageError } from "./scorecard/util.mjs";
 
@@ -13,6 +13,7 @@ const HELP = `usage: scorecard.mjs <command> [options]
   refresh   run, and also collect answers, write paste packs and list links to review
   replay    show a stored run again from its own data, with no network and no writes
   detail    list every check, finding, task and sample of a stored run
+  budget    show what paid asks cost and hold, or settle one the provider billed
   schedule  show what is due and the launchd and cron lines, or --install, or --tick
 
   --site <folder>    the site folder (default: this folder)
@@ -20,11 +21,12 @@ const HELP = `usage: scorecard.mjs <command> [options]
   --run <run id>     for replay and detail, or "latest"
   --task <id>        detail: one task        --unit <id>   detail: one check
   --audit <id>       refresh: resume or start this audit, such as 2027-01-05
+  --settle <ask>     budget: the open ask   --usd <amount> --note <where it was read>
   --json             print only JSON on stdout
   --strict           exit 1 unless every configured source is fresh and complete
   --offline          use local imports, no network and no paid calls
 
-exit 0 for a valid report, even with gate defects. 1 when a required source failed, supplied data
+exit 0 for a valid report, even with gate defects. 1 when an ask waits to be settled, a required source failed, supplied data
 is invalid, or --strict is not met. 2 for a wrong command line.
 
 examples
@@ -33,9 +35,9 @@ examples
   make scorecard-replay RUN=20270105T081500250Z-1a2b3c JSON=1
 `;
 const text = { type: "string" }, flag = { type: "boolean" };
-const OPTIONS = { site: text, config: text, run: text, task: text, unit: text, audit: text, json: flag, strict: flag, offline: flag, help: { type: "boolean", short: "h" }, tick: flag, install: flag, "dry-run": flag };
-const ONLY = { run: ["replay", "detail"], task: ["detail"], unit: ["detail"], audit: ["refresh"], tick: ["schedule"], install: ["schedule"], "dry-run": ["schedule"] };
-const COMMANDS = { run: runScorecard, refresh: refreshScorecard, replay: replayScorecard, detail: detailScorecard, schedule: (o, say) => scheduleScorecard(o, fileURLToPath(import.meta.url), say) };
+const OPTIONS = { site: text, config: text, run: text, task: text, unit: text, audit: text, json: flag, strict: flag, offline: flag, help: { type: "boolean", short: "h" }, tick: flag, install: flag, "dry-run": flag, settle: text, usd: text, note: text };
+const ONLY = { run: ["replay", "detail"], task: ["detail"], unit: ["detail"], audit: ["refresh"], tick: ["schedule"], install: ["schedule"], "dry-run": ["schedule"], settle: ["budget"], usd: ["budget"], note: ["budget"] };
+const COMMANDS = { run: runScorecard, refresh: refreshScorecard, replay: replayScorecard, detail: detailScorecard, budget: budgetScorecard, schedule: (o, say) => scheduleScorecard(o, fileURLToPath(import.meta.url), say) };
 const say = (line) => process.stderr.write(redactText(line) + "\n");
 
 function read(argv) {

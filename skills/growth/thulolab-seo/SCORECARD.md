@@ -23,7 +23,7 @@ It never gives one score for the whole site, never forecasts rankings or traffic
 | `search.credentials` | `null`, `{ "keychain": "<service>" }` or `{ "env": "<NAME>" }`. The item holds a service account key, a `gcloud` application default credentials file or an access token, with read access to Search Console. The config itself may hold no secret |
 | `links.sharedHosts` | hosts where each account belongs to someone else, so one rating never covers the whole host |
 | `answers.buyers` | the ten prompt ids closest to buying, each asked `repeats` more times |
-| `budgets` | prompts and dollars in any 28 days over all audits, dollars per call, retries. All paid calls stay off while `prompts` or `usd` is 0 |
+| `budgets` | prompts and dollars in any 28 days over all audits, dollars per call, retries. All paid calls stay off while `prompts` or `usd` is 0, or until the owner sets `acceptOverrun` to true: claude checks its limit while it works, so its last request can pass it |
 | `retention.runs` | `null` keeps every run |
 
 ## Run
@@ -108,6 +108,15 @@ make scorecard-schedule
 ```
 
 It shows what is due and prints a launchd file and a cron line, and changes nothing. Each day's tick runs the weekly run or the monthly refresh when due and reminds you of the link export. After the owner's yes, `node scripts/scorecard.mjs schedule --install` writes the launchd file and prints the command that starts it. Two runs for one site never overlap: the second one says so and stops. The system frees the lock the moment a run ends or crashes, so there is no lock file to delete by hand. Keep the state folder on a local disk: network folders are not supported, and neither are two machines sharing one. A schedule spends money only when `budgets` allows it.
+
+## Paid asks
+
+`node scripts/scorecard.mjs budget` shows what was charged, what is held and what is open, and exits 1 while an ask waits for the owner. Every ask holds its full limit before it is sent. The hold stays until the bill is known, however long that takes.
+
+- **The bill is unknown**, because the run died or the answer was cut off. The same ask is not sent again after a crash.
+- **The bill passed the limit.** All paid asks for the site stop.
+
+Ask the owner to read the amount on the provider's billing page, then record it with `budget --settle <open ask> --usd <amount> --note <where it was read>`. Never guess the amount.
 
 ## When something is missing
 

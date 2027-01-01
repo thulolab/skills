@@ -49,22 +49,22 @@ test("the start dates count from their own day", () => {
 
 test("the cap holds over retries, a dearer price and other audits", () => {
   const dir = folder(), at = (name) => join(dir, name), clock = () => NOW;
-  const first = budget(at("a.json"), { prompts: 9, usd: 2, usdPerCall: 0.5, retries: 1 }, clock);
+  const first = budget(at("a.json"), { prompts: 9, usd: 2, usdPerCall: 0.5, retries: 1, acceptOverrun: true }, clock);
   assert.equal(first.begin("p1").ok, true);
   first.finish("p1", { usd: 0.5, ok: false, outcome: "no" });
-  const dearer = budget(at("a.json"), { prompts: 9, usd: 2, usdPerCall: 1.8, retries: 1 }, clock);
+  const dearer = budget(at("a.json"), { prompts: 9, usd: 2, usdPerCall: 1.8, retries: 1, acceptOverrun: true }, clock);
   assert.equal(dearer.begin("p1").code, "usd");
-  const other = budget(at("b.json"), { prompts: 9, usd: 1.5, usdPerCall: 0.5, retries: 0 }, clock);
+  const other = budget(at("b.json"), { prompts: 9, usd: 1.5, usdPerCall: 0.5, retries: 0, acceptOverrun: true }, clock);
   assert.equal(other.begin("q1").ok, true);
   other.finish("q1", { usd: 0.5, ok: true, outcome: "answered" });
   assert.equal(other.begin("q2").code, "usd");
-  assert.equal(budget(at("c.json"), { prompts: 2, usd: 99, usdPerCall: 0.5, retries: 0 }, clock).begin("r1").code, "prompts");
+  assert.equal(budget(at("c.json"), { prompts: 2, usd: 99, usdPerCall: 0.5, retries: 0, acceptOverrun: true }, clock).begin("r1").code, "prompts");
 });
 
 test("a call that never started is not counted", () => {
-  const path = join(folder(), "a.json"), ledger = budget(path, { prompts: 1, usd: 1, usdPerCall: 1, retries: 0 });
+  const path = join(folder(), "a.json"), ledger = budget(path, { prompts: 1, usd: 1, usdPerCall: 1, retries: 0, acceptOverrun: true });
   ledger.begin("p1");
-  ledger.undo("p1");
+  ledger.release("p1", "did not start");
   assert.equal(ledger.committed(), 0);
   assert.equal(ledger.begin("p2").ok, true);
 });

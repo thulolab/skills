@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFile, execFileSync } from "node:child_process";
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -169,7 +169,7 @@ test("check-skills", async (t) => {
   ];
   await Promise.all(cases.map(([name, change, code, pattern]) => t.test(name, async (t) => {
     const dir = temp(t);
-    for (const entry of ["skills", "scripts", "hooks", "README.md", "AGENTS.md", "PLAN.md", "CHANGELOG.md"]) cpSync(join(root, entry), join(dir, entry), { recursive: true });
+    for (const entry of ["skills", "scripts", "hooks", "README.md", "AGENTS.md", "PLAN.md", ...readdirSync(root).filter((name) => /^CHANGELOG.*\.md$/.test(name))]) cpSync(join(root, entry), join(dir, entry), { recursive: true });
     change(dir);
     const result = await run(process.execPath, [join(dir, "scripts/check-skills.mjs")], { cwd: dir });
     assert.equal(result.code, code, result.out);

@@ -158,7 +158,7 @@ test("the Claude stream gives the answer, its cost and a trace that is complete 
 });
 
 test("paid answers need caps, stop at them, and are never bought twice", async () => {
-  const paid = (budgets) => home({ engines: ["claude"], budgets: { prompts: 40, usd: 100, usdPerCall: 0.5, retries: 1, ...budgets } });
+  const paid = (budgets) => home({ engines: ["claude"], budgets: { prompts: 40, usd: 100, usdPerCall: 0.5, retries: 1, acceptOverrun: true, ...budgets } });
   let asked = 0;
   const ask = async () => { asked++; return { ok: true, text: WORDS, usd: 0.2, model: "m", trace: { complete: true, urls: [] }, outcome: "answered" }; };
   const free = await refresh(paid({ prompts: 0 }), { ask });
@@ -180,7 +180,7 @@ test("paid answers need caps, stop at them, and are never bought twice", async (
 });
 
 test("a crash after the reservation still counts against the cap", () => {
-  const path = join(mkdtempSync(join(tmpdir(), "scorecard-budget-")), "a.json"), caps = { prompts: 5, usd: 1, usdPerCall: 0.5, retries: 0 };
+  const path = join(mkdtempSync(join(tmpdir(), "scorecard-budget-")), "a.json"), caps = { prompts: 5, usd: 1, usdPerCall: 0.5, retries: 0, acceptOverrun: true };
   assert.equal(budget(path, caps).begin("claude/p01/1").ok, true);
   const later = budget(path, caps);
   assert.equal(later.committed(), 0.5);
@@ -203,7 +203,7 @@ test("the prompt reaches claude on stdin from an empty folder, with a cost cap",
   assert.match((await askClaude("x", 1, join(dir, "none"))).outcome, /did not start/);
 });
 
-const PAID = { prompts: 99, usd: 99, usdPerCall: 0.5, retries: 0 };
+const PAID = { prompts: 99, usd: 99, usdPerCall: 0.5, retries: 0, acceptOverrun: true };
 const auditOf = (h) => JSON.parse(readFileSync(join(h.dir, "answers-2026-12-20/audit.json"), "utf8"));
 const said = (n) => ({ ok: true, text: `${WORDS} Password: choose-long-ones ${n}`, usd: 0.1, model: "m", outcome: "answered", trace: { complete: true, urls: [] } });
 

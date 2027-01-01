@@ -44,7 +44,7 @@ It fails on a missing answer without a reason, a stub, one answer saved under tw
 
 ### Recorded audits for the scorecard
 
-`make scorecard-refresh AUDIT=<date>` ([SCORECARD.md](SCORECARD.md)) freezes the prompts and the exact wrapper, and keeps `answers-<date>/audit.json` with one capture id, time, setting and search trace per answer. Run it again with the same date to resume. It never buys an answer twice.
+`make scorecard-refresh AUDIT=<date>` ([SCORECARD.md](SCORECARD.md)) freezes the prompts and the exact wrapper, and keeps `answers-<date>/audit.json` with one capture id, time, setting and search trace per answer. Run it again with the same date to resume. An ask that ended in a crash is not sent again until the owner settles it ([paid asks](SCORECARD.md#paid-asks)).
 
 1. Fill each paste pack it names. `trace.complete` is true only when you saw every page the search returned. Leave an answer you could not get empty, with the reason in `missing`. Keep follow-ups and chats with earlier context or attachments out of the pack.
 2. Start a reviewer with a fresh context window. It reads every answer file and writes `review.json`: `{ "version": 1, "reviewer", "freshContext": true, "date", "labels": { "<capture id>": { "named", "recommended", "loss", "competitors"?, "collision"? } }, "checks": [], "resolutions": [] }`. The values are yes, no or unknown.

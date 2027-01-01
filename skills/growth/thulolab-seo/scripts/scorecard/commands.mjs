@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { analyze } from "./analyze.mjs";
 import { collectAnswers } from "./answers-read.mjs";
 import { refreshAnswers } from "./answers-collect.mjs";
-import { WINDOW } from "./budget.mjs";
+import { budget, counts, dollars, ledgers, liability, live, overrun, toUnits, WINDOW } from "./budget.mjs";
 import { configured, loadConfig } from "./config.mjs";
 import { missing, POLICY, reason, SCHEMA } from "./contract.mjs";
 import { collectGate } from "./gate-collect.mjs";
@@ -96,6 +96,7 @@ export async function refreshScorecard(o, say) {
       const audit = o.audit ?? openAudit(config, o.site, new Date().toISOString());
       try {
         const got = await refreshAnswers({ config, base: o.site, state, audit, offline: o.offline, say });
+        if (config.answers.engines.includes("claude") && config.budgets.usd > 0 && config.budgets.prompts > 0 && !config.budgets.acceptOverrun) notes.push("No paid asks: claude checks its own limit while it works and can pass it by one request. Set budgets.acceptOverrun to true to allow that.");
         notes.push(`Audit ${audit}: ${got.captured} answers recorded, ${got.missing} missing, $${got.committed.toFixed(2)} committed.`, ...got.packs.map((p) => `Paste pack to fill in: ${p}`));
       } catch (error) {
         if (!(error instanceof InvalidData)) throw error;
@@ -112,6 +113,32 @@ export async function refreshScorecard(o, say) {
     }
     return { ...out, notes };
   } finally { held.release(); }
+}
+
+const openAsks = (all) => Object.entries(all).flatMap(([audit, { calls }]) => Object.entries(calls).flatMap(([key, call]) => {
+  const ask = call.attempts.findLast((a) => !a.confirmed && (a.charge === null || a.charge > a.hold));
+  return ask ? [{ id: `${audit}/${key}`, startedAt: ask.startedAt, outcome: ask.outcome, text: ask.charge === null ? `${dollars(ask.hold)} held, the bill is unknown` : `billed ${dollars(ask.charge)} against ${dollars(ask.hold)} allowed` }] : [];
+}));
+
+export function budgetScorecard(o) {
+  const { config } = loadConfig(o.site, o.config), folder = join(stateFor(config.site), "audits"), now = new Date().toISOString();
+  if (o.settle) {
+    const [, audit, key] = o.settle.match(/^([^/]+)\/(.+)$/) ?? [];
+    if (!audit || !existsSync(join(folder, `${audit}.json`))) throw new UsageError(`--settle takes an open ask as the budget command prints it, not ${o.settle}`);
+    budget(join(folder, `${audit}.json`), config.budgets).settle(key, { usd: o.usd === undefined ? null : Number(o.usd), note: o.note });
+  } else if (o.usd !== undefined || o.note !== undefined) throw new UsageError("--usd and --note go with --settle");
+  const all = ledgers(folder), calls = Object.values(all).flatMap((ledger) => Object.values(ledger.calls)), open = openAsks(all);
+  const committed = calls.reduce((total, call) => total + liability(call, now), 0), held = calls.flatMap((call) => call.attempts).filter((a) => a.charge === null).reduce((total, a) => total + a.hold, 0);
+  const charged = calls.flatMap((call) => call.attempts).filter((a) => a.charge !== null && counts(a, now)).reduce((total, a) => total + a.charge, 0);
+  const cap = toUnits(config.budgets.usd), halted = calls.some(overrun);
+  const lines = [
+    `In the last ${WINDOW} days: ${dollars(charged)} charged, ${dollars(held)} held for asks with an unknown bill, ${dollars(committed)} committed of ${dollars(cap)}.`,
+    `${calls.filter((call) => live(call, now)).length} of ${config.budgets.prompts} prompts used.`,
+    halted ? "Paid asks are stopped: one cost more than it was allowed to." : committed > cap ? "Paid asks are stopped: the cap is already passed." : config.budgets.acceptOverrun ? "Paid asks may go on inside the cap. The last request of an ask can pass its own limit." : "Paid asks are off: budgets.acceptOverrun is not true.",
+    ...open.map((ask) => `open: ${ask.id}, ${ask.text}, ${ask.outcome}, ${ask.startedAt}`),
+    ...(open.length ? ["Read the amount on the provider's billing page, then run: scorecard.mjs budget --settle <open ask> --usd <amount> --note <where you read it>"] : []),
+  ];
+  return { code: halted || committed > cap || open.length ? 1 : 0, text: lines.join("\n") + "\n" };
 }
 
 function stored(o) {

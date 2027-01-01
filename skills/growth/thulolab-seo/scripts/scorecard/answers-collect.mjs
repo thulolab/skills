@@ -70,11 +70,11 @@ async function collectClaude(at, slots, prompts, config, ledger, say, ask) {
     const key = keyOf(slot);
     while (true) {
       const go = stopped ?? ledger.begin(key);
-      if (!go.ok) { reasons.set(key, `not asked: ${go.text}`); if (["usd", "prompts"].includes(go.code)) stopped = go; break; }
+      if (!go.ok) { reasons.set(key, `not asked: ${go.text}`); if (["usd", "prompts", "halt"].includes(go.code)) stopped = go; break; }
       say(`asking claude ${key}`);
       const got = await ask(wrap(config.answers.wrapper, prompts.get(slot.prompt).prompt), config.budgets.usdPerCall);
       if (!got.ok && got.usd === 0) {
-        ledger.undo(key);
+        ledger.release(key, got.outcome);
         stopped = { ok: false, code: "stopped", text: `claude ${got.outcome}` };
         reasons.set(key, `not asked: ${stopped.text}`);
         break;
