@@ -3,7 +3,7 @@
 | Name in the registry | Taken on trust | Guarded by |
 |---|---|---|
 | csv-adapter, json-adapter | `scripts/assurance/<area>.py` reads each file into the record the proof talks about | tests with broken numbers, repeated fields, NaN, missing cells and long decimals |
-| interned-names | the adapter gives two names one number only when they are the same name. Readers are compared without case and outer spaces | tests with a reviewer who checks himself and one person in two roles |
+| interned-names | the adapter gives two names one number only when they are the same name. People are compared by `person` in `reading.py`, without case, extra spaces and the way an accent is stored | tests with a reviewer who checks himself and one person in two roles |
 | terms-are-the-owners | the buyer prompts, limits and hosts in `answer-audit.json` are the ones in the owner's config | `check-answers.mjs --certify` copies them, and a domain outside them is refused |
 | readers-are-people | each name in a record is one person with a fresh mind who wrote that reading | none, so every mark stays JUDGED |
 | calendar-ordinals | Python counts calendar days correctly | tests with a short, repeated and broken period |
