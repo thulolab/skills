@@ -40,14 +40,15 @@
         "joined",
         "classify"
       ],
-      "confirmed": "6eab4ea0535280413e0c1a6db124f6e0936a0c531960bf38c01978890e059aa5"
+      "confirmed": "14c68ba542c1fe116d130558ee54bcd899d4d98d925031227cd829dc34719444"
     },
     {
       "file": "skills/growth/thulolab-seo/scripts/assurance/addresses.py",
       "symbols": [
         "address",
         "clash"
-      ]
+      ],
+      "confirmed": "72ef7e4786cd58141e9759d51234e0be2dfe1de737dc753251b9f3bf993fbbbc"
     }
   ],
   "mutations": "mutations/opportunities.json",
@@ -166,5 +167,12 @@
       "mutation": "position-of-the-first-address"
     }
   ],
-  "syncCommit": "559096a"
+  "syncCommit": "777cad13fecadf01f39fd48de5aa293311d0a936",
+  "sourceDigest": "30c6e706b49df90e939723c7bcaed54fa52b06436dd440be181597445a0aaaef",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record the list adds up the rows of one page before it gives a class, refuses one page under both www and the bare host, and compares a page name worked out by the shared address code. The class limits, the sums, the weighted mean, the order, the period and the title query in the specification were read against the producer and the adapter line by line and agree. The promises grew from 9 to 12 and the broken variants from 12 to 21, and none was dropped. The proof passes with 104 results, three chosen variants fail where they should, and the comparison of producer and checker passes."
+  }
 }
