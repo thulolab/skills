@@ -9,9 +9,9 @@
   "policyDigest": "2d5dd11a08167006328b30f4542ab4aba41c1b26a4037befdd79478921f9ccac",
   "checker": {
     "version": "1.2.0",
-    "digest": "ae13eb367529780823829d6b9cb7cd0a0a11e9d7c7fd16e167218bc78c13f890",
+    "digest": "433e04408c7b2ff967a37c158aa3014e7d326dbc359a9b3040f29b7f8750f623",
     "files": {
-      "assurance/bundles.mjs": "842720b80ed5735c70aadafded899c37c03da751db383c3624a097ccaa087289",
+      "assurance/bundles.mjs": "56b265f3651700975773ee192632762d8d11ba7e5a7ff934cf13442357c7d47d",
       "assurance/index_loss.py": "e27d333690fb3c4cf7d8b5eabf339eec253e8d888bbeaf0a3938a506ba31332c",
       "assurance/kernel/index-loss/IndexLossAnswers.py": "d1e2f99cf9028b0f24b57ab0b64b5faf6edefe22b45804afe617b817ea6036cb",
       "assurance/kernel/index-loss/IndexLossChecker.py": "eaf553260f862da16816981ceb756730cefa090d5ceffcc7113fb5b2b3965ea0",
@@ -32,7 +32,7 @@
       "assurance/kernel/scorecard/WatchPolicy.py": "299d2fb9bca99e7d3e800f08221bf1d0bbed7c6752dcb020768f25f16ca00c10",
       "assurance/kernel/scorecard/WorkPolicy.py": "7e99f674f643602f7c7a32c866ceb92ab92cff3a9f39366c2fe2e6dcd2bdce1f",
       "assurance/kernel/scorecard/module_.py": "443b61f586e2e93b8eb6259dd875a690b98c6b3c862adf59f45bbb80b5632d31",
-      "assurance/kinds.mjs": "65ac1bbbd06ebada4bcd50fbf03b948e5e0059f7b3782d098dbf5a45af8ce217",
+      "assurance/kinds.mjs": "256d5f1ac49e7989a1217844a5a530a8d0480c28704e11a0da40a839d94622a5",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "assurance/scorecard.py": "faeb7d06d1d15e2925a278d508769a3a95e871c9260be58292b968866d326963",
       "assurance/scorecard_parts.py": "927441f484754de139fe880858fa86bc4ce26f5cf1dc497cd5e0ac43fb431259",

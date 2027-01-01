@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { basename, join, relative, resolve } from "node:path";
 
 const names = (dir, pattern) => (existsSync(dir) ? readdirSync(dir).filter((name) => pattern.test(name)).sort() : []);
 const read = (path) => {
@@ -16,9 +16,10 @@ export const baselineFiles = (bundle) => {
   const file = read(join(bundle, "baseline-change.json"))?.file, inputs = ["before.json", "baseline-change.json"];
   return BOOKS.includes(file) ? { inputs, output: `../../${basename(file)}` } : { inputs, fault: `baseline-change.json must name ${BOOKS.join(" or ")}.` };
 };
+const below = (dir) => (existsSync(dir) ? readdirSync(dir, { recursive: true, withFileTypes: true }).filter((one) => !one.isDirectory() && one.name !== ".DS_Store").map((one) => relative(dir, join(one.parentPath, one.name))).sort() : []);
 
 export const articleFiles = (bundle) => ({
-  inputs: ["article.md", "record.json", "search-page.json", ...names(bundle, /^(?:record-[\w-]+|quotes)\.json$/), ...names(join(bundle, "readings"), /\.json$/).map((name) => `readings/${name}`), ...names(join(bundle, "rounds"), /^\d+\.md$/).map((name) => `rounds/${name}`)],
+  inputs: ["article.md", "record.json", "search-page.json", ...names(bundle, /^(?:record-[\w-]+|quotes)\.json$/), ...below(join(bundle, "readings")).map((name) => `readings/${name}`), ...names(join(bundle, "rounds"), /^\d+\.md$/).map((name) => `rounds/${name}`)],
 });
 
 const BELOW = /^(?:\.\.\/){0,8}[^./\\][^\\]*$/;

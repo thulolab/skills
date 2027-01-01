@@ -53,7 +53,8 @@
     "dafny-python-translation",
     "python-runtime",
     "sha256",
-    "readers-are-people"
+    "readers-are-people",
+    "readings-kept"
   ],
   "properties": [
     {
@@ -66,7 +67,7 @@
     },
     {
       "id": "SEO-ART-002",
-      "promise": "Two whole panels read it, each with two visitors who had different tasks, and no reading is left out",
+      "promise": "Two whole panels read it, each with two visitors who had different tasks, and no file in readings/ is left out",
       "lemmas": [
         "ART02_TwoWholePanelsReadIt",
         "ART02_NoReadingIsLeftOut"

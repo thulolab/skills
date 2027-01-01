@@ -1,10 +1,10 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkRounds, joinParts, verdictOf } from "../../skills/growth/thulolab-article/scripts/finish.mjs";
+import { checkRounds, joinParts, readingsIn, verdictOf } from "../../skills/growth/thulolab-article/scripts/finish.mjs";
 import { fixture, url } from "./article-work.mjs";
 import { certifier } from "./seo-bundles.mjs";
 
@@ -29,7 +29,7 @@ const copy = (change = () => {}) => {
     issue: (site = "site.example") => certify("issue", "--kind", "article", "--bundle", dir, "--site", site, "--run", "r"),
     check: () => certify("check", "--kind", "article", "--bundle", dir),
     rounds: () => {
-      const readings = Object.fromEntries(readdirSync(at("readings")).map((name) => [name, json(at("readings", name))])), record = joinParts(json(at("record.json")), dir);
+      const readings = readingsIn(at("readings")), record = joinParts(json(at("record.json")), dir);
       const drafts = record.rounds.map((_, index) => { const body = readFileSync(at("rounds", `${index + 1}.md`), "utf8"); return { body, hash: hash(body) }; });
       checkRounds(record, readings, drafts, readFileSync(at("article.md"), "utf8"));
       return verdictOf(record, readings, json(at("quotes.json")).quotes.length);
@@ -71,11 +71,17 @@ const withFinding = (bundle) => {
 };
 const last = (bundle, role) => json(bundle.at("record.json")).rounds[1].panel.filter((file) => file.startsWith(role))[0];
 
+const harsh = (bundle) => ({ ...json(bundle.at("readings", last(bundle, "visitor"))), by: "a harsh reader", mark: 2, blockers: ["Wrong about damp soil"] });
+
 const rounds = {
   "one round": ["002", (b) => b.record((r) => { r.rounds.pop(); })],
   "a panel without a listener": ["002", (b) => b.record((r) => { r.rounds[1].panel = r.rounds[1].panel.filter((file) => !file.startsWith("listener")); })],
   "a visitor who came alone": ["002", (b) => b.record((r) => { r.rounds[1].panel = r.rounds[1].panel.filter((file) => file !== last(b, "visitor")); })],
   "a reading nobody mentions": ["002", (b) => put(b.at("readings", "visitor-99.json"), { ...json(b.at("readings", last(b, "visitor"))), by: "forgotten" })],
+  "a low mark under a name without a number": ["002", (b) => put(b.at("readings", "visitor9.json"), harsh(b))],
+  "a low mark under a name that starts with another word": ["002", (b) => put(b.at("readings", "rejected-visitor-9.json"), harsh(b))],
+  "a low mark in a file that is not JSON by name": ["002", (b) => put(b.at("readings", "visitor-9.json.bak"), harsh(b))],
+  "a low mark in a folder below the readings": ["002", (b) => { mkdirSync(b.at("readings", "old")); put(b.at("readings", "old", "visitor-9.json"), harsh(b)); }],
   "two visitors with one task": ["002", (b) => { for (const file of json(b.at("record.json")).rounds[1].panel.filter((one) => one.startsWith("visitor"))) b.reading(file, (one) => { one.task.scenario = "The same plant"; }); }],
   "a reader of another text": ["002", (b) => b.reading(last(b, "editor"), (one) => { one.text = "0123456789abcdef"; })],
   "one person in two roles": ["003", (b) => b.reading(last(b, "listener"), (one) => { one.by = json(b.at("readings", last(b, "person"))).by.toUpperCase(); })],
@@ -193,7 +199,8 @@ test("another site, an unreadable record and a missing file issue nothing", () =
   assert.equal(existsSync(stale.at("certificate.json")), true);
 });
 
-test("a later reading added to the folder turns the certificate stale or wrong", () => {
+test("a later reading added to the folder makes the certificate wrong, and the mark of a folder view does not", () => {
   const one = copy((b) => put(b.at("readings", "notes.json"), { text: "x" }));
-  refused(one.check(), 3, /inputs/);
+  refused(one.check(), 1, /FAIL SEO-ART-002/);
+  assert.equal(copy((b) => put(b.at("readings", ".DS_Store"), "x")).check().status, 0);
 });

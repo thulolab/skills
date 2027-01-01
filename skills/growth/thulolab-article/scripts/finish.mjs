@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { checkQuotes } from "./check-quotes.mjs";
@@ -83,8 +83,13 @@ export function checkRounds(record, readings, drafts, current) {
     }
   }
   for (const name of Object.keys(readings)) {
-    if (roles.some(role => name.startsWith(role))) requireThat(files.has(name),"Unassigned reading " + name);
+    requireThat(files.has(name) || name === questions[0],"Unassigned reading " + name);
   }
+}
+
+export function readingsIn(folder) {
+  const names = readdirSync(folder,{recursive:true,withFileTypes:true}).filter(one => !one.isDirectory() && one.name !== ".DS_Store").map(one => relative(folder,join(one.parentPath,one.name)));
+  return Object.fromEntries(names.map(name => [name,name.endsWith(".json") ? read(join(folder,name)) : null]));
 }
 
 function run(command, args, capture = false) {
@@ -141,7 +146,7 @@ function finish() {
   const dir = join(folder,"readings");
   const seo = process.env.THULOLAB_SEO_DIR || resolve(here,"../../thulolab-seo");
   const checker = join(seo,"scripts/check-article.mjs");
-  const readings = Object.fromEntries(readdirSync(dir).filter(f => f.endsWith(".json")).map(f => [f,read(join(dir,f))]));
+  const readings = readingsIn(dir);
   const drafts = record.rounds?.map((_,i) => {
     const file = join(folder,"rounds",String(i+1) + ".md");
     return {body:readFileSync(file,"utf8"),hash:run(process.execPath,[checker,file,"--hash"],true)};

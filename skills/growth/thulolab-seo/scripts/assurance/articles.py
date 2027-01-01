@@ -17,7 +17,7 @@ PROPERTY = {"Text": 1, "VerdictKept": 1, "Rounds": 2, "Readers": 3, "Findings": 
 WHY = {
     "Text": "The last saved round is not the article as it stands now.",
     "VerdictKept": "verdict.json does not say what the last panel said about this text.",
-    "Rounds": "Two rounds are needed, each with one editor, fact reader, listener and intended reader and two visitors with different tasks, all on the text of that round. No reading may be left out.",
+    "Rounds": "Two rounds are needed, each with one editor, fact reader, listener and intended reader and two visitors with different tasks, all on the text of that round. No file in readings/ may be left out, whatever its name.",
     "Readers": "One person holds two roles, or reads twice.",
     "Findings": "A finding was not retested by the next panel, a failed draft did not change, or a finding is still open.",
     "Questions": "The final editor changed, dropped or could not answer one of the frozen critical questions.",
@@ -121,11 +121,12 @@ class Reader:
         return record
 
     def readings(self):
-        found = {path.name: read_any(path) for path in sorted((self.bundle / "readings").glob("*.json"))}
+        folder = self.bundle / "readings"
+        found = {path.relative_to(folder).as_posix(): read_any(path) if path.suffix == ".json" else {} for path in sorted(folder.rglob("*")) if path.is_file()}
         need(all(isinstance(one, dict) for one in found.values()), "each reading must be a record")
         asked = [name for name in found if name.startswith("questions")]
         need(len(asked) == 1, "keep one frozen questions file")
-        return found, found[asked[0]]
+        return found, found.pop(asked[0])
 
     def reading(self, file, readings):
         role = next((role for role in ROLES if isinstance(file, str) and file.startswith(role + "-")), None)
@@ -216,10 +217,9 @@ class Reader:
         claims = [types.Claim_Claim(claimed(one.get("quote"), whole), one.get("verdict") == "confirmed", all(long(one.get(key)) for key in ("opened", "says", "against"))) for one in items(record.get("claims"), "claims")]
         path = self.bundle / "quotes.json"
         quotes = items(read_any(path).get("quotes"), "quotes") if path.is_file() else []
-        judged = [file for file in readings if file.split("-")[0] in ROLES]
         request = types.Record_Record(
             self.today, self.name(("host", bare(self.site))), self.name(("host", host_of(url))), self.name(("url", url)), self.name(("text", digest(raw))), sealed(raw), start, sealed(whole), sealed(plain), self.person(record.get("writer")), self.person(brief.get("by")),
-            listed([types.Question_Question(self.ask(one.get("question")), one.get("critical") is True) for one in items(brief.get("questions"), "questions")]), listed([self.name(("file", file)) for file in judged]), listed(made), self.edit(readings[editors[0]], raw, start),
+            listed([types.Question_Question(self.ask(one.get("question")), one.get("critical") is True) for one in items(brief.get("questions"), "questions")]), listed([self.name(("file", file)) for file in readings]), listed(made), self.edit(readings[editors[0]], raw, start),
             passage(record.get("answer"), raw, start), passage(record.get("moment"), raw, start), listed(claims), listed(map(sealed, quoted(raw))), listed([self.quotation(one, plain) for one in quotes]), search, self.hunt(record, readings.get(hunter, {}), raw),
         )
         return request, self.verdict(found)
