@@ -65,10 +65,10 @@
         "readHistory",
         "writeHistory"
       ],
-      "confirmed": "9b77f0e7178bca66115dc8fdd4997aafab81fd74a60f32fb2df47df55445c206"
+      "confirmed": "0071964dabc90d85728aa62f473b1d2fd0c17e71ba83c4ef2fb2c7846d392348"
     }
   ],
-  "syncCommit": "a0eb90a",
+  "syncCommit": "da5a1a9",
   "mutations": "mutations/run-store.json",
   "assumptions": [
     "one-writer-lock",

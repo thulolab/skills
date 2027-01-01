@@ -77,16 +77,17 @@
         "exposureOf",
         "rank",
         "buildTasks",
+        "lostPages",
         "settle"
       ],
-      "confirmed": "4fc7f0606f552a19f371334cf12f3d2447937ca649affcf611879dacd1497394"
+      "confirmed": "d2cebec4212e3666e353bcb1a44b763948d9ef011bff92a371197f883894032f"
     },
     {
       "file": "skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs",
       "symbols": [
         "analyze"
       ],
-      "confirmed": "e0933e05f0d9eccdfc684f296d55951536a12f45cc7bfcecdcbf465ab3268d72"
+      "confirmed": "9e0972ff1301fa1d47d6279d42e6e8abc00076c967e6242ea54d573d9cbe9203"
     },
     {
       "file": "skills/growth/thulolab-seo/scripts/scorecard/search.mjs",
@@ -98,7 +99,7 @@
         "analyzeAi",
         "analyzeBrand"
       ],
-      "confirmed": "397e0efdfca8fe8ed25d1dbb1f0d100601e56db39a3e4a73140a66717e596006"
+      "confirmed": "52c997b566d2a5ad1c4311f2b23725a463415e595b88ddd0bb9cc9c6b7841da5"
     },
     {
       "file": "skills/growth/thulolab-seo/scripts/scorecard/brand.mjs",
@@ -121,7 +122,23 @@
         "aged",
         "validateEnvelope"
       ],
-      "confirmed": "aa40c37a14f89783c64474af0c8930f674f487def09b7d8bee9409009f20045c"
+      "confirmed": "d6d85ceecc03ebcd29d971fed3757eed2f399c65b327147c57b6eae43f20388b"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/index-watch.mjs",
+      "symbols": [
+        "baseline",
+        "watchIndex"
+      ],
+      "confirmed": "f1270d9c061e645eebcb6593dbd4846778ea2c6c05f85f518699b75d6e9a2d41"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/index-snapshot.mjs",
+      "symbols": [
+        "stateOf",
+        "trafficOf"
+      ],
+      "confirmed": "d8f326b597756e764de2d3e6a4f2356352122db802197fb1ce3dfb2b4a9f71a8"
     }
   ],
   "mutations": "mutations/scorecard.json",
@@ -330,5 +347,5 @@
       ]
     }
   ],
-  "syncCommit": "b1d401d"
+  "syncCommit": "da5a1a9"
 }
