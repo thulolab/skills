@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDay } from "../site/lib/calendar.ts";
 import { dropHeldLinks, heldUrls, listArticles, releaseDate, releasedSince } from "../site/lib/release.ts";
 import { sitemapImages } from "../site/lib/sitemap-images.ts";
 import { hiddenFromSearch, urlFor } from "../scripts/lib/html-reader.ts";
@@ -22,14 +23,23 @@ const escapeXml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").
 type Entry = { hash: string; lastmod: string };
 type State = Record<string, Entry>;
 
-export function readableDigest(html: string): string {
+const OWN_DATE = /<time\b[^>]*\bdatetime="(\d{4}-\d{2}-\d{2})[^"]*"[^>]*>[^<]*<\/time>/gi;
+
+export function readableDigest(html: string, ownDates: string[] = []): string {
   const description = DESCRIPTION.exec(html)?.[1] ?? "";
-  const text = html.replace(HIDDEN, " ").replace(TAG, " ").replace(/\s+/g, " ").trim();
+  const text = html.replace(HIDDEN, " ").replace(OWN_DATE, (shown, day: string) => (ownDates.includes(day) ? " " : shown)).replace(TAG, " ").replace(/\s+/g, " ").trim();
   return sha16(description + "\n" + text);
 }
 
-export function articleDates(root = process.cwd()): Map<string, string> {
-  return new Map(listArticles(root).filter((a) => /^\d{4}-\d{2}-\d{2}/.test(a.updated)).map((a) => [a.path, a.updated.slice(0, 10)]));
+type ArticleDates = { published: string; updated: string };
+export function articleDates(root = process.cwd()): Map<string, ArticleDates> {
+  return new Map(listArticles(root).filter((a) => isDay(a.updated.slice(0, 10))).map((a) => [a.path, { published: a.published, updated: a.updated.slice(0, 10) }]));
+}
+
+export function lastmodOf(known: Entry | undefined, same: boolean, written: string | undefined, release: string | undefined, today: string): { lastmod: string; guessed: boolean } {
+  if (known && same) return { lastmod: known.lastmod, guessed: false };
+  const typed = written !== undefined && written <= today && (!known || written > known.lastmod) ? written : undefined;
+  return { lastmod: typed ?? release ?? today, guessed: !typed && !release };
 }
 
 function* filesUnder(dir: string): Generator<string> {
@@ -61,13 +71,13 @@ export function writeSitemap(root: string, { ci = Boolean(process.env.CI || proc
     }
     if (hiddenFromSearch(text)) continue;
     const url = urlFor(relative(root, path).split(sep).join("/"));
-    const digest = readableDigest(text.replace(ASSET, ""));
+    const written = dated.get(url), readable = text.replace(ASSET, "");
+    const digest = readableDigest(readable, written ? [written.published, written.updated] : []);
     const known = state[url] ?? state[url + ".html"];
-    const same = Boolean(known && known.hash === digest);
-    const written = dated.get(url);
+    const same = Boolean(known && [digest, readableDigest(readable)].includes(known.hash));
     const release = same ? undefined : releaseDate(url, text, released);
-    if (ci && !same && !written && !release) warnings.push(url);
-    const lastmod = written ?? (same ? known.lastmod : release ?? today);
+    const { lastmod, guessed } = lastmodOf(known, same, written?.updated, release, today);
+    if (ci && guessed) warnings.push(url);
     fresh[url] = { hash: digest, lastmod };
     found.push({ url, lastmod, images: sitemapImages(text) });
   }

@@ -102,7 +102,7 @@ export const CRAWL_RULES: SiteRule[] = [
           else if (mod.slice(0, 10) > today()) out.push(["/" + f, `${loc} lastmod ${mod} is in the future.`]);
           const doc = c.docs.get(path);
           const modified = doc?.metaContent("property", "article:modified_time");
-          if (mod && modified && mod.slice(0, 10) < modified.slice(0, 10)) out.push(["/" + f, `${loc} lastmod ${mod} is older than the article's modified date ${modified}.`]);
+          if (mod && modified && mod.slice(0, 10) < modified.slice(0, 10)) out.push(["/" + f, `${loc} lastmod ${mod} is older than the article's modified date ${modified}. The build moves it only when the words change, so set updated to ${mod.slice(0, 10)}.`]);
           if (!c.indexable.has(path)) out.push(["/" + f, `${loc} is not an indexable page.`]);
         }
       }

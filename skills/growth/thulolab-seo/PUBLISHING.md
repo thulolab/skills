@@ -10,7 +10,7 @@
 - Links to a page that is still waiting render as text and become links on its day.
 - Dates are true. A batch written today is spread over coming days, never back-dated. `md.pace`, `md.pace-week`, `--write-urls` and the scheduler count an article on the day in `seo/released-pages.txt`. One that is out without a line counts on today, whatever it says under `published`, and so does a batch that passed its review in one afternoon. When it is too many, set `published: queue` and schedule them. Where they are live already, ask the owner and raise `editorial.from` past today (`thulolab-website`, CONFIG.md). Never run `schedule.ts` with `SITE_TODAY` in the past.
 - A page tied to an app release is dated after that release. When the release slips, move the schedule with `node scripts/shift-release.ts --from <date> --days <n> --dry-run`, read the list, then run it. It keeps the same limits and certificate, and no moved page may pass one that stays.
-- `lastmod` and `dateModified` change only when the page's content changed. The build keeps a content hash per page. Observed: 78 URLs sharing one date told crawlers nothing.
+- `lastmod` and `dateModified` change only when the page's words changed, and changed words always move `lastmod`. The build keeps a digest of the words of each page. A new `updated` counts only together with new words, and with an old one the day of the build is taken. An article with a later `updated` than its `lastmod` fails `site.sitemap`: set it back. IndexNow reads `lastmod`, so a retyped date sends nothing. Observed: 78 URLs sharing one date told crawlers nothing.
 
 ## A new group of pages
 
