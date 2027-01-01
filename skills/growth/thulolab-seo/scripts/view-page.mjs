@@ -36,7 +36,7 @@ const server = createServer((request, response) => {
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const base = remote ? from.replace(/\/$/, "") : `http://127.0.0.1:${server.address().port}`;
 const profile = mkdtempSync(join(tmpdir(), "view-page-"));
-const browser = spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars", "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank"], { stdio: "ignore" });
+const browser = spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-first-run", "--use-mock-keychain", "--password-store=basic", "--hide-scrollbars", "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank"], { stdio: "ignore" });
 const evidence = join(values.out, new Date().toISOString().replace(/[:.]/g, "-"));
 mkdirSync(evidence, { recursive: true });
 let socket;
@@ -81,7 +81,7 @@ try {
       continue;
     }
     let timer;
-    const ready = new Promise((done, fail) => ((loaded = done), (timer = setTimeout(() => fail(new Error(where + " did not load in 20 seconds")), 20000))));
+    const ready = new Promise((done, fail) => ((loaded = done), (timer = setTimeout(() => fail(new Error(where + " did not load in 20 seconds. Open it in a browser: one of its files may never finish, or the browser at " + CHROME + " is stuck")), 20000))));
     await send("Page.navigate", { url: base + path });
     await ready.finally(() => clearTimeout(timer));
     const seen = await run(async () => {

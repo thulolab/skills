@@ -29,6 +29,14 @@ test("a sound page is seen at both widths and leaves its pictures", options, () 
   for (const name of pictures) assert.equal(widthOf(name), Number(name.split("-")[1]), name);
 });
 
+test("a home folder without a keychain does not stop the browser", options, () => {
+  const folder = mkdtempSync(join(tmpdir(), "site-")), home = mkdtempSync(join(tmpdir(), "home-"));
+  mkdirSync(join(folder, "basil"));
+  writeFileSync(join(folder, "basil/index.html"), good.replace("/pots/", "/basil/"));
+  const { status, stdout, stderr } = spawnSync("node", [script, folder, "/basil/", "--out", join(folder, "proof"), "--widths", "390"], { encoding: "utf8", env: { ...process.env, HOME: home } });
+  assert.equal(status, 0, stdout + stderr);
+});
+
 test("--record binds the pictures to the built file", options, () => {
   const folder = mkdtempSync(join(tmpdir(), "site-")), record = join(folder, "look.json"), sha = (data) => createHash("sha256").update(data).digest("hex");
   const look = (html) => {
