@@ -8,6 +8,7 @@ const GROWTH = "skills/growth", KIT = `${GROWTH}/thulolab-website/assets/kit`;
 const SCANNED = [`${GROWTH}/thulolab-seo/scripts`, `${GROWTH}/thulolab-article/scripts`, `${GROWTH}/thulolab-website/scripts`, ...["scripts", "integrations", "tools", "site"].map((name) => `${KIT}/${name}`)];
 const PROVED_BY_TRANSLATION = `${GROWTH}/thulolab-seo/scripts/assurance/kernel`;
 const CERTIFY = `${GROWTH}/thulolab-seo/scripts/certify.mjs`;
+const KINDS = `${GROWTH}/thulolab-seo/scripts/assurance/kinds.mjs`;
 const OUTPUTS = "verification/seo/outputs", SURFACES = "verification/seo/surfaces.json", REGISTRY = "verification/seo/registry";
 const CLASSES = ["PROVED", "CERTIFIED", "TESTED", "EVIDENCED", "JUDGED", "UNKNOWN"];
 const NEEDS_CERTIFICATE = ["PROVED", "CERTIFIED"];
@@ -69,10 +70,10 @@ const imports = (path, seen = new Set()) => {
 };
 
 const kindsOf = () => {
-  if (!isFile(CERTIFY)) return [];
-  const block = /const KINDS = \{\n([\s\S]*?)\n\};/.exec(text(CERTIFY))?.[1] ?? "";
+  if (!isFile(KINDS)) return [];
+  const block = /const KINDS = \{\n([\s\S]*?)\n\};/.exec(text(KINDS))?.[1] ?? "";
   const kinds = [...block.matchAll(/^ {2}"?([\w-]+)"?: \{/gm)].map((match) => match[1]);
-  if (!kinds.length) fail(CERTIFY, "no certificate kind could be read from KINDS, so none was checked");
+  if (!kinds.length) fail(KINDS, "no certificate kind could be read from KINDS, so none was checked");
   return kinds;
 };
 
@@ -154,9 +155,10 @@ const checkSurfaces = (found, entries) => {
 };
 
 const checkKinds = (kinds, entries) => {
+  const proved = new Set(existsSync(at(REGISTRY)) ? readdirSync(at(REGISTRY)).filter((name) => name.endsWith(".json")).map((name) => JSON.parse(text(`${REGISTRY}/${name}`)).kind) : []);
   for (const kind of kinds) {
-    if (!isFile(`${REGISTRY}/${kind}.json`)) fail(CERTIFY, `certifies ${kind}, and ${REGISTRY}/${kind}.json does not exist`);
-    if (![...entries.values()].some((entry) => entry.acceptance?.command?.includes(`${CERTIFY} check --kind ${kind} `))) fail(CERTIFY, `certifies ${kind}, and no output is accepted by it`);
+    if (!proved.has(`seo.${kind}`)) fail(KINDS, `certifies ${kind}, and no area in ${REGISTRY} proves it`);
+    if (![...entries.values()].some((entry) => entry.acceptance?.command?.includes(`${CERTIFY} check --kind ${kind} `))) fail(KINDS, `certifies ${kind}, and no output is accepted by it`);
   }
 };
 

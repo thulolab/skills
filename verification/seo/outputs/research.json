@@ -120,12 +120,12 @@
       "consumers": ["skills/growth/thulolab-seo/scripts/article-search.mjs", "skills/growth/thulolab-seo/FORECAST.md"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "month choice, sums and class follow the documented rule", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "month choice, sums and class follow the documented rule", "class": "CERTIFIED"},
         {"promise": "Trends values were observed on a date", "class": "EVIDENCED"}
       ],
       "trusted": ["the Google Trends export"],
       "tests": ["scripts/tests/next-month.test.mjs"],
-      "acceptance": {"pending": "stage 13"}
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind outlook --bundle <folder>"}
     },
     {
       "id": "research.search-page",
@@ -163,11 +163,11 @@
       "consumers": ["skills/growth/thulolab-seo/scripts/article-search.mjs", "skills/growth/thulolab-article/scripts/finish.mjs"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "the baseline ends before the change and a review date follows", "class": "TESTED", "target": "CERTIFIED"}
+        {"promise": "the baseline ends before the change and a review date follows", "class": "CERTIFIED"}
       ],
       "trusted": ["the dates the writer gives"],
       "tests": ["scripts/tests/check-article.test.mjs"],
-      "acceptance": {"pending": "stage 13"}
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind experiment --bundle <folder>"}
     },
     {
       "id": "research.product-brief",

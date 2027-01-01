@@ -152,9 +152,9 @@ test("a final release accepts no pending output, and passes once none is left", 
 });
 
 test("a certificate kind needs a registry area and an output", (t) => {
-  const root = copy(t), certify = join(root, SCRIPTS, "certify.mjs");
-  writeFileSync(certify, readFileSync(certify, "utf8").replace("const KINDS = {\n", 'const KINDS = {\n  rivals: {\n    id: "seo.rivals",\n  },\n'));
-  refused(root, /certifies rivals, and verification\/seo\/registry\/rivals\.json does not exist/);
+  const root = copy(t), kinds = join(root, SCRIPTS, "assurance/kinds.mjs");
+  writeFileSync(kinds, readFileSync(kinds, "utf8").replace("const KINDS = {\n", 'const KINDS = {\n  rivals: {\n    id: "seo.rivals",\n  },\n'));
+  refused(root, /certifies rivals, and no area in verification\/seo\/registry proves it/);
   refused(root, /certifies rivals, and no output is accepted by it/);
 });
 
