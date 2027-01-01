@@ -69,16 +69,18 @@ export async function chain(url: string, ua = UA, maxHops = 6): Promise<[[number
 const xmlText = (s: string) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&").trim();
 const locsOf = (xml: string) => [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => xmlText(m[1]));
 
-export async function parseSitemap(base: string): Promise<[boolean | null, string[], number]> {
-  const [s, , t] = await fetchUrl(base + "/sitemap.xml");
-  if (s !== 200) return [null, [], s];
-  const isIndex = /<sitemapindex[\s>]/.test(t);
-  let locs = isIndex ? [] : locsOf(t);
-  if (isIndex) {
-    for (const sub of locsOf(t)) {
-      const [s2, , t2] = await fetchUrl(sub);
-      if (s2 === 200) locs = locs.concat(locsOf(t2));
-    }
-  }
-  return [true, locs, s];
+export type Sitemap = { status: number; urls: string[]; unread: string[] };
+
+export async function parseSitemap(base: string): Promise<Sitemap> {
+  const read = async (url: string): Promise<Sitemap & { index: boolean }> => {
+    const [status, headers, text] = await fetchUrl(url);
+    const index = /<sitemapindex[\s>]/.test(text);
+    if (status === 200 && (index || /<urlset[\s>]/.test(text))) return { status, urls: locsOf(text), unread: [], index };
+    return { status, urls: [], unread: [url + " " + (status === 200 ? "is not a sitemap" : status ? "answered " + status : "could not be reached: " + headers.error)], index: false };
+  };
+  const top = await read(base + "/sitemap.xml");
+  if (!top.index) return top;
+  const parts: Sitemap[] = [];
+  for (const url of top.urls) parts.push(await read(url));
+  return { status: top.status, urls: parts.flatMap((part) => part.urls), unread: parts.flatMap((part) => part.unread).concat(parts.length ? [] : [base + "/sitemap.xml names no sitemap"]) };
 }

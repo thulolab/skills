@@ -22,10 +22,12 @@
       "consumers": ["site owner", "skills/growth/thulolab-seo/LIVE.md"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "an unread sitemap or a page limit is named", "class": "UNKNOWN", "target": "CERTIFIED"},
+        {"promise": "an unread sitemap or a page limit is named and fails", "class": "TESTED", "target": "CERTIFIED"},
         {"promise": "what each page answered", "class": "EVIDENCED"}
       ],
       "trusted": ["the host"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/live-crawl.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/seo-crawl.ts",
       "acceptance": {"pending": "stage 16"}
     },
     {
@@ -35,10 +37,12 @@
       "consumers": ["site owner"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "no sampled page is closed to search", "class": "UNKNOWN", "target": "CERTIFIED"},
+        {"promise": "no sampled page is closed to search, and an empty sample is refused", "class": "TESTED", "target": "CERTIFIED"},
         {"promise": "what each page answered", "class": "EVIDENCED"}
       ],
       "trusted": ["the host"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/live-crawl.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-live-indexing.ts",
       "acceptance": {"pending": "stage 16"}
     },
     {

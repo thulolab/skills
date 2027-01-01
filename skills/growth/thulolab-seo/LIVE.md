@@ -34,6 +34,12 @@ Done when `verify-live.mjs` exits 0 and its last lines, with the page counts and
 
 Run `verify-live.mjs` with `--crawl-only --every 1` for the rows it covers (observed: a 2,400 URL site takes minutes, so run it in the background), and the site's own crawler, at 5 requests a second or fewer, for the rest:
 
+```sh
+node scripts/seo-crawl.ts --workers-dev <account> --out marketing/metrics/crawl.json
+```
+
+Pass the owner's crawler policy to it as above, with `--training declined` or `--blocked <name>`. Without `--workers-dev`, the name before `.workers.dev` in the Cloudflare dashboard, it says that the preview host was not checked. It fails on a sitemap part it could not read and on a crawl that `--limit` cut short, because neither is a whole crawl. `node scripts/check-live-indexing.ts --every 1` is the quick check that no sitemap page is closed to search.
+
 | Check | Passes when |
 |---|---|
 | robots.txt | allows Googlebot, Bingbot, GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended, Applebot and CCBot, or the owner's written policy says otherwise; names the sitemap |
