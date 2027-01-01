@@ -11,7 +11,7 @@
 - a word that two or more sites share in their headings or listings is in the article, covered or skipped with a reason,
 - five listing sites, three external ranking sites and a positive count, each read in the last 30 days by the day in its own row, and a note on what changed. A page read again changes only its own row,
 - the record is about this article, and both commands refuse one made for another,
-- each thread has the day it was read, and one read to the end has the date of its first post,
+- each thread was read in the last 30 days. One read to the end, and one that carries a question, has the date of its first post and 6 to 15 words of the person in `said`. The article never repeats them,
 - a need left to another page of ours and shared by several threads names one that is in `--pages`. Both commands check it, and `search-page.ts` prints `not checked` without the option,
 - two quotations never touch.
 
@@ -23,7 +23,7 @@ Follow steps 1 and 5 of ARTICLE.md, then name the file in `search.page` of the r
 
 Run `verify.py search-page`. Besides the checks below it collects a record: a local server plays Google's suggestions and three ranking pages, and a page that answers 404 stops the collection and leaves no record.
 
-It runs `search-page.ts --check` on a complete record, on one with no ranking pages and on one made for another article. Then read `search-page.test.mjs` in the log. It plants a record without forums, repeated searches, too few threads or sites, a thread marked as read without its posts or its replies, a need copied from its title, a thread on our own site, an unanswered need, a shared need skipped, a forum question without a heading, a missing file, an old date, an old ranking row, listing or count, a row without a day, one page read again on an old record, no listings, an unsearched heading, an unanswered question, a question without a heading, an answer that comes too late, a false `covered` quote and two touching quotations. "the limits on answers" holds the 60 words, the 20% of original headings and the positive count at their edges.
+It runs `search-page.ts --check` on a complete record, on one with no ranking pages and on one made for another article. Then read `search-page.test.mjs` and `search-page-forums.test.mjs` in the log. They plant a record without forums, repeated searches, too few threads or sites, a thread marked as read without its posts or its replies, a question without its date or the person's words, 16 of those words, a thread read 31 days ago, an article that repeats those words, a need copied from its title, a thread on our own site, an unanswered need, a shared need skipped, a forum question without a heading, a missing file, an old date, an old ranking row, listing or count, a row without a day, one page read again on an old record, no listings, an unsearched heading, an unanswered question, a question without a heading, an answer that comes too late, a false `covered` quote and two touching quotations. "the limits on answers" holds the 60 words, the 20% of original headings and the positive count at their edges.
 
 ## Gotchas
 

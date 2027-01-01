@@ -3,7 +3,9 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { ageProblems, fold, headingsOf, pagesNamed, researchProblems, searchFor, words, type Forums, type Listing, type Ranking, type Research, type Search } from "./search-page-lib.ts";
+import { pagesNamed, type Forums } from "./search-page-forums.ts";
+import { ageProblems, headingsOf, researchProblems, searchFor, type Listing, type Ranking, type Research, type Search } from "./search-page-lib.ts";
+import { fold, words } from "./search-page-words.ts";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const plain = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&#(?:x([0-9a-f]+)|(\d+));/gi, (_, hex, dec) => String.fromCodePoint(hex ? parseInt(hex, 16) : Number(dec))).replace(/&amp;/g, "&").replace(/&quot;/g, "\"").replace(/&nbsp;/g, " ").replace(/&(?:apos|rsquo|lsquo);/g, "'").replace(/&[rl]dquo;/g, "\"").replace(/\s+/g, " ").trim();

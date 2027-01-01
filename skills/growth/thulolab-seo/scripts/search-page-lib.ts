@@ -1,36 +1,17 @@
 import { resolve } from "node:path";
+import { forumAge, forumCopies, forumProblems, type Forums } from "./search-page-forums.ts";
+import { daysOld, fold, FRESH_DAYS, host, isDay, isQuestion, same, shared, words } from "./search-page-words.ts";
 
-export const RANKING_MIN = 3, LISTINGS_MIN = 5, FRESH_DAYS = 30, OWN_SHARE = 0.2, SEARCH_COVERED = 0.6, HEADING_COVERED = 0.5, QUESTION_COVERED = 0.75, ANSWER_WORDS = 60, QUESTION_PARTS = 3, FORUM_SEARCHES = 5, FORUM_THREADS = 10, FORUM_SITES = 3, FORUM_READ = 5, FORUM_QUESTIONS = 3, NEED_WORDS = 4, REPLY_WORDS = 6, COPIED_WORDS = 8;
+export const RANKING_MIN = 3, LISTINGS_MIN = 5, OWN_SHARE = 0.2, SEARCH_COVERED = 0.6, HEADING_COVERED = 0.5, QUESTION_COVERED = 0.75, ANSWER_WORDS = 60, QUESTION_PARTS = 3;
 export const KINDS = ["search-console", "volume", "autocomplete", "people-also-ask", "related"] as const;
 export type Search = { text: string; kind: (typeof KINDS)[number]; count?: number; read?: string };
 export type Ranking = { url: string; title: string; headings: string[]; read?: string };
 export type Listing = { title: string; url: string; text: string; read?: string };
-export type Thread = { title: string; url: string; read: "thread" | "listing"; asks: string; question?: string; date?: string; readOn?: string; posts?: number; replies?: string };
-export type Forums = { searches: string[]; threads?: Thread[]; none?: string };
 export type Research = { forums?: Forums; path: string; site?: string; on: string; country: string; query: string; searches: Search[]; ranking: Ranking[]; learned: string; own: Record<string, string>; listings: Listing[]; answer: string[]; covered: Record<string, string>; skipped: Record<string, string> };
-
-const LITTLE = new Set(`a about after an and are at be being best by do does during for from good how i if in is it its me mean meaning my near of on or our s say says so that the this to us was we were what when where which who why with you your
-al como con cual de del dela dice donde el en es esta este la las lo los mi para pero por que quien se segun si sin sobre son su sus tu un una uno y significa significado
-ao aos as com da das do dos e em na nas no nos o os ou pelo pela qual quem sua seu um uma
-am auf aus bei das dem den der die ein eine einen einer fur im ist mit sich und uber von was welche wer wie zu zum zur bedeutet bedeutung
-au aux avec ce ces chez comment dans des du et est le les leur ou par pour quel quelle qui sur une veut dire signification
-che chi ci come da dal dalla dei del della delle di e gli i il nel nella per piu quale questo sono significa significato
-co czy do i jak jest kto na nie o od po sie w z za znaczy znaczenie
-att av den det ett for fran hur i ar med och om pa som till vad varfor vem betyder betydelse
-nuestro nuestra nuestros nuestras nosso nossa nossos nossas unser unsere notre nos nostro nostra nostri nostre inspire inspiring actionable awesome powerful
-bible bibles biblical bibel biblia biblico biblicos bibbia biblici biblique bibeln bibelns biblii kjv verse verses scripture scriptures versiculo versiculos versetto versetti verset versets bibelvers bibelverse bibelord werset wersety wersetow`.split(/\s+/));
-const QUESTION = /\?$|^(?:how|what|why|who|when|where|which|como|que|por que|quien|cuando|cual|o que|quem|qual|wie|was|warum|wer|comment|pourquoi|qui|quel|come|che cosa|cosa|perche|chi|jak|co|dlaczego|kto|hur|vad|varfor|vem) /;
-
-export const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/ł/g, "l").replace(/ß/g, "ss").replace(/['’]s\b/g, "").replace(/[^\p{L}\p{N}?:]+/gu, " ").trim();
-export const words = (text: string): string[] => [...new Set(fold(text).split(/[ ?:]+/).filter((word) => word && !LITTLE.has(word) && !/^20\d\d$/.test(word)))];
-const same = (a: string, b: string) => a === b || (Math.min(a.length, b.length) >= 4 && a.slice(0, 5).slice(0, Math.min(a.length, b.length)) === b.slice(0, 5).slice(0, Math.min(a.length, b.length)));
-const shared = (a: string[], b: string[]) => a.filter((one) => b.some((two) => same(one, two))).length;
 
 export function headingsOf(text: string): string[] {
   return [...text.replace(/^---\n[\s\S]*?\n---\n/, "").matchAll(/^#{2,3} (.+)$/gm)].map((m) => m[1].replace(/\{\{q [^|}]*\| ?([^}]*)\}\}/g, "$1").replace(/[*_]/g, "").trim());
 }
-
-export const isQuestion = (text: string) => QUESTION.test(fold(text));
 
 export function searchFor(heading: string, searches: Search[], query: string): Search | undefined {
   const own = words(heading), main = words(query), subject = own.filter((word) => !main.some((one) => same(one, word)));
@@ -70,51 +51,6 @@ export function expected(research: Research, text: string): string[] {
   return [...new Set([...asked, ...(research.answer ?? []), ...needs, ...related, ...common])];
 }
 
-const host = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const isDay = (value = "") => DAY.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
-const pastDay = (value?: string) => isDay(value) && Date.parse(value!) <= Date.now() + 86400000;
-const isDate = (value = "") => /^\d{4}(?:-\d{2}){0,2}$/.test(value) && isDay(value + "-01-01".slice(value.length - 4));
-
-export function sharedRun(text: string, other: string): string {
-  const list = (one: string) => fold(one).split(/[ ?:]+/).filter(Boolean);
-  const own = ` ${list(text.replace(/\]\([^)]*\)/g, "]")).join(" ")} `, said = list(other);
-  return said.slice(0, 1 - COPIED_WORDS).map((_, i) => said.slice(i, i + COPIED_WORDS).join(" ")).find((run) => own.includes(` ${run} `)) ?? "";
-}
-
-export const pagesNamed = (why: string): string[] => [...why.matchAll(/(?:^|\s)((?:\/[\w-]+)+\/)/g)].map((match) => match[1]);
-
-function forumProblems(forums: Forums | undefined, site: string, skipped: Record<string, string>, pages?: Set<string>): string[] {
-  if (!forums) return ["nobody read what people say to each other. Follow FORUMS.md and add it with --forums"];
-  const out: string[] = [], searches = new Set((forums.searches ?? []).map(fold).filter(Boolean)), threads = forums.threads ?? [];
-  if (searches.size < FORUM_SEARCHES) out.push(`forums needs ${FORUM_SEARCHES} different searches, it has ${searches.size}`);
-  if (!threads.length) return (forums.none ?? "").trim().length < 40 ? [...out, "forums has no threads. Say in none what was tried and what came back"] : out;
-  for (const one of threads) {
-    const asks = fold(one.asks ?? "");
-    if (!host(one.url) || !one.title?.trim() || !["thread", "listing"].includes(one.read)) out.push(`forum thread "${one.title || one.url}" needs its title, its address, and whether the thread or only the listing was read`);
-    else if (host(one.url) === site) out.push(`forum thread ${one.url} is on our own site`);
-    if (one.read === "thread" && (!Number.isInteger(one.posts) || one.posts! < 2)) out.push(`forum thread "${one.title}" is marked as read. Write in posts how many posts you read, the first one included, or call it a listing`);
-    if (one.read === "thread" && fold(one.replies ?? "").split(" ").length < REPLY_WORDS) out.push(`forum thread "${one.title}" is marked as read. Say in replies, in your own words, what the others answered`);
-    if (!pastDay(one.readOn)) out.push(`forum thread "${one.title}" needs readOn, the day you opened it, YYYY-MM-DD`);
-    if (one.read === "thread" ? !isDate(one.date) : one.date && !isDate(one.date)) out.push(`forum thread "${one.title}" needs date, when its first post was written: YYYY, YYYY-MM or YYYY-MM-DD`);
-    else if (one.date && one.readOn && one.date > one.readOn.slice(0, one.date.length)) out.push(`forum thread "${one.title}" was read on ${one.readOn}, before it was written`);
-    if (asks.split(" ").length < NEED_WORDS) out.push(`forum thread "${one.title}" does not say what the person needs`);
-    else if (fold(one.title ?? "").includes(asks)) out.push(`forum thread "${one.title}" repeats its title in asks. Say in your own words what the person needs`);
-  }
-  const addresses = new Set(threads.map((one) => one.url)).size, sites = new Set(threads.map((one) => host(one.url)).filter(Boolean)).size;
-  if (addresses < FORUM_THREADS || sites < FORUM_SITES) out.push(`forums has ${addresses} threads from ${sites} sites, it needs ${FORUM_THREADS} from ${FORUM_SITES}`);
-  const read = new Set(threads.filter((one) => one.read === "thread").map((one) => one.url)).size, questions = new Set(threads.map((one) => fold(one.question ?? "")).filter(isQuestion)).size;
-  if (read < FORUM_READ) out.push(`${read} forum threads were read to the end, it needs ${FORUM_READ}. A title does not show what the others answered`);
-  if (questions < FORUM_QUESTIONS) out.push(`${questions} questions were taken from the forums, it needs ${FORUM_QUESTIONS}. Put the question a person would type in question`);
-  for (const need of new Set(threads.map((one) => one.asks?.trim()))) {
-    if (!(need in skipped) || new Set(threads.filter((one) => one.asks?.trim() === need).map((one) => one.url)).size < 2) continue;
-    const named = pagesNamed(skipped[need]);
-    if (named.length && pages && !named.some((page) => pages.has(page))) out.push(`the article leaves "${need}" to ${named.join(" and ")}, which is not in the list of pages`);
-    if (!named.length) out.push(`several forum threads ask "${need}" and the article skips it. Answer it, or name the page of ours that does`);
-  }
-  return out;
-}
-
 const counted = (one: Search) => (one.kind === "search-console" || one.kind === "volume") && Number(one.count) > 0;
 
 function lastNeeded(rows: { site: string; read?: string }[], least: number, today: string): string | undefined {
@@ -131,11 +67,12 @@ export function ageProblems(research: Research, today: string): string[] {
     ["a ranking page", "--page", lastNeeded(placed(research.ranking).filter(({ site }) => site !== host(research.site ?? "")), RANKING_MIN, today)],
     ["a count", "--volume", lastNeeded((research.searches ?? []).filter(counted).map(({ read }) => ({ site: "count", read })), 1, today)],
   ];
-  return needed.filter(([, , read]) => read !== undefined).flatMap(([what, flag, read]) => {
-    const again = `Read it again with search-page.ts article.md --record search-page.json --lang <language> ${flag}`, age = (Date.parse(today) - Date.parse(read!)) / 86400000;
+  const rows = needed.filter(([, , read]) => read !== undefined).flatMap(([what, flag, read]) => {
+    const again = `Read it again with search-page.ts article.md --record search-page.json --lang <language> ${flag}`, age = daysOld(read!, today);
     if (!read) return [`${what} has no day it was read, or one that has not come. A record of an older release has none. ${again}`];
     return age >= 0 && age <= FRESH_DAYS ? [] : [`the research is dated ${read}, the day ${what} was read, and it must be from the last ${FRESH_DAYS} days. ${again}`];
   });
+  return [...rows, ...forumAge(research.forums, today)];
 }
 
 export function researchProblems(research: Research, path: string, text: string, pages?: Set<string>): string[] {
@@ -159,7 +96,7 @@ export function researchProblems(research: Research, path: string, text: string,
   const listings = (research.listings ?? []).filter((one) => host(one.url) && one.title?.trim() && one.text?.trim());
   if (new Set(listings.map((one) => host(one.url))).size < LISTINGS_MIN) out.push(`${listings.length} search results are on file with their title and description as Google shows them, it needs ${LISTINGS_MIN} sites`);
   if (!Array.isArray(research.answer)) out.push("answer must list the topics of Google's AI answer, or be empty when Google showed none");
-  out.push(...forumProblems(research.forums, host(research.site ?? ""), research.skipped ?? {}, pages));
+  out.push(...forumProblems(research.forums, host(research.site ?? ""), research.skipped ?? {}, pages), ...forumCopies(research.forums, text));
   const covered = research.covered ?? {}, skipped = research.skipped ?? {}, wanted = expected(research, text);
   for (const item of wanted) {
     if (item in covered ? !text.includes(covered[item]) || covered[item].length < 15 : (skipped[item] ?? "").trim().length < 25) out.push(item in covered ? `covered says the article answers "${item}", but those words are not in it` : `people are shown "${item}" and the article does not say where it answers it. Write it in and quote it in covered, or say in skipped why not`);

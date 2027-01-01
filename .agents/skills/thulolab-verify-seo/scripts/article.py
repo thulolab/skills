@@ -86,7 +86,7 @@ def search_page(b):
     b.refused("no page that ranks was read", *check("{ ranking: [] }"), cwd=ROOT, says="0 other sites that rank were read, it needs 3")
     b.refused("research about another article", *check("{ path: 'another-article.md' }"), cwd=ROOT, says="it is about another-article.md")
     collect(b)
-    suite(b, ("search-page", "questions from a forum are asked and answered on the page"))
+    suite(b, ("search-page", "a page that is read again changes only its own row"), ("search-page-forums", "questions from a forum are asked and answered on the page"))
 
 
 def collect(b):

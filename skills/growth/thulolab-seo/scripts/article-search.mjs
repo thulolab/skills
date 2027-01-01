@@ -2,7 +2,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { KINDS } from "./assurance/kinds.mjs";
-import { ageProblems, FRESH_DAYS, researchProblems, sharedRun } from "./search-page-lib.ts";
+import { ageProblems, researchProblems } from "./search-page-lib.ts";
+import { FRESH_DAYS, sharedRun } from "./search-page-words.ts";
 
 const text = value => typeof value === "string" && value.trim();
 const domain = value => {

@@ -34,12 +34,13 @@ export const heard = {
   skipped: { [needs[1].asks]: "Our page on light answers this, see /basil-light/ for it", [needs[2].asks]: "Our page on repotting answers this, see /repot-basil/ for it", [needs[3].asks]: "Our page on cutting answers this, see /cut-basil/ for it" },
 };
 
+const today = new Date().toISOString().slice(0, 10);
+
 export const forums = {
   searches: ["my basil keeps dying", "\"overwatered basil\"", "site:garden.example basil", "basil yellow leaves after:2026-01-01", "is damp soil bad for basil"],
-  threads: Array.from({ length: 12 }, (_, index) => ({ title: `Basil, thread ${index}`, url: `https://${["garden", "herbs", "kitchen"][index % 3]}.example/${index}`, read: "thread", date: "2025-06", readOn: "2026-11-30", posts: 4, replies: "they say to feel the soil before you water", ...needs[index % 4] })),
+  threads: Array.from({ length: 12 }, (_, index) => ({ title: `Basil, thread ${index}`, url: `https://${["garden", "herbs", "kitchen"][index % 3]}.example/${index}`, read: "thread", date: "2025-06", readOn: today, said: "I keep watering mine and the leaves still fall off", posts: 4, replies: "they say to feel the soil before you water", ...needs[index % 4] })),
 };
 
-const today = new Date().toISOString().slice(0, 10);
 const dated = (rows) => rows?.map((one) => ({ read: today, ...one }));
 
 export const run = (change = {}) => {
