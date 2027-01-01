@@ -130,7 +130,7 @@ export function adoptBook({ path, file, layout = LAYOUT[file], versions, run, by
   if (!debt) return refuse(CRASHED);
   const rules = Object.fromEntries(Object.entries(debt.adopted).filter(([rule, version]) => book.debt.adopted[rule] !== version));
   if (!Object.keys(rules).length) return refuse(`every rule in ${file} is already adopted, and a baseline takes no new faults. Fix what fails.`);
-  if (old && filesAt("HEAD")(file) !== textOf(path)) return refuse(`${file} holds the older form and differs from the last commit. Commit it first, so the older one can be recovered.`);
+  if ((old || sum(book.debt)) && filesAt("HEAD")(file) !== textOf(path)) return refuse(`${file} differs from the last commit. Commit it first, so the one you replace can be recovered.`);
   save(path, bookText({ debt, adoptions: [...book.adoptions, { by: by.trim(), on: new Date().toISOString().slice(0, 10), rules }] }, layout));
   console.log(`wrote ${file}: ${Object.keys(rules).length} rules adopted by ${by.trim()}, ${sum(debt)} known gaps${old ? ", only those the older file allowed" : ""}. From here it only shrinks.`);
   return 0;

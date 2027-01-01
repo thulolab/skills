@@ -161,6 +161,10 @@ test("a rule the kit changed has to be adopted again, and only that rule opens",
   put(site, "scripts/lib/seo/units.ts", units.replace('"meta.description": content(A.canonical)', '"meta.description": content(A.canonical, { version: 2 })'));
   refused(seo(site, "--rule", "meta.description"), /recorded for version 1 of meta\.description and the kit has version 2/);
   change(site, short(1, { title: "x" }));
+  const committed = read(site);
+  put(site, "seo/baseline.json", committed + "\n");
+  refused(seo(site, "--write-baseline", ...BY), /Commit it first/);
+  put(site, "seo/baseline.json", committed);
   ok(seo(site, "--write-baseline", ...BY), /1 rules adopted/);
   ok(seo(site, "--rule", "meta.description"), /2 known/);
   refused(seo(site, "--rule", "meta.title"), /\/p1\//);
