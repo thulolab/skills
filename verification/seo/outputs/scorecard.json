@@ -159,12 +159,13 @@
     },
     {
       "id": "scorecard.history",
-      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/store.mjs", "entry": "export const writeHistory"},
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/store.mjs", "entry": "export function writeHistory"},
       "writes": ["history.json, and runs past the limit removed"],
       "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/commands.mjs", "skills/growth/thulolab-seo/scripts/scorecard/schedule.mjs"],
       "owner": "thulolab-seo",
       "properties": [
         {"promise": "what was removed follows the limit, and never the newest run or one the history needs", "class": "CERTIFIED"},
+        {"promise": "a run never starts from a missing or edited history while runs are stored", "class": "CERTIFIED"},
         {"promise": "replay gives the stored report", "class": "TESTED"}
       ],
       "trusted": ["the file system"],

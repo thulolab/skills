@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, symlinkSync } from "node:fs";
 import { basename, join } from "node:path";
 import { isExact, ledgers } from "../scorecard/budget.mjs";
 import { loadRun, nextPlace, storedRuns } from "../scorecard/runs.mjs";
-import { readHistory, retain } from "../scorecard/store.mjs";
+import { findHistory, retain } from "../scorecard/store.mjs";
 import { byText, InvalidData, readJson, stable, writeJson } from "../scorecard/util.mjs";
 
 const UNIT = 1000000;
@@ -49,12 +49,11 @@ function runs(job) {
 
 function history(job, list) {
   const { state, name, now } = job, path = join(state, "history.json");
-  if (!existsSync(path) || !list.length) return;
-  const { value: held, fault } = readable(() => readHistory(state));
-  if (fault) { job.say("open", path, fault); return; }
-  if (held.store) return;
-  const last = list.at(-1), tied = list.filter(({ run, sequence }) => sequence === null && secondOf(run) === secondOf(last.run));
-  if (last.sequence === null && tied.length > 1) { job.say("open", path, "the newest runs share one second, so no latest run can be named. Run the scorecard once, which settles it"); return; }
+  if (!list.length) return;
+  const { start, fault, history: held } = findHistory(state);
+  if (start === "Go") return;
+  if (start === "Rebuild") { job.say("open", path, fault); return; }
+  if (start === "Settle") { job.say("open", path, "the newest runs share one second, so no latest run can be named. Run the scorecard once, which settles it"); return; }
   const copy = job.staged(state);
   mkdirSync(copy, { recursive: true });
   symlinkSync(join(state, "runs"), join(copy, "runs"));

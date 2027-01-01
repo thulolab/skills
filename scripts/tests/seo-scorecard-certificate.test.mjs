@@ -1,13 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
-import { runsOf, shape, site } from "./scorecard-site.mjs";
+import { gunzipSync } from "node:zlib";
+import { A, B, HOME, runsOf, shape, site } from "./scorecard-site.mjs";
 import { certifier } from "./seo-bundles.mjs";
 
 const certify = certifier();
 const bundle = (s) => join(s.state, "reports", readdirSync(join(s.state, "reports")).at(-1));
 const edit = (path, change) => { const value = JSON.parse(readFileSync(path, "utf8")); change(value); writeFileSync(path, JSON.stringify(value)); };
+const sealed = (s) => JSON.parse(gunzipSync(readFileSync(join(s.state, "runs", runsOf(s).at(-1))))).snapshot;
 const claiming = (s, verdict, status) => {
   const bin = join(s.repo, "bin");
   mkdirSync(bin, { recursive: true });
@@ -33,12 +35,13 @@ test("a run leaves a certified report and history, and an edit to either is foun
   const claimed = certify("check", "--bundle", s.state);
   assert.equal(claimed.status, 1);
   assert.match(claimed.stderr, /SEO-RUN-12/);
-  const plan = s.go("schedule");
-  assert.equal(plan.status, 1);
-  assert.match(plan.stdout, /history does not hold/);
-  const tick = s.go("schedule", "--tick");
-  assert.equal(tick.status, 1);
-  assert.equal(runsOf(s).length, 2);
+  for (const args of [["schedule"], ["schedule", "--tick"]]) {
+    const refused = s.go(...args);
+    assert.deepEqual([refused.status, refused.stdout], [1, ""]);
+    assert.match(refused.stderr, /was edited by hand[^]*scorecard\.mjs rebuild/);
+  }
+  assert.equal(runsOf(s).length, 1);
+  assert.equal(s.go("rebuild").status, 0);
   assert.equal(s.go("schedule").status, 0);
 });
 
@@ -135,17 +138,56 @@ test("a limit removes the report with its run, and the history says which", () =
   assert.notEqual(certify("check", "--bundle", s.state).status, 0);
 });
 
-test("a history from before certificates is a note, not a failure", () => {
-  const s = site();
+test("a run never starts from a missing or edited history, and rebuild brings the open work back", () => {
+  const s = site([HOME, { ...A, description: "short" }, B]), path = join(s.state, "history.json");
   s.go("run");
-  edit(join(s.state, "history.json"), (h) => { delete h.store; delete h.done; h.jobs = { "monthly-refresh": "2026-12-20T00:00:00.000Z" }; });
-  rmSync(join(s.state, "certificate.json"));
-  const plan = s.go("schedule");
-  assert.equal(plan.status, 0);
-  assert.match(plan.stdout, /no certificate yet/);
   assert.equal(s.go("run").status, 0);
-  assert.equal(s.go("schedule").status, 0);
-  assert.ok(existsSync(join(s.state, "certificate.json")));
+  const sound = JSON.parse(readFileSync(path, "utf8")), runs = runsOf(s);
+  assert.ok(Object.keys(sound.ledger).length);
+  const faults = { "is missing": () => rmSync(path), "was edited by hand": () => edit(path, (h) => { h.ledger = {}; }), "was edited": () => edit(path, (h) => { h.ledger = {}; delete h.store; delete h.seal; }), "is not valid JSON": () => writeFileSync(path, "{ half") };
+  for (const [fault, plant] of Object.entries(faults)) {
+    plant();
+    for (const args of [["run"], ["schedule", "--tick"], ["replay", "--run", "latest"]]) {
+      const refused = s.go(...args);
+      assert.deepEqual([refused.status, refused.stdout], [1, ""], fault);
+      assert.match(refused.stderr, new RegExp(`history\\.json ${fault}[^]*scorecard\\.mjs rebuild --site`));
+    }
+    assert.deepEqual(runsOf(s), runs);
+    assert.equal(s.go("rebuild").status, 0);
+    const { ledger, gate, store, jobs } = JSON.parse(readFileSync(path, "utf8"));
+    assert.deepEqual({ ledger, gate, latest: store.latest, top: store.top, jobs }, { ledger: sound.ledger, gate: sound.gate, latest: sound.store.latest, top: 2, jobs: {} });
+    assert.equal(certify("check", "--bundle", s.state).status, 0);
+  }
+  assert.match(s.go("rebuild").stdout, /holds/);
+  assert.equal(s.go("run").status, 0);
+});
+
+test("a run whose history was never written is taken in before the next one", () => {
+  const s = site([HOME, { ...A, description: "short" }, B]), path = join(s.state, "history.json");
+  s.go("run");
+  const before = readFileSync(path, "utf8");
+  s.draw(A);
+  const { json } = s.go("run", "--json");
+  writeFileSync(path, before);
+  s.draw({ ...B, description: "short" });
+  assert.equal(s.go("run").status, 0);
+  assert.equal(sealed(s).prior.gate.run, json.run);
+  assert.equal(certify("check", "--bundle", s.state).status, 0);
+});
+
+test("a history of an older version is refused with the command that brings it over", () => {
+  const s = site(), path = join(s.state, "history.json");
+  s.go("run");
+  const [name] = runsOf(s), { jobs, gate, answers, links, ledger } = JSON.parse(readFileSync(path, "utf8"));
+  renameSync(join(s.state, "runs", name), join(s.state, "runs", name.slice(10)));
+  writeFileSync(path, JSON.stringify({ version: 1, gate, answers, links, ledger, jobs }));
+  rmSync(join(s.state, "certificate.json"));
+  for (const args of [["run"], ["schedule"], ["rebuild"]]) {
+    const refused = s.go(...args);
+    assert.deepEqual([refused.status, refused.stdout], [1, ""]);
+    assert.match(refused.stderr, /older version[^]*certify\.mjs doctor --site[^]*migrate --site/);
+  }
+  assert.equal(runsOf(s).length, 1);
 });
 
 test("the spending statement is certified, and a kinder one is refused", () => {

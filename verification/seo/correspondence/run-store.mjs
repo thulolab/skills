@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runWithInput } from "../../../scripts/with-input.mjs";
-import { doomedRuns, inCommitOrder, nextPlace, storedRuns } from "../../../skills/growth/thulolab-seo/scripts/scorecard/runs.mjs";
+import { doomedRuns, inCommitOrder, nextPlace, startFrom, storedRuns } from "../../../skills/growth/thulolab-seo/scripts/scorecard/runs.mjs";
 
 const kernel = process.argv[2], reader = join(import.meta.dirname, "../../../skills/growth/thulolab-seo/scripts/assurance");
 const stamps = [["20270101T000001Z", 0], ["20270101T000001007Z", 0], ["20270101T000001500Z", 0], ["20270101T000002Z", 1], ["20270101T000002007Z", 1]];
@@ -45,13 +45,19 @@ const readNames = files.map((file) => {
 });
 rmSync(state, { recursive: true });
 if (!readNames.some(([, found]) => found) || !readNames.some(([, found]) => !found)) throw new Error("the names have to hold some that are read and some that are refused");
+const starts = ["Absent", "Unreadable", "Edited", "Older", "Sealed"].flatMap((found) => [0, 1, 2].flatMap((stored) => [false, true].flatMap((placed) => [false, true].map((tied) => [found, stored, placed, tied, startFrom(found, { stored, placed, tied })]))));
 const python = `
 import importlib, json, sys
 sys.path.insert(0, sys.argv[1])
 import _dafny, RunPolicy as policy
 rules = policy.default__
 wrong = 0
-pairs, names, tops = json.load(sys.stdin)
+pairs, names, tops, starts = json.load(sys.stdin)
+for found, stored, placed, tied, start in starts:
+    told = rules.StartFrom(getattr(policy, f"Found_{found}")(), stored, placed, tied)
+    if type(told).__name__ != f"Start_{start}":
+        wrong += 1
+        print("starts differently", found, stored, placed, tied, start)
 for case, answer in pairs:
     runs = {run["id"]: policy.Run_Run(run["id"], run["place"], run["second"]) for run in case["runs"]}
     ordered = [runs[id] for id in answer["order"]]
@@ -70,10 +76,10 @@ for name, found in names:
     if (told and [told[0], told[2]]) != (found or None):
         wrong += 1
         print("reads a name differently", json.dumps([name, found, told]))
-print(len(pairs), "cases of up to 4 runs and", len(names), "file names, the code and the proved rule agree" if not wrong else "cases compared")
+print(len(pairs), "cases of up to 4 runs and", len(names), "file names and", len(starts), "ways to find the history, the code and the proved rule agree" if not wrong else "cases compared")
 sys.exit(1 if wrong or not pairs else 0)
 `;
-const result = runWithInput("python3", ["-I", "-B", "-c", python, kernel, reader], JSON.stringify([cases.map(({ runs, keep, needed }, index) => [{ runs: runs.map(({ id, place, second }) => ({ id, place, second })), keep, needed }, answers[index]]), readNames, TOPS]));
+const result = runWithInput("python3", ["-I", "-B", "-c", python, kernel, reader], JSON.stringify([cases.map(({ runs, keep, needed }, index) => [{ runs: runs.map(({ id, place, second }) => ({ id, place, second })), keep, needed }, answers[index]]), readNames, TOPS, starts]));
 process.stdout.write(result.stdout);
 process.stderr.write(result.stderr);
 process.exitCode = result.status ?? 1;

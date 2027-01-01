@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { saveRun, stateFor } from "../../skills/growth/thulolab-seo/scripts/scorecard/store.mjs";
+import { saveRun, stateFor, writeHistory } from "../../skills/growth/thulolab-seo/scripts/scorecard/store.mjs";
 import { stateOf } from "../../skills/growth/thulolab-seo/scripts/index-snapshot.mjs";
 import { makeConfig } from "./scorecard-fixture.mjs";
 import { change, inFolder, source } from "./seo-bundles.mjs";
@@ -19,6 +19,7 @@ const withRuns = (sources, work) => inFolder((home) => {
   mkdirSync(join(site, "seo"), { recursive: true });
   writeFileSync(join(site, "seo/scorecard.config.json"), JSON.stringify(makeConfig()));
   const state = stateFor("example", env);
+  writeHistory(state, {});
   saveRun(state, run(OLDER, "2026-12-01", [{ source: "index", rows: pages(25), observedAt: "2026-12-01T12:00:00.000Z" }]));
   saveRun(state, run(NEWER, "2026-12-29", sources));
   const node = (...args) => spawnSync(process.execPath, args, { encoding: "utf8", env });

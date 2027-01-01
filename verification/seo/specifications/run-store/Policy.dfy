@@ -28,6 +28,19 @@ module RunPolicy {
     if top + 1 > NextPlace(list) then top + 1 else NextPlace(list)
   }
 
+  datatype Found = Absent | Unreadable | Edited | Older | Sealed
+  datatype Start = Go | Rebuild | Migrate | Settle
+
+  function StartFrom(found: Found, stored: int, placed: bool, tied: bool): Start
+  {
+    match found
+    case Sealed => Go
+    case Absent => if stored == 0 then Go else Rebuild
+    case Older => if placed then Rebuild else if stored == 0 || tied then Settle else Migrate
+    case Unreadable => Rebuild
+    case Edited => Rebuild
+  }
+
   predicate Unsure(run: Run, first: Run)
   {
     run.place == 0 && first.place == 0 && run.second == first.second

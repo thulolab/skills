@@ -72,6 +72,7 @@
         "inCommitOrder",
         "nextPlace",
         "doomedRuns",
+        "startFrom",
         "storedRuns",
         "saveRun",
         "latestRun",
@@ -83,8 +84,18 @@
       "file": "skills/growth/thulolab-seo/scripts/scorecard/store.mjs",
       "symbols": [
         "retain",
+        "findHistory",
         "readHistory",
-        "writeHistory"
+        "writeHistory",
+        "latestRun"
+      ],
+      "confirmed": "1dc5e5fa7efc755d07cb396e5cd7148ee74d6cd9d73da1f6d650d54e584f614d"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/rebuild.mjs",
+      "symbols": [
+        "currentHistory",
+        "rebuildScorecard"
       ],
       "confirmed": "1dc5e5fa7efc755d07cb396e5cd7148ee74d6cd9d73da1f6d650d54e584f614d"
     }
@@ -242,6 +253,14 @@
         "PlacesAreNeverGivenAgain"
       ],
       "mutation": "place-of-a-vanished-run-again"
+    },
+    {
+      "id": "SEO-RUN-15",
+      "promise": "No run starts from a missing or edited history while stored runs exist",
+      "lemmas": [
+        "RUN18_StoredRunsNeedTheirHistory"
+      ],
+      "mutation": "a-missing-history-starts-empty"
     }
   ]
 }

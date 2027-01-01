@@ -32,6 +32,31 @@ class default__:
         elif True:
             return default__.NextPlace(list_)
     @staticmethod
+    def StartFrom(found, stored, placed, tied):
+        source0_ = found
+        if True:
+            if source0_.is_Sealed:
+                return Start_Go()
+        if True:
+            if source0_.is_Absent:
+                if (stored) == (0):
+                    return Start_Go()
+                elif True:
+                    return Start_Rebuild()
+        if True:
+            if source0_.is_Older:
+                if placed:
+                    return Start_Rebuild()
+                elif ((stored) == (0)) or (tied):
+                    return Start_Settle()
+                elif True:
+                    return Start_Migrate()
+        if True:
+            if source0_.is_Unreadable:
+                return Start_Rebuild()
+        if True:
+            return Start_Rebuild()
+    @staticmethod
     def Unsure(run, first):
         return ((((run).place) == (0)) and (((first).place) == (0))) and (((run).second) == ((first).second))
     @staticmethod
@@ -68,5 +93,113 @@ class Run_Run(Run, NamedTuple('Run', [('id_', Any), ('place', Any), ('second', A
         return f'RunPolicy.Run.Run({_dafny.string_of(self.id_)}, {_dafny.string_of(self.place)}, {_dafny.string_of(self.second)})'
     def __eq__(self, __o: object) -> bool:
         return isinstance(__o, Run_Run) and self.id_ == __o.id_ and self.place == __o.place and self.second == __o.second
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Found:
+    @_dafny.classproperty
+    def AllSingletonConstructors(cls):
+        return [Found_Absent(), Found_Unreadable(), Found_Edited(), Found_Older(), Found_Sealed()]
+    @classmethod
+    def default(cls, ):
+        return lambda: Found_Absent()
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Absent(self) -> bool:
+        return isinstance(self, Found_Absent)
+    @property
+    def is_Unreadable(self) -> bool:
+        return isinstance(self, Found_Unreadable)
+    @property
+    def is_Edited(self) -> bool:
+        return isinstance(self, Found_Edited)
+    @property
+    def is_Older(self) -> bool:
+        return isinstance(self, Found_Older)
+    @property
+    def is_Sealed(self) -> bool:
+        return isinstance(self, Found_Sealed)
+class Found_Absent(Found, NamedTuple('Absent', [])):
+    def __dafnystr__(self) -> str:
+        return f'RunPolicy.Found.Absent'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Found_Absent)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Found_Unreadable(Found, NamedTuple('Unreadable', [])):
+    def __dafnystr__(self) -> str:
+        return f'RunPolicy.Found.Unreadable'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Found_Unreadable)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Found_Edited(Found, NamedTuple('Edited', [])):
+    def __dafnystr__(self) -> str:
+        return f'RunPolicy.Found.Edited'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Found_Edited)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Found_Older(Found, NamedTuple('Older', [])):
+    def __dafnystr__(self) -> str:
+        return f'RunPolicy.Found.Older'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Found_Older)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Found_Sealed(Found, NamedTuple('Sealed', [])):
+    def __dafnystr__(self) -> str:
+        return f'RunPolicy.Found.Sealed'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Found_Sealed)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Start:
+    @_dafny.classproperty
+    def AllSingletonConstructors(cls):
+        return [Start_Go(), Start_Rebuild(), Start_Migrate(), Start_Settle()]
+    @classmethod
+    def default(cls, ):
+        return lambda: Start_Go()
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Go(self) -> bool:
+        return isinstance(self, Start_Go)
+    @property
+    def is_Rebuild(self) -> bool:
+        return isinstance(self, Start_Rebuild)
+    @property
+    def is_Migrate(self) -> bool:
+        return isinstance(self, Start_Migrate)
+    @property
+    def is_Settle(self) -> bool:
+        return isinstance(self, Start_Settle)
+class Start_Go(Start, NamedTuple('Go', [])):
+    def __dafnystr__(self) -> str:
+        return f'RunPolicy.Start.Go'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Start_Go)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Start_Rebuild(Start, NamedTuple('Rebuild', [])):
+    def __dafnystr__(self) -> str:
+        return f'RunPolicy.Start.Rebuild'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Start_Rebuild)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Start_Migrate(Start, NamedTuple('Migrate', [])):
+    def __dafnystr__(self) -> str:
+        return f'RunPolicy.Start.Migrate'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Start_Migrate)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Start_Settle(Start, NamedTuple('Settle', [])):
+    def __dafnystr__(self) -> str:
+        return f'RunPolicy.Start.Settle'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Start_Settle)
     def __hash__(self) -> int:
         return super().__hash__()

@@ -9,7 +9,9 @@ import * as store from "../../skills/growth/thulolab-seo/scripts/scorecard/store
 
 const withState = (work) => {
   const home = mkdtempSync(join(tmpdir(), "run-order-"));
-  try { return work(store.stateFor("example", { SCORECARD_HOME: home })); } finally { rmSync(home, { recursive: true }); }
+  const state = store.stateFor("example", { SCORECARD_HOME: home });
+  store.writeHistory(state, {});
+  try { return work(state); } finally { rmSync(home, { recursive: true }); }
 };
 const snapshot = (run, clock = "2027-01-01T04:07:59.000Z") => ({ run, clock, sources: [] });
 const old = (state, run, clock) => writeFileSync(join(state, "runs", run + ".json.gz"), gzipSync(stable({ digest: digest(snapshot(run, clock)), snapshot: snapshot(run, clock) })), { mode: 0o400 });

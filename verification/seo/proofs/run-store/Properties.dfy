@@ -19,6 +19,12 @@ module RunProperties {
     RUN02_NextPlaceIsAboveEveryPlace(list);
   }
 
+  lemma RUN18_StoredRunsNeedTheirHistory(found: Found, stored: int, placed: bool, tied: bool)
+    requires stored != 0 && StartFrom(found, stored, placed, tied) !in {Rebuild, Migrate}
+    ensures found == Sealed || (found == Older && !placed && tied)
+  {
+  }
+
   lemma RUN03_LastStoredIsLastInOrder(list: seq<Run>, top: int, id: int, second: int)
     requires InOrder(list)
     ensures InOrder(list + [Run(id, PlaceAfter(list, top), second)])

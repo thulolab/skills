@@ -13,6 +13,7 @@ import { collectLinks, readRatings } from "./links-import.mjs";
 import { definitions, due } from "./schedule.mjs";
 import { followed } from "./index-watch.mjs";
 import { analyzeSearch, inspectionList } from "./search.mjs";
+import { currentHistory } from "./rebuild.mjs";
 import { certifiedStatement } from "./spending.mjs";
 import { collectSearch, inspectUrls } from "./search-collect.mjs";
 import { advance, HELD, latestRun, loadRun, lock, newRunId, priorFor, readHistory, retain, saveRun, stateFor, writeHistory } from "./store.mjs";
@@ -68,7 +69,7 @@ export async function runScorecard(o, say) {
 async function underLock(o, config, state, say, failed = false) {
   const now = new Date().toISOString(), run = newRunId(now, [config.site, process.pid, process.hrtime.bigint().toString()]);
   const inventories = deployments(config, o.site);
-  const history = readHistory(state);
+  const history = currentHistory(state, say);
   const sources = await gather({ config, site: o.site, now, run, offline: o.offline, say, history });
   const snapshot = JSON.parse(stable({ schema: SCHEMA, policy: POLICY, run, site: config.site, clock: new Date().toISOString(), config, sources, deployments: inventories, prior: priorFor(state, history, sources) }));
   const report = analyze(snapshot), sealed = { ...snapshot, reportDigest: digest(report) };
@@ -98,6 +99,7 @@ export async function refreshScorecard(o, say) {
   const held = lock(state);
   if (!held.ok) return { code: 1, error: HELD(held.holder) + ". Try again when it ends." };
   try {
+    readHistory(state);
     const notes = [];
     let failed = false;
     if (config.answers) {

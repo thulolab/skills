@@ -1,13 +1,13 @@
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { doomedRuns, highest, latestRun as newestHere, loadRun, partsOf, removeRun, storedRuns } from "./runs.mjs";
-import { digest, InvalidData, readJsonOr, UsageError, writeJson } from "./util.mjs";
+import { doomedRuns, highest, latestRun as newestHere, loadRun, partsOf, removeRun, startFrom, storedRuns, tiedNewest } from "./runs.mjs";
+import { digest, InvalidData, readJson, UsageError, writeJson } from "./util.mjs";
 
 export { HELD, lock } from "./lock.mjs";
 export { listRuns, loadRun, newRunId, readRunFile, saveRun } from "./runs.mjs";
 
-const HISTORY = { version: 1, gate: [], answers: [], links: null, ledger: null, index: null, jobs: {}, done: {}, store: null };
+export const HISTORY = { version: 1, gate: [], answers: [], links: null, ledger: null, index: null, jobs: {}, done: {}, store: null };
 
 export const statePath = (site, env = process.env) => join(env.SCORECARD_HOME || join(env.XDG_STATE_HOME || join(homedir(), ".local/state"), "thulolab-scorecard"), site);
 export function stateFor(site, env = process.env) {
@@ -16,15 +16,40 @@ export function stateFor(site, env = process.env) {
   return path;
 }
 
-export const readHistory = (state) => ({ ...HISTORY, ...readJsonOr(join(state, "history.json"), {}) });
-export const writeHistory = (state, history) => writeJson(join(state, "history.json"), history);
+function heldIn(path) {
+  if (!existsSync(path)) return { found: "Absent", why: "is missing" };
+  let value;
+  try { value = readJson(path); } catch (error) { if (!(error instanceof InvalidData)) throw error; return { found: "Unreadable", why: error.message.replace(`${path} `, "") }; }
+  const { seal, ...held } = Object(value);
+  if (seal !== undefined && seal === digest(held)) return { found: "Sealed", held };
+  return { found: seal === undefined && !held.store && held.version === 1 ? "Older" : "Edited", held, why: "was edited by hand" };
+}
+
+export function findHistory(state) {
+  const path = join(state, "history.json"), list = storedRuns(state), { found, held, why } = heldIn(path);
+  const start = startFrom(found, { stored: list.length, placed: list.some((e) => e.sequence !== null), tied: tiedNewest(list).length > 1 });
+  const fault = {
+    Rebuild: `${path} ${why ?? "does not belong to the stored runs"}, so a run would forget the open work and the earlier builds. Bring it back from the ${list.length} stored runs with: scorecard.mjs rebuild --site <folder>`,
+    Migrate: `${path} was written by an older version of the skill. Look with: certify.mjs doctor --site <folder>, then bring it over with: certify.mjs migrate --site <folder>`,
+  }[start];
+  return { start, fault, history: { ...HISTORY, ...held } };
+}
+export function readHistory(state) {
+  const { fault, history } = findHistory(state);
+  if (fault) throw new InvalidData(fault);
+  return history;
+}
+export function writeHistory(state, history) {
+  const held = JSON.parse(JSON.stringify(history));
+  writeJson(join(state, "history.json"), { ...held, seal: digest(held) });
+}
 
 export function latestRun(state, read) {
   for (let want = null; ; ) {
     const list = storedRuns(state), found = list.length ? newestHere(state, read) : null, place = list.find((e) => e.run === found?.run)?.sequence ?? 0;
     const there = (store) => !store?.latest || found?.run === store.latest || place > store.top;
     if (want && !there(want)) throw new InvalidData(`the newest run ${want.latest} is not in ${join(state, "runs")}, so no run here is the latest. Put it back from a backup, or start a new run, which records it as missing`);
-    want = readJsonOr(join(state, "history.json"), {}).store;
+    want = readHistory(state).store;
     if (there(want)) return found ?? newestHere(state, read);
   }
 }

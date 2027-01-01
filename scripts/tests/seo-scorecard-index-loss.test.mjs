@@ -8,7 +8,7 @@ import { baseline, followed } from "../../skills/growth/thulolab-seo/scripts/sco
 import { renderDetail, renderReport } from "../../skills/growth/thulolab-seo/scripts/scorecard/render.mjs";
 import { analyzeSearch, inspectionList } from "../../skills/growth/thulolab-seo/scripts/scorecard/search.mjs";
 import { gateRows, gateSource, makeConfig, pageRows, searchRows, snapshot, source } from "./scorecard-fixture.mjs";
-import { A, B, HOME, site } from "./scorecard-site.mjs";
+import { A, B, HOME, setHistory, site } from "./scorecard-site.mjs";
 import { addDays, certifier } from "./seo-bundles.mjs";
 import { judge } from "./seo-scorecard-cases.mjs";
 
@@ -151,7 +151,7 @@ test("the command finds the lost page between two runs, and its certificate name
     const port = await new Promise((resolve) => { server.stdout.once("data", (data) => resolve(String(data).trim())); });
     Object.assign(s.env, { SCORECARD_GOOGLE_API: `http://127.0.0.1:${port}`, SEARCH_TOKEN: "planted" });
     s.set((c) => { c.search = { type: "web", country: null, device: null, lagDays: 3, credentials: { env: "SEARCH_TOKEN" }, imports: "seo/scorecard/search", inspect: 8 }; });
-    const weekPasses = () => { const path = join(s.state, "history.json"), history = JSON.parse(readFileSync(path, "utf8")); for (const seen of history.index) seen.day = addDays(seen.day, -7); writeFileSync(path, JSON.stringify(history)); };
+    const weekPasses = () => setHistory(s, (history) => { for (const seen of history.index) seen.day = addDays(seen.day, -7); });
     const first = s.go("run");
     assert.equal(first.status, 0, first.stderr);
     assert.match(first.stdout, /Google index\s+UNKNOWN\s+no earlier inspection/);

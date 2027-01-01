@@ -166,5 +166,19 @@
     "find": "SelectSeq(next[s], stays)",
     "replace": "next[s]",
     "caughtBy": "HistoryPointsAtStoredRuns"
+  },
+  {
+    "id": "a-missing-history-starts-empty",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "case Absent => if stored == 0 then Go else Rebuild",
+    "replace": "case Absent => Go",
+    "caughtBy": "RUN18_StoredRunsNeedTheirHistory"
+  },
+  {
+    "id": "an-edited-history-is-used",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "case Edited => Rebuild",
+    "replace": "case Edited => Settle",
+    "caughtBy": "RUN18_StoredRunsNeedTheirHistory"
   }
 ]

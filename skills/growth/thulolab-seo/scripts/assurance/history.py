@@ -74,7 +74,7 @@ def main():
     try:
         history = load_json(Path(args.history).read_bytes())
         folder = load_json(Path(args.folder).read_bytes(), list)
-        need(history.get("store"), "the history was written by an older version. Run the scorecard once")
+        need(history.get("store"), "the history was written by an older version. Run: certify.mjs migrate --site <folder>")
         need(history["store"]["site"] == args.site and history["store"]["latest"] == args.name, "the history belongs to another site or latest run")
         claim = board(history, folder)
     except (Malformed, *UNREADABLE) as error:

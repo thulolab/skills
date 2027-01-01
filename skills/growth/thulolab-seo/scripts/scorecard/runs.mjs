@@ -19,6 +19,12 @@ export const inCommitOrder = (list) => [...list].sort((a, b) => {
 export const highest = (list) => Math.max(0, ...list.map((e) => e.sequence ?? 0));
 export const nextPlace = (list, top = 0) => 1 + Math.max(top, highest(list));
 
+export const startFrom = (found, { stored, placed, tied }) => {
+  if (found === "Sealed" || (found === "Absent" && !stored)) return "Go";
+  if (found !== "Older" || placed) return "Rebuild";
+  return !stored || tied ? "Settle" : "Migrate";
+};
+
 export function doomedRuns(list, keep, needed) {
   if (keep === null || list.length <= keep) return [];
   const ordered = inCommitOrder(list), first = ordered[ordered.length - keep];
@@ -48,6 +54,8 @@ export function storedRuns(state) {
 export const listRuns = (state) => storedRuns(state).map((e) => e.run);
 
 export const readRunFile = (path) => readFileSync(path);
+
+export const tiedNewest = (list) => list.filter((e) => e === list.at(-1) || (e.sequence === null && list.at(-1).sequence === null && secondOf(e.run) === secondOf(list.at(-1).run)));
 
 function open(state, entry, read = readRunFile) {
   const bytes = read(join(state, "runs", entry.file));
@@ -80,8 +88,7 @@ export function loadRun(state, run) {
 function lastOf(state, list, read) {
   const last = list.at(-1);
   if (!last) throw new UsageError("no run is stored yet. Runs here: none");
-  const tied = last.sequence === null ? list.filter((e) => secondOf(e.run) === secondOf(last.run)) : [last];
-  const found = tied.map((e) => open(state, e, read)).sort((a, b) => byText(b.clock, a.clock));
+  const tied = tiedNewest(list), found = tied.map((e) => open(state, e, read)).sort((a, b) => byText(b.clock, a.clock));
   if (found.length > 1 && found[0].clock === found[1].clock) throw new InvalidData(`the order of the newest runs is unknown, because an older version stored them in the same second. Name one: ${tied.map((e) => e.run).join(", ")}`);
   return found[0];
 }

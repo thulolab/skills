@@ -23,6 +23,11 @@ export function site(pages = [HOME, A, B], more = {}) {
   return { ...made, go, set, env, state: join(made.repo, "state", id), draw: (p) => put(made.site, urlFile(p.url), page(p)) };
 }
 export const runsOf = (s) => readdirSync(join(s.state, "runs")).sort();
+export const setHistory = (s, fn) => {
+  const path = join(s.state, "history.json"), { seal: _seal, ...history } = JSON.parse(readFileSync(path, "utf8"));
+  fn(history);
+  writeFileSync(path, JSON.stringify({ ...history, seal: digest(history) }));
+};
 export const shape = (s) => readdirSync(s.state, { recursive: true }).sort().map((f) => { try { return [f, digest(readFileSync(join(s.state, f), "latin1"))]; } catch { return [f, "folder"]; } });
 export const rewrite = (s, fn, seal = true) => {
   const name = runsOf(s).filter((f) => f.endsWith(".json.gz")).at(-1), path = join(s.state, "runs", name), stored = JSON.parse(gunzipSync(readFileSync(path)));

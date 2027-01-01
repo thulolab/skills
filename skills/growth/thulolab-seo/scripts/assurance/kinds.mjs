@@ -148,7 +148,7 @@ export const KINDS = {
     lists: "runs",
     output: "history.json",
     future: "SEO-RUN-12",
-    fix: "Run the scorecard once. It lists the stored runs again and issues a new certificate.",
+    fix: "Run the scorecard once. It lists the stored runs again and issues a new certificate. If history.json was edited or is gone, run first: scorecard.mjs rebuild --site <folder>.",
     command: (dir, record) => [join(here, "history.py"), join(dir, "history.json"), join(dir, "runs.json"), "--as-of", record.asOf, "--site", record.site, "--name", record.run],
     covers: (history) => `Covers the stored runs up to ${history.store.latest}, what was removed, the earlier builds and audits the next run compares with, and when the weekly and monthly jobs last ended well.${history.store.missing.length ? ` Missing from runs/ without a record: ${history.store.missing.join(", ")}.` : ""}`,
     trusts: "that one process at a time writes the folder, and that the disk keeps what was written",
