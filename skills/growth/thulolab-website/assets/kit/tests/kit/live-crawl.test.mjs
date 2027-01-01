@@ -10,20 +10,21 @@ const words = "plain words for the reader ".repeat(30);
 const OPEN = "User-agent: *\nAllow: /\n";
 const DECLINED = ["Amazonbot", "Applebot-Extended", "Bytespider", "CCBot", "ClaudeBot", "Google-Extended", "GPTBot", "meta-externalagent"].map((name) => "User-agent: " + name + "\nDisallow: /\n").join("");
 
-async function site(t, { robots = OPEN, child = 200, head = "", header = {} } = {}) {
+async function site(t, { robots = OPEN, child = 200, head = "", header = {}, linked = {}, map, part } = {}) {
   const pages = ["/", "/a/", "/b/", "/c/"];
   const server = createServer((request, reply) => {
     const base = "http://" + request.headers.host, path = request.url;
-    const send = (status, body = "", more = {}) => reply.writeHead(status, { "content-type": "text/html", ...more }).end(body);
-    const list = (...paths) => "<urlset>" + paths.map((one) => "<url><loc>" + base + one + "</loc></url>").join("") + "</urlset>";
+    const send = (status, body = "", more = {}) => reply.writeHead(status, Object.entries({ "content-type": "text/html", ...more }).flatMap(([name, value]) => [value].flat().flatMap((one) => [name, one]))).end(body);
+    const list = (...paths) => "<urlset>" + paths.map((one) => "<url><loc>" + (path === "/two.xml" ? map ?? base : base) + one + "</loc></url>").join("") + "</urlset>";
     if (path === "/robots.txt") return send(200, robots + "Sitemap: " + base + "/sitemap.xml\n");
-    if (path === "/sitemap.xml") return send(200, "<sitemapindex><sitemap><loc>" + base + "/one.xml</loc></sitemap><sitemap><loc>" + base + "/two.xml</loc></sitemap></sitemapindex>");
+    if (path === "/sitemap.xml") return send(200, "<sitemapindex><sitemap><loc>" + base + "/one.xml</loc></sitemap><sitemap><loc>" + (part ?? base) + "/two.xml</loc></sitemap></sitemapindex>");
     if (path === "/one.xml") return send(200, list("/", "/a/"));
     if (path === "/two.xml") return send(child, child === 200 ? list("/b/", "/c/") : "");
+    if (linked[path]) return send(linked[path], "", linked[path] === 302 ? { location: "/" } : {});
     if (path === "/es") return send(301, "", { location: "/es/" });
     if (path === "/index.html") return send(301, "", { location: "/" });
     if (!pages.includes(path)) return send(404);
-    const links = pages.map((one) => '<a href="' + one + '">' + one + "</a>").join("");
+    const links = [...pages, ...Object.keys(linked)].map((one) => '<a href="' + one + '">' + one + "</a>").join("");
     send(200, '<html lang="en"><head><title>T</title><link href="' + base + path + '" rel="canonical">' + (path === "/c/" ? head : "") + "</head><body><h1>H</h1><p>" + words + "</p>" + links + "</body></html>", path === "/c/" ? header : {});
   });
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
@@ -62,6 +63,29 @@ test("a crawl stopped by its limit fails as a sample and accuses no unread page"
   assert.equal(answer.code, 1);
   assert.deepEqual(answer.found.fails.map(({ check }) => check), ["partial"]);
   assert.match(answer.out, /stopped at --limit 2 with 2 known addresses unread/);
+});
+
+test("a linked address that answers anything but 200 is named, and one that refused or was down counts as not read", async (t) => {
+  for (const [status, check, says] of [[401, "broken-link", "is 401"], [404, "broken-link", "is 404"], [418, "broken-link", "is 418"], [500, "broken-link", "is 500"], [302, "internal-redirect", "1 hop"], [403, "not-read", "refused this crawler with 403"], [429, "not-read", "refused this crawler with 429"], [502, "not-read", "was down with 502"], [503, "not-read", "was down with 503"], [504, "not-read", "was down with 504"]]) {
+    for (const path of ["/shop/", "/shop.pdf"]) {
+      const answer = await crawl(await site(t, { linked: { [path]: status } })), { fails } = answer.found;
+      assert.equal(answer.code, 1, path + " " + status);
+      assert.deepEqual(fails.map((one) => one.check), [check], JSON.stringify(fails));
+      assert.ok(fails[0].detail.includes(path) && fails[0].detail.includes(says), fails[0].detail);
+    }
+  }
+});
+
+test("a sitemap page that could not be read is named once as not read and not as closed", async (t) => {
+  const answer = await crawl(await site(t, { linked: { "/b/": 503 } }));
+  assert.equal(answer.code, 1);
+  assert.deepEqual(answer.found.fails.map(({ check }) => check), ["not-read"]);
+});
+
+test("the crawl reads a closed page in a tag or a header, whatever the word", async (t) => {
+  const closed = [{ head: '<meta name="robots" content="none">' }, { head: '<meta name="robots" content="NoIndex,follow">' }, { header: { "x-robots-tag": "none" } }, { header: { "x-robots-tag": "googlebot:noindex" } }, { header: { "x-robots-tag": ["noarchive", "noindex"] } }];
+  for (const page of closed) assert.match((await crawl(await site(t, page))).out, /in sitemap but not indexable: .*\/c\//, JSON.stringify(page));
+  for (const page of [{ head: '<meta name="robots" content="index, max-image-preview: none">' }, { header: { "x-robots-tag": ["noarchive", "max-image-preview:none"] } }]) assert.equal((await crawl(await site(t, page))).code, 0, JSON.stringify(page));
 });
 
 test("declined training crawlers pass only when the policy is given and carried out", async (t) => {

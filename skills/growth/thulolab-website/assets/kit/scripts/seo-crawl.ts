@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { pyCounts, pyJson, pyList, pyStr } from "./lib/py-format.ts";
+import { closes } from "./lib/html-reader.ts";
 import { split, urljoin, norm } from "./seo-crawl-urls.ts";
 import { Robots } from "./seo-crawl-robots.ts";
 import { CrawlPage, flat, jsonldProblems } from "./seo-crawl-page.ts";
@@ -12,6 +13,9 @@ import { CONFIG, HOST, OTHER_LANGS } from "../site/lib/site-config.ts";
 const MOBILE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1 ThuloLabSEOCrawl/1.0";
 const SKIP_EXT = [".pdf", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".ico", ".css", ".js", ".woff2", ".txt", ".xml", ".json", ".mp4", ".zip"];
 const md5 = (text: string) => createHash("md5").update(text).digest("hex");
+
+const REFUSED_US = [403, 429], DOWN = [0, 502, 503, 504];
+const notRead = (status: number): boolean => [...REFUSED_US, ...DOWN].includes(status);
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -127,7 +131,7 @@ async function main(argv: string[]): Promise<number> {
         words: vis ? vis.split(" ").length : 0, html_bytes: t.length, hreflang: p.hreflang, lang: p.lang,
       });
       rec.text_hash = md5(vis);
-      const noindex = p.robots.some((r) => r.toLowerCase().includes("noindex")) || rec.xrobots.toLowerCase().includes("noindex");
+      const noindex = [...p.robots, rec.xrobots].some(closes);
       rec.noindex = noindex;
       rec.problems = [];
       if (!noindex) {
@@ -169,7 +173,9 @@ async function main(argv: string[]): Promise<number> {
     for (const [u, rec] of pages) {
       for (const pr of rec.problems ?? []) fail(host, "page", u + ": " + pr);
       const from = [...(inbound.get(u) ?? [])].sort();
-      if ([404, 410, 500, 0].includes(rec.status) && from.length) fail(host, "broken-link", u + " is " + rec.status + ", linked from " + pyList(from.slice(0, 2)));
+      const linked = from.length ? ", linked from " + pyList(from.slice(0, 2)) : "";
+      if (notRead(rec.status)) fail(host, "not-read", u + (REFUSED_US.includes(rec.status) ? " refused this crawler with " + rec.status : rec.status ? " was down with " + rec.status : " gave no answer") + linked + ". It was not read, so this is not a whole crawl. Run it again later or at a lower --rate");
+      else if (rec.status !== 200 && !REDIRECTS.includes(rec.status) && linked) fail(host, "broken-link", u + " is " + rec.status + linked);
       if (REDIRECTS.includes(rec.status) && from.length) {
         const [hops, , last] = await chain(u);
         rec.internal_redirect_hops = hops.length;
@@ -181,10 +187,11 @@ async function main(argv: string[]): Promise<number> {
     const sm = new Set(locs.map(norm));
     for (const u of [...sm].filter((x) => !indexable.has(x) && !left.has(x)).sort()) {
       const r = pages.get(u) ?? {};
+      if (notRead(r.status)) continue;
       fail(host, "sitemap", "in sitemap but not indexable: " + u + " (status " + pyStr(r.status) + ", noindex " + pyStr(r.noindex) + ", canonical " + pyStr(r.canon_other) + ")");
     }
     if (!unread.length) for (const u of [...indexable].filter((x) => !sm.has(x)).sort()) fail(host, "sitemap", "indexable but missing from sitemap: " + u);
-    if (!left.size) for (const u of [...indexable].sort()) {
+    if (!left.size && ![...pages.values()].some((r) => notRead(r.status))) for (const u of [...indexable].sort()) {
       const others = [...(inbound.get(u) ?? [])].filter((x) => x !== u);
       if (!others.length && u !== base + "/") fail(host, "orphan", "no internal link to " + u);
     }

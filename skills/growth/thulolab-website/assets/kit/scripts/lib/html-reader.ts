@@ -115,8 +115,9 @@ export function* tokens(html: string): Generator<Token> {
 
 const MAY_HIDE = /<meta\b[^>]*\b(?:noindex|none)\b/i;
 
-export const hides = (name: string, content: string): boolean =>
-  /^(?:robots|googlebot)$/i.test(name.trim()) && content.split(/[\s,]+/).some((word) => /^(?:noindex|none)$/i.test(word));
+export const closes = (rules: string): boolean => /(?:^|[\s,:])(?:noindex|none)(?=$|[\s,])/i.test(rules.replace(/max-image-preview\s*:\s*\w+/gi, ""));
+
+export const hides = (name: string, content: string): boolean => /^(?:robots|googlebot)$/i.test(name.trim()) && closes(content);
 
 export function hiddenFromSearch(html: string): boolean {
   if (!MAY_HIDE.test(html)) return false;

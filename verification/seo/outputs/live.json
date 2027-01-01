@@ -23,7 +23,8 @@
       "consumers": ["site owner", "skills/growth/thulolab-seo/LIVE.md"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "an unread sitemap or a page limit is named and fails", "class": "TESTED"},
+        {"promise": "an unread sitemap, a page limit or an address that refused the crawler or was down is named and fails", "class": "TESTED"},
+        {"promise": "every linked address ends in 200, and a closed page in the sitemap fails", "class": "TESTED"},
         {"promise": "what each page answered", "class": "EVIDENCED"}
       ],
       "trusted": ["the host"],
