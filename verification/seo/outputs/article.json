@@ -7,7 +7,7 @@
       "consumers": ["skills/growth/thulolab-seo/scripts/check-article.mjs"],
       "owner": "thulolab-article",
       "properties": [
-        {"promise": "query and country match the saved search page, at most 31 days old, with three ranking sites", "class": "CERTIFIED"},
+        {"promise": "query and country match the saved search page, at most 31 days old, which shows the three ranking sites or more of the record", "class": "CERTIFIED"},
         {"promise": "the trend export and the experiment agree with the plan", "class": "TESTED"}
       ],
       "trusted": ["the saved search page", "the Google Trends export"],
@@ -36,7 +36,8 @@
       "owner": "thulolab-article",
       "properties": [
         {"promise": "each recorded quotation stands in the article and in its saved passage, in order", "class": "CERTIFIED"},
-        {"promise": "a quotation without a record, a changed meaning or copied wording fails", "class": "TESTED"},
+        {"promise": "a quotation of four words or more without a record fails", "class": "CERTIFIED"},
+        {"promise": "a changed meaning or copied wording fails", "class": "TESTED"},
         {"promise": "the passage stands in the source", "class": "EVIDENCED"}
       ],
       "trusted": ["the saved passage"],

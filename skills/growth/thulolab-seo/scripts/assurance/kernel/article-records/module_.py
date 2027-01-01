@@ -5,6 +5,7 @@ from itertools import count
 import module_ as module_
 import _dafny as _dafny
 import System_ as System_
+import ArticlePlaces as ArticlePlaces
 import ArticleTypes as ArticleTypes
 import ArticleRounds as ArticleRounds
 import ArticlePolicy as ArticlePolicy

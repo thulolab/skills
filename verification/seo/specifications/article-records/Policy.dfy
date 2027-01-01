@@ -1,7 +1,9 @@
+include "Places.dfy"
 include "Types.dfy"
 include "Rounds.dfy"
 
 module ArticlePolicy {
+  import opened ArticlePlaces
   import opened ArticleTypes
   import opened ArticleRounds
 
@@ -41,12 +43,15 @@ module ArticlePolicy {
   {
     && |q.claims| >= 5
     && Shown(q, q.answer) && q.answer.at <= q.start + 700 && Shown(q, q.moment)
-    && (forall i :: 0 <= i < |q.claims| ==> Stands(q.claims[i].quote, q.whole) && q.claims[i].confirmed && q.claims[i].sourced)
+    && (forall i :: 0 <= i < |q.claims| ==> Told(q.claims[i].quote, q.whole) && q.claims[i].confirmed && q.claims[i].sourced)
     && (forall i, j :: 0 <= i < j < |q.claims| ==> q.claims[i].quote.words != q.claims[j].quote.words)
   }
 
+  predicate Kept(list: seq<Quotation>, words: string) { exists i :: 0 <= i < |list| && list[i].place.words == words }
+
   predicate QuotationsStand(q: Record)
   {
+    && (forall s :: 0 <= s < |q.spoken| ==> Kept(q.quotations, q.spoken[s]))
     && (forall i, j :: 0 <= i < j < |q.quotations| ==> q.quotations[i].id != q.quotations[j].id)
     && (forall i :: 0 <= i < |q.quotations| ==>
       var one := q.quotations[i];
@@ -59,7 +64,21 @@ module ArticlePolicy {
   {
     && q.search.asked == q.search.saved && q.search.land == q.search.savedLand
     && |(set i | 0 <= i < |q.search.hosts| :: q.search.hosts[i])| >= 3
+    && (forall i :: 0 <= i < |q.search.hosts| ==> q.search.hosts[i] in q.search.shown)
     && q.today - 31 <= q.search.day <= q.today + 1
+  }
+
+  predicate HuntedBy(panel: seq<Reading>, who: Name, text: Name) { exists a :: 0 <= a < |panel| && panel[a].role == Facts && panel[a].who == who && panel[a].text == text }
+
+  predicate HuntWon(q: Record)
+  {
+    var h := q.hunt;
+    && (exists i :: 0 <= i < |h.planted| && h.planted[i].kind == Context) && (exists i :: 0 <= i < |h.planted| && h.planted[i].kind == Overstatement)
+    && Plants(q.body, h.planted) && h.copy == Copy(q.body, h.planted)
+    && q.rounds != [] && HuntedBy(q.rounds[|q.rounds| - 1].panel, h.who, h.text)
+    && |h.hits| == |h.planted|
+    && (forall i, j :: 0 <= i < j < |h.hits| ==> h.hits[i].finding != h.hits[j].finding)
+    && (forall i :: 0 <= i < |h.hits| ==> 0 <= h.hits[i].finding < |h.found| && Stands(h.found[h.hits[i].finding], h.copy) && h.hits[i].place.words == h.planted[i].wrong && Stands(h.hits[i].place, h.found[h.hits[i].finding].words))
   }
 
   function Visitors(panel: seq<Reading>): seq<Mark> { if panel == [] then [] else (if panel[0].role == Visitor then [Mark(panel[0].who, panel[0].mark)] else []) + Visitors(panel[1..]) }
@@ -73,7 +92,7 @@ module ArticlePolicy {
     Verdict(q.url, q.text, |q.rounds|, q.edit.who, Score(q.edit.ratings, Weights), Visitors(final), [q.asker] + People(final), |q.quotations|)
   }
 
-  datatype Rule = OwnSite | Rounds | Readers | Findings | Text | Questions | Editing | Claims | Quotations | Searched | VerdictKept
+  datatype Rule = OwnSite | Rounds | Readers | Findings | Text | Questions | Editing | Claims | Quotations | Searched | Hunted | VerdictKept
 
   ghost predicate Holds(rule: Rule, q: Record, v: Verdict)
   {
@@ -88,6 +107,7 @@ module ArticlePolicy {
     case Claims => ClaimsStand(q)
     case Quotations => QuotationsStand(q)
     case Searched => SearchKept(q)
+    case Hunted => HuntWon(q)
     case VerdictKept => q.rounds != [] ==> v == Written(q)
   }
 

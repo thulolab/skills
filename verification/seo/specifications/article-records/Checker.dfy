@@ -21,10 +21,11 @@ module ArticleChecker {
     if !ClaimsStand(q) { assert !Holds(Claims, q, v); return Rejected(Claims); }
     if !QuotationsStand(q) { assert !Holds(Quotations, q, v); return Rejected(Quotations); }
     if !SearchKept(q) { assert !Holds(Searched, q, v); return Rejected(Searched); }
+    if !HuntWon(q) { assert !Holds(Hunted, q, v); return Rejected(Hunted); }
     if v != Written(q) { assert !Holds(VerdictKept, q, v); return Rejected(VerdictKept); }
     forall rule: Rule ensures Holds(rule, q, v) {
       match rule
-      case OwnSite => case Rounds => case Readers => case Findings => case Text => case Questions => case Editing => case Claims => case Quotations => case Searched => case VerdictKept =>
+      case OwnSite => case Rounds => case Readers => case Findings => case Text => case Questions => case Editing => case Claims => case Quotations => case Searched => case Hunted => case VerdictKept =>
     }
     return Accepted;
   }

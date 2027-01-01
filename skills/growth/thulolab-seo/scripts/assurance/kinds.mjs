@@ -218,6 +218,6 @@ export const KINDS = {
     command: (dir, record) => [join(here, "articles.py"), dir, "--as-of", record.asOf, "--site", record.site],
     covers: (verdict) => `Covers ${verdict.url}, text ${verdict.text}, after ${verdict.rounds} rounds. JUDGED by ${verdict.readBy.length} people in the last one: editor ${verdict.editor.score} of 100, visitors ${verdict.visitors.map(({ mark }) => mark).join(" and ")}. ${verdict.quotations} quotations matched to their passages.`,
     trusts: "that the readers are different people who read this text with a fresh mind, that each passage was copied from its source, and that the search page was seen as written",
-    unclaimed: "that the claims are true, that the article helps its reader, that the built page shows this text, or that it may be published. The owner decides that",
+    unclaimed: "that the claims are true, that the rules on links, style, evidence and the rest of the saved search hold, which only finish.mjs checks, that the article helps its reader, that the built page shows this text, or that it may be published. The owner decides that",
   },
 };

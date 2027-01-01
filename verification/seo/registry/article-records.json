@@ -3,11 +3,12 @@
   "owner": "seo",
   "specification": {
     "id": "SEO-ART",
-    "version": 2
+    "version": 3
   },
   "checkerVersion": "1.0.0",
   "policy": "specifications/article-records/Policy.dfy",
   "support": [
+    "specifications/article-records/Places.dfy",
     "specifications/article-records/Types.dfy",
     "specifications/article-records/Rounds.dfy"
   ],
@@ -17,6 +18,7 @@
   ],
   "kernel": {
     "modules": [
+      "ArticlePlaces.py",
       "ArticleTypes.py",
       "ArticleRounds.py",
       "ArticlePolicy.py",
@@ -115,7 +117,7 @@
     },
     {
       "id": "SEO-ART-008",
-      "promise": "At least five different claims were confirmed in an opened source and stand in the text word for word, and the answer stands within 700 characters of the article's first line",
+      "promise": "At least five different claims were confirmed in an opened source and stand in the text word for word, each with 12 characters or more or as a whole sentence, and the answer stands within 700 characters of the article's first line",
       "lemmas": [
         "ART08_EveryClaimStandsInTheText",
         "ART08_TheAnswerStandsEarlyInTheArticle"
@@ -124,18 +126,20 @@
     },
     {
       "id": "SEO-ART-009",
-      "promise": "Each recorded quotation stands in the article and in its passage, in order, with a dated source",
+      "promise": "Every quotation of four words or more in the article has a record, and each recorded one stands in the article and in its passage, in order, with a dated source",
       "lemmas": [
         "ART09_AQuotationKeepsTheWordsInOrder",
-        "ART09_EveryQuotationHasADatedSource"
+        "ART09_EveryQuotationHasADatedSource",
+        "ART09_NoQuotationIsWithoutARecord"
       ],
       "mutation": "quotation-not-in-the-article"
     },
     {
       "id": "SEO-ART-010",
-      "promise": "The search page is for this query and country, at most 31 days old, with three ranking sites",
+      "promise": "The search page is for this query and country, at most 31 days old, and shows the three ranking sites or more that the record names",
       "lemmas": [
-        "ART10_TheSearchIsThisOneAndRecent"
+        "ART10_TheSearchIsThisOneAndRecent",
+        "ART10_EachRankingSiteIsOnTheSavedPage"
       ],
       "mutation": "search-for-another-query"
     },
@@ -154,6 +158,17 @@
         "ART12_AnHonestVerdictIsAccepted"
       ],
       "mutation": "long-review-refused"
+    },
+    {
+      "id": "SEO-ART-013",
+      "promise": "The fact reader of the last panel found every error planted in a copy of this text, one wrong context and one overstatement at least",
+      "lemmas": [
+        "ART13_TheLastFactReaderFoundEachPlantedError",
+        "ART13_TheCopyIsThisTextWithBothKindsOfError",
+        "ART13_ItIsTheReaderOfTheLastPanel",
+        "ART13_OneFindingCountsForOneError"
+      ],
+      "mutation": "planted-error-missed"
     }
   ],
   "syncCommit": "3dc8227"

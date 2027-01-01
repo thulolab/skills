@@ -212,7 +212,7 @@
   {
     "id": "claim-not-in-the-text",
     "file": "specifications/article-records/Policy.dfy",
-    "find": "Stands(q.claims[i].quote, q.whole) && ",
+    "find": "Told(q.claims[i].quote, q.whole) && ",
     "replace": "",
     "caughtBy": "ART08_EveryClaimStandsInTheText"
   },
@@ -341,5 +341,68 @@
     "find": " && Shown(q, q.moment)",
     "replace": "",
     "caughtBy": "ART08_TheAnswerStandsEarlyInTheArticle"
+  },
+  {
+    "id": "claim-of-one-letter",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "Told(q.claims[i].quote, q.whole)",
+    "replace": "Stands(q.claims[i].quote, q.whole)",
+    "caughtBy": "ART08_EveryClaimStandsInTheText"
+  },
+  {
+    "id": "quotation-without-a-record",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "Kept(q.quotations, q.spoken[s]))",
+    "replace": "true)",
+    "caughtBy": "ART09_NoQuotationIsWithoutARecord"
+  },
+  {
+    "id": "ranking-site-nobody-saw",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "q.search.hosts[i] in q.search.shown",
+    "replace": "true",
+    "caughtBy": "ART10_EachRankingSiteIsOnTheSavedPage"
+  },
+  {
+    "id": "planted-error-missed",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "h.hits[i].place.words == h.planted[i].wrong",
+    "replace": "true",
+    "caughtBy": "ART13_TheLastFactReaderFoundEachPlantedError"
+  },
+  {
+    "id": "no-overstatement-planted",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": " && (exists i :: 0 <= i < |h.planted| && h.planted[i].kind == Overstatement)",
+    "replace": "",
+    "caughtBy": "ART13_TheCopyIsThisTextWithBothKindsOfError"
+  },
+  {
+    "id": "copy-of-another-text",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "h.copy == Copy(q.body, h.planted)",
+    "replace": "true",
+    "caughtBy": "ART13_TheCopyIsThisTextWithBothKindsOfError"
+  },
+  {
+    "id": "fact-reader-of-an-earlier-round",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "HuntedBy(q.rounds[|q.rounds| - 1].panel, h.who, h.text)",
+    "replace": "true",
+    "caughtBy": "ART13_ItIsTheReaderOfTheLastPanel"
+  },
+  {
+    "id": "one-finding-for-two-errors",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "h.hits[i].finding != h.hits[j].finding",
+    "replace": "true",
+    "caughtBy": "ART13_OneFindingCountsForOneError"
+  },
+  {
+    "id": "checker-skips-the-fact-reader",
+    "file": "specifications/article-records/Checker.dfy",
+    "find": "if !HuntWon(q) {",
+    "replace": "if false {",
+    "caughtBy": "Check"
   }
 ]

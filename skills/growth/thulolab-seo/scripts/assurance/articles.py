@@ -10,9 +10,10 @@ sys.path[:0] = [str(here), str(here / "kernel/article-records")]
 from article_text import digest, heads, split
 from reading import UNREADABLE, Malformed, Names, answer, filled, flat, fraction, items, listed, need, ordinal, person, read_any, read_json, sealed, with_keys
 import ArticleChecker as checker
+import ArticlePlaces as places
 import ArticleTypes as types
 
-PROPERTY = {"Text": 1, "VerdictKept": 1, "Rounds": 2, "Readers": 3, "Findings": 4, "Questions": 6, "Editing": 7, "Claims": 8, "Quotations": 9, "Searched": 10, "OwnSite": 11}
+PROPERTY = {"Text": 1, "VerdictKept": 1, "Rounds": 2, "Readers": 3, "Findings": 4, "Questions": 6, "Editing": 7, "Claims": 8, "Quotations": 9, "Searched": 10, "OwnSite": 11, "Hunted": 13}
 WHY = {
     "Text": "The last saved round is not the article as it stands now.",
     "VerdictKept": "verdict.json does not say what the last panel said about this text.",
@@ -21,12 +22,14 @@ WHY = {
     "Findings": "A finding was not retested by the next panel, a failed draft did not change, or a finding is still open.",
     "Questions": "The final editor changed, dropped or could not answer one of the frozen critical questions.",
     "Editing": "The final editor did not clear the text, rated a part below 3, or gave fewer than 90 of 100.",
-    "Claims": "A claim is not in the text word for word, the answer does not stand in the first 700 characters after the front matter, the moment is not in the article, or fewer than five claims were checked against an opened source.",
-    "Quotations": "A quotation in quotes.json is not in the article, or not in its passage in this order, or lacks its source and day.",
-    "Searched": "The search page is for another query or country, is older than 31 days, or names fewer than three ranking sites.",
+    "Claims": "A claim is not in the text word for word, or is shorter than 12 characters and no whole sentence. Or the answer does not stand in the first 700 characters after the front matter, the moment is not in the article, or fewer than five claims were checked against an opened source.",
+    "Quotations": "The article quotes four words or more that quotes.json does not hold, or a quotation there is not in the article, or not in its passage in this order, or lacks its source and day.",
+    "Searched": "The search page is for another query or country, is older than 31 days, or the record names fewer than three ranking sites that stand in the ranking of search-page.json.",
     "OwnSite": "The page is not on the site this certificate is for.",
+    "Hunted": "The fact reader of the last panel did not find every planted error in the false copy of this text, or record.json does not plant one wrong context and one overstatement. Have a fresh fact reader read a new copy.",
 }
 ROLES = {"editor": types.Role_Editor, "facts": types.Role_Facts, "person": types.Role_Person, "listener": types.Role_Listener, "visitor": types.Role_Visitor}
+KINDS = {"context": places.Kind_Context, "overstatement": places.Kind_Overstatement}
 RATINGS = ("promise", "coverage", "evidence", "explanation", "payoff", "limits", "contribution", "economy")
 READY = "ready for the owner"
 
@@ -48,6 +51,29 @@ def tail(text):
     return re.sub(r"[.,]$", "", re.sub(r'^"|"$', "", text))
 
 
+def spans(raw, block):
+    if not re.match(r"\s*>", raw):
+        return re.findall(r'"([^"]+)"', block)
+    parts = re.split(r"\n\s*>[ \t]*\n", raw)
+    last = typed(unmarked(parts[-1]))
+    if len(parts) > 1 and len(last) <= 80 and not re.search(r"[.!?][\"')]*$", last):
+        return [block[:len(block) - len(last) - 1]]
+    dashed = re.search(r"\s-\s?[^-]{2,80}$", block)
+    return [block[:dashed.start()] if dashed else block]
+
+
+def quoted(article):
+    bare_front = re.sub(r"\A---\n[\s\S]*?\n---\n", lambda front: re.sub(r'^(\w+:\s*)"(.*)"\s*$', r"\1\2", front.group(0), flags=re.M) + "\n", article)
+    found = [span for raw in re.split(r"\n\s*\n", bare_front) for span in spans(raw, typed(unmarked(raw)))]
+    return [tail(span) for span in found if len(re.findall(r"[^\W_]+(?:'[^\W\d_]+)?", span)) >= 4]
+
+
+def claimed(words, text):
+    words, body = words.strip() if isinstance(words, str) else "", sealed(text)
+    found = (passage(words, text, one.start()) for one in re.finditer(re.escape(words), text)) if words else ()
+    return next((place for place in found if places.default__.Told(place, body)), passage(words, text))
+
+
 def in_order(name):
     return [(0, int(part), "") if part.isdigit() else (1, 0, part) for part in re.split(r"([0-9]+)", name)]
 
@@ -66,7 +92,7 @@ def host_of(address):
 
 def passage(words, text, start=0):
     words = words if isinstance(words, str) else ""
-    return types.Passage_Passage(sealed(words), text.find(words, start))
+    return places.Passage_Passage(sealed(words), text.find(words, start))
 
 
 def long(value):
@@ -138,17 +164,33 @@ class Reader:
         parts = [tail(quote)] if tail(quote) in printed else [part for part in re.split(r"\s*\[\.\.\.\]\s*|\s*\.\.\.\s*|\s*\[[^\]]*\]\s*", tail(quote)) if part]
         for part in parts:
             at = printed.find(part, end)
-            pieces.append(types.Passage_Passage(sealed(part), at))
+            pieces.append(places.Passage_Passage(sealed(part), at))
             end = at + len(part) if at >= 0 else end
         sourced = bool(host_of(source.get("url")) and typed(one.get("attribution") or ""))
         return types.Quotation_Quotation(self.name(("quotation", one.get("id"))), passage(tail(quote), plain), listed(pieces), sealed(printed), sourced, ordinal(source.get("read")))
+
+    def hunt(self, record, reading, raw):
+        copy, planted, lies, found = raw, [], [], [one.get("quote") or "" for one in items(reading.get("wrong") or [], "the fact reader's wrong")]
+        for one in items(record.get("planted") or [], "planted"):
+            place, lie = passage(one.get("real"), copy), filled(one.get("false"), "a planted error")
+            planted.append(places.Planted_Planted(KINDS.get(one.get("kind"), places.Kind_Unnamed)(), place, sealed(lie)))
+            lies.append(lie)
+            if place.at >= 0:
+                copy = copy[:place.at] + lie + copy[place.at + len(place.words):]
+        hits, left = [], [n for n, quote in enumerate(found) if quote in copy]
+        for lie in lies:
+            hit = next((n for n in left if lie in found[n]), -1)
+            left = [n for n in left if n != hit]
+            hits.append(places.Hit_Hit(hit, passage(lie, found[hit] if hit >= 0 else "")))
+        return places.Hunt_Hunt(self.person(reading["by"]) if reading.get("by") else -1, self.name(("text", digest(copy))), sealed(copy), listed(planted), listed([passage(quote, copy) for quote in found]), listed(hits))
 
     def search(self, record):
         saved, plan = read_any(self.bundle / "search-page.json"), record.get("search")
         need(isinstance(saved, dict) and isinstance(plan, dict), "the record needs search, and search-page.json its research")
         hosts = [host_of(one.get("site")) for one in items(plan.get("ranking"), "search.ranking") if str(one.get("title") or "").strip()]
+        shown = [host_of(one.get("url")) for one in items(saved.get("ranking") or [], "the ranking in search-page.json") if str(one.get("title") or "").strip()]
         term = lambda place, key: self.name((key, filled(place.get(key), f"search {key}").strip().lower()))
-        return plan, types.Search_Search(term(plan, "query"), term(saved, "query"), term(plan, "country"), term(saved, "country"), listed([self.name(("host", host)) for host in hosts if host]), ordinal(saved.get("on")))
+        return plan, types.Search_Search(term(plan, "query"), term(saved, "query"), term(plan, "country"), term(saved, "country"), *(listed([self.name(("host", host)) for host in some if host]) for some in (hosts, shown)), ordinal(saved.get("on")))
 
     def verdict(self, found):
         with_keys(found["editor"], ("by", "score"), "editor")
@@ -167,17 +209,18 @@ class Reader:
         made = [self.round(number, one, readings) for number, one in enumerate(rounds, 1)]
         editors = [file for file in rounds[-1]["panel"] if file.startswith("editor-")]
         need(editors, "the last round needs its editor")
+        hunter = next((file for file in rounds[-1]["panel"] if file.startswith("facts-")), None)
         plan, search = self.search(record)
         url = plan.get("experiment", {}).get("url")
         whole, plain = "\n".join([*heads(front), body]), typed(unmarked(body))
-        claims = [types.Claim_Claim(passage(one.get("quote"), whole), one.get("verdict") == "confirmed", all(long(one.get(key)) for key in ("opened", "says", "against"))) for one in items(record.get("claims"), "claims")]
+        claims = [types.Claim_Claim(claimed(one.get("quote"), whole), one.get("verdict") == "confirmed", all(long(one.get(key)) for key in ("opened", "says", "against"))) for one in items(record.get("claims"), "claims")]
         path = self.bundle / "quotes.json"
         quotes = items(read_any(path).get("quotes"), "quotes") if path.is_file() else []
         judged = [file for file in readings if file.split("-")[0] in ROLES]
         request = types.Record_Record(
             self.today, self.name(("host", bare(self.site))), self.name(("host", host_of(url))), self.name(("url", url)), self.name(("text", digest(raw))), sealed(raw), start, sealed(whole), sealed(plain), self.person(record.get("writer")), self.person(brief.get("by")),
             listed([types.Question_Question(self.ask(one.get("question")), one.get("critical") is True) for one in items(brief.get("questions"), "questions")]), listed([self.name(("file", file)) for file in judged]), listed(made), self.edit(readings[editors[0]], raw, start),
-            passage(record.get("answer"), raw, start), passage(record.get("moment"), raw, start), listed(claims), listed([self.quotation(one, plain) for one in quotes]), search,
+            passage(record.get("answer"), raw, start), passage(record.get("moment"), raw, start), listed(claims), listed(map(sealed, quoted(raw))), listed([self.quotation(one, plain) for one in quotes]), search, self.hunt(record, readings.get(hunter, {}), raw),
         )
         return request, self.verdict(found)
 

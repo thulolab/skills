@@ -9,15 +9,15 @@
   "policyDigest": "614b67638faeb2360a78bec750a9a407dd5f5acbe76614ace14f53e431dd6801",
   "checker": {
     "version": "1.0.0",
-    "digest": "d240462cd6eb7ba87df621014324e811384d0020f407dc6f62748e0ac8fa3e41",
+    "digest": "4f822aad743f8b62f7bbff9c8aaa76792220c626f27f8ac84a42c5f5c03a4644",
     "files": {
-      "assurance/bundles.mjs": "7f832dc575542724c440e370b8bf3b4324b68241be3001393856efecb4411145",
+      "assurance/bundles.mjs": "842720b80ed5735c70aadafded899c37c03da751db383c3624a097ccaa087289",
       "assurance/kernel/quotes/QuoteChecker.py": "a0b65c236e2fa47d0bb1a10c660dc9f71ec5ef178197ab5d970d18bc29862736",
       "assurance/kernel/quotes/QuotePolicy.py": "92f4ef1643aa4d59ffa0a2c3ea1810d5d7ee57f3aa0f169e7d3e49a5c7d9b5d1",
       "assurance/kernel/quotes/module_.py": "ae27f06ddfb4866ea60613e4d9dd9c202dddeaa2797feda56f8f7d8e8e7a8516",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "a298476b7f5dbb842fe6dd5bc6986d6439b14314f2f6dd60f911aa1d00dc16cf",
+      "assurance/kinds.mjs": "65ac1bbbd06ebada4bcd50fbf03b948e5e0059f7b3782d098dbf5a45af8ce217",
       "assurance/phrases.py": "3dd961a71bf9534e3246208d5f503dec13cde6607a18fb92085c3366f5029029",
       "assurance/quotes.py": "ba15a78823bf877ab01aa599c53a18c23c20e6348c4252a1962932384267fe5b",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",

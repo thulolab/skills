@@ -1,12 +1,9 @@
+include "Places.dfy"
 include "Types.dfy"
 
 module ArticleRounds {
+  import opened ArticlePlaces
   import opened ArticleTypes
-
-  predicate Stands(p: Passage, text: string)
-  {
-    p.words != "" && 0 <= p.at && p.at + |p.words| <= |text| && text[p.at..p.at + |p.words|] == p.words
-  }
 
   function Roles(panel: seq<Reading>, role: Role): int { if panel == [] then 0 else (if panel[0].role == role then 1 else 0) + Roles(panel[1..], role) }
 

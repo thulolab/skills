@@ -1,6 +1,7 @@
 include "../../specifications/article-records/Policy.dfy"
 
 module ArticleProperties {
+  import opened ArticlePlaces
   import opened ArticleTypes
   import opened ArticleRounds
   import opened ArticlePolicy
@@ -131,6 +132,7 @@ module ArticleProperties {
     requires Acceptable(q, v) && 0 <= i < |q.claims|
     ensures |q.claims| >= 5 && q.claims[i].confirmed && q.claims[i].sourced
     ensures exists a, b :: 0 <= a < b <= |q.whole| && q.whole[a..b] == q.claims[i].quote.words
+    ensures |q.claims[i].quote.words| >= 12 || Alone(q.claims[i].quote, q.whole)
     ensures forall j :: 0 <= j < |q.claims| && j != i ==> q.claims[j].quote.words != q.claims[i].quote.words
   {
     assert Holds(Claims, q, v);
@@ -152,6 +154,14 @@ module ArticleProperties {
     ensures q.quotations[i].pieces[k].at < q.quotations[i].pieces[k + 1].at
   {
     assert Holds(Quotations, q, v);
+  }
+
+  lemma ART09_NoQuotationIsWithoutARecord(q: Record, v: Verdict, s: int)
+    requires Acceptable(q, v) && 0 <= s < |q.spoken|
+    ensures exists i :: 0 <= i < |q.quotations| && q.quotations[i].place.words == q.spoken[s]
+  {
+    assert Holds(Quotations, q, v);
+    assert Kept(q.quotations, q.spoken[s]);
   }
 
   lemma ART09_EveryQuotationHasADatedSource(q: Record, v: Verdict, i: int)
@@ -178,6 +188,47 @@ module ArticleProperties {
     assert a in q.search.hosts && b in q.search.hosts && c in q.search.hosts;
   }
 
+  lemma ART10_EachRankingSiteIsOnTheSavedPage(q: Record, v: Verdict, i: int)
+    requires Acceptable(q, v) && 0 <= i < |q.search.hosts|
+    ensures q.search.hosts[i] in q.search.shown
+  {
+    assert Holds(Searched, q, v);
+  }
+
+  lemma ART13_TheLastFactReaderFoundEachPlantedError(q: Record, v: Verdict, i: int)
+    requires Acceptable(q, v) && 0 <= i < |q.hunt.planted|
+    ensures exists f, a, b :: 0 <= f < |q.hunt.found| && 0 <= a < b <= |q.hunt.found[f].words| && q.hunt.found[f].words[a..b] == q.hunt.planted[i].wrong && Stands(q.hunt.found[f], q.hunt.copy)
+    ensures q.hunt.planted[i].wrong != ""
+  {
+    assert Holds(Hunted, q, v);
+    var h := q.hunt.hits[i];
+    assert Stands(h.place, q.hunt.found[h.finding].words);
+    assert q.hunt.found[h.finding].words[h.place.at..h.place.at + |h.place.words|] == q.hunt.planted[i].wrong;
+  }
+
+  lemma ART13_TheCopyIsThisTextWithBothKindsOfError(q: Record, v: Verdict)
+    requires Acceptable(q, v)
+    ensures (exists i :: 0 <= i < |q.hunt.planted| && q.hunt.planted[i].kind == Context) && (exists i :: 0 <= i < |q.hunt.planted| && q.hunt.planted[i].kind == Overstatement)
+    ensures Plants(q.body, q.hunt.planted) && q.hunt.copy == Copy(q.body, q.hunt.planted)
+  {
+    assert Holds(Hunted, q, v);
+  }
+
+  lemma ART13_ItIsTheReaderOfTheLastPanel(q: Record, v: Verdict)
+    requires Acceptable(q, v)
+    ensures q.rounds != [] && exists a :: 0 <= a < |Final(q).panel| && Final(q).panel[a].role == Facts && Final(q).panel[a].who == q.hunt.who && Final(q).panel[a].text == q.hunt.text
+  {
+    assert Holds(Hunted, q, v);
+    assert HuntedBy(Final(q).panel, q.hunt.who, q.hunt.text);
+  }
+
+  lemma ART13_OneFindingCountsForOneError(q: Record, v: Verdict, i: int, j: int)
+    requires Acceptable(q, v) && 0 <= i < j < |q.hunt.planted|
+    ensures |q.hunt.hits| == |q.hunt.planted| && q.hunt.hits[i].finding != q.hunt.hits[j].finding
+  {
+    assert Holds(Hunted, q, v);
+  }
+
   lemma ART11_ThePageIsOnThisSite(q: Record, v: Verdict)
     requires Acceptable(q, v)
     ensures q.site == q.host && v.url == q.url
@@ -186,12 +237,12 @@ module ArticleProperties {
   }
 
   lemma ART12_AnHonestVerdictIsAccepted(q: Record)
-    requires q.site == q.host && RoundsWhole(q) && ReadersApart(q) && FindingsClosed(q) && TextBound(q) && QuestionsAnswered(q) && EditorClears(q) && ClaimsStand(q) && QuotationsStand(q) && SearchKept(q)
+    requires q.site == q.host && RoundsWhole(q) && ReadersApart(q) && FindingsClosed(q) && TextBound(q) && QuestionsAnswered(q) && EditorClears(q) && ClaimsStand(q) && QuotationsStand(q) && SearchKept(q) && HuntWon(q)
     ensures Acceptable(q, Written(q))
   {
     forall rule: Rule ensures Holds(rule, q, Written(q)) {
       match rule
-      case OwnSite => case Rounds => case Readers => case Findings => case Text => case Questions => case Editing => case Claims => case Quotations => case Searched => case VerdictKept =>
+      case OwnSite => case Rounds => case Readers => case Findings => case Text => case Questions => case Editing => case Claims => case Quotations => case Searched => case Hunted => case VerdictKept =>
     }
   }
 }

@@ -5,13 +5,11 @@ from itertools import count
 import module_ as module_
 import _dafny as _dafny
 import System_ as System_
+import ArticlePlaces as ArticlePlaces
 import ArticleTypes as ArticleTypes
 class default__:
     def  __init__(self):
         pass
-    @staticmethod
-    def Stands(p, text):
-        return (((((p).words) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")))) and ((0) <= ((p).at))) and ((((p).at) + (len((p).words))) <= (len(text)))) and ((_dafny.SeqWithoutIsStrInference((text)[(p).at:((p).at) + (len((p).words)):])) == ((p).words))
     @staticmethod
     def Roles(panel, role):
         d_0___accumulator_ = 0
@@ -105,8 +103,8 @@ class default__:
                 d_2_b_: int = forall_var_1_
                 return not (((d_1_a_) < (d_2_b_)) and ((d_2_b_) < (len((d_0_r_).findings)))) or (((((d_0_r_).findings)[d_1_a_]).id_) != ((((d_0_r_).findings)[d_2_b_]).id_))
             d_1_a_: int = forall_var_0_
-            return not (((0) <= (d_1_a_)) and ((d_1_a_) < (len((d_0_r_).findings)))) or ((default__.Stands((((d_0_r_).findings)[d_1_a_]).told, (d_0_r_).body)) and (_dafny.quantifier(_dafny.IntegerRange((d_1_a_) + (1), len((d_0_r_).findings)), True, lambda1_)))
-        def iife0_(_pat_let0_0):
+            return not (((0) <= (d_1_a_)) and ((d_1_a_) < (len((d_0_r_).findings)))) or ((ArticlePlaces.default__.Stands((((d_0_r_).findings)[d_1_a_]).told, (d_0_r_).body)) and (_dafny.quantifier(_dafny.IntegerRange((d_1_a_) + (1), len((d_0_r_).findings)), True, lambda1_)))
+        def iife0_(_pat_let1_0):
             def iife1_(d_3_past_):
                 def lambda2_(forall_var_2_):
                     def lambda3_(exists_var_0_):
@@ -115,9 +113,9 @@ class default__:
                     d_4_a_: int = forall_var_2_
                     return not (((0) <= (d_4_a_)) and ((d_4_a_) < (len((d_3_past_).findings)))) or (_dafny.quantifier(_dafny.IntegerRange(0, len((d_0_r_).retests)), False, lambda3_))
                 return (((len((d_0_r_).retests)) == (len((d_3_past_).findings))) and (not (((d_3_past_).findings) != (_dafny.SeqWithoutIsStrInference([]))) or (((d_0_r_).body) != ((d_3_past_).body)))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((d_3_past_).findings)), True, lambda2_))
-            return iife1_(_pat_let0_0)
+            return iife1_(_pat_let1_0)
         def lambda4_(forall_var_3_):
-            def iife2_(_pat_let1_0):
+            def iife2_(_pat_let2_0):
                 def iife3_(d_7_t_):
                     def lambda5_(exists_var_1_):
                         d_8_a_: int = exists_var_1_
@@ -125,8 +123,8 @@ class default__:
                     def lambda6_(exists_var_2_):
                         d_9_a_: int = exists_var_2_
                         return (((0) <= (d_9_a_)) and ((d_9_a_) < (len((d_0_r_).findings)))) and (((((d_0_r_).findings)[d_9_a_]).id_) == ((d_7_t_).id_))
-                    return ((default__.Stands((d_7_t_).shown, (d_0_r_).body)) and (_dafny.quantifier(_dafny.IntegerRange(0, len((d_0_r_).panel)), False, lambda5_))) and (not ((d_7_t_).open_) or (_dafny.quantifier(_dafny.IntegerRange(0, len((d_0_r_).findings)), False, lambda6_)))
-                return iife3_(_pat_let1_0)
+                    return ((ArticlePlaces.default__.Stands((d_7_t_).shown, (d_0_r_).body)) and (_dafny.quantifier(_dafny.IntegerRange(0, len((d_0_r_).panel)), False, lambda5_))) and (not ((d_7_t_).open_) or (_dafny.quantifier(_dafny.IntegerRange(0, len((d_0_r_).findings)), False, lambda6_)))
+                return iife3_(_pat_let2_0)
             d_6_b_: int = forall_var_3_
             return not (((0) <= (d_6_b_)) and ((d_6_b_) < (len((d_0_r_).retests)))) or (iife2_(((d_0_r_).retests)[d_6_b_]))
         return (((_dafny.quantifier(_dafny.IntegerRange(0, len((d_0_r_).findings)), True, lambda0_)) and (not (default__.Failing((d_0_r_).panel)) or (((d_0_r_).findings) != (_dafny.SeqWithoutIsStrInference([]))))) and ((((d_0_r_).retests) == (_dafny.SeqWithoutIsStrInference([])) if (i) == (0) else iife0_(((q).rounds)[(i) - (1)])))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((d_0_r_).retests)), True, lambda4_))

@@ -5,22 +5,7 @@ from itertools import count
 import module_ as module_
 import _dafny as _dafny
 import System_ as System_
-class Passage:
-    @classmethod
-    def default(cls, ):
-        return lambda: Passage_Passage(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), int(0))
-    def __ne__(self, __o: object) -> bool:
-        return not self.__eq__(__o)
-    @property
-    def is_Passage(self) -> bool:
-        return isinstance(self, Passage_Passage)
-class Passage_Passage(Passage, NamedTuple('Passage', [('words', Any), ('at', Any)])):
-    def __dafnystr__(self) -> str:
-        return f'ArticleTypes.Passage.Passage({self.words.VerbatimString(True)}, {_dafny.string_of(self.at)})'
-    def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Passage_Passage) and self.words == __o.words and self.at == __o.at
-    def __hash__(self) -> int:
-        return super().__hash__()
+import ArticlePlaces as ArticlePlaces
 class Role:
     @_dafny.classproperty
     def AllSingletonConstructors(cls):
@@ -99,7 +84,7 @@ class Reading_Reading(Reading, NamedTuple('Reading', [('file', Any), ('role', An
 class Finding:
     @classmethod
     def default(cls, ):
-        return lambda: Finding_Finding(int(0), Passage.default()())
+        return lambda: Finding_Finding(int(0), ArticlePlaces.Passage.default()())
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
@@ -115,7 +100,7 @@ class Finding_Finding(Finding, NamedTuple('Finding', [('id_', Any), ('told', Any
 class Retest:
     @classmethod
     def default(cls, ):
-        return lambda: Retest_Retest(int(0), int(0), Passage.default()(), False)
+        return lambda: Retest_Retest(int(0), int(0), ArticlePlaces.Passage.default()(), False)
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
@@ -163,7 +148,7 @@ class Question_Question(Question, NamedTuple('Question', [('ask', Any), ('critic
 class Answer:
     @classmethod
     def default(cls, ):
-        return lambda: Answer_Answer(int(0), False, int(0), Passage.default()())
+        return lambda: Answer_Answer(int(0), False, int(0), ArticlePlaces.Passage.default()())
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
@@ -195,7 +180,7 @@ class Edit_Edit(Edit, NamedTuple('Edit', [('who', Any), ('ready', Any), ('rating
 class Claim:
     @classmethod
     def default(cls, ):
-        return lambda: Claim_Claim(Passage.default()(), False, False)
+        return lambda: Claim_Claim(ArticlePlaces.Passage.default()(), False, False)
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
@@ -211,7 +196,7 @@ class Claim_Claim(Claim, NamedTuple('Claim', [('quote', Any), ('confirmed', Any)
 class Quotation:
     @classmethod
     def default(cls, ):
-        return lambda: Quotation_Quotation(int(0), Passage.default()(), _dafny.Seq({}), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), False, int(0))
+        return lambda: Quotation_Quotation(int(0), ArticlePlaces.Passage.default()(), _dafny.Seq({}), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), False, int(0))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
@@ -227,17 +212,17 @@ class Quotation_Quotation(Quotation, NamedTuple('Quotation', [('id_', Any), ('pl
 class Search:
     @classmethod
     def default(cls, ):
-        return lambda: Search_Search(int(0), int(0), int(0), int(0), _dafny.Seq({}), int(0))
+        return lambda: Search_Search(int(0), int(0), int(0), int(0), _dafny.Seq({}), _dafny.Seq({}), int(0))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Search(self) -> bool:
         return isinstance(self, Search_Search)
-class Search_Search(Search, NamedTuple('Search', [('asked', Any), ('saved', Any), ('land', Any), ('savedLand', Any), ('hosts', Any), ('day', Any)])):
+class Search_Search(Search, NamedTuple('Search', [('asked', Any), ('saved', Any), ('land', Any), ('savedLand', Any), ('hosts', Any), ('shown', Any), ('day', Any)])):
     def __dafnystr__(self) -> str:
-        return f'ArticleTypes.Search.Search({_dafny.string_of(self.asked)}, {_dafny.string_of(self.saved)}, {_dafny.string_of(self.land)}, {_dafny.string_of(self.savedLand)}, {_dafny.string_of(self.hosts)}, {_dafny.string_of(self.day)})'
+        return f'ArticleTypes.Search.Search({_dafny.string_of(self.asked)}, {_dafny.string_of(self.saved)}, {_dafny.string_of(self.land)}, {_dafny.string_of(self.savedLand)}, {_dafny.string_of(self.hosts)}, {_dafny.string_of(self.shown)}, {_dafny.string_of(self.day)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Search_Search) and self.asked == __o.asked and self.saved == __o.saved and self.land == __o.land and self.savedLand == __o.savedLand and self.hosts == __o.hosts and self.day == __o.day
+        return isinstance(__o, Search_Search) and self.asked == __o.asked and self.saved == __o.saved and self.land == __o.land and self.savedLand == __o.savedLand and self.hosts == __o.hosts and self.shown == __o.shown and self.day == __o.day
     def __hash__(self) -> int:
         return super().__hash__()
 class Mark:
@@ -275,16 +260,16 @@ class Verdict_Verdict(Verdict, NamedTuple('Verdict', [('url', Any), ('text', Any
 class Record:
     @classmethod
     def default(cls, ):
-        return lambda: Record_Record(int(0), int(0), int(0), int(0), int(0), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), int(0), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), int(0), int(0), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}), Edit.default()(), Passage.default()(), Passage.default()(), _dafny.Seq({}), _dafny.Seq({}), Search.default()())
+        return lambda: Record_Record(int(0), int(0), int(0), int(0), int(0), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), int(0), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), int(0), int(0), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}), Edit.default()(), ArticlePlaces.Passage.default()(), ArticlePlaces.Passage.default()(), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}), Search.default()(), ArticlePlaces.Hunt.default()())
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Record(self) -> bool:
         return isinstance(self, Record_Record)
-class Record_Record(Record, NamedTuple('Record', [('today', Any), ('site', Any), ('host', Any), ('url', Any), ('text', Any), ('body', Any), ('start', Any), ('whole', Any), ('plain', Any), ('writer', Any), ('asker', Any), ('brief', Any), ('files', Any), ('rounds', Any), ('edit', Any), ('answer', Any), ('moment', Any), ('claims', Any), ('quotations', Any), ('search', Any)])):
+class Record_Record(Record, NamedTuple('Record', [('today', Any), ('site', Any), ('host', Any), ('url', Any), ('text', Any), ('body', Any), ('start', Any), ('whole', Any), ('plain', Any), ('writer', Any), ('asker', Any), ('brief', Any), ('files', Any), ('rounds', Any), ('edit', Any), ('answer', Any), ('moment', Any), ('claims', Any), ('spoken', Any), ('quotations', Any), ('search', Any), ('hunt', Any)])):
     def __dafnystr__(self) -> str:
-        return f'ArticleTypes.Record.Record({_dafny.string_of(self.today)}, {_dafny.string_of(self.site)}, {_dafny.string_of(self.host)}, {_dafny.string_of(self.url)}, {_dafny.string_of(self.text)}, {self.body.VerbatimString(True)}, {_dafny.string_of(self.start)}, {self.whole.VerbatimString(True)}, {self.plain.VerbatimString(True)}, {_dafny.string_of(self.writer)}, {_dafny.string_of(self.asker)}, {_dafny.string_of(self.brief)}, {_dafny.string_of(self.files)}, {_dafny.string_of(self.rounds)}, {_dafny.string_of(self.edit)}, {_dafny.string_of(self.answer)}, {_dafny.string_of(self.moment)}, {_dafny.string_of(self.claims)}, {_dafny.string_of(self.quotations)}, {_dafny.string_of(self.search)})'
+        return f'ArticleTypes.Record.Record({_dafny.string_of(self.today)}, {_dafny.string_of(self.site)}, {_dafny.string_of(self.host)}, {_dafny.string_of(self.url)}, {_dafny.string_of(self.text)}, {self.body.VerbatimString(True)}, {_dafny.string_of(self.start)}, {self.whole.VerbatimString(True)}, {self.plain.VerbatimString(True)}, {_dafny.string_of(self.writer)}, {_dafny.string_of(self.asker)}, {_dafny.string_of(self.brief)}, {_dafny.string_of(self.files)}, {_dafny.string_of(self.rounds)}, {_dafny.string_of(self.edit)}, {_dafny.string_of(self.answer)}, {_dafny.string_of(self.moment)}, {_dafny.string_of(self.claims)}, {_dafny.string_of(self.spoken)}, {_dafny.string_of(self.quotations)}, {_dafny.string_of(self.search)}, {_dafny.string_of(self.hunt)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Record_Record) and self.today == __o.today and self.site == __o.site and self.host == __o.host and self.url == __o.url and self.text == __o.text and self.body == __o.body and self.start == __o.start and self.whole == __o.whole and self.plain == __o.plain and self.writer == __o.writer and self.asker == __o.asker and self.brief == __o.brief and self.files == __o.files and self.rounds == __o.rounds and self.edit == __o.edit and self.answer == __o.answer and self.moment == __o.moment and self.claims == __o.claims and self.quotations == __o.quotations and self.search == __o.search
+        return isinstance(__o, Record_Record) and self.today == __o.today and self.site == __o.site and self.host == __o.host and self.url == __o.url and self.text == __o.text and self.body == __o.body and self.start == __o.start and self.whole == __o.whole and self.plain == __o.plain and self.writer == __o.writer and self.asker == __o.asker and self.brief == __o.brief and self.files == __o.files and self.rounds == __o.rounds and self.edit == __o.edit and self.answer == __o.answer and self.moment == __o.moment and self.claims == __o.claims and self.spoken == __o.spoken and self.quotations == __o.quotations and self.search == __o.search and self.hunt == __o.hunt
     def __hash__(self) -> int:
         return super().__hash__()

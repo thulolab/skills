@@ -5,6 +5,7 @@ from itertools import count
 import module_ as module_
 import _dafny as _dafny
 import System_ as System_
+import ArticlePlaces as ArticlePlaces
 import ArticleTypes as ArticleTypes
 import ArticleRounds as ArticleRounds
 import ArticlePolicy as ArticlePolicy
@@ -43,6 +44,9 @@ class default__:
             return o
         if not(ArticlePolicy.default__.SearchKept(q)):
             o = Outcome_Rejected(ArticlePolicy.Rule_Searched())
+            return o
+        if not(ArticlePolicy.default__.HuntWon(q)):
+            o = Outcome_Rejected(ArticlePolicy.Rule_Hunted())
             return o
         if (v) != (ArticlePolicy.default__.Written(q)):
             o = Outcome_Rejected(ArticlePolicy.Rule_VerdictKept())

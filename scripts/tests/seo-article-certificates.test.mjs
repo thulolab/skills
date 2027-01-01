@@ -144,6 +144,17 @@ const facts = {
   "a search for another query": ["010", (b) => edit(b.at("search-page.json"), (s) => { s.query = "grow mint"; })],
   "a search page of last year": ["010", (b) => edit(b.at("search-page.json"), (s) => { s.on = "2025-01-01"; })],
   "two ranking sites": ["010", (b) => b.record((r) => { r.search.ranking[2].site = r.search.ranking[1].site; })],
+  "a fact reader who found neither planted error": ["013", (b) => b.reading(last(b, "facts"), (one) => { one.wrong = []; })],
+  "a fact reader who found one planted error": ["013", (b) => b.reading(last(b, "facts"), (one) => { one.wrong.pop(); })],
+  "one finding told twice for two planted errors": ["013", (b) => b.reading(last(b, "facts"), (one) => { one.wrong = [one.wrong[0], one.wrong[0]]; })],
+  "a fact reader of an unchanged copy": ["013", (b) => b.reading(last(b, "facts"), (one) => { one.text = json(b.at("verdict.json")).text; })],
+  "a record that plants no overstatement": ["013", (b) => b.record((r) => { r.planted[1].kind = "context"; })],
+  "a planted error that replaces nothing": ["013", (b) => b.record((r) => { r.planted[0].real = "words nobody wrote"; })],
+  "claims of one letter": ["008", (b) => b.record((r) => { r.claims = ["W", "a", "t", "e", "r"].map((quote) => ({ ...r.claims[0], quote })); })],
+  "a claim cut out of a sentence": ["008", (b) => b.record((r) => { r.claims[0].quote = "Wet roots"; })],
+  "a quotation while quotes.json is gone": ["009", (b) => { rmSync(b.at("quotes.json")); edit(b.at("verdict.json"), (v) => { v.quotations = 0; }); }],
+  "a search page with a date, a country and a query alone": ["010", (b) => edit(b.at("search-page.json"), (s) => { for (const key of Object.keys(s)) if (!["on", "country", "query"].includes(key)) delete s[key]; })],
+  "a ranking site that the search page does not show": ["010", (b) => b.record((r) => { r.search.ranking[2].site = "https://typed.example/basil"; })],
   "a verdict with a higher score": ["001", (b) => edit(b.at("verdict.json"), (v) => { v.editor.score += 1; })],
   "a verdict with a kinder mark": ["001", (b) => edit(b.at("verdict.json"), (v) => { v.visitors[0].mark = 10; v.visitors[1].mark = 10; v.visitors[0].by = "nobody"; })],
   "a verdict that leaves a reader out": ["001", (b) => edit(b.at("verdict.json"), (v) => { v.readBy.pop(); })],
@@ -152,6 +163,18 @@ for (const [name, [property, harm]] of Object.entries(facts)) test(`${name} is r
   const one = copy(harm);
   refused(one.issue(), 1, new RegExp(`FAIL SEO-ART-${property}`));
   refused(one.check(), 1, new RegExp(`FAIL SEO-ART-${property}`));
+});
+
+test("a short claim is accepted when it is a whole sentence", () => {
+  const one = copy((b) => {
+    const text = readFileSync(b.at("article.md"), "utf8").replace("Wet roots can rot.", "Wet roots can rot. Feel it."), id = hash(text);
+    const planted = json(b.at("record.json")).planted.reduce((all, { real, false: wrong }) => all.replace(real, wrong), text);
+    for (const file of ["article.md", "rounds/1.md", "rounds/2.md"]) put(b.at(file), text);
+    b.record((r) => { for (const round of r.rounds) round.text = id; r.claims[0].quote = "Feel it."; });
+    for (const file of json(b.at("record.json")).rounds.flatMap(({ panel }) => panel)) b.reading(file, (r) => { r.text = file.startsWith("facts") ? hash(planted) : id; });
+    edit(b.at("verdict.json"), (v) => { v.text = id; });
+  }).issue();
+  assert.equal(one.status, 0, one.stderr);
 });
 
 test("another site, an unreadable record and a missing file issue nothing", () => {
