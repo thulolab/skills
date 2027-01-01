@@ -71,7 +71,14 @@ module LifecycleProperties {
     ensures place < below && StateAt(q, place) == Done ==> Top(q, below).Some? && exists top :: place <= top < below && Top(q, below).value == Ladder[top] && StateAt(q, top) == Done
     ensures Top(q, below).Some? ==> exists top :: 0 <= top < below && StateAt(q, top) == Done && Top(q, below).value == Ladder[top]
   {
-    if below > 0 && StateAt(q, below - 1) != Done { TopIsLast(q, below - 1, place); }
+    if below > 0 {
+      if StateAt(q, below - 1) == Done {
+        assert Top(q, below).Some? && Top(q, below).value == Ladder[below - 1];
+      } else {
+        TopIsLast(q, below - 1, place);
+        assert Top(q, below) == Top(q, below - 1);
+      }
+    }
   }
 
   lemma LIF03_AChangedSourceTakesEveryRungDown(q: Record, r: Report, place: nat)
@@ -185,23 +192,31 @@ module LifecycleProperties {
     }
   }
 
-  function Citing(prompts: seq<Name>, rows: seq<Row>): set<int>
+  function Marked(prompts: seq<Name>, rows: seq<Row>, link: Link): set<int>
   {
-    set i | 0 <= i < |rows| && rows[i].prompt in prompts && rows[i].cited
+    set i | 0 <= i < |rows| && rows[i].prompt in prompts && rows[i].link == link
   }
 
-  lemma CountsCiting(prompts: seq<Name>, rows: seq<Row>)
-    ensures Counted(prompts, rows).cited == |Citing(prompts, rows)|
-    ensures 0 <= Counted(prompts, rows).cited <= Counted(prompts, rows).answers <= |rows|
+  function Share(c: Cites, link: Link): int
+  {
+    match link
+    case Linked => c.cited
+    case Unread => c.unread
+    case Unlinked => c.answers - c.cited - c.unread
+  }
+
+  lemma CountsMarked(prompts: seq<Name>, rows: seq<Row>, link: Link)
+    ensures Share(Counted(prompts, rows), link) == |Marked(prompts, rows, link)|
+    ensures 0 <= Counted(prompts, rows).answers <= |rows|
   {
     if rows != [] {
-      CountsCiting(prompts, rows[1..]);
-      var rest := Citing(prompts, rows[1..]);
+      CountsMarked(prompts, rows[1..], link);
+      var rest := Marked(prompts, rows[1..], link);
       var moved := set i | i in rest :: i + 1;
       Shifted(rest, moved);
-      var first := if rows[0].prompt in prompts && rows[0].cited then {0} else {};
-      assert Citing(prompts, rows) == first + moved by {
-        forall i | i in Citing(prompts, rows) ensures i in first + moved {
+      var first := if rows[0].prompt in prompts && rows[0].link == link then {0} else {};
+      assert Marked(prompts, rows, link) == first + moved by {
+        forall i | i in Marked(prompts, rows, link) ensures i in first + moved {
           if i > 0 { assert rows[1..][i - 1] == rows[i]; assert i - 1 in rest; }
         }
       }
@@ -228,10 +243,24 @@ module LifecycleProperties {
   lemma LIF12_AnAnswerIsNotACitation(q: Record, r: Report)
     requires Acceptable(q, r) && |r.states| == 7
     ensures r.cites.Some? <==> r.states[6] == Done
-    ensures r.cites.Some? ==> q.asked.Some? && r.cites.value.cited == |Citing(q.prompts, q.asked.value.rows)| && r.cites.value.cited <= r.cites.value.answers
+    ensures r.cites.Some? ==> q.asked.Some? && r.cites.value.cited == |Marked(q.prompts, q.asked.value.rows, Linked)| && r.cites.value.cited <= r.cites.value.answers
   {
     assert Holds(Followed, q, r);
-    if q.asked.Some? { CountsCiting(q.prompts, q.asked.value.rows); }
+    if q.asked.Some? {
+      CountsMarked(q.prompts, q.asked.value.rows, Linked);
+      CountsMarked(q.prompts, q.asked.value.rows, Unlinked);
+      CountsMarked(q.prompts, q.asked.value.rows, Unread);
+    }
+  }
+
+  lemma LIF12_AnUnreadAnswerIsNotAMissingLink(q: Record, r: Report)
+    requires Acceptable(q, r) && r.cites.Some?
+    ensures q.asked.Some? && r.cites.value.unread == |Marked(q.prompts, q.asked.value.rows, Unread)|
+    ensures r.cites.value.answers - r.cites.value.unread - r.cites.value.cited == |Marked(q.prompts, q.asked.value.rows, Unlinked)|
+  {
+    assert Holds(Followed, q, r);
+    CountsMarked(q.prompts, q.asked.value.rows, Unread);
+    CountsMarked(q.prompts, q.asked.value.rows, Unlinked);
   }
 
   lemma LIF13_ALeftOutRungHasAReasonAndIsNeverDone(q: Record, r: Report, place: nat)

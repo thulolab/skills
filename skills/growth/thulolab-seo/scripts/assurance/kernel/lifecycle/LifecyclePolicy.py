@@ -241,13 +241,13 @@ class default__:
     @staticmethod
     def Counted(prompts, rows):
         if (rows) == (_dafny.SeqWithoutIsStrInference([])):
-            return LifecycleRecord.Cites_Cites(0, 0)
+            return LifecycleRecord.Cites_Cites(0, 0, 0)
         elif True:
             d_0_rest_ = default__.Counted(prompts, _dafny.SeqWithoutIsStrInference((rows)[1::]))
             if (((rows)[0]).prompt) not in (prompts):
                 return d_0_rest_
             elif True:
-                return LifecycleRecord.Cites_Cites(((d_0_rest_).answers) + (1), ((d_0_rest_).cited) + ((1 if ((rows)[0]).cited else 0)))
+                return LifecycleRecord.Cites_Cites(((d_0_rest_).answers) + (1), ((d_0_rest_).cited) + ((1 if (((rows)[0]).link) == (LifecycleTypes.Link_Linked()) else 0)), ((d_0_rest_).unread) + ((1 if (((rows)[0]).link) == (LifecycleTypes.Link_Unread()) else 0)))
     @staticmethod
     def Written(q):
         return LifecycleRecord.Report_Report((q).url, (q).source, _dafny.SeqWithoutIsStrInference([default__.StateAt(q, d_0_i_) for d_0_i_ in range(len(default__.Ladder))]), default__.Top(q, len(default__.Ladder)), _dafny.SeqWithoutIsStrInference([default__.DueAt(q, d_1_i_) for d_1_i_ in range(len(default__.Ladder))]), (LifecycleTypes.Option_Some(default__.Counted((q).prompts, (((q).asked).value).rows)) if ((default__.StateAt(q, 6)) == (LifecycleRecord.State_Done())) and (((q).asked).is_Some) else LifecycleTypes.Option_None()))

@@ -61,4 +61,4 @@ Give the owner the highest rung, each open one with its reason and its day, and 
 | recorded, but an earlier rung is open | close the earlier one. The later record stays |
 | `FAIL SEO-LIF-...`, `no valid certificate, so nothing may rest on it` | the folder it names changed. Repair and certify that one first |
 
-The certificate covers this page on the days written down. It does not say that the page is live or indexed today, that nobody put an older build back in between, that a shared layout stayed the same, or that the page will rank. Cited answers are counted apart: an assistant that answered has not yet cited you.
+The certificate covers this page on the days written down. It does not say that the page is live or indexed today, that nobody put an older build back in between, that a shared layout stayed the same, or that the page will rank. Cited answers are counted apart: an assistant that answered has not yet cited you. An answer whose links nobody could read is `unread`, never a missing link. Capture it again with its sources.

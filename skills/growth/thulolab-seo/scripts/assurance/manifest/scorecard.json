@@ -9,7 +9,7 @@
   "policyDigest": "2d5dd11a08167006328b30f4542ab4aba41c1b26a4037befdd79478921f9ccac",
   "checker": {
     "version": "1.1.0",
-    "digest": "e10971eb23f262a905227ecbb34b64c88b9da7800c4137337eb994225004ba3e",
+    "digest": "170a4d96f92518943ca5767af45f3b59028a05ca91371b55956a729dca0d9162",
     "files": {
       "assurance/bundles.mjs": "a8c5fad9bfb51075079af5ce622b8cbe093ed4868f441670cd1ea6b415b42ef2",
       "assurance/index_loss.py": "e27d333690fb3c4cf7d8b5eabf339eec253e8d888bbeaf0a3938a506ba31332c",
@@ -31,7 +31,7 @@
       "assurance/kernel/scorecard/WatchPolicy.py": "299d2fb9bca99e7d3e800f08221bf1d0bbed7c6752dcb020768f25f16ca00c10",
       "assurance/kernel/scorecard/WorkPolicy.py": "0b04242604edb0b31b6b5b7752d2e0d1da60dece4b93bc6ca0347a063f388855",
       "assurance/kernel/scorecard/module_.py": "75a2a2a49a7d988faae35903ed27b28673a1690783e1eeb9cce7952371099369",
-      "assurance/kinds.mjs": "bdf0d83aebc3e52f2098e58a8fe725dfb90559a23f192dd5b2303f97ed34b4c7",
+      "assurance/kinds.mjs": "4de18b79de8c12c14ed795bd1041355abf1d8c331a054c6e9291bd20424a3fbf",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "assurance/scorecard.py": "7db12544e3642577b02520461a6cc8ff739d3bbcd9cb9e793f591f289a8c4a2a",
       "assurance/scorecard_sources.py": "8b03ea024ca0aece52995b664c0ab95a186f33f6f008a342dee773f7c4d37346",

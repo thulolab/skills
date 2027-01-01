@@ -230,17 +230,17 @@ class State_Lacks(State, NamedTuple('Lacks', [('why', Any)])):
 class Cites:
     @classmethod
     def default(cls, ):
-        return lambda: Cites_Cites(int(0), int(0))
+        return lambda: Cites_Cites(int(0), int(0), int(0))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Cites(self) -> bool:
         return isinstance(self, Cites_Cites)
-class Cites_Cites(Cites, NamedTuple('Cites', [('answers', Any), ('cited', Any)])):
+class Cites_Cites(Cites, NamedTuple('Cites', [('answers', Any), ('cited', Any), ('unread', Any)])):
     def __dafnystr__(self) -> str:
-        return f'LifecycleRecord.Cites.Cites({_dafny.string_of(self.answers)}, {_dafny.string_of(self.cited)})'
+        return f'LifecycleRecord.Cites.Cites({_dafny.string_of(self.answers)}, {_dafny.string_of(self.cited)}, {_dafny.string_of(self.unread)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Cites_Cites) and self.answers == __o.answers and self.cited == __o.cited
+        return isinstance(__o, Cites_Cites) and self.answers == __o.answers and self.cited == __o.cited and self.unread == __o.unread
     def __hash__(self) -> int:
         return super().__hash__()
 class Report:

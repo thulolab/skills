@@ -3,25 +3,25 @@
   "kind": "seo.lifecycle",
   "specification": {
     "id": "SEO-LIF",
-    "version": 1,
-    "digest": "87407abf50b3b79d68f8a5b4913242f5c80328ae202f87d83043420e56b8758f"
+    "version": 2,
+    "digest": "070df8bb7847c46137f76355b52bf6c778934930fb31c99720996690d16c3f06"
   },
-  "policyDigest": "6740315967debbba159723f6030be81b702fe1f77b8e44e5e62a170555bce4a8",
+  "policyDigest": "26bec48a0c042b0ecd9cb28d6892384b3790e1861972fe648748d27c6bf4c225",
   "checker": {
-    "version": "1.0.0",
-    "digest": "0659c4654348136bf13beb4a3f4bf90b7b800680909f1559c2bb60031ff3ff96",
+    "version": "1.1.0",
+    "digest": "12da73cd6283b8c2c5a04f921639dfabb8cdb32555ef1ed489a66ba0f96895ba",
     "files": {
       "assurance/article_text.py": "b0d9c74bc5c927533d68cfacd228af9e19ae8b644c605544a4f02fad9848ec49",
       "assurance/bundles.mjs": "a8c5fad9bfb51075079af5ce622b8cbe093ed4868f441670cd1ea6b415b42ef2",
       "assurance/kernel/lifecycle/LifecycleChecker.py": "cd2afeb212d977479c29883bc028344a8f23875e8d63acb004dc8f053b355f74",
-      "assurance/kernel/lifecycle/LifecyclePolicy.py": "f0b3ad345c219bd48900e4ea674ce4a2cc6739863a9e0467faabbbd378deb879",
-      "assurance/kernel/lifecycle/LifecycleRecord.py": "1ef96a0e63a82ec2a48edc2e89a80ef38f1ba086f18214de0311706e8c56517d",
-      "assurance/kernel/lifecycle/LifecycleTypes.py": "ab7c9973c1c2d89e24385276b38abc3b415821f5fc36081fde54e77cfa88ae63",
+      "assurance/kernel/lifecycle/LifecyclePolicy.py": "11d7fabc0a0cc678d72f90e19bdff2245cb9adca9a13eb1b7765a6ba10aff616",
+      "assurance/kernel/lifecycle/LifecycleRecord.py": "2be0283c8b092d2112b66aafe57f621bbbf912e450938133ee234979075c3ccd",
+      "assurance/kernel/lifecycle/LifecycleTypes.py": "29f8d4afa93d67f8bc1ed6233e4ef75d2c3b6f6405c3ed04f3b54bbab10943cd",
       "assurance/kernel/lifecycle/module_.py": "8574200600994df9272f0a63956180ff3d190aed2446f11866ee16e0c63ca347",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "bdf0d83aebc3e52f2098e58a8fe725dfb90559a23f192dd5b2303f97ed34b4c7",
-      "assurance/lifecycle.py": "e2d9a21d6ded3fddd9af34862ed7ad787beb6dbb6978bb1220f3774dbcdc6e21",
+      "assurance/kinds.mjs": "4de18b79de8c12c14ed795bd1041355abf1d8c331a054c6e9291bd20424a3fbf",
+      "assurance/lifecycle.py": "9ec4e5f036c55905400867ecde876cd89fce1d5f13eb045186bed79fae6bc7fb",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
     }

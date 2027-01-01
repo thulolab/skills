@@ -171,11 +171,11 @@ module LifecyclePolicy {
 
   function Counted(prompts: seq<Name>, rows: seq<Row>): Cites
   {
-    if rows == [] then Cites(0, 0)
+    if rows == [] then Cites(0, 0, 0)
     else
       var rest := Counted(prompts, rows[1..]);
       if rows[0].prompt !in prompts then rest
-      else Cites(rest.answers + 1, rest.cited + (if rows[0].cited then 1 else 0))
+      else Cites(rest.answers + 1, rest.cited + (if rows[0].link == Linked then 1 else 0), rest.unread + (if rows[0].link == Unread then 1 else 0))
   }
 
   function Written(q: Record): Report

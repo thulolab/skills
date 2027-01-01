@@ -9,7 +9,7 @@
   "policyDigest": "4b8e18911db3596070aa600e76d64118facbeb61ba5b170cd8a2c883b8485df0",
   "checker": {
     "version": "1.0.0",
-    "digest": "391f9c9c585a2aa07e7c3d3a3288e023764899776e1f80a68ea1881dc31cbee3",
+    "digest": "baeea867a9ec1a5c29033260a76e6b701fce4be1861e4d360aafe61c200bc301",
     "files": {
       "assurance/bundles.mjs": "a8c5fad9bfb51075079af5ce622b8cbe093ed4868f441670cd1ea6b415b42ef2",
       "assurance/kernel/keywords/KeywordChecker.py": "7e32ed14ef4ab030e982b14d534e4b5d281ba7fd13a632af8e2dd91128516b7c",
@@ -23,7 +23,7 @@
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
       "assurance/keyword_answers.py": "8871963d36ccd4575b9577c913fa863beae26b2489ba8e0e4bf4d6f478b2da21",
       "assurance/keywords.py": "5522982360e54cee3f0ccfa6861b88b634f02c968c9aa0178632f78f4a2efde0",
-      "assurance/kinds.mjs": "bdf0d83aebc3e52f2098e58a8fe725dfb90559a23f192dd5b2303f97ed34b4c7",
+      "assurance/kinds.mjs": "4de18b79de8c12c14ed795bd1041355abf1d8c331a054c6e9291bd20424a3fbf",
       "assurance/phrases.py": "3dd961a71bf9534e3246208d5f503dec13cde6607a18fb92085c3366f5029029",
       "assurance/quotes.py": "0c528885e6c8a538e4c6923bd651d6b4295a29a6137ddbb591bb5a217f2be74f",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",

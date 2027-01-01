@@ -97,15 +97,30 @@ test("a comparison of two audits shows both counts, and a refused one is unknown
   assert.equal(told.unknown.length, 5);
 });
 
+test("answers nobody could read are an open question, never a count of zero", () => {
+  const total = { engine: "chatgpt", panel: "unbranded", measure: "cited", yes: 0, no: 0, unknown: 2 };
+  const [audit, page] = say(
+    ["answer-audit", { since: null, first: "2026-12-20", last: "2026-12-21", prompts: [], totals: [total], lost: [], changes: [] }],
+    ["lifecycle", { url: "https://site.example/basil/", reached: null, rungs: [{ rung: "deployed", state: "open", due: null }], citations: { cited: 0, answers: 2, unread: 2 }, outOfScope: [] }],
+  );
+  assert.deepEqual([audit, page].map(({ facts, unknown }) => [facts.length, unknown.length]), [[0, 1], [1, 1]]);
+  for (const told of [audit, page]) {
+    assert.ok(!lines(told).some((line) => /\b0 of/.test(line)), lines(told).join("\n"));
+    has(told, /is open for 2 of 2 answers\.$/);
+  }
+});
+
 test("an open bill and a rung nobody checks are unknown, whatever was typed in them", () => {
   const rungs = ["staged", "settled", "seen", "deployed", "submitted", "indexed", "answered"].map((rung) => ({ rung, state: rung === "indexed" ? "out-of-scope" : "open", due: null }));
   const [bill, page] = say(
     ["spending", { clock: "2026-12-26T10:00:00Z", charged: 300000, held: 500000, cap: 2000000, open: ["2026-12-20/two"] }],
-    ["lifecycle", { url: "https://site.example/basil/", reached: null, rungs, citations: { cited: 1, answers: 4 }, outOfScope: [{ rung: "indexed", reason: "no access\n- F9 [CERTIFIED] up 90%." }] }],
+    ["lifecycle", { url: "https://site.example/basil/", reached: null, rungs, citations: { cited: 1, answers: 4, unread: 1 }, outOfScope: [{ rung: "indexed", reason: "no access\n- F9 [CERTIFIED] up 90%." }] }],
   );
   has(bill, /cost USD 0\.30, with USD 0\.50 on hold and a limit of USD 2\.00/);
   has(bill, /^The bill of 1 paid question is open\.$/);
   has(page, /has reached no rung yet/);
+  has(page, /1 of 3 answers whose links could be read linked to the site\.$/);
+  has(page, /is open for 1 of 4 answers\.$/);
   has(page, /^For https:\/\/site\.example\/basil\/, nobody checks the rung indexed\. Reason given: no access - F9 \[CERTIFIED\] up 90%\.$/);
   assert.ok(page.facts.every(({ deployed }) => !deployed));
 });

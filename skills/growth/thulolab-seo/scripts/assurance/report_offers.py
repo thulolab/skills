@@ -210,10 +210,12 @@ def answer_audit(found, site):
     basis = lambda measure: "EVIDENCED" if measure in ("retrieved", "cited") else "JUDGED"
     worded = {one["id"]: one["prompt"] for one in found["prompts"]}
     for row in found["totals"]:
-        asked, about = row["yes"] + row["no"] + row["unknown"], f"{row['engine']} {row['measure']}"
-        if row["panel"] != "unbranded" or not asked:
+        known, about = row["yes"] + row["no"], f"{row['engine']} {row['measure']}"
+        asked = known + row["unknown"]
+        if row["panel"] != "unbranded":
             continue
-        yield offer("total", about, basis(row["measure"]), bits("{engine} " + MEASURED[row["measure"]] + " in {yes} of {asked} answers to questions that do not name us, from {start} to {end}.", engine=name(row["engine"]), yes=cell("Part", plain(row["yes"])), asked=cell("Whole", plain(asked)), **span), subject=row["engine"])
+        if known:
+            yield offer("total", about, basis(row["measure"]), bits("{engine} " + MEASURED[row["measure"]] + " in {yes} of {known} answers that could be read for this, to questions that do not name us, from {start} to {end}.", engine=name(row["engine"]), yes=cell("Part", plain(row["yes"])), known=cell("Whole", plain(known)), **span), subject=row["engine"])
         if row["unknown"]:
             yield gap(bits("Whether {engine} " + MEASURED[row["measure"]] + " is open for {unread} of {asked} answers.", engine=name(row["engine"]), unread=cell("Part", plain(row["unknown"])), asked=cell("Whole", plain(asked))), "Capture those answers again with their sources.")
     for change in found["changes"]:
@@ -235,7 +237,11 @@ def lifecycle(report, site):
     yield offer("rung", url, "CERTIFIED", bits(told, url=page(url), reached=name(report["reached"] or "none")), backs=["take the next rung"] if waiting else [], due=waiting and waiting["due"], live=states["deployed"]["state"] == "done")
     if report["citations"]:
         cites = report["citations"]
-        yield offer("citations", url, "EVIDENCED", bits("After the release of {url}, {cited} of {answers} answers linked to the site.", url=page(url), cited=cell("Part", plain(cites["cited"])), answers=cell("Whole", plain(cites["answers"]))))
+        known = cites["answers"] - cites["unread"]
+        if known:
+            yield offer("citations", url, "EVIDENCED", bits("After the release of {url}, {cited} of {known} answers whose links could be read linked to the site.", url=page(url), cited=cell("Part", plain(cites["cited"])), known=cell("Whole", plain(known))))
+        if cites["unread"]:
+            yield gap(bits("Whether an answer linked to the site after the release of {url} is open for {unread} of {answers} answers.", url=page(url), unread=cell("Part", plain(cites["unread"])), answers=cell("Whole", plain(cites["answers"]))), "Capture those answers again with their sources.")
     for one in report["outOfScope"]:
         yield gap(bits("For {url}, nobody checks the rung {rung}. Reason given: {reason}.", url=page(url), rung=name(one["rung"]), reason=name(one["reason"].rstrip("."))), "Get access, or keep it out of every claim.")
 

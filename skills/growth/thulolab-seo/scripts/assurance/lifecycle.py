@@ -48,6 +48,8 @@ RULES = {
     "Dated": ("SEO-LIF-014", "A record is dated after the day of the certificate, or its days are in the wrong order."),
     "Followed": ("SEO-LIF-016", "The records do not support this verdict, or a source changed since."),
 }
+LINKS = {"yes": types.Link_Linked, "no": types.Link_Unlinked, "unknown": types.Link_Unread}
+CITES = ("answers", "cited", "unread")
 ACCEPTED = (200, 202)
 PAGE = ("version", "url", "root", "sources", "article", "schedule", "prompts", "outOfScope", "authorised")
 REPORT = ("version", "url", "source", "commit", "output", "reached", "rungs", "citations", "authorised", "outOfScope")
@@ -183,6 +185,8 @@ class Reader:
         current = read_any(self.bundle / found["readings"] / "current.json")
         mine = next((one for one in (current["pages"] or {"readings": []})["readings"] if one["url"] == found["url"]), None)
         need(mine, f"the index reading of {current['date']} does not hold {found['url']}")
+        if mine["state"] == "not-read":
+            return None
         need(mine["state"] != "indexed" or found["crawled"], "an indexed page needs the day Google last crawled it")
         return types.Reading_Reading(self.at("url", found["url"]), mine["state"] == "indexed", self.at("url", found["canonical"]), moment(found["crawled"] or current["date"]), moment(current["date"]))
 
@@ -192,7 +196,7 @@ class Reader:
             return None
         report = read_any(self.bundle / filled(found.get("audit"), "the folder of the audit") / "answer-audit.json")
         worded = {one["id"]: flat(one["prompt"]) for one in report["prompts"]}
-        rows = [types.Row_Row(self.at("prompt", worded[one["prompt"]]), one["cited"] == "yes") for one in report["rows"]]
+        rows = [types.Row_Row(self.at("prompt", worded[one["prompt"]]), LINKS[one["cited"]]()) for one in report["rows"]]
         return types.Asked_Asked(moment(report["first"]), moment(report["last"]), listed(rows))
 
     def read(self):
@@ -235,7 +239,7 @@ def render(reader, report):
         shown, why = state_of(state)
         rungs.append(dict(rung=rung, basis=basis, state=shown, why=why, due=day(due.value) if due.is_Some else None))
     reached = name_of(report.reached.value, {name: made for name, (made, _) in RUNGS.items()}) if report.reached.is_Some else None
-    cites = dict(answers=report.cites.value.answers, cited=report.cites.value.cited) if report.cites.is_Some else None
+    cites = {name: getattr(report.cites.value, name) for name in CITES} if report.cites.is_Some else None
     return dict(version=1, url=reader.url, source=reader.source, reached=reached, rungs=rungs, citations=cites, **reader.told())
 
 
@@ -252,9 +256,9 @@ def parse(reader, found):
     need(found["reached"] is None or found["reached"] in RUNGS, "reached must name a rung")
     cites = found["citations"]
     if cites is not None:
-        with_keys(cites, ("answers", "cited"), "citations")
+        with_keys(cites, CITES, "citations")
         need(all(type(one) is int for one in cites.values()), "citations are whole numbers")
-        cites = record.Cites_Cites(cites["answers"], cites["cited"])
+        cites = record.Cites_Cites(*(cites[name] for name in CITES))
     return record.Report_Report(reader.at("url", found["url"]), reader.at("source", found["source"]), listed(states), maybe(found["reached"] and RUNGS[found["reached"]][0]()), listed(dues), maybe(cites))
 
 

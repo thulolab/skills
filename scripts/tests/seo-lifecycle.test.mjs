@@ -156,6 +156,23 @@ test("an open rung names its day, and answers are not citations", (t) => {
   assert.equal(s.check().verdict, "rejected");
 });
 
+test("links and index readings nobody could read stay unknown, and are never counted as missing", (t) => {
+  const s = scene(t), audit = join(s.root, "answers-2026-12-20/answer-audit.json"), marks = (...values) => change(audit, (one) => { one.rows.filter(({ prompt }) => ["p01", "p02"].includes(prompt)).forEach((row, at) => { row.cited = values[at]; }); });
+  const rows = JSON.parse(readFileSync(audit, "utf8")).rows.filter(({ prompt }) => ["p01", "p02"].includes(prompt));
+  assert.equal(rows.length, 2);
+  for (const [values, cited, unread] of [[["unknown", "unknown"], 0, 2], [["yes", "unknown"], 1, 1], [["no", "yes"], 1, 0]]) {
+    marks(...values);
+    assert.deepEqual(s.write().citations, { answers: 2, cited, unread });
+    assert.equal(s.check().verdict, "accepted");
+  }
+  marks("unknown", "no");
+  s.write();
+  change(s.at("lifecycle.json"), (one) => { one.citations.unread = 0; });
+  assert.equal(s.check().property, "SEO-LIF-016");
+  change(join(s.root, "site/seo/index/2026-12/current.json"), (one) => { one.pages.readings.find(({ url }) => url === URL_OF).state = "not-read"; });
+  assert.equal(whyOf(s.draft(), "indexed").why, "no-record");
+});
+
 test("the verdict is bound to its text, its yes and its site", (t) => {
   const s = scene(t);
   s.write();
@@ -212,7 +229,7 @@ test("the tool takes the verdict of an article and its planned date", (t) => {
   assert.match(tool("report").stdout, /OPEN settled: the article has no certified verdict/);
   assert.equal(tool("reviewed", "--article", join(s.root, "work")).status, 0);
   const planned = tool("planned", "--schedule", join(s.root, "site/seo/schedules/2026-11-26-1"));
-  assert.match(planned.stdout, /highest rung answered[\s\S]*The site was cited in \d+ of 2 answers/, planned.stderr);
+  assert.match(planned.stdout, /highest rung answered[\s\S]*The site was cited in \d+ of the \d+ answers whose links could be read/, planned.stderr);
 });
 
 test("the tool refuses a step it cannot record honestly", (t) => {

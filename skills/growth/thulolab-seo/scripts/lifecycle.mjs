@@ -214,7 +214,7 @@ const tell = ({ url, reached, rungs, outOfScope, citations }) => {
     const note = state === "out-of-scope" ? `out of scope, ${outOfScope.find((one) => one.rung === rung).reason}` : state === "waits-for-earlier" ? "recorded, but an earlier rung is open" : why ? NEXT[`${rung} ${why}`] ?? NEXT[why] : basis;
     console.log(`  ${state === "done" ? "done" : state === "out-of-scope" ? "left" : "OPEN"} ${rung}: ${note}${due ? `, from ${due}` : ""}`);
   }
-  if (citations) console.log(`  The site was cited in ${citations.cited} of ${citations.answers} answers.`);
+  if (citations) console.log(`  The site was cited in ${citations.cited} of the ${citations.answers - citations.unread} answers whose links could be read.${citations.unread ? ` Not known for ${citations.unread}. Capture those again with their sources.` : ""}`);
 };
 
 try {

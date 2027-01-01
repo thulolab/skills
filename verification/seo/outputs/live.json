@@ -116,6 +116,7 @@
         {"promise": "no rung is done before every earlier one is done or out of scope, for every record", "class": "PROVED"},
         {"promise": "each rung of this page is done only on its own record for this text and build, and a changed source takes them all down", "class": "CERTIFIED"},
         {"promise": "a rung nobody can reach is out of scope with a reason and never counts as done", "class": "CERTIFIED"},
+        {"promise": "an answer whose links nobody could read is counted as unread, never as one without a link", "class": "CERTIFIED"},
         {"promise": "each step records what its command did and refuses one it cannot record", "class": "TESTED"},
         {"promise": "what the host, Google and the engines showed", "class": "EVIDENCED"},
         {"promise": "the pictures look right", "class": "JUDGED"}

@@ -283,20 +283,59 @@ class Reading_Reading(Reading, NamedTuple('Reading', [('url', Any), ('indexed', 
         return isinstance(__o, Reading_Reading) and self.url == __o.url and self.indexed == __o.indexed and self.canonical == __o.canonical and self.crawled == __o.crawled and self.day == __o.day
     def __hash__(self) -> int:
         return super().__hash__()
+class Link:
+    @_dafny.classproperty
+    def AllSingletonConstructors(cls):
+        return [Link_Linked(), Link_Unlinked(), Link_Unread()]
+    @classmethod
+    def default(cls, ):
+        return lambda: Link_Linked()
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Linked(self) -> bool:
+        return isinstance(self, Link_Linked)
+    @property
+    def is_Unlinked(self) -> bool:
+        return isinstance(self, Link_Unlinked)
+    @property
+    def is_Unread(self) -> bool:
+        return isinstance(self, Link_Unread)
+class Link_Linked(Link, NamedTuple('Linked', [])):
+    def __dafnystr__(self) -> str:
+        return f'LifecycleTypes.Link.Linked'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Link_Linked)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Link_Unlinked(Link, NamedTuple('Unlinked', [])):
+    def __dafnystr__(self) -> str:
+        return f'LifecycleTypes.Link.Unlinked'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Link_Unlinked)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Link_Unread(Link, NamedTuple('Unread', [])):
+    def __dafnystr__(self) -> str:
+        return f'LifecycleTypes.Link.Unread'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Link_Unread)
+    def __hash__(self) -> int:
+        return super().__hash__()
 class Row:
     @classmethod
     def default(cls, ):
-        return lambda: Row_Row(int(0), False)
+        return lambda: Row_Row(int(0), Link.default()())
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Row(self) -> bool:
         return isinstance(self, Row_Row)
-class Row_Row(Row, NamedTuple('Row', [('prompt', Any), ('cited', Any)])):
+class Row_Row(Row, NamedTuple('Row', [('prompt', Any), ('link', Any)])):
     def __dafnystr__(self) -> str:
-        return f'LifecycleTypes.Row.Row({_dafny.string_of(self.prompt)}, {_dafny.string_of(self.cited)})'
+        return f'LifecycleTypes.Row.Row({_dafny.string_of(self.prompt)}, {_dafny.string_of(self.link)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Row_Row) and self.prompt == __o.prompt and self.cited == __o.cited
+        return isinstance(__o, Row_Row) and self.prompt == __o.prompt and self.link == __o.link
     def __hash__(self) -> int:
         return super().__hash__()
 class Asked:

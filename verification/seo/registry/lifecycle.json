@@ -3,9 +3,9 @@
   "owner": "seo",
   "specification": {
     "id": "SEO-LIF",
-    "version": 1
+    "version": 2
   },
-  "checkerVersion": "1.0.0",
+  "checkerVersion": "1.1.0",
   "policy": "specifications/lifecycle/Policy.dfy",
   "support": [
     "specifications/lifecycle/Types.dfy",
@@ -154,10 +154,12 @@
     },
     {
       "id": "SEO-LIF-012",
-      "promise": "Every prompt was asked again 14 days or more after the release, and the citations are counted apart from the answers",
+      "promise": "Every prompt was asked again 14 days or more after the release, and the citations are counted apart from the answers. An answer whose links nobody could read counts as unread, never as one without a link",
       "lemmas": [
         "LIF12_EveryPromptWasAskedAgain",
-        "LIF12_AnAnswerIsNotACitation"
+        "LIF12_AnAnswerIsNotACitation",
+        "LIF12_AnUnreadAnswerIsNotAMissingLink",
+        "CountsMarked"
       ],
       "mutation": "a-prompt-was-not-asked"
     },

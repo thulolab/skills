@@ -14,7 +14,8 @@ module LifecycleTypes {
   datatype Live = Live(passed: bool, url: Name, file: Name, same: bool, at: int)
   datatype Sent = Sent(url: Name, accepted: bool, waiting: bool, at: int)
   datatype Reading = Reading(url: Name, indexed: bool, canonical: Name, crawled: int, day: int)
-  datatype Row = Row(prompt: Name, cited: bool)
+  datatype Link = Linked | Unlinked | Unread
+  datatype Row = Row(prompt: Name, link: Link)
   datatype Asked = Asked(first: int, last: int, rows: seq<Row>)
   datatype Skip = Skip(rung: Rung, reasoned: bool)
 }
