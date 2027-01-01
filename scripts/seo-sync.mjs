@@ -80,7 +80,7 @@ const earlier = (root, { syncCommit, sourceDigest }, area) => {
 };
 
 const named = (text, least) => (text ?? "").trim().split(/\s+/).filter(Boolean).length >= least;
-const shrunk = (entry) => (entry.models ?? []).filter(({ spec, states }) => states < (entry.review?.states?.[spec] ?? 0)).map(({ spec, states }) => `${spec} explored ${entry.review.states[spec]} states when it was reviewed and now ${states}`);
+const shrunk = (entry) => (entry.models ?? []).filter(({ config, states }) => states < (entry.review?.states?.[config] ?? 0)).map(({ config, states }) => `${config} explored ${entry.review.states[config]} states when it was reviewed and now ${states}`);
 
 export const refresh = (root, area, { by, outcome, reason, "smaller-model": smaller }) => {
   const refuse = (message) => { throw new Error(`${area}: ${message}`); };
@@ -100,7 +100,7 @@ export const refresh = (root, area, { by, outcome, reason, "smaller-model": smal
     console.log(changes ? `${area}: changed since ${entry.syncCommit}\n${told(changes)}` : `${area}: no usable earlier record, so nobody can list what changed since`);
     const rules = changes?.filter(({ role }) => ["the specification", "the model", "the broken variants", "the registry record"].includes(role)) ?? [];
     if (outcome === "in sync" && rules.length) refuse(`the verification itself changed, so the outcome is "updated":\n${told(rules)}`);
-    const review = { by: by.trim(), on: new Date().toISOString().slice(0, 10), outcome, reason: reason.trim(), ...(entry.models ? { states: Object.fromEntries(entry.models.map(({ spec, states }) => [spec, states])) } : {}), ...(less.length ? { smallerModel: smaller.trim() } : {}) };
+    const review = { by: by.trim(), on: new Date().toISOString().slice(0, 10), outcome, reason: reason.trim(), ...(entry.models ? { states: Object.fromEntries(entry.models.map(({ config, states }) => [config, states])) } : {}), ...(less.length ? { smallerModel: smaller.trim() } : {}) };
     const fresh = { ...entry, covered: entry.covered.map((item) => ({ ...item, confirmed: digestOf(join(tree, item.file)) })), syncCommit: commit, sourceDigest: now.digest, review };
     const text = JSON.stringify(fresh, null, 2) + "\n";
     writeFileSync(join(tree, registryFile(area)), text);

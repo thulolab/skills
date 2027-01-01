@@ -16,7 +16,7 @@ node scripts/check-seo-coverage.mjs --final
 node scripts/check-seo-drift.mjs
 ```
 
-`all` runs `proofs`, `models` and `correspondence`, which also run alone. `mutate <area>` breaks the rules of one area. `setup` downloads the pinned Dafny (about 55 MB) and TLC (about 5 MB) into `.scratch/tools`. Both are MIT, with checksums in `verification/seo/tools.lock.json`. TLC needs Java 21. Ask the user before the first download. Use this archive and not Homebrew: that formula is deprecated, and the archive carries its own runtime.
+`all` runs `proofs`, `models` and `correspondence`, which also run alone. `mutate <area>` breaks the rules of one area. `setup` downloads the pinned Dafny (about 55 MB) and TLC (about 5 MB) into `.scratch/tools`. Both are MIT, with checksums in `verification/seo/tools.lock.json`. TLC needs Java 21. Ask the user before the first download. Use this archive, not the deprecated Homebrew formula.
 
 ## What is proved
 
@@ -51,10 +51,9 @@ The areas reach running code differently. Every area with a `kind` ships the che
 
 `reports` rests on the certificates of every other kind but `history`, `page-groups` and `baseline`. The proof covers the printed text itself: each piece of each line is a fixed phrase, an id, a typed word or a value of a source. One kind covers two outputs, the owner's report and its recommendations. `report_offers.py` turns a certified output into statements, and `report_days.py` names the oldest day behind it, and for a scorecard the day of each part, never the day of the certificate. `reports.py` reads the values again and hands them to the checker, which never opens a source. Add a sentence there when a source gains a field worth telling.
 
-`answer-audit`, `article-records` and `reports` have no TLA+ model. They judge files that are already there. Crashes and competing asks while answers are bought belong to `budget` and `lock`.
+`answer-audit`, `article-records` and `reports` judge finished files and have no TLA+ model. Crashes and competing asks belong to `budget` and `lock`.
 
-The upgrade of older projects (`upgrade.mjs`, `sweep.mjs` and their `upgrade-*.mjs` files) has no area either. It is TESTED: `seo-upgrade.test.mjs` lets the code of commit 559096a write the old records, upgrades them without a proof tool on the PATH, and stops the upgrade at every write. Every certificate it issues comes from `certify.mjs issue`. A clone without that commit has to fetch the whole history first.
-
+The upgrade of older projects (`upgrade.mjs`, `sweep.mjs` and their `upgrade-*.mjs` files) has no area either. It is TESTED: `seo-upgrade.test.mjs` lets the code of commit 559096a write the old records, upgrades them without a proof tool on the PATH, and stops the upgrade at every write. Every certificate it issues comes from `certify.mjs issue`.
 A baseline gets a certificate when it is adopted or pruned, and the page groups get one from `check --certify`. The gate judges both on every run, and the commit hook compares them with git.
 
 A `run-store`, `lock`, `budget`, `schedule` or `lifecycle` property backed by a lemma holds at every size. One backed only by a model rule holds inside the bounds above, so never call it proved beyond them. What we trust without proof is in [ASSUMPTIONS.md](ASSUMPTIONS.md).

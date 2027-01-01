@@ -100,6 +100,7 @@
       "calls": "saveRun|removeRun|writeHistory|retain",
       "writers": [
         "skills/growth/thulolab-seo/scripts/scorecard/commands.mjs",
+        "skills/growth/thulolab-seo/scripts/scorecard/rebuild.mjs",
         "skills/growth/thulolab-seo/scripts/scorecard/runs.mjs",
         "skills/growth/thulolab-seo/scripts/scorecard/store.mjs",
         "skills/growth/thulolab-seo/scripts/assurance/upgrade-state.mjs"
