@@ -9,6 +9,8 @@ For a site-wide question, start with the [scorecard](SCORECARD.md). For one know
 
 Thresholds here are house defaults from two studio sites, dated December 2026. Lines marked observed come from one or two sites and small samples. The site repo's own config wins.
 
+The scorecard and the site's checks need Node 22.18 or a later 22, or Node 24.2 or newer. `node --version` prints yours.
+
 ## Route
 
 | Request | Read, then do |

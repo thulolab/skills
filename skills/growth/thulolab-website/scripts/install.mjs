@@ -1,3 +1,4 @@
+import "../assets/kit/scripts/lib/node-version.mjs";
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
@@ -11,22 +12,23 @@ const SEO_ASSETS = join(SKILL, "..", "thulolab-seo", "assets");
 const LOCK = "kit.lock.json";
 const CONFIG = "site.config.json";
 
+const NODE = "node scripts/lib/node-version.mjs && ";
 export const SCRIPTS = {
-  "build:site": "node scripts/build.mjs",
-  build: "node scripts/build.mjs && node scripts/check-site.ts && node scripts/check-schema.ts && node scripts/check-content.ts && node scripts/page-groups.ts check",
-  test: "node scripts/run-tests.mjs",
+  "build:site": NODE + "node scripts/build.mjs",
+  build: NODE + "node scripts/build.mjs && node scripts/check-site.ts && node scripts/check-schema.ts && node scripts/check-content.ts && node scripts/page-groups.ts check",
+  test: NODE + "node scripts/run-tests.mjs",
   "check:kit": "node scripts/check-kit.mjs",
-  "check:pages": "node scripts/check-schema.ts && node scripts/check-site.ts && node scripts/check-content.ts",
-  "check:content": "node scripts/check-content.ts --verbose",
-  "check:seo": "node scripts/check-seo.ts --with-ext",
-  "check:seo:staged": "node scripts/check-seo.ts --staged",
-  "check:seo:coverage": "node scripts/check-seo.ts --coverage",
-  "check:seo:baseline": "node scripts/check-seo.ts --baseline-vs HEAD",
-  "verify:release": "node scripts/verify-release.mjs",
-  "seo:crawl": "node scripts/seo-crawl.ts",
-  "seo:live-indexing": "node scripts/check-live-indexing.ts",
-  scorecard: "node scripts/scorecard.mjs run",
-  schedule: "node scripts/schedule.ts",
+  "check:pages": NODE + "node scripts/check-schema.ts && node scripts/check-site.ts && node scripts/check-content.ts",
+  "check:content": NODE + "node scripts/check-content.ts --verbose",
+  "check:seo": NODE + "node scripts/check-seo.ts --with-ext",
+  "check:seo:staged": NODE + "node scripts/check-seo.ts --staged",
+  "check:seo:coverage": NODE + "node scripts/check-seo.ts --coverage",
+  "check:seo:baseline": NODE + "node scripts/check-seo.ts --baseline-vs HEAD",
+  "verify:release": NODE + "node scripts/verify-release.mjs",
+  "seo:crawl": NODE + "node scripts/seo-crawl.ts",
+  "seo:live-indexing": NODE + "node scripts/check-live-indexing.ts",
+  scorecard: NODE + "node scripts/scorecard.mjs run",
+  schedule: NODE + "node scripts/schedule.ts",
   verify: "bun run check:kit && bun run build && bun run check:seo:coverage && bun run check:seo && bun run test && bun run verify:release",
 };
 

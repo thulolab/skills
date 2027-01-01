@@ -1,3 +1,4 @@
+import "../../scripts/lib/node-version.mjs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readFileSync } from "node:fs";
