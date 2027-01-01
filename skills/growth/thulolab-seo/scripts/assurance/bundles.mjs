@@ -52,7 +52,7 @@ export const groupFiles = (bundle) => {
 };
 
 const BY_ID = ["seo.scorecard", "seo.spending"];
-const DATED = { outlook: ["multiTimeline.csv"], keywords: ["sources.json", "coverage.json"], brief: ["keywords/decisions.json", "keywords/sources.json", "keywords/coverage.json"], "public-pages": ["policy.json"] };
+const DATED = { outlook: ["multiTimeline.csv"], keywords: ["sources.json", "coverage.json", "phrases.csv"], brief: ["keywords/decisions.json", "keywords/sources.json", "keywords/coverage.json", "keywords/phrases.csv"], "public-pages": ["policy.json"] };
 
 export const reportFiles = (bundle, kinds) => {
   const named = read(join(bundle, "owner-report.json"))?.sources, inputs = ["owner-report.json"], rests = [];

@@ -9,9 +9,9 @@
   "policyDigest": "b503c1b7c2195010a05f0772764693390ee763747928bded481291bc64423e7b",
   "checker": {
     "version": "1.0.0",
-    "digest": "4a668c3dcf0d3f27aba6f7327bbcc30ddc2ceaa3c8f28726f074a29141b5d111",
+    "digest": "6dbdb4b7592de152751ea9b129eb9fcc7fd8fc0c32a65fc36cb19a8064dacfc3",
     "files": {
-      "assurance/bundles.mjs": "842720b80ed5735c70aadafded899c37c03da751db383c3624a097ccaa087289",
+      "assurance/bundles.mjs": "5f5821fe264fd1fbada05d641138d16f750dd2190e798d27570100d11b6ccfa4",
       "assurance/kernel/opportunities/OpportunityChecker.py": "752a4001fa20ab1038cf0abf0de0ee30512c53c826c0832c661579f9d181b948",
       "assurance/kernel/opportunities/OpportunityPolicy.py": "cb0efa7c68efd30d67a7575bf86e212b5a726941002bde25add739a34fd202a1",
       "assurance/kernel/opportunities/module_.py": "4c3fb0e33a04e03aa034fdab08eb067bb26b04bb940215f25136b1964e3fbcee",

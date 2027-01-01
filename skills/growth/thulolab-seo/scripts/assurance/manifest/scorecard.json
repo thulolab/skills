@@ -9,9 +9,9 @@
   "policyDigest": "2d5dd11a08167006328b30f4542ab4aba41c1b26a4037befdd79478921f9ccac",
   "checker": {
     "version": "1.2.0",
-    "digest": "04cbef8c4406daaf10eeaf6252250a2b05ca44185b53f1448b251b040386d18a",
+    "digest": "e23369ed1703d36a9b38d6829268b522608dd5e20101baaf992b33d94e309d50",
     "files": {
-      "assurance/bundles.mjs": "842720b80ed5735c70aadafded899c37c03da751db383c3624a097ccaa087289",
+      "assurance/bundles.mjs": "5f5821fe264fd1fbada05d641138d16f750dd2190e798d27570100d11b6ccfa4",
       "assurance/index_loss.py": "e27d333690fb3c4cf7d8b5eabf339eec253e8d888bbeaf0a3938a506ba31332c",
       "assurance/kernel/index-loss/IndexLossAnswers.py": "d1e2f99cf9028b0f24b57ab0b64b5faf6edefe22b45804afe617b817ea6036cb",
       "assurance/kernel/index-loss/IndexLossChecker.py": "eaf553260f862da16816981ceb756730cefa090d5ceffcc7113fb5b2b3965ea0",

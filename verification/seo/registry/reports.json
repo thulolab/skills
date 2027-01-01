@@ -40,6 +40,7 @@
     "assurance/report_offers.py",
     "assurance/report_words.py",
     "assurance/report_days.py",
+    "assurance/phrases.py",
     "assurance/reading.py"
   ],
   "covered": [

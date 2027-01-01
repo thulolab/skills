@@ -9,11 +9,11 @@
   "policyDigest": "4664e20cceb97cafd9ca7c1c81d443071610c241e0791357e6b521e5b826e613",
   "checker": {
     "version": "1.0.0",
-    "digest": "8188d50df5383baf950b1c214de8ce0b1fbc82a1eb3392bddb83f2c6e43341ee",
+    "digest": "caa2838c50cffc4bce7980ab7f1663e4f335246ec75a7c121ba5c0590c605c06",
     "files": {
       "assurance/article_text.py": "b0d9c74bc5c927533d68cfacd228af9e19ae8b644c605544a4f02fad9848ec49",
       "assurance/articles.py": "3b0da673dcba6a71d3f80607aa55596005d6002c565147487a2dbc7ac2585bd9",
-      "assurance/bundles.mjs": "842720b80ed5735c70aadafded899c37c03da751db383c3624a097ccaa087289",
+      "assurance/bundles.mjs": "5f5821fe264fd1fbada05d641138d16f750dd2190e798d27570100d11b6ccfa4",
       "assurance/kernel/article-records/ArticleChecker.py": "81576e97675c26120f1d0fa1464d62c4c63f0ed38dec9255b4ab22c4ded35a21",
       "assurance/kernel/article-records/ArticlePolicy.py": "2fdd22c82a7e74a286d5fa44807a6ac6350ac24e26b4941e1d80522aebd3f6c4",
       "assurance/kernel/article-records/ArticleRounds.py": "1affdac6640318fe73ee81b0c0553919c50d1ac9aea4360ff4ce73632d0f5174",

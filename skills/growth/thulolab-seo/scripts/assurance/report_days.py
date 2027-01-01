@@ -1,5 +1,6 @@
 import re
 
+from phrases import normalise, read_phrases
 from reading import csv_rows, need, ordinal, read_any
 
 STAMP = re.compile(r"[0-9]{4}-[0-9]{2}(-[0-9]{2})?")
@@ -12,9 +13,19 @@ def exported(path):
     return last if len(last) == 10 else f"{last}-01"
 
 
+def measured(folder, found, sources):
+    ends = {one["id"]: one["window"]["end"] for one in sources if one["kind"] == "search-console"}
+    rows = read_phrases(folder / "phrases.csv")
+    groups = {}
+    for one in found["phrases"]:
+        counted = [ends[row["source"]] for row in rows[normalise(one["phrase"]), one["country"], one["language"]] if row["value"] is not None and row["source"] in ends]
+        groups.setdefault(one["group"], []).extend(counted)
+    return [max(days) for days in groups.values() if days]
+
+
 def researched(folder, found):
     told = read_any(folder / "sources.json")
-    return [found["judge"]["on"], read_any(folder / "coverage.json")["on"], *(one["on"] for key in ("sources", "results") for one in told[key])]
+    return [found["judge"]["on"], *measured(folder, found, told["sources"]), read_any(folder / "coverage.json")["on"], *(one["on"] for key in ("sources", "results") for one in told[key])]
 
 
 def briefed(folder, found):

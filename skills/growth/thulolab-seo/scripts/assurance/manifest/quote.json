@@ -9,9 +9,9 @@
   "policyDigest": "f8852fb8ddcf72f8c69a4340d2d45c0af2fea0a23f3be62125e70f82d0f3dc74",
   "checker": {
     "version": "1.1.0",
-    "digest": "f1a6b489c72b27673ef0ba5d4b6e273097bc206dcc3ba0844171409f121b9335",
+    "digest": "60a7e6392983869b44a27ce0cad33408300a036209c75f664ac4f739638525ba",
     "files": {
-      "assurance/bundles.mjs": "842720b80ed5735c70aadafded899c37c03da751db383c3624a097ccaa087289",
+      "assurance/bundles.mjs": "5f5821fe264fd1fbada05d641138d16f750dd2190e798d27570100d11b6ccfa4",
       "assurance/kernel/quotes/QuoteChecker.py": "39db4d2451515e398cf6c28046c7c740240dc36b6b34d0635550f58b58767440",
       "assurance/kernel/quotes/QuotePolicy.py": "a920a67aff6d484efada552a7751fae5302a98b729b91c4a303ff8de2500fc59",
       "assurance/kernel/quotes/module_.py": "ae27f06ddfb4866ea60613e4d9dd9c202dddeaa2797feda56f8f7d8e8e7a8516",

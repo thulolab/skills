@@ -8,7 +8,7 @@ import { runWithInput } from "../with-input.mjs";
 import { filled, label } from "./answer-fixture.mjs";
 import { site } from "./scorecard-site.mjs";
 import { certifier, change, source, writeTitleTest } from "./seo-bundles.mjs";
-import { issuer, quote, save, writeKeywords } from "./seo-keyword-bundles.mjs";
+import { evidence, issuer, PHRASES, quote, save, window, writeKeywords } from "./seo-keyword-bundles.mjs";
 import { climb, put, sha, TOOL, upstream, URL_OF } from "./seo-ladder-fixture.mjs";
 import { DAY, empty, factsOf, PAGE, reportFolder, SITE, tool, writeBrief } from "./seo-report-fixture.mjs";
 
@@ -66,6 +66,43 @@ test("the brief of a new page is as old as the search record that decided it", (
   assert.equal(factsOf(folder).day, "2026-06-03");
   held(advise(root, folder, "2026-07-08"));
   assert.match(advise(root, folder, "2026-07-09").stderr, /FAIL SEO-RPT-010/);
+});
+
+const demand = (root, edit, phrases = PHRASES) => {
+  const folder = join(root, "keywords"), sources = evidence();
+  edit(sources.sources);
+  writeKeywords(folder, { sources, phrases });
+  held(issuer("keywords", folder)());
+  return { folder, root };
+};
+const older = (sources, start, end) => sources.push({ ...sources[0], id: "past", ref: "Past.csv", window: window(start, end) });
+
+test("demand is as old as the newest period behind its group, whenever that period was exported", () => {
+  const past = demand(temporary(), (sources) => { sources[0].window = window("2023-05-15", "2023-06-11"); });
+  assert.equal(factsOf(past.folder).day, "2023-06-11");
+  const refused = advise(past.root, past.folder, "2026-06-15");
+  assert.equal(refused.status, 1, "the report was accepted");
+  assert.match(refused.stderr, /FAIL SEO-RPT-010/);
+  const brief = join(past.root, "brief");
+  writeKeywords(join(brief, "keywords"), { sources: JSON.parse(readFileSync(join(past.folder, "sources.json"), "utf8")) });
+  held(issuer("keywords", join(brief, "keywords"))());
+  writeBrief(brief, { page: "new", url: "https://site.example/app/", search: { query: "Free meal planner app", country: "us", language: "en" } });
+  assert.equal(factsOf(brief).day, "2023-06-11");
+  const year = demand(temporary(), (sources) => { sources[0].window = window("2025-06-01", "2026-05-31"); });
+  assert.equal(factsOf(year.folder).day, "2026-05-31");
+  held(advise(year.root, year.folder, "2026-06-15"));
+});
+
+test("an older period beside a new one does not age a group, and a group that has only the older one is that old", () => {
+  const both = PHRASES.replace("free meal planner app,us,en,rival", "meal planner,us,en,past,90,9,\nfree meal planner app,us,en,rival");
+  assert.equal(factsOf(demand(temporary(), (sources) => older(sources, "2025-05-15", "2025-06-11"), both).folder).day, "2026-06-03");
+  const root = temporary(), folder = join(root, "keywords"), sources = evidence();
+  older(sources.sources, "2025-05-15", "2025-06-11");
+  const phrases = PHRASES.replace("cheap catering,us,en,suggest,,,", "cheap catering,us,en,suggest,,,\ncheap catering,us,en,past,40,9,");
+  writeKeywords(folder, { sources, phrases });
+  change(join(folder, "decisions.json"), (record) => { record.phrases.find((one) => one.phrase === "cheap catering").demand = { observed: 40 }; });
+  held(issuer("keywords", folder)());
+  assert.equal(factsOf(folder).day, "2025-06-11");
 });
 
 test("an article and a release plan hold no reading day, so no advice rests on them alone", () => {

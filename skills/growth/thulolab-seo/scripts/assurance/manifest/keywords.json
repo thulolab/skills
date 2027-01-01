@@ -9,9 +9,9 @@
   "policyDigest": "f4738b03f121a4a6de6c13b5ec5e68135ef654eef8346c17d6992005cf16a7be",
   "checker": {
     "version": "1.3.0",
-    "digest": "a7290d0e65b155275d723c09c807df4997b787304de7fe872c0a861bbff17db6",
+    "digest": "fddef5dd7ec42ed45c178641ad2d79ba3787d739f98427f39643eb95631d81bd",
     "files": {
-      "assurance/bundles.mjs": "842720b80ed5735c70aadafded899c37c03da751db383c3624a097ccaa087289",
+      "assurance/bundles.mjs": "5f5821fe264fd1fbada05d641138d16f750dd2190e798d27570100d11b6ccfa4",
       "assurance/kernel/keywords/KeywordChecker.py": "91bf6d2b08bc8f9c26743d1d05fd363169065bc2d12b225ef2552c70c142cbdd",
       "assurance/kernel/keywords/KeywordEvidence.py": "46dafbda2f19c9089af3c6b7939fd42551447b5d613194d89f86c12d3eb287c0",
       "assurance/kernel/keywords/KeywordLookups.py": "c20e8ba34c304d7d2128fae9d660750f708d557ca290f3a65f85488ce93f6b44",

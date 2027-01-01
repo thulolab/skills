@@ -9,9 +9,9 @@
   "policyDigest": "41dafa8c34c36daaa6fa309db9b39dfeaecefa843da900510dfff4f7130e96b9",
   "checker": {
     "version": "1.0.0",
-    "digest": "9e0d49d42f2ddda99bfc90c157221216c61bd9683979880c61516a9b47b61934",
+    "digest": "7e322ce5ec008e84e9caeb3e6f7e5ce4e0fa6414e9ca3694217bbcb39bcd737b",
     "files": {
-      "assurance/bundles.mjs": "842720b80ed5735c70aadafded899c37c03da751db383c3624a097ccaa087289",
+      "assurance/bundles.mjs": "5f5821fe264fd1fbada05d641138d16f750dd2190e798d27570100d11b6ccfa4",
       "assurance/history.py": "d975d8ea7b826e3184ec1dddabc6cd479026de0f1a1e4d5134d57a3a0144f282",
       "assurance/kernel/run-store/RunChecker.py": "3aa5da0d469567a460f6042e51acf435b832e5d084faae92f1959cc6f5c05b35",
       "assurance/kernel/run-store/RunPolicy.py": "bf18f5648419d4606251e974bff366d66876a204425b74720f88f3878291075c",

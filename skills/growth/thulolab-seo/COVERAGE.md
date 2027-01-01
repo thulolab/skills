@@ -77,7 +77,7 @@ A source and a results page in `sources.json`, beside `quotes`:
 
 ## Look back twelve months
 
-Use it for phrases that return every year and questions the last 28 days miss. Export each whole month by itself, as its own source. A window is 28 days or 1 to 12 whole months.
+Use it for phrases that return every year and questions the last 28 days miss. For advice in an [owner report](REPORTS.md) a group is as old as the end of its newest period, so for a yearly phrase export the last 12 months again, up to now. Export each whole month by itself, as its own source. A window is 28 days or 1 to 12 whole months.
 
 - `recurring` takes readings in three separate whole months with the same search type and filters.
 - Search Console leaves out rare queries and shows at most 1,000 rows ([data limits](https://support.google.com/webmasters/answer/96568), read 2027-01-01). A phrase missing from an export is unknown, not absent. The record refuses "no page" from an export that is cut, filtered, hides queries or does not link them to pages.

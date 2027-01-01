@@ -9,9 +9,9 @@
   "policyDigest": "0345ec22ca07ddb8008e887d0872adb9964fa4c39e8bde0419e5fae07459fb5d",
   "checker": {
     "version": "1.1.0",
-    "digest": "f687133e44f8a5bcd25b93e10a802127e7b737fde6ab54f9752bc61c17ceb7e3",
+    "digest": "32ac467fa8d1c2292a42602881068a66a2cfda674cd464dc8b3e2f5fad7d7877",
     "files": {
-      "assurance/bundles.mjs": "842720b80ed5735c70aadafded899c37c03da751db383c3624a097ccaa087289",
+      "assurance/bundles.mjs": "5f5821fe264fd1fbada05d641138d16f750dd2190e798d27570100d11b6ccfa4",
       "assurance/kernel/budget/BudgetChecker.py": "bb4a2f631fe3b40ba71e2412fce7ee709cae02e12e0623138c415cf6d33865a8",
       "assurance/kernel/budget/BudgetPolicy.py": "c25a8788f3e79c3e0060ba97118679766afed6b740b8d61a46b77b6baa81da8b",
       "assurance/kernel/budget/module_.py": "5a2dc35e2be55dacb1704bbcf804812fab3b69f0756bedccdc838226a9058b86",
