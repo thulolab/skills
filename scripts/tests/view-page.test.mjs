@@ -47,7 +47,15 @@ test("--record binds the pictures to the built file", options, () => {
   const seen = look(good);
   assert.deepEqual([seen.ok, seen.faults, seen.pages], [true, [], [{ path: "/basil/", built: sha(good) }]]);
   assert.deepEqual(seen.pictures, readdirSync(seen.folder).sort().map((name) => ({ name, sha256: sha(readFileSync(join(seen.folder, name))) })));
+  const check = () => { const { status, stdout, stderr } = spawnSync("node", [script, folder, "--check", record], { encoding: "utf8", env: { ...process.env, CHROME: "/no/browser" } }); return [status, stdout + stderr]; };
+  assert.match(check().join(), /^0,unchanged: 1 pages, 2 pictures/);
+  writeFileSync(join(folder, "basil/index.html"), good + " ");
+  assert.match(check().join(), /^1,\/basil\/ is not the page that was looked at/);
+  writeFileSync(join(folder, "basil/index.html"), good);
+  writeFileSync(join(seen.folder, seen.pictures[0].name), "another");
+  assert.match(check().join(), /^1,.*basil-390-section\.png is gone or was changed/);
   assert.equal(look(good + "{{raw}}").ok, false);
+  assert.match(check().join(), /^1,the look itself failed: /);
 });
 
 test("every planted fault is named", options, () => {

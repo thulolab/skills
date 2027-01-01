@@ -7,15 +7,15 @@ import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { parseArgs } from "node:util";
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { article: { type: "boolean" }, out: { type: "string", default: ".logs/pages" }, widths: { type: "string", default: "390,1280" }, record: { type: "string" } } });
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { article: { type: "boolean" }, out: { type: "string", default: ".logs/pages" }, widths: { type: "string", default: "390,1280" }, record: { type: "string" }, check: { type: "string" } } });
 const [from, ...paths] = positionals;
-if (!from || !paths.length) {
-  console.error("usage: view-page.mjs dist/ /path/ [/path/ ...] | view-page.mjs http://localhost:8787 /path/ [--article] [--out folder] [--widths 390,1280] [--record look.json]");
+if (!from || (!paths.length && !values.check)) {
+  console.error("usage: view-page.mjs dist/ /path/ [/path/ ...] | view-page.mjs http://localhost:8787 /path/ [--article] [--out folder] [--widths 390,1280] [--record look.json] | view-page.mjs dist/ --check look.json");
   process.exit(2);
 }
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const remote = /^https?:/.test(from);
-if (!existsSync(CHROME)) throw new Error(`no browser at ${CHROME}. Set CHROME`);
+if (!values.check && !existsSync(CHROME)) throw new Error(`no browser at ${CHROME}. Set CHROME`);
 if (!remote && !existsSync(from)) throw new Error(`no build at ${from}`);
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
@@ -23,6 +23,19 @@ const find = (path) => {
   const file = join(from, decodeURIComponent(path.split(/[?#]/)[0]));
   return [file, join(file, "index.html"), file + ".html"].find((one) => existsSync(one) && statSync(one).isFile());
 };
+const digest = (path) => (path ? createHash("sha256").update(readFileSync(path)).digest("hex") : null);
+if (values.check) {
+  const { ok, folder, pages, pictures, faults } = JSON.parse(readFileSync(values.check, "utf8"));
+  const wrong = [...(ok ? [] : ["the look itself failed: " + faults.join("; ")]), ...(pages.length && pictures.length ? [] : ["it names no page or no picture"])];
+  for (const { path, built } of pages) if (!built || built !== digest(find(path))) wrong.push(`${path} is not the page that was looked at`);
+  for (const { name, sha256 } of pictures) {
+    const file = join(folder, name), width = Number(/-(\d+)-(?:top|section(?:-\d+)?)\.png$/.exec(name)?.[1]);
+    if (!existsSync(file) || digest(file) !== sha256) wrong.push(`${file} is gone or was changed`);
+    else if (readFileSync(file).readUInt32BE(16) !== width) wrong.push(`${file} is not as wide as it says`);
+  }
+  console.log(wrong.length ? `${wrong.join("\n")}\nFAILED: ${wrong.length} faults. Run view-page.mjs with --record again and look at the new pictures` : `unchanged: ${pages.length} pages, ${pictures.length} pictures`);
+  process.exit(wrong.length ? 1 : 0);
+}
 const failures = [];
 const expect = (where, ok, message) => {
   if (!ok) failures.push(`${where}: ${message}`);
@@ -180,7 +193,6 @@ try {
   rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }
 if (values.record) {
-  const digest = (path) => (path ? createHash("sha256").update(readFileSync(path)).digest("hex") : null);
   const pictures = readdirSync(evidence).filter((name) => name.endsWith(".png")).sort().map((name) => ({ name, sha256: digest(join(evidence, name)) }));
   writeFileSync(values.record, JSON.stringify({ version: 1, at: new Date().toISOString(), ok: !failures.length, folder: evidence, pages: paths.map((path) => ({ path, built: remote ? null : digest(find(path)) })), pictures, faults: failures }, null, 2) + "\n");
 }
