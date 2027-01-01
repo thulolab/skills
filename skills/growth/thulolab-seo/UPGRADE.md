@@ -36,7 +36,7 @@ node "$SKILL/scripts/certify.mjs" migrate --site "$SITE" --by "<name>"
 node "$SKILL/scripts/certify.mjs" check-all --site "$SITE"
 ```
 
-`$SITE` is the folder that holds `site.config.json`. A project without that file, or without a scorecard config, adds `--domain example.com`. `check-all --site` reads the site, its answer audits and the scorecard state. `check-all --root <folder>` reads one folder.
+`$SITE` is the folder that holds `site.config.json`. A project without that file, or without a scorecard config, adds `--domain example.com` to `doctor` and `migrate`. `check-all --site` reads the site, its answer audits and the scorecard state. `check-all --root <folder>` reads one folder.
 
 ## Read the report
 

@@ -67,7 +67,7 @@ Each entry holds `checked` (date), `by` and `note`: what was done and where the 
 
 One command, in this order, each part failing the whole:
 
-1. Quoted source text matches its pinned hashes.
+1. The kit is the released one (`check:kit`).
 2. Build, then the site, schema and content checkers on the built pages.
 3. `check-seo --coverage`.
 4. `check-seo --with-ext` on everything.
@@ -90,8 +90,8 @@ Trust it on two conditions:
 
 - `core.hooksPath` points at `.githooks`, and a unit test fails when it does not.
 - **Pre-commit**: the kit check, then the staged site built and checked whole, then `--baseline-vs HEAD --staged`. With nothing of the site staged, the middle part is skipped.
-- **Pre-push**: quoted source text and `--coverage`.
-- **PR**: build, coverage, baseline growth against the base, the gate, unit tests.
+- **Pre-push**: `--coverage`.
+- **PR**, in the CI you add, because the kit brings none: build, coverage, baseline growth against the base, the gate, unit tests.
 - **Main and weekly**: everything including manual dates, so a task that goes stale fails without a commit.
 
 ## Useful flags

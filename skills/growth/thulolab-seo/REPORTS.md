@@ -59,4 +59,4 @@ When `write` refuses, follow the rule it names. Never move a number into an opin
 node "$SKILL/scripts/owner-report.mjs" list --root marketing/
 ```
 
-It marks each page `CERTIFIED`, `REFUSED` or `LEGACY`. A legacy page is free prose that nothing checked. Keep it and read it, and take no number from it into a new report: go back to the source. It exits 1 only when a certified report no longer holds.
+It marks each report `CERTIFIED`, `REFUSED` or `LEGACY`, and passes over a folder with a certificate of another kind (`certify.mjs check-all` checks those). A legacy page is free prose that nothing checked. Keep it and read it, and take no number from it into a new report: go back to the source. It exits 1 only when a certified report no longer holds.
