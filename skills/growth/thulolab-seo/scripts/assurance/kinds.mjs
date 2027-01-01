@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { answerFiles, articleFiles, lifecycleFiles } from "./bundles.mjs";
+import { answerFiles, articleFiles, lifecycleFiles, reportFiles } from "./bundles.mjs";
 
 const here = import.meta.dirname;
 const SEARCH_CONSOLE = "that Search Console exported these numbers, and that the file readers understood them";
@@ -173,6 +173,18 @@ export const KINDS = {
     covers: (report) => `Covers ${report.url}, source ${report.source.slice(0, 12)}${report.output ? `, commit ${report.commit.slice(0, 12)}, build ${report.output.slice(0, 12)}` : ""}. Highest rung: ${report.reached ?? "none"}. Open: ${report.rungs.filter(({ state }) => state !== "done" && state !== "out-of-scope").map(({ rung, due }) => (due ? `${rung} from ${due}` : rung)).join(", ") || "none"}. Out of scope: ${report.outOfScope.map(({ rung, reason }) => `${rung} (${reason})`).join(", ") || "none"}.${report.citations ? ` The site was cited in ${report.citations.cited} of ${report.citations.answers} answers.` : ""}`,
     trusts: "that each command ran as recorded, that the host, Google and the engines showed what was written down, that the owner said yes, that page.json names every source of the page, and that nobody put an older build live in between",
     unclaimed: "that the page is live or indexed now, that a layout it shares is unchanged, that it will rank, or that an answer that did not cite it ever will",
+  },
+  report: {
+    id: "seo.report",
+    shape: (bundle) => reportFiles(bundle, KINDS),
+    output: "owner-report.md",
+    told: "owner-report.json",
+    future: "SEO-RPT-010",
+    fix: "Correct owner-report.json or the source it names, then run owner-report.mjs write. Never edit owner-report.md.",
+    command: (dir, record) => [join(here, "reports.py"), dir, "--as-of", record.asOf, "--site", record.site],
+    covers: ({ sources, facts, recommendations, judgements, unknowns }) => `Covers ${facts.length} facts from ${sources.length} certified sources, ${recommendations.length} recommendations, ${judgements.length} judgements and ${unknowns.length} typed unknowns. Every number, date, price and address in it was read from a source again.`,
+    trusts: "what each source takes on trust, the fixed sentences around the values, and that a second person read the typed words for claims the word list does not know",
+    unclaimed: "that the advice is useful, that the facts shown are the ones that matter most, or that following it brings a result",
   },
   article: {
     id: "seo.article",

@@ -58,9 +58,9 @@ const listing = (folder, fix) => {
   return JSON.stringify(names.map((name) => ({ name, digest: sha(readBytes(join(folder, name), "unavailable", "bundle", fix)) })));
 };
 
-const resting = ({ on, folder, property }, bundle, site) => {
+const resting = ({ on, folder, property, site: own }, bundle, site) => {
   try {
-    return check(join(bundle, folder), { kind: on, site });
+    return check(join(bundle, folder), { kind: on, site: own ?? site });
   } catch (error) {
     if (!(error instanceof Refusal)) throw error;
     const refusal = new Refusal("stale", property, `${folder}/ has no valid certificate, so nothing may rest on it.\n${error.message}`);
@@ -172,7 +172,7 @@ const explain = (bundle, options) => {
   const { kind } = stored(bundle);
   console.log([
     describe(certificate),
-    kind.covers(JSON.parse(readFileSync(join(bundle, kind.output), "utf8")), certificate),
+    kind.covers(JSON.parse(readFileSync(join(bundle, kind.told ?? kind.output), "utf8")), certificate),
     `Proved rules applied: ${certificate.properties.join(", ")} (${certificate.specification.id} version ${certificate.specification.version}).`,
     `Taken on trust: ${kind.trusts}.`,
     `Not claimed: ${kind.unclaimed}.`,

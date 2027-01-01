@@ -126,29 +126,37 @@
     },
     {
       "id": "live.recommendations",
-      "producer": {"path": "skills/growth/thulolab-seo/SKILL.md", "entry": "## Route"},
-      "writes": ["advice to the owner"],
-      "consumers": ["site owner"],
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/owner-report.mjs", "entry": "const write = "},
+      "writes": ["the recommendations in owner-report.md"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/scripts/certify.mjs", "skills/growth/thulolab-seo/REPORTS.md"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "each piece of advice links to its evidence", "class": "UNKNOWN", "target": "CERTIFIED"},
+        {"promise": "each recommendation in a certified report names evidence about its subject, a decision, and an action, a measure and a review day or the reason it was rejected", "class": "CERTIFIED"},
+        {"promise": "a decision is marked certified only when a certified rule about that subject made it", "class": "CERTIFIED"},
+        {"promise": "advice given outside such a report has evidence", "class": "UNKNOWN"},
         {"promise": "the advice is worth following", "class": "JUDGED"}
       ],
-      "trusted": ["the adviser"],
-      "acceptance": {"pending": "stage 17"}
+      "trusted": ["the certified sources and what they take on trust", "the writer and the second reader", "the JSON adapter", "Python, Dafny and SHA-256"],
+      "tests": ["scripts/tests/seo-owner-reports.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind report --bundle <folder>"}
     },
     {
       "id": "live.owner-report",
-      "producer": {"path": "skills/growth/thulolab-seo/LIVE.md", "entry": "## Record"},
-      "writes": ["marketing/metrics/ notes and reports to the owner"],
-      "consumers": ["site owner"],
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/owner-report.mjs", "entry": "const write = "},
+      "writes": ["seo/reports/<date>/owner-report.md and its certificate"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/scripts/certify.mjs", "skills/growth/thulolab-seo/REPORTS.md", "skills/growth/thulolab-seo/LIVE.md"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "each number and claim binds to a record", "class": "UNKNOWN", "target": "CERTIFIED"},
+        {"promise": "for every record, a typed word holds no figure, day, address, listed promise or listed result", "class": "PROVED"},
+        {"promise": "each number, date, price and address is a value of a certified source, read again", "class": "CERTIFIED"},
+        {"promise": "every gap its sources name is printed, and facts, judgements and unknowns stand apart", "class": "CERTIFIED"},
+        {"promise": "an older page is listed as legacy and never changed", "class": "TESTED"},
+        {"promise": "the typed words hide no claim in another wording", "class": "JUDGED"},
         {"promise": "what it means for the business", "class": "JUDGED"}
       ],
-      "trusted": ["the writer"],
-      "acceptance": {"pending": "stage 17"}
+      "trusted": ["the certified sources and what they take on trust", "the fixed sentences around each value", "the writer and the second reader", "the JSON adapter", "Python, Dafny and SHA-256"],
+      "tests": ["scripts/tests/seo-owner-reports.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind report --bundle <folder>"}
     }
   ]
 }

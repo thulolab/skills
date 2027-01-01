@@ -9,9 +9,9 @@
   "policyDigest": "018ed622ff9de0a903fe31148f32069d449a3db9c2578664a7e7ec5536c0840e",
   "checker": {
     "version": "1.0.0",
-    "digest": "952e31c26dbb3aa755f5ac90de4a596a19d4116b517ae297c06b2827b5bf63d7",
+    "digest": "6cdc6b853415a904b404c8d540339ca8ab0ba2e9fbe599a736e28b07aaa8ebce",
     "files": {
-      "assurance/bundles.mjs": "eb0be0ebc194394518fa7c7731e818f96b590fbc2f876bc066031de0a45f2207",
+      "assurance/bundles.mjs": "0f55360d9cf7adbd6df2c18c6731c1f2b9ffb037a8ebfc8bd2a5b405e2879105",
       "assurance/kernel/public-pages/PublicChecker.py": "db1377c403499ea6ab8e79e071e5a76e80d138831b1affc27ccdd61bedb8d296",
       "assurance/kernel/public-pages/PublicPolicy.py": "0443c2407435f4a90e8442015978d2af45021b3c37106cf692ea902f8e399c45",
       "assurance/kernel/public-pages/PublicSite.py": "1aa6d4b947bd9afe3ccf4a8265aa013a0e6d563040877dd8ea8d6283ed778af5",
@@ -19,10 +19,10 @@
       "assurance/kernel/public-pages/module_.py": "43a708483d5724209c92994239ac91588e3350774b0a1acd54da74cb2c5b4b75",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "f9bd33f84d4360a7d5baa6035ccb0a673b2478828b4897dac1ffbe68d6a1d088",
+      "assurance/kinds.mjs": "bdf0d83aebc3e52f2098e58a8fe725dfb90559a23f192dd5b2303f97ed34b4c7",
       "assurance/public_pages.py": "740c3c977884f33ec5a1de6b6f9fa9607363baabe38ae968d80d29efe1fbcea9",
       "assurance/reading.py": "1fea2779b5b1d74662f24c6a8d82774ae8a35e71224eb6f01f9d3bd77e85cf5c",
-      "certify.mjs": "e9589a7e9aa09f9c22d9a933b23b666d9a311432648aa926c972a7e50f377e2b"
+      "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
     }
   },
   "properties": [

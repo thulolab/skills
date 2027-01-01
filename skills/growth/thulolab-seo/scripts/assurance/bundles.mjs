@@ -33,6 +33,20 @@ export const lifecycleFiles = (bundle) => {
   return far ? { inputs: ["page.json"], fault: `${far} must be a path from the record, at most eight folders up.` } : { inputs, rests };
 };
 
+const BY_ID = ["seo.scorecard", "seo.spending"];
+
+export const reportFiles = (bundle, kinds) => {
+  const named = read(join(bundle, "owner-report.json"))?.sources, inputs = ["owner-report.json"], rests = [];
+  for (const { folder } of Array.isArray(named) ? named.map((one) => one ?? {}) : []) {
+    if (typeof folder !== "string" || !BELOW.test(folder) || folder.replace(/^(?:\.\.\/)+/, "").includes("..")) return { inputs, fault: `${folder} must be a path from the report, at most eight folders up.` };
+    const certificate = read(join(bundle, folder, "certificate.json")), on = Object.keys(kinds).find((name) => kinds[name].id === certificate?.kind);
+    if (!on || on === "report") return { inputs, fault: `${folder} holds no certificate that a report can rest on.` };
+    rests.push({ on, folder, property: "SEO-RPT-013", ...(BY_ID.includes(certificate.kind) && { site: certificate.site }) });
+    inputs.push(`${folder}/${kinds[on].output}`, `${folder}/certificate.json`);
+  }
+  return { inputs: [...new Set(inputs)], rests };
+};
+
 export const answerFiles = (bundle) => {
   const captures = read(join(bundle, "audit.json"))?.captures, since = read(join(bundle, "answer-audit.json"))?.since;
   const files = Array.isArray(captures) ? captures.map((one) => one?.file).filter((file) => /^[a-z0-9-]+\/[\w-]+\.md$/.test(file)) : [];

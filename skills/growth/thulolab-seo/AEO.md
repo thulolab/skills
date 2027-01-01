@@ -4,7 +4,7 @@ Use this part of [thulolab-seo](SKILL.md) for what an assistant actually said. F
 
 For a supplied answer, inspect the wording, citations and dated sources directly. Report what the sources support and what is wrong or unresolved, then stop. For a trend, read the last comparable [recorded audit](#recorded-audits-for-the-scorecard). For a new panel, call the Skill tool with `openaeo:openaeo` for the audit method. If unavailable, report that gap. Keep existing evidence usable.
 
-Work in `aeo/` in the site repo: `prompts.md`, `answers-<date>/<engine>/<id>.md`, `results.json`, `accuracy.md`, `competitors.md`, `searches.md`, `fixes/NN-<slug>.md`, `report.md`. Copy every number in a report from the certified audit and name its gaps: nothing reads these pages for you.
+Work in `aeo/` in the site repo: `prompts.md`, `answers-<date>/<engine>/<id>.md`, `results.json`, `accuracy.md`, `competitors.md`, `searches.md`, `fixes/NN-<slug>.md`, `report.md`. Copy every number in a report from the certified audit and name its gaps: nothing reads these pages for you. What the owner gets is a [certified report](REPORTS.md) with the audit as its source.
 
 For Google Search eligibility, grounding controls and citation disputes, use [SEARCH.md](SEARCH.md).
 

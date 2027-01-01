@@ -9,11 +9,11 @@
   "policyDigest": "1e577469db83d5787c3ab9919bb9c423f7905ad39a8422f42a16a289f8f057eb",
   "checker": {
     "version": "1.0.0",
-    "digest": "71251d27d8bd5ba83e7fe4f1d49c903b0c2dfb277a8ca49183b7483429e8ad6d",
+    "digest": "53ad67f1ed37a35db0814dc42bcec703fbd010f9ab5f52028dfd46d8b13479a1",
     "files": {
       "assurance/article_text.py": "b0d9c74bc5c927533d68cfacd228af9e19ae8b644c605544a4f02fad9848ec49",
       "assurance/articles.py": "fdc3e46068f4b041c41318d8da0cfd356d5c8518a5f5642af9405c3a298ab096",
-      "assurance/bundles.mjs": "eb0be0ebc194394518fa7c7731e818f96b590fbc2f876bc066031de0a45f2207",
+      "assurance/bundles.mjs": "0f55360d9cf7adbd6df2c18c6731c1f2b9ffb037a8ebfc8bd2a5b405e2879105",
       "assurance/kernel/article-records/ArticleChecker.py": "81576e97675c26120f1d0fa1464d62c4c63f0ed38dec9255b4ab22c4ded35a21",
       "assurance/kernel/article-records/ArticlePolicy.py": "a6555a4a17595b189a383243fc86ce7c8f3f4cd8e34be2c276bdd817b9a6155c",
       "assurance/kernel/article-records/ArticleRounds.py": "1affdac6640318fe73ee81b0c0553919c50d1ac9aea4360ff4ce73632d0f5174",
@@ -21,9 +21,9 @@
       "assurance/kernel/article-records/module_.py": "4de8c8b265eb773355a90e206a3961a8f204bb147469ab0a23fe5c9aa130b53a",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "f9bd33f84d4360a7d5baa6035ccb0a673b2478828b4897dac1ffbe68d6a1d088",
+      "assurance/kinds.mjs": "bdf0d83aebc3e52f2098e58a8fe725dfb90559a23f192dd5b2303f97ed34b4c7",
       "assurance/reading.py": "1fea2779b5b1d74662f24c6a8d82774ae8a35e71224eb6f01f9d3bd77e85cf5c",
-      "certify.mjs": "e9589a7e9aa09f9c22d9a933b23b666d9a311432648aa926c972a7e50f377e2b"
+      "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
     }
   },
   "properties": [

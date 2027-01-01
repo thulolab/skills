@@ -1,0 +1,213 @@
+{
+  "kind": "seo.report",
+  "owner": "seo",
+  "specification": {
+    "id": "SEO-RPT",
+    "version": 1
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/reports/Policy.dfy",
+  "support": [
+    "specifications/reports/Types.dfy",
+    "specifications/reports/Record.dfy",
+    "specifications/reports/Text.dfy",
+    "specifications/reports/Finding.dfy",
+    "specifications/reports/Layout.dfy"
+  ],
+  "checker": "specifications/reports/Checker.dfy",
+  "proofs": [
+    "proofs/reports/Pieces.dfy",
+    "proofs/reports/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "ReportTypes.py",
+      "ReportRecord.py",
+      "ReportText.py",
+      "ReportFinding.py",
+      "ReportLayout.py",
+      "ReportPolicy.py",
+      "ReportChecker.py"
+    ],
+    "folder": "reports"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/bundles.mjs",
+    "assurance/reports.py",
+    "assurance/report_offers.py",
+    "assurance/reading.py"
+  ],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/owner-report.mjs",
+      "symbols": [
+        "facts",
+        "write",
+        "explain"
+      ],
+      "confirmed": "07333febaa5f0bd084b7b15a951a3b0c901199cc1004c9d4c5c8a935a5742a76"
+    }
+  ],
+  "mutations": "mutations/reports.json",
+  "assumptions": [
+    "nested-certificate",
+    "report-statements",
+    "editorial-reader",
+    "json-adapter",
+    "calendar-ordinals",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256"
+  ],
+  "properties": [
+    {
+      "id": "SEO-RPT-001",
+      "promise": "Every value shown is a value of a certified source, the site or the day of the report, and every other figure is an id",
+      "lemmas": [
+        "SpelledFromRecords",
+        "FactLinesFromRecords",
+        "AdviceLinesFromRecords",
+        "GapLineFromRecords",
+        "SourceLineFromRecords",
+        "EveryPieceHasItsPlace",
+        "RPT01_EveryValueShownIsInARecord",
+        "RPT01_AFigureIsAValueOrAName"
+      ],
+      "mutation": "a-template-word-counts-as-a-value"
+    },
+    {
+      "id": "SEO-RPT-002",
+      "promise": "Typed words hold no figure, number word, day, address, currency, listed promise or listed result",
+      "lemmas": [
+        "Letters",
+        "PlainIsBare",
+        "RPT02_TypedWordsHoldNoFigureAddressOrPromise"
+      ],
+      "mutation": "a-promise-is-typed"
+    },
+    {
+      "id": "SEO-RPT-003",
+      "promise": "The fixed sentences around a value add no figure or listed promise",
+      "lemmas": [
+        "RPT03_ATemplateAddsNoFigureOrPromise"
+      ],
+      "mutation": "a-template-makes-a-promise"
+    },
+    {
+      "id": "SEO-RPT-004",
+      "promise": "Facts, judgements and unknowns stand in their own sections, each with its class, and no fact is left out",
+      "lemmas": [
+        "MarkedFacts",
+        "RPT04_FactsJudgementsAndUnknownsStandApart",
+        "RPT04_EveryFactIsShownWithItsClass"
+      ],
+      "mutation": "a-judgement-stands-among-the-facts"
+    },
+    {
+      "id": "SEO-RPT-005",
+      "promise": "Each recommendation has a decision, evidence about its subject, and unless rejected an action, a measure and a review day",
+      "lemmas": [
+        "RPT05_AdviceIsComplete"
+      ],
+      "mutation": "no-measure"
+    },
+    {
+      "id": "SEO-RPT-006",
+      "promise": "A recommendation is marked CERTIFIED only when a certified rule about its subject decided it, and otherwise names a judgement or stays JUDGED",
+      "lemmas": [
+        "RPT06_AdviceIsCertifiedOnlyWhenACertifiedRuleDecidedIt"
+      ],
+      "mutation": "a-judged-decision-reads-as-certified"
+    },
+    {
+      "id": "SEO-RPT-007",
+      "promise": "A rejected recommendation shows its reason and no action",
+      "lemmas": [
+        "RPT07_ARejectionHasAReasonAndNoAction"
+      ],
+      "mutation": "rejected-without-a-reason"
+    },
+    {
+      "id": "SEO-RPT-008",
+      "promise": "A recommendation is done only when a lifecycle record shows its page deployed",
+      "lemmas": [
+        "RPT08_DoneMeansThePageIsLive"
+      ],
+      "mutation": "done-before-it-is-live"
+    },
+    {
+      "id": "SEO-RPT-009",
+      "promise": "The review day is the earliest date of the evidence, or 28 days after the report",
+      "lemmas": [
+        "SoonestOfAll",
+        "SoonestIsOne",
+        "RPT09_TheReviewDayIsWorkedOut"
+      ],
+      "mutation": "the-latest-review-date"
+    },
+    {
+      "id": "SEO-RPT-010",
+      "promise": "An open recommendation rests on readings at most 35 days old and never on one from after the report",
+      "lemmas": [
+        "RPT10_AdviceRestsOnARecentReading"
+      ],
+      "mutation": "advice-on-an-old-reading"
+    },
+    {
+      "id": "SEO-RPT-011",
+      "promise": "A share is shown with its whole, and a change with its start",
+      "lemmas": [
+        "RPT11_AShareHasItsWholeAndAChangeItsStart"
+      ],
+      "mutation": "a-share-without-its-whole"
+    },
+    {
+      "id": "SEO-RPT-012",
+      "promise": "Every gap of every source is printed",
+      "lemmas": [
+        "GapStands",
+        "SourceGapsStand",
+        "RPT12_NoGapOfASourceIsLeftOut"
+      ],
+      "mutation": "the-gaps-of-a-source-are-dropped"
+    },
+    {
+      "id": "SEO-RPT-013",
+      "promise": "Every source is of this site and is listed with its folder, run, day and certificate",
+      "lemmas": [
+        "SourceStands",
+        "RPT13_EverySourceIsNamedWithItsCertificate"
+      ],
+      "mutation": "a-source-of-another-site"
+    },
+    {
+      "id": "SEO-RPT-014",
+      "promise": "Advice and opinions name a writer and another person who read them",
+      "lemmas": [
+        "RPT14_TwoPeopleStandBehindAnOpinion"
+      ],
+      "mutation": "the-writer-reads-alone"
+    },
+    {
+      "id": "SEO-RPT-015",
+      "promise": "Exactly one text follows from the record and its sources, and it is accepted",
+      "lemmas": [
+        "RPT15_OneTextFollowsFromTheRecords",
+        "RPT15_ASoundRequestHasAReport"
+      ],
+      "mutation": "any-text-is-accepted"
+    },
+    {
+      "id": "SEO-RPT-016",
+      "promise": "An id is a letter with one to three digits and names one thing",
+      "lemmas": [
+        "RPT16_AnIdNamesOneThing"
+      ],
+      "mutation": "an-id-names-two-things"
+    }
+  ],
+  "syncCommit": "4d56626"
+}

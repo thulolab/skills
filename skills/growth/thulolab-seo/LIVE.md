@@ -67,4 +67,4 @@ Save the whole sweep as the next `current.json`. Compare before deciding on new 
 
 ## Record
 
-Write results to `marketing/metrics/`, one line per check, and set the matching dates in `seo/attestations.json`. Fix failures in the generators or sources, never in built HTML.
+Note each check in `marketing/metrics/`, one line with the command and its exit code, and set the matching dates in `seo/attestations.json`. Those notes are for you and carry no certificate. What goes to the owner is a [certified report](REPORTS.md). Fix failures in the generators or sources, never in built HTML.

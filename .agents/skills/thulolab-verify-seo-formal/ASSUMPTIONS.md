@@ -22,7 +22,7 @@
 | local-state-folder | the state folder is on a local disk used by one machine | stated in SCORECARD.md, not checked |
 | atomic-rename, fsync-durable | a rename on a local disk happens whole or not at all, and synced data survives | the file and its folder are synced before the run counts as stored |
 | trends-zero | a 0, `<1` or empty cell in a Trends export means too few searches to count | FORECAST.md says so, and tests hold it |
-| nested-certificate | `certify.mjs` checks the certificate of a list or an earlier audit before the checker reads it | tests with a missing, stale, edited and borrowed list certificate. The list's rules are checked again inside the proved checker |
+| nested-certificate | `certify.mjs` checks the certificate of a list, an earlier audit or any source of a report before the checker reads it | tests with a missing, stale, edited and borrowed certificate. A list's rules are checked again inside the proved checker |
 | same-day-readings | the count and the inspected pages of one reading were taken in one sitting, so a state read from a page also holds in the count | INDEX-LOSS.md says so. A count below what the pages show is `UNKNOWN` |
 | removal-list | pages listed as removed were taken out on purpose, and either that list or the list of new pages is whole | each entry needs a date and a reason. Pages missing from both lists are seen only when the number of eligible pages moved |
 | lookup-approval | the owner really gave the yes that `approval` holds, and the bill in `charged` is the real one | none. COVERAGE.md says never to write an approval for them |
@@ -30,6 +30,8 @@
 | build-matched | `coverage.py` reads the live build and finds each phrase as a reader would | tests with accents, other scripts, hidden, moved and unreadable pages. A page whose title, h1 or description says the phrase has to be considered |
 | judged-facts | fit, served, missing, needs, the groups and the value of a promise are a person's judgement | the record names who judged and when |
 | declared-comparison | a page that compares us with others says so in `compares` | none. CONTENT.md asks for it, and the reviewer reads the page |
+| report-statements | `report_offers.py` takes each value from the right field of a certified output, and the sentence around it says what the field means | every kind is drafted from a real certified output in the tests. The proof refuses a figure, a promise or a result in the sentence itself |
+| editorial-reader | `reader` is another person, who read the typed words for a claim that the word list does not know | none. Typed words stay JUDGED or UNKNOWN |
 | sha256 | two different files never share a digest | none |
 | kit-correspondence | `page-groups.ts` agrees with the proved checker beyond the cases compared | every case of a small world, 20 planted faults |
 | baseline-correspondence | `baseline.ts` agrees with the proved rule beyond the cases compared | 37,824 cases of a small world, 19 planted faults |

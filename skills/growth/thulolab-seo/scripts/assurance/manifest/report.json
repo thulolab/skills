@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "kind": "seo.report",
+  "specification": {
+    "id": "SEO-RPT",
+    "version": 1,
+    "digest": "eb3064f314f201704f5c262a95fa1cfd54e94b03843f784eec430369835220e5"
+  },
+  "policyDigest": "8875d13e33ecb88afdae1856361135ed8fabba64ba0ffc39d53fbf3debf1bbe3",
+  "checker": {
+    "version": "1.0.0",
+    "digest": "a7adace5e3127f5f6d6943c88961079af148e7e8fdfb1ba2488b76715bca53df",
+    "files": {
+      "assurance/bundles.mjs": "0f55360d9cf7adbd6df2c18c6731c1f2b9ffb037a8ebfc8bd2a5b405e2879105",
+      "assurance/kernel/reports/ReportChecker.py": "18358f17405d9613382f74a1cd757bed48c0bc501d5d874e2a4526bc4f866ff5",
+      "assurance/kernel/reports/ReportFinding.py": "8766df4f51ed0af40a195bc52e3687cdff20c4e8a3ffd49c09f93c6c598dc271",
+      "assurance/kernel/reports/ReportLayout.py": "7639fcb783bcc4f7e245a921311b942daac341bfee8a725f203b39b735fa62b5",
+      "assurance/kernel/reports/ReportPolicy.py": "fe922419894fd304fb4f81ca519691d2570bf1d96f516203e83eb18c18c1ed75",
+      "assurance/kernel/reports/ReportRecord.py": "80df3ad111c8aa534ce30643bc73c77d4b6d5dfac27fd6b6e6d84b0c69a53ced",
+      "assurance/kernel/reports/ReportText.py": "82476579660773c69816d1466558791a5d445b58dc7e687b11a4869cb6e8bead",
+      "assurance/kernel/reports/ReportTypes.py": "f68f34702d944fd0a4b5cf1cb5713c71b2849028039272282eca48aacfc2a6fd",
+      "assurance/kernel/reports/module_.py": "ac73c0fa83f4b93a70c4026ed35b9ce948ab6c711c32e13b87afe27ae847192d",
+      "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+      "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+      "assurance/kinds.mjs": "bdf0d83aebc3e52f2098e58a8fe725dfb90559a23f192dd5b2303f97ed34b4c7",
+      "assurance/reading.py": "1fea2779b5b1d74662f24c6a8d82774ae8a35e71224eb6f01f9d3bd77e85cf5c",
+      "assurance/report_offers.py": "55d9fb5320f2ff30c6a04ada7087a7af0aa6b4b5d156e2b2ab03dfc89ef7d12d",
+      "assurance/reports.py": "5490d3a6e57322c129d48c05a83326a0fbbc5b9eb9bd45e56d8a1527fffe908d",
+      "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
+    }
+  },
+  "properties": [
+    "SEO-RPT-001",
+    "SEO-RPT-002",
+    "SEO-RPT-003",
+    "SEO-RPT-004",
+    "SEO-RPT-005",
+    "SEO-RPT-006",
+    "SEO-RPT-007",
+    "SEO-RPT-008",
+    "SEO-RPT-009",
+    "SEO-RPT-010",
+    "SEO-RPT-011",
+    "SEO-RPT-012",
+    "SEO-RPT-013",
+    "SEO-RPT-014",
+    "SEO-RPT-015",
+    "SEO-RPT-016"
+  ]
+}

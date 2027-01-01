@@ -9,10 +9,10 @@
   "policyDigest": "6740315967debbba159723f6030be81b702fe1f77b8e44e5e62a170555bce4a8",
   "checker": {
     "version": "1.0.0",
-    "digest": "b2baa001adde29cf31bf371fe08f9734c4fbda17ac5a6ffc899cd6422ad84f1a",
+    "digest": "0ca8c16aa859c20a54c71de6a8a93c3dbdcb57829750ccbddc578391dd1d05d4",
     "files": {
       "assurance/article_text.py": "b0d9c74bc5c927533d68cfacd228af9e19ae8b644c605544a4f02fad9848ec49",
-      "assurance/bundles.mjs": "eb0be0ebc194394518fa7c7731e818f96b590fbc2f876bc066031de0a45f2207",
+      "assurance/bundles.mjs": "0f55360d9cf7adbd6df2c18c6731c1f2b9ffb037a8ebfc8bd2a5b405e2879105",
       "assurance/kernel/lifecycle/LifecycleChecker.py": "cd2afeb212d977479c29883bc028344a8f23875e8d63acb004dc8f053b355f74",
       "assurance/kernel/lifecycle/LifecyclePolicy.py": "f0b3ad345c219bd48900e4ea674ce4a2cc6739863a9e0467faabbbd378deb879",
       "assurance/kernel/lifecycle/LifecycleRecord.py": "1ef96a0e63a82ec2a48edc2e89a80ef38f1ba086f18214de0311706e8c56517d",
@@ -20,10 +20,10 @@
       "assurance/kernel/lifecycle/module_.py": "8574200600994df9272f0a63956180ff3d190aed2446f11866ee16e0c63ca347",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "f9bd33f84d4360a7d5baa6035ccb0a673b2478828b4897dac1ffbe68d6a1d088",
+      "assurance/kinds.mjs": "bdf0d83aebc3e52f2098e58a8fe725dfb90559a23f192dd5b2303f97ed34b4c7",
       "assurance/lifecycle.py": "6907a3e332578eb7f9009dc8891550fd540d7321afbbb846c0679d77e8028887",
       "assurance/reading.py": "1fea2779b5b1d74662f24c6a8d82774ae8a35e71224eb6f01f9d3bd77e85cf5c",
-      "certify.mjs": "e9589a7e9aa09f9c22d9a933b23b666d9a311432648aa926c972a7e50f377e2b"
+      "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
     }
   },
   "properties": [

@@ -1,6 +1,6 @@
 ---
 name: thulolab-verify-seo-formal
-description: "Machine-checked proofs behind certified thulolab-seo outputs. Use when adding or changing an SEO script or output, opportunities.py, certify.mjs, next-month.py, lifecycle.mjs, page-groups.ts, baseline.ts, release-plan.ts, release-write.ts, release.ts, public-pages.ts, anything under scripts/assurance or verification/seo, a threshold those rules use, or when a proof, mutant or drift check fails."
+description: "Machine-checked proofs behind certified thulolab-seo outputs. Use when adding or changing an SEO script or output, opportunities.py, certify.mjs, next-month.py, lifecycle.mjs, owner-report.mjs, page-groups.ts, baseline.ts, release*.ts, public-pages.ts, anything under scripts/assurance or verification/seo, a threshold those rules use, or when a proof, mutant or drift check fails."
 ---
 
 # Prove the SEO rules
@@ -41,6 +41,7 @@ node scripts/check-seo-drift.mjs
 | `release` | a page goes live early or without its review, or the release day is never checked | any number of articles and days | reading the articles and the review file, drafts in the build, the clock |
 | `public-pages` | a hidden page is in the sitemap, a page nobody can reach ships, or a redirect ends nowhere | any number of pages, links, feeds, redirects and language links of one build | reading the HTML, which the kit does and tests cover, whether the facts in structured data are true, what the live host sends, how Google treats the pages |
 | `lifecycle` | a page is reported as live, submitted or indexed on a record of another text, build or address | any record of one page. The ladder in the real world: 3 texts and 6 events outside, in every order, while no older build goes back live | whether a command ran as recorded, what the host and Google showed, the owner's yes, files of the page that nobody listed |
+| `reports` | the owner acts on a number nobody measured, a judgement dressed as a fact, or advice without evidence | any number of sources, facts, recommendations and opinions, and the exact text that is printed | whether the advice helps, whether the facts shown are the ones that matter, a claim worded around the word list, the sentences around a value, whether two names are two people |
 | `page-groups` | a site floods Google with thin pages after one yes, or in small steps | any number of pages, groups and approvals, and any order of steps | reading the build, the JSON and git, whether an approval or its numbers are true, one template split over several groups, whether the pages are any good |
 | `baseline` | a new page or a new fault ships because an old one was forgiven | any number of pages, rules and faults, and any number of accepted changes in a row | reading the JSON and git, whether two messages are the same fault, whether the person named agreed, `check-schema.ts`, which compares counts |
 
@@ -48,7 +49,9 @@ The areas reach running code differently. Every area with a `kind` ships the che
 
 `lifecycle` rests on the certificates of `public-pages`, `article-records`, `schedule`, `index-loss` and `answer-audit`, which `certify.mjs` checks again each time. It holds no copy of their rules. `lifecycle.mjs` records the steps and is TESTED. One kind covers three outputs: the ladder, and for that page the live report and the IndexNow record.
 
-`answer-audit` and `article-records` have no TLA+ model. Both judge files that are already there. Crashes and competing asks while answers are bought belong to `budget` and `lock`.
+`reports` rests on the certificates of every other kind but `history`. The proof covers the printed text itself: each piece of each line is a fixed phrase, an id, a typed word or a value of a source. One kind covers two outputs, the owner's report and its recommendations. `report_offers.py` turns a certified output into statements, and the checker reads the values again. Add a sentence there when a source gains a field worth telling.
+
+`answer-audit`, `article-records` and `reports` have no TLA+ model. They judge files that are already there. Crashes and competing asks while answers are bought belong to `budget` and `lock`.
 
 The upgrade of older projects (`upgrade.mjs`, `sweep.mjs` and their `upgrade-*.mjs` files) has no area either. It is TESTED: `seo-upgrade.test.mjs` lets the code of commit 559096a write the old records, upgrades them without a proof tool on the PATH, and stops the upgrade at every write. Every certificate it issues comes from `certify.mjs issue`. A clone without that commit has to fetch the whole history first.
 

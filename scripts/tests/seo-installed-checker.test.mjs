@@ -74,6 +74,12 @@ for (const python of pythons) {
       change("2026-12-28");
       const schedule = issue("schedule", dates, "--as-of", "2026-12-26");
       assert.equal(schedule.status, 0, schedule.stderr);
+      const owner = join(home, "reports/june"), told = (...args) => spawnSync(process.execPath, [join(skill, "scripts/owner-report.mjs"), ...args], options);
+      mkdirSync(owner, { recursive: true });
+      writeFileSync(join(owner, "owner-report.json"), JSON.stringify({ version: 1, writer: "Ana", reader: "Bo", sources: [{ id: "S1", folder: "../../title-test/baseline" }], facts: [{ id: "F1", source: "S1", say: "page", about: "https://site.example/a" }], recommendations: [], judgements: [{ id: "J1", text: "The page is worth a look." }], unknowns: [] }));
+      const report = told("write", "--bundle", owner, "--site", "site.example");
+      assert.equal(report.status, 0, report.stderr);
+      assert.match(told("explain", "--bundle", owner, "F1").stdout, /title-test\/baseline\/opportunities\.json/);
       for (const [kind, [from, site]] of Object.entries(ready)) {
         const folder = join(home, kind);
         cpSync(from, folder, { recursive: true });
