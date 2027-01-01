@@ -16,8 +16,9 @@ export const checkReading = ({ kind, reading, text, writer, directory, fail, id 
   if (reading.text !== text) fail(kind, `read another text (${reading.text}); this one is ${text}. Read it again`);
 };
 
-export const checkFindings = ({ reading, editor, answered, planted, copy, body, fail, id, short }) => {
+export const checkFindings = ({ reading, editor, asker, answered, planted, copy, body, fail, id, short }) => {
   if (id(reading.by) === id(editor?.by)) fail("facts", "the fact reader is the editor");
+  if (id(reading.by) === id(asker)) fail("facts", "the fact reader wrote the questions");
   const found = new Set();
   for (const finding of reading.wrong ?? []) {
     if (!id(finding.opened) || !id(finding.why)) fail("facts", "each finding needs its source and reason");

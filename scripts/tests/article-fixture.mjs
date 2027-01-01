@@ -93,7 +93,7 @@ export const run = (change = {}) => {
       contribution: { quote: wait, why: "The reader gets a specific stopping condition for watering instead of a fixed schedule." },
       blockers: [],
     },
-    "questions-1.json": { by: "editor", questions },
+    "questions-1.json": { by: "questioner", questions },
     "listener-1.json": { by: "somebody new", text: hashOf(path), twice: [], retold: [] },
     "person-1.json": { by: "a windowsill grower", text: hashOf(path), came: "When do I water it?", answer: "Water basil when the top of the soil feels dry, and not before.", open: [], parts: [{ part: "the page", mine: "you are probably being too kind to it.", helps: "Wet roots can rot. If the soil is damp, wait until it dries.", now: "I can leave it alone without feeling that I neglect it" }] },
     "visitor-1.json": { by: "reader two", text: hashOf(path), mark: 9, task: ordinary, remember: water, send: "my sister, whose basil always dies" },

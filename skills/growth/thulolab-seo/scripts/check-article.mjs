@@ -199,7 +199,8 @@ if (values.record) {
   const id = (name) => typeof name === "string" ? name.trim().toLowerCase() : "";
   const editor = readings("editor").at(-1);
   const facts = readings("facts").at(-1);
-  const staff = [record.writer, editor?.by, facts?.by].map(id);
+  const asker = readings("questions").at(-1)?.by;
+  const staff = [record.writer, editor?.by, facts?.by, asker].map(id);
   checkEditor({ editor, writer: record.writer, directory: values.readings, textHash, readings, inText, fail, words, short, id });
   const same = readings("visitor").filter((one) => one.text === textHash);
   for (const one of same) {
@@ -219,7 +220,7 @@ if (values.record) {
   if (names.size > 1 && !(mean >= Number(values.mark))) fail("visitor", `${same.map((one) => one.mark).join(", ")} on this text, the bar for all of them together is ${values.mark}`);
   if (names.size > 1) console.log(`visitors: ${mean.toFixed(2)} (bar ${values.mark}, target ${TARGET})${mean >= Number(values.mark) && mean < TARGET ? ". Passes, but below the target: try the changes they named" : ""}`);
   for (const [kind, reading, text] of [["facts", facts, hashOf(copy)], ["visitor", readings("visitor").at(-1), textHash]]) checkReading({ kind, reading, text, writer: record.writer, directory: values.readings, fail, id });
-  if (facts) checkFindings({ reading: facts, editor, answered: record.answered, planted, copy, body, fail, id, short });
+  if (facts) checkFindings({ reading: facts, editor, asker, answered: record.answered, planted, copy, body, fail, id, short });
 } else console.log(`draft check: ${sentences.length} sentences need a source in the record`);
 
 for (const problem of problems) console.log(problem);

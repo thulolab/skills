@@ -39,6 +39,13 @@ test("the editor cannot replace the brief or count a question twice", () => {
   caught({ readings: (all) => { all["editor-1.json"].ratings.economy = 3.5; } }, /rates economy/);
 });
 
+test("whoever wrote the questions judges nothing else", () => {
+  caught({ readings: (all) => { all["questions-1.json"].by = " Editor"; } }, /editor: the editor wrote the questions/);
+  caught({ readings: (all) => { all["facts-1.json"].by = all["questions-1.json"].by; } }, /facts: the fact reader wrote the questions/);
+  caught({ readings: (all) => { all["visitor-1.json"].by = all["questions-1.json"].by; } }, /independent visitor/);
+  caught({ readings: (all) => { all["person-1.json"].by = all["questions-1.json"].by; } }, /person: someone who has not worked on the page/);
+});
+
 test("an editorial hold outweighs a high score", () => {
   caught({ readings: (all) => { all["editor-1.json"].verdict = "HOLD FOR VERIFICATION"; } }, /HOLD FOR VERIFICATION/);
   caught({ readings: (all) => { delete all["editor-1.json"].verdict; } }, /READY FOR EDITOR/);

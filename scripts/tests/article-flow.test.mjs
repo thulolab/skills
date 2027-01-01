@@ -37,7 +37,6 @@ function fixture(t) {
   record.search.country = "us";
   record.search.experiment.url = url;
   record.links = Object.fromEntries(report.body.map(row => [row.target,{...row,need:"Help choosing " + row.label}]));
-  readers["questions-1.json"].by = "questioner";
   const text = readers["editor-1.json"].text;
   const panel = Object.keys(readers).filter(f => !f.startsWith("questions"));
   const second = panel.map((file,i) => {

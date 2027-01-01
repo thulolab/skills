@@ -31,6 +31,7 @@ export const checkEditor = ({ editor, writer, directory, textHash, readings, inT
     const frozen = readings("questions").at(-1);
     if (!frozen) fail("editor", `no questions*.json in ${directory}. The editor lists them from the brief, before seeing the draft`);
     if (frozen && (!id(frozen.by) || id(frozen.by) === id(writer))) fail("editor", "the brief questions need an author who is not the writer");
+    if (id(editor.by) && id(editor.by) === id(frozen?.by)) fail("editor", "the editor wrote the questions. Someone else lists them before the draft");
     if (readings("editor").slice(0, -1).some((one) => id(one.by) === id(editor.by))) fail("editor", "this editor scored an earlier version. A new editor gives the final score");
     const checked = (list) => {
       const seen = new Set();
