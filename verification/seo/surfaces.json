@@ -79,7 +79,7 @@
   "skills/growth/thulolab-website/assets/kit/scripts/lib/node-version.mjs": {"stdout": true, "outputs": ["website.install", "website.gate-report"]},
   "skills/growth/thulolab-website/assets/kit/scripts/lib/release-certificate.ts": {"file": 2, "process": 1, "stdout": true, "outputs": ["publishing.schedule", "publishing.shifted-dates"]},
   "skills/growth/thulolab-website/assets/kit/scripts/lib/release-write.ts": {"file": 7, "outputs": ["publishing.schedule", "publishing.shifted-dates"]},
-  "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-coverage.ts": {"outputs": ["website.manual-dates"]},
+  "skills/growth/thulolab-website/assets/kit/scripts/lib/manual-tasks.ts": {"outputs": ["website.manual-dates"]},
   "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-evidence.ts": {"file": 2, "outputs": ["website.gate-evidence"]},
   "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-external.ts": {"process": 1, "outputs": ["website.external-checks"]},
   "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-files.ts": {"process": 1, "outputs": ["website.gate-report"]},

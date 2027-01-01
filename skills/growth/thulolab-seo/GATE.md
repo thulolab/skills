@@ -34,7 +34,7 @@ The baseline lets an old site adopt the gate without fixing everything first. It
 - `node scripts/check-seo.ts --write-baseline --by "<name>"` runs once, at adoption, and so does `check-content.ts --write-baseline --by "<name>"`. A second run is refused. A rule the kit added or changed later can be adopted once more the same way, and only that rule opens.
 - A new fault fails even when another was fixed and the total stayed equal. So does the same fault on another page, and one more of it on the same page. A changed number in a known message is not new.
 - A fixed fault is an error until `--prune-baseline` takes it out (on the checker that printed the message), so a fix cannot quietly come undone. Pages waiting for their date keep their entries.
-- `--baseline-vs <ref>` fails when the file gained anything, lost an adoption or is gone, when git does not have `<ref>`, or when the record of released pages lost a line or an approval was changed. With `--staged` it reads both baselines and the record of released pages as they are staged. The commit hook runs it so, and every PR runs it on the commit. A CI checkout has to fetch the base branch.
+- `--baseline-vs <ref>` fails when the file gained anything, lost an adoption, changed its name or date, or is gone, when git does not have `<ref>`, or when the record of released pages lost a line or an approval was changed. With `--staged` it reads both baselines and the record of released pages as they are staged. The commit hook runs it so, and every PR runs it on the commit. A CI checkout has to fetch the base branch.
 - A rule that crashed is never recorded or excused. A partial or crashed run cannot write or prune.
 - Manual tasks, `site.page-groups` and `site.public-pages` never enter the baseline.
 
@@ -44,7 +44,7 @@ The dash rule gives one message for a whole page, so one dash swapped for anothe
 
 ## Manual tasks
 
-Each entry holds `checked` (date), `by` and `note` (where the result is). A missing or stale date fails the full run, and so does one after tomorrow. Tomorrow passes, because the run counts days in UTC and your day may have started earlier. `_graceUntil` gives a new site one dated grace period. PR runs pass `--skip-manual`, so a stale date blocks the main branch and the weekly run, not someone's page.
+Each entry holds `checked` (date), `by` and `note`: what was done and where the result is. An entry without one of them, a date that does not exist, a stale date or one after tomorrow fails the full run. A file that the note names has to be in the site folder or the repository. Tomorrow passes, because the run counts days in UTC and your day may have started earlier. `_graceUntil` lets a new site wait with tasks it never did, until at most 35 days after the baseline was first adopted (`_adopted` in `seo/baseline.json`). Before that adoption no task waits. PR runs pass `--skip-manual`, so a stale date blocks the main branch and the weekly run, not someone's page.
 
 | Every | Group | The work |
 |---|---|---|

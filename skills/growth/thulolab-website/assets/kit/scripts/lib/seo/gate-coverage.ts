@@ -4,15 +4,16 @@ import { PAGE_RULES } from "./rules-page.ts";
 import { SITE_RULES } from "./rules-site.ts";
 import { SOURCE_RULES } from "./rules-source.ts";
 import { RULE_IDS as CONTENT_RULE_IDS } from "../../check-content.ts";
-import type { Finding, Severity } from "./types.ts";
+import type { Finding } from "./types.ts";
 import { PDF_RULES } from "./rules-pdf.ts";
-import { SEO, readJson } from "./gate-files.ts";
+import { SEO } from "./gate-files.ts";
+import { readTasks, TASKS_FILE } from "../manual-tasks.ts";
+import { todayIso } from "../content-text.ts";
 import { CONFIG } from "../../../site/lib/site-config.ts";
 
 const EXTERNAL = ["check-schema", "check-site", "check-content", ...CONFIG.gate.external.map(([name]) => name)];
 const RULE_IDS = [...PAGE_RULES, ...SITE_RULES, ...PDF_RULES, ...SOURCE_RULES].map((r) => r.id);
 const PSEUDO = ["tool.report"];
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 export function coverageProblems(): string[] {
   const out: string[] = [];
@@ -47,25 +48,4 @@ export function coverageProblems(): string[] {
   return out;
 }
 
-export function manualFindings(): Finding[] {
-  const raw = readJson<Record<string, any>>("attestations.json", {});
-
-  const grace = typeof raw._graceUntil === "string" && ISO.test(raw._graceUntil) ? Date.parse(raw._graceUntil) + 86400000 : 0;
-  const att = Object.fromEntries(Object.entries(raw).filter(([k]) => !k.startsWith("_"))) as Record<string, { checked?: string; by?: string; note?: string } | null>;
-  const out: Finding[] = [];
-  const now = Date.now();
-  const fail = (g: string, message: string, severity: Severity = "error") => out.push({ rule: "manual." + g, where: "seo/attestations.json", severity, message });
-  if (raw._graceUntil !== undefined && !grace) fail("grace", `_graceUntil "${raw._graceUntil}" is not YYYY-MM-DD.`);
-  for (const g of Object.keys(att)) if (!MANUAL_GROUPS[g]) fail(g, `"${g}" is not a manual group (scripts/lib/seo/coverage.ts).`);
-  for (const [g, { days, what }] of Object.entries(MANUAL_GROUPS)) {
-    const a = att[g];
-    const how = `Do it (${what}), then record "${g}": {"checked": "YYYY-MM-DD", "by": "name", "note": "where the result is"}.`;
-    if (!a?.checked) { fail(g, `never recorded${grace > now ? ` (allowed until ${raw._graceUntil})` : ""}. ${how}`, grace > now ? "warn" : "error"); continue; }
-    const t = Date.parse(a.checked);
-    if (!ISO.test(a.checked) || Number.isNaN(t)) fail(g, `checked "${a.checked}" is not YYYY-MM-DD.`);
-    else if (t > now + 86400000) fail(g, `checked ${a.checked} is in the future.`);
-    else if (!a.by?.trim()) fail(g, `has a date but no "by": who did it?`);
-    else if (Math.floor((now - t) / 86400000) > days) fail(g, `last done ${a.checked}, ${Math.floor((now - t) / 86400000)} days ago; it repeats every ${days} days. ${how}`);
-  }
-  return out;
-}
+export const manualFindings = (): Finding[] => readTasks(todayIso()).map(({ group, severity, message }) => ({ rule: "manual." + group, where: TASKS_FILE, severity, message }));

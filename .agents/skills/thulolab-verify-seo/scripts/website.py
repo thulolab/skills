@@ -61,7 +61,7 @@ def gate(b):
     with b.planted(site / "seo/baseline.json", edit=lambda one: one["a11y.landmarks"].update({"planted fault.": ["/about/"]})):
         b.refused("a fault added to the baseline by hand", "node", "scripts/check-seo.ts", "--baseline-vs", "HEAD", cwd=site, says="planted fault")
     b.good("a baseline that did not grow", "node", "scripts/check-seo.ts", "--baseline-vs", "HEAD", cwd=site)
-    done = {"checked": day(3), "by": "ana", "note": "seo/evidence/search.csv"}
+    done = {"checked": day(3), "by": "ana", "note": "read coverage and manual actions in Search Console"}
     with b.planted(site / "seo/attestations.json", edit=lambda one: one.update({"search-console": done})):
         b.refused("a manual task dated in the future", *GATE, cwd=site, says="is in the future")
     with b.planted(site / "seo/attestations.json", edit=lambda one: one.update({"search-console": {**done, "checked": day(-60)}})):

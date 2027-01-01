@@ -175,6 +175,17 @@ test("a rule the kit changed has to be adopted again, and only that rule opens",
   refused(seo(site, "--baseline-vs", "HEAD"), /meta\.title was adopted at version 1 and now says 7/);
 });
 
+test("the name and the day of an adoption stay as they were recorded", () => {
+  const site = adopted(short(1));
+  for (const change of [{ on: "2026-01-02" }, { by: "Somebody else" }]) {
+    const now = record(site);
+    Object.assign(now._adopted[0], change);
+    save(site, now);
+    refused(seo(site, "--baseline-vs", "HEAD"), /adoption 1, by the owner on \d{4}-\d{2}-\d{2}, is not as it was recorded/);
+    git(site, "checkout", "--", "website/seo/baseline.json");
+  }
+});
+
 test("the commit hook judges the staged baselines and not the ones on disk", () => {
   const hook = (site) => {
     const last = readFileSync(join(site, "../.githooks/pre-commit.d/website-content"), "utf8").trim().split("\n").at(-1);

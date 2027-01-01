@@ -158,17 +158,17 @@
     },
     {
       "id": "website.manual-dates",
-      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-coverage.ts", "entry": "manualFindings"},
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/manual-tasks.ts", "entry": "export function manualTasks"},
       "writes": ["seo/attestations.json, written by a person and checked here"],
       "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "dates are real, recent and name who did the work", "class": "TESTED"},
+        {"promise": "dates are real and recent, each names who did the work and what was done, a file it names is there, and nothing waits longer than 35 days after adoption", "class": "TESTED"},
         {"promise": "the work was done", "class": "EVIDENCED"}
       ],
       "trusted": ["the person who signs"],
-      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/options.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/content-state.test.mjs", "skills/growth/thulolab-website/tests/kit-tests.test.mjs"],
-      "acceptance": {"command": "node --test skills/growth/thulolab-website/tests/kit-tests.test.mjs"}
+      "tests": ["skills/growth/thulolab-website/tests/gate-manual.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/options.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/content-state.test.mjs"],
+      "acceptance": {"command": "node --test skills/growth/thulolab-website/tests/gate-manual.test.mjs"}
     },
     {
       "id": "website.hook-state",

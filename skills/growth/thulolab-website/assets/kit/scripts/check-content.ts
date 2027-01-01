@@ -13,7 +13,8 @@ import * as siteRules from "./lib/content-site.ts";
 import * as source from "./lib/content-source.ts";
 import { empty, livePlaces, type Run, type Versions } from "./lib/baseline.ts";
 import { adoptBook, compareBook, filesAt, onDisk, pruneBook, readBook, Refusal, staged } from "./lib/baseline-files.ts";
-import { judge, manualFindings, readJson, tableOf } from "./lib/content-state.ts";
+import { judge, tableOf } from "./lib/content-state.ts";
+import { readTasks, TASKS_FILE } from "./lib/manual-tasks.ts";
 import { ROOT, loadSources, stagedTexts, todayIso } from "./lib/content-text.ts";
 import type { Ctx, Pair } from "./lib/content-types.ts";
 import { CONFIG, ruleOff, siteEnv } from "../site/lib/site-config.ts";
@@ -191,11 +192,7 @@ function check(argv: string[], base: ContentOptions): number {
   const warnings: [string, string, string][] = [];
 
   if (opts.manual && !opts.staged && !only && !opts.skipManual) {
-    const attestations = readJson<Record<string, any>>(resolve(SEO, "attestations.json"), {});
-    for (const [severity, message] of manualFindings(attestations, ctx.today)) {
-      if (severity === "warn") warnings.push(["manual", "seo/attestations.json", message]);
-      else errors.push(["manual", "seo/attestations.json", message]);
-    }
+    for (const { severity, message } of readTasks(ctx.today)) (severity === "warn" ? warnings : errors).push(["manual", TASKS_FILE, message]);
   }
   if (opts.verbose) {
     const failing = new Set(errors.map((e) => e[0]));

@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { adopt, empty, growth, isOlder, pageOf, prune, spread, type Allowed, type Debt, type Rule, type Run, type Versions } from "./baseline.ts";
 import { websiteRoot } from "./data-files.ts";
 
@@ -107,6 +108,7 @@ export function staged(file: string): string | null {
 export function compareBook(file: string, ref: string, then: (file: string) => string | null, versions: Versions, now: (file: string) => string | null = onDisk): boolean {
   const before = parseBook(`${file} at ${ref}`, then(file), LAYOUT[file]), after = parseBook(now === staged ? `the staged ${file}` : file, now(file), LAYOUT[file]);
   const problems = growth(before.debt, after.debt, versions);
+  before.adoptions.forEach((one, i) => { if (!isDeepStrictEqual(one, after.adoptions[i])) problems.push({ rule: "AdoptionKept", message: `adoption ${i + 1}, by ${one.by} on ${one.on}, is not as it was recorded` }); });
   for (const p of problems.slice(0, 40)) console.log("error: baseline gained " + p.message);
   for (const a of after.adoptions.slice(before.adoptions.length)) console.log(`${file}: ${a.by} adopted ${Object.keys(a.rules).length} rules on ${a.on}. The file holds ${sum(after.debt)} known gaps.`);
   if (problems.length) console.log(`FAIL: ${file} gained ${problems.length} entries against ${ref}. ${[...new Set(problems.map((p) => FIX[p.rule]))].join(" ")}`);

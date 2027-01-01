@@ -7,6 +7,8 @@ import { checkContent, RULE_IDS } from "../../scripts/check-content.ts";
 import { checklistItems, coverageProblems } from "../../scripts/lib/content-coverage.ts";
 import { prune } from "../../scripts/lib/baseline.ts";
 import * as state from "../../scripts/lib/content-state.ts";
+import { manualTasks } from "../../scripts/lib/manual-tasks.ts";
+import { MANUAL_GROUPS } from "../../scripts/lib/seo/coverage.ts";
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const F = [["md.depth", "content/a.md", "a: thin"], ["md.depth", "content/a.md", "a: thin again"], ["md.faq", "content/b.md", "b: faq"]];
@@ -60,30 +62,33 @@ test("a gap recorded for an article still waiting for its date is neither stale 
   assert.deepEqual(plain(prune({ adopted: {}, open: [], places: baseline }, { "jsonld.faq": 1 }, run).places), { "jsonld.faq": { "/held/": 1 } });
 });
 
+const ground = { adopted: "2026-12-12", has: (file) => file === "marketing/metrics/crawl.csv" };
+const tasks = (record, today = "2026-12-21") => manualTasks(record, today, ground);
+const entry = { checked: "2026-12-20", by: "Ana", note: "read the report" };
+
 test("manual: unrecorded tasks warn in grace and fail after", () => {
-  const soft = state.manualFindings({ _graceUntil: "2027-01-15" }, "2026-12-21");
-  assert.ok(soft.length && soft.every(([s]) => s === "warn"));
-  const hard = state.manualFindings({ _graceUntil: "2026-12-01" }, "2026-12-21");
-  assert.ok(hard.every(([s]) => s === "error"));
+  const soft = tasks({ _graceUntil: "2027-01-15" });
+  assert.ok(soft.length && soft.every((t) => t.severity === "warn"));
+  assert.ok(tasks({ _graceUntil: "2026-12-20" }).every((t) => t.severity === "error"));
+  assert.ok(tasks({ _graceUntil: "2027-01-17" }).every((t) => t.severity === "error"), "36 days after adoption");
 });
 
 test("manual: dated entries", () => {
-  const every = Object.fromEntries(Object.keys(state.MANUAL_GROUPS).map((g) => [g, { checked: "2026-12-20", by: "Sailesh", note: "x" }]));
-  assert.deepEqual(state.manualFindings(every, "2026-12-21"), []);
-  every["keyword-research"]["checked"] = "2026-01-01";
-  assert.ok(state.manualFindings(every, "2026-12-21").some(([, m]) => m.includes("repeats every 35 days")));
-  every["keyword-research"] = { checked: "2026-12-20" };
-  assert.ok(state.manualFindings(every, "2026-12-21").some(([, m]) => m.includes('no "by"')));
-  every["keyword-research"] = { checked: "2027-05-01", by: "x" };
-  assert.ok(state.manualFindings(every, "2026-12-21").some(([, m]) => m.includes("in the future")));
-  every["keyword-research"] = { checked: "2026-12-22", by: "x" };
-  assert.deepEqual(state.manualFindings(every, "2026-12-21"), [], "east of Greenwich the day starts before the UTC day does");
-  every["keyword-research"] = { checked: "2026-12-23", by: "x" };
-  assert.ok(state.manualFindings(every, "2026-12-21").some(([, m]) => m.includes("in the future")));
+  const every = Object.fromEntries(Object.keys(MANUAL_GROUPS).map((g) => [g, { ...entry }]));
+  assert.deepEqual(tasks(every), []);
+  const says = (one) => tasks({ ...every, "keyword-research": one }).map((t) => t.message).join("\n");
+  assert.match(says({ ...entry, checked: "2026-01-01" }), /repeats every 35 days/);
+  assert.match(says({ checked: "2026-12-20" }), /no "by"[^]*no "note"/);
+  assert.match(says({ ...entry, checked: "2027-05-01" }), /in the future/);
+  assert.equal(says({ ...entry, checked: "2026-12-22" }), "", "east of Greenwich the day starts before the UTC day does");
+  assert.match(says({ ...entry, checked: "2026-12-23" }), /in the future/);
+  assert.match(says({ ...entry, checked: "2026-11-31" }), /not a real YYYY-MM-DD day/);
+  assert.equal(says({ ...entry, note: "marketing/metrics/crawl.csv" }), "");
+  assert.match(says({ ...entry, note: "marketing/metrics/other.csv" }), /its note names marketing\/metrics\/other\.csv/);
 });
 
 test("manual: unknown group", () => {
-  assert.ok(state.manualFindings({ "made-up": {} }, "2026-12-21").some(([, m]) => m.includes("not a manual group")));
+  assert.ok(tasks({ "made-up": {} }).some((t) => t.message.includes("not a manual group")));
 });
 
 test("coverage: every shipped item is mapped", () => {

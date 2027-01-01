@@ -1,10 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { faultOf, foundIn, without, type Allowed, type Table } from "./baseline.ts";
-import { MANUAL_GROUPS as SEO_MANUAL_GROUPS } from "./seo/coverage.ts";
-import type { Pair } from "./content-types.ts";
 
 const FILE = "seo/content-baseline.json";
-export const MANUAL_GROUPS: Record<string, [number, string]> = Object.fromEntries(Object.entries(SEO_MANUAL_GROUPS).map(([name, g]) => [name, [g.days, g.what]]));
 
 export type Baseline = Table<Allowed>;
 export type Finding = [rule: string, where: string, message: string];
@@ -62,54 +59,3 @@ export function judge(findings: Finding[], baseline: Baseline, ran: Set<string> 
   }
   return { errors, stale, tolerated };
 }
-
-function isoOf(value: unknown): string {
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
-  return String(value);
-}
-
-function validIso(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const d = new Date(value + "T00:00:00Z");
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
-}
-
-function dayNumber(value: string): number {
-  return Math.floor(new Date(value + "T00:00:00Z").getTime() / 86400000);
-}
-
-export function manualFindings(attestations: Record<string, any>, todayInput: unknown): [severity: string, message: string][] {
-  const out: [string, string][] = [];
-  const today = isoOf(todayInput);
-  const graceText = attestations._graceUntil;
-  let grace: string | null = null;
-  if (graceText !== undefined && graceText !== null) {
-    if (typeof graceText !== "string" || !validIso(graceText)) return [["error", '_graceUntil "' + graceText + '" is not YYYY-MM-DD.']];
-    grace = graceText;
-  }
-  for (const name of Object.keys(attestations)) {
-    if (!name.startsWith("_") && !(name in MANUAL_GROUPS)) {
-      out.push(["error", '"' + name + '" is not a manual group. Groups: ' + Object.keys(MANUAL_GROUPS).join(", ") + "."]);
-    }
-  }
-  for (const [name, [days, what]] of Object.entries(MANUAL_GROUPS)) {
-    const entry = attestations[name] ?? {};
-    const how = "Do it (" + what + '), then record "' + name + '": {"checked": "YYYY-MM-DD", "by": "name", "note": "where the result is"}.';
-    if (!entry.checked) {
-      const soft = grace !== null && today <= grace;
-      out.push([soft ? "warn" : "error", "manual task " + name + " was never recorded" + (soft ? " (allowed until " + grace + ")" : "") + ". " + how]);
-      continue;
-    }
-    if (typeof entry.checked !== "string" || !validIso(entry.checked)) {
-      out.push(["error", name + ': checked "' + entry.checked + '" is not YYYY-MM-DD.']);
-      continue;
-    }
-    const age = dayNumber(today) - dayNumber(entry.checked);
-    if (age < -1) out.push(["error", name + ": checked " + entry.checked + " is in the future."]);
-    else if (!String(entry.by ?? "").trim()) out.push(["error", name + ': has a date but no "by": who did it?']);
-    else if (age > days) out.push(["error", name + ": last done " + entry.checked + ", " + age + " days ago; it repeats every " + days + " days. " + how]);
-  }
-  return out;
-}
-
-export { readFileSync };
