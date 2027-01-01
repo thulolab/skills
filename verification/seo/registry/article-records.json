@@ -58,7 +58,8 @@
       "promise": "The verdict is for this exact text and address, and the last panel read it",
       "lemmas": [
         "ART01_TheVerdictIsForThisText"
-      ]
+      ],
+      "mutation": "text-of-another-round"
     },
     {
       "id": "SEO-ART-002",
@@ -66,14 +67,16 @@
       "lemmas": [
         "ART02_TwoWholePanelsReadIt",
         "ART02_NoReadingIsLeftOut"
-      ]
+      ],
+      "mutation": "one-round-enough"
     },
     {
       "id": "SEO-ART-003",
       "promise": "Nobody reads twice or holds two roles, and neither the writer nor the questioner judges the page",
       "lemmas": [
         "ART03_NobodyReadsTwice"
-      ]
+      ],
+      "mutation": "reader-in-two-roles"
     },
     {
       "id": "SEO-ART-004",
@@ -81,21 +84,24 @@
       "lemmas": [
         "ART04_AFindingIsClosedByAFreshReader",
         "ART04_AFailedDraftChanges"
-      ]
+      ],
+      "mutation": "finding-not-retested"
     },
     {
       "id": "SEO-ART-005",
       "promise": "In the last panel no reader holds the page, every visitor finished the task, none marks below 8 and the mean is 9.25 or more",
       "lemmas": [
         "ART05_TheLastPanelClearsTheBar"
-      ]
+      ],
+      "mutation": "failed-round-without-a-finding"
     },
     {
       "id": "SEO-ART-006",
       "promise": "Every frozen critical question is answered in full by words that stand in the text",
       "lemmas": [
         "ART06_EveryFrozenQuestionIsAnswered"
-      ]
+      ],
+      "mutation": "question-dropped"
     },
     {
       "id": "SEO-ART-007",
@@ -103,14 +109,16 @@
       "lemmas": [
         "ART07_TheScoreIsTheWeightedSum",
         "ART07_TheFinalEditorScoredIt"
-      ]
+      ],
+      "mutation": "score-just-below-ninety"
     },
     {
       "id": "SEO-ART-008",
       "promise": "At least five different claims were confirmed in an opened source, and stand in the text word for word",
       "lemmas": [
         "ART08_EveryClaimStandsInTheText"
-      ]
+      ],
+      "mutation": "four-claims-enough"
     },
     {
       "id": "SEO-ART-009",
@@ -118,28 +126,32 @@
       "lemmas": [
         "ART09_AQuotationKeepsTheWordsInOrder",
         "ART09_EveryQuotationHasADatedSource"
-      ]
+      ],
+      "mutation": "quotation-not-in-the-article"
     },
     {
       "id": "SEO-ART-010",
       "promise": "The search page is for this query and country, at most 31 days old, with three ranking sites",
       "lemmas": [
         "ART10_TheSearchIsThisOneAndRecent"
-      ]
+      ],
+      "mutation": "search-for-another-query"
     },
     {
       "id": "SEO-ART-011",
       "promise": "The page is on the site the certificate is for",
       "lemmas": [
         "ART11_ThePageIsOnThisSite"
-      ]
+      ],
+      "mutation": "page-of-another-site"
     },
     {
       "id": "SEO-ART-012",
       "promise": "A verdict that follows from a complete record is accepted",
       "lemmas": [
         "ART12_AnHonestVerdictIsAccepted"
-      ]
+      ],
+      "mutation": "long-review-refused"
     }
   ],
   "syncCommit": "3dc8227"

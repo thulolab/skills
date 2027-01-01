@@ -43,21 +43,24 @@
       "rules": [
         "OneWriter",
         "WriterHoldsLock"
-      ]
+      ],
+      "mutation": "lock-lets-anyone-in"
     },
     {
       "id": "SEO-LOCK-02",
       "promise": "The lock note names the process that is writing",
       "rules": [
         "NoteNamesTheWriter"
-      ]
+      ],
+      "mutation": "writes-before-its-note"
     },
     {
       "id": "SEO-LOCK-03",
       "promise": "A crash frees the lock, so every waiting run gets its turn if it keeps trying",
       "rules": [
         "EveryoneGetsATurn"
-      ]
+      ],
+      "mutation": "crash-keeps-the-lock"
     }
   ],
   "retired": [

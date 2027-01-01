@@ -44,49 +44,56 @@
       "promise": "A page goes out only on a real day that has come, and from the review day on only after its review",
       "lemmas": [
         "REL01_OutOnlyOnItsDayAndReviewed"
-      ]
+      ],
+      "mutation": "released-before-its-day"
     },
     {
       "id": "SEO-REL-002",
       "promise": "A reviewed page is out from its day on",
       "lemmas": [
         "REL02_AReadyArticleGoesOut"
-      ]
+      ],
+      "mutation": "released-a-day-late"
     },
     {
       "id": "SEO-REL-003",
       "promise": "A page that is out stays out on every later day",
       "lemmas": [
         "REL03_OutStaysOut"
-      ]
+      ],
+      "mutation": "out-for-one-day-only"
     },
     {
       "id": "SEO-REL-004",
       "promise": "A page in the queue, with no date or with an impossible date is never out",
       "lemmas": [
         "REL04_NoDateIsNeverOut"
-      ]
+      ],
+      "mutation": "no-date-reads-as-out"
     },
     {
       "id": "SEO-REL-005",
       "promise": "On the last release day every ready article is out",
       "lemmas": [
         "REL05_TheLastDayReleasesEveryReadyArticle"
-      ]
+      ],
+      "mutation": "first-day-instead-of-last"
     },
     {
       "id": "SEO-REL-006",
       "promise": "Nothing is waiting only when every ready article is out",
       "lemmas": [
         "REL06_NothingWaitingMeansAllAreOut"
-      ]
+      ],
+      "mutation": "waiting-pages-forgotten"
     },
     {
       "id": "SEO-REL-007",
       "promise": "An impossible date is never read as nothing waiting",
       "lemmas": [
         "REL07_ABrokenDateIsNeverNothing"
-      ]
+      ],
+      "mutation": "impossible-date-skipped"
     }
   ],
   "syncCommit": "3dd5a8c"

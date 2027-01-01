@@ -88,7 +88,8 @@
       "promise": "Every stored run has its own place",
       "rules": [
         "PlacesAreUnique"
-      ]
+      ],
+      "mutation": "place-from-a-count"
     },
     {
       "id": "SEO-RUN-02",
@@ -98,7 +99,8 @@
       ],
       "rules": [
         "PlacesFollowCommits"
-      ]
+      ],
+      "mutation": "place-can-repeat"
     },
     {
       "id": "SEO-RUN-03",
@@ -109,21 +111,24 @@
       ],
       "rules": [
         "LatestIsLastStored"
-      ]
+      ],
+      "mutation": "latest-by-file-name"
     },
     {
       "id": "SEO-RUN-04",
       "promise": "A half-written run is never listed",
       "rules": [
         "OnlyFinishedRunsAreListed"
-      ]
+      ],
+      "mutation": "half-written-run-listed"
     },
     {
       "id": "SEO-RUN-05",
       "promise": "Asking for latest gives a run at least as new as the one that was latest when asked",
       "rules": [
         "ReaderGetsARecentRun"
-      ]
+      ],
+      "mutation": "reader-settles-for-any-run"
     },
     {
       "id": "SEO-RUN-07",
@@ -135,7 +140,8 @@
       "rules": [
         "HistoryPointsAtStoredRuns",
         "LastTwoReferencesStay"
-      ]
+      ],
+      "mutation": "referenced-run-deleted"
     },
     {
       "id": "SEO-RUN-08",
@@ -147,7 +153,8 @@
       ],
       "rules": [
         "NewestRunsStay"
-      ]
+      ],
+      "mutation": "one-newest-run-too-few"
     },
     {
       "id": "SEO-RUN-09",
@@ -156,7 +163,8 @@
         "PlacesFollowCommits",
         "HistoryPointsAtStoredRuns",
         "NewestRunsStay"
-      ]
+      ],
+      "mutation": "history-before-the-run"
     },
     {
       "id": "SEO-RUN-10",
@@ -166,21 +174,24 @@
       ],
       "rules": [
         "LatestIsLastStored"
-      ]
+      ],
+      "mutation": "latest-by-file-name"
     },
     {
       "id": "SEO-RUN-11",
       "promise": "No run leaves the folder without being recorded as removed",
       "lemmas": [
         "RUN12_NoRunIsMissingWithoutAReason"
-      ]
+      ],
+      "mutation": "run-gone-without-a-record"
     },
     {
       "id": "SEO-RUN-12",
       "promise": "A weekly or monthly job counts as done only after a run that ended well at that time",
       "lemmas": [
         "RUN15_JobCountsOnlyAfterASuccessfulRun"
-      ]
+      ],
+      "mutation": "job-done-after-a-failed-run"
     }
   ]
 }

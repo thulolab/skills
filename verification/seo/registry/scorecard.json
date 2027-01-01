@@ -161,7 +161,8 @@
         "RP01_PrintedScoreIsTheExactOne",
         "SC01_ScoreStaysBetweenZeroAndAHundred",
         "SC03_NoCheckMeansNoScore"
-      ]
+      ],
+      "mutation": "score-above-a-hundred"
     },
     {
       "id": "SEO-SC-002",
@@ -170,7 +171,8 @@
         "RP02_HalfTestedBuildShowsNoScore",
         "RP03_MissingBuildShowsNoScore",
         "SC02_UntestedPageHidesTheScore"
-      ]
+      ],
+      "mutation": "crash-counts-as-tested"
     },
     {
       "id": "SEO-SC-003",
@@ -179,7 +181,8 @@
         "SC04_NewFailureNeverRaisesAScore",
         "SC05_RepeatedFindingChangesNothing",
         "RP04_EveryCheckedPageIsInAType"
-      ]
+      ],
+      "mutation": "page-in-no-type"
     },
     {
       "id": "SEO-SC-004",
@@ -188,7 +191,8 @@
         "CH01_PartsAddUpToTheWhole",
         "CH04_PagesThatComeOrGoAreNoRepair",
         "CH05_SamePagesLeaveNothingUnexplained"
-      ]
+      ],
+      "mutation": "residual-forgets-regressions"
     },
     {
       "id": "SEO-SC-005",
@@ -197,7 +201,8 @@
         "CH02_OtherChecksAreNeverCompared",
         "CH03_HalfTestedBuildsAreNeverCompared",
         "RP05_OtherChecksShowNoChange"
-      ]
+      ],
+      "mutation": "changed-checks-compared"
     },
     {
       "id": "SEO-SC-006",
@@ -209,7 +214,8 @@
         "SC09_UntestedCategoryHasNoGain",
         "RP06_TaskNamesItsGain",
         "TK08_TaskGainIsWhatTheScoreRises"
-      ]
+      ],
+      "mutation": "gain-for-a-half-fixed-page"
     },
     {
       "id": "SEO-SC-007",
@@ -218,7 +224,8 @@
         "TK03_ClicksDecideOnlyWhenEveryPageHasData",
         "TK09_MissingRowsAreNeverReadAsFullData",
         "RP11_CriticalTasksAreMarked"
-      ]
+      ],
+      "mutation": "clicks-rank-without-data"
     },
     {
       "id": "SEO-SC-008",
@@ -226,7 +233,8 @@
       "lemmas": [
         "TK01_TwoTasksHaveOneOrder",
         "TK02_BlocksComeBeforeEverythingElse"
-      ]
+      ],
+      "mutation": "tier-ignored"
     },
     {
       "id": "SEO-SC-009",
@@ -236,7 +244,8 @@
         "TK05_NoFaultIsInTwoTasks",
         "RP07_EveryFaultHasATask",
         "RP08_NothingOpenIsLeftOut"
-      ]
+      ],
+      "mutation": "fault-left-out-of-the-tasks"
     },
     {
       "id": "SEO-SC-010",
@@ -246,7 +255,8 @@
         "TK07_NoBuildClosesNothing",
         "RP09_ClosedOnlyAfterANewTest",
         "RP10_UnfinishedItemKeepsItsFirstDate"
-      ]
+      ],
+      "mutation": "closed-without-a-build"
     },
     {
       "id": "SEO-SC-011",
@@ -255,7 +265,8 @@
         "SR01_WindowsAreTwoBlocksOf28Days",
         "SR02_CompleteSourceAddsUpAndIsWhole",
         "SR03_UnknownIsNeverReadAsZero"
-      ]
+      ],
+      "mutation": "month-of-thirty-days"
     },
     {
       "id": "SEO-SC-012",
@@ -264,7 +275,8 @@
         "SR05_LossNeedsACountInBothWindows",
         "SR06_EveryMovedPageIsListed",
         "SR07_JoinLosesNoClick"
-      ]
+      ],
+      "mutation": "missing-row-read-as-a-loss"
     },
     {
       "id": "SEO-SC-013",
@@ -272,7 +284,8 @@
       "lemmas": [
         "SR04_AiNeverExceedsTheWhole",
         "RP14_AiFiguresAreWithheldOrInsideTheTotal"
-      ]
+      ],
+      "mutation": "ai-clicks-above-the-total"
     },
     {
       "id": "SEO-SC-014",
@@ -281,7 +294,8 @@
         "BR01_PartsAddUpToTheTotal",
         "BR02_MissingClassStaysUnknown",
         "BR03_SplitAboveTheTotalIsRefused"
-      ]
+      ],
+      "mutation": "unknown-brand-left-out"
     },
     {
       "id": "SEO-SC-015",
@@ -289,7 +303,8 @@
       "lemmas": [
         "LK01_RatingCountsOnlyWhileItHolds",
         "LK02_RatingOfASharedHostCountsForNoTenant"
-      ]
+      ],
+      "mutation": "expired-rating-counts"
     },
     {
       "id": "SEO-SC-016",
@@ -298,7 +313,8 @@
         "LK03_EveryDomainIsCountedOnce",
         "LK04_EveryPendingDomainIsInTheQueue",
         "RP12_PendingDomainIsDueForReview"
-      ]
+      ],
+      "mutation": "domain-left-out-of-the-count"
     },
     {
       "id": "SEO-SC-017",
@@ -306,7 +322,8 @@
       "lemmas": [
         "ST01_OldOrPartialSourceIsNamed",
         "RP13_CompleteReportHasNoGap"
-      ]
+      ],
+      "mutation": "old-source-called-complete"
     },
     {
       "id": "SEO-SC-018",
@@ -314,7 +331,8 @@
       "lemmas": [
         "WT01_PageThatLeftIsNamedWhateverTheClicks",
         "RP15_LostPageIsReportedAndOpenWork"
-      ]
+      ],
+      "mutation": "report-not-compared-with-the-rule"
     },
     {
       "id": "SEO-SC-019",
@@ -323,7 +341,8 @@
         "WT02_MissingOrPartReadingIsNeverSteady",
         "WT03_NoInspectionOrNoEarlierOneIsNeverSteady",
         "RP16_WatchedReportAlwaysAnswers"
-      ]
+      ],
+      "mutation": "missing-inspection-may-be-steady"
     },
     {
       "id": "SEO-SC-020",
@@ -334,7 +353,8 @@
         "WT06_LostPageClosesOnlyWhenReadAsIndexed",
         "WT07_LostPageStaysInTheWork",
         "RP17_LostPageLeavesTheWorkOnlyAfterAReading"
-      ]
+      ],
+      "mutation": "unread-page-closes-the-work"
     },
     {
       "id": "SEO-SC-021",
@@ -344,7 +364,8 @@
         "WT09_FollowedPageIsNeverDropped",
         "WT10_StoredReadingIsWhatGoogleSaid",
         "RP18_NextRunComparesWithAWholeReading"
-      ]
+      ],
+      "mutation": "part-reading-replaces-a-whole-one"
     }
   ],
   "syncCommit": "da5a1a9"

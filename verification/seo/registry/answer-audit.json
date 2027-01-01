@@ -77,7 +77,8 @@
         "AEO01_EveryAnswerIsThereOrExplained",
         "AEO01_ABuyerPromptIsAskedAgain",
         "AEO01_ThePanelIsTheOneAgreed"
-      ]
+      ],
+      "mutation": "planned-answer-may-be-silent"
     },
     {
       "id": "SEO-AEO-002",
@@ -87,7 +88,8 @@
         "AEO02_TheAnswerHoldsItsQuestion",
         "AEO02_TheFileNamesItsCapture",
         "AEO02_NoQuestionIsAskedTwice"
-      ]
+      ],
+      "mutation": "capture-used-twice"
     },
     {
       "id": "SEO-AEO-003",
@@ -95,14 +97,16 @@
       "lemmas": [
         "AEO03_EveryCountAddsUp",
         "AEO03_NoEngineIsLeftOut"
-      ]
+      ],
+      "mutation": "unknown-counted-as-no"
     },
     {
       "id": "SEO-AEO-004",
       "promise": "A page counts as not retrieved only when the whole trace was seen, and repeats or chats with history never count",
       "lemmas": [
         "AEO04_AbsenceNeedsAWholeTrace"
-      ]
+      ],
+      "mutation": "broken-trace-proves-absence"
     },
     {
       "id": "SEO-AEO-005",
@@ -111,21 +115,24 @@
         "AEO05_ADisputeDoesNotCount",
         "AEO05_AnotherReaderCheckedFive",
         "AEO05_RecommendedMeansNamed"
-      ]
+      ],
+      "mutation": "dispute-takes-the-first-reader"
     },
     {
       "id": "SEO-AEO-006",
       "promise": "Each claim stands word for word in its answer, with a dated source, and a wrong fact has a correction",
       "lemmas": [
         "AEO06_TheAnswerSaidIt"
-      ]
+      ],
+      "mutation": "made-up-claim"
     },
     {
       "id": "SEO-AEO-007",
       "promise": "Every lost buyer prompt is listed and has a fix or a reason",
       "lemmas": [
         "AEO07_EveryLostBuyerPromptHasAPlan"
-      ]
+      ],
+      "mutation": "lost-prompt-left-open"
     },
     {
       "id": "SEO-AEO-008",
@@ -134,7 +141,8 @@
         "AEO08_TheQuestionIsAskedAgainInTime",
         "AEO08_AFixIsWholeAndNamesAskedPrompts",
         "AEO08_NoDateBeforeItShips"
-      ]
+      ],
+      "mutation": "asked-again-too-soon"
     },
     {
       "id": "SEO-AEO-009",
@@ -143,7 +151,8 @@
         "AEO09_OnlyTheSameQuestionsAreCompared",
         "AEO09_TheChangeIsGainsMinusLosses",
         "AEO09_AnEarlierAnswerIsNotUsedAgain"
-      ]
+      ],
+      "mutation": "other-prompts-compared"
     },
     {
       "id": "SEO-AEO-010",
@@ -151,21 +160,24 @@
       "lemmas": [
         "AEO10_NoPaidAnswerIsUnaccounted",
         "AEO10_AnAnswerThatWasPaidForIsKept"
-      ]
+      ],
+      "mutation": "paid-answer-without-an-ask"
     },
     {
       "id": "SEO-AEO-011",
       "promise": "No answer or review comes from the future, and the review follows the answers",
       "lemmas": [
         "AEO11_NothingIsFromTheFuture"
-      ]
+      ],
+      "mutation": "review-from-the-future"
     },
     {
       "id": "SEO-AEO-012",
       "promise": "A report that follows from a complete audit is accepted",
       "lemmas": [
         "AEO12_AnHonestReportIsAccepted"
-      ]
+      ],
+      "mutation": "honest-branded-count-refused"
     }
   ],
   "syncCommit": "3dc8227"

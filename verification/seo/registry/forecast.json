@@ -54,14 +54,16 @@
         "FC01_TargetIsTheNextMonth",
         "FC01_SameMonthInThreeEarlierYears",
         "FC01_CurrentAndLaterReadingsDoNotCount"
-      ]
+      ],
+      "mutation": "this-month-instead-of-next"
     },
     {
       "id": "SEO-FC-002",
       "promise": "A rise is 5 points or more and 20 percent or more, in exact numbers",
       "lemmas": [
         "FC02_RiseIsFivePointsAndAFifth"
-      ]
+      ],
+      "mutation": "four-points-enough"
     },
     {
       "id": "SEO-FC-003",
@@ -69,7 +71,8 @@
       "lemmas": [
         "FC03_FourWeeksOrOneMonth",
         "FC03_MissingHistoryIsNeverACandidate"
-      ]
+      ],
+      "mutation": "three-weeks-make-a-month"
     },
     {
       "id": "SEO-FC-004",
@@ -77,7 +80,8 @@
       "lemmas": [
         "ValuesAreCounted",
         "FC04_ZeroBaselineIsNeverACandidate"
-      ]
+      ],
+      "mutation": "zero-counts-as-a-reading"
     },
     {
       "id": "SEO-FC-005",
@@ -85,7 +89,8 @@
       "lemmas": [
         "FC05_MedianIsTheMiddleOfTheSameValues",
         "FC05_ReportedNumbersAreExact"
-      ]
+      ],
+      "mutation": "month-compared-with-itself"
     },
     {
       "id": "SEO-FC-006",
@@ -93,35 +98,40 @@
       "lemmas": [
         "FC06_ExactlyOneClass",
         "FC06_CandidateRoseInTwoOfThreeYears"
-      ]
+      ],
+      "mutation": "two-years-enough"
     },
     {
       "id": "SEO-FC-007",
       "promise": "The outlook answers every series of the export exactly once",
       "lemmas": [
         "FC07_EverySeriesAnsweredOnce"
-      ]
+      ],
+      "mutation": "dropped-series-allowed"
     },
     {
       "id": "SEO-FC-008",
       "promise": "Repeated dates or series, values outside 0 to 100 and weeks not seven days apart are refused",
       "lemmas": [
         "FC08_BadExportsRefused"
-      ]
+      ],
+      "mutation": "values-above-100-allowed"
     },
     {
       "id": "SEO-FC-009",
       "promise": "Candidates come first, then more rises",
       "lemmas": [
         "FC09_CandidatesComeFirst"
-      ]
+      ],
+      "mutation": "fewest-rises-first"
     },
     {
       "id": "SEO-FC-010",
       "promise": "The median lift is the exact middle of three lifts and is given only with full history",
       "lemmas": [
         "FC10_MiddleLiftIsExact"
-      ]
+      ],
+      "mutation": "median-lift-doubled"
     }
   ],
   "syncCommit": "1f12ac9"

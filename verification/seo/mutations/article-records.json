@@ -294,6 +294,13 @@
     "caughtBy": "ART01_TheVerdictIsForThisText"
   },
   {
+    "id": "long-review-refused",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "q.rounds != [] ==> v == Written(q)",
+    "replace": "(q.rounds != [] ==> v == Written(q)) && |q.rounds| <= 3",
+    "caughtBy": "ART12_AnHonestVerdictIsAccepted"
+  },
+  {
     "id": "checker-skips-the-findings",
     "file": "specifications/article-records/Checker.dfy",
     "find": "if !FindingsClosed(q) {",

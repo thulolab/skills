@@ -70,28 +70,32 @@
       "lemmas": [
         "SCH01_EveryQueuedPageOnce",
         "SCH01_NothingElseIsDated"
-      ]
+      ],
+      "mutation": "a-page-may-be-left-out"
     },
     {
       "id": "SEO-SCH-002",
       "promise": "No date is before tomorrow or more than ten years ahead",
       "lemmas": [
         "SCH02_NoDateIsInThePast"
-      ]
+      ],
+      "mutation": "a-date-may-be-today"
     },
     {
       "id": "SEO-SCH-003",
       "promise": "No day from the first new date on holds more pages than the daily limit, earlier dates included",
       "lemmas": [
         "SCH03_NoDayIsOverfull"
-      ]
+      ],
+      "mutation": "one-page-too-many-a-day"
     },
     {
       "id": "SEO-SCH-004",
       "promise": "No week from the first new date on holds more articles than the weekly limit, with translations counted as one",
       "lemmas": [
         "SCH04_NoWeekIsOverfull"
-      ]
+      ],
+      "mutation": "one-article-too-many-a-week"
     },
     {
       "id": "SEO-SCH-005",
@@ -99,7 +103,8 @@
       "lemmas": [
         "SCH05_TranslationsShareADay",
         "SCH05_ATranslationJoinsItsWaitingArticle"
-      ]
+      ],
+      "mutation": "translations-may-part"
     },
     {
       "id": "SEO-SCH-006",
@@ -107,35 +112,40 @@
       "lemmas": [
         "SCH06_TranslationsNameEachOther",
         "SCH06_EveryTranslationExists"
-      ]
+      ],
+      "mutation": "one-sided-translations"
     },
     {
       "id": "SEO-SCH-007",
       "promise": "A date that was set before stays and takes its place in the limits",
       "lemmas": [
         "SCH07_DatesAlreadySetCount"
-      ]
+      ],
+      "mutation": "dates-already-set-forgotten"
     },
     {
       "id": "SEO-SCH-008",
       "promise": "A shift moves each page by the same days, keeps their distances and passes no page that stays",
       "lemmas": [
         "SCH08_AShiftKeepsOrderAndDistance"
-      ]
+      ],
+      "mutation": "a-shift-changes-the-distance"
     },
     {
       "id": "SEO-SCH-009",
       "promise": "For a group within the daily limit there is room at the latest a week after the last date, so a search ends",
       "lemmas": [
         "SCH09_RoomIsNeverFar"
-      ]
+      ],
+      "mutation": "a-week-takes-one-article-fewer"
     },
     {
       "id": "SEO-SCH-010",
       "promise": "A sound move is accepted",
       "lemmas": [
         "SCH10_ASoundShiftIsAccepted"
-      ]
+      ],
+      "mutation": "no-week-is-ever-allowed"
     },
     {
       "id": "SEO-SCH-011",
@@ -144,14 +154,16 @@
         "AllOrNothing",
         "ChangesAreInTheJournal",
         "ADeadRunCanBePutBack"
-      ]
+      ],
+      "mutation": "recovery-while-the-writer-runs"
     },
     {
       "id": "SEO-SCH-012",
       "promise": "A write or a recovery never replaces an article that somebody edited in the meantime",
       "rules": [
         "HandEditsSurvive"
-      ]
+      ],
+      "mutation": "an-edited-article-is-overwritten"
     }
   ],
   "syncCommit": "49647fa",

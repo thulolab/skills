@@ -67,7 +67,8 @@
       "lemmas": [
         "KEY01_EveryPhraseHasOneGroup",
         "KEY01_NoPhraseIsDecidedTwice"
-      ]
+      ],
+      "mutation": "line-in-another-market"
     },
     {
       "id": "SEO-KEY-002",
@@ -76,7 +77,8 @@
         "KEY02_EveryReadingHasADatedSource",
         "KEY02_NoPhraseComesFromNowhere",
         "KEY02_ADroppedRowIsSeen"
-      ]
+      ],
+      "mutation": "source-of-another-market"
     },
     {
       "id": "SEO-KEY-003",
@@ -85,7 +87,8 @@
         "KEY03_ObservedComesFromSearchConsole",
         "KEY03_AnEstimateIsSaidToBeOne",
         "KEY03_UnknownIsNeverZero"
-      ]
+      ],
+      "mutation": "zero-is-a-reading"
     },
     {
       "id": "SEO-KEY-004",
@@ -93,14 +96,16 @@
       "lemmas": [
         "KEY04_OneRuleOneDecision",
         "KEY04_TheRecordFollowsTheRule"
-      ]
+      ],
+      "mutation": "misfit-not-rejected"
     },
     {
       "id": "SEO-KEY-005",
       "promise": "A new page has a fit, demand, and a results page of the last 30 days with three sites and its kind of result",
       "lemmas": [
         "KEY05_ANewPageHasDemandAndAResultsPage"
-      ]
+      ],
+      "mutation": "a-tracked-word-is-demand"
     },
     {
       "id": "SEO-KEY-006",
@@ -109,7 +114,8 @@
         "KEY06_ACutExportNeverShowsAbsence",
         "KEY06_NoPageMeansEveryPageWasRead",
         "KEY06_ANamedPageExistsOnce"
-      ]
+      ],
+      "mutation": "cut-export-shows-absence"
     },
     {
       "id": "SEO-KEY-007",
@@ -117,7 +123,8 @@
       "lemmas": [
         "KEY07_APageThatSaysItIsConsidered",
         "KEY07_ANewPageHasAPurposeOfItsOwn"
-      ]
+      ],
+      "mutation": "existing-page-not-considered"
     },
     {
       "id": "SEO-KEY-008",
@@ -125,7 +132,8 @@
       "lemmas": [
         "KEY08_EveryDecisionHasAReason",
         "KEY08_SomebodyJudgedAfterTheEvidence"
-      ]
+      ],
+      "mutation": "no-reason"
     },
     {
       "id": "SEO-KEY-009",
@@ -134,7 +142,8 @@
         "KEY09_APaidLookupHadAYes",
         "KEY09_AllBillsStayInsideTheYes",
         "KEY09_AnUnknownBillCountsInFull"
-      ]
+      ],
+      "mutation": "cost-without-a-quote"
     },
     {
       "id": "SEO-KEY-010",
@@ -144,21 +153,24 @@
         "KEY10_RecurringMeansThreeMonthsApart",
         "KEY10_AMonthIsWholeAndMeasured",
         "KEY10_ComparablePeriodsShareNoDay"
-      ]
+      ],
+      "mutation": "open-window"
     },
     {
       "id": "SEO-KEY-011",
       "promise": "Work on a page has an action, a measure and a review after 28 days, and waiting has a next action and date",
       "lemmas": [
         "KEY11_AnActionIsMeasuredAndReviewed"
-      ]
+      ],
+      "mutation": "review-next-day"
     },
     {
       "id": "SEO-KEY-012",
       "promise": "A record that keeps every rule is accepted",
       "lemmas": [
         "KEY12_ASoundRecordIsAccepted"
-      ]
+      ],
+      "mutation": "sound-record-refused"
     }
   ],
   "syncCommit": "93e5996"

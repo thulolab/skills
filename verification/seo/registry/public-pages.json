@@ -59,14 +59,16 @@
       "promise": "No public page is blocked for a crawler the site welcomes",
       "lemmas": [
         "PUB10_NoPublicPageIsBlocked"
-      ]
+      ],
+      "mutation": "a-blocked-page"
     },
     {
       "id": "SEO-PUB-011",
       "promise": "The record belongs to one named build, and every page in it comes from a file of that build",
       "lemmas": [
         "PUB11_TheRecordIsOfOneBuild"
-      ]
+      ],
+      "mutation": "a-build-nobody-named"
     },
     {
       "id": "SEO-PUB-001",
@@ -74,7 +76,8 @@
       "lemmas": [
         "PUB01_HiddenPagesStayOutOfEveryList",
         "PUB01_APageMeantToBeHiddenIsHidden"
-      ]
+      ],
+      "mutation": "hidden-without-a-reason"
     },
     {
       "id": "SEO-PUB-002",
@@ -82,7 +85,8 @@
       "lemmas": [
         "PUB02_WaitingPagesAreNowhere",
         "PUB02_ReleasedPagesAreBuilt"
-      ]
+      ],
+      "mutation": "a-waiting-page-is-built"
     },
     {
       "id": "SEO-PUB-003",
@@ -90,7 +94,8 @@
       "lemmas": [
         "PUB03_EveryPublicPageIsInTheSitemapOnce",
         "PUB03_SitemapDatesAreReal"
-      ]
+      ],
+      "mutation": "a-sitemap-without-dates"
     },
     {
       "id": "SEO-PUB-004",
@@ -98,7 +103,8 @@
       "lemmas": [
         "PUB04_ACanonicalNamesARealPage",
         "PUB04_APublicPageNamesOnlyItself"
-      ]
+      ],
+      "mutation": "a-canonical-to-no-page"
     },
     {
       "id": "SEO-PUB-005",
@@ -108,7 +114,8 @@
         "PUB05_ALanguageLinkLeadsToThatLanguage",
         "PUB05_TranslationsAreOneArticle",
         "PUB05_EveryDeclaredTranslationIsLinked"
-      ]
+      ],
+      "mutation": "a-link-to-the-wrong-language"
     },
     {
       "id": "SEO-PUB-006",
@@ -117,7 +124,8 @@
         "PUB06_ARetiredAddressTakesOneStep",
         "PUB06_EachRetiredAddressHasOneAnswer",
         "PUB06_NoPublishedAddressIsLost"
-      ]
+      ],
+      "mutation": "a-chain-of-redirects"
     },
     {
       "id": "SEO-PUB-007",
@@ -125,7 +133,8 @@
       "lemmas": [
         "PUB07_AFeedHoldsExactlyItsReleasedArticles",
         "PUB07_AFeedNamesEachArticleOnce"
-      ]
+      ],
+      "mutation": "a-story-twice-in-a-feed"
     },
     {
       "id": "SEO-PUB-008",
@@ -134,7 +143,8 @@
         "PUB08_StructuredDataSaysWhatThePageShows",
         "PUB08_StructuredDataIsWhole",
         "PUB08_NoStructuredDataIsUnread"
-      ]
+      ],
+      "mutation": "a-field-nobody-filled"
     },
     {
       "id": "SEO-PUB-009",
@@ -142,7 +152,8 @@
       "lemmas": [
         "PUB09_EveryPublicPageIsReachedThroughPublicPages",
         "PUB09_NoInternalLinkIsDead"
-      ]
+      ],
+      "mutation": "a-dead-internal-link"
     }
   ],
   "syncCommit": "3235d94"

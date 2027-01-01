@@ -51,42 +51,48 @@
       "promise": "A valid row gets the documented class and no other",
       "lemmas": [
         "OPP01_ExactlyTheDocumentedClass"
-      ]
+      ],
+      "mutation": "impressions-above-50-only"
     },
     {
       "id": "SEO-OPP-002",
       "promise": "No two class rules hold for one row",
       "lemmas": [
         "OPP02_CasesNeverOverlap"
-      ]
+      ],
+      "mutation": "one-page-fits-two-rules"
     },
     {
       "id": "SEO-OPP-003",
       "promise": "A title test has zero clicks, at least 50 impressions and position 20 or better",
       "lemmas": [
         "OPP03_TitleTestsAreEligible"
-      ]
+      ],
+      "mutation": "clicked-page-gets-a-title-test"
     },
     {
       "id": "SEO-OPP-004",
       "promise": "A full report loses no source row and repeats none",
       "lemmas": [
         "OPP04_NothingLostOrRepeated"
-      ]
+      ],
+      "mutation": "dropped-row-allowed"
     },
     {
       "id": "SEO-OPP-005",
       "promise": "Every reported row keeps its source address and values",
       "lemmas": [
         "OPP05_SourceValuesKept"
-      ]
+      ],
+      "mutation": "source-values-unchecked"
     },
     {
       "id": "SEO-OPP-006",
       "promise": "Rows follow the documented class order, then impressions",
       "lemmas": [
         "OPP06_DocumentedOrder"
-      ]
+      ],
+      "mutation": "classes-swapped"
     },
     {
       "id": "SEO-OPP-007",
@@ -94,7 +100,8 @@
       "lemmas": [
         "OPP07_TitleQueryNeedsEligiblePage",
         "OPP07_EligiblePageIsAnswered"
-      ]
+      ],
+      "mutation": "title-query-answers-another-page"
     },
     {
       "id": "SEO-OPP-008",
@@ -102,14 +109,16 @@
       "lemmas": [
         "OPP08_EveryDayPresent",
         "OPP08_BadExportsRefused"
-      ]
+      ],
+      "mutation": "short-period-allowed"
     },
     {
       "id": "SEO-OPP-009",
       "promise": "The period is the 28 days in the export and ends before the recorded as-of date",
       "lemmas": [
         "OPP09_PeriodEndsBeforeAsOf"
-      ]
+      ],
+      "mutation": "unfinished-day-allowed"
     }
   ],
   "syncCommit": "559096a"

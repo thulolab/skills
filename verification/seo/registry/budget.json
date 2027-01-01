@@ -84,7 +84,8 @@
       ],
       "rules": [
         "LedgerStaysInsideTheCap"
-      ]
+      ],
+      "mutation": "unknown-bill-is-free"
     },
     {
       "id": "SEO-BUD-02",
@@ -94,28 +95,32 @@
       ],
       "rules": [
         "AskingMeansHeld"
-      ]
+      ],
+      "mutation": "sent-before-it-is-held"
     },
     {
       "id": "SEO-BUD-03",
       "promise": "No attempt disappears from the ledger",
       "lemmas": [
         "BUD03_NoAttemptDisappears"
-      ]
+      ],
+      "mutation": "first-try-forgotten"
     },
     {
       "id": "SEO-BUD-04",
       "promise": "An ask whose bill is unknown keeps its hold however old it is",
       "lemmas": [
         "BUD04_UnknownBillCountsAtAnyAge"
-      ]
+      ],
+      "mutation": "old-hold-leaves-the-window"
     },
     {
       "id": "SEO-BUD-05",
       "promise": "A bill inside the hold never raises the total",
       "lemmas": [
         "BUD05_BillInsideTheHoldNeverRaisesTheTotal"
-      ]
+      ],
+      "mutation": "spent-above-the-reserve-hidden"
     },
     {
       "id": "SEO-BUD-06",
@@ -125,14 +130,16 @@
       ],
       "rules": [
         "NothingIsSentAfterAnOverrun"
-      ]
+      ],
+      "mutation": "overrun-does-not-stop"
     },
     {
       "id": "SEO-BUD-07",
       "promise": "The ledger records the real bill and never trims it to the hold",
       "lemmas": [
         "BUD07_BillIsRecordedAsItIs"
-      ]
+      ],
+      "mutation": "bill-clamped-to-the-hold"
     },
     {
       "id": "SEO-BUD-08",
@@ -142,14 +149,16 @@
       ],
       "rules": [
         "OneRunPerAsk"
-      ]
+      ],
+      "mutation": "crashed-ask-sent-again"
     },
     {
       "id": "SEO-BUD-09",
       "promise": "Time alone never raises the total",
       "lemmas": [
         "BUD10_TimeNeverRaisesTheTotal"
-      ]
+      ],
+      "mutation": "charge-counts-after-the-window"
     },
     {
       "id": "SEO-BUD-10",
@@ -159,14 +168,16 @@
       ],
       "rules": [
         "RealBillsStayInsideTheCap"
-      ]
+      ],
+      "mutation": "bill-recorded-as-nothing"
     },
     {
       "id": "SEO-BUD-11",
       "promise": "The printed amounts are what the ledgers hold, and what was charged and held is inside what is committed",
       "lemmas": [
         "BUD12_ChargedAndHeldAreInsideWhatIsCommitted"
-      ]
+      ],
+      "mutation": "statement-may-show-less"
     },
     {
       "id": "SEO-BUD-12",
@@ -174,14 +185,16 @@
       "lemmas": [
         "BUD13_ClearMeansNothingIsOpenAndTheCapHolds",
         "BUD14_EveryOpenAskIsNamed"
-      ]
+      ],
+      "mutation": "clear-with-an-open-ask"
     },
     {
       "id": "SEO-BUD-13",
       "promise": "Every prompt inside the window is counted once",
       "lemmas": [
         "BUD15_LivePromptsAreCountedOnce"
-      ]
+      ],
+      "mutation": "prompts-counted-low"
     }
   ]
 }

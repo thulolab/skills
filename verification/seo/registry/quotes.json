@@ -45,42 +45,48 @@
       "lemmas": [
         "QTE01_NoUseInsideTheLimitsCostsMoreThanTheYes",
         "QTE01_EveryRequestAndRowIsPaidFor"
-      ]
+      ],
+      "mutation": "total-not-added"
     },
     {
       "id": "SEO-QTE-002",
       "promise": "A quote nobody approved is refused",
       "lemmas": [
         "QTE02_NoYesNoPaidLookup"
-      ]
+      ],
+      "mutation": "nobody-said-yes"
     },
     {
       "id": "SEO-QTE-003",
       "promise": "The approval covers the provider, lookup, market, every target and both limits",
       "lemmas": [
         "QTE03_TheYesCoversTheWholeScope"
-      ]
+      ],
+      "mutation": "another-target"
     },
     {
       "id": "SEO-QTE-004",
       "promise": "The approval follows the reading of the price by at most 30 days",
       "lemmas": [
         "QTE04_TheYesCameAfterAFreshPrice"
-      ]
+      ],
+      "mutation": "old-price"
     },
     {
       "id": "SEO-QTE-005",
       "promise": "The scope is named, limited and priced above nothing in USD",
       "lemmas": [
         "QTE05_TheScopeIsNamedAndBounded"
-      ]
+      ],
+      "mutation": "no-limits"
     },
     {
       "id": "SEO-QTE-006",
       "promise": "A quote with an exact approval is accepted",
       "lemmas": [
         "QTE06_AnExactYesIsAccepted"
-      ]
+      ],
+      "mutation": "exact-yes-refused"
     }
   ],
   "syncCommit": "93e5996"

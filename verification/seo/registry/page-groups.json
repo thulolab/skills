@@ -98,14 +98,16 @@
       "promise": "A new group with no approval never goes above the first limit",
       "lemmas": [
         "GRP01_NewGroupStopsAtTheLimit"
-      ]
+      ],
+      "mutation": "empty-record-not-checked"
     },
     {
       "id": "GRP-02",
       "promise": "Recording addresses or rewriting the baseline never raises a limit",
       "lemmas": [
         "GRP02_WritingGrantsNothing"
-      ]
+      ],
+      "mutation": "writing-freezes-again"
     },
     {
       "id": "GRP-03",
@@ -113,7 +115,8 @@
       "lemmas": [
         "GRP03_BatchesAddUp",
         "GRP03_PublishingNeverRaisesTheLimit"
-      ]
+      ],
+      "mutation": "only-new-pages-counted"
     },
     {
       "id": "GRP-04",
@@ -121,35 +124,40 @@
       "lemmas": [
         "GRP04_EveryLivePageCounts",
         "GRP04_TranslationsShareOneGroup"
-      ]
+      ],
+      "mutation": "translation-in-another-group"
     },
     {
       "id": "GRP-05",
       "promise": "Only a new, later, named approval raises the limit of a group",
       "lemmas": [
         "GRP05_OnlyAFreshApprovalRaisesALimit"
-      ]
+      ],
+      "mutation": "approval-without-an-owner"
     },
     {
       "id": "GRP-06",
       "promise": "Every approval holds evidence about pages that were already released",
       "lemmas": [
         "GRP06_EveryApprovalHasEvidence"
-      ]
+      ],
+      "mutation": "approval-without-evidence"
     },
     {
       "id": "GRP-07",
       "promise": "An approval of one group does nothing for another",
       "lemmas": [
         "GRP07_AnApprovalServesOneGroup"
-      ]
+      ],
+      "mutation": "approval-of-another-group-counts"
     },
     {
       "id": "GRP-08",
       "promise": "A group never goes above the size in its last approval",
       "lemmas": [
         "GRP08_NeverAboveTheApprovedSize"
-      ]
+      ],
+      "mutation": "approval-without-a-limit"
     },
     {
       "id": "GRP-09",
@@ -158,7 +166,8 @@
         "GRP09_LostRecordsRefuse",
         "GRP09_LostLinesRefuse",
         "GRP09_AdoptionHappensOnce"
-      ]
+      ],
+      "mutation": "missing-record-accepted"
     },
     {
       "id": "GRP-10",
@@ -167,7 +176,8 @@
         "GRP10_MovingNeverFreesRoom",
         "GRP10_OneFolderOneGroup",
         "GRP10_TheNearestFolderWins"
-      ]
+      ],
+      "mutation": "one-folder-in-two-groups"
     },
     {
       "id": "GRP-11",
@@ -175,14 +185,16 @@
       "lemmas": [
         "GRP11_ReleaseAndRecordingAgree",
         "GRP11_NothingUnrecordedIsReleased"
-      ]
+      ],
+      "mutation": "unrecorded-pages-released"
     },
     {
       "id": "GRP-12",
       "promise": "A group frozen at adoption gains no page without an approval",
       "lemmas": [
         "GRP12_FrozenGroupsStayFrozen"
-      ]
+      ],
+      "mutation": "frozen-size-typed-by-hand"
     }
   ],
   "syncCommit": "3235d94"

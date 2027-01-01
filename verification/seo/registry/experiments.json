@@ -57,56 +57,64 @@
       "lemmas": [
         "EXP01_OnlyAnEligiblePageOpens",
         "EXP01_AnotherPageOfTheSameNameCannotHelp"
-      ]
+      ],
+      "mutation": "any-class-opens"
     },
     {
       "id": "SEO-EXP-002",
       "promise": "A list that breaks any opportunity rule opens no title test",
       "lemmas": [
         "EXP02_ARefusedListOpensNothing"
-      ]
+      ],
+      "mutation": "any-list-accepted"
     },
     {
       "id": "SEO-EXP-003",
       "promise": "The baseline is the list's own period and ends before the change",
       "lemmas": [
         "EXP03_BaselineEndsBeforeTheChange"
-      ]
+      ],
+      "mutation": "baseline-end-unchecked"
     },
     {
       "id": "SEO-EXP-004",
       "promise": "The baseline ended at most 10 days before the change",
       "lemmas": [
         "EXP04_BaselineIsRecent"
-      ]
+      ],
+      "mutation": "old-baseline-allowed"
     },
     {
       "id": "SEO-EXP-005",
       "promise": "The review comes after 28 whole days of the change",
       "lemmas": [
         "EXP05_ReviewFollowsTheMeasuredDays"
-      ]
+      ],
+      "mutation": "review-a-day-early"
     },
     {
       "id": "SEO-EXP-006",
       "promise": "Both periods are 28 days, share no day and hold each weekday four times",
       "lemmas": [
         "EXP06_PeriodsAreComparable"
-      ]
+      ],
+      "mutation": "short-baseline"
     },
     {
       "id": "SEO-EXP-007",
       "promise": "The measure is clicks and CTR on the same queries",
       "lemmas": [
         "EXP07_MeasureIsNamed"
-      ]
+      ],
+      "mutation": "any-measure-accepted"
     },
     {
       "id": "SEO-EXP-008",
       "promise": "A plan that keeps every rule is accepted",
       "lemmas": [
         "EXP08_ASoundPlanIsAccepted"
-      ]
+      ],
+      "mutation": "recent-baseline-refused"
     }
   ],
   "syncCommit": "559096a"
