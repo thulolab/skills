@@ -10,7 +10,7 @@ import { InvalidData } from "./util.mjs";
 const takeIn = (state, config, history, list) => list.reduce((held, { run }) => {
   const { reportDigest: _sealed, ...snapshot } = loadRun(state, run);
   belongs(state, addressOf(snapshot.config), config);
-  return advance({ ...held, index: snapshot.prior?.index ?? held.index }, snapshot, analyze(snapshot));
+  return advance({ ...held, index: snapshot.prior?.index ?? held.index, seen: snapshot.prior?.seen ?? held.seen }, snapshot, analyze(snapshot));
 }, history);
 
 export function currentHistory(config, say) {

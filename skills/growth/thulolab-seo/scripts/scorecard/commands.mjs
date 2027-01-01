@@ -11,7 +11,7 @@ import { collectGate } from "./gate-collect.mjs";
 import { linkReview } from "./link-review.mjs";
 import { collectLinks, readRatings } from "./links-import.mjs";
 import { definitions, due } from "./schedule.mjs";
-import { followed } from "./index-watch.mjs";
+import { followed, remembered } from "./index-watch.mjs";
 import { analyzeSearch, inspectionList } from "./search.mjs";
 import { currentHistory } from "./rebuild.mjs";
 import { certifiedStatement } from "./spending.mjs";
@@ -41,7 +41,7 @@ async function gather({ config, site, now, run, offline, say, history }) {
     out.push(...got);
     const search = got.find((e) => e.source === "search");
     if (!offline && config.search.credentials && search.rows) {
-      const urls = inspectionList(analyzeSearch(search.rows, { config, gate: out[0].rows }), config, { follow: followed(history, now.slice(0, 10)), retired: out[0].rows?.publication.retired });
+      const urls = inspectionList(analyzeSearch(search.rows, { config, gate: out[0].rows }), config, { follow: followed(history, now.slice(0, 10)), rest: remembered(history), retired: out[0].rows?.publication.retired });
       const index = await tried(basis("index"), () => inspectUrls({ config, now, urls }));
       if (index) out.push(index);
     }

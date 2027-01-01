@@ -7,7 +7,7 @@ import { digest, InvalidData, readJson, UsageError, writeJson } from "./util.mjs
 export { HELD, lock } from "./lock.mjs";
 export { listRuns, loadRun, newRunId, readRunFile, saveRun } from "./runs.mjs";
 
-export const HISTORY = { version: 1, gate: [], answers: [], links: null, ledger: null, index: null, jobs: {}, done: {}, store: null };
+export const HISTORY = { version: 1, gate: [], answers: [], links: null, ledger: null, index: null, seen: null, jobs: {}, done: {}, store: null };
 
 export const statePath = (site, env = process.env) => join(env.SCORECARD_HOME || join(env.XDG_STATE_HOME || join(homedir(), ".local/state"), "thulolab-scorecard"), site);
 export function stateFor(site, env = process.env) {
@@ -84,7 +84,7 @@ export function priorFor(state, history, sources) {
   };
   const gate = load("gate"), answers = load("answers");
   const { graph: _graph, external: _external, publication: _publication, ...slim } = gate?.rows ?? {};
-  return { gate: gate && { rows: slim, types: gate.types, run: gate.run }, answers: answers?.rows ?? null, links: history.links, ledger: history.ledger, index: history.index, ...(Object.keys(lost).length ? { lost } : {}) };
+  return { gate: gate && { rows: slim, types: gate.types, run: gate.run }, answers: answers?.rows ?? null, links: history.links, ledger: history.ledger, index: history.index, seen: history.seen, ...(Object.keys(lost).length ? { lost } : {}) };
 }
 
 export function advance(history, snapshot, report) {
@@ -97,7 +97,7 @@ export function advance(history, snapshot, report) {
   }
   next.links = report.next.links;
   next.ledger = report.next.ledger;
-  if (report.next.index) next.index = report.next.index;
+  if (report.next.index) Object.assign(next, { index: report.next.index, seen: report.next.seen });
   next.store = { ...history.store, site: snapshot.site, address: history.store?.address ?? addressOf(snapshot.config), since: history.store?.since ?? snapshot.clock };
   return next;
 }

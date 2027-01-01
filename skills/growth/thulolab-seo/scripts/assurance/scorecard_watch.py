@@ -1,4 +1,5 @@
-from urllib.parse import unquote, urlsplit
+import re
+from urllib.parse import quote, unquote, urlsplit
 
 import index_loss as loss
 from reading import listed, need, ordinal, sealed
@@ -28,6 +29,17 @@ def inspected(index, read, site):
         state = read[row["url"]]
         need((state == "indexed") == (row["verdict"] == "PASS") and (state == "not-read") == (row["verdict"] in UNREAD), f"the report reads {row['url']} as {state} and Google said {row['verdict']}")
     return rules.Seen_Seen(0, index["status"] == "complete", states(read, site))
+
+
+def memory(pages, site):
+    return _dafny.Map({loss.address(url, site): rules.Known_Known(ordinal(known["read"]), loss.maybe(known["indexed"], ordinal)) for url, known in (pages or {}).items()})
+
+
+def released(gate, origin, site):
+    if not gate:
+        return R.Option_None()
+    routes = [row["route"] for row in gate["routes"] if not row["noindex"] and not gate["publication"]["retired"].get(row["route"])]
+    return R.Option_Some(_dafny.Set(loss.address(origin + re.sub("%25([0-9A-Fa-f]{2})", r"%\1", quote(route, safe=";,/?:@&=+$-_.!~*'()#")), site) for route in routes))
 
 
 def traffic(envelopes, period):
@@ -96,4 +108,7 @@ def watch(run, report, envelopes, gate, fates, opened, names):
         _dafny.Set(loss.address(url, site) for url in marked),
         job(report["tasks"]),
         listed(seen(reading, site) for reading in report["next"]["index"]),
+        memory(run["prior"].get("seen"), site), memory(report["next"]["seen"], site),
+        released(gate, run["config"]["origins"][0], site),
+        loss.maybe(told["gap"], lambda gap: rules.Gap_Gap(*(loss.whole(gap[key], f"gap.{key}") for key in ("of", "pages", "never")), loss.maybe(gap["oldest"], ordinal))),
     )

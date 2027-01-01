@@ -21,7 +21,8 @@ const stopped = (numbers) => source("index", numbers.map((n) => row(url(n))), { 
 const pages = pageRows(NUMBERS.map((n) => [`/guide-${String(n).padStart(2, "0")}`, 20, 900])), steady = [480, 21600];
 const search = (now = steady) => source("search", searchRows("overall", now, steady, { pages: { current: pages, previous: pages } }));
 const gate = (retired = {}) => { const rows = gateRows([], []); return gateSource({ ...rows, publication: { ...rows.publication, retired } }); };
-const later = (report, days = 28) => ({ ledger: report.next.ledger, index: report.next.index.map((seen) => ({ ...seen, day: addDays(seen.day, -days) })) });
+const shifted = (seen, days) => Object.fromEntries(Object.entries(seen ?? {}).map(([page, { read, indexed: last }]) => [page, { read: addDays(read, -days), indexed: last && addDays(last, -days) }]));
+const later = (report, days = 28) => ({ ledger: report.next.ledger, seen: shifted(report.next.seen, days), index: report.next.index.map((seen) => ({ ...seen, day: addDays(seen.day, -days) })) });
 const run = (index, prior = {}, { retired, clicks, with: used = config } = {}) => { const snap = JSON.parse(JSON.stringify(snapshot([gate(retired), search(clicks), ...(index ? [index] : [])], { config: used, prior }))); return [snap, analyze(snap)]; };
 const taskOf = (report) => report.tasks.find((task) => task.kind === "index-loss");
 const accepted = (...pairs) => assert.deepEqual(judge(pairs), pairs.map(() => ({ verdict: "accepted" })));
@@ -75,6 +76,36 @@ test("a lost page stays open until it is read as indexed or listed as retired", 
   const off = run(null, prior, { with: { ...config, search: null } });
   assert.deepEqual([off[1].watch, off[1].carried.length], [undefined, 1]);
   accepted(off);
+});
+
+test("a page once read as indexed is named when it is gone, whatever reading lies between", () => {
+  const more = [...NUMBERS, 30], NEW = url(30), small = { ...config, search: { ...config.search, inspect: 24 } }, week = [...NUMBERS.slice(0, 23), 30];
+  const part = run(source("index", week.map((n) => row(url(n))), { window: null, scope: "url-inspection", status: "partial", reasons: [{ code: "quota", text: "stopped", recovery: "Wait." }] }), later(run(indexed())[1], 7));
+  const morning = run(indexed([], more), later(run(indexed())[1], 7)), crowded = run(indexed([], week), {}, { with: small });
+  const cases = [run(indexed([NEW], more), later(part[1], 7)), run(indexed([NEW], more), { ledger: morning[1].next.ledger, index: morning[1].next.index, seen: morning[1].next.seen }), run(indexed([NEW], week), later(crowded[1], 7), { with: small })];
+  assert.equal(NEW in crowded[1].next.index[0].pages, false);
+  for (const [, report] of cases) {
+    assert.deepEqual(taskOf(report)?.members, [`index|${NEW}`]);
+    assert.match(renderReport(report), /Google index.*1 page that was read as indexed is out/);
+  }
+  const away = run(null, later(cases[0][1], 7)), back = run(indexed([], more), later(away[1], 7));
+  assert.equal(away[1].carried.length, 1);
+  assert.equal(taskOf(back[1]), undefined);
+  const moved = run(indexed([NEW], more), later(part[1], 7), { retired: { "/guide-30": "/guide-01" } });
+  assert.deepEqual([taskOf(moved[1]), NEW in moved[1].next.seen], [undefined, false]);
+  accepted(part, morning, crowded, ...cases, away, back, moved);
+  const forged = [(r) => { delete r.next.seen[NEW]; }, (r) => { r.next.seen[NEW].indexed = null; }].map((plant) => { const made = structuredClone(cases[0][1]); plant(made); return [cases[0][0], made]; });
+  assert.deepEqual(judge(forged).map((a) => a.property), ["SEO-SC-021", "SEO-SC-021"]);
+});
+
+test("released pages that were not inspected are counted as UNKNOWN, with the age of the oldest reading", () => {
+  const first = run(indexed()), second = run(indexed([], NUMBERS.slice(0, 20)), later(first[1], 7)), all = gateRows([], []).routes.length;
+  assert.deepEqual(first[1].watch.gap, { of: all, pages: all - 24, never: all - 24, oldest: null });
+  assert.deepEqual(second[1].watch.gap, { of: all, pages: all - 20, never: all - 24, oldest: addDays(TODAY, -7) });
+  assert.match(renderReport(second[1]), new RegExp(`not inspected\\s+${all - 20} of ${all} released pages, UNKNOWN\\s+${all - 24} never read, the others not for up to 7 days`));
+  accepted(first, second);
+  const forged = [(r) => { r.watch.gap.pages = 0; }, (r) => { r.watch.gap.never -= 1; }, (r) => { r.watch.gap.oldest = TODAY; }, (r) => { r.watch.gap = null; }].map((plant) => { const made = structuredClone(second[1]); plant(made); return [second[0], made]; });
+  assert.deepEqual(judge(forged).map((a) => a.property), Array(4).fill("SEO-SC-018"));
 });
 
 test("a fall in clicks raises the alarm on the first run, with every page still indexed", () => {
@@ -170,6 +201,9 @@ test("the command finds the lost page between two runs, and its certificate name
     assert.equal(third.status, 0, third.stderr);
     assert.match(third.stdout, /Google index\s+UNKNOWN.*3 followed pages not read/);
     assert.match(third.stdout, /1 earlier item could not be checked again and stays open/);
+    assert.match(third.stdout, /not inspected\s+3 of 3 released pages, UNKNOWN\s+not for up to/);
+    const { seen } = JSON.parse(readFileSync(join(s.state, "history.json"), "utf8"));
+    assert.deepEqual(urls.map((page) => [Boolean(seen[page].read), Boolean(seen[page].indexed)]), Array(3).fill([true, true]));
     assert.equal(s.go("replay", "--run", "latest").status, 0);
   } finally { server.kill(); }
 });

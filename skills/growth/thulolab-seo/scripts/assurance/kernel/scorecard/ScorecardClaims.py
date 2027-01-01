@@ -50,13 +50,13 @@ class default__:
             def lambda0_(forall_var_0_):
                 d_0_i_: int = forall_var_0_
                 return not (((0) <= (d_0_i_)) and ((d_0_i_) < (len((c).types)))) or (ScorePolicy.default__.SameGrade((((c).types)[d_0_i_]).told, ScorePolicy.default__.GradeOf((c).checks, ScorePolicy.Scope_Only((((c).types)[d_0_i_]).scope))))
-            def iife0_(_pat_let2_0):
+            def iife0_(_pat_let3_0):
                 def iife1_(d_1_typed_):
                     def lambda1_(forall_var_1_):
                         d_2_k_: int = forall_var_1_
                         return not (((0) <= (d_2_k_)) and ((d_2_k_) < (len((pat_let_tv1_).checks)))) or (((((pat_let_tv2_).checks)[d_2_k_]).eligible).issubset(d_1_typed_))
                     return _dafny.quantifier(_dafny.IntegerRange(0, len((pat_let_tv0_).checks)), True, lambda1_)
-                return iife1_(_pat_let2_0)
+                return iife1_(_pat_let3_0)
             return (_dafny.quantifier(_dafny.IntegerRange(0, len((c).types)), True, lambda0_)) and (iife0_(default__.Typed((c).types)))
     @staticmethod
     def ChangeHolds(c, built):
@@ -83,10 +83,10 @@ class default__:
             d_3_i_: int = forall_var_0_
             return not (((0) <= (d_3_i_)) and ((d_3_i_) < (len((b).tasks)))) or (TaskPolicy.default__.SameGains((((b).tasks)[d_3_i_]).gains, TaskPolicy.default__.GainsWith(d_0_site_, d_1_technical_, d_2_content_, (((b).tasks)[d_3_i_]).findings)))
         def lambda1_(forall_var_1_):
-            def iife0_(_pat_let3_0):
+            def iife0_(_pat_let4_0):
                 def iife1_(d_5_ids_):
                     return (ScorePolicy.default__.Agrees(((((pat_let_tv0_).batches)[d_4_i_]).told).technical, ScorePolicy.default__.GainWhen(d_1_technical_, ((pat_let_tv1_).technical).checks, d_5_ids_))) and (ScorePolicy.default__.Agrees(((((pat_let_tv2_).batches)[d_4_i_]).told).content, ScorePolicy.default__.GainWhen(d_2_content_, ((pat_let_tv3_).content).checks, d_5_ids_)))
-                return iife1_(_pat_let3_0)
+                return iife1_(_pat_let4_0)
             d_4_i_: int = forall_var_1_
             return not (((0) <= (d_4_i_)) and ((d_4_i_) < (len((b).batches)))) or (iife0_(TaskPolicy.default__.Ids((((b).batches)[d_4_i_]).findings)))
         return ((_dafny.quantifier(_dafny.IntegerRange(0, len((b).tasks)), True, lambda0_)) and (not (not((b).built)) or ((len((b).batches)) == (0)))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((b).batches)), True, lambda1_))

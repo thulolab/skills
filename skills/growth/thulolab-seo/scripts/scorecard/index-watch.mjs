@@ -20,6 +20,7 @@ export function baseline(stored, day) {
 }
 
 export const followed = (history, day) => unique([...waitingIn(history.ledger), ...Object.keys(baseline(history.index, day)?.pages ?? {})]);
+export const remembered = (history) => Object.entries(history.seen ?? {}).sort(([, a], [, b]) => byText(a.read, b.read)).map(([url]) => url);
 export const followLimit = (config) => config.search.inspect - Math.floor(config.search.inspect / 4);
 
 function compare(site, asOf, files) {
@@ -36,18 +37,29 @@ export function watchIndex(snapshot, gate) {
   const { config, clock, prior } = snapshot;
   if (!snapshot.policy.index || !config.search) return null;
   const index = snapshot.sources.find((e) => e.source === "index" && e.rows), day = (index?.observedAt ?? clock).slice(0, 10);
-  const base = baseline(prior.index, day), waiting = waitingIn(prior.ledger), retired = gate?.publication.retired ?? {};
+  const base = baseline(prior.index, day), waiting = waitingIn(prior.ledger), retired = gate?.publication.retired ?? {}, seen = prior.seen ?? {};
   const read = index ? Object.fromEntries(index.rows.map((row) => [row.url, stateOf(row)])) : null;
-  const removed = unique([...Object.keys(base?.pages ?? {}), ...Object.keys(read ?? {}), ...waiting]).filter((url) => retired[routeOf(url, config.origins)]).sort(byText);
+  const removed = unique([...Object.keys(base?.pages ?? {}), ...Object.keys(read ?? {}), ...Object.keys(seen), ...waiting]).filter((url) => retired[routeOf(url, config.origins)]).sort(byText);
   const site = new URL(config.origins[0]).hostname.replace(/^www\./, "");
   const reading = (date, pages, period) => ({ site, date, index: null, pages: pages && { method: "URL Inspection", readings: Object.entries(pages).map(([url, state]) => ({ url, state, published: null })) }, traffic: trafficOf(snapshot, period) });
   const before = base?.day ?? new Date(Date.parse(day) - 86400000).toISOString().slice(0, 10);
   const answer = compare(site, clock.slice(0, 10), { baseline: reading(before, base?.pages ?? null, "previous"), current: reading(day, read, "current"), changes: { removed: removed.map((url) => ({ url, date: day, reason: "listed in seo/retired-urls.json" })), events: [], recovery: null } });
   const gone = new Set(removed), fateOf = (url) => (gone.has(url) ? "superseded" : { indexed: "closed", [UNREAD]: "carried" }[read?.[url] ?? UNREAD] ?? "open");
-  const open = unique([...answer.pages.filter((page) => page.class === "lost").map((page) => page.url), ...waiting.filter((url) => fateOf(url) === "open")]).sort(byText);
+  const open = unique([...answer.pages.filter((page) => page.class === "lost").map((page) => page.url), ...[...waiting, ...Object.keys(seen).filter((url) => seen[url].indexed)].filter((url) => fateOf(url) === "open")]).sort(byText);
   const unread = answer.pages.filter((page) => page.class === "unread").map((page) => page.url);
   const unknown = Object.fromEntries(Object.entries(answer.signals).filter(([, signal]) => signal.status === "UNKNOWN").map(([name, signal]) => [name, signal.reason]));
-  return { shown: { earlier: base?.day ?? null, removed, read, answer }, open, unread, unknown, fateOf, next: nextReadings() };
+  return { shown: { earlier: base?.day ?? null, removed, read, answer, gap: uninspected() }, open, unread, unknown, fateOf, next: nextReadings(), seen: memory() };
+
+  function uninspected() {
+    if (!gate) return null;
+    const released = gate.routes.filter((r) => !r.noindex && !retired[r.route]).map((r) => pageUrl(r.route, config)), missed = released.filter((url) => (read?.[url] ?? UNREAD) === UNREAD);
+    return { of: released.length, pages: missed.length, never: missed.filter((url) => !seen[url]).length, oldest: missed.filter((url) => seen[url]).map((url) => seen[url].read).sort()[0] ?? null };
+  }
+
+  function memory() {
+    const now = Object.entries(read ?? {}).filter(([, state]) => state !== UNREAD).map(([url, state]) => [url, { read: day, indexed: state === "indexed" ? day : seen[url]?.indexed ?? null }]);
+    return Object.fromEntries([...Object.entries(seen), ...now].filter(([url]) => !gone.has(url)));
+  }
 
   function nextReadings() {
     if (!read) return prior.index ?? [];

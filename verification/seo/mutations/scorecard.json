@@ -1,506 +1,79 @@
 [
-  {
-    "id": "score-above-a-hundred",
-    "file": "specifications/scorecard/Policy.dfy",
-    "find": "else Scored(100.0 * Over(Passes(checks, s), Count(checks, s)))",
-    "replace": "else Scored(101.0 * Over(Passes(checks, s), Count(checks, s)))",
-    "caughtBy": "SC01_ScoreStaysBetweenZeroAndAHundred"
-  },
-  {
-    "id": "crash-counts-as-tested",
-    "file": "specifications/scorecard/Policy.dfy",
-    "find": "c.crashes == 0 && c.eligible <= c.evaluated",
-    "replace": "c.eligible <= c.evaluated",
-    "caughtBy": "SC02_UntestedPageHidesTheScore"
-  },
-  {
-    "id": "skipped-page-counts-as-tested",
-    "file": "specifications/scorecard/Policy.dfy",
-    "find": "c.crashes == 0 && c.eligible <= c.evaluated",
-    "replace": "c.crashes == 0",
-    "caughtBy": "SC02_UntestedPageHidesTheScore"
-  },
-  {
-    "id": "no-check-scores-a-hundred",
-    "file": "specifications/scorecard/Policy.dfy",
-    "find": "else if Count(checks, s) == 0 then Empty",
-    "replace": "else if Count(checks, s) == 0 then Scored(100.0)",
-    "caughtBy": "SC03_NoCheckMeansNoScore"
-  },
-  {
-    "id": "failures-raise-the-score",
-    "file": "specifications/scorecard/Policy.dfy",
-    "find": "1.0 - Share(Within(Failed(c), s), Within(c.eligible, s))",
-    "replace": "Share(Within(Failed(c), s), Within(c.eligible, s))",
-    "caughtBy": "Replaced"
-  },
-  {
-    "id": "gain-for-a-half-fixed-page",
-    "file": "specifications/scorecard/Policy.dfy",
-    "find": "p in c.faults && c.faults[p] <= cleared",
-    "replace": "p in c.faults && (c.faults[p] * cleared != {} || c.faults[p] == {})",
-    "caughtBy": "SC08_PageCountsOnlyWhenAllItsFaultsAreCleared"
-  },
-  {
-    "id": "gain-from-an-untested-build",
-    "file": "specifications/scorecard/Policy.dfy",
-    "find": "{ AllTested(checks) && Count(checks, Everywhere) > 0 }",
-    "replace": "{ Count(checks, Everywhere) > 0 }",
-    "caughtBy": "SC09_UntestedCategoryHasNoGain"
-  },
-  {
-    "id": "gain-counts-double",
-    "file": "specifications/scorecard/Policy.dfy",
-    "find": "if ready then Some(100.0 * Over(Repairs(checks, cleared), Count(checks, Everywhere)))",
-    "replace": "if ready then Some(200.0 * Over(Repairs(checks, cleared), Count(checks, Everywhere)))",
-    "caughtBy": "SC06_GainIsWhatTheScoreRises"
-  },
-  {
-    "id": "residual-forgets-regressions",
-    "file": "specifications/scorecard/Policy.dfy",
-    "find": "Some(raw - repairs - regressions)",
-    "replace": "Some(raw - repairs)",
-    "caughtBy": "CH01_PartsAddUpToTheWhole"
-  },
-  {
-    "id": "changed-checks-compared",
-    "file": "specifications/scorecard/Policy.dfy",
-    "find": "if !earlier.Build? then Nothing\n",
-    "replace": "if earlier.NoBuild? then Nothing\n    else if earlier.OtherChecks? then Nothing.(raw := Some(0.0))\n",
-    "caughtBy": "CH02_OtherChecksAreNeverCompared"
-  },
-  {
-    "id": "half-tested-build-compared",
-    "file": "specifications/scorecard/Policy.dfy",
-    "find": "if !now.Scored? || !then_.Scored? then Nothing",
-    "replace": "if !now.Scored? || !then_.Scored? then Nothing.(raw := Some(0.0))",
-    "caughtBy": "CH03_HalfTestedBuildsAreNeverCompared"
-  },
-  {
-    "id": "new-page-counts-as-a-repair",
-    "file": "specifications/scorecard/Policy.dfy",
-    "find": "{ Both(was, now, s) * Failed(was) - Failed(now) }",
-    "replace": "{ Both(was, now, s) - Failed(now) }",
-    "caughtBy": "OneMove"
-  },
-  {
-    "id": "old-failure-counts-as-a-regression",
-    "file": "specifications/scorecard/Policy.dfy",
-    "find": "{ Both(was, now, s) * Failed(now) - Failed(was) }",
-    "replace": "{ Both(was, now, s) * Failed(now) }",
-    "caughtBy": "OneMove"
-  },
-  {
-    "id": "tier-ignored",
-    "file": "specifications/scorecard/Tasks.dfy",
-    "find": "if a.tier != b.tier then a.tier < b.tier\n    else if a.critical",
-    "replace": "if a.critical",
-    "caughtBy": "TK02_BlocksComeBeforeEverythingElse"
-  },
-  {
-    "id": "clicks-rank-without-data",
-    "file": "specifications/scorecard/Tasks.dfy",
-    "find": "else if even && Weight(a) != Weight(b) then",
-    "replace": "else if Weight(a) != Weight(b) then",
-    "caughtBy": "TK03_ClicksDecideOnlyWhenEveryPageHasData"
-  },
-  {
-    "id": "ties-without-an-order",
-    "file": "specifications/scorecard/Tasks.dfy",
-    "find": "else a.id < b.id",
-    "replace": "else true",
-    "caughtBy": "TK01_TwoTasksHaveOneOrder"
-  },
-  {
-    "id": "part-data-read-as-whole",
-    "file": "specifications/scorecard/Tasks.dfy",
-    "find": "Seen(Max(Counted(now), Counted(before)), now, before, forall i :: 0 <= i < |routes| ==> routes[i] in t.rows)",
-    "replace": "Seen(Max(Counted(now), Counted(before)), now, before, true)",
-    "caughtBy": "TK09_MissingRowsAreNeverReadAsFullData"
-  },
-  {
-    "id": "closed-without-a-build",
-    "file": "specifications/scorecard/Work.dfy",
-    "find": "else if !m.gate then Carried",
-    "replace": "else if !m.gate then Closed",
-    "caughtBy": "TK07_NoBuildClosesNothing"
-  },
-  {
-    "id": "closed-after-a-crash",
-    "file": "specifications/scorecard/Work.dfy",
-    "find": "else if !m.sound then Carried",
-    "replace": "else if !m.sound then Closed",
-    "caughtBy": "TK06_ItemClosesOnlyAfterANewTest"
-  },
-  {
-    "id": "gone-page-counts-as-fixed",
-    "file": "specifications/scorecard/Work.dfy",
-    "find": "else if m.evaluated then Closed else Superseded",
-    "replace": "else Closed",
-    "caughtBy": "TK06_ItemClosesOnlyAfterANewTest"
-  },
-  {
-    "id": "earlier-date-lost",
-    "file": "specifications/scorecard/Work.dfy",
-    "find": "(FateOf(i.was.value) in {Carried, Excepted} ==> i.kept == Some(i.since))",
-    "replace": "(FateOf(i.was.value) in {Carried, Excepted} ==> i.kept.Some?)",
-    "caughtBy": "RP10_UnfinishedItemKeepsItsFirstDate"
-  },
-  {
-    "id": "priority-page-not-marked",
-    "file": "specifications/scorecard/Tasks.dfy",
-    "find": "&& t.critical == (exists i :: 0 <= i < |t.routes| && t.routes[i] in site.priority)",
-    "replace": "&& (t.critical ==> exists i :: 0 <= i < |t.routes| && t.routes[i] in site.priority)",
-    "caughtBy": "RP11_CriticalTasksAreMarked"
-  },
-  {
-    "id": "month-of-thirty-days",
-    "file": "specifications/scorecard/Sources.dfy",
-    "find": "f.now.window.end == f.now.window.start + 27",
-    "replace": "f.now.window.end == f.now.window.start + 29",
-    "caughtBy": "SR01_WindowsAreTwoBlocksOf28Days"
-  },
-  {
-    "id": "windows-overlap",
-    "file": "specifications/scorecard/Sources.dfy",
-    "find": "f.before.window.end == f.now.window.start - 1",
-    "replace": "f.before.window.end == f.now.window.start",
-    "caughtBy": "SR01_WindowsAreTwoBlocksOf28Days"
-  },
-  {
-    "id": "cut-list-called-complete",
-    "file": "specifications/scorecard/Sources.dfy",
-    "find": "(f.complete ==> !f.now.cut && !f.before.cut)",
-    "replace": "(f.complete ==> !f.now.cut)",
-    "caughtBy": "SR02_CompleteSourceAddsUpAndIsWhole"
-  },
-  {
-    "id": "unknown-read-as-zero",
-    "file": "specifications/scorecard/Sources.dfy",
-    "find": "if now.None? || before.None? then Delta(None, None)",
-    "replace": "if now.None? || before.None? then Delta(Some(0), None)",
-    "caughtBy": "SR03_UnknownIsNeverReadAsZero"
-  },
-  {
-    "id": "ai-clicks-above-the-total",
-    "file": "specifications/scorecard/Sources.dfy",
-    "find": "Inside(part.now.total.clicks, whole.now.total.clicks) && ",
-    "replace": "",
-    "caughtBy": "SR04_AiNeverExceedsTheWhole"
-  },
-  {
-    "id": "missing-row-read-as-a-loss",
-    "file": "specifications/scorecard/Pages.dfy",
-    "find": "if r.now.Some? && r.before.Some? && r.now.value.clicks.Some? && r.before.value.clicks.Some? then Some(r.now.value.clicks.value - r.before.value.clicks.value) else None",
-    "replace": "if r.before.Some? && r.before.value.clicks.Some? then Some((if r.now.Some? && r.now.value.clicks.Some? then r.now.value.clicks.value else 0) - r.before.value.clicks.value) else None",
-    "caughtBy": "SR05_LossNeedsACountInBothWindows"
-  },
-  {
-    "id": "losses-not-all-listed",
-    "file": "specifications/scorecard/Pages.dfy",
-    "find": "multiset(told.losses) == MovesIn(told.rows, false)",
-    "replace": "multiset(told.losses) <= MovesIn(told.rows, false)",
-    "caughtBy": "SR06_EveryMovedPageIsListed"
-  },
-  {
-    "id": "join-may-drop-clicks",
-    "file": "specifications/scorecard/Pages.dfy",
-    "find": "==> Sum(Sides(rows, now), true) == Sum(raw.value, true) &&",
-    "replace": "==> Sum(Sides(rows, now), true) <= Sum(raw.value, true) &&",
-    "caughtBy": "SR07_JoinLosesNoClick"
-  },
-  {
-    "id": "unknown-brand-left-out",
-    "file": "specifications/scorecard/Sources.dfy",
-    "find": "Some(total.value - found)",
-    "replace": "Some(0)",
-    "caughtBy": "BR01_PartsAddUpToTheTotal"
-  },
-  {
-    "id": "missing-class-read-as-zero",
-    "file": "specifications/scorecard/Sources.dfy",
-    "find": "if total.None? || branded.None? || other.None? then open\n",
-    "replace": "if total.None? || branded.None? || other.None? then open.(unknown := Some(0))\n",
-    "caughtBy": "BR02_MissingClassStaysUnknown"
-  },
-  {
-    "id": "split-above-the-total-shown",
-    "file": "specifications/scorecard/Sources.dfy",
-    "find": "if found > total.value then open\n",
-    "replace": "if found > total.value then open.(unknown := Some(0))\n",
-    "caughtBy": "BR03_SplitAboveTheTotalIsRefused"
-  },
-  {
-    "id": "old-source-called-complete",
-    "file": "specifications/scorecard/Sources.dfy",
-    "find": "s.complete && (s.limit.Some? ==> s.age <= s.limit.value)",
-    "replace": "s.complete",
-    "caughtBy": "ST01_OldOrPartialSourceIsNamed"
-  },
-  {
-    "id": "expired-rating-counts",
-    "file": "specifications/scorecard/Links.dfy",
-    "find": "last.mark == Unrated || last.age >= limit",
-    "replace": "last.mark == Unrated || last.age > limit",
-    "caughtBy": "LK01_RatingCountsOnlyWhileItHolds"
-  },
-  {
-    "id": "rating-of-other-evidence-counts",
-    "file": "specifications/scorecard/Links.dfy",
-    "find": "else if evidence.Some? && last.evidence.Some? && evidence != last.evidence then None\n",
-    "replace": "",
-    "caughtBy": "LK01_RatingCountsOnlyWhileItHolds"
-  },
-  {
-    "id": "shared-host-vouches-for-tenants",
-    "file": "specifications/scorecard/Links.dfy",
-    "find": "|d.sources| > 0 && forall",
-    "replace": "forall",
-    "caughtBy": "LK02_RatingOfASharedHostCountsForNoTenant"
-  },
-  {
-    "id": "domain-left-out-of-the-count",
-    "file": "specifications/scorecard/Links.dfy",
-    "find": "&& told.pending == Tally(list, Pending)",
-    "replace": "&& told.pending <= Tally(list, Pending)",
-    "caughtBy": "LK03_EveryDomainIsCountedOnce"
-  },
-  {
-    "id": "pending-domain-left-out",
-    "file": "specifications/scorecard/Links.dfy",
-    "find": "multiset(queue) == multiset(",
-    "replace": "multiset(queue) <= multiset(",
-    "caughtBy": "LK04_EveryPendingDomainIsInTheQueue"
-  },
-  {
-    "id": "missing-build-may-show-a-score",
-    "file": "specifications/scorecard/Claims.dfy",
-    "find": "SameGrade(c.told.value, GradeOf(c.checks, Everywhere)) else c.told.None?",
-    "replace": "SameGrade(c.told.value, GradeOf(c.checks, Everywhere)) else true",
-    "caughtBy": "RP03_MissingBuildShowsNoScore"
-  },
-  {
-    "id": "page-in-no-type",
-    "file": "specifications/scorecard/Claims.dfy",
-    "find": "==> c.checks[k].eligible <= typed",
-    "replace": "==> c.checks[k].eligible <= typed || |c.types| == 0",
-    "caughtBy": "RP04_EveryCheckedPageIsInAType"
-  },
-  {
-    "id": "fault-left-out-of-the-tasks",
-    "file": "specifications/scorecard/Rules.dfy",
-    "find": "Listed(b.tasks) == multiset(b.faults)",
-    "replace": "Listed(b.tasks) <= multiset(b.faults)",
-    "caughtBy": "RP07_EveryFaultHasATask"
-  },
-  {
-    "id": "open-work-left-out",
-    "file": "specifications/scorecard/Rules.dfy",
-    "find": "b.members == b.due",
-    "replace": "b.members <= b.due",
-    "caughtBy": "RP08_NothingOpenIsLeftOut"
-  },
-  {
-    "id": "gap-hidden-by-complete",
-    "file": "specifications/scorecard/Rules.dfy",
-    "find": "(b.whole && b.sources[i].wanted ==> b.sources[i].told)",
-    "replace": "(b.whole && b.sources[i].wanted ==> b.sources[i].complete)",
-    "caughtBy": "RP13_CompleteReportHasNoGap"
-  },
-  {
-    "id": "part-reading-replaces-a-whole-one",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": "if sound.Some? then sound else Latest(stored, day, false)",
-    "replace": "Latest(stored, day, false)",
-    "caughtBy": "WT08_PartReadingNeverReplacesAWholeOne"
-  },
-  {
-    "id": "reading-of-the-same-day-compared",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": "if last.day < day && (whole",
-    "replace": "if last.day <= day && (whole",
-    "caughtBy": "Sound"
-  },
-  {
-    "id": "report-not-compared-with-the-rule",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": "P.Valid(q) && w.told == P.Decide(q)",
-    "replace": "P.Valid(q) && w.told.lines == P.Decide(q).lines",
-    "caughtBy": "WT01_PageThatLeftIsNamedWhateverTheClicks"
-  },
-  {
-    "id": "pages-left-out-of-the-report",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": "P.Valid(q) && w.told == P.Decide(q)",
-    "replace": "P.Valid(q) && w.told.verdict == P.Decide(q).verdict && w.told.sample == P.Decide(q).sample",
-    "caughtBy": "WT01_PageThatLeftIsNamedWhateverTheClicks"
-  },
-  {
-    "id": "missing-inspection-may-be-steady",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": "P.Valid(q) && w.told == P.Decide(q)",
-    "replace": "P.Valid(q) && (w.now.None? || w.told == P.Decide(q))",
-    "caughtBy": "WT03_NoInspectionOrNoEarlierOneIsNeverSteady"
-  },
-  {
-    "id": "unread-page-read-as-indexed",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": "R.Reading(seen.value.pages[url], R.None))",
-    "replace": "R.Reading(if seen.value.pages[url] == R.NotRead then R.Indexed else seen.value.pages[url], R.None))",
-    "caughtBy": "Read"
-  },
-  {
-    "id": "unread-page-closes-the-work",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": "case NotRead => Carried",
-    "replace": "case NotRead => Closed",
-    "caughtBy": "WT06_LostPageClosesOnlyWhenReadAsIndexed"
-  },
-  {
-    "id": "page-still-out-closes-the-work",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": "case _ => Open",
-    "replace": "case _ => Closed",
-    "caughtBy": "WT06_LostPageClosesOnlyWhenReadAsIndexed"
-  },
-  {
-    "id": "only-new-losses-stay-open",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": "&& FateNow(w, w.waiting[i].url) == Open :: w.waiting[i].url",
-    "replace": "&& FateNow(w, w.waiting[i].url) == Closed :: w.waiting[i].url",
-    "caughtBy": "WT07_LostPageStaysInTheWork"
-  },
-  {
-    "id": "lost-page-missing-from-the-work",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": "w.listed == open && w.job",
-    "replace": "w.listed <= open && w.job",
-    "caughtBy": "WT01_PageThatLeftIsNamedWhateverTheClicks"
-  },
-  {
-    "id": "site-alarm-without-work",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": "w.told.verdict == A.InvestigateSite || open != {}",
-    "replace": "open != {}",
-    "caughtBy": "WT05_SiteAlarmIsAlwaysWork"
-  },
-  {
-    "id": "unread-pages-without-work",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": " || exists url :: url in w.told.lines && w.told.lines[url].class_ == A.Unread",
-    "replace": "",
-    "caughtBy": "WT02_MissingOrPartReadingIsNeverSteady"
-  },
-  {
-    "id": "work-hides-a-reason",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": "[Why(r.coverage), Why(r.sample),",
-    "replace": "[Why(r.coverage), R.None,",
-    "caughtBy": "WT04_WorkCarriesTheVerdictAndEveryReason"
-  },
-  {
-    "id": "lost-page-dated-anew",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": "then R.Some(p.since) else R.None",
-    "replace": "then p.kept else R.None",
-    "caughtBy": "WT06_LostPageClosesOnlyWhenReadAsIndexed"
-  },
-  {
-    "id": "followed-page-forgotten",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": " || url in last.pages)",
-    "replace": " || true)",
-    "caughtBy": "WT09_FollowedPageIsNeverDropped"
-  },
-  {
-    "id": "part-reading-called-whole",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": "last.whole == WholeNow(w, base)",
-    "replace": "(WholeNow(w, base) ==> last.whole)",
-    "caughtBy": "WT10_StoredReadingIsWhatGoogleSaid"
-  },
-  {
-    "id": "earlier-reading-dropped",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": "w.next[..|held|] == held",
-    "replace": "true",
-    "caughtBy": "WT09_FollowedPageIsNeverDropped"
-  },
-  {
-    "id": "stored-state-not-the-read-one",
-    "file": "specifications/scorecard/Watch.dfy",
-    "find": " && last.pages[url] == w.now.value.pages[url])",
-    "replace": ")",
-    "caughtBy": "WT10_StoredReadingIsWhatGoogleSaid"
-  },
-  {
-    "id": "index-section-may-be-missing",
-    "file": "specifications/scorecard/Rules.dfy",
-    "find": "b.watching == b.watch.Some?",
-    "replace": "(b.watch.Some? ==> b.watching)",
-    "caughtBy": "RP16_WatchedReportAlwaysAnswers"
-  },
-  {
-    "id": "lost-page-closed-unchecked",
-    "file": "specifications/scorecard/Rules.dfy",
-    "find": " && forall i :: 0 <= i < |b.watch.value.waiting| ==> W.PageFits(b.watch.value, b.watch.value.waiting[i])",
-    "replace": "",
-    "caughtBy": "RP17_LostPageLeavesTheWorkOnlyAfterAReading"
-  },
-  {
-    "id": "next-reading-unchecked",
-    "file": "specifications/scorecard/Rules.dfy",
-    "find": "case FollowRule => b.watch.Some? ==> W.NextFits(b.watch.value)",
-    "replace": "case FollowRule => true",
-    "caughtBy": "RP18_NextRunComparesWithAWholeReading"
-  },
-  {
-    "id": "part-of-the-report-left-out",
-    "file": "specifications/scorecard/Rules.dfy",
-    "find": "b.sections[i].there == (b.sections[i].shown && !b.sections[i].bare)",
-    "replace": "(b.sections[i].there ==> b.sections[i].shown)",
-    "caughtBy": "RP22_CollectedPartIsInTheReport"
-  },
-  {
-    "id": "part-without-a-source",
-    "file": "specifications/scorecard/Rules.dfy",
-    "find": "b.sections[i].there == (b.sections[i].shown && !b.sections[i].bare)",
-    "replace": "(b.sections[i].shown && !b.sections[i].bare ==> b.sections[i].there)",
-    "caughtBy": "RP22_CollectedPartIsInTheReport"
-  },
-  {
-    "id": "blocked-page-in-a-later-tier",
-    "file": "specifications/scorecard/Tasks.dfy",
-    "find": "case Blocker => 0",
-    "replace": "case Blocker => 2",
-    "caughtBy": "RP19_BlockedPageComesFirst"
-  },
-  {
-    "id": "tier-without-a-ground",
-    "file": "specifications/scorecard/Rules.dfy",
-    "find": "case TierRule => forall i :: 0 <= i < |b.tasks| ==> TierHolds(b.tasks[i])",
-    "replace": "case TierRule => true",
-    "caughtBy": "RP19_BlockedPageComesFirst"
-  },
-  {
-    "id": "open-work-dated-anew",
-    "file": "specifications/scorecard/Work.dfy",
-    "find": "i.kept == if i.stays then Some(i.since) else None",
-    "replace": "i.stays ==> i.kept.Some?",
-    "caughtBy": "RP20_OpenItemKeepsItsFirstDate"
-  },
-  {
-    "id": "drop-left-out",
-    "file": "specifications/scorecard/Pages.dfy",
-    "find": "multiset(told) == DropsIn(rows) && forall",
-    "replace": "multiset(told) <= DropsIn(rows) && forall",
-    "caughtBy": "RP21_EveryDropIsListed"
-  },
-  {
-    "id": "changed-after-the-seal",
-    "file": "specifications/scorecard/Rules.dfy",
-    "find": "case SealRule => b.told == b.sealed",
-    "replace": "case SealRule => |b.told| == |b.sealed|",
-    "caughtBy": "RP23_ReportHasTheSealOfItsRun"
-  }
+  {"id":"score-above-a-hundred","file":"specifications/scorecard/Policy.dfy","find":"else Scored(100.0 * Over(Passes(checks, s), Count(checks, s)))","replace":"else Scored(101.0 * Over(Passes(checks, s), Count(checks, s)))","caughtBy":"SC01_ScoreStaysBetweenZeroAndAHundred"},
+  {"id":"crash-counts-as-tested","file":"specifications/scorecard/Policy.dfy","find":"c.crashes == 0 && c.eligible <= c.evaluated","replace":"c.eligible <= c.evaluated","caughtBy":"SC02_UntestedPageHidesTheScore"},
+  {"id":"skipped-page-counts-as-tested","file":"specifications/scorecard/Policy.dfy","find":"c.crashes == 0 && c.eligible <= c.evaluated","replace":"c.crashes == 0","caughtBy":"SC02_UntestedPageHidesTheScore"},
+  {"id":"no-check-scores-a-hundred","file":"specifications/scorecard/Policy.dfy","find":"else if Count(checks, s) == 0 then Empty","replace":"else if Count(checks, s) == 0 then Scored(100.0)","caughtBy":"SC03_NoCheckMeansNoScore"},
+  {"id":"failures-raise-the-score","file":"specifications/scorecard/Policy.dfy","find":"1.0 - Share(Within(Failed(c), s), Within(c.eligible, s))","replace":"Share(Within(Failed(c), s), Within(c.eligible, s))","caughtBy":"Replaced"},
+  {"id":"gain-for-a-half-fixed-page","file":"specifications/scorecard/Policy.dfy","find":"p in c.faults && c.faults[p] <= cleared","replace":"p in c.faults && (c.faults[p] * cleared != {} || c.faults[p] == {})","caughtBy":"SC08_PageCountsOnlyWhenAllItsFaultsAreCleared"},
+  {"id":"gain-from-an-untested-build","file":"specifications/scorecard/Policy.dfy","find":"{ AllTested(checks) && Count(checks, Everywhere) > 0 }","replace":"{ Count(checks, Everywhere) > 0 }","caughtBy":"SC09_UntestedCategoryHasNoGain"},
+  {"id":"gain-counts-double","file":"specifications/scorecard/Policy.dfy","find":"if ready then Some(100.0 * Over(Repairs(checks, cleared), Count(checks, Everywhere)))","replace":"if ready then Some(200.0 * Over(Repairs(checks, cleared), Count(checks, Everywhere)))","caughtBy":"SC06_GainIsWhatTheScoreRises"},
+  {"id":"residual-forgets-regressions","file":"specifications/scorecard/Policy.dfy","find":"Some(raw - repairs - regressions)","replace":"Some(raw - repairs)","caughtBy":"CH01_PartsAddUpToTheWhole"},
+  {"id":"changed-checks-compared","file":"specifications/scorecard/Policy.dfy","find":"if !earlier.Build? then Nothing\n","replace":"if earlier.NoBuild? then Nothing\n    else if earlier.OtherChecks? then Nothing.(raw := Some(0.0))\n","caughtBy":"CH02_OtherChecksAreNeverCompared"},
+  {"id":"half-tested-build-compared","file":"specifications/scorecard/Policy.dfy","find":"if !now.Scored? || !then_.Scored? then Nothing","replace":"if !now.Scored? || !then_.Scored? then Nothing.(raw := Some(0.0))","caughtBy":"CH03_HalfTestedBuildsAreNeverCompared"},
+  {"id":"new-page-counts-as-a-repair","file":"specifications/scorecard/Policy.dfy","find":"{ Both(was, now, s) * Failed(was) - Failed(now) }","replace":"{ Both(was, now, s) - Failed(now) }","caughtBy":"OneMove"},
+  {"id":"old-failure-counts-as-a-regression","file":"specifications/scorecard/Policy.dfy","find":"{ Both(was, now, s) * Failed(now) - Failed(was) }","replace":"{ Both(was, now, s) * Failed(now) }","caughtBy":"OneMove"},
+  {"id":"tier-ignored","file":"specifications/scorecard/Tasks.dfy","find":"if a.tier != b.tier then a.tier < b.tier\n    else if a.critical","replace":"if a.critical","caughtBy":"TK02_BlocksComeBeforeEverythingElse"},
+  {"id":"clicks-rank-without-data","file":"specifications/scorecard/Tasks.dfy","find":"else if even && Weight(a) != Weight(b) then","replace":"else if Weight(a) != Weight(b) then","caughtBy":"TK03_ClicksDecideOnlyWhenEveryPageHasData"},
+  {"id":"ties-without-an-order","file":"specifications/scorecard/Tasks.dfy","find":"else a.id < b.id","replace":"else true","caughtBy":"TK01_TwoTasksHaveOneOrder"},
+  {"id":"part-data-read-as-whole","file":"specifications/scorecard/Tasks.dfy","find":"Seen(Max(Counted(now), Counted(before)), now, before, forall i :: 0 <= i < |routes| ==> routes[i] in t.rows)","replace":"Seen(Max(Counted(now), Counted(before)), now, before, true)","caughtBy":"TK09_MissingRowsAreNeverReadAsFullData"},
+  {"id":"closed-without-a-build","file":"specifications/scorecard/Work.dfy","find":"else if !m.gate then Carried","replace":"else if !m.gate then Closed","caughtBy":"TK07_NoBuildClosesNothing"},
+  {"id":"closed-after-a-crash","file":"specifications/scorecard/Work.dfy","find":"else if !m.sound then Carried","replace":"else if !m.sound then Closed","caughtBy":"TK06_ItemClosesOnlyAfterANewTest"},
+  {"id":"gone-page-counts-as-fixed","file":"specifications/scorecard/Work.dfy","find":"else if m.evaluated then Closed else Superseded","replace":"else Closed","caughtBy":"TK06_ItemClosesOnlyAfterANewTest"},
+  {"id":"earlier-date-lost","file":"specifications/scorecard/Work.dfy","find":"(FateOf(i.was.value) in {Carried, Excepted} ==> i.kept == Some(i.since))","replace":"(FateOf(i.was.value) in {Carried, Excepted} ==> i.kept.Some?)","caughtBy":"RP10_UnfinishedItemKeepsItsFirstDate"},
+  {"id":"priority-page-not-marked","file":"specifications/scorecard/Tasks.dfy","find":"&& t.critical == (exists i :: 0 <= i < |t.routes| && t.routes[i] in site.priority)","replace":"&& (t.critical ==> exists i :: 0 <= i < |t.routes| && t.routes[i] in site.priority)","caughtBy":"RP11_CriticalTasksAreMarked"},
+  {"id":"month-of-thirty-days","file":"specifications/scorecard/Sources.dfy","find":"f.now.window.end == f.now.window.start + 27","replace":"f.now.window.end == f.now.window.start + 29","caughtBy":"SR01_WindowsAreTwoBlocksOf28Days"},
+  {"id":"windows-overlap","file":"specifications/scorecard/Sources.dfy","find":"f.before.window.end == f.now.window.start - 1","replace":"f.before.window.end == f.now.window.start","caughtBy":"SR01_WindowsAreTwoBlocksOf28Days"},
+  {"id":"cut-list-called-complete","file":"specifications/scorecard/Sources.dfy","find":"(f.complete ==> !f.now.cut && !f.before.cut)","replace":"(f.complete ==> !f.now.cut)","caughtBy":"SR02_CompleteSourceAddsUpAndIsWhole"},
+  {"id":"unknown-read-as-zero","file":"specifications/scorecard/Sources.dfy","find":"if now.None? || before.None? then Delta(None, None)","replace":"if now.None? || before.None? then Delta(Some(0), None)","caughtBy":"SR03_UnknownIsNeverReadAsZero"},
+  {"id":"ai-clicks-above-the-total","file":"specifications/scorecard/Sources.dfy","find":"Inside(part.now.total.clicks, whole.now.total.clicks) && ","replace":"","caughtBy":"SR04_AiNeverExceedsTheWhole"},
+  {"id":"missing-row-read-as-a-loss","file":"specifications/scorecard/Pages.dfy","find":"if r.now.Some? && r.before.Some? && r.now.value.clicks.Some? && r.before.value.clicks.Some? then Some(r.now.value.clicks.value - r.before.value.clicks.value) else None","replace":"if r.before.Some? && r.before.value.clicks.Some? then Some((if r.now.Some? && r.now.value.clicks.Some? then r.now.value.clicks.value else 0) - r.before.value.clicks.value) else None","caughtBy":"SR05_LossNeedsACountInBothWindows"},
+  {"id":"losses-not-all-listed","file":"specifications/scorecard/Pages.dfy","find":"multiset(told.losses) == MovesIn(told.rows, false)","replace":"multiset(told.losses) <= MovesIn(told.rows, false)","caughtBy":"SR06_EveryMovedPageIsListed"},
+  {"id":"join-may-drop-clicks","file":"specifications/scorecard/Pages.dfy","find":"==> Sum(Sides(rows, now), true) == Sum(raw.value, true) &&","replace":"==> Sum(Sides(rows, now), true) <= Sum(raw.value, true) &&","caughtBy":"SR07_JoinLosesNoClick"},
+  {"id":"unknown-brand-left-out","file":"specifications/scorecard/Sources.dfy","find":"Some(total.value - found)","replace":"Some(0)","caughtBy":"BR01_PartsAddUpToTheTotal"},
+  {"id":"missing-class-read-as-zero","file":"specifications/scorecard/Sources.dfy","find":"if total.None? || branded.None? || other.None? then open\n","replace":"if total.None? || branded.None? || other.None? then open.(unknown := Some(0))\n","caughtBy":"BR02_MissingClassStaysUnknown"},
+  {"id":"split-above-the-total-shown","file":"specifications/scorecard/Sources.dfy","find":"if found > total.value then open\n","replace":"if found > total.value then open.(unknown := Some(0))\n","caughtBy":"BR03_SplitAboveTheTotalIsRefused"},
+  {"id":"old-source-called-complete","file":"specifications/scorecard/Sources.dfy","find":"s.complete && (s.limit.Some? ==> s.age <= s.limit.value)","replace":"s.complete","caughtBy":"ST01_OldOrPartialSourceIsNamed"},
+  {"id":"expired-rating-counts","file":"specifications/scorecard/Links.dfy","find":"last.mark == Unrated || last.age >= limit","replace":"last.mark == Unrated || last.age > limit","caughtBy":"LK01_RatingCountsOnlyWhileItHolds"},
+  {"id":"rating-of-other-evidence-counts","file":"specifications/scorecard/Links.dfy","find":"else if evidence.Some? && last.evidence.Some? && evidence != last.evidence then None\n","replace":"","caughtBy":"LK01_RatingCountsOnlyWhileItHolds"},
+  {"id":"shared-host-vouches-for-tenants","file":"specifications/scorecard/Links.dfy","find":"|d.sources| > 0 && forall","replace":"forall","caughtBy":"LK02_RatingOfASharedHostCountsForNoTenant"},
+  {"id":"domain-left-out-of-the-count","file":"specifications/scorecard/Links.dfy","find":"&& told.pending == Tally(list, Pending)","replace":"&& told.pending <= Tally(list, Pending)","caughtBy":"LK03_EveryDomainIsCountedOnce"},
+  {"id":"pending-domain-left-out","file":"specifications/scorecard/Links.dfy","find":"multiset(queue) == multiset(","replace":"multiset(queue) <= multiset(","caughtBy":"LK04_EveryPendingDomainIsInTheQueue"},
+  {"id":"missing-build-may-show-a-score","file":"specifications/scorecard/Claims.dfy","find":"SameGrade(c.told.value, GradeOf(c.checks, Everywhere)) else c.told.None?","replace":"SameGrade(c.told.value, GradeOf(c.checks, Everywhere)) else true","caughtBy":"RP03_MissingBuildShowsNoScore"},
+  {"id":"page-in-no-type","file":"specifications/scorecard/Claims.dfy","find":"==> c.checks[k].eligible <= typed","replace":"==> c.checks[k].eligible <= typed || |c.types| == 0","caughtBy":"RP04_EveryCheckedPageIsInAType"},
+  {"id":"fault-left-out-of-the-tasks","file":"specifications/scorecard/Rules.dfy","find":"Listed(b.tasks) == multiset(b.faults)","replace":"Listed(b.tasks) <= multiset(b.faults)","caughtBy":"RP07_EveryFaultHasATask"},
+  {"id":"open-work-left-out","file":"specifications/scorecard/Rules.dfy","find":"b.members == b.due","replace":"b.members <= b.due","caughtBy":"RP08_NothingOpenIsLeftOut"},
+  {"id":"gap-hidden-by-complete","file":"specifications/scorecard/Rules.dfy","find":"(b.whole && b.sources[i].wanted ==> b.sources[i].told)","replace":"(b.whole && b.sources[i].wanted ==> b.sources[i].complete)","caughtBy":"RP13_CompleteReportHasNoGap"},
+  {"id":"part-reading-replaces-a-whole-one","file":"specifications/scorecard/Watch.dfy","find":"if sound.Some? then sound else Latest(stored, day, false)","replace":"Latest(stored, day, false)","caughtBy":"WT08_PartReadingNeverReplacesAWholeOne"},
+  {"id":"reading-of-the-same-day-compared","file":"specifications/scorecard/Watch.dfy","find":"if last.day < day && (whole","replace":"if last.day <= day && (whole","caughtBy":"Sound"},
+  {"id":"report-not-compared-with-the-rule","file":"specifications/scorecard/Watch.dfy","find":"P.Valid(q) && w.told == P.Decide(q)","replace":"P.Valid(q) && w.told.lines == P.Decide(q).lines","caughtBy":"WT01_PageThatLeftIsNamedWhateverTheClicks"},
+  {"id":"pages-left-out-of-the-report","file":"specifications/scorecard/Watch.dfy","find":"P.Valid(q) && w.told == P.Decide(q)","replace":"P.Valid(q) && w.told.verdict == P.Decide(q).verdict && w.told.sample == P.Decide(q).sample","caughtBy":"WT01_PageThatLeftIsNamedWhateverTheClicks"},
+  {"id":"missing-inspection-may-be-steady","file":"specifications/scorecard/Watch.dfy","find":"P.Valid(q) && w.told == P.Decide(q)","replace":"P.Valid(q) && (w.now.None? || w.told == P.Decide(q))","caughtBy":"WT03_NoInspectionOrNoEarlierOneIsNeverSteady"},
+  {"id":"unread-page-read-as-indexed","file":"specifications/scorecard/Watch.dfy","find":"R.Reading(seen.value.pages[url], R.None))","replace":"R.Reading(if seen.value.pages[url] == R.NotRead then R.Indexed else seen.value.pages[url], R.None))","caughtBy":"Read"},
+  {"id":"unread-page-closes-the-work","file":"specifications/scorecard/Watch.dfy","find":"case NotRead => Carried","replace":"case NotRead => Closed","caughtBy":"WT06_LostPageClosesOnlyWhenReadAsIndexed"},
+  {"id":"page-still-out-closes-the-work","file":"specifications/scorecard/Watch.dfy","find":"case _ => Open","replace":"case _ => Closed","caughtBy":"WT06_LostPageClosesOnlyWhenReadAsIndexed"},
+  {"id":"only-new-losses-stay-open","file":"specifications/scorecard/Watch.dfy","find":"&& FateNow(w, w.waiting[i].url) == Open :: w.waiting[i].url","replace":"&& FateNow(w, w.waiting[i].url) == Closed :: w.waiting[i].url","caughtBy":"WT07_LostPageStaysInTheWork"},
+  {"id":"lost-page-missing-from-the-work","file":"specifications/scorecard/Watch.dfy","find":"w.listed == open && w.job","replace":"w.listed <= open && w.job","caughtBy":"WT01_PageThatLeftIsNamedWhateverTheClicks"},
+  {"id":"site-alarm-without-work","file":"specifications/scorecard/Watch.dfy","find":"w.told.verdict == A.InvestigateSite || open != {}","replace":"open != {}","caughtBy":"WT05_SiteAlarmIsAlwaysWork"},
+  {"id":"unread-pages-without-work","file":"specifications/scorecard/Watch.dfy","find":" || exists url :: url in w.told.lines && w.told.lines[url].class_ == A.Unread","replace":"","caughtBy":"WT02_MissingOrPartReadingIsNeverSteady"},
+  {"id":"work-hides-a-reason","file":"specifications/scorecard/Watch.dfy","find":"[Why(r.coverage), Why(r.sample),","replace":"[Why(r.coverage), R.None,","caughtBy":"WT04_WorkCarriesTheVerdictAndEveryReason"},
+  {"id":"lost-page-dated-anew","file":"specifications/scorecard/Watch.dfy","find":"then R.Some(p.since) else R.None","replace":"then p.kept else R.None","caughtBy":"WT06_LostPageClosesOnlyWhenReadAsIndexed"},
+  {"id":"followed-page-forgotten","file":"specifications/scorecard/Watch.dfy","find":" || url in last.pages)","replace":" || true)","caughtBy":"WT09_FollowedPageIsNeverDropped"},
+  {"id":"part-reading-called-whole","file":"specifications/scorecard/Watch.dfy","find":"last.whole == WholeNow(w, base)","replace":"(WholeNow(w, base) ==> last.whole)","caughtBy":"WT10_StoredReadingIsWhatGoogleSaid"},
+  {"id":"earlier-reading-dropped","file":"specifications/scorecard/Watch.dfy","find":"w.next[..|held|] == held","replace":"true","caughtBy":"WT09_FollowedPageIsNeverDropped"},
+  {"id":"stored-state-not-the-read-one","file":"specifications/scorecard/Watch.dfy","find":" && last.pages[url] == w.now.value.pages[url])","replace":")","caughtBy":"WT10_StoredReadingIsWhatGoogleSaid"},
+  {"id":"index-section-may-be-missing","file":"specifications/scorecard/Rules.dfy","find":"b.watching == b.watch.Some?","replace":"(b.watch.Some? ==> b.watching)","caughtBy":"RP16_WatchedReportAlwaysAnswers"},
+  {"id":"lost-page-closed-unchecked","file":"specifications/scorecard/Rules.dfy","find":" && forall i :: 0 <= i < |b.watch.value.waiting| ==> W.PageFits(b.watch.value, b.watch.value.waiting[i])","replace":"","caughtBy":"RP17_LostPageLeavesTheWorkOnlyAfterAReading"},
+  {"id":"next-reading-unchecked","file":"specifications/scorecard/Rules.dfy","find":"case FollowRule => b.watch.Some? ==> W.NextFits(b.watch.value)","replace":"case FollowRule => true","caughtBy":"RP18_NextRunComparesWithAWholeReading"},
+  {"id":"part-of-the-report-left-out","file":"specifications/scorecard/Rules.dfy","find":"b.sections[i].there == (b.sections[i].shown && !b.sections[i].bare)","replace":"(b.sections[i].there ==> b.sections[i].shown)","caughtBy":"RP22_CollectedPartIsInTheReport"},
+  {"id":"part-without-a-source","file":"specifications/scorecard/Rules.dfy","find":"b.sections[i].there == (b.sections[i].shown && !b.sections[i].bare)","replace":"(b.sections[i].shown && !b.sections[i].bare ==> b.sections[i].there)","caughtBy":"RP22_CollectedPartIsInTheReport"},
+  {"id":"blocked-page-in-a-later-tier","file":"specifications/scorecard/Tasks.dfy","find":"case Blocker => 0","replace":"case Blocker => 2","caughtBy":"RP19_BlockedPageComesFirst"},
+  {"id":"tier-without-a-ground","file":"specifications/scorecard/Rules.dfy","find":"case TierRule => forall i :: 0 <= i < |b.tasks| ==> TierHolds(b.tasks[i])","replace":"case TierRule => true","caughtBy":"RP19_BlockedPageComesFirst"},
+  {"id":"open-work-dated-anew","file":"specifications/scorecard/Work.dfy","find":"i.kept == if i.stays then Some(i.since) else None","replace":"i.stays ==> i.kept.Some?","caughtBy":"RP20_OpenItemKeepsItsFirstDate"},
+  {"id":"drop-left-out","file":"specifications/scorecard/Pages.dfy","find":"multiset(told) == DropsIn(rows) && forall","replace":"multiset(told) <= DropsIn(rows) && forall","caughtBy":"RP21_EveryDropIsListed"},
+  {"id":"changed-after-the-seal","file":"specifications/scorecard/Rules.dfy","find":"case SealRule => b.told == b.sealed","replace":"case SealRule => |b.told| == |b.sealed|","caughtBy":"RP23_ReportHasTheSealOfItsRun"},
+  {"id":"page-memory-left-out-of-the-work","file":"specifications/scorecard/Watch.dfy","find":"url in w.seen && w.seen[url].indexed.Some? && FateNow(w, url) == Open","replace":"url in w.seen && false","caughtBy":"WT11_PageOnceReadAsIndexedIsNamedWhenItIsOut"},
+  {"id":"last-indexed-day-forgotten","file":"specifications/scorecard/Watch.dfy","find":"case _ => Known(w.day, was.indexed)","replace":"case _ => Known(w.day, R.None)","caughtBy":"WT12_LastDayReadAsIndexedIsKept"},
+  {"id":"page-memory-not-compared","file":"specifications/scorecard/Watch.dfy","find":"w.after == Remembered(w) && if","replace":"if","caughtBy":"WT12_LastDayReadAsIndexedIsKept"},
+  {"id":"uninspected-pages-called-none","file":"specifications/scorecard/Watch.dfy","find":"w.gap.value.pages == |unseen|","replace":"w.gap.value.pages == 0","caughtBy":"WT13_PageNobodyReadIsCounted"},
+  {"id":"uninspected-pages-younger-than-read","file":"specifications/scorecard/Watch.dfy","find":" && forall url :: url in unseen && url in w.seen ==> day <= w.seen[url].read","replace":"","caughtBy":"WT13_PageNobodyReadIsCounted"}
 ]

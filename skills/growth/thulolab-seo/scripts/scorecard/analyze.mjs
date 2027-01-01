@@ -106,6 +106,6 @@ export function analyze(snapshot) {
     tasks, batch: gate ? { top: gain(scored.units, tasks.slice(0, TOP).flatMap((t) => t.findings)), all: gain(scored.units, tasks.flatMap((t) => t.findings)) } : null,
     exceptions: { used: excepted.length, open: settled.excepted, expired }, closed: settled.closed, superseded: settled.superseded, carried: settled.carried,
     drops: usable(sources.search) ? drops(search, sources.index?.rows) : [], misses: misses(fresh), gaps,
-    next: { ledger: settled.ledger, links: links && usable(sources.links) ? nextLinkHistory(links, prior.links) : prior.links ?? null, ...(watch ? { index: watch.next } : {}) },
+    next: { ledger: settled.ledger, links: links && usable(sources.links) ? nextLinkHistory(links, prior.links) : prior.links ?? null, ...(watch ? { index: watch.next, seen: watch.seen } : {}) },
   };
 }

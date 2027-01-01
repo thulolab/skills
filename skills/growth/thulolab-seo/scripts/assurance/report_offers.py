@@ -99,6 +99,12 @@ def experiment(plan, site):
     yield offer("plan", plan["url"], "CERTIFIED", bits("A title test on {url} compares {start} to {end} with the weeks from {change}. It is read on {review}.", url=page(plan["url"]), start=day(span["start"]), end=day(span["end"]), change=day(plan["start"]), review=day(plan["review"])), backs=[TITLE, "read the title test"], due=plan["review"])
 
 
+def uninspected(found):
+    if found and found["pages"]:
+        cells = dict(missed=cell("Part", plain(found["pages"])), all=many("Whole", found["of"], "released page"), never=cell("Part", plain(found["never"])), oldest=day(found["oldest"] or ""))
+        yield gap(bits("Whether Google still lists {missed} of {all} is open. They were not inspected in the last run, and {never} of them never were." + (" The oldest reading is of {oldest}." if found["oldest"] else ""), **cells), "Inspect more pages in each run.")
+
+
 def index_signals(signals, then):
     why = {"no-reading": "nobody read it", "partial": "it was not read in full", "unlike": "the readings cover other dates or filters", "old-period": "the reading is too old", "too-small": "there is too little to compare", "hidden": "new or removed pages could hide a loss", "disagree": "the counts do not agree"}
     what = {"indexed": "the count of indexed pages", "inspected": "the inspected pages", "clicks": "clicks", "impressions": "impressions"}
@@ -212,6 +218,7 @@ def scorecard(report, site):
         yield gap(bits(f"The scorecard has no complete reading of {sources[found['source']]}."), "Collect it and run the scorecard again.")
     if report.get("watch"):
         yield from index_signals(report["watch"]["answer"]["signals"], "Inspect the pages again, or read the count by hand.")
+        yield from uninspected(report["watch"]["gap"])
 
 
 def public_pages(release, site):

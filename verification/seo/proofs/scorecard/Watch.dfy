@@ -132,4 +132,45 @@ module WatchProperties {
     ensures w.next[|w.next| - 1].whole ==> w.now.value.whole && StateNow(w, url) != R.NotRead
   {
   }
+
+  lemma WT11_PageOnceReadAsIndexedIsNamedWhenItIsOut(w: Watch, url: string)
+    requires WorkFits(w) && url in w.seen && w.seen[url].indexed.Some? && url !in w.removed && S.Out(StateNow(w, url))
+    ensures url in w.listed && w.job.Some?
+  {
+    assert FateNow(w, url) == Open;
+    assert url in OpenPages(w);
+  }
+
+  lemma WT12_LastDayReadAsIndexedIsKept(w: Watch, url: string)
+    requires NextFits(w) && url !in w.removed
+    ensures StateNow(w, url) == R.Indexed ==> url in w.after && w.after[url] == Known(w.day, R.Some(w.day))
+    ensures url in w.seen && StateNow(w, url) != R.Indexed ==> url in w.after && w.after[url].indexed == w.seen[url].indexed
+    ensures url in w.seen && StateNow(w, url) == R.NotRead ==> w.after[url] == w.seen[url]
+  {
+  }
+
+  lemma WT12_NoReadingBetweenHidesALoss(first: Watch, second: Watch, url: string)
+    requires NextFits(first) && WorkFits(second) && second.seen == first.after
+    requires StateNow(first, url) == R.Indexed && url !in first.removed && url !in second.removed && S.Out(StateNow(second, url))
+    ensures url in second.listed && second.job.Some?
+  {
+    WT12_LastDayReadAsIndexedIsKept(first, url);
+    WT11_PageOnceReadAsIndexedIsNamedWhenItIsOut(second, url);
+  }
+
+  lemma WT13_PageNobodyReadIsCounted(w: Watch, url: string)
+    requires GapFits(w) && w.released.Some? && url in w.released.value && StateNow(w, url) == R.NotRead
+    ensures w.gap.Some? && w.gap.value.all == |w.released.value| && w.gap.value.pages >= 1
+    ensures url !in w.seen ==> w.gap.value.never >= 1
+    ensures url in w.seen ==> w.gap.value.oldest.Some? && w.gap.value.oldest.value <= w.seen[url].read
+  {
+    assert url in Unseen(w);
+    if url !in w.seen {
+      var unread := Unseen(w);
+      var never := set page | page in unread && page !in w.seen;
+      assert url in never;
+      assert |never| >= 1;
+      assert w.gap.value.never == |never|;
+    }
+  }
 }

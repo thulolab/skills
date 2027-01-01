@@ -104,7 +104,7 @@ export function world(seed, steps = 3) {
     const config = makeConfig({ exceptions, links: { ...makeConfig().links, sharedHosts: ["host.net"] }, types: { guide: ["/guide-01", "/guide-02"], [r.some(0.5) ? "short" : "guide-b"]: ["/a/", "/b/"] } });
     const snap = JSON.parse(JSON.stringify(snapshot(sources, { config, prior, run: `20261229T12000${step}Z-${digest([seed, step], 6)}` }))), report = analyze(snap);
     made.push([snap, report]);
-    prior = { gate: rows ? { rows, types: config.types, run: snap.run } : prior.gate ?? null, links: report.next.links, ledger: report.next.ledger, index: report.next.index.map((seen) => ({ ...seen, day: addDays(seen.day, -7) })) };
+    prior = { gate: rows ? { rows, types: config.types, run: snap.run } : prior.gate ?? null, links: report.next.links, ledger: report.next.ledger, index: report.next.index.map((seen) => ({ ...seen, day: addDays(seen.day, -7) })), seen: Object.fromEntries(Object.entries(report.next.seen ?? {}).map(([url, { read, indexed }]) => [url, { read: addDays(read, -7), indexed: indexed && addDays(indexed, -7) }])) };
   }
   return made;
 }

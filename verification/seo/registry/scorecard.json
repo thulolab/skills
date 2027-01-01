@@ -3,7 +3,7 @@
   "owner": "scorecard",
   "specification": {
     "id": "SEO-SC",
-    "version": 3
+    "version": 4
   },
   "checkerVersion": "1.2.0",
   "policy": "specifications/scorecard/Policy.dfy",
@@ -338,17 +338,20 @@
       "promise": "A page that was read as indexed and is out of the index now is reported and in the work list, whatever the clicks did",
       "lemmas": [
         "WT01_PageThatLeftIsNamedWhateverTheClicks",
-        "RP15_LostPageIsReportedAndOpenWork"
+        "RP15_LostPageIsReportedAndOpenWork",
+        "WT11_PageOnceReadAsIndexedIsNamedWhenItIsOut",
+        "WT12_NoReadingBetweenHidesALoss"
       ],
       "mutation": "report-not-compared-with-the-rule"
     },
     {
       "id": "SEO-SC-019",
-      "promise": "A missing or part inspection reads as UNKNOWN with its reason, never as steady",
+      "promise": "A missing or part inspection reads as UNKNOWN with its reason, never as steady, and every released page that was not inspected is counted as UNKNOWN with the age of the oldest reading",
       "lemmas": [
         "WT02_MissingOrPartReadingIsNeverSteady",
         "WT03_NoInspectionOrNoEarlierOneIsNeverSteady",
-        "RP16_WatchedReportAlwaysAnswers"
+        "RP16_WatchedReportAlwaysAnswers",
+        "WT13_PageNobodyReadIsCounted"
       ],
       "mutation": "missing-inspection-may-be-steady"
     },
@@ -371,7 +374,8 @@
         "WT08_PartReadingNeverReplacesAWholeOne",
         "WT09_FollowedPageIsNeverDropped",
         "WT10_StoredReadingIsWhatGoogleSaid",
-        "RP18_NextRunComparesWithAWholeReading"
+        "RP18_NextRunComparesWithAWholeReading",
+        "WT12_LastDayReadAsIndexedIsKept"
       ],
       "mutation": "part-reading-replaces-a-whole-one"
     },

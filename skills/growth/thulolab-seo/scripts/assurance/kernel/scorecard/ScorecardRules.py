@@ -74,13 +74,13 @@ class default__:
         if True:
             if source0_.is_RatingRule:
                 def lambda3_(forall_var_3_):
-                    def iife0_(_pat_let4_0):
+                    def iife0_(_pat_let5_0):
                         def iife1_(d_5_p_):
                             def lambda4_(forall_var_4_):
                                 d_6_k_: int = forall_var_4_
                                 return not (((0) <= (d_6_k_)) and ((d_6_k_) < (len((d_5_p_).domains)))) or ((((d_5_p_).told)[d_6_k_]) == (LinkPolicy.default__.StandingOf(((d_5_p_).domains)[d_6_k_], (pat_let_tv0_).limit)))
                             return ((len((d_5_p_).told)) == (len((d_5_p_).domains))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((d_5_p_).domains)), True, lambda4_))
-                        return iife1_(_pat_let4_0)
+                        return iife1_(_pat_let5_0)
                     d_4_i_: int = forall_var_3_
                     return not (((0) <= (d_4_i_)) and ((d_4_i_) < (len((b).providers)))) or (iife0_(((b).providers)[d_4_i_]))
                 return _dafny.quantifier(_dafny.IntegerRange(0, len((b).providers)), True, lambda3_)
@@ -98,7 +98,7 @@ class default__:
                 return (_dafny.quantifier(_dafny.IntegerRange(0, len((b).sources)), True, lambda6_)) and (not ((b).whole) or (((b).unplanned) == (0)))
         if True:
             if source0_.is_WatchRule:
-                return (((b).watching) == (((b).watch).is_Some)) and (not (((b).watch).is_Some) or (WatchPolicy.default__.ReportFits(((b).watch).value)))
+                return (((b).watching) == (((b).watch).is_Some)) and (not (((b).watch).is_Some) or ((WatchPolicy.default__.ReportFits(((b).watch).value)) and (WatchPolicy.default__.GapFits(((b).watch).value))))
         if True:
             if source0_.is_LossRule:
                 def lambda7_(forall_var_7_):

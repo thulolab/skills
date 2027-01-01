@@ -100,8 +100,85 @@ class default__:
                 if (((0) <= (d_0_i_)) and ((d_0_i_) < (len((w).waiting)))) and ((default__.FateNow(w, (((w).waiting)[d_0_i_]).url)) == (WorkPolicy.Fate_Open())):
                     coll0_ = coll0_.union(_dafny.Set([(((w).waiting)[d_0_i_]).url]))
             return _dafny.Set(coll0_)
-        return (IndexLossPolicy.default__.LostPages((default__.RequestOf(w)).facts)) | (iife0_()
+        def iife1_():
+            coll1_ = _dafny.Set()
+            compr_1_: _dafny.Seq
+            for compr_1_ in ((w).seen).keys.Elements:
+                d_1_url_: _dafny.Seq = compr_1_
+                if (((d_1_url_) in ((w).seen)) and (((((w).seen)[d_1_url_]).indexed).is_Some)) and ((default__.FateNow(w, d_1_url_)) == (WorkPolicy.Fate_Open())):
+                    coll1_ = coll1_.union(_dafny.Set([d_1_url_]))
+            return _dafny.Set(coll1_)
+        return ((IndexLossPolicy.default__.LostPages((default__.RequestOf(w)).facts)) | (iife0_()
+        )) | (iife1_()
         )
+    @staticmethod
+    def Unseen(w):
+        def iife0_():
+            coll0_ = _dafny.Set()
+            compr_0_: _dafny.Seq
+            for compr_0_ in (((w).released).value).Elements:
+                d_0_url_: _dafny.Seq = compr_0_
+                if ((d_0_url_) in (((w).released).value)) and ((default__.StateNow(w, d_0_url_)) == (IndexLossReadings.State_NotRead())):
+                    coll0_ = coll0_.union(_dafny.Set([d_0_url_]))
+            return _dafny.Set(coll0_)
+        return iife0_()
+    @staticmethod
+    def GapFits(w):
+        if ((w).released).is_None:
+            return ((w).gap).is_None
+        elif True:
+            d_0_unseen_ = default__.Unseen(w)
+            def iife0_():
+                coll0_ = _dafny.Set()
+                compr_0_: _dafny.Seq
+                for compr_0_ in (d_0_unseen_).Elements:
+                    d_1_url_: _dafny.Seq = compr_0_
+                    if ((d_1_url_) in (d_0_unseen_)) and ((d_1_url_) not in ((w).seen)):
+                        coll0_ = coll0_.union(_dafny.Set([d_1_url_]))
+                return _dafny.Set(coll0_)
+            def lambda0_():
+                source0_ = (((w).gap).value).oldest
+                if True:
+                    if source0_.is_None:
+                        def lambda1_(forall_var_0_):
+                            d_2_url_: _dafny.Seq = forall_var_0_
+                            return not ((d_2_url_) in (d_0_unseen_)) or ((d_2_url_) not in ((w).seen))
+                        return _dafny.quantifier((d_0_unseen_).Elements, True, lambda1_)
+                if True:
+                    d_3_day_ = source0_.value
+                    def lambda2_(exists_var_0_):
+                        d_4_url_: _dafny.Seq = exists_var_0_
+                        return (((d_4_url_) in (d_0_unseen_)) and ((d_4_url_) in ((w).seen))) and (((((w).seen)[d_4_url_]).read) == (d_3_day_))
+                    def lambda3_(forall_var_1_):
+                        d_5_url_: _dafny.Seq = forall_var_1_
+                        return not (((d_5_url_) in (d_0_unseen_)) and ((d_5_url_) in ((w).seen))) or ((d_3_day_) <= ((((w).seen)[d_5_url_]).read))
+                    return (_dafny.quantifier((d_0_unseen_).Elements, False, lambda2_)) and (_dafny.quantifier((d_0_unseen_).Elements, True, lambda3_))
+            return ((((((w).gap).is_Some) and (((((w).gap).value).all_) == (len(((w).released).value)))) and (((((w).gap).value).pages) == (len(d_0_unseen_)))) and (((((w).gap).value).never) == (len(iife0_()
+            )))) and (lambda0_())
+    @staticmethod
+    def KnownNow(w, url):
+        d_0_was_ = (((w).seen)[url] if (url) in ((w).seen) else Known_Known((w).day, IndexLossReadings.Option_None()))
+        source0_ = default__.StateNow(w, url)
+        if True:
+            if source0_.is_NotRead:
+                return d_0_was_
+        if True:
+            if source0_.is_Indexed:
+                return Known_Known((w).day, IndexLossReadings.Option_Some((w).day))
+        if True:
+            return Known_Known((w).day, (d_0_was_).indexed)
+    @staticmethod
+    def Remembered(w):
+        d_0_all_ = (((w).seen).keys) | ((((((w).now).value).pages).keys if ((w).now).is_Some else _dafny.Set({})))
+        def iife0_():
+            coll0_ = _dafny.Map()
+            compr_0_: _dafny.Seq
+            for compr_0_ in (d_0_all_).Elements:
+                d_1_url_: _dafny.Seq = compr_0_
+                if (((d_1_url_) in (d_0_all_)) and ((d_1_url_) not in ((w).removed))) and (((d_1_url_) in ((w).seen)) or ((default__.StateNow(w, d_1_url_)) != (IndexLossReadings.State_NotRead()))):
+                    coll0_[d_1_url_] = default__.KnownNow(w, d_1_url_)
+            return _dafny.Map(coll0_)
+        return iife0_()
     @staticmethod
     def Why(s):
         if (s).is_Unknown:
@@ -142,22 +219,25 @@ class default__:
         pat_let_tv4_ = w
         pat_let_tv5_ = w
         pat_let_tv6_ = w
+        pat_let_tv7_ = w
+        pat_let_tv8_ = w
+        pat_let_tv9_ = w
         d_0_base_ = default__.Baseline((w).stored, (w).day)
-        if ((w).now).is_None:
-            return ((w).next_) == ((w).stored)
-        elif True:
-            d_1_held_ = (_dafny.SeqWithoutIsStrInference([(d_0_base_).value]) if (d_0_base_).is_Some else _dafny.SeqWithoutIsStrInference([]))
-            def iife0_(_pat_let1_0):
-                def iife1_(d_2_last_):
-                    def lambda0_(forall_var_0_):
-                        d_3_url_: _dafny.Seq = forall_var_0_
-                        return not ((d_3_url_) in ((d_2_last_).pages)) or ((((d_3_url_) not in ((pat_let_tv2_).removed)) and ((d_3_url_) in ((((pat_let_tv3_).now).value).pages))) and ((((d_2_last_).pages)[d_3_url_]) == (((((pat_let_tv4_).now).value).pages)[d_3_url_])))
-                    def lambda1_(forall_var_1_):
-                        d_4_url_: _dafny.Seq = forall_var_1_
-                        return not ((d_4_url_) in (((d_0_base_).value).pages)) or ((((d_4_url_) in ((pat_let_tv5_).removed)) or ((d_4_url_) not in ((((pat_let_tv6_).now).value).pages))) or ((d_4_url_) in ((d_2_last_).pages)))
-                    return (((((d_2_last_).day) == ((pat_let_tv0_).day)) and (((d_2_last_).whole) == (default__.WholeNow(pat_let_tv1_, d_0_base_)))) and (_dafny.quantifier(((d_2_last_).pages).keys.Elements, True, lambda0_))) and (not ((d_0_base_).is_Some) or (_dafny.quantifier((((d_0_base_).value).pages).keys.Elements, True, lambda1_)))
-                return iife1_(_pat_let1_0)
-            return (((len((w).next_)) == ((len(d_1_held_)) + (1))) and ((_dafny.SeqWithoutIsStrInference(((w).next_)[:len(d_1_held_):])) == (d_1_held_))) and (iife0_(((w).next_)[len(d_1_held_)]))
+        def iife0_(_pat_let1_0):
+            def iife1_(d_1_held_):
+                def iife2_(_pat_let2_0):
+                    def iife3_(d_2_last_):
+                        def lambda0_(forall_var_0_):
+                            d_3_url_: _dafny.Seq = forall_var_0_
+                            return not ((d_3_url_) in ((d_2_last_).pages)) or ((((d_3_url_) not in ((pat_let_tv5_).removed)) and ((d_3_url_) in ((((pat_let_tv6_).now).value).pages))) and ((((d_2_last_).pages)[d_3_url_]) == (((((pat_let_tv7_).now).value).pages)[d_3_url_])))
+                        def lambda1_(forall_var_1_):
+                            d_4_url_: _dafny.Seq = forall_var_1_
+                            return not ((d_4_url_) in (((d_0_base_).value).pages)) or ((((d_4_url_) in ((pat_let_tv8_).removed)) or ((d_4_url_) not in ((((pat_let_tv9_).now).value).pages))) or ((d_4_url_) in ((d_2_last_).pages)))
+                        return (((((d_2_last_).day) == ((pat_let_tv3_).day)) and (((d_2_last_).whole) == (default__.WholeNow(pat_let_tv4_, d_0_base_)))) and (_dafny.quantifier(((d_2_last_).pages).keys.Elements, True, lambda0_))) and (not ((d_0_base_).is_Some) or (_dafny.quantifier((((d_0_base_).value).pages).keys.Elements, True, lambda1_)))
+                    return iife3_(_pat_let2_0)
+                return (((len((pat_let_tv0_).next_)) == ((len(d_1_held_)) + (1))) and ((_dafny.SeqWithoutIsStrInference(((pat_let_tv1_).next_)[:len(d_1_held_):])) == (d_1_held_))) and (iife2_(((pat_let_tv2_).next_)[len(d_1_held_)]))
+            return iife1_(_pat_let1_0)
+        return (((w).after) == (default__.Remembered(w))) and ((((w).next_) == ((w).stored) if ((w).now).is_None else iife0_((_dafny.SeqWithoutIsStrInference([(d_0_base_).value]) if (d_0_base_).is_Some else _dafny.SeqWithoutIsStrInference([])))))
     @_dafny.classproperty
     def Measure(instance):
         return _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "URL Inspection"))
@@ -209,19 +289,51 @@ class Page_Page(Page, NamedTuple('Page', [('known', Any), ('url', Any), ('since'
         return isinstance(__o, Page_Page) and self.known == __o.known and self.url == __o.url and self.since == __o.since and self.told == __o.told and self.kept == __o.kept
     def __hash__(self) -> int:
         return super().__hash__()
+class Known:
+    @classmethod
+    def default(cls, ):
+        return lambda: Known_Known(int(0), IndexLossReadings.Option.default()())
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Known(self) -> bool:
+        return isinstance(self, Known_Known)
+class Known_Known(Known, NamedTuple('Known', [('read', Any), ('indexed', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'WatchPolicy.Known.Known({_dafny.string_of(self.read)}, {_dafny.string_of(self.indexed)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Known_Known) and self.read == __o.read and self.indexed == __o.indexed
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Gap:
+    @classmethod
+    def default(cls, ):
+        return lambda: Gap_Gap(int(0), int(0), int(0), IndexLossReadings.Option.default()())
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Gap(self) -> bool:
+        return isinstance(self, Gap_Gap)
+class Gap_Gap(Gap, NamedTuple('Gap', [('all_', Any), ('pages', Any), ('never', Any), ('oldest', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'WatchPolicy.Gap.Gap({_dafny.string_of(self.all_)}, {_dafny.string_of(self.pages)}, {_dafny.string_of(self.never)}, {_dafny.string_of(self.oldest)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Gap_Gap) and self.all_ == __o.all_ and self.pages == __o.pages and self.never == __o.never and self.oldest == __o.oldest
+    def __hash__(self) -> int:
+        return super().__hash__()
 class Watch:
     @classmethod
     def default(cls, ):
-        return lambda: Watch_Watch(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), int(0), int(0), _dafny.Seq({}), IndexLossReadings.Option.default()(), _dafny.Set({}), IndexLossReadings.Option.default()(), IndexLossReadings.Option.default()(), IndexLossAnswers.Report.default()(), _dafny.Seq({}), _dafny.Set({}), IndexLossReadings.Option.default()(), _dafny.Seq({}))
+        return lambda: Watch_Watch(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), int(0), int(0), _dafny.Seq({}), IndexLossReadings.Option.default()(), _dafny.Set({}), IndexLossReadings.Option.default()(), IndexLossReadings.Option.default()(), IndexLossAnswers.Report.default()(), _dafny.Seq({}), _dafny.Set({}), IndexLossReadings.Option.default()(), _dafny.Seq({}), _dafny.Map({}), _dafny.Map({}), IndexLossReadings.Option.default()(), IndexLossReadings.Option.default()())
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Watch(self) -> bool:
         return isinstance(self, Watch_Watch)
-class Watch_Watch(Watch, NamedTuple('Watch', [('site', Any), ('day', Any), ('asOf', Any), ('stored', Any), ('now', Any), ('removed', Any), ('earlier', Any), ('later', Any), ('told', Any), ('waiting', Any), ('listed', Any), ('job', Any), ('next_', Any)])):
+class Watch_Watch(Watch, NamedTuple('Watch', [('site', Any), ('day', Any), ('asOf', Any), ('stored', Any), ('now', Any), ('removed', Any), ('earlier', Any), ('later', Any), ('told', Any), ('waiting', Any), ('listed', Any), ('job', Any), ('next_', Any), ('seen', Any), ('after', Any), ('released', Any), ('gap', Any)])):
     def __dafnystr__(self) -> str:
-        return f'WatchPolicy.Watch.Watch({self.site.VerbatimString(True)}, {_dafny.string_of(self.day)}, {_dafny.string_of(self.asOf)}, {_dafny.string_of(self.stored)}, {_dafny.string_of(self.now)}, {_dafny.string_of(self.removed)}, {_dafny.string_of(self.earlier)}, {_dafny.string_of(self.later)}, {_dafny.string_of(self.told)}, {_dafny.string_of(self.waiting)}, {_dafny.string_of(self.listed)}, {_dafny.string_of(self.job)}, {_dafny.string_of(self.next_)})'
+        return f'WatchPolicy.Watch.Watch({self.site.VerbatimString(True)}, {_dafny.string_of(self.day)}, {_dafny.string_of(self.asOf)}, {_dafny.string_of(self.stored)}, {_dafny.string_of(self.now)}, {_dafny.string_of(self.removed)}, {_dafny.string_of(self.earlier)}, {_dafny.string_of(self.later)}, {_dafny.string_of(self.told)}, {_dafny.string_of(self.waiting)}, {_dafny.string_of(self.listed)}, {_dafny.string_of(self.job)}, {_dafny.string_of(self.next_)}, {_dafny.string_of(self.seen)}, {_dafny.string_of(self.after)}, {_dafny.string_of(self.released)}, {_dafny.string_of(self.gap)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Watch_Watch) and self.site == __o.site and self.day == __o.day and self.asOf == __o.asOf and self.stored == __o.stored and self.now == __o.now and self.removed == __o.removed and self.earlier == __o.earlier and self.later == __o.later and self.told == __o.told and self.waiting == __o.waiting and self.listed == __o.listed and self.job == __o.job and self.next_ == __o.next_
+        return isinstance(__o, Watch_Watch) and self.site == __o.site and self.day == __o.day and self.asOf == __o.asOf and self.stored == __o.stored and self.now == __o.now and self.removed == __o.removed and self.earlier == __o.earlier and self.later == __o.later and self.told == __o.told and self.waiting == __o.waiting and self.listed == __o.listed and self.job == __o.job and self.next_ == __o.next_ and self.seen == __o.seen and self.after == __o.after and self.released == __o.released and self.gap == __o.gap
     def __hash__(self) -> int:
         return super().__hash__()

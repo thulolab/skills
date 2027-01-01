@@ -32,7 +32,7 @@ module ScorecardRules {
       |p.told| == |p.domains| && forall k :: 0 <= k < |p.domains| ==> p.told[k] == StandingOf(p.domains[k], b.limit)
     case QueueRule => forall i :: 0 <= i < |b.providers| ==> SummaryFits(b.providers[i].told, b.providers[i].summary) && QueueFits(b.providers[i].told, b.providers[i].queue)
     case SourceRule => (forall i :: 0 <= i < |b.sources| ==> StatusFits(b.sources[i]) && (b.whole && b.sources[i].wanted ==> b.sources[i].told)) && (b.whole ==> b.unplanned == 0)
-    case WatchRule => b.watching == b.watch.Some? && (b.watch.Some? ==> W.ReportFits(b.watch.value))
+    case WatchRule => b.watching == b.watch.Some? && (b.watch.Some? ==> W.ReportFits(b.watch.value) && W.GapFits(b.watch.value))
     case LossRule => b.watch.Some? ==> W.WorkFits(b.watch.value) && forall i :: 0 <= i < |b.watch.value.waiting| ==> W.PageFits(b.watch.value, b.watch.value.waiting[i])
     case FollowRule => b.watch.Some? ==> W.NextFits(b.watch.value)
     case PartRule => forall i :: 0 <= i < |b.sections| ==> b.sections[i].there == (b.sections[i].shown && !b.sections[i].bare)

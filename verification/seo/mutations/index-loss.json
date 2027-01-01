@@ -243,5 +243,12 @@
     "find": "if !Holds(rules[k], q, r) {",
     "replace": "if false {",
     "caughtBy": "Check"
+  },
+  {
+    "id": "a-small-fall-in-the-count-is-steady",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "LostPages(f) != {} || CountFell(f)",
+    "replace": "LostPages(f) != {}",
+    "caughtBy": "IL13_AFallenCountIsNeverSteady"
   }
 ]

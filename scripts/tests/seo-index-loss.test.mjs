@@ -103,6 +103,12 @@ test("each alarm starts at its limit and not one below", () => {
   }
 });
 
+test("an indexed count that fell inside its limit is never steady, though every inspected page looks fine", () => {
+  const [fell, held] = [91, 100].map((n) => decide((f) => { f.current.index.indexed = n; }));
+  assert.deepEqual([fell.verdict, fell.signals.indexed.status, fell.signals.inspected.status, fell.severe], ["investigate-pages", "steady", "steady", false]);
+  assert.equal(held.verdict, "steady");
+});
+
 test("pages removed on purpose are set apart, when somebody read them before and after", () => {
   const removed = (f, state) => {
     f.current.index = counted(80, 80);

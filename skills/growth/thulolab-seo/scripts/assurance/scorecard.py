@@ -45,7 +45,7 @@ PROPERTY = {
     "RatingRule": ("SEO-SC-015", "A linking domain counts a rating that does not hold for it."),
     "QueueRule": ("SEO-SC-016", "The link counts do not add up, or a domain due for review is not in the queue."),
     "SourceRule": ("SEO-SC-017", "A source that is missing, partial or old is not named as a gap."),
-    "WatchRule": ("SEO-SC-018", "The index verdict, a reason or a page is not what the two readings give, or is left out."),
+    "WatchRule": ("SEO-SC-018", "The index verdict, a reason, a page or the count of pages nobody inspected is not what the readings give, or is left out."),
     "LossRule": ("SEO-SC-020", "A page that left the index, the verdict or a reason is missing from the work list, or an earlier lost page was closed without a reading."),
     "FollowRule": ("SEO-SC-021", "The reading kept for the next run is not the one that was made, or drops a page."),
     "PartRule": ("SEO-SC-022", "A part of the report is missing although its source was collected, or is there without one."),

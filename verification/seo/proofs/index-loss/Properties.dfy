@@ -261,6 +261,27 @@ module IndexLossProperties {
     }
   }
 
+  lemma IL13_AFallenCountIsNeverSteady(q: Request, r: Report)
+    requires Acceptable(q, r) && Coverage(q.facts).Steady? && Coverage(q.facts).left.high < Coverage(q.facts).was.low
+    ensures r.verdict == InvestigateSite || r.verdict == InvestigatePages
+  {
+    assert Holds(VerdictRule, q, r);
+  }
+
+  lemma IL13_OnePageLessInTheCountIsAFall(q: Request, r: Report)
+    requires Acceptable(q, r) && q.facts.before.index.Some? && q.facts.now.index.Some? && q.facts.before.index.value.complete && q.facts.now.index.value.complete
+    requires q.facts.before.index.value.measure == q.facts.now.index.value.measure && q.facts.before.index.value.eligible == q.facts.now.index.value.eligible
+    requires q.facts.removed == map[] && NewPages(q.facts) == {} && q.facts.now.index.value.indexed < q.facts.before.index.value.indexed
+    ensures r.verdict == InvestigateSite || r.verdict == InvestigatePages
+  {
+    assert Holds(ReadingsFit, q, r);
+    IL04_CoverageThreshold(q);
+    assert q.facts.removed.Keys == {} && q.facts.removed.Keys + NewPages(q.facts) == {};
+    assert ReadAs(q.facts.before, {}, true) == {} && ReadAs(q.facts.before, {}, false) == {};
+    assert ReadAs(q.facts.now, {}, true) == {} && ReadAs(q.facts.now, {}, false) == {};
+    assert Holds(VerdictRule, q, r);
+  }
+
   lemma IL12_OneAnswerForEveryPair(q: Request, r: Report)
     requires Valid(q) && PlanFits(q)
     ensures Acceptable(q, r) <==> r == Decide(q)

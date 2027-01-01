@@ -96,10 +96,14 @@ class default__:
             return _dafny.Set(coll0_)
         return iife0_()
     @staticmethod
+    def CountFell(f):
+        d_0_count_ = IndexLossSignals.default__.Coverage(f)
+        return ((d_0_count_).is_Steady) and ((((d_0_count_).left).high) < (((d_0_count_).was).low))
+    @staticmethod
     def Decision(f):
         if IndexLossSignals.default__.AnyFalls(f):
             return IndexLossAnswers.Verdict_InvestigateSite()
-        elif (default__.LostPages(f)) != (_dafny.Set({})):
+        elif ((default__.LostPages(f)) != (_dafny.Set({}))) or (default__.CountFell(f)):
             return IndexLossAnswers.Verdict_InvestigatePages()
         elif ((((IndexLossSignals.default__.Coverage(f)).is_Unknown) or ((IndexLossSignals.default__.Sampled(f)).is_Unknown)) or ((IndexLossSignals.default__.Clicks(f)).is_Unknown)) or ((IndexLossSignals.default__.Impressions(f)).is_Unknown):
             return IndexLossAnswers.Verdict_Undecided()

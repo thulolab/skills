@@ -3,7 +3,7 @@
   "owner": "seo",
   "specification": {
     "id": "SEO-IL",
-    "version": 1
+    "version": 2
   },
   "checkerVersion": "1.0.0",
   "policy": "specifications/index-loss/Policy.dfy",
@@ -160,6 +160,15 @@
         "IL12_OneAnswerForEveryPair"
       ],
       "mutation": "page-list-unchecked"
+    },
+    {
+      "id": "SEO-IL-013",
+      "promise": "An indexed count that fell is never steady, also when it stays inside the limit and every inspected page looks fine",
+      "lemmas": [
+        "IL13_AFallenCountIsNeverSteady",
+        "IL13_OnePageLessInTheCountIsAFall"
+      ],
+      "mutation": "a-small-fall-in-the-count-is-steady"
     }
   ]
 }

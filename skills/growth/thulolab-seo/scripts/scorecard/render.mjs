@@ -1,5 +1,5 @@
 import { CATEGORIES } from "./score.mjs";
-import { number, plural, redactText, round, signed } from "./util.mjs";
+import { daysBetween, number, plural, redactText, round, signed } from "./util.mjs";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const NAMES = { chatgpt: "ChatGPT", claude: "Claude", perplexity: "Perplexity", gemini: "Gemini", "google-ai-mode": "Google AI Mode", copilot: "Copilot" };
@@ -31,11 +31,15 @@ const SIGNAL = { indexed: "indexed count", inspected: "inspected pages", clicks:
 const WHY = { "no-reading": "not read", partial: "not read in full", unlike: "other dates or filters", "old-period": "too old", "too-small": "too few to compare", hidden: "new or removed pages could hide a loss", disagree: "counts do not agree" };
 function indexLines(r) {
   if (!r.watch) return r.search && !r.policy.index ? [cols("Google index", "UNKNOWN", "this run is older than the check for pages that leave the index")] : [];
-  const { answer, earlier } = r.watch, signals = Object.entries(answer.signals), lost = answer.pages.filter((p) => p.class === "lost").length, unread = answer.pages.filter((p) => p.class === "unread").length;
+  const { answer, earlier, gap } = r.watch, signals = Object.entries(answer.signals), lost = answer.pages.filter((p) => p.class === "lost").length, unread = answer.pages.filter((p) => p.class === "unread").length;
   const falling = signals.filter(([, s]) => s.status === "falling").map(([name, s]) => `${SIGNAL[name]} ${number(s.before.low)} to ${number(s.now.high)}`);
   const unknown = signals.filter(([, s]) => s.status === "UNKNOWN").map(([name, s]) => `${SIGNAL[name]} ${WHY[s.reason]}`);
-  const out = [cols("Google index", answer.verdict, lost ? `${plural(lost, "page")} left since ${day(earlier)}` : earlier ? `compared with ${day(earlier)}` : "no earlier inspection to compare with", unread ? `${plural(unread, "followed page")} not read` : "", ...falling)];
-  return unknown.length ? [...out, cols("  not known", unknown.join(", "))] : out;
+  const older = (r.tasks.find((t) => t.kind === "index-loss")?.members.length ?? 0) - lost;
+  const out = [cols("Google index", answer.verdict, lost ? `${plural(lost, "page")} left since ${day(earlier)}` : earlier ? `compared with ${day(earlier)}` : "no earlier inspection to compare with", older > 0 ? `${plural(older, "page")} that ${older === 1 ? "was" : "were"} read as indexed ${older === 1 ? "is" : "are"} out` : "", unread ? `${plural(unread, "followed page")} not read` : "", ...falling)];
+  if (unknown.length) out.push(cols("  not known", unknown.join(", ")));
+  if (!gap) out.push(cols("  not inspected", "UNKNOWN", "no build was tested, so the released pages are not known"));
+  else if (gap.pages) out.push(cols("  not inspected", `${number(gap.pages)} of ${number(gap.of)} released pages, UNKNOWN`, [gap.never ? `${number(gap.never)} never read` : "", gap.oldest ? `${gap.never ? "the others " : ""}not for up to ${plural(daysBetween(gap.oldest, r.clock), "day")}` : ""].filter(Boolean).join(", ")));
+  return out;
 }
 function lostLines(r) {
   const task = r.tasks.find((t) => t.kind === "index-loss" && t.members.length);

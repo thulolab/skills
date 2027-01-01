@@ -48,10 +48,16 @@ module IndexLossPolicy {
     set url | url in all && Classify(f, url) == Lost
   }
 
+  predicate CountFell(f: Facts)
+  {
+    var count := Coverage(f);
+    count.Steady? && count.left.high < count.was.low
+  }
+
   function Decision(f: Facts): Verdict
   {
     if AnyFalls(f) then InvestigateSite
-    else if LostPages(f) != {} then InvestigatePages
+    else if LostPages(f) != {} || CountFell(f) then InvestigatePages
     else if Coverage(f).Unknown? || Sampled(f).Unknown? || Clicks(f).Unknown? || Impressions(f).Unknown? then Undecided
     else AllSteady
   }

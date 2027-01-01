@@ -39,9 +39,9 @@ node "$SKILL/scripts/certify.mjs" issue --kind index-loss --bundle seo/index/202
 | Verdict | Do |
 |---|---|
 | `investigate-site` | [Look for the cause](#look-for-the-cause) today. Publish no new group of pages |
-| `investigate-pages` | The same checks, for the pages marked `lost` |
+| `investigate-pages` | The same checks, for the pages marked `lost`. With none marked, the indexed count fell, so the pages that left are ones you did not inspect: inspect more of them today |
 | `UNKNOWN` | Say so, with the reason of each signal. Fetch what is missing. Never report it as steady |
-| `steady` | Nothing fell past a limit. Compare again on the `recheck` date |
+| `steady` | Nothing fell past a limit, and the indexed count did not fall at all. Compare again on the `recheck` date |
 
 | Limit (house default, December 2026) | Warning | Severe |
 |---|---|---|

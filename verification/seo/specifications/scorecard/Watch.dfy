@@ -11,10 +11,13 @@ module WatchPolicy {
   datatype Seen = Seen(day: int, whole: bool, pages: map<string, R.State>)
   datatype Job = Job(verdict: A.Verdict, reasons: seq<R.Option<S.Reason>>)
   datatype Page = Page(known: bool, url: string, since: int, told: seq<Fate>, kept: R.Option<int>)
+  datatype Known = Known(read: int, indexed: R.Option<int>)
+  datatype Gap = Gap(all: int, pages: int, never: int, oldest: R.Option<int>)
   datatype Watch = Watch(
     site: string, day: int, asOf: int, stored: seq<Seen>, now: R.Option<Seen>, removed: set<string>,
     earlier: R.Option<R.Traffic>, later: R.Option<R.Traffic>, told: A.Report,
-    waiting: seq<Page>, listed: set<string>, job: R.Option<Job>, next: seq<Seen>)
+    waiting: seq<Page>, listed: set<string>, job: R.Option<Job>, next: seq<Seen>,
+    seen: map<string, Known>, after: map<string, Known>, released: R.Option<set<string>>, gap: R.Option<Gap>)
 
   const Measure := "URL Inspection"
 
@@ -59,7 +62,38 @@ module WatchPolicy {
   }
 
   function OpenPages(w: Watch): set<string> {
-    P.LostPages(RequestOf(w).facts) + set i | 0 <= i < |w.waiting| && FateNow(w, w.waiting[i].url) == Open :: w.waiting[i].url
+    P.LostPages(RequestOf(w).facts) + (set i | 0 <= i < |w.waiting| && FateNow(w, w.waiting[i].url) == Open :: w.waiting[i].url)
+    + (set url | url in w.seen && w.seen[url].indexed.Some? && FateNow(w, url) == Open)
+  }
+
+  function Unseen(w: Watch): set<string>
+    requires w.released.Some?
+  {
+    set url | url in w.released.value && StateNow(w, url) == R.NotRead
+  }
+
+  predicate GapFits(w: Watch) {
+    if w.released.None? then w.gap.None?
+    else
+      var unseen := Unseen(w);
+      w.gap.Some? && w.gap.value.all == |w.released.value| && w.gap.value.pages == |unseen|
+      && w.gap.value.never == |set url | url in unseen && url !in w.seen|
+      && match w.gap.value.oldest
+         case None => forall url :: url in unseen ==> url !in w.seen
+         case Some(day) => (exists url :: url in unseen && url in w.seen && w.seen[url].read == day) && forall url :: url in unseen && url in w.seen ==> day <= w.seen[url].read
+  }
+
+  function KnownNow(w: Watch, url: string): Known {
+    var was := if url in w.seen then w.seen[url] else Known(w.day, R.None);
+    match StateNow(w, url)
+    case NotRead => was
+    case Indexed => Known(w.day, R.Some(w.day))
+    case _ => Known(w.day, was.indexed)
+  }
+
+  function Remembered(w: Watch): map<string, Known> {
+    var all := w.seen.Keys + if w.now.Some? then w.now.value.pages.Keys else {};
+    map url | url in all && url !in w.removed && (url in w.seen || StateNow(w, url) != R.NotRead) :: KnownNow(w, url)
   }
 
   function Why(s: S.Signal): R.Option<S.Reason> { if s.Unknown? then R.Some(s.why) else R.None }
@@ -89,7 +123,7 @@ module WatchPolicy {
 
   predicate NextFits(w: Watch) {
     var base := Baseline(w.stored, w.day);
-    if w.now.None? then w.next == w.stored
+    w.after == Remembered(w) && if w.now.None? then w.next == w.stored
     else
       var held := if base.Some? then [base.value] else [];
       |w.next| == |held| + 1 && w.next[..|held|] == held

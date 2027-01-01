@@ -9,10 +9,10 @@ const tally = (groups) => Object.entries(Object.groupBy(groups, ({ decision }) =
 
 const onIndex = (watch) => {
   if (!watch) return "It says nothing about pages that leave Google's index.";
-  const { verdict, signals, pages } = watch.answer, named = (kind) => pages.filter((page) => page.class === kind).map((page) => page.url);
+  const { verdict, signals, pages } = watch.answer, { gap } = watch, named = (kind) => pages.filter((page) => page.class === kind).map((page) => page.url);
   const unknown = Object.entries(signals).filter(([, signal]) => signal.status === "UNKNOWN").map(([name, { reason }]) => `${name} ${reason}`);
   const listed = [["Left the index", named("lost")], ["Not read", named("unread")]].filter(([, urls]) => urls.length).map(([label, urls]) => ` ${label}: ${urls.join(", ")}.`);
-  return `Google's index: ${verdict}.${unknown.length ? ` Not known: ${unknown.join(", ")}.` : ""}${listed.join("")}`;
+  return `Google's index: ${verdict}.${unknown.length ? ` Not known: ${unknown.join(", ")}.` : ""}${listed.join("")} ${gap ? `${gap.pages} of ${gap.of} released pages were not inspected, so whether Google lists them is UNKNOWN` : "No build was tested, so which released pages were not inspected is UNKNOWN"}.`;
 };
 
 const byEngine = (list) => Object.entries(Object.groupBy(list, ({ engine }) => engine)).map(([engine, ones]) => `${engine} ${ones.map(({ prompt }) => prompt).join(", ")}`).join("; ");
