@@ -9,11 +9,11 @@
   "policyDigest": "b7688521ac73fc76a919f94c1ebfeead672c8aef8a374254d636c5e382ccf325",
   "checker": {
     "version": "1.0.0",
-    "digest": "20b2c45b4b279a62843589ea2c37e06811f4621d26080b0a347c9840cfa46f64",
+    "digest": "5d1f44203d0c8c9b59b2394ac8e4ea8f383d76bfb841bfb7997f9f2cc3466859",
     "files": {
       "assurance/article_text.py": "b0d9c74bc5c927533d68cfacd228af9e19ae8b644c605544a4f02fad9848ec49",
       "assurance/articles.py": "c9d0883b9c587f414bc79d8f5f482a2374baff5bf3a48738d18c69bb1cfbd6dc",
-      "assurance/bundles.mjs": "003801c1fdd88a22622f45316824bdd91df14752b6bda229c13ae278a303ae65",
+      "assurance/bundles.mjs": "2f3d0c679c7d3575d0e048412c51f2ef10f131b8d5becfbbbe405072c49a916d",
       "assurance/kernel/article-records/ArticleChecker.py": "5e9c6ffba0433285a138079ea4fce2e5ae8d429aea6784abc6a0086bee53a7c4",
       "assurance/kernel/article-records/ArticlePlaces.py": "201350f0864795da82dbfa554e5a27c16c468cebe5db6695c6970ba6d1a40cd2",
       "assurance/kernel/article-records/ArticlePolicy.py": "efc003c43eb465c7d719d97b680d9a296112598e5286c436ffb6fed222c0a670",
@@ -26,7 +26,7 @@
       "assurance/kinds.mjs": "7fa82a9fa9f8918b96a68eeffbd1500f5582c52d1d7f8df7d9f553d47ff077be",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
-      "assurance/yeses.mjs": "4676c30968c7119713b3d359eead048b1d97b329c1ef9e683b596b5789146ded",
+      "assurance/yeses.mjs": "36d6f3749c2c1317e22fd5df3b446d3eb15a99bafbb2cf477feaa39a81e612f9",
       "certify.mjs": "d44bbb03faf939c1fd998a8af5a3fcdbc6454421e9bb25c8a664b507aa47f828"
     }
   },

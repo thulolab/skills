@@ -9,9 +9,9 @@
   "policyDigest": "c137d7e89bf895a38c248c2805a3c5c7625af66dab05381b16e26d134c6a4e7a",
   "checker": {
     "version": "1.0.0",
-    "digest": "42f029bc9334805c5e6097de48aa0ee59b5f827a527a4734e2b9808a19134cef",
+    "digest": "2b8d14af92b15aaca3b5298f7e9a601cf6ef9e9f03e85072252b05739a5bbaeb",
     "files": {
-      "assurance/bundles.mjs": "003801c1fdd88a22622f45316824bdd91df14752b6bda229c13ae278a303ae65",
+      "assurance/bundles.mjs": "2f3d0c679c7d3575d0e048412c51f2ef10f131b8d5becfbbbe405072c49a916d",
       "assurance/kernel/release/ReleaseChecker.py": "0aa9fcfdd5e3bb5f3bf434f33c780cc94255ed257adb4a567e9eee0d9897f3d3",
       "assurance/kernel/release/ReleasePolicy.py": "75c868fb5f70116cc5c6ef9f79a7ff9e3b8917a2ed4ffe75ae2c54378a2f0f5b",
       "assurance/kernel/release/module_.py": "7789e89cff36b8a00292f09e834ca897153ce32e150523cefd0e88edec282fe2",
@@ -21,7 +21,7 @@
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "assurance/release.py": "b620a012215c70cd0521e88605f59cdde622da076729e0d1ed93d2a58719c3ee",
       "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
-      "assurance/yeses.mjs": "4676c30968c7119713b3d359eead048b1d97b329c1ef9e683b596b5789146ded",
+      "assurance/yeses.mjs": "36d6f3749c2c1317e22fd5df3b446d3eb15a99bafbb2cf477feaa39a81e612f9",
       "certify.mjs": "d44bbb03faf939c1fd998a8af5a3fcdbc6454421e9bb25c8a664b507aa47f828"
     }
   },

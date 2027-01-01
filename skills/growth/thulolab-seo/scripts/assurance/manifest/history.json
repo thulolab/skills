@@ -9,9 +9,9 @@
   "policyDigest": "8b71c4623ff6f150cb107dda7a19e61338d1f00eda6d923b40f6a49d4ff7f42c",
   "checker": {
     "version": "1.0.0",
-    "digest": "7cf4ca5ee770892e4e4cfba05f46919723825dda913bd7c732d47eef94fa2290",
+    "digest": "5eef68f34d209876594d7473918d66509d186a942aa117eef2db42b03168bd42",
     "files": {
-      "assurance/bundles.mjs": "003801c1fdd88a22622f45316824bdd91df14752b6bda229c13ae278a303ae65",
+      "assurance/bundles.mjs": "2f3d0c679c7d3575d0e048412c51f2ef10f131b8d5becfbbbe405072c49a916d",
       "assurance/history.py": "a5208671b56ac193e7f4727054801cd5a078cf1af8c47c3ae3ebd63630327944",
       "assurance/kernel/run-store/RunChecker.py": "76c4a69f2420e40038bb07a2dc0dc440832150661784a56f5e2ad44a59ee9ce0",
       "assurance/kernel/run-store/RunPolicy.py": "cb59dd50167ab814d46678ac9e3fa8b89bacdb08cf0fd7586bb6933595985c0a",
@@ -21,7 +21,7 @@
       "assurance/kinds.mjs": "7fa82a9fa9f8918b96a68eeffbd1500f5582c52d1d7f8df7d9f553d47ff077be",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
-      "assurance/yeses.mjs": "4676c30968c7119713b3d359eead048b1d97b329c1ef9e683b596b5789146ded",
+      "assurance/yeses.mjs": "36d6f3749c2c1317e22fd5df3b446d3eb15a99bafbb2cf477feaa39a81e612f9",
       "certify.mjs": "d44bbb03faf939c1fd998a8af5a3fcdbc6454421e9bb25c8a664b507aa47f828"
     }
   },

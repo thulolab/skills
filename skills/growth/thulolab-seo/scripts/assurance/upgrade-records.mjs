@@ -1,18 +1,25 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
+import { linksIn, walk } from "./bundles.mjs";
 import { KINDS } from "./kinds.mjs";
 import { PLACES, shaOf } from "./legacy.mjs";
+import { Stop } from "./upgrade-apply.mjs";
 
 const CERTIFICATE = "certificate.json";
-const SKIPPED = new Set([".git", "node_modules"]);
 const CHECKS = join(import.meta.dirname, "../check-answers.mjs");
 const kindOf = (id) => Object.entries(KINDS).find(([, kind]) => kind.id === id);
 const byDepth = (a, b) => b.split("/").length - a.split("/").length || (a < b ? -1 : 1);
 const parsed = (path) => { try { return JSON.parse(readFileSync(path, "utf8")); } catch { return null; } };
 
-export function foldersIn(root) {
-  const entries = readdirSync(root, { withFileTypes: true });
-  return [root, ...entries.filter((entry) => entry.isDirectory() && !SKIPPED.has(entry.name) && !Object.values(PLACES).some((place) => join(root, entry.name).endsWith("/" + place))).flatMap((entry) => foldersIn(join(root, entry.name)))];
+const lookAt = (root) => walk(root, (path) => Object.values(PLACES).some((place) => path.endsWith("/" + place)));
+export const foldersIn = (root) => lookAt(root).folders;
+const answersOf = (job) => (job.config?.config.answers ? resolve(job.site, job.config.config.answers.dir) : join(job.site, "aeo"));
+
+export function surveyLinks(job) {
+  const own = [answersOf(job), job.state].filter((dir) => dir && existsSync(dir)), links = [...new Set([job.site, ...own].flatMap((dir) => lookAt(dir).links))];
+  const { held, passed } = linksIn(job.site, links, own, new Set(Object.values(KINDS).map(({ output }) => output)));
+  if (held.length) throw new Stop(1, `These are links, so nobody can see which records lie behind them. Nothing was changed.\n${held.join("\n")}\nPut the folder or the file itself there, then run this again.`);
+  for (const path of passed) job.say("unknown", path, "it is a link, and nothing behind it was looked at");
 }
 
 const differing = (dir, kind, certificate) => [...(certificate.inputs ?? []), certificate.output]
@@ -88,7 +95,7 @@ function audit(job, dir, config, earlier) {
 }
 
 export function surveyAnswers(job, config) {
-  const home = config?.config.answers ? resolve(job.site, config.config.answers.dir) : join(job.site, "aeo");
+  const home = answersOf(job);
   if (!existsSync(home)) return;
   const audits = readdirSync(home, { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name.startsWith("answers-")).map(({ name }) => join(home, name)).sort();
   if (audits.length) job.copyIn(home);

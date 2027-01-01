@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 
 const names = (dir, pattern) => (existsSync(dir) ? readdirSync(dir).filter((name) => pattern.test(name)).sort() : []);
@@ -8,6 +8,17 @@ const read = (path) => {
   } catch {
     return null;
   }
+};
+
+const SKIPPED = [".git", "node_modules"];
+export const walk = (dir, passed = () => false) => {
+  const entries = readdirSync(dir, { withFileTypes: true }).filter(({ name }) => !SKIPPED.includes(name)), at = ({ name }) => join(dir, name);
+  const below = entries.filter((entry) => entry.isDirectory() && !passed(at(entry))).map((entry) => walk(at(entry), passed));
+  return { folders: [dir, ...below.flatMap(({ folders }) => folders)], links: [...entries.filter((entry) => entry.isSymbolicLink()).map(at), ...below.flatMap(({ links }) => links)] };
+};
+export const linksIn = (site, links, own, outputs) => {
+  const ours = (path) => relative(site, path).split("/").includes("seo") || own.some((dir) => path.startsWith(dir + "/"));
+  return { held: links.filter(ours), passed: links.filter((path) => !ours(path) && existsSync(path) && (statSync(path).isDirectory() || outputs.has(basename(path)))) };
 };
 
 const BOOKS = ["seo/baseline.json", "seo/content-baseline.json"];

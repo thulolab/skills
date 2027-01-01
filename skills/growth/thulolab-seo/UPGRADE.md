@@ -52,7 +52,7 @@ node "$SKILL/scripts/certify.mjs" check-all --site "$SITE"
 | Exit | Means |
 |---|---|
 | 0 | nothing waits for you. LEGACY and UNKNOWN lines can remain, so read them |
-| 1 | refused: another process is writing, a file changed in between, or the upgrade record is gone |
+| 1 | refused: another process is writing, a file changed in between, a record is a link, or the upgrade record is gone |
 | 2 | the command or a file cannot be read |
 | 3 | something is OPEN. From `doctor` and `--dry-run`, also when something is READY |
 | 4 | an unsupported format, or a damaged copy of the skill |

@@ -35,6 +35,7 @@ def each(path):
     at = policy.Moment_Again() if beside["issuedOn"] is None else policy.Moment_Issue(ordinal(beside["issuedOn"]))
     spent, certified, uses = [], [], set()
     for record in beside["records"]:
+        need("link" not in record, f"{record['from']} is a link, so nobody can see whether a record behind it spent this yes. Put the folder or the file itself there.")
         try:
             found = load_json(record["text"].encode("utf-8"))
             if "on" in record:

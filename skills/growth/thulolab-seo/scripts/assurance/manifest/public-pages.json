@@ -9,9 +9,9 @@
   "policyDigest": "bd6f61d281ee5025d26f98a2374567bd1933d7a8682281dfe358842e87256adc",
   "checker": {
     "version": "1.0.0",
-    "digest": "673806e8f34c82587b5caca9a0e7e362f8eda1571e44368843333221771612ac",
+    "digest": "7ce2fefc9a4649c6abf592c70ec8ed60277fff1cdcb8014eb015f04fb38be09d",
     "files": {
-      "assurance/bundles.mjs": "003801c1fdd88a22622f45316824bdd91df14752b6bda229c13ae278a303ae65",
+      "assurance/bundles.mjs": "2f3d0c679c7d3575d0e048412c51f2ef10f131b8d5becfbbbe405072c49a916d",
       "assurance/kernel/public-pages/PublicChecker.py": "db1377c403499ea6ab8e79e071e5a76e80d138831b1affc27ccdd61bedb8d296",
       "assurance/kernel/public-pages/PublicPolicy.py": "ad45ba9ef3a70563083f596cba864a428507ab1d1673923a757e9202ef249acc",
       "assurance/kernel/public-pages/PublicSite.py": "a1ed1f3f3839c7afae78174f8f8931814d33e732c216ef2ef925722b97b19548",
@@ -23,7 +23,7 @@
       "assurance/public_pages.py": "deb54a5f41f27306c0e886e5a99adc25708ebb778b61c682e56a12a7b18256f5",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
-      "assurance/yeses.mjs": "4676c30968c7119713b3d359eead048b1d97b329c1ef9e683b596b5789146ded",
+      "assurance/yeses.mjs": "36d6f3749c2c1317e22fd5df3b446d3eb15a99bafbb2cf477feaa39a81e612f9",
       "certify.mjs": "d44bbb03faf939c1fd998a8af5a3fcdbc6454421e9bb25c8a664b507aa47f828"
     }
   },

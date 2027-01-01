@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { certifier, certifierOn, change, inFolder } from "./seo-bundles.mjs";
 import { SITE, checker, evidence, issuer, quote, save, writeKeywords } from "./seo-keyword-bundles.mjs";
@@ -100,6 +100,30 @@ test("a yes that ran out is refused at the issue whatever --as-of says, and its 
   for (const day of ["2026-06-20", "2026-07-02"]) refused(issueOn("2026-07-03", dir, "--as-of", day), 1, /FAIL SEO-QTE-004\n[^]*may not come after 2026-07-03/);
   refused(issueOn("2026-06-10", late, "--as-of", "2026-06-02"), 1, /FAIL SEO-QTE-004\n[^]*may not come after 2026-06-02/);
   passed(checker("quote", dir)());
+}));
+
+test("a yes behind a linked folder or file stops the quote and the record, and the link is named", () => site(({ root, at, record, quoted }) => {
+  const held = quoted("quotes/one"), dir = quoted("quotes/two");
+  passed(issuer("quote", held)());
+  const june = record("keywords/june", 1);
+  renameSync(held, join(root, "away"));
+  for (const [from, to] of [["away", "quotes/one"], ["away/quote.json", "quotes/quote.json"]]) {
+    symlinkSync(join(root, from), at(to));
+    for (const [kind, folder] of [["quote", dir], ["keywords", june]]) refused(issuer(kind, folder)(), 2, new RegExp(`FAIL record\nseo/${to.replace(".", "\\.")} is a link, so nobody can see`));
+    rmSync(at(to));
+  }
+  symlinkSync(join(root, "away"), at("quotes/one"));
+  refused(issuer("quote", at("quotes/one"))(), 2, /seo\/quotes\/one is a link/);
+}));
+
+test("a seo folder that is a link itself is searched like any other", () => inFolder((root) => {
+  const at = (name) => join(root, "site/seo", name);
+  mkdirSync(join(root, "data"));
+  mkdirSync(join(root, "site"));
+  symlinkSync(join(root, "data"), join(root, "site/seo"));
+  for (const name of ["one", "two"]) save(join(at(name), "quote.json"), quote());
+  passed(issuer("quote", at("one"))());
+  refused(issuer("quote", at("two"))(), 1, /FAIL SEO-QTE-007/);
 }));
 
 test("a record that cannot be read stops the quote and is named", () => site(({ at, record, quoted }) => {

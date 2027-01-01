@@ -9,7 +9,7 @@ import { pinned, PLACES, readRecord, RECORD, shaOf } from "./legacy.mjs";
 import { apply, finish, Stop, stopped } from "./upgrade-apply.mjs";
 import { surveyKit } from "./upgrade-kit.mjs";
 import { namesOf } from "./upgrade-names.mjs";
-import { foldersIn, surveyAnswers, surveyArticles, surveyCertificates } from "./upgrade-records.mjs";
+import { foldersIn, surveyAnswers, surveyArticles, surveyCertificates, surveyLinks } from "./upgrade-records.mjs";
 import { surveyState } from "./upgrade-state.mjs";
 
 const CERTIFY = join(import.meta.dirname, "../certify.mjs");
@@ -61,6 +61,7 @@ function jobOf(site, options) {
 }
 
 function survey(job) {
+  surveyLinks(job);
   const folders = foldersIn(job.site);
   if (job.state) surveyState(job);
   if (job.state) surveyCertificates(job, [job.state, ...["reports", "spending"].map((name) => join(job.state, name)).filter(existsSync).flatMap(foldersIn)]);
