@@ -228,6 +228,8 @@ def answer_audit(found, site):
     for one in found["open"]:
         said = "was not judged" if one["why"] == "not judged" else "did not recommend us in a repeat, and no first answer shows that loss"
         yield gap(bits("The answer of {engine} to \"{prompt}\" " + said + ".", engine=name(one["engine"]), prompt=name(worded[one["prompt"]])), "Read that answer again, or ask the question again.")
+    for one in found["due"]:
+        yield gap(bits("Whether the fix {fix} worked is open until its questions are asked again on {start}.", fix=name(one["fix"]), start=day(one["day"])), "Ask them again on that day.")
     for change in found["changes"]:
         if change["refused"]:
             yield gap(bits("The answers of {engine} cannot be compared with {since}, because the {what} changed.", engine=name(change["engine"]), since=name(found["since"]), what=name(change["refused"])), "Ask the same questions in the same way next time.")

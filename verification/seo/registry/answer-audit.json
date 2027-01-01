@@ -57,7 +57,8 @@
         "planFor",
         "lostBuyers",
         "unansweredIn",
-        "openIn"
+        "openIn",
+        "waitingIn"
       ],
       "confirmed": "8a49f9d70938459795b38bcecbfc90f2cbe78027ac96ada2d62f56427712b918"
     },
@@ -149,11 +150,13 @@
     },
     {
       "id": "SEO-AEO-008",
-      "promise": "A shipped fix is asked again 14 to 28 days later, and names prompts that were asked",
+      "promise": "A shipped fix has a re-ask day 14 to 28 days later. Once the day has passed, this audit asked its prompts in that time or a later one did, and a day still ahead is named",
       "lemmas": [
         "AEO08_TheQuestionIsAskedAgainInTime",
         "AEO08_AFixIsWholeAndNamesAskedPrompts",
-        "AEO08_NoDateBeforeItShips"
+        "AEO08_NoDateBeforeItShips",
+        "AEO08_ADayThatPassedWasAsked",
+        "AEO08_ADayStillAheadIsNamed"
       ],
       "mutation": "asked-again-too-soon"
     },

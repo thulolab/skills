@@ -9,7 +9,7 @@ module AnswerRecord {
   datatype Cite = Cite(support: Support, passage: string, day: int)
   datatype Truth = Correct | Wrong | Outdated | Unread
   datatype Fact = Fact(capture: Name, span: string, at: int, cites: seq<Cite>, truth: Truth, sourced: bool, day: int, corrected: bool)
-  datatype Fix = Fix(id: Name, prompts: seq<Name>, whole: bool, ship: int, recheck: int)
+  datatype Fix = Fix(id: Name, prompts: seq<Name>, whole: bool, ship: int, recheck: int, later: seq<Capture>)
   datatype Scope = Everywhere | Only(engine: Name)
   datatype Excuse = Excuse(prompt: Name, scope: Scope, reason: string)
   datatype Send = Send(known: bool, cost: int, answered: bool)

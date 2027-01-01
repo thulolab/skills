@@ -56,4 +56,5 @@ export const refused = (answer, code, pattern) => {
   assert.equal(answer.status, code, answer.stdout + answer.stderr);
   assert.match(answer.stderr, pattern);
 };
+export const today = new Date().toLocaleDateString("sv-SE");
 export const first = (h) => JSON.parse(readFileSync(h.at("audit.json"), "utf8")).captures[0];

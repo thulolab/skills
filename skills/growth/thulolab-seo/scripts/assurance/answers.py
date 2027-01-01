@@ -15,7 +15,7 @@ import AnswerRecord as records
 import AnswerReport as reports
 import AnswerTypes as types
 
-PROPERTY = {"Planned": 1, "Panel": 2, "Bound": 2, "CountsKept": 3, "HeadKept": 3, "RowsKept": 4, "LabelsSound": 5, "Reviewed": 5, "Facts": 6, "LossesKept": 7, "LossesPlan": 7, "Fixes": 8, "Before": 9, "ShiftsKept": 9, "Paid": 10, "Asked": 13, "SilencesKept": 13, "Settling": 14, "DoubtsKept": 14, "ClaimsKept": 6}
+PROPERTY = {"Planned": 1, "Panel": 2, "Bound": 2, "CountsKept": 3, "HeadKept": 3, "RowsKept": 4, "LabelsSound": 5, "Reviewed": 5, "Facts": 6, "LossesKept": 7, "LossesPlan": 7, "Fixes": 8, "Before": 9, "ShiftsKept": 9, "Paid": 10, "Asked": 13, "SilencesKept": 13, "Settling": 14, "DoubtsKept": 14, "ClaimsKept": 6, "Reasked": 8, "DueKept": 8}
 WHY = {
     "Planned": "An answer that was planned has neither a capture nor a reason, or has both.",
     "Panel": "The panel is not the one the terms describe: an id or a question stands twice, a buyer prompt is missing, or the size is outside the limits.",
@@ -36,6 +36,8 @@ WHY = {
     "SilencesKept": "The prompts without a first answer are not the ones the report names as unanswered.",
     "Settling": "Two readers disagree whether a buyer prompt recommends the site and nobody settled it in resolutions, or the terms name no buyer prompt.",
     "DoubtsKept": "The report does not name every buyer prompt that is open: a first answer nobody could judge, or a loss seen only in a repeat.",
+    "Reasked": "The re-ask day of a fix has passed and no audit asked its prompts again. Run make scorecard-refresh AUDIT=<date>, then name that folder in asked of the fix.",
+    "DueKept": "The report does not name every fix that still has to be asked again, with its day.",
     "Paid": "A paid answer has no settled ask in asks.json, or an ask that was answered has no capture. Settle it with scorecard.mjs budget.",
 }
 SETTINGS = ("surface", "locale", "signedIn", "context", "method")
@@ -46,7 +48,7 @@ SUPPORT = {"supported": records.Support_Backed, "contradicted": records.Support_
 TRUTH = {"correct": records.Truth_Correct, "wrong": records.Truth_Wrong, "outdated": records.Truth_Outdated, "unchecked": records.Truth_Unread}
 WHEN = {"not judged": False, "lost in a repeat": True}
 BY_HAND = ("paste", "capture")
-REPORT = ("version", "audit", "since", "terms", "wrapper", "first", "last", "prompts", "engines", "rows", "totals", "lost", "spent", "changes", "unanswered", "open", "claims")
+REPORT = ("version", "audit", "since", "terms", "wrapper", "first", "last", "prompts", "engines", "rows", "totals", "lost", "spent", "changes", "unanswered", "open", "claims", "due")
 OBSTACLE = {None: reports.Obstacle_None, "prompts": reports.Obstacle_Prompts, "engine": reports.Obstacle_NewEngine, "settings": reports.Obstacle_Settings, "model": reports.Obstacle_Model}
 
 
@@ -116,10 +118,10 @@ class Reader:
         need(isinstance(settings, dict) and all(key in settings for key in SETTINGS), f"{engine} needs its settings: {', '.join(SETTINGS)}")
         return types.Cohort_Cohort(self.name(engine), sealed(json.dumps({key: settings[key] for key in SETTINGS}, sort_keys=True)), listed([self.name(model) for model in models]))
 
-    def capture(self, one, settings, owned):
+    def capture(self, one, settings, owned, home=None):
         slot, file = self.slot(one), one.get("file")
         need(isinstance(file, str) and re.fullmatch(r"[a-z0-9-]+/[\w-]+\.md", file), f"{file!r} is not an answer file")
-        text, number = flat((self.bundle / file).read_text("utf-8")), filled(one.get("id"), "a capture id")
+        text, number = flat(((home or self.bundle) / file).read_text("utf-8")), filled(one.get("id"), "a capture id")
         trace, links = one.get("trace"), one.get("links")
         need(isinstance(trace, dict) and type(trace.get("complete")) is bool and isinstance(trace.get("urls"), list), f"{file} needs trace with complete and urls")
         need(links is None or isinstance(links, list), f"{file}: links must be a list or null")
@@ -158,10 +160,19 @@ class Reader:
             is_link(truth.get("evidenceUrl")), some_day(truth.get("date"), "truth"), bool(one.get("correction") and one.get("owner")),
         )
 
-    def fix(self, one):
+    def later(self, one, owned):
+        folder = one.get("asked")
+        if folder is None:
+            return []
+        need(isinstance(folder, str) and re.fullmatch(r"answers-[\w-]+", folder), "asked must name an answers folder")
+        home = self.bundle.parent / folder
+        audit = read_any(home / "audit.json")
+        return [self.capture(found, audit["engines"][found["engine"]], owned, home) for found in items(audit.get("captures"), "captures") if found.get("prompt") in one["prompts"]]
+
+    def fix(self, one, owned):
         sound = all(isinstance(one.get(key), str) and one[key].strip() for key in ("id", "action", "evidence", "owner")) and one.get("type") in ("OWN", "CLAIM", "CORRECT", "EARN")
         need(isinstance(one.get("prompts"), list) and not one.get("engine"), "a fix needs prompts, and covers every engine")
-        return records.Fix_Fix(self.name(("fix", one.get("id"))), listed([self.name(prompt) for prompt in one["prompts"]]), sound, some_day(one.get("ship"), "ship"), some_day(one.get("recheck"), "recheck"))
+        return records.Fix_Fix(self.name(("fix", one.get("id"))), listed([self.name(prompt) for prompt in one["prompts"]]), sound, some_day(one.get("ship"), "ship"), some_day(one.get("recheck"), "recheck"), listed(self.later(one, owned)))
 
     def asks(self):
         ledger = self.optional("asks.json", {"version": 2, "calls": {}})
@@ -186,6 +197,7 @@ class Reader:
             ordinal(found["first"]), ordinal(found["last"]), listed(rows), listed(tallies), listed(losses), whole(found["spent"], "spent"), listed([self.shift(one) for one in items(found["changes"], "changes")]),
             listed([reports.Silence_Silence(self.name(one.get("engine")), self.name(one.get("prompt"))) for one in items(found["unanswered"], "unanswered")]),
             listed([reports.Doubt_Doubt(self.name(one.get("engine")), self.name(one.get("prompt")), self.name(one.get("capture")), chosen(WHEN, one.get("why"), "why")) for one in items(found["open"], "open")]), whole(found["claims"], "claims"),
+            listed([reports.Due_Due(self.name(("fix", one.get("fix"))), ordinal(one.get("day"))) for one in items(found["due"], "due")]),
         )
 
     def shift(self, one):
@@ -221,7 +233,7 @@ class Reader:
         request = records.Audit_Audit(
             self.today, self.prompts(rows), sealed(filled(audit.get("wrapper"), "the wrapper")), cohorts, terms, made,
             listed([types.Gap_Gap(self.slot(one), sealed(flat(one.get("reason") or ""))) for one in items(audit.get("missing", []), "missing")]), self.review(captures),
-            listed([self.fact(one, texts) for one in items(read_any(self.bundle / "facts.json").get("assertions"), "assertions")]), listed([self.fix(one) for one in items(fixes.get("fixes", []), "fixes")]),
+            listed([self.fact(one, texts) for one in items(read_any(self.bundle / "facts.json").get("assertions"), "assertions")]), listed([self.fix(one, found["terms"]["owned"]) for one in items(fixes.get("fixes", []), "fixes")]),
             listed([records.Excuse_Excuse(self.name(one.get("prompt")), records.Scope_Everywhere() if one.get("engine") is None else records.Scope_Only(self.name(filled(one["engine"], "the assistant a reason is for"))), sealed(flat(one.get("reason") or ""))) for one in items(fixes.get("reasons", []), "reasons")]), self.asks(), since,
         )
         return request, self.report(found)

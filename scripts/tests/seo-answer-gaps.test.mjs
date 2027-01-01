@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { edit } from "./answer-fixture.mjs";
-import { NOW, again, audit, buyer, certify, ok, refused, silence } from "./seo-answer-audits.mjs";
+import { NOW, again, audit, buyer, certify, ok, refused, silence, today } from "./seo-answer-audits.mjs";
+import { addDays } from "./seo-bundles.mjs";
 
 const settle = (h, more) => edit(h.at("review.json"), (r) => { r.checks[2].recommended = "yes"; r.resolutions = more ? [{ capture: r.checks[2].capture, measure: "recommended", reason: "read again", ...more }] : []; });
 
@@ -42,6 +43,60 @@ test("an audit without facts.json is refused, and the number of checked claims i
   rmSync(h.at("facts.json"));
   assert.notEqual(h.check().status, 0);
   assert.notEqual(h.issue().status, 0);
+});
+
+const shipped = (h, ship, recheck, more = {}) => edit(h.at("fixes.json"), (f) => { Object.assign(f.fixes[0], { ship, recheck, ...more }); });
+const LATER = "answers-2026-12-28";
+const later = (h, change = () => {}, day = "2026-12-28") => {
+  const to = join(h.dir, LATER), ids = JSON.parse(readFileSync(h.at("audit.json"), "utf8")).captures.map(({ id }) => id);
+  cpSync(join(h.dir, NOW), to, { recursive: true });
+  for (const entry of readdirSync(to, { recursive: true, withFileTypes: true }).filter((one) => one.isFile())) {
+    const path = join(entry.parentPath, entry.name);
+    writeFileSync(path, ids.reduce((text, id) => text.replaceAll(id, `new-${id}`), readFileSync(path, "utf8")).replaceAll("2026-12-20", day));
+  }
+  change(to);
+};
+
+test("a re-ask day that passed is refused until an audit asked the same prompts again", () => {
+  const overdue = audit((h) => shipped(h, "2026-12-12", "2026-12-26")), told = overdue.produce();
+  refused(told, 1, /f1: its re-ask day 2026-12-26 has passed and no audit asked p07, p08, p09, p10 again\. Run make scorecard-refresh AUDIT=<date>/);
+  assert.doesNotMatch(told.stdout, /CERTIFIED/);
+  const faults = {
+    "no later audit": () => {},
+    "a later audit without one prompt": (h) => later(h, (to) => edit(join(to, "audit.json"), (a) => { a.captures = a.captures.filter(({ prompt }) => prompt !== "p10"); })),
+    "a later audit 13 days after the fix": (h) => later(h, () => {}, "2026-12-25"),
+    "a later audit in a chat with history": (h) => later(h, (to) => edit(join(to, "audit.json"), (a) => { for (const one of a.captures) one.context = "follow-up"; })),
+  };
+  for (const [name, setup] of Object.entries(faults)) {
+    const h = audit(), asked = name === "no later audit" ? {} : { asked: LATER };
+    ok(h.produce());
+    setup(h);
+    shipped(h, "2026-12-12", "2026-12-26", asked);
+    assert.match(h.issue().stderr, /FAIL SEO-AEO-008[\s\S]*scorecard-refresh/, name);
+    assert.equal(h.produce().status, 1, name);
+  }
+  const copied = audit((h) => cpSync(join(h.dir, NOW), join(h.dir, LATER), { recursive: true }));
+  ok(copied.produce());
+  edit(join(copied.dir, LATER, "audit.json"), (a) => { for (const one of a.captures) one.capturedAt = "2026-12-28T10:00:00Z"; });
+  shipped(copied, "2026-12-12", "2026-12-26", { asked: LATER });
+  refused(copied.issue(), 1, /FAIL SEO-AEO-008/);
+});
+
+test("an audit in the window, a later one and a day still ahead are accepted, and the day is named", () => {
+  const inside = audit((h) => shipped(h, "2026-12-01", "2026-12-20")), asked = audit((h) => { later(h); shipped(h, "2026-12-12", "2026-12-26", { asked: LATER }); });
+  for (const h of [inside, asked]) {
+    ok(h.produce());
+    assert.deepEqual(JSON.parse(readFileSync(h.at("answer-audit.json"), "utf8")).due, []);
+  }
+  const text = join(asked.dir, LATER, "chatgpt/p07.md");
+  writeFileSync(text, `${readFileSync(text, "utf8")} `);
+  refused(asked.check(), 3, /inputs/);
+  const day = addDays(today, 14), ahead = audit((h) => shipped(h, today, day));
+  ok(ahead.produce());
+  assert.match(certify("explain", "--bundle", join(ahead.dir, NOW)).stdout, new RegExp(`Ask again: f1 on ${day}`));
+  edit(ahead.at("answer-audit.json"), (r) => { r.due = []; });
+  refused(ahead.check(), 1, /FAIL SEO-AEO-008/);
+  refused(audit((h) => shipped(h, "2026-12-12", "2026-12-26", { asked: "../elsewhere" })).produce(), 1, /asked must name an answers folder/);
 });
 
 test("the check names a dispute nobody settled and a config without buyer prompts", () => {

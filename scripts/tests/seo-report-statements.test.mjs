@@ -90,7 +90,7 @@ test("every decision about a page or a search has its sentence, and an open one 
 test("a comparison of two audits shows both counts, and a refused one is unknown", () => {
   const totals = ["retrieved", "cited", "named", "recommended"].flatMap((measure) => ["unbranded", "branded"].map((panel) => ({ engine: "chatgpt", panel, measure, yes: 3, no: 5, unknown: 2 })));
   const moves = [{ measure: "cited", joint: 8, before: 2, after: 3 }, { measure: "named", joint: 0, before: 0, after: 0 }];
-  const [told] = say(["answer-audit", { since: "answers-2026-11-20", first: "2026-12-20", last: "2026-12-21", prompts: [], totals, lost: [], terms: { buyers: ["p01"] }, unanswered: [], open: [], changes: [{ engine: "chatgpt", refused: null, moves }, { engine: "claude", refused: "model", moves: [] }] }]);
+  const [told] = say(["answer-audit", { since: "answers-2026-11-20", first: "2026-12-20", last: "2026-12-21", prompts: [], totals, lost: [], terms: { buyers: ["p01"] }, unanswered: [], open: [], due: [], changes: [{ engine: "chatgpt", refused: null, moves }, { engine: "claude", refused: "model", moves: [] }] }]);
   has(told, /^chatgpt linked to us in 3 of 8 answers that can be compared, and in 2 of them in answers-2026-11-20\.$/);
   has(told, /^The answers of claude cannot be compared with answers-2026-11-20, because the model changed\.$/);
   assert.deepEqual(told.facts.map((fact) => fact.class), ["EVIDENCED", "EVIDENCED", "JUDGED", "JUDGED", "EVIDENCED"]);
@@ -99,9 +99,10 @@ test("a comparison of two audits shows both counts, and a refused one is unknown
 
 test("a question without an answer is an open question by name", () => {
   const prompts = [{ id: "p01", prompt: "which app helps me focus" }, { id: "p12", prompt: "what is a focus app" }];
-  const [told] = say(["answer-audit", { since: null, first: "2026-12-20", last: "2026-12-21", prompts, totals: [], lost: [], changes: [], terms: { buyers: ["p01"] }, unanswered: [{ engine: "chatgpt", prompt: "p01" }, { engine: "chatgpt", prompt: "p12" }], open: [{ engine: "claude", prompt: "p01", capture: "c9", why: "lost in a repeat" }] }]);
-  assert.deepEqual([told.facts.length, told.unknown.length], [0, 3]);
+  const [told] = say(["answer-audit", { since: null, first: "2026-12-20", last: "2026-12-21", prompts, totals: [], lost: [], changes: [], terms: { buyers: ["p01"] }, unanswered: [{ engine: "chatgpt", prompt: "p01" }, { engine: "chatgpt", prompt: "p12" }], open: [{ engine: "claude", prompt: "p01", capture: "c9", why: "lost in a repeat" }], due: [{ fix: "f1", day: "2027-01-08" }] }]);
+  assert.deepEqual([told.facts.length, told.unknown.length], [0, 4]);
   has(told, /^chatgpt gave no first answer to the buyer question "which app helps me focus", so whether it recommends us there is unknown\.$/);
+  has(told, /^Whether the fix f1 worked is open until its questions are asked again on 2027-01-08\.$/);
   has(told, /^The answer of claude to "which app helps me focus" did not recommend us in a repeat, and no first answer shows that loss\.$/);
   has(told, /^chatgpt gave no first answer to these other questions: p12\.$/);
 });
@@ -109,7 +110,7 @@ test("a question without an answer is an open question by name", () => {
 test("answers nobody could read are an open question, never a count of zero", () => {
   const total = { engine: "chatgpt", panel: "unbranded", measure: "cited", yes: 0, no: 0, unknown: 2 };
   const [audit, page] = say(
-    ["answer-audit", { since: null, first: "2026-12-20", last: "2026-12-21", prompts: [], totals: [total], lost: [], terms: { buyers: [] }, unanswered: [], open: [], changes: [] }],
+    ["answer-audit", { since: null, first: "2026-12-20", last: "2026-12-21", prompts: [], totals: [total], lost: [], terms: { buyers: [] }, unanswered: [], open: [], due: [], changes: [] }],
     ["lifecycle", { url: "https://site.example/basil/", reached: null, rungs: [{ rung: "deployed", state: "open", due: null }], citations: { cited: 0, answers: 2, unread: 2 }, outOfScope: [] }],
   );
   assert.deepEqual([audit, page].map(({ facts, unknown }) => [facts.length, unknown.length]), [[0, 1], [1, 1]]);

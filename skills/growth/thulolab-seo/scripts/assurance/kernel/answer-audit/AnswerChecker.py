@@ -46,6 +46,9 @@ class default__:
         if not(AnswerDues.default__.FixesDated(q)):
             v = Verdict_Rejected(AnswerPolicy.Rule_Fixes())
             return v
+        if not(AnswerDues.default__.NothingOverdue(q)):
+            v = Verdict_Rejected(AnswerPolicy.Rule_Reasked())
+            return v
         d_0_w_: AnswerReport.Report
         d_0_w_ = AnswerOpen.default__.Written(q)
         if ((r).rows) != ((d_0_w_).rows):
@@ -62,6 +65,9 @@ class default__:
             return v
         if ((r).silences) != ((d_0_w_).silences):
             v = Verdict_Rejected(AnswerPolicy.Rule_SilencesKept())
+            return v
+        if ((r).due) != ((d_0_w_).due):
+            v = Verdict_Rejected(AnswerPolicy.Rule_DueKept())
             return v
         if ((r).claims) != ((d_0_w_).claims):
             v = Verdict_Rejected(AnswerPolicy.Rule_ClaimsKept())

@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { cpSync, existsSync, readFileSync, readdirSync, renameSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { edit } from "./answer-fixture.mjs";
-import { NOW, THEN, again, audit, buyer, certify, first, fix, ok, refused, run } from "./seo-answer-audits.mjs";
+import { NOW, THEN, again, audit, buyer, certify, first, fix, ok, refused, run, today } from "./seo-answer-audits.mjs";
+import { addDays } from "./seo-bundles.mjs";
 
 test("a reviewed audit is certified, explained and checked again", () => {
   const h = audit();
@@ -44,8 +45,8 @@ const broken = {
   "a citation without its passage": ["SEO-AEO-006", (h) => writeFileSync(h.at("facts.json"), JSON.stringify({ assertions: [{ capture: first(h).id, span: "several focus apps", citations: [{ url: "https://example.com/", support: "supported", date: "2026-12-21" }], truth: { status: "unchecked" } }] }))],
   "a lost buyer prompt without a fix": ["SEO-AEO-007", (h) => edit(h.at("fixes.json"), (f) => { f.fixes[0].prompts = ["p07", "p08", "p09"]; })],
   "a lost buyer prompt left out of the report": ["SEO-AEO-007", (h) => edit(h.at("answer-audit.json"), (r) => { r.lost.pop(); })],
-  "a recheck after 13 days": ["SEO-AEO-008", (h) => edit(h.at("fixes.json"), (f) => { Object.assign(f.fixes[0], { ship: "2026-12-22", recheck: "2027-01-04" }); })],
-  "a recheck after 29 days": ["SEO-AEO-008", (h) => edit(h.at("fixes.json"), (f) => { Object.assign(f.fixes[0], { ship: "2026-12-22", recheck: "2027-01-20" }); })],
+  "a recheck after 13 days": ["SEO-AEO-008", (h) => edit(h.at("fixes.json"), (f) => { Object.assign(f.fixes[0], { ship: today, recheck: addDays(today, 13) }); })],
+  "a recheck after 29 days": ["SEO-AEO-008", (h) => edit(h.at("fixes.json"), (f) => { Object.assign(f.fixes[0], { ship: today, recheck: addDays(today, 29) }); })],
   "a recheck date before the fix ships": ["SEO-AEO-008", (h) => edit(h.at("fixes.json"), (f) => { f.fixes[0].recheck = "2027-01-04"; })],
   "a fix without an owner": ["SEO-AEO-008", (h) => edit(h.at("fixes.json"), (f) => { delete f.fixes[0].owner; })],
   "a fix for a prompt nobody asked": ["SEO-AEO-008", (h) => edit(h.at("fixes.json"), (f) => { f.fixes[0].prompts.push("p99"); })],
@@ -64,7 +65,7 @@ for (const [name, [property, harm]] of Object.entries(broken)) {
 }
 
 test("the edges of the recheck window and a reason in place of a fix are accepted", () => {
-  for (const recheck of ["2027-01-05", "2027-01-19"]) ok(audit((h) => edit(h.at("fixes.json"), (f) => { Object.assign(f.fixes[0], { ship: "2026-12-22", recheck }); })).produce());
+  for (const days of [14, 28]) ok(audit((h) => edit(h.at("fixes.json"), (f) => { Object.assign(f.fixes[0], { ship: today, recheck: addDays(today, days) }); })).produce());
   ok(audit((h) => writeFileSync(h.at("fixes.json"), JSON.stringify({ version: 1, fixes: [], reasons: ["p07", "p08", "p09", "p10"].map((prompt) => ({ prompt, reason: "another kind of app" })) }))).produce());
 });
 

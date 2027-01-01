@@ -342,13 +342,13 @@ module AnswerProperties {
   }
 
   lemma AEO12_AnHonestReportIsAccepted(q: Audit)
-    requires PanelSound(q) && PlanMet(q) && CapturesBound(q) && PaidAccounted(q) && ReviewWhole(q) && BuyersHeard(q) && BuyersSettled(q) && FactsStand(q) && FixesDated(q)
+    requires PanelSound(q) && PlanMet(q) && CapturesBound(q) && PaidAccounted(q) && ReviewWhole(q) && BuyersHeard(q) && BuyersSettled(q) && FactsStand(q) && FixesDated(q) && NothingOverdue(q)
     requires Holds(LabelsSound, q, Written(q)) && LossesPlanned(q, Written(q).losses) && EarlierApart(q, Written(q).rows)
     ensures Acceptable(q, Written(q))
   {
     forall rule: Rule ensures Holds(rule, q, Written(q)) {
       match rule
-      case Panel => case Planned => case Bound => case Paid => case Reviewed => case Facts => case Fixes => case RowsKept => case LabelsSound => case CountsKept => case LossesKept => case LossesPlan => case Before => case ShiftsKept => case HeadKept => case Asked => case SilencesKept => case Settling => case DoubtsKept => case ClaimsKept =>
+      case Panel => case Planned => case Bound => case Paid => case Reviewed => case Facts => case Fixes => case RowsKept => case LabelsSound => case CountsKept => case LossesKept => case LossesPlan => case Before => case ShiftsKept => case HeadKept => case Asked => case SilencesKept => case Settling => case DoubtsKept => case ClaimsKept => case Reasked => case DueKept =>
     }
   }
 }

@@ -114,6 +114,60 @@ class default__:
             return not (((0) <= (d_1_i_)) and ((d_1_i_) < (len((q).fixes)))) or (iife0_(((q).fixes)[d_1_i_]))
         return (AnswerRules.default__.Distinct(_dafny.SeqWithoutIsStrInference([(((q).fixes)[d_0_i_]).id_ for d_0_i_ in range(len((q).fixes))]))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((q).fixes)), True, lambda0_))
     @staticmethod
+    def AskedHere(q, f, prompt):
+        def lambda0_(exists_var_0_):
+            d_0_k_: int = exists_var_0_
+            return (((((0) <= (d_0_k_)) and ((d_0_k_) < (len((q).captures)))) and ((((((q).captures)[d_0_k_]).slot).prompt) == (prompt))) and ((((q).captures)[d_0_k_]).clean)) and (((((f).ship) + (14)) <= ((((q).captures)[d_0_k_]).day)) and (((((q).captures)[d_0_k_]).day) <= (((f).ship) + (28))))
+        return _dafny.quantifier(_dafny.IntegerRange(0, len((q).captures)), False, lambda0_)
+    @staticmethod
+    def Fresh(q, c):
+        def lambda0_(forall_var_0_):
+            d_0_k_: int = forall_var_0_
+            return not (((0) <= (d_0_k_)) and ((d_0_k_) < (len((q).captures)))) or (((((q).captures)[d_0_k_]).id_) != ((c).id_))
+        return _dafny.quantifier(_dafny.IntegerRange(0, len((q).captures)), True, lambda0_)
+    @staticmethod
+    def SaysIt(q, c, prompt):
+        def lambda0_(exists_var_0_):
+            d_0_p_: int = exists_var_0_
+            return ((((0) <= (d_0_p_)) and ((d_0_p_) < (len((q).prompts)))) and (((((q).prompts)[d_0_p_]).id_) == (prompt))) and (AnswerRules.default__.Stands((((q).prompts)[d_0_p_]).words, (c).at, (c).text))
+        return (((((((c).slot).prompt) == (prompt)) and ((c).clean)) and ((len((c).text)) >= (AnswerRules.default__.Whole))) and (AnswerRules.default__.Stands((c).stamp, (c).stampAt, (c).text))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((q).prompts)), False, lambda0_))
+    @staticmethod
+    def AskedLater(q, f, prompt):
+        def lambda0_(exists_var_0_):
+            d_0_k_: int = exists_var_0_
+            return (((((0) <= (d_0_k_)) and ((d_0_k_) < (len((f).later)))) and (default__.Fresh(q, ((f).later)[d_0_k_]))) and (default__.SaysIt(q, ((f).later)[d_0_k_], prompt))) and (((((f).ship) + (14)) <= ((((f).later)[d_0_k_]).day)) and (((((f).later)[d_0_k_]).day) <= (((q).today) + (1))))
+        return _dafny.quantifier(_dafny.IntegerRange(0, len((f).later)), False, lambda0_)
+    @staticmethod
+    def AskedAgain(q, f):
+        def lambda0_(forall_var_0_):
+            d_0_k_: int = forall_var_0_
+            return not (((0) <= (d_0_k_)) and ((d_0_k_) < (len((f).prompts)))) or ((default__.AskedHere(q, f, ((f).prompts)[d_0_k_])) or (default__.AskedLater(q, f, ((f).prompts)[d_0_k_])))
+        return _dafny.quantifier(_dafny.IntegerRange(0, len((f).prompts)), True, lambda0_)
+    @staticmethod
+    def Overdue(q, f):
+        return ((((f).ship) != (0)) and (((f).recheck) < ((q).today))) and (not(default__.AskedAgain(q, f)))
+    @staticmethod
+    def NothingOverdue(q):
+        def lambda0_(forall_var_0_):
+            d_0_i_: int = forall_var_0_
+            return not (((0) <= (d_0_i_)) and ((d_0_i_) < (len((q).fixes)))) or (not(default__.Overdue(q, ((q).fixes)[d_0_i_])))
+        return _dafny.quantifier(_dafny.IntegerRange(0, len((q).fixes)), True, lambda0_)
+    @staticmethod
+    def Waiting(q, fixes):
+        d_0___accumulator_ = _dafny.SeqWithoutIsStrInference([])
+        while True:
+            with _dafny.label():
+                if (fixes) == (_dafny.SeqWithoutIsStrInference([])):
+                    return (d_0___accumulator_) + (_dafny.SeqWithoutIsStrInference([]))
+                elif True:
+                    d_0___accumulator_ = (d_0___accumulator_) + ((_dafny.SeqWithoutIsStrInference([AnswerReport.Due_Due(((fixes)[0]).id_, ((fixes)[0]).recheck)]) if ((((fixes)[0]).ship) != (0)) and (not(default__.AskedAgain(q, (fixes)[0]))) else _dafny.SeqWithoutIsStrInference([])))
+                    in0_ = q
+                    in1_ = _dafny.SeqWithoutIsStrInference((fixes)[1::])
+                    q = in0_
+                    fixes = in1_
+                    raise _dafny.TailCall()
+                break
+    @staticmethod
     def LossesPlanned(q, losses):
         def lambda0_(forall_var_0_):
             d_0_i_: int = forall_var_0_

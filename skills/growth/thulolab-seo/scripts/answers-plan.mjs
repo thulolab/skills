@@ -37,8 +37,9 @@ const inTime = ({ ship, recheck }) => {
   return days >= 14 && days <= 28;
 };
 
-export const planFaults = (folder, prompts) => {
+export const planFaults = (folder, prompts, audit, today) => {
   const { fixes, reasons, problems } = fixesOf(folder, prompts), ids = fixes.map(({ id }) => id);
+  const dated = fixes.filter((one) => inTime(one) && Array.isArray(one.prompts));
   return [
     ...problems,
     ...fixes.flatMap((one, i) => [
@@ -47,6 +48,7 @@ export const planFaults = (folder, prompts) => {
       ...(ids.indexOf(one.id) < i ? [`fixes.json ${one.id}: this id stands twice`] : []),
       ...(inTime(one) ? [] : [`fixes.json ${one.id}: recheck must be 14 to 28 days after ship, and null while ship is null`]),
     ]),
+    ...waitingIn(folder, dated, audit).filter(({ day }) => day < today).map(({ fix, day, prompts: left }) => `fixes.json ${fix}: its re-ask day ${day} has passed and no audit asked ${left.join(", ")} again. Run make scorecard-refresh AUDIT=<date>, then set "asked": "answers-<date>" in this fix`),
     ...reasons.filter(({ engine }) => engine !== undefined && engine !== null && !said(engine)).map(({ prompt }) => `fixes.json: the reason for ${prompt} names no assistant. Leave engine out to cover them all`),
   ];
 };
@@ -74,3 +76,18 @@ export const openIn = (rows, captures, labels, buyers) => {
     return why ? [{ engine, prompt, capture: id, why }] : [];
   });
 };
+
+const dayOf = (value) => String(value).slice(0, 10);
+const freshIn = (audit) => (audit?.captures ?? []).filter(({ engine, context }) => (context || audit.engines[engine]?.context) === "fresh");
+const laterOf = (folder, { id, asked }) => {
+  if (asked === undefined || asked === null) return null;
+  if (!/^answers-[\w-]+$/.test(asked)) throw new InvalidData(`fixes.json ${id}: asked must name an answers folder, such as answers-2027-01-05`);
+  return readJson(join(folder, "..", asked, "audit.json"), `${asked}/audit.json`);
+};
+
+export const waitingIn = (folder, fixes, audit) => fixes.filter(({ ship }) => ship).flatMap((fix) => {
+  const after = ({ capturedAt }) => (Date.parse(dayOf(capturedAt)) - Date.parse(dayOf(fix.ship))) / DAY;
+  const own = freshIn(audit).filter((one) => after(one) >= 14 && after(one) <= 28), later = freshIn(laterOf(folder, fix)).filter((one) => after(one) >= 14);
+  const left = fix.prompts.filter((prompt) => ![...own, ...later].some((one) => one.prompt === prompt));
+  return left.length ? [{ fix: fix.id, day: dayOf(fix.recheck), prompts: left }] : [];
+});

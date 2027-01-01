@@ -140,17 +140,17 @@ class Fact_Fact(Fact, NamedTuple('Fact', [('capture', Any), ('span', Any), ('at'
 class Fix:
     @classmethod
     def default(cls, ):
-        return lambda: Fix_Fix(int(0), _dafny.Seq({}), False, int(0), int(0))
+        return lambda: Fix_Fix(int(0), _dafny.Seq({}), False, int(0), int(0), _dafny.Seq({}))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Fix(self) -> bool:
         return isinstance(self, Fix_Fix)
-class Fix_Fix(Fix, NamedTuple('Fix', [('id_', Any), ('prompts', Any), ('whole', Any), ('ship', Any), ('recheck', Any)])):
+class Fix_Fix(Fix, NamedTuple('Fix', [('id_', Any), ('prompts', Any), ('whole', Any), ('ship', Any), ('recheck', Any), ('later', Any)])):
     def __dafnystr__(self) -> str:
-        return f'AnswerRecord.Fix.Fix({_dafny.string_of(self.id_)}, {_dafny.string_of(self.prompts)}, {_dafny.string_of(self.whole)}, {_dafny.string_of(self.ship)}, {_dafny.string_of(self.recheck)})'
+        return f'AnswerRecord.Fix.Fix({_dafny.string_of(self.id_)}, {_dafny.string_of(self.prompts)}, {_dafny.string_of(self.whole)}, {_dafny.string_of(self.ship)}, {_dafny.string_of(self.recheck)}, {_dafny.string_of(self.later)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Fix_Fix) and self.id_ == __o.id_ and self.prompts == __o.prompts and self.whole == __o.whole and self.ship == __o.ship and self.recheck == __o.recheck
+        return isinstance(__o, Fix_Fix) and self.id_ == __o.id_ and self.prompts == __o.prompts and self.whole == __o.whole and self.ship == __o.ship and self.recheck == __o.recheck and self.later == __o.later
     def __hash__(self) -> int:
         return super().__hash__()
 class Scope:

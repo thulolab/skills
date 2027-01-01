@@ -68,8 +68,10 @@ export const reportFiles = (bundle, kinds) => {
 
 export const answerFiles = (bundle) => {
   const captures = read(join(bundle, "audit.json"))?.captures, since = read(join(bundle, "answer-audit.json"))?.since;
-  const files = Array.isArray(captures) ? captures.map((one) => one?.file).filter((file) => /^[a-z0-9-]+\/[\w-]+\.md$/.test(file)) : [];
-  const inputs = ["prompts.md", "audit.json", "review.json", "facts.json", ...names(bundle, /^(?:fixes|asks)\.json$/), ...new Set(files)];
+  const filesOf = (list) => (Array.isArray(list) ? list.map((one) => one?.file).filter((file) => /^[a-z0-9-]+\/[\w-]+\.md$/.test(file)) : []);
+  const fixes = read(join(bundle, "fixes.json"))?.fixes, asked = [...new Set((Array.isArray(fixes) ? fixes : []).map((one) => one?.asked).filter((name) => /^answers-[\w-]+$/.test(name)))];
+  const later = asked.flatMap((name) => [`../${name}/audit.json`, ...filesOf(read(join(bundle, "..", name, "audit.json"))?.captures).map((file) => `../${name}/${file}`)]);
+  const inputs = ["prompts.md", "audit.json", "review.json", "facts.json", ...names(bundle, /^(?:fixes|asks)\.json$/), ...new Set([...filesOf(captures), ...later])];
   if (typeof since !== "string" || !/^answers-[\w-]+$/.test(since)) return { inputs };
   if (!(since < basename(resolve(bundle)))) return { inputs, fault: `${since} is not an earlier audit than ${basename(resolve(bundle))}.` };
   return { inputs: [...inputs, `../${since}/answer-audit.json`, `../${since}/certificate.json`], rests: { on: "answer-audit", folder: `../${since}`, property: "SEO-AEO-009" } };

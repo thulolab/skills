@@ -425,5 +425,47 @@
     "find": "if r.claims != w.claims {",
     "replace": "if false {",
     "caughtBy": "Check"
+  },
+  {
+    "id": "passed-day-accepted",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "f.ship != 0 && f.recheck < q.today && !AskedAgain(q, f)",
+    "replace": "f.ship != 0 && f.recheck + 365 < q.today && !AskedAgain(q, f)",
+    "caughtBy": "AEO08_ADayThatPassedWasAsked"
+  },
+  {
+    "id": "asked-again-before-the-window",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "f.ship + 14 <= f.later[k].day <= q.today + 1",
+    "replace": "f.later[k].day <= q.today + 1",
+    "caughtBy": "AEO08_ADayThatPassedWasAsked"
+  },
+  {
+    "id": "own-answer-before-the-window",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "q.captures[k].clean && f.ship + 14 <= q.captures[k].day <= f.ship + 28",
+    "replace": "q.captures[k].clean && q.captures[k].day <= f.ship + 28",
+    "caughtBy": "AEO08_ADayThatPassedWasAsked"
+  },
+  {
+    "id": "same-answer-counted-as-later",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "&& Fresh(q, f.later[k]) ",
+    "replace": "",
+    "caughtBy": "AEO08_ADayThatPassedWasAsked"
+  },
+  {
+    "id": "day-ahead-left-out",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "then [Due(fixes[0].id, fixes[0].recheck)] else []",
+    "replace": "then [] else []",
+    "caughtBy": "WaitingIsListed"
+  },
+  {
+    "id": "checker-skips-the-days-ahead",
+    "file": "specifications/answer-audit/Checker.dfy",
+    "find": "if r.due != w.due {",
+    "replace": "if false {",
+    "caughtBy": "Check"
   }
 ]

@@ -15,7 +15,7 @@ module AnswerPolicy {
   import opened AnswerCounts
   import opened AnswerOpen
 
-  datatype Rule = Panel | Planned | Bound | Paid | Reviewed | Facts | Fixes | RowsKept | LabelsSound | CountsKept | LossesKept | LossesPlan | Before | ShiftsKept | HeadKept | Asked | SilencesKept | Settling | DoubtsKept | ClaimsKept
+  datatype Rule = Panel | Planned | Bound | Paid | Reviewed | Facts | Fixes | RowsKept | LabelsSound | CountsKept | LossesKept | LossesPlan | Before | ShiftsKept | HeadKept | Asked | SilencesKept | Settling | DoubtsKept | ClaimsKept | Reasked | DueKept
 
   ghost predicate Holds(rule: Rule, q: Audit, r: Report)
   {
@@ -39,6 +39,8 @@ module AnswerPolicy {
     case Settling => BuyersSettled(q)
     case DoubtsKept => ReviewWhole(q) ==> r.doubts == Doubts(q, r.rows, |q.captures|)
     case ClaimsKept => r.claims == |q.facts|
+    case Reasked => NothingOverdue(q)
+    case DueKept => r.due == Waiting(q, q.fixes)
     case HeadKept => r.prompts == q.prompts && r.wrapper == q.wrapper && r.cohorts == q.cohorts && r.first == FirstDay(q.captures) && r.last == LastDay(q.captures) && r.spent == Spent(q.asks)
   }
 

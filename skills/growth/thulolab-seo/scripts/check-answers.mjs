@@ -217,7 +217,7 @@ const scoresFromResults = () => {
 const scores = values["before-scoring"] ? [] : existsSync(join(folder, "review.json")) && audit ? scoresFromReview() : scoresFromResults();
 if (config && !values["before-scoring"]) {
   const plan = attempt("fixes.json", () => readPlan(folder)), rows = scores.map(({ id, ...row }) => ({ ...row, prompt: id })), { buyers } = config.answers, lost = lostBuyers(rows, buyers);
-  if (plan) for (const fault of attempt("fixes.json", () => planFaults(folder, prompts)) ?? []) fail("fixes.json", fault.replace(/^fixes\.json:? /, ""));
+  if (plan) for (const fault of attempt("fixes.json", () => planFaults(folder, prompts, audit, new Date().toLocaleDateString("sv-SE"))) ?? []) fail("fixes.json", fault.replace(/^fixes\.json:? /, ""));
   if (plan) for (const one of lost) if (!planFor(plan, one)) fail(`${one.engine}/${one.prompt}`, "a lost buyer prompt without a fix or a reason. Add it to fixes.json");
   const unanswered = unansweredIn(rows, engines, [...prompts.keys()]), { asked, unknown, left } = answersTold({ engines, buyers, unanswered, open: openIn(rows, fresh, labels, buyers) });
   if (!buyers.length) fail("answers.buyers", "answers.buyers names no buyer prompt, so nothing can be said about lost ones. Name the ten closest to buying");

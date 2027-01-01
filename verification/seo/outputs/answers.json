@@ -158,11 +158,11 @@
       "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/answers.mjs", "site owner"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "every lost buyer prompt has a fix or a reason, and a shipped fix is asked again after 14 to 28 days", "class": "CERTIFIED"},
+        {"promise": "every lost buyer prompt has a fix or a reason, and the prompts of a shipped fix were asked again once its re-ask day has passed", "class": "CERTIFIED"},
         {"promise": "the fix can work", "class": "JUDGED"}
       ],
       "trusted": ["the reviewer"],
-      "tests": ["scripts/tests/scorecard-answers.test.mjs", "scripts/tests/seo-answer-certificates.test.mjs", "scripts/tests/check-answers-config.test.mjs"],
+      "tests": ["scripts/tests/scorecard-answers.test.mjs", "scripts/tests/seo-answer-certificates.test.mjs", "scripts/tests/seo-answer-gaps.test.mjs", "scripts/tests/check-answers-config.test.mjs"],
       "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind answer-audit --bundle <folder>"}
     },
     {

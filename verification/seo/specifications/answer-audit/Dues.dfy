@@ -59,6 +59,35 @@ module AnswerDues {
       && (if f.ship == 0 then f.recheck == 0 else f.ship + 14 <= f.recheck <= f.ship + 28))
   }
 
+  predicate AskedHere(q: Audit, f: Fix, prompt: Name)
+  {
+    exists k :: 0 <= k < |q.captures| && q.captures[k].slot.prompt == prompt && q.captures[k].clean && f.ship + 14 <= q.captures[k].day <= f.ship + 28
+  }
+
+  predicate Fresh(q: Audit, c: Capture) { forall k :: 0 <= k < |q.captures| ==> q.captures[k].id != c.id }
+
+  predicate SaysIt(q: Audit, c: Capture, prompt: Name)
+  {
+    c.slot.prompt == prompt && c.clean && |c.text| >= Whole && Stands(c.stamp, c.stampAt, c.text) && exists p :: 0 <= p < |q.prompts| && q.prompts[p].id == prompt && Stands(q.prompts[p].words, c.at, c.text)
+  }
+
+  predicate AskedLater(q: Audit, f: Fix, prompt: Name)
+  {
+    exists k :: 0 <= k < |f.later| && Fresh(q, f.later[k]) && SaysIt(q, f.later[k], prompt) && f.ship + 14 <= f.later[k].day <= q.today + 1
+  }
+
+  predicate AskedAgain(q: Audit, f: Fix) { forall k :: 0 <= k < |f.prompts| ==> AskedHere(q, f, f.prompts[k]) || AskedLater(q, f, f.prompts[k]) }
+
+  predicate Overdue(q: Audit, f: Fix) { f.ship != 0 && f.recheck < q.today && !AskedAgain(q, f) }
+
+  predicate NothingOverdue(q: Audit) { forall i :: 0 <= i < |q.fixes| ==> !Overdue(q, q.fixes[i]) }
+
+  function Waiting(q: Audit, fixes: seq<Fix>): seq<Due>
+  {
+    if fixes == [] then []
+    else (if fixes[0].ship != 0 && !AskedAgain(q, fixes[0]) then [Due(fixes[0].id, fixes[0].recheck)] else []) + Waiting(q, fixes[1..])
+  }
+
   predicate LossesPlanned(q: Audit, losses: seq<Loss>) { forall i :: 0 <= i < |losses| ==> losses[i].plan != Open }
 
   function Cost(sends: seq<Send>): int { if sends == [] then 0 else sends[0].cost + Cost(sends[1..]) }

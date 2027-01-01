@@ -94,4 +94,33 @@ module AnswerOpenProperties {
   {
     assert Holds(Settling, q, r);
   }
+
+  lemma AEO08_ADayThatPassedWasAsked(q: Audit, r: Report, i: int, k: int)
+    requires Acceptable(q, r) && 0 <= i < |q.fixes| && 0 <= k < |q.fixes[i].prompts| && q.fixes[i].ship != 0 && q.fixes[i].recheck < q.today
+    ensures (exists c :: 0 <= c < |q.captures| && q.captures[c].slot.prompt == q.fixes[i].prompts[k] && q.captures[c].clean && 14 <= q.captures[c].day - q.fixes[i].ship <= 28)
+      || (exists c :: 0 <= c < |q.fixes[i].later| && var a := q.fixes[i].later[c]; a.slot.prompt == q.fixes[i].prompts[k] && a.clean && 14 <= a.day - q.fixes[i].ship && a.day <= q.today + 1 && Stands(a.stamp, a.stampAt, a.text) && forall o :: 0 <= o < |q.captures| ==> q.captures[o].id != a.id)
+  {
+    assert Holds(Reasked, q, r);
+    var f := q.fixes[i];
+    assert !Overdue(q, f);
+    assert AskedHere(q, f, f.prompts[k]) || AskedLater(q, f, f.prompts[k]);
+  }
+
+  lemma WaitingIsListed(q: Audit, fixes: seq<Fix>, i: int)
+    requires 0 <= i < |fixes| && fixes[i].ship != 0 && !AskedAgain(q, fixes[i])
+    ensures Due(fixes[i].id, fixes[i].recheck) in Waiting(q, fixes)
+  {
+    if i > 0 {
+      WaitingIsListed(q, fixes[1..], i - 1);
+    }
+  }
+
+  lemma AEO08_ADayStillAheadIsNamed(q: Audit, r: Report, i: int)
+    requires Acceptable(q, r) && 0 <= i < |q.fixes| && q.fixes[i].ship != 0 && !AskedAgain(q, q.fixes[i])
+    ensures Due(q.fixes[i].id, q.fixes[i].recheck) in r.due && q.fixes[i].recheck >= q.today
+  {
+    assert Holds(Reasked, q, r) && Holds(DueKept, q, r);
+    assert !Overdue(q, q.fixes[i]);
+    WaitingIsListed(q, q.fixes, i);
+  }
 }

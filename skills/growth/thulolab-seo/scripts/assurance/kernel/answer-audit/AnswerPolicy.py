@@ -15,7 +15,7 @@ import AnswerOpen as AnswerOpen
 class Rule:
     @_dafny.classproperty
     def AllSingletonConstructors(cls):
-        return [Rule_Panel(), Rule_Planned(), Rule_Bound(), Rule_Paid(), Rule_Reviewed(), Rule_Facts(), Rule_Fixes(), Rule_RowsKept(), Rule_LabelsSound(), Rule_CountsKept(), Rule_LossesKept(), Rule_LossesPlan(), Rule_Before(), Rule_ShiftsKept(), Rule_HeadKept(), Rule_Asked(), Rule_SilencesKept(), Rule_Settling(), Rule_DoubtsKept(), Rule_ClaimsKept()]
+        return [Rule_Panel(), Rule_Planned(), Rule_Bound(), Rule_Paid(), Rule_Reviewed(), Rule_Facts(), Rule_Fixes(), Rule_RowsKept(), Rule_LabelsSound(), Rule_CountsKept(), Rule_LossesKept(), Rule_LossesPlan(), Rule_Before(), Rule_ShiftsKept(), Rule_HeadKept(), Rule_Asked(), Rule_SilencesKept(), Rule_Settling(), Rule_DoubtsKept(), Rule_ClaimsKept(), Rule_Reasked(), Rule_DueKept()]
     @classmethod
     def default(cls, ):
         return lambda: Rule_Panel()
@@ -81,6 +81,12 @@ class Rule:
     @property
     def is_ClaimsKept(self) -> bool:
         return isinstance(self, Rule_ClaimsKept)
+    @property
+    def is_Reasked(self) -> bool:
+        return isinstance(self, Rule_Reasked)
+    @property
+    def is_DueKept(self) -> bool:
+        return isinstance(self, Rule_DueKept)
 class Rule_Panel(Rule, NamedTuple('Panel', [])):
     def __dafnystr__(self) -> str:
         return f'AnswerPolicy.Rule.Panel'
@@ -219,5 +225,19 @@ class Rule_ClaimsKept(Rule, NamedTuple('ClaimsKept', [])):
         return f'AnswerPolicy.Rule.ClaimsKept'
     def __eq__(self, __o: object) -> bool:
         return isinstance(__o, Rule_ClaimsKept)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_Reasked(Rule, NamedTuple('Reasked', [])):
+    def __dafnystr__(self) -> str:
+        return f'AnswerPolicy.Rule.Reasked'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_Reasked)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_DueKept(Rule, NamedTuple('DueKept', [])):
+    def __dafnystr__(self) -> str:
+        return f'AnswerPolicy.Rule.DueKept'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_DueKept)
     def __hash__(self) -> int:
         return super().__hash__()

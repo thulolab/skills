@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { lostBuyers, openIn, planFor, readPlan, unansweredIn } from "./answers-plan.mjs";
+import { lostBuyers, openIn, planFor, readPlan, unansweredIn, waitingIn } from "./answers-plan.mjs";
 import { ownsUrl } from "./scorecard/config.mjs";
 import { MEASURES } from "./scorecard/answers.mjs";
 import { stateFor } from "./scorecard/store.mjs";
@@ -55,7 +55,7 @@ const changes = (now, then) => now.engines.map((cohort) => {
 
 export const spentIn = (ledger) => Object.values(ledger?.calls ?? {}).flatMap(({ attempts }) => attempts).filter(({ free }) => !free).reduce((sum, { charge }) => sum + (charge ?? 0), 0);
 
-export const answerReport = ({ audit, prompts, labels, config, plan, facts, ledger, since, earlier }) => {
+export const answerReport = ({ audit, prompts, labels, config, plan, facts, ledger, since, earlier, folder }) => {
   const settingsOf = (capture) => audit.engines[capture.engine], fresh = audit.captures.filter((capture) => (capture.context || settingsOf(capture).context) === "fresh"), days = audit.captures.map(({ capturedAt }) => capturedAt.slice(0, 10)).sort();
   const report = {
     version: 1, audit: audit.audit, since: since ?? null,
@@ -70,6 +70,7 @@ export const answerReport = ({ audit, prompts, labels, config, plan, facts, ledg
   report.unanswered = unansweredIn(report.rows, Object.keys(audit.engines), [...prompts.keys()]);
   report.open = openIn(report.rows, fresh, labels, config.answers.buyers);
   report.claims = facts.assertions.length;
+  report.due = waitingIn(folder, plan.fixes, audit).map(({ fix, day }) => ({ fix, day }));
   report.spent = spentIn(ledger);
   report.changes = earlier ? changes(report, earlier) : [];
   return report;
@@ -87,7 +88,7 @@ export const certifyAnswers = ({ folder, promptsFile, audit, prompts, labels, co
   if (since && !existsSync(before)) throw new InvalidData(`${since}/answer-audit.json is missing. Certify the earlier audit first`);
   const factsFile = join(folder, "facts.json"), facts = existsSync(factsFile) ? readJson(factsFile, "facts.json") : null;
   if (!Array.isArray(facts?.assertions)) throw new InvalidData(`facts.json ${facts ? "has no list of assertions" : "is missing"}. Write the claims you checked. When you checked none, write {"version":1,"assertions":[]}, and the certificate says so`);
-  const report = answerReport({ audit, prompts, labels, config, plan: readPlan(folder), facts, ledger, since, earlier: since ? readJson(before) : null });
+  const report = answerReport({ audit, prompts, labels, config, folder, plan: readPlan(folder), facts, ledger, since, earlier: since ? readJson(before) : null });
   copyFileSync(promptsFile, join(folder, "prompts.md"));
   if (ledger) copyFileSync(paidPath, join(folder, "asks.json"));
   writeFileSync(join(folder, "answer-audit.json"), JSON.stringify(report, null, 2) + "\n");

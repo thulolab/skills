@@ -9,9 +9,10 @@ module AnswerReport {
   datatype Loss = Loss(engine: Name, prompt: Name, capture: Name, plan: Plan)
   datatype Silence = Silence(engine: Name, prompt: Name)
   datatype Doubt = Doubt(engine: Name, prompt: Name, capture: Name, later: bool)
+  datatype Due = Due(fix: Name, day: int)
   datatype Move = Move(measure: Measure, joint: int, before: int, after: int, gained: int, lost: int)
   datatype Obstacle = None | Prompts | NewEngine | Settings | Model
   datatype Shift = Shift(engine: Name, obstacle: Obstacle, moves: seq<Move>)
   datatype Since = Nothing | Earlier(report: Report)
-  datatype Report = Report(prompts: seq<Prompt>, wrapper: string, cohorts: seq<Cohort>, first: int, last: int, rows: seq<Row>, tallies: seq<Tally>, losses: seq<Loss>, spent: int, shifts: seq<Shift>, silences: seq<Silence>, doubts: seq<Doubt>, claims: int)
+  datatype Report = Report(prompts: seq<Prompt>, wrapper: string, cohorts: seq<Cohort>, first: int, last: int, rows: seq<Row>, tallies: seq<Tally>, losses: seq<Loss>, spent: int, shifts: seq<Shift>, silences: seq<Silence>, doubts: seq<Doubt>, claims: int, due: seq<Due>)
 }
