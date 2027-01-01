@@ -7,6 +7,7 @@ const { values, positionals } = parseArgs({
   options: {
     path: { type: "string", multiple: true, default: [] },
     expect: { type: "string", multiple: true, default: [] },
+    "crawl-only": { type: "boolean", default: false },
     file: { type: "string", multiple: true, default: [] },
     every: { type: "string", default: "15" },
     blocked: { type: "string", multiple: true, default: [] },
@@ -16,7 +17,7 @@ const { values, positionals } = parseArgs({
 });
 
 if (!positionals[0]) {
-  console.error("usage: verify-live.mjs https://site [--path /changed]... [--expect '/changed=new sentence']... [--file /llms.txt]... [--every 15] [--blocked GPTBot]... [--also https://other-address]... [--moved seo/retired-urls.json]");
+  console.error("usage: verify-live.mjs https://site [--path /changed]... [--expect '/changed=new sentence']... [--file /llms.txt]... [--every 15] [--blocked GPTBot]... [--also https://other-address]... [--moved seo/retired-urls.json] [--crawl-only]");
   process.exit(2);
 }
 
@@ -39,6 +40,7 @@ const expected = values.expect.map((entry) => {
 });
 const files = [...new Set(values.file.map((path) => onSite(path, "--file")))];
 const changed = [...new Set([...values.path.map((path) => onSite(path, "--path")), ...expected.map((entry) => entry.url)])].filter((url) => !files.includes(url));
+if (!changed.length && !files.length && !values["crawl-only"]) refuse("this run names no changed page, so it says nothing about a deploy. Name each one with --expect or --path, or pass --crawl-only for a crawl of the sitemap");
 const agent = "Mozilla/5.0 (compatible; site-verify/1.0)";
 const bots = ["Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot", "CCBot"];
 const problems = [];
@@ -236,4 +238,4 @@ if (problems.length) {
   console.error(`\n${problems.length} problem(s) on ${pages.length} pages of ${unique.length} in the sitemap`);
   process.exit(1);
 }
-console.log(`live ok: ${changed.length} changed and ${pages.filter((url) => !changed.includes(url) && !files.includes(url)).length} sampled pages of ${unique.length} in the sitemap, ${expected.length} new sentences found, ${files.length} files, ${new Set(others).size} other addresses, ${retired.length} retired URLs`);
+console.log(`${values["crawl-only"] ? "crawl only, " : ""}live ok: ${changed.length} changed and ${pages.filter((url) => !changed.includes(url) && !files.includes(url)).length} sampled pages of ${unique.length} in the sitemap, ${expected.length} new sentences found, ${files.length} files, ${new Set(others).size} other addresses, ${retired.length} retired URLs`);

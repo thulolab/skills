@@ -65,6 +65,8 @@ test("verify-live", async (t) => {
     ["catches an empty record of retired URLs", { moves: {} }, ["--moved", "FILE"], 1, /holds 0 retired URLs/],
     ["catches a record of retired URLs that is not there", {}, ["--moved", "FILE"], 1, /retired-urls.json: cannot be read: ENOENT/],
     ["catches a record of retired URLs that is a list", { moves: ["/old"] }, ["--moved", "FILE"], 1, /must be one object/],
+    ["refuses a run that names no changed page", {}, ["PLAIN"], 2, /names no changed page[\s\S]*--crawl-only/],
+    ["counts the pages that had no new sentence", {}, ["--path", "/a", "--expect", "/b=Fresh words"], 0, /2 changed[\s\S]*1 new sentences found/],
     ["catches a retired URL with no redirect", { moves: { "/old": "/b" }, forgot: true }, ["--moved", "FILE"], 1, /old: answered 404, wanted one 301/],
   ];
   await Promise.all(cases.map(([name, site, args, code, pattern]) => t.test(name, async (t) => {
@@ -86,8 +88,8 @@ test("verify-live", async (t) => {
     t.after(() => server.close());
     const moved = join(temp(t), "retired-urls.json");
     if (site.moves) writeFileSync(moved, JSON.stringify(site.moves));
-    const filled = args.map((arg) => (arg === "TWIN" ? `http://localhost:${server.address().port}` : arg === "FILE" ? moved : arg));
-    const result = await run([script, `http://127.0.0.1:${server.address().port}`, ...(args.includes("--every") ? [] : ["--every", "1"]), ...filled]);
+    const filled = args.filter((arg) => arg !== "PLAIN").map((arg) => (arg === "TWIN" ? `http://localhost:${server.address().port}` : arg === "FILE" ? moved : arg));
+    const result = await run([script, `http://127.0.0.1:${server.address().port}`, ...(args.some((arg) => ["--path", "--expect", "PLAIN"].includes(arg)) ? [] : ["--crawl-only"]), ...(args.includes("--every") ? [] : ["--every", "1"]), ...filled]);
     assert.equal(result.code, code, result.out);
     assert.match(result.out, pattern);
   })));
