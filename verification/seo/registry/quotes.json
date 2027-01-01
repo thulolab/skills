@@ -97,7 +97,8 @@
       "lemmas": [
         "QTE07_ASpentYesDoesNotPayAgain",
         "QTE07_AYesIsKnownByWhatItSays",
-        "SpentHoldsEach"
+        "SpentHoldsEach",
+        "QTE07_EveryBillOnAYesAddsUp"
       ],
       "mutation": "spent-yes-pays-again"
     },

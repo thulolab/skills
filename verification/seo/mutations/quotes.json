@@ -159,5 +159,19 @@
     "find": "    if at.Issue? {",
     "replace": "    if false {",
     "caughtBy": "Judge"
+  },
+  {
+    "id": "yes-in-another-currency",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "q.approval.currency == q.price.currency && ",
+    "replace": "",
+    "caughtBy": "QTE01_NoUseInsideTheLimitsCostsMoreThanTheYes"
+  },
+  {
+    "id": "third-bill-is-forgotten",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "else Spent(paid[..|paid| - 1], yes) + Share(paid[|paid| - 1], yes)\n",
+    "replace": "else if |paid| > 2 then Spent(paid[..|paid| - 1], yes) else Spent(paid[..|paid| - 1], yes) + Share(paid[|paid| - 1], yes)\n",
+    "caughtBy": "QTE07_EveryBillOnAYesAddsUp"
   }
 ]

@@ -23,7 +23,7 @@ module QuoteProperties {
   lemma QTE01_NoUseInsideTheLimitsCostsMoreThanTheYes(q: Quote, asOf: int, paid: seq<Paid>, requests: int, rows: int)
     requires Acceptable(q, asOf, paid)
     requires 0 <= requests <= q.scope.requests && 0 <= rows <= q.scope.rows
-    ensures q.approval.Approval? && Cost(requests, rows, q.price) <= q.total <= q.approval.total
+    ensures q.approval.Approval? && Cost(requests, rows, q.price) <= q.total <= q.approval.total && q.approval.currency == q.price.currency == "USD"
   {
     assert Holds(PriceSound, q, asOf, paid) && Holds(TotalAdds, q, asOf, paid) && Holds(Approved, q, asOf, paid) && Holds(TotalCovered, q, asOf, paid);
     var s, p := q.scope, q.price;
@@ -81,9 +81,17 @@ module QuoteProperties {
   lemma QTE07_ASpentYesDoesNotPayAgain(q: Quote, asOf: int, paid: seq<Paid>, i: int)
     requires Acceptable(q, asOf, paid) && 0 <= i < |paid| && SameYes(paid[i].yes, q.approval)
     ensures q.approval.Approval? && q.total + paid[i].amount <= q.approval.total
+    ensures paid[i].amount > 0 ==> q.total + Spent(paid, q.approval) <= q.approval.total
   {
     assert Holds(Approved, q, asOf, paid) && Holds(TotalCovered, q, asOf, paid) && Holds(YesUnspent, q, asOf, paid);
     SpentHoldsEach(paid, q.approval, i, i);
+  }
+
+  lemma QTE07_EveryBillOnAYesAddsUp(paid: seq<Paid>, one: Paid, yes: Approval)
+    ensures Spent([], yes) == 0
+    ensures Spent(paid + [one], yes) == Spent(paid, yes) + if SameYes(one.yes, yes) && one.amount > 0 then one.amount else 0
+  {
+    assert (paid + [one])[..|paid|] == paid;
   }
 
   lemma QTE07_AYesIsKnownByWhatItSays(a: Approval)
