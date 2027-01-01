@@ -123,5 +123,12 @@
       "mutation": "a-later-use-spoils-a-certificate"
     }
   ],
-  "syncCommit": "93e5996"
+  "syncCommit": "0289366f5af725abb6db5986ad8b8d20684a695b",
+  "sourceDigest": "44ed1242802eb74876a0f4ec8d5b87a233110f0858847eadd9f7bd358391231f",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record a yes is good for 30 days, is known by what it says and who said it, and pays once across all records under the folder of the site. The specification, the proof and the broken variants gained these rules, and the readers collect the bills of the other records for the checker. I read the rules, the lemmas, every broken variant and the readers against each other. No rule was dropped or weakened. Read again after that: when a certificate is issued the yes is judged on that day with every use known by then, so an older day helps nobody. Three properties of this were read against the collector of the uses, and each has a broken variant."
+  }
 }
