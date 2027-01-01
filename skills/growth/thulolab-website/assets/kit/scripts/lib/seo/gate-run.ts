@@ -99,7 +99,12 @@ export async function runChecks(o: ReturnType<typeof options>, stdinText: string
     }
   }
   for (const [id, n] of ran) if (!PAGE_RULES.some((r) => r.id === id)) evidence.native(id, n);
-  const manual = !scope && !only && !o["skip-manual"] ? manualFindings() : [];
+  const part = scope && !scope.all;
+  const nothing = (id: string) => (PAGE_RULES.some((r) => r.id === id) ? (part ? "no changed page" : "no page") : PDF_RULES.some((r) => r.id === id) ? (part ? "no PDF changed" : "the build has no PDF") : part ? "no markdown file changed" : "the content folder has no markdown file");
+  const idle = new Map([...ran.keys()].map((id) => [id, evidence.rest(id, nothing(id))]));
+  const tasks = !scope && !only && !o["skip-manual"];
+  const manual = tasks ? manualFindings() : [];
+  if (tasks) for (const group of Object.keys(MANUAL_GROUPS)) evidence.native("manual." + group, 1);
   findings.push(...manual);
 
   if (o["write-urls"]) {
@@ -128,11 +133,12 @@ export async function runChecks(o: ReturnType<typeof options>, stdinText: string
   const ids = [...ran.keys()].sort();
   const width = Math.max(...ids.map((i) => i.length), 10);
   console.log(`SEO checklist ${scope ? (scope.all ? "(diff: a shared file changed, so every page, PDF and markdown file)" : `(diff: ${scope.pages.size} pages, ${scope.pdfs.size} PDFs, ${scope.sources.size} markdown files, plus the site rules)`) : "(every page, PDF and markdown file)"}`);
+  const wordOf = (id: string, bad: number, old: number) => (bad ? "FAIL" : old ? "DEBT" : idle.get(id) ? "IDLE" : "PASS");
   for (const id of ids) {
     const bad = failing.filter((f) => f.rule === id).length, old = gaps.filter((f) => f.rule === id).length;
-    console.log(`  ${bad ? "FAIL" : old ? "DEBT" : "PASS"}  ${id.padEnd(width)}  ${String(ran.get(id)).padStart(4)} checked  ${bad ? bad + " new" : ""}${bad && old ? ", " : ""}${old ? old + " known" : ""}`.trimEnd());
+    console.log(`  ${wordOf(id, bad, old)}  ${id.padEnd(width)}  ${String(ran.get(id)).padStart(4)} checked  ${bad ? bad + " new" : ""}${bad && old ? ", " : ""}${old ? old + " known" : ""}${wordOf(id, bad, old) === "IDLE" ? idle.get(id) : ""}`.trimEnd());
   }
-  if (!scope && !only && !o["skip-manual"]) for (const g of Object.keys(MANUAL_GROUPS)) console.log(`  ${manual.some((f) => f.rule === "manual." + g && f.severity === "error") ? "FAIL" : manual.some((f) => f.rule === "manual." + g) ? "WARN" : "PASS"}  manual.${g}`);
+  if (tasks) for (const g of Object.keys(MANUAL_GROUPS)) console.log(`  ${manual.some((f) => f.rule === "manual." + g && f.severity === "error") ? "FAIL" : manual.some((f) => f.rule === "manual." + g) ? "WARN" : "PASS"}  manual.${g}`);
   const max = o.verbose ? Infinity : 12;
   for (const rule of [...new Set(failing.map((f) => f.rule))].sort()) {
     const group = failing.filter((f) => f.rule === rule);
@@ -142,9 +148,9 @@ export async function runChecks(o: ReturnType<typeof options>, stdinText: string
   }
   for (const f of warns.slice(0, 20)) console.log(`warning: [${f.rule}] ${f.where}: ${f.message}`);
   if (scope && gaps.length) console.log(`\nnote: ${gaps.length} known gaps in what you changed (seo/baseline.json). Fix one and delete its entry when you touch it.`);
-  const idle = only ? ids.filter((id) => !ran.get(id)) : [];
-  const limits = [scope && "changed files only", only && `${only.size} of ${RULE_IDS.length} rules`, (scope || only || o["skip-manual"]) && "no manual tasks", idle.length && `nothing to check for ${idle.join(" and ")}`].filter(Boolean);
-  console.log(`\n${failing.length ? "FAIL" : "PASS"}${limits.length ? ` (partial: ${limits.join(", ")})` : ""}: ${failing.length} errors, ${gaps.length} known gaps, ${warns.length} warnings.`);
+  const resting = ids.filter((id) => idle.get(id));
+  const limits = [scope && "changed files only", only && `${only.size} of ${RULE_IDS.length} rules`, (scope || only || o["skip-manual"]) && "no manual tasks", only && resting.length && `nothing to check for ${resting.join(" and ")}`].filter(Boolean);
+  console.log(`\n${failing.length ? "FAIL" : "PASS"}${limits.length ? ` (partial: ${limits.join(", ")})` : ""}: ${failing.length} errors, ${gaps.length} known gaps, ${warns.length} warnings${resting.length ? `, ${resting.length} ${resting.length === 1 ? "rule" : "rules"} idle` : ""}.`);
   if (o.timing) console.log(`timing: load ${loadSeconds.toFixed(1)} s; slowest rules: ` + [...spent].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id, ms]) => `${id} ${(ms / 1000).toFixed(1)} s`).join(", "));
   let status = failing.length ? 1 : 0;
   let external: ExternalResult[] = [];

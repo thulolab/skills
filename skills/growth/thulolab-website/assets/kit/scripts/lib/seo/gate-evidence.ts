@@ -16,7 +16,7 @@ import { LEADING_TAG, registry, registryDigest, registryProblems, unitOf, type U
 
 export const EVIDENCE_SCHEMA = 1;
 
-type Tally = { eligible: Set<string>; evaluated: Set<string>; skipped: Map<string, string[]>; crashes: { route: string; error: string }[]; checked: number };
+type Tally = { eligible: Set<string>; evaluated: Set<string>; skipped: Map<string, string[]>; crashes: { route: string; error: string }[]; checked: number; idle: string | null };
 export type RunMode = { scoped: boolean; rules: string[]; skipManual: boolean; noBaseline: boolean; withExt: boolean };
 
 const digest = (...parts: string[]): string => createHash("sha256").update(parts.join("\0")).digest("hex").slice(0, 16);
@@ -34,7 +34,7 @@ export class Evidence {
     this.problems = registryProblems(units);
     for (const u of units) {
       this.byRule.set(u.rule, [...(this.byRule.get(u.rule) ?? []), u]);
-      this.tallies.set(u.id, { eligible: new Set(), evaluated: new Set(), skipped: new Map(), crashes: [], checked: 0 });
+      this.tallies.set(u.id, { eligible: new Set(), evaluated: new Set(), skipped: new Map(), crashes: [], checked: 0, idle: null });
     }
   }
 
@@ -66,6 +66,16 @@ export class Evidence {
 
   native(rule: string, checked: number): void {
     for (const u of this.byRule.get(rule) ?? []) this.tallies.get(u.id)!.checked += checked;
+  }
+
+  rest(rule: string, nothing: string): string | null {
+    const units = this.byRule.get(rule) ?? [];
+    for (const u of units) {
+      const tally = this.tallies.get(u.id)!;
+      if (!tally.checked && !tally.evaluated.size && !tally.crashes.length) tally.idle = nothing + (u.applies ? " is one of: " + u.applies.name : "");
+    }
+    const why = units.map((u) => this.tallies.get(u.id)!.idle);
+    return why.length && why.every((text) => text !== null) ? [...new Set(why)].join("; ") : null;
   }
 
   private findings(all: Finding[], stale: Finding[], tolerated: (f: Finding) => boolean, sources: Map<string, string>, pages: Set<string>) {
@@ -108,7 +118,7 @@ export class Evidence {
         const tally = this.tallies.get(u.id)!;
         return {
           id: u.id, version: u.version, rule: u.rule, condition: u.condition, severity: u.severity, category: u.category, exclusion: u.exclusion, tier: u.tier, owner: u.owner, verify: u.verify,
-          predicate: u.applies?.name ?? null, checked: u.applies ? tally.evaluated.size : tally.checked,
+          predicate: u.applies?.name ?? null, checked: u.applies ? tally.evaluated.size : tally.checked, idle: tally.idle,
           eligible: at(tally.eligible), evaluated: at(tally.evaluated), skipped: Object.fromEntries([...tally.skipped].map(([reason, list]) => [reason, at(list)])), crashes: tally.crashes,
         };
       }),

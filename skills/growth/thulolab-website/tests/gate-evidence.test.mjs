@@ -143,6 +143,33 @@ test("the registry refuses an unmapped rule, a double unit and two units without
   assert.equal(out.moved, true);
 });
 
+const rows = (stdout) => Object.fromEntries([...stdout.matchAll(/^ {2}([A-Z]{4}) {2}(\S+)(.*)$/gm)].map(([, word, id, rest]) => [id, { word, rest: rest.trim() }]));
+
+test("a rule that looked at nothing is idle with its reason, in the run and in its evidence", () => {
+  const { site } = makeSite([HOME, A, B]);
+  const { json, stdout } = gate(site), row = rows(stdout);
+  assert.deepEqual(row["pdf.files"], { word: "IDLE", rest: "0 checked  the build has no PDF" });
+  assert.match(row["media.video"].rest, /^0 checked {2}no page is one of: /);
+  const rules = new Map();
+  for (const u of json.evidence.units) rules.set(u.rule, [...(rules.get(u.rule) ?? []), u]);
+  for (const [id, { word, rest }] of Object.entries(row)) {
+    if (word === "PASS") assert.ok(!rest.startsWith("0 checked"), id + " passed without a check");
+    assert.equal(word === "IDLE", rules.get(id).every((u) => u.idle), id);
+    for (const u of rules.get(id)) {
+      assert.equal(!!u.idle, !u.checked && !u.crashes.length, u.id);
+      if (word === "IDLE") assert.ok(rest.includes(u.idle), u.id);
+    }
+  }
+  const idle = Object.values(row).filter((r) => r.word === "IDLE").length;
+  assert.match(stdout, new RegExp(", " + idle + " rules idle\\."));
+});
+
+test("a manual task that was read counts as checked, and one that was skipped does not", () => {
+  const { site } = makeSite([HOME, A, B]);
+  assert.equal(unit(gate(site).json, "manual.backlinks").checked, 1);
+  assert.deepEqual([unit(gate(site, "--skip-manual").json, "manual.backlinks")].map((u) => [u.checked, u.idle]), [[0, null]]);
+});
+
 test("the plain gate result keeps its shape and its exit code", () => {
   const { site } = makeSite([HOME, A, B]);
   const { json } = gate(site);

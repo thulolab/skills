@@ -77,7 +77,7 @@ One command, in this order, each part failing the whole:
 
 Trust it on two conditions:
 
-- **It ran on something.** The output names pages and rules, both above zero.
+- **It ran on something.** The output names pages and rules, both above zero. A rule that found nothing of its kind prints `IDLE` with the reason, never `PASS`. Read those rows: a build without a PDF is fine, but a site with a FAQ whose FAQ rule is idle has a fault in the rule or the page. The scorecard says idle for the same rules.
 - **It holds on a warm cache.** After changing the build or cache code, run verify twice: the first run misses the cache, the second hits it. Observed: a cached build skipped writing the sitemap dates, so only the second run was wrong.
 
 ## Speed

@@ -113,7 +113,7 @@ export function renderDetail(r, { task, unit } = {}) {
     out.push("");
   }
   const others = (task ? [] : r.gate.others ?? []).filter((u) => !unit || u.unit === unit);
-  if (others.length) out.push("Outside both scores", ...others.map((u) => `  ${(u.crashed ? "crashed" : !u.checked ? "not run" : u.failed ? `${u.failed} fail` : "pass").padEnd(10)} ${u.unit}   ${u.exclusion}   checked ${u.checked}   ${u.condition}`), "");
+  if (others.length) out.push("Outside both scores", ...others.map((u) => `  ${(u.crashed ? "crashed" : u.idle ? "idle" : !u.checked ? "not run" : u.failed ? `${u.failed} fail` : u.warned ? "warn" : "pass").padEnd(10)} ${u.unit}   ${u.exclusion}   checked ${u.checked}${u.idle ? `, ${u.idle}` : ""}   ${u.condition}`), "");
   if (!task) for (const x of (r.gate.external ?? []).filter((x) => !unit || unit === "external." + x.name)) out.push(`  ${x.outcome.padEnd(10)} external.${x.name}`);
   for (const t of tasks) {
     out.push(`${t.id}   ${taskLine(t)}`, `  owner ${t.owner}   evidence ${day(t.evidenceDate)}   edits ${t.edits ?? "unknown"} (${t.editsBasis ?? "not grouped"})   ${plural(t.routes.length, "page")}`);

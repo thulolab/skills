@@ -18,4 +18,4 @@ Run `verify.py gate`. It needs the site packages. The good paths are the whole g
 
 ## Gotchas
 
-The played site is small and adopts its known faults on the first day, so `DEBT` rows are expected. A rule prints a row when it passes too, so a fault counts only on a `FAIL` row. Tasks nobody did yet are warnings until `_graceUntil`, which the played site sets and which may end at most 35 days after the baseline was adopted. A task dated tomorrow passes, because the check leaves one day for time zones. The dates of tasks are typed by hand: no check proves that somebody did the work.
+The played site is small and adopts its known faults on the first day, so `DEBT` rows are expected. A rule prints a row when it passes too, so a fault counts only on a `FAIL` row. A rule with nothing of its kind in the small site prints `IDLE` and says why. Tasks nobody did yet are warnings until `_graceUntil`, which the played site sets and which may end at most 35 days after the baseline was adopted. A task dated tomorrow passes, because the check leaves one day for time zones. The dates of tasks are typed by hand: no check proves that somebody did the work.

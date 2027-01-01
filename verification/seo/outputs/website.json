@@ -97,10 +97,11 @@
       "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/gate-collect.mjs"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "findings keep their page, rule and count", "class": "TESTED"}
+        {"promise": "findings keep their page, rule and count", "class": "TESTED"},
+        {"promise": "a rule that looked at nothing is idle with its reason and never a pass", "class": "TESTED"}
       ],
       "trusted": ["each rule"],
-      "tests": ["skills/growth/thulolab-website/tests/gate-evidence.test.mjs", "skills/growth/thulolab-website/tests/gate-external.test.mjs"],
+      "tests": ["skills/growth/thulolab-website/tests/gate-evidence.test.mjs", "skills/growth/thulolab-website/tests/gate-external.test.mjs", "scripts/tests/scorecard-gate.test.mjs"],
       "acceptance": {"command": "node --test skills/growth/thulolab-website/tests/gate-evidence.test.mjs"}
     },
     {
