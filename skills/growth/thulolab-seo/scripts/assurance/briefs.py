@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here / "kernel/briefs")]
 
-from reading import UNREADABLE, Malformed, answer, listed, need, ordinal, read_json, sealed, with_keys
+from reading import UNREADABLE, Malformed, answer, listed, need, ordinal, person, read_json, sealed, with_keys
 from phrases import market, normalise, words
 import BriefChecker as checker
 import BriefPolicy as policy
@@ -71,7 +71,7 @@ def read_brief(found):
     return policy.Brief_Brief(
         found["page"] == "new", *(sealed(words(found[key], key)) for key in ("url", "reader", "takeaway")), sealed(normalise(words(search["query"], "query"))), sealed(search["country"]), sealed(search["language"]),
         listed(map(capability, found["capabilities"])), *(sealed(words(found[key], key)) for key in ("next", "measure")), ordinal(found["live"]), ordinal(found["review"]),
-        sealed(words(found["writer"], "writer")), sealed(words(judge["by"], "the judge")), ordinal(judge["on"]), judge["useful"], comparison(found["compares"]),
+        sealed(person(words(found["writer"], "writer"))), sealed(person(words(judge["by"], "the judge"))), ordinal(judge["on"]), judge["useful"], comparison(found["compares"]),
     )
 
 

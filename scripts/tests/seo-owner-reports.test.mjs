@@ -114,6 +114,7 @@ const faults = {
   "done without a live page": ["008", (r) => { r.recommendations[0].status = "done"; }, /See A1/],
   "no reader": ["014", (r) => { r.reader = ""; }],
   "a writer who reads alone": ["014", (r) => { r.reader = " ana "; }],
+  "a writer who reads alone in other letters": ["014", (r) => { r.writer = "\u00c9lodie Roy"; r.reader = "e\u0301lodie  roy"; }],
   "an id used twice": ["016", (r) => { r.judgements[0].id = "F1"; r.recommendations[2].judgement = "F1"; }],
   "an id with a claim": ["016", (r) => { r.unknowns[0].id = "up-30-percent"; }],
 };

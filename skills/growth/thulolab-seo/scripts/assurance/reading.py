@@ -117,6 +117,10 @@ def flat(text):
     return SPACES.sub(" ", unicodedata.normalize("NFC", text)).strip(" ")
 
 
+def person(name):
+    return flat(name).lower()
+
+
 class Names:
     def __init__(self):
         self.known = {}

@@ -87,7 +87,7 @@ module ReportPolicy {
 
   predicate TwoReaders(q: Request)
   {
-    Opines(q) ==> Filled(q.writer) && Filled(q.reader) && Quiet(q.writer) && Quiet(q.reader) && Lowered(q.writer) != Lowered(q.reader)
+    Opines(q) ==> Filled(q.writer) && Filled(q.reader) && Quiet(q.writer) && Quiet(q.reader) && Lowered(q.writer) != Lowered(q.reader) && q.hand != q.eye
   }
 
   predicate Holds(rule: Rule, q: Request, told: seq<string>)

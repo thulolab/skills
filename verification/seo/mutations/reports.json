@@ -222,5 +222,12 @@
     "find": "if !Holds(Order[i], q, told) {",
     "replace": "if false {",
     "caughtBy": "Check"
+  },
+  {
+    "id": "one-person-in-other-letters",
+    "file": "specifications/reports/Policy.dfy",
+    "find": " && q.hand != q.eye",
+    "replace": "",
+    "caughtBy": "RPT14_TwoPeopleStandBehindAnOpinion"
   }
 ]

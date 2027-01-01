@@ -3,7 +3,7 @@
   "owner": "seo",
   "specification": {
     "id": "SEO-RPT",
-    "version": 1
+    "version": 2
   },
   "checkerVersion": "1.0.0",
   "policy": "specifications/reports/Policy.dfy",
@@ -185,7 +185,7 @@
     },
     {
       "id": "SEO-RPT-014",
-      "promise": "Advice and opinions name a writer and another person who read them",
+      "promise": "Advice and opinions name a writer and another person who read them, and the same name in other letters or spaces is one person",
       "lemmas": [
         "RPT14_TwoPeopleStandBehindAnOpinion"
       ],

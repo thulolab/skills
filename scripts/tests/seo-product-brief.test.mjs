@@ -57,6 +57,7 @@ const faults = {
   "a capability not out yet": ["002", (b) => { b.capabilities[0].released = "2026-06-21"; }],
   "evidence read after the judgement": ["002", (b) => { b.capabilities[0].seen = "2026-06-15"; }],
   "a writer who judges alone": ["004", (b) => { b.judge.by = b.writer; }],
+  "a writer who judges alone in other letters": ["004", (b) => { b.writer = "Zo\u00eb Lee"; b.judge.by = "zoe\u0308  lee"; }],
   "a promise nobody found useful": ["004", (b) => { b.judge.useful = false; }],
   "a page live before the judgement": ["005", (b) => { b.live = "2026-06-13"; }],
   "a review a day early": ["005", (b) => { b.review = "2026-07-17"; }],

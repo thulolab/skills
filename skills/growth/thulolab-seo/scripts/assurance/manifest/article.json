@@ -9,10 +9,10 @@
   "policyDigest": "4664e20cceb97cafd9ca7c1c81d443071610c241e0791357e6b521e5b826e613",
   "checker": {
     "version": "1.0.0",
-    "digest": "5ff67ed340f9b9c97e730aa6aa41ebe737df2c743fa67aef82314857c7caa8fe",
+    "digest": "b3430f06bc43592e56811c56a3ec73687cfe1d744c9a125de7ad3032f483d320",
     "files": {
       "assurance/article_text.py": "b0d9c74bc5c927533d68cfacd228af9e19ae8b644c605544a4f02fad9848ec49",
-      "assurance/articles.py": "6dc1a25b985bfa530f558f78a1d9f3c3e4e7dea1cb8409e9114e05e849e05443",
+      "assurance/articles.py": "3b0da673dcba6a71d3f80607aa55596005d6002c565147487a2dbc7ac2585bd9",
       "assurance/bundles.mjs": "a8c5fad9bfb51075079af5ce622b8cbe093ed4868f441670cd1ea6b415b42ef2",
       "assurance/kernel/article-records/ArticleChecker.py": "81576e97675c26120f1d0fa1464d62c4c63f0ed38dec9255b4ab22c4ded35a21",
       "assurance/kernel/article-records/ArticlePolicy.py": "2fdd22c82a7e74a286d5fa44807a6ac6350ac24e26b4941e1d80522aebd3f6c4",
@@ -22,7 +22,7 @@
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
       "assurance/kinds.mjs": "bdf0d83aebc3e52f2098e58a8fe725dfb90559a23f192dd5b2303f97ed34b4c7",
-      "assurance/reading.py": "1fea2779b5b1d74662f24c6a8d82774ae8a35e71224eb6f01f9d3bd77e85cf5c",
+      "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
     }
   },

@@ -268,7 +268,7 @@ module ReportProperties {
 
   lemma RPT14_TwoPeopleStandBehindAnOpinion(q: Request, told: seq<string>)
     requires Acceptable(q, told) && Opines(q)
-    ensures q.writer != "" && q.reader != "" && q.writer != q.reader && Lowered(q.writer) != Lowered(q.reader)
+    ensures q.writer != "" && q.reader != "" && q.writer != q.reader && Lowered(q.writer) != Lowered(q.reader) && q.hand != q.eye
   {
     assert Holds(ReadTwice, q, told);
   }

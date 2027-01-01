@@ -128,16 +128,16 @@ class Doubt_Doubt(Doubt, NamedTuple('Doubt', [('id_', Any), ('text', Any), ('blo
 class Request:
     @classmethod
     def default(cls, ):
-        return lambda: Request_Request(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), ReportTypes.Date.default()(), ReportTypes.Date.default()(), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}))
+        return lambda: Request_Request(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), ReportTypes.Date.default()(), ReportTypes.Date.default()(), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Request(self) -> bool:
         return isinstance(self, Request_Request)
-class Request_Request(Request, NamedTuple('Request', [('site', Any), ('today', Any), ('later', Any), ('writer', Any), ('reader', Any), ('sources', Any), ('facts', Any), ('advice', Any), ('opinions', Any), ('doubts', Any)])):
+class Request_Request(Request, NamedTuple('Request', [('site', Any), ('today', Any), ('later', Any), ('writer', Any), ('reader', Any), ('hand', Any), ('eye', Any), ('sources', Any), ('facts', Any), ('advice', Any), ('opinions', Any), ('doubts', Any)])):
     def __dafnystr__(self) -> str:
-        return f'ReportRecord.Request.Request({self.site.VerbatimString(True)}, {_dafny.string_of(self.today)}, {_dafny.string_of(self.later)}, {self.writer.VerbatimString(True)}, {self.reader.VerbatimString(True)}, {_dafny.string_of(self.sources)}, {_dafny.string_of(self.facts)}, {_dafny.string_of(self.advice)}, {_dafny.string_of(self.opinions)}, {_dafny.string_of(self.doubts)})'
+        return f'ReportRecord.Request.Request({self.site.VerbatimString(True)}, {_dafny.string_of(self.today)}, {_dafny.string_of(self.later)}, {self.writer.VerbatimString(True)}, {self.reader.VerbatimString(True)}, {self.hand.VerbatimString(True)}, {self.eye.VerbatimString(True)}, {_dafny.string_of(self.sources)}, {_dafny.string_of(self.facts)}, {_dafny.string_of(self.advice)}, {_dafny.string_of(self.opinions)}, {_dafny.string_of(self.doubts)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Request_Request) and self.site == __o.site and self.today == __o.today and self.later == __o.later and self.writer == __o.writer and self.reader == __o.reader and self.sources == __o.sources and self.facts == __o.facts and self.advice == __o.advice and self.opinions == __o.opinions and self.doubts == __o.doubts
+        return isinstance(__o, Request_Request) and self.site == __o.site and self.today == __o.today and self.later == __o.later and self.writer == __o.writer and self.reader == __o.reader and self.hand == __o.hand and self.eye == __o.eye and self.sources == __o.sources and self.facts == __o.facts and self.advice == __o.advice and self.opinions == __o.opinions and self.doubts == __o.doubts
     def __hash__(self) -> int:
         return super().__hash__()

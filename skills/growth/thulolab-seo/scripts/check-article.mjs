@@ -8,6 +8,7 @@ import { LINKS, tested, unchecked, verdict } from "./article-claim.mjs";
 import { checkFindings, checkReading, plantedCopy } from "./article-facts.mjs";
 import { checkPerson, question } from "./article-person.mjs";
 import { checkListener, checkVoice } from "./article-voice.mjs";
+import { personOf } from "./person.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
@@ -199,7 +200,7 @@ if (given) {
   const readings = (kind) => (existsSync(values.readings) ? readdirSync(values.readings).filter((name) => name.startsWith(kind) && name.endsWith(".json")).sort((one, two) => one.localeCompare(two, "en", { numeric: true })).map((name) => JSON.parse(readFileSync(join(values.readings, name), "utf8"))) : []);
   const planted = record.planted ?? [];
   const copy = plantedCopy({ planted, raw, fail, words, short });
-  const id = (name) => typeof name === "string" ? name.trim().toLowerCase() : "";
+  const id = personOf;
   const editor = readings("editor").at(-1);
   const facts = readings("facts").at(-1);
   const asker = readings("questions").at(-1)?.by;

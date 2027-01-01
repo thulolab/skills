@@ -80,6 +80,7 @@ const rounds = {
   "a reader of another text": ["002", (b) => b.reading(last(b, "editor"), (one) => { one.text = "0123456789abcdef"; })],
   "one person in two roles": ["003", (b) => b.reading(last(b, "listener"), (one) => { one.by = json(b.at("readings", last(b, "person"))).by.toUpperCase(); })],
   "the writer as a reader": ["003", (b) => b.reading(last(b, "visitor"), (one) => { one.by = "Writer"; })],
+  "one person whose name has another space": ["003", (b) => { b.reading(last(b, "visitor"), (one) => { one.by = "Sam Lee"; }); b.reading(last(b, "listener"), (one) => { one.by = "sam\u00a0 lee"; }); }],
   "a finding nobody retested": ["004", (b) => { withFinding(b); b.record((r) => { r.rounds[1].retests = []; }); }],
   "a finding still open at the end": ["004", (b) => { withFinding(b); b.record((r) => { r.rounds[1].retests[0].result = "open"; r.rounds[1].findings = r.rounds[0].findings; }); }],
   "a retest by somebody outside the panel": ["004", (b) => { withFinding(b); b.record((r) => { r.rounds[1].retests[0].by = "a friend"; }); }],

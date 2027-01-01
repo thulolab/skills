@@ -71,6 +71,7 @@ test("an editorial hold outweighs a high score", () => {
 });
 
 test("each visitor must be independent and mark out of ten", () => {
+  caught({ readings: (all) => { all["editor-1.json"].by = "Sam Lee"; all["facts-1.json"].by = "sam  lee"; } }, /fact reader is the editor/);
   caught({ readings: (all) => { all["facts-1.json"].by = "Editor"; } }, /fact reader is the editor/);
   caught({ readings: (all) => { all["visitor-1.json"].by = " Writer "; } }, /independent visitor/);
   caught({ readings: (all) => { all["visitor-1.json"].mark = 90; } }, /0 to 10/);

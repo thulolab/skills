@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here / "kernel/answer-audit")]
 
-from reading import UNREADABLE, Malformed, Names, answer, filled, flat, items, listed, need, ordinal, read_any, read_json, sealed, with_keys
+from reading import UNREADABLE, Malformed, Names, answer, filled, flat, items, listed, need, ordinal, person, read_any, read_json, sealed, with_keys
 import AnswerChecker as checker
 import AnswerRecord as records
 import AnswerReport as reports
@@ -140,7 +140,7 @@ class Reader:
         )
 
     def person(self, name):
-        return self.name(("person", flat(filled(name, "a reader's name")).lower()))
+        return self.name(("person", person(filled(name, "a reader's name"))))
 
     def fact(self, one, texts):
         span, truth = flat(one.get("span") or ""), one.get("truth")

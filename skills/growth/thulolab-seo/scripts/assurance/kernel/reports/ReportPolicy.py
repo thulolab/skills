@@ -118,7 +118,7 @@ class default__:
         return ((_dafny.quantifier(_dafny.IntegerRange(0, len((q).advice)), True, lambda0_)) and (_dafny.quantifier(_dafny.IntegerRange(0, len((q).opinions)), True, lambda1_))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((q).doubts)), True, lambda2_))
     @staticmethod
     def TwoReaders(q):
-        return not (ReportLayout.default__.Opines(q)) or (((((ReportText.default__.Filled((q).writer)) and (ReportText.default__.Filled((q).reader))) and (ReportText.default__.Quiet((q).writer))) and (ReportText.default__.Quiet((q).reader))) and ((ReportText.default__.Lowered((q).writer)) != (ReportText.default__.Lowered((q).reader))))
+        return not (ReportLayout.default__.Opines(q)) or ((((((ReportText.default__.Filled((q).writer)) and (ReportText.default__.Filled((q).reader))) and (ReportText.default__.Quiet((q).writer))) and (ReportText.default__.Quiet((q).reader))) and ((ReportText.default__.Lowered((q).writer)) != (ReportText.default__.Lowered((q).reader)))) and (((q).hand) != ((q).eye)))
     @staticmethod
     def Holds(rule, q, told):
         source0_ = rule

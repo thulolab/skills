@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here / "kernel/reports")]
 
-from reading import UNREADABLE, Malformed, answer, filled, flat, items, listed, need, ordinal, read_any, sealed, with_keys
+from reading import UNREADABLE, Malformed, answer, filled, flat, items, listed, need, ordinal, person, read_any, sealed, with_keys
 import ReportChecker as checker
 import ReportFinding as finding
 import ReportPolicy as policy
@@ -91,7 +91,7 @@ def rows(record, key, keys, make):
 def asked(record, sources, site, day):
     need(record["version"] == 1, "owner-report.json must have version 1")
     return parts.Request_Request(
-        sealed(site), date(day), date(after(day, LATER)), sealed(flat(record["writer"])), sealed(flat(record["reader"])),
+        sealed(site), date(day), date(after(day, LATER)), *(sealed(flat(record[key])) for key in ("writer", "reader")), *(sealed(person(record[key])) for key in ("writer", "reader")),
         listed(parts.Source_Source(*(sealed(one[key]) for key in ("id", "site", "kind", "folder", "run")), date(one["day"]), sealed(one["digest"]), listed(one["offers"]), listed(one["gaps"])) for one in sources),
         rows(record, "facts", ("id", "source", "say", "about"), parts.Fact_Fact), listed(advised(one) for one in items(record["recommendations"], "recommendations")),
         rows(record, "judgements", ("id", "text"), parts.Opinion_Opinion), rows(record, "unknowns", ("id", "text", "blocks", "next"), parts.Doubt_Doubt),

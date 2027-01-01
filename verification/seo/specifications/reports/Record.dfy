@@ -11,7 +11,7 @@ module ReportRecord {
   datatype Doubt = Doubt(id: string, text: string, blocks: string, next: string)
 
   datatype Request = Request(
-    site: string, today: Date, later: Date, writer: string, reader: string,
+    site: string, today: Date, later: Date, writer: string, reader: string, hand: string, eye: string,
     sources: seq<Source>, facts: seq<Fact>, advice: seq<Advice>, opinions: seq<Opinion>, doubts: seq<Doubt>
   )
 }

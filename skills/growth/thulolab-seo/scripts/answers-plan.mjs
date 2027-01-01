@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { personOf } from "./person.mjs";
 import { loadConfig } from "./scorecard/config.mjs";
-import { fixesOf, personOf } from "./scorecard/answers-read.mjs";
+import { fixesOf } from "./scorecard/answers-read.mjs";
 import { InvalidData, readJson, UsageError } from "./scorecard/util.mjs";
 
 export const readConfig = (path) => {

@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
+import { personOf } from "../person.mjs";
 import { ownsUrl } from "./config.mjs";
 import { envelope, missing, reason } from "./contract.mjs";
 import { panelDigest, panelProblems, readPrompts } from "./prompts.mjs";
@@ -62,8 +63,6 @@ export const fileText = (folder) => (c) => {
   return path.startsWith(resolve(folder) + sep) && existsSync(path) ? readFileSync(path, "utf8") : null;
 };
 const audits = (dir) => (existsSync(dir) ? readdirSync(dir).filter((name) => /^answers-/.test(name) && existsSync(join(dir, name, "audit.json"))).sort() : []);
-
-export const personOf = (name) => (typeof name === "string" ? normal(name).toLowerCase() : "");
 
 export function review(folder, captures) {
   const file = readJsonOr(join(folder, "review.json"), null);

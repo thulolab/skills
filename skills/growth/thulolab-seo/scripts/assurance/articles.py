@@ -8,7 +8,7 @@ here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here / "kernel/article-records")]
 
 from article_text import digest, heads, split
-from reading import UNREADABLE, Malformed, Names, answer, filled, flat, fraction, items, listed, need, ordinal, read_any, read_json, sealed, with_keys
+from reading import UNREADABLE, Malformed, Names, answer, filled, flat, fraction, items, listed, need, ordinal, person, read_any, read_json, sealed, with_keys
 import ArticleChecker as checker
 import ArticleTypes as types
 
@@ -78,7 +78,7 @@ class Reader:
         self.bundle, self.today, self.site, self.name = bundle, today, site, Names()
 
     def person(self, name):
-        return self.name(("person", filled(name, "a reader's name").strip().lower()))
+        return self.name(("person", person(filled(name, "a reader's name"))))
 
     def ask(self, text):
         return self.name(("question", " ".join("".join(one if one.isalnum() else " " for one in filled(text, "a question").lower().replace("'", "").replace("\u2019", "")).split())))

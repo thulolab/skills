@@ -7,9 +7,9 @@ import { fileURLToPath } from "node:url";
 import { checkQuotes } from "./check-quotes.mjs";
 
 const read = path => JSON.parse(readFileSync(path, "utf8"));
-const id = value => typeof value === "string" ? value.trim().toLowerCase() : "";
+const id = value => typeof value === "string" ? value.normalize("NFC").replace(/\s+/g," ").trim().toLowerCase() : "";
 const requireThat = (value, message) => { if (!value) throw Error(message); };
-const quote = (body, value) => id(value).length >= 12 && body.includes(value);
+const quote = (body, value) => typeof value === "string" && value.trim().length >= 12 && body.includes(value);
 const roles = ["editor", "facts", "person", "listener", "visitor"];
 const unique = (values, size) => values.every(Boolean) && new Set(values).size === size;
 const weights = { promise:15, coverage:20, evidence:20, explanation:10, payoff:15, limits:10, contribution:5, economy:5 };
