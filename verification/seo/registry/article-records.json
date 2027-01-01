@@ -45,7 +45,7 @@
         "checkRounds",
         "verdictOf"
       ],
-      "confirmed": "a86dc57611757565dea654107563bbca1cebb1d5d59c7f460ede8aa8d1271e26"
+      "confirmed": "48b47110af9447acff2a32695ee125c94d4491ad47ee2f00a9ada7f8e28a3169"
     }
   ],
   "mutations": "mutations/article-records.json",
@@ -181,5 +181,12 @@
       "mutation": "planted-error-missed"
     }
   ],
-  "syncCommit": "3dc8227"
+  "syncCommit": "b7f551ebd70587fdebaaca532180388aaa29288d",
+  "sourceDigest": "7beab13eb9bf5a954b6c58dc2542b3ed5588166a454a51fccfc6887236f6b567",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record the answer is looked for after the front matter, every file in the readings folder has to belong to a panel, the planted errors have to be found, each page, result and count has its own day, and a forum question carries its date and the words of the person. The rules were read against the code that finishes an article and agree. The lemmas were weaker than their promises for the role of two visitors, one person in two rounds and short claims, and each now says the whole promise, with a broken variant. No rule was weakened."
+  }
 }
