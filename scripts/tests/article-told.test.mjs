@@ -52,6 +52,19 @@ test("a long page tells three", () => {
   assert.doesNotMatch(faults((all) => all.push(evidence()[0]), long), /told in a page of/);
 });
 
+test("two people with short names may not share a paragraph", () => {
+  const rename = (who) => [(all) => {
+    Object.assign(all[0], { named: "Mei Li", quote: start.replace("Ruth Stout", "Mei Li") });
+    all[0].told.start = all[0].quote;
+    all[1].named = who;
+    all[1].told.did = did.replace("Lin at Wageningen", who);
+  }, ([one, two], ...more) => [one.replace("Ruth Stout", "Mei Li"), two.replace("Lin at Wageningen", who), ...more]];
+  const told = (who, ...more) => { const [change, text] = rename(who); return faults(change, (all) => text(all, ...more)); };
+  assert.equal(told("Bo Wu"), "");
+  assert.match(told("Bo Wu", "Li watered less, and Wu would have told her why."), /tells of Li and Wu in one paragraph/);
+  assert.equal(told("Ofcom UK", "Li never grew basil in the UK."), "");
+});
+
 test("one paragraph tells of one person", () => {
   assert.match(faults(() => {}, ([one, two]) => [one, `${two}\n\nStout watered less, and Lin would have told her why.`]), /tells of Stout and Lin in one paragraph/);
   assert.equal(faults(() => {}, ([one, two]) => [`${one}\n\n${two}`]), "");
