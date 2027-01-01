@@ -1,0 +1,79 @@
+[
+  {
+    "id": "released-before-its-day",
+    "file": "specifications/release/Policy.dfy",
+    "find": "a.published.day <= now",
+    "replace": "a.published.day <= now + 1",
+    "caughtBy": "REL01_OutOnlyOnItsDayAndReviewed"
+  },
+  {
+    "id": "no-review-needed",
+    "file": "specifications/release/Policy.dfy",
+    "find": "Reviewed(gate, a) && a.published.On? && a.published.day <= now",
+    "replace": "a.published.On? && a.published.day <= now",
+    "caughtBy": "REL01_OutOnlyOnItsDayAndReviewed"
+  },
+  {
+    "id": "review-day-itself-is-free",
+    "file": "specifications/release/Policy.dfy",
+    "find": "a.published.day < gate.day",
+    "replace": "a.published.day <= gate.day",
+    "caughtBy": "REL01_OutOnlyOnItsDayAndReviewed"
+  },
+  {
+    "id": "released-a-day-late",
+    "file": "specifications/release/Policy.dfy",
+    "find": "a.published.day <= now",
+    "replace": "a.published.day < now",
+    "caughtBy": "REL02_AReadyArticleGoesOut"
+  },
+  {
+    "id": "out-for-one-day-only",
+    "file": "specifications/release/Policy.dfy",
+    "find": "a.published.day <= now",
+    "replace": "a.published.day == now",
+    "caughtBy": "REL03_OutStaysOut"
+  },
+  {
+    "id": "no-date-reads-as-out",
+    "file": "specifications/release/Policy.dfy",
+    "find": "Reviewed(gate, a) && a.published.On? && a.published.day <= now",
+    "replace": "Reviewed(gate, a) && (a.published.On? ==> a.published.day <= now)",
+    "caughtBy": "REL04_NoDateIsNeverOut"
+  },
+  {
+    "id": "first-day-instead-of-last",
+    "file": "specifications/release/Policy.dfy",
+    "find": "a.published.day <= day)",
+    "replace": "a.published.day >= day)",
+    "caughtBy": "REL05_TheLastDayReleasesEveryReadyArticle"
+  },
+  {
+    "id": "waiting-pages-forgotten",
+    "file": "specifications/release/Policy.dfy",
+    "find": "!Broken(a) && !Waits(gate, a, now)",
+    "replace": "!Broken(a)",
+    "caughtBy": "REL06_NothingWaitingMeansAllAreOut"
+  },
+  {
+    "id": "impossible-date-skipped",
+    "file": "specifications/release/Policy.dfy",
+    "find": "case Nothing => forall a :: a in s ==> !Broken(a) &&",
+    "replace": "case Nothing => forall a :: a in s ==>",
+    "caughtBy": "REL07_ABrokenDateIsNeverNothing"
+  },
+  {
+    "id": "reader-keeps-the-first-day",
+    "file": "specifications/release/Checker.dfy",
+    "find": "w.Nothing? || w.day < s[i].published.day",
+    "replace": "w.Nothing?",
+    "caughtBy": "Decide"
+  },
+  {
+    "id": "reader-skips-an-impossible-date",
+    "file": "specifications/release/Checker.dfy",
+    "find": "return out, Unreadable(i);",
+    "replace": "i := i + 1; continue;",
+    "caughtBy": "Decide"
+  }
+]

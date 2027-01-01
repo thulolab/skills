@@ -28,6 +28,10 @@
 | baseline-correspondence | `baseline.ts` agrees with the proved rule beyond the cases compared | 37,824 cases of a small world, 19 planted faults |
 | baseline-adapter | `baseline-files.ts` reads both files and the git reference into the record the proof talks about | tests with a missing reference, a lost, emptied, older and hand-edited file |
 | fault-identity | one message with its numbers taken out is one fault, and two faults never share it | tests with two pictures, a repeat and a changed number. All dashes on a page share one message |
+| schedule-correspondence | `release-plan.ts` plans and judges as the proved rule does beyond the cases compared | 11,596 plans compared by `prove-seo.mjs schedule`, 14 planted faults. The shipped checker judges each real plan again |
+| release-correspondence | `release.ts` decides as the proved rule does beyond the cases compared | every site of up to two articles in a small world, 10 planted faults |
+| article-adapter | the front matter, `alternates`, the review file and the limits are read as they are | kit tests with queued, undated, impossible and unreviewed articles |
+| one-person-recovers | one person runs `--recover` at a time, and nobody saves an article in the instant between the check and the write | none |
 | build-adapter | `page-groups-record.ts` reads pages, translations, articles and redirects from the build as they are | tests on built sites |
 | state-adapter | the JSON and the list of released pages are read into the record the proof talks about | tests with lost, broken and older files |
 | owner-approval | the name, date and numbers in an approval are true | none |

@@ -10,7 +10,7 @@
       "policyDigest": "ff2ca750c37da4cca79d5be548cfae55cbaaa3adceaadd0c1f6de0d67f4d56e3",
       "checker": {
         "version": "1.0.0",
-        "digest": "22d23f4d4749fc1e81ab71a6c71b2b0a902334754607b0746d62bc4d2c39a702",
+        "digest": "736b80b0094df0682086a5d938438bbbff1e62b105f03dfb074bb382607ae7e7",
         "files": {
           "assurance/experiments.py": "d40649a23dac13ba3fa2d6adac0b2fee33052447361c35d114d3b48228521ad8",
           "assurance/kernel/experiments/ExperimentChecker.py": "5768ffb3b52a26b807420cc090ef59fb6daa2bfd3b5ab1548ca8190478a9885d",
@@ -20,7 +20,7 @@
           "assurance/kernel/opportunities/OpportunityPolicy.py": "cb0efa7c68efd30d67a7575bf86e212b5a726941002bde25add739a34fd202a1",
           "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
           "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-          "assurance/kinds.mjs": "ad3de2b0ce3196c408e199b3434f093a83eecfd57a9896b487c67a16023c926c",
+          "assurance/kinds.mjs": "bb24201555740da65d7cadf7a3a54df78a3a09e71687782bcc22758ded893530",
           "assurance/opportunities.py": "65bd38761dd1fc1adb8db27e298db52b06be08cf1cc6e5199d3641eca3acf944",
           "assurance/reading.py": "d91e33fe6c2e4bdcff559aacc876ec7309457368713f531827ede61153b1b258",
           "certify.mjs": "a285ccaaa1b302000a7d7603131d57a484d5521a70fabf851ee924f0b1b24498"
@@ -46,7 +46,7 @@
       "policyDigest": "62b9005d5d7780197f811960655bd12e3fc49973129c1ffc3cf7b72ff34d03a0",
       "checker": {
         "version": "1.0.0",
-        "digest": "72fec6b444672f470a7b5e9721dac9f1eabd18f8ce63323cf467217f294110b3",
+        "digest": "54151b43791d2c0c6aaca1d7f3eab2458ce6edbffdf94429754550e4c1f63dc4",
         "files": {
           "assurance/forecast.py": "84736455aee407599984d7e234cb0995565d70364fc96ce27841ade9ad0ba63a",
           "assurance/kernel/forecast/ForecastChecker.py": "d561064512ad61f26b113002a6a783ca41f1d3fd420dd8dd289840335c36ddb4",
@@ -54,7 +54,7 @@
           "assurance/kernel/forecast/module_.py": "5f14c2a4ee2cd180186b43bb4c530dc078957eca4c9dea1d098b3e56768c94a4",
           "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
           "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-          "assurance/kinds.mjs": "ad3de2b0ce3196c408e199b3434f093a83eecfd57a9896b487c67a16023c926c",
+          "assurance/kinds.mjs": "bb24201555740da65d7cadf7a3a54df78a3a09e71687782bcc22758ded893530",
           "assurance/reading.py": "d91e33fe6c2e4bdcff559aacc876ec7309457368713f531827ede61153b1b258",
           "certify.mjs": "a285ccaaa1b302000a7d7603131d57a484d5521a70fabf851ee924f0b1b24498"
         }
@@ -81,7 +81,7 @@
       "policyDigest": "af963fdf15bb6f2c4511a378f04d638411f8f17f4465c8949d4abd3b1e533ee0",
       "checker": {
         "version": "1.0.0",
-        "digest": "402d0f96572fb27d71a8c730c81a837fd324f1667ae07bb113493ec14c521bec",
+        "digest": "5de5da3ef187a35d825a8537a8de88850ce4610d61da017d08279b4970a3bd65",
         "files": {
           "assurance/index_loss.py": "ebd7b289fc136f730c232d82f0990a0eb45b54606e2f8c747846c30fcb42c26e",
           "assurance/kernel/index-loss/IndexLossAnswers.py": "d1e2f99cf9028b0f24b57ab0b64b5faf6edefe22b45804afe617b817ea6036cb",
@@ -92,7 +92,7 @@
           "assurance/kernel/index-loss/module_.py": "d5322ff1ee4c86d1fef70be71eb55b3af93189d7dd7cc6e5473673fae804d274",
           "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
           "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-          "assurance/kinds.mjs": "ad3de2b0ce3196c408e199b3434f093a83eecfd57a9896b487c67a16023c926c",
+          "assurance/kinds.mjs": "bb24201555740da65d7cadf7a3a54df78a3a09e71687782bcc22758ded893530",
           "assurance/reading.py": "d91e33fe6c2e4bdcff559aacc876ec7309457368713f531827ede61153b1b258",
           "certify.mjs": "a285ccaaa1b302000a7d7603131d57a484d5521a70fabf851ee924f0b1b24498"
         }
@@ -121,7 +121,7 @@
       "policyDigest": "4b8e18911db3596070aa600e76d64118facbeb61ba5b170cd8a2c883b8485df0",
       "checker": {
         "version": "1.0.0",
-        "digest": "18887c04d7662b077c413a7cefc363fcf8b24eff54407d320ebce18f775347f5",
+        "digest": "5df69486db3c8c97d175365935ae35ac306063031138fd5d767fd014e510a9af",
         "files": {
           "assurance/kernel/keywords/KeywordChecker.py": "7e32ed14ef4ab030e982b14d534e4b5d281ba7fd13a632af8e2dd91128516b7c",
           "assurance/kernel/keywords/KeywordEvidence.py": "5143a33ae2568749c150790b7136bc25f2f8596d69958f9bc4660e8c1f45bc16",
@@ -134,7 +134,7 @@
           "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
           "assurance/keyword_answers.py": "8871963d36ccd4575b9577c913fa863beae26b2489ba8e0e4bf4d6f478b2da21",
           "assurance/keywords.py": "5522982360e54cee3f0ccfa6861b88b634f02c968c9aa0178632f78f4a2efde0",
-          "assurance/kinds.mjs": "ad3de2b0ce3196c408e199b3434f093a83eecfd57a9896b487c67a16023c926c",
+          "assurance/kinds.mjs": "bb24201555740da65d7cadf7a3a54df78a3a09e71687782bcc22758ded893530",
           "assurance/phrases.py": "3dd961a71bf9534e3246208d5f503dec13cde6607a18fb92085c3366f5029029",
           "assurance/quotes.py": "0c528885e6c8a538e4c6923bd651d6b4295a29a6137ddbb591bb5a217f2be74f",
           "assurance/reading.py": "d91e33fe6c2e4bdcff559aacc876ec7309457368713f531827ede61153b1b258",
@@ -165,14 +165,14 @@
       "policyDigest": "b503c1b7c2195010a05f0772764693390ee763747928bded481291bc64423e7b",
       "checker": {
         "version": "1.0.0",
-        "digest": "205c05eb95c086962f277ba86ff9fa08144744bd5aa8ca195fcdc2994ae25fbe",
+        "digest": "80fd6ab3e7d391c14439c010cfa2024817ef6642ebb41bf89db5f1ca6ac461d9",
         "files": {
           "assurance/kernel/opportunities/OpportunityChecker.py": "752a4001fa20ab1038cf0abf0de0ee30512c53c826c0832c661579f9d181b948",
           "assurance/kernel/opportunities/OpportunityPolicy.py": "cb0efa7c68efd30d67a7575bf86e212b5a726941002bde25add739a34fd202a1",
           "assurance/kernel/opportunities/module_.py": "4c3fb0e33a04e03aa034fdab08eb067bb26b04bb940215f25136b1964e3fbcee",
           "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
           "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-          "assurance/kinds.mjs": "ad3de2b0ce3196c408e199b3434f093a83eecfd57a9896b487c67a16023c926c",
+          "assurance/kinds.mjs": "bb24201555740da65d7cadf7a3a54df78a3a09e71687782bcc22758ded893530",
           "assurance/opportunities.py": "65bd38761dd1fc1adb8db27e298db52b06be08cf1cc6e5199d3641eca3acf944",
           "assurance/reading.py": "d91e33fe6c2e4bdcff559aacc876ec7309457368713f531827ede61153b1b258",
           "certify.mjs": "a285ccaaa1b302000a7d7603131d57a484d5521a70fabf851ee924f0b1b24498"
@@ -199,7 +199,7 @@
       "policyDigest": "fba5e269d44127807a87d6df82c9a1d1b63ead42a4c7437b61bfbb708e1c3224",
       "checker": {
         "version": "1.0.0",
-        "digest": "82439d996500923a32abdaf28f7f30816a2c753831831e7ad2a78ceda5b64f74",
+        "digest": "cc4384a05d02324534d7d9f1dda232bedd2988345ca60b15178a650e6ef86118",
         "files": {
           "assurance/briefs.py": "65a59067837946d33c4d9a8c80ab41b56b5d7ec29b076e8cecde6b080ccdfc28",
           "assurance/kernel/briefs/BriefChecker.py": "62eb1ef20b6d19b8fba92670c71d9ce120b28dd0c7450bf58d577118ca8e0cbf",
@@ -207,7 +207,7 @@
           "assurance/kernel/briefs/module_.py": "70d59cdfbbb4baa79fa51fe00b3b80982ffd9e662dcaa751e3dae3fe3f0157d0",
           "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
           "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-          "assurance/kinds.mjs": "ad3de2b0ce3196c408e199b3434f093a83eecfd57a9896b487c67a16023c926c",
+          "assurance/kinds.mjs": "bb24201555740da65d7cadf7a3a54df78a3a09e71687782bcc22758ded893530",
           "assurance/phrases.py": "3dd961a71bf9534e3246208d5f503dec13cde6607a18fb92085c3366f5029029",
           "assurance/reading.py": "d91e33fe6c2e4bdcff559aacc876ec7309457368713f531827ede61153b1b258",
           "certify.mjs": "a285ccaaa1b302000a7d7603131d57a484d5521a70fabf851ee924f0b1b24498"
@@ -231,14 +231,14 @@
       "policyDigest": "614b67638faeb2360a78bec750a9a407dd5f5acbe76614ace14f53e431dd6801",
       "checker": {
         "version": "1.0.0",
-        "digest": "fe69f0439dc74ce2832e31d23f071cfd06017d99520118e36a815ce1ece0a1a6",
+        "digest": "b44eef70241f3b77975a840d8aa95257e8ba6779bbb3c9daac41dde655590846",
         "files": {
           "assurance/kernel/quotes/QuoteChecker.py": "a0b65c236e2fa47d0bb1a10c660dc9f71ec5ef178197ab5d970d18bc29862736",
           "assurance/kernel/quotes/QuotePolicy.py": "92f4ef1643aa4d59ffa0a2c3ea1810d5d7ee57f3aa0f169e7d3e49a5c7d9b5d1",
           "assurance/kernel/quotes/module_.py": "ae27f06ddfb4866ea60613e4d9dd9c202dddeaa2797feda56f8f7d8e8e7a8516",
           "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
           "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-          "assurance/kinds.mjs": "ad3de2b0ce3196c408e199b3434f093a83eecfd57a9896b487c67a16023c926c",
+          "assurance/kinds.mjs": "bb24201555740da65d7cadf7a3a54df78a3a09e71687782bcc22758ded893530",
           "assurance/phrases.py": "3dd961a71bf9534e3246208d5f503dec13cde6607a18fb92085c3366f5029029",
           "assurance/quotes.py": "0c528885e6c8a538e4c6923bd651d6b4295a29a6137ddbb591bb5a217f2be74f",
           "assurance/reading.py": "d91e33fe6c2e4bdcff559aacc876ec7309457368713f531827ede61153b1b258",
@@ -252,6 +252,43 @@
         "SEO-QTE-004",
         "SEO-QTE-005",
         "SEO-QTE-006"
+      ]
+    },
+    "seo.schedule": {
+      "specification": {
+        "id": "SEO-SCH",
+        "version": 1,
+        "digest": "938134b06720b6f724c09eea2469d96e6214796d52fb9d2dd80474ef9279df95"
+      },
+      "policyDigest": "79dfe6af369fea9978f7908ddb612a6958d1f7f9bc7028c8bdf2f886383c9498",
+      "checker": {
+        "version": "1.0.0",
+        "digest": "34e609a3a353b108bc09296550971771d95235877cf480d0f443fc264d8ae290",
+        "files": {
+          "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+          "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+          "assurance/kernel/schedule/ScheduleChecker.py": "741a947b99c838c98c2b1973de225c3fe38e7113fa7dbfded7dc1cb351a516b1",
+          "assurance/kernel/schedule/SchedulePolicy.py": "32458b6ae6c363bcf3a2c25639e63a6565c280472c4551b8ba75cb65ca6bdaa9",
+          "assurance/kernel/schedule/module_.py": "910cf9755d50d8608731468d2355c6684bba4401e0ed405be8be6615b4c0e392",
+          "assurance/kinds.mjs": "bb24201555740da65d7cadf7a3a54df78a3a09e71687782bcc22758ded893530",
+          "assurance/reading.py": "d91e33fe6c2e4bdcff559aacc876ec7309457368713f531827ede61153b1b258",
+          "assurance/schedule.py": "c601c9eda136a4d0d362fb4af1bee0de907004736d1431f06779778586ca6f89",
+          "certify.mjs": "a285ccaaa1b302000a7d7603131d57a484d5521a70fabf851ee924f0b1b24498"
+        }
+      },
+      "properties": [
+        "SEO-SCH-001",
+        "SEO-SCH-002",
+        "SEO-SCH-003",
+        "SEO-SCH-004",
+        "SEO-SCH-005",
+        "SEO-SCH-006",
+        "SEO-SCH-007",
+        "SEO-SCH-008",
+        "SEO-SCH-009",
+        "SEO-SCH-010",
+        "SEO-SCH-011",
+        "SEO-SCH-012"
       ]
     }
   }

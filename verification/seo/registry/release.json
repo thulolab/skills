@@ -1,0 +1,93 @@
+{
+  "owner": "website",
+  "specification": {
+    "id": "SEO-REL",
+    "version": 1
+  },
+  "policy": "specifications/release/Policy.dfy",
+  "checker": "specifications/release/Checker.dfy",
+  "proofs": [
+    "proofs/release/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "ReleasePolicy.py",
+      "ReleaseChecker.py"
+    ],
+    "folder": "release",
+    "home": "verification/seo/correspondence"
+  },
+  "compared": "specifications/release/Checker.dfy",
+  "correspondence": "correspondence/release.mjs",
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/site/lib/release.ts",
+      "symbols": [
+        "isReleased",
+        "isOut",
+        "reviewGate",
+        "lastWaiting"
+      ],
+      "confirmed": "0bdb977a398a34d7af19b93bef3cae5b649ac05cd0ee17718298fb10fbd2e0c3"
+    }
+  ],
+  "mutations": "mutations/release.json",
+  "assumptions": [
+    "dafny-verifier",
+    "dafny-python-translation",
+    "release-correspondence",
+    "article-adapter"
+  ],
+  "properties": [
+    {
+      "id": "SEO-REL-001",
+      "promise": "A page goes out only on a real day that has come, and from the review day on only after its review",
+      "lemmas": [
+        "REL01_OutOnlyOnItsDayAndReviewed"
+      ]
+    },
+    {
+      "id": "SEO-REL-002",
+      "promise": "A reviewed page is out from its day on",
+      "lemmas": [
+        "REL02_AReadyArticleGoesOut"
+      ]
+    },
+    {
+      "id": "SEO-REL-003",
+      "promise": "A page that is out stays out on every later day",
+      "lemmas": [
+        "REL03_OutStaysOut"
+      ]
+    },
+    {
+      "id": "SEO-REL-004",
+      "promise": "A page in the queue, with no date or with an impossible date is never out",
+      "lemmas": [
+        "REL04_NoDateIsNeverOut"
+      ]
+    },
+    {
+      "id": "SEO-REL-005",
+      "promise": "On the last release day every ready article is out",
+      "lemmas": [
+        "REL05_TheLastDayReleasesEveryReadyArticle"
+      ]
+    },
+    {
+      "id": "SEO-REL-006",
+      "promise": "Nothing is waiting only when every ready article is out",
+      "lemmas": [
+        "REL06_NothingWaitingMeansAllAreOut"
+      ]
+    },
+    {
+      "id": "SEO-REL-007",
+      "promise": "An impossible date is never read as nothing waiting",
+      "lemmas": [
+        "REL07_ABrokenDateIsNeverNothing"
+      ]
+    }
+  ],
+  "syncCommit": "3dd5a8c"
+}

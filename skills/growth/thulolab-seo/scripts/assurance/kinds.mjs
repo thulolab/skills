@@ -87,4 +87,15 @@ export const KINDS = {
     trusts: "the evidence behind each capability, and the judge's reading",
     unclaimed: "that readers will agree, or that the page will rank or sell",
   },
+  schedule: {
+    id: "seo.schedule",
+    inputs: ["articles.json"],
+    output: "release-plan.json",
+    future: "SEO-SCH-002",
+    fix: "Plan again with schedule.ts or shift-release.ts, which write this folder.",
+    command: (dir, record) => [join(here, "schedule.py"), join(dir, "articles.json"), join(dir, "release-plan.json"), "--as-of", record.asOf],
+    covers: (plan) => `Covers ${plan.dates.length} dates ${plan.action === "shift" ? `moved by ${plan.days} days` : "given to waiting articles"}, from ${plan.from}.`,
+    trusts: "that articles.json lists every article of the site as it was, with its limits",
+    unclaimed: "that the articles still hold these dates, that each has passed its review, or that the site will be built on the day",
+  },
 };

@@ -50,6 +50,14 @@ for (const python of pythons) {
       writeFileSync(join(loss, "index-loss.json"), spawnSync("python3", [join(skill, "scripts/index-loss.py"), loss, "--site", "site.example", "--as-of", "2026-12-26"], options).stdout);
       const compared = issue("index-loss", loss, "--as-of", "2026-12-26");
       assert.equal(compared.status, 0, compared.stderr);
+      const dates = join(home, "dates"), change = (published) => writeFileSync(join(dates, "release-plan.json"), JSON.stringify({ action: "schedule", from: "2026-12-28", days: null, dates: [{ file: "a.md", path: "/a/", published }] }));
+      mkdirSync(dates);
+      writeFileSync(join(dates, "articles.json"), JSON.stringify({ articles: [{ file: "a.md", path: "/a/", alternates: [], published: "queue" }], routes: [], per_day: 8, per_week: 2 }));
+      change("2026-12-27");
+      assert.match(issue("schedule", dates, "--as-of", "2026-12-26").stderr, /FAIL SEO-SCH-002/);
+      change("2026-12-28");
+      const schedule = issue("schedule", dates, "--as-of", "2026-12-26");
+      assert.equal(schedule.status, 0, schedule.stderr);
       assert.equal(readdirSync(skill, { recursive: true }).some((name) => String(name).includes("__pycache__")), false);
     } finally {
       rmSync(home, { recursive: true });
