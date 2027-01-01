@@ -93,6 +93,7 @@ module ForecastProperties {
 
   lemma ValuesAreCounted(readings: seq<Reading>, month: int)
     ensures forall v :: v in Values(readings, month) ==> v > 0 && exists i :: 0 <= i < |readings| && readings[i].month == month && readings[i].value == v
+    ensures forall i :: 0 <= i < |readings| && readings[i].month == month && readings[i].value > 0 ==> readings[i].value in Values(readings, month)
   {
     if |readings| > 0 {
       var head := readings[..|readings| - 1];
@@ -166,9 +167,9 @@ module ForecastProperties {
     ensures var line := r.rows[i].history[k];
       var before, after := Values(q.series[j].readings, line.month - 1), Values(q.series[j].readings, line.month);
       |before| >= Need(q.weekly) && |after| >= Need(q.weekly)
-      && Equals(line.before, TwiceMedian(before), 2)
-      && Equals(line.after, TwiceMedian(after), 2)
-      && Equals(line.lift, TwiceMedian(after) - TwiceMedian(before), 2)
+      && line.before.den > 0 && 2 * line.before.num == TwiceMedian(before) * line.before.den
+      && line.after.den > 0 && 2 * line.after.num == TwiceMedian(after) * line.after.den
+      && line.lift.den > 0 && 2 * line.lift.num == (TwiceMedian(after) - TwiceMedian(before)) * line.lift.den
   {
     RowFacts(q, r, i, j);
     assert LineFits(r.rows[i].history[k], Found(q, j)[k]);
@@ -305,7 +306,7 @@ module ForecastProperties {
     ensures r.rows[i].middle.Some? <==> |r.rows[i].history| == 3
     ensures r.rows[i].middle.Some? ==>
       var rises := Found(q, j);
-      |rises| == 3 && 4 * r.rows[i].middle.value.num == TwiceMedian([rises[0].after - rises[0].before, rises[1].after - rises[1].before, rises[2].after - rises[2].before]) * r.rows[i].middle.value.den
+      |rises| == 3 && r.rows[i].middle.value.den > 0 && 4 * r.rows[i].middle.value.num == TwiceMedian([rises[0].after - rises[0].before, rises[1].after - rises[1].before, rises[2].after - rises[2].before]) * r.rows[i].middle.value.den
   {
     assert Holds(MiddleRule, q, r) && Holds(HistoryRule, q, r);
     assert |Found(q, j)| <= 3;

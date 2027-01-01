@@ -145,5 +145,19 @@
     "find": "if multiset(RowLabels(r.rows)) != multiset(Labels(q.series)) {",
     "replace": "if false {",
     "caughtBy": "Check"
+  },
+  {
+    "id": "number-over-nothing",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "r.den > 0 && ",
+    "replace": "",
+    "caughtBy": "FC05_ReportedNumbersAreExact"
+  },
+  {
+    "id": "low-reading-is-left-out",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "last.value > 0",
+    "replace": "last.value > 1",
+    "caughtBy": "ValuesAreCounted"
   }
 ]
