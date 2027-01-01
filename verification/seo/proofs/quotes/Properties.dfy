@@ -82,7 +82,7 @@ module QuoteProperties {
     requires Acceptable(q, asOf, paid) && 0 <= i < |paid| && SameYes(paid[i].yes, q.approval)
     ensures q.approval.Approval? && q.total + paid[i].amount <= q.approval.total
   {
-    assert Holds(Approved, q, asOf, paid) && Holds(YesUnspent, q, asOf, paid);
+    assert Holds(Approved, q, asOf, paid) && Holds(TotalCovered, q, asOf, paid) && Holds(YesUnspent, q, asOf, paid);
     SpentHoldsEach(paid, q.approval, i, i);
   }
 
