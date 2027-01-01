@@ -74,6 +74,16 @@ test("a sentence the reader could not decide after stands on the page", () => {
   caught({ readings: (all) => { all["person-1.json"].open = [{ decide: "which window to use" }]; } }, /person: "" is not on the page/);
 });
 
+test("words that stand on the page and are too short are refused for their length", () => {
+  const brief = run({ readings: (all) => { all["person-1.json"].answer = "Wet roots can rot."; } });
+  assert.equal(brief.code, 1, brief.out);
+  assert.match(brief.out, /person: "Wet roots can rot\." stands on the page in 18 characters, the least is 25/);
+  assert.doesNotMatch(brief.out, /does not answer/);
+  const part = run({ readings: (all) => { all["person-1.json"].parts[0].helps = "Wet roots can rot."; } });
+  assert.match(part.out, /18 characters, the least is 25/);
+  assert.doesNotMatch(part.out, /does not say how it helps/);
+});
+
 test("the question names every part that needs an answer", () => {
   const folder = mkdtempSync(join(tmpdir(), "ask-"));
   const path = join(folder, "article.md");
