@@ -8,9 +8,9 @@ import { SITE_RULES } from "./lib/seo/rules-site.ts";
 import { SOURCE_RULES } from "./lib/seo/rules-source.ts";
 import { BASELINE_FILE as CONTENT_BASELINE, PAGE_RULES as CONTENT_PAGE_RULES, RULE_VERSIONS as CONTENT_VERSIONS, SITE_RULES as CONTENT_SITE_RULES, SOURCE_RULES as CONTENT_SOURCE_RULES } from "./check-content.ts";
 import { readCached, writeCached } from "./lib/check-cache.ts";
-import { compareBook, filesAt, Refusal } from "./lib/baseline-files.ts";
+import { compareBook, filesAt, onDisk, Refusal, staged } from "./lib/baseline-files.ts";
 import { PDF_RULES } from "./lib/seo/rules-pdf.ts";
-import { web, SEO } from "./lib/seo/gate-files.ts";
+import { SEO } from "./lib/seo/gate-files.ts";
 import { ruleVersions, SEO_BASELINE } from "./lib/seo/gate-baseline.ts";
 import { coverageProblems } from "./lib/seo/gate-coverage.ts";
 import { options } from "./lib/seo/gate-options.ts";
@@ -40,9 +40,9 @@ async function runMain(): Promise<number> {
   }
   const ref = o["baseline-vs"];
   if (ref !== undefined) {
-    const then = filesAt(ref);
-    const kept = [compareBook(SEO_BASELINE, ref, then, ruleVersions()), compareBook("seo/" + CONTENT_BASELINE, ref, then, CONTENT_VERSIONS)];
-    const lost = lostSince(then, web);
+    const then = filesAt(ref), now = o.staged ? staged : onDisk;
+    const kept = [compareBook(SEO_BASELINE, ref, then, ruleVersions(), now), compareBook("seo/" + CONTENT_BASELINE, ref, then, CONTENT_VERSIONS, now)];
+    const lost = lostSince(then, now);
     for (const l of lost.slice(0, 40)) console.log("error:", l);
     if (lost.length) console.log(`FAIL: the record of released pages differs in ${lost.length} entries from ${ref}. It only grows, and a person opens each new group: restore the rest from git.`);
     return kept.includes(false) || lost.length ? 1 : 0;

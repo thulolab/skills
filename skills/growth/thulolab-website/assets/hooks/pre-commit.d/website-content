@@ -3,4 +3,4 @@ root=$(git rev-parse --show-toplevel) || exit 2
 cd "$root" || exit 2
 node website/scripts/check-kit.mjs || exit $?
 node website/scripts/check-staged.ts || exit $?
-node website/scripts/check-seo.ts --baseline-vs HEAD
+node website/scripts/check-seo.ts --baseline-vs HEAD --staged

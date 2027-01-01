@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { add, against, approval, backdate, change, commit, drop, everywhere, full, groups, ok, open, put, read, refused, started, urls, write } from "./page-groups-site.mjs";
+import { add, against, approval, backdate, change, commit, drop, everywhere, full, git, groups, hooked, ok, open, put, read, refused, started, urls, write } from "./page-groups-site.mjs";
 
 test("a group typed into the file without a person is refused at every door", () => {
   const made = full();
@@ -127,6 +127,31 @@ test("an approval holds the digest of its evidence file", () => {
   ok(groups(made, "check"));
   put(made, "seo/evidence/guides.csv", "Top pages,Impressions\n/guides/p1/,90\n");
   everywhere(made, /approval 1 for guides names no evidence file that is in this site as it was on the day of the yes/);
+});
+
+test("the commit hook judges the staged record of released pages and not the one on disk", () => {
+  const made = full();
+  commit(made);
+  const faults = {
+    "seo/released-pages.txt": [(text) => text.replace(/^guides\t\/guides\/p4\/.*\n/m, ""), /released-pages\.txt lost guides \/guides\/p4\//],
+    "seo/page-groups.json": [(text) => { const file = JSON.parse(text); file.groups.cities = { scope: ["/cities/"], frozen: 0 }; return JSON.stringify(file); }, /cities is new and nobody is named for it/],
+  };
+  for (const [file, [spoil, pattern]] of Object.entries(faults)) {
+    const clean = read(made, file);
+    put(made, file, spoil(clean));
+    git(made, "add", file);
+    put(made, file, clean);
+    ok(against(made));
+    refused(hooked(made), pattern);
+    git(made, "add", file);
+    put(made, file, spoil(clean));
+    refused(against(made), pattern);
+    ok(hooked(made));
+    put(made, file, clean);
+    git(made, "rm", "-q", "--cached", file);
+    refused(hooked(made), /is gone/);
+    git(made, "add", file);
+  }
 });
 
 test("only the migration opens groups without a person, and only where there was no record", () => {

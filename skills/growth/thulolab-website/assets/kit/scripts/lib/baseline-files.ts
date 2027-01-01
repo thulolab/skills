@@ -94,8 +94,18 @@ export function filesAt(ref: string): (file: string) => string | null {
   };
 }
 
-export function compareBook(file: string, ref: string, then: (file: string) => string | null, versions: Versions): boolean {
-  const before = parseBook(`${file} at ${ref}`, then(file), LAYOUT[file]), after = readBook(resolve(websiteRoot(), file), file);
+export const onDisk = (file: string): string | null => textOf(resolve(websiteRoot(), file));
+
+export function staged(file: string): string | null {
+  const listed = git("ls-files", "--cached", "--error-unmatch", "--", file);
+  if (listed.status === 1) return null;
+  const shown = git("show", ":./" + file);
+  if (listed.status !== 0 || shown.status !== 0) throw new Refusal(`git cannot read the staged ${file}: ${(listed.stderr + shown.stderr).trim()}`);
+  return shown.stdout;
+}
+
+export function compareBook(file: string, ref: string, then: (file: string) => string | null, versions: Versions, now: (file: string) => string | null = onDisk): boolean {
+  const before = parseBook(`${file} at ${ref}`, then(file), LAYOUT[file]), after = parseBook(now === staged ? `the staged ${file}` : file, now(file), LAYOUT[file]);
   const problems = growth(before.debt, after.debt, versions);
   for (const p of problems.slice(0, 40)) console.log("error: baseline gained " + p.message);
   for (const a of after.adoptions.slice(before.adoptions.length)) console.log(`${file}: ${a.by} adopted ${Object.keys(a.rules).length} rules on ${a.on}. The file holds ${sum(after.debt)} known gaps.`);

@@ -34,11 +34,11 @@ The baseline lets an old site adopt the gate without fixing everything first. It
 - `node scripts/check-seo.ts --write-baseline --by "<name>"` runs once, at adoption, and so does `check-content.ts --write-baseline --by "<name>"`. A second run is refused. A rule the kit added or changed later can be adopted once more the same way, and only that rule opens.
 - A new fault fails even when another was fixed and the total stayed equal. So does the same fault on another page, and one more of it on the same page. A changed number in a known message is not new.
 - A fixed fault is an error until `--prune-baseline` takes it out (on the checker that printed the message), so a fix cannot quietly come undone. Pages waiting for their date keep their entries.
-- `--baseline-vs <ref>` fails when the file gained anything, lost an adoption or is gone, when git does not have `<ref>`, or when the record of released pages lost a line or an approval was changed. It runs in the commit hook and on every PR. A CI checkout has to fetch the base branch.
+- `--baseline-vs <ref>` fails when the file gained anything, lost an adoption or is gone, when git does not have `<ref>`, or when the record of released pages lost a line or an approval was changed. With `--staged` it reads both baselines and the record of released pages as they are staged. The commit hook runs it so, and every PR runs it on the commit. A CI checkout has to fetch the base branch.
 - A rule that crashed is never recorded or excused. A partial or crashed run cannot write or prune.
 - Manual tasks, `site.page-groups` and `site.public-pages` never enter the baseline.
 
-A file from an older kit names no faults (`"*"` or a list of pages under a message with holes in it), so `seo/baseline.json` in that form allows nothing. Commit it, build, and run the write command: it keeps only what the older file allowed. An older `seo/content-baseline.json` still works as counts until it is written again. In the commit hook the file on disk is compared, not the staged one; the PR check reads the commit.
+A file from an older kit names no faults (`"*"` or a list of pages under a message with holes in it), so `seo/baseline.json` in that form allows nothing. Commit it, build, and run the write command: it keeps only what the older file allowed. An older `seo/content-baseline.json` still works as counts until it is written again.
 
 The dash rule gives one message for a whole page, so one dash swapped for another is not seen. `check-schema.ts` compares counts.
 
@@ -89,7 +89,7 @@ Trust it on two conditions:
 ## Hooks and CI
 
 - `core.hooksPath` points at `.githooks`, and a unit test fails when it does not.
-- **Pre-commit**: the kit check, then the staged site built and checked whole, then `--baseline-vs HEAD`. With nothing of the site staged, the middle part is skipped.
+- **Pre-commit**: the kit check, then the staged site built and checked whole, then `--baseline-vs HEAD --staged`. With nothing of the site staged, the middle part is skipped.
 - **Pre-push**: quoted source text and `--coverage`.
 - **PR**: build, coverage, baseline growth against the base, the gate, unit tests.
 - **Main and weekly**: everything including manual dates, so a task that goes stale fails without a commit.

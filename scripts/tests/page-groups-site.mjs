@@ -52,5 +52,11 @@ export const everywhere = (made, pattern) => {
 };
 export const approval = (size, more = {}) => ["approve", ...Object.entries({ group: "guides", size, by: "the owner", indexed: 8, "with-impressions": 6, from: "2026-11-01", to: "2026-11-28", source: "seo/evidence/guides.csv", ...more }).flatMap(([name, value]) => ["--" + name, String(value)])];
 export const change = (site, edit) => { const file = JSON.parse(read(site, "seo/page-groups.json")); edit(file); put(site, "seo/page-groups.json", JSON.stringify(file)); };
-export const against = (site, ref = "HEAD") => run(site, "scripts/check-seo.ts", "--baseline-vs", ref);
+export const against = (site, ref = "HEAD", ...more) => run(site, "scripts/check-seo.ts", "--baseline-vs", ref, ...more);
+export const git = (site, ...args) => execFileSync("git", args, { cwd: site, encoding: "utf8" });
+export const hooked = (site) => {
+  const last = read(site, "../.githooks/pre-commit.d/website-content").trim().split("\n").at(-1);
+  const out = spawnSync("sh", ["-c", last], { cwd: join(site, ".."), encoding: "utf8", env: { ...process.env, SITE_CACHE: join(site, "..", "cache") } });
+  return { status: out.status, text: out.stdout + out.stderr };
+};
 export const open = (site, name, folder, ...more) => groups(site, "open", "--group", name, "--folder", folder, "--by", "the owner", ...more);

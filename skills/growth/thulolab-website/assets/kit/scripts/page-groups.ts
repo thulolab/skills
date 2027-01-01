@@ -34,7 +34,7 @@ function check(): number {
   if (!c) return fail([NO_BUILD]);
   const { hits, loaded, request } = judge(c, false);
   if (hits.length) return fail(hits.map(([where, message]) => where + ": " + message));
-  const then = lastCommit(), lost = then ? lostSince(then, web) : [];
+  const then = lastCommit(), lost = then ? lostSince(then) : [];
   if (lost.length) return fail([...lost, "the last commit holds these records, and they only grow. Restore them from git. A larger total needs node scripts/page-groups.ts approve."]);
   if (!then) console.log("NOT CHECKED: whether a recorded approval was changed, because git has no commit to compare with");
   const state = loaded.record.kind === "present" ? loaded.record.state : null;

@@ -1,10 +1,8 @@
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { onDisk } from "../baseline-files.ts";
 import { dayNumber, GROUPS_FILE, groupsAt, groupsOf, LEDGER_FILE, parseGroups, realDay } from "./page-groups-record.ts";
 import { lostRecords, openingHits } from "./page-groups-verdict.ts";
 
-export function lostSince(then: (file: string) => string | null, web: string): string[] {
-  const now = (file: string) => (existsSync(resolve(web, file)) ? readFileSync(resolve(web, file), "utf8") : null);
+export function lostSince(then: (file: string) => string | null, now: (file: string) => string | null = onDisk): string[] {
   const [ledger, groups] = [then(LEDGER_FILE), then(GROUPS_FILE)];
   if (ledger === null || groups === null) return [];
   const [ledgerNow, groupsNow] = [now(LEDGER_FILE), now(GROUPS_FILE)];
