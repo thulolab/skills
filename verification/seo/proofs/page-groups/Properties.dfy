@@ -168,6 +168,33 @@ module GroupProperties {
     assert (approvals + [a])[..|approvals|] == approvals;
   }
 
+  lemma GRP07_AnApprovalServesTheFoldersItNames(limit: int, s: State, q: Request, i: int)
+    requires Acceptable(limit, Present(s), q) && 0 <= i < |q.pages|
+    requires LastScopes(GroupAt(s.groups, q.pages[i].url), s.approvals).Some?
+    ensures var e := Candidates(s, q.pages)[i]; var paths := LastScopes(e.group, s.approvals).value;
+            InFolders(s.groups, e.group, paths, e.url)
+            || exists j :: 0 <= j < |s.entries| && s.entries[j].group == e.group && s.entries[j].identity == e.identity && InFolders(s.groups, e.group, paths, s.entries[j].url)
+  {
+    assert Holds(FoldersApproved, limit, Present(s), q);
+    assert ItemOk(FoldersApproved, limit, Present(s), q, i);
+  }
+
+  lemma GRP07_ANewPageOutsideThemIsRefused(limit: int, s: State, q: Request, i: int)
+    requires 0 <= i < |q.pages|
+    requires Known(s.entries, q.pages[i].url).None? && Carried(s.entries, Live(q.pages), q.pages[i].sources).None?
+    requires var g := GroupAt(s.groups, q.pages[i].url); var last := LastScopes(g, s.approvals);
+             last.Some? && !InFolders(s.groups, g, last.value, q.pages[i].url)
+    ensures !Acceptable(limit, Present(s), q)
+  {
+    if Acceptable(limit, Present(s), q) {
+      var e := Candidates(s, q.pages)[i];
+      GRP07_AnApprovalServesTheFoldersItNames(limit, s, q, i);
+      var j :| 0 <= j < |s.entries| && s.entries[j].group == e.group && s.entries[j].identity == e.identity;
+      assert Holds(LedgerSound, limit, Present(s), q);
+      assert ItemOk(LedgerSound, limit, Present(s), q, j);
+    }
+  }
+
   lemma GRP08_NeverAboveTheApprovedSize(limit: int, s: State, q: Request, g: int, i: int)
     requires Acceptable(limit, Present(s), q) && 0 <= g < |s.groups| && 0 <= i < |s.approvals|
     requires s.approvals[i].group == s.groups[g].id
@@ -265,6 +292,7 @@ module GroupProperties {
       case PagesGrouped =>
       case OneLivePage =>
       case TwinsTogether =>
+      case FoldersApproved =>
       case WithinAuthorized =>
       case Recorded =>
     }

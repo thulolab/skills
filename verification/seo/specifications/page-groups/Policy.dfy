@@ -5,7 +5,7 @@ module GroupPolicy {
 
   const PolicyVersion := 1
 
-  datatype Rule = StateReadable | GroupsSound | GroupsOpened | LedgerSound | InventoryKept | FrozenSound | ApprovalsSound | PagesGrouped | OneLivePage | TwinsTogether | WithinAuthorized | Recorded
+  datatype Rule = StateReadable | GroupsSound | GroupsOpened | LedgerSound | InventoryKept | FrozenSound | ApprovalsSound | PagesGrouped | OneLivePage | TwinsTogether | FoldersApproved | WithinAuthorized | Recorded
 
   function Authorized(limit: int, g: Group, approvals: seq<Approval>): int
   {
@@ -21,6 +21,25 @@ module GroupPolicy {
     else
       var last := |approvals| - 1;
       if approvals[last].group == group then Some(approvals[last].day) else LastDay(group, approvals[..last])
+  }
+
+  function LastScopes(group: string, approvals: seq<Approval>): Option<seq<string>>
+  {
+    if |approvals| == 0 then None
+    else
+      var last := |approvals| - 1;
+      if approvals[last].group == group then Some(approvals[last].scopes) else LastScopes(group, approvals[..last])
+  }
+
+  predicate InFolders(groups: seq<Group>, group: string, paths: seq<string>, url: string)
+  {
+    exists g :: 0 <= g < |groups| && groups[g].id == group
+      && exists k :: 0 <= k < |groups[g].scopes| && groups[g].scopes[k].path in paths && Covers(groups[g].scopes[k], url)
+  }
+
+  predicate CameFrom(s: State, paths: seq<string>, e: Entry)
+  {
+    exists j :: 0 <= j < |s.entries| && s.entries[j].group == e.group && s.entries[j].identity == e.identity && InFolders(s.groups, e.group, paths, s.entries[j].url)
   }
 
   predicate PathSound(path: string)
@@ -129,6 +148,15 @@ module GroupPolicy {
     && (q.twins[i].one in Live(q.pages) && q.twins[i].other in Live(q.pages) ==> GroupAt(s.groups, q.twins[i].one) == GroupAt(s.groups, q.twins[i].other))
   }
 
+  predicate FolderOk(s: State, q: Request, i: int)
+  {
+    0 <= i < |q.pages|
+    && var e := Candidates(s, q.pages)[i];
+       match LastScopes(e.group, s.approvals)
+       case None => true
+       case Some(paths) => InFolders(s.groups, e.group, paths, e.url) || CameFrom(s, paths, e)
+  }
+
   predicate SizeOk(limit: int, s: State, q: Request, i: int)
   {
     0 <= i < |s.groups| && |Population(After(s, q.pages), s.groups[i].id)| <= Authorized(limit, s.groups[i], s.approvals)
@@ -153,6 +181,7 @@ module GroupPolicy {
     case PagesGrouped => |q.pages|
     case OneLivePage => |q.pages|
     case TwinsTogether => |q.twins|
+    case FoldersApproved => |q.pages|
     case WithinAuthorized => |r.state.groups|
     case Recorded => |q.pages|
   }
@@ -171,6 +200,7 @@ module GroupPolicy {
     case PagesGrouped => PageOk(r.state, q, i)
     case OneLivePage => AloneOk(r.state, q, i)
     case TwinsTogether => TwinOk(r.state, q, i)
+    case FoldersApproved => FolderOk(r.state, q, i)
     case WithinAuthorized => SizeOk(limit, r.state, q, i)
     case Recorded => RecordedOk(r.state, q, i)
   }

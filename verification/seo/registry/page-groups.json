@@ -2,7 +2,7 @@
   "owner": "website",
   "specification": {
     "id": "GRP",
-    "version": 3
+    "version": 4
   },
   "policy": "specifications/page-groups/Policy.dfy",
   "support": [
@@ -31,7 +31,8 @@
         "candidates",
         "authorized",
         "approvalFaults",
-        "openingFault"
+        "openingFault",
+        "outsideApproval"
       ],
       "confirmed": "64815d5400770e33e4d9dfd7d3f16a6414e25959d05eec6a4a14502fe24a3686"
     },
@@ -155,9 +156,11 @@
     },
     {
       "id": "GRP-07",
-      "promise": "An approval of one group does nothing for another",
+      "promise": "An approval serves one group and only the folders it names: a page in a folder added later is refused unless it is a rename out of a named one",
       "lemmas": [
-        "GRP07_AnApprovalServesOneGroup"
+        "GRP07_AnApprovalServesOneGroup",
+        "GRP07_AnApprovalServesTheFoldersItNames",
+        "GRP07_ANewPageOutsideThemIsRefused"
       ],
       "mutation": "approval-of-another-group-counts"
     },

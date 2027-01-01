@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { add, against, change, commit, everywhere, full, groups, ok, open, put, read, refused, started, urls, write } from "./page-groups-site.mjs";
+import { add, against, approval, change, commit, drop, everywhere, full, groups, ok, open, put, read, refused, started, urls, write } from "./page-groups-site.mjs";
 
 test("a group typed into the file without a person is refused at every door", () => {
   const made = full();
@@ -71,6 +71,28 @@ test("a frozen size from the migration cannot be raised afterwards at any door",
   frozen(10);
   everywhere(made, /changed the frozen size of guides/);
   refused(against(made), /changed the frozen size of guides/);
+});
+
+test("an approval pays for the folders it names and for renames out of them, not for a folder added later", () => {
+  const made = full();
+  put(made, "seo/evidence/guides.csv", "Top pages,Impressions\n");
+  ok(groups(made, ...approval(500)));
+  commit(made);
+  add(made, urls("/casino/", 0, 3));
+  everywhere(made, /\/casino\/: 3 pages belong to no group[\s\S]*An approval does not cover a folder added later/);
+  change(made, (file) => { file.groups.guides.scope.push("/casino/"); });
+  everywhere(made, /guides: has 3 pages in \/casino\/, and its approval names only \/guides\//);
+  drop(made, "/casino");
+  ok(groups(made, "check"));
+  drop(made, "/guides/p0");
+  add(made, ["/casino/p0/"]);
+  put(made, "seo/retired-urls.json", JSON.stringify({ "/guides/p0/": "/casino/p0/" }));
+  ok(write(made));
+  ok(groups(made, "check"));
+  add(made, urls("/guides/", 10, 400));
+  ok(write(made));
+  add(made, ["/casino/p1/"]);
+  everywhere(made, /guides: has 1 pages in \/casino\//);
 });
 
 test("only the migration opens groups without a person, and only where there was no record", () => {

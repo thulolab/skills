@@ -128,8 +128,8 @@
   {
     "id": "checker-skips-sizes",
     "file": "specifications/page-groups/Checker.dfy",
-    "find": "TwinsTogether, WithinAuthorized, Recorded]",
-    "replace": "TwinsTogether, TwinsTogether, Recorded]",
+    "find": "FoldersApproved, WithinAuthorized, Recorded]",
+    "replace": "FoldersApproved, FoldersApproved, Recorded]",
     "caughtBy": "EveryRuleListed"
   },
   {
@@ -173,5 +173,19 @@
     "find": " && earlier[k].frozen == g.frozen",
     "replace": "",
     "caughtBy": "GRP13_EveryGroupHasSomebodyBehindIt"
+  },
+  {
+    "id": "approval-covers-a-later-folder",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "InFolders(s.groups, e.group, paths, e.url) || CameFrom(s, paths, e)",
+    "replace": "true",
+    "caughtBy": "GRP07_AnApprovalServesTheFoldersItNames"
+  },
+  {
+    "id": "rename-from-a-folder-nobody-approved",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": " && InFolders(s.groups, e.group, paths, s.entries[j].url)",
+    "replace": "",
+    "caughtBy": "GRP07_AnApprovalServesTheFoldersItNames"
   }
 ]

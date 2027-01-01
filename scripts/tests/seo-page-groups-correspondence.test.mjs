@@ -25,7 +25,7 @@ test("the kit and the proved checker give one answer on every case in the small 
 
 test("the small world reaches acceptance and every refusal", () => {
   const seen = new Set(answers.map((a) => a?.rule ?? "Accepted"));
-  assert.deepEqual([...seen].sort(), ["Accepted", "ApprovalsSound", "FrozenSound", "GroupsOpened", "GroupsSound", "InventoryKept", "LedgerSound", "OneLivePage", "PagesGrouped", "Recorded", "StateReadable", "TwinsTogether", "WithinAuthorized"]);
+  assert.deepEqual([...seen].sort(), ["Accepted", "ApprovalsSound", "FoldersApproved", "FrozenSound", "GroupsOpened", "GroupsSound", "InventoryKept", "LedgerSound", "OneLivePage", "PagesGrouped", "Recorded", "StateReadable", "TwinsTogether", "WithinAuthorized"]);
 });
 
 const faults = {
@@ -42,6 +42,9 @@ const faults = {
   "an approval from the future": ["a.day > today", "false"],
   "an approval with no owner": ["!a.named", "false"],
   "an approval for another group": ["approvals.findLast((a) => a.group === group.id)?.size", "approvals.at(-1)?.size"],
+  "an approval for a folder added later": [" ? [i] : []", " ? [] : []"],
+  "a rename out of an approved folder refused": [" && !from.has(place(e))", ""],
+  "a rename out of any folder allowed": ["named.has(e.group) && inside(e.group, e.url)).map", "true).map"],
   "a missing record accepted": ['if (record.kind !== "present") return { rule: "StateReadable", at: 0 };', 'if (record.kind !== "present") return null;'],
   "a lost line accepted": ["!articles.has(url) && !known.has(url)", "false"],
   "a new group with nobody named": ['if (!group.opener) return "unnamed";', ""],

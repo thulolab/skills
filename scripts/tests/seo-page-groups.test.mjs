@@ -175,6 +175,9 @@ test("a recorded approval that was changed by hand is refused, and a new one is 
   refused(groups(made, "check"), /changed the frozen size of guides/);
   change((next) => { next.groups.guides.scope.push("/tips/"); });
   ok(groups(made, "check"));
+  add(made, ["/tips/p0/"]);
+  everywhere(made, /guides: has 1 pages in \/tips\/, and its approval names only \/guides\//);
+  drop(made, "/tips");
   rmSync(join(made, "..", ".git"), { recursive: true });
   ok(groups(made, "check"), /NOT CHECKED: whether a recorded approval was changed/);
 });

@@ -69,4 +69,11 @@ const openings = () => {
     make(present({ groups: [a(one, 1), b(other, day)] }), request({ today: 2, earlier, recording })));
 };
 
-export const allCases = () => [...sequences(), ...approvals(), ...moves(), ...folders(), ...openings(), ...records()];
+const laterFolders = () => {
+  const entries = [entry("a", "/a/1/"), entry("a", "/fr/a/2/"), entry("b", "/b/1/")], urls = ["/a/1/", "/a/3/", "/fr/a/2/", "/fr/a/3/", "/b/1/"];
+  const grants = [[["/a/"]], [["/a/", "/fr/a/"]], [["/fr/a/"]], [["/a/", "/fr/a/"], ["/a/"]], [["/a/"], ["/a/", "/fr/a/"]]];
+  return product(subsets(entries), grants, subsets(urls), [[], ["/a/1/"], ["/fr/a/2/"], ["/b/1/"]], [true, false]).map(([had, scopes, live, sources, recording]) =>
+    make(present({ entries: had, approvals: scopes.map((paths, at) => approval({ scopes: paths, size: 5 + at, previous: 1, day: 3 + at, evidence: { start: 1, end: 2 + 2 * at } })) }), request({ pages: live.map((u) => page(u, sources.filter((s) => s !== u))), recording })));
+};
+
+export const allCases = () => [...sequences(), ...approvals(), ...moves(), ...folders(), ...openings(), ...laterFolders(), ...records()];

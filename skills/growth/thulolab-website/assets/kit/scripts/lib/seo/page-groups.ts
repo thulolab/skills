@@ -11,7 +11,7 @@ export type State = { groups: Group[]; entries: Entry[]; articles: string[]; app
 export type PageRecord = { kind: "missing" } | { kind: "corrupt" } | { kind: "present"; state: State };
 export type Page = { url: string; sources: string[] };
 export type Request = { today: number; published: string[]; pages: Page[]; twins: [one: string, other: string][]; recording: boolean; earlier: Group[] | null };
-export type Rule = "StateReadable" | "GroupsSound" | "GroupsOpened" | "LedgerSound" | "InventoryKept" | "FrozenSound" | "ApprovalsSound" | "PagesGrouped" | "OneLivePage" | "TwinsTogether" | "WithinAuthorized" | "Recorded";
+export type Rule = "StateReadable" | "GroupsSound" | "GroupsOpened" | "LedgerSound" | "InventoryKept" | "FrozenSound" | "ApprovalsSound" | "PagesGrouped" | "OneLivePage" | "TwinsTogether" | "FoldersApproved" | "WithinAuthorized" | "Recorded";
 export type Refusal = { rule: Rule; at: number };
 export type OpeningFault = "unnamed" | "future" | "sized" | "claimed" | "changed" | "frozen";
 export type ApprovalFault = "group" | "version" | "owner" | "size" | "previous" | "released" | "future" | "source" | "indexed" | "seen" | "period" | "stale" | "scope";
@@ -53,6 +53,14 @@ export function populations(entries: Entry[]): Map<string, Set<string>> {
 
 export function authorized(group: Group, approvals: Approval[], limit = HOUSE_LIMIT): number {
   return approvals.findLast((a) => a.group === group.id)?.size ?? Math.max(group.frozen, limit);
+}
+
+export function outsideApproval(state: State, next: Entry[]): number[] {
+  const named = new Map(state.approvals.map((a) => [a.group, a.scopes]));
+  const inside = (group: string, url: string) => state.groups.some((g) => g.id === group && g.scopes.some((s) => named.get(group)!.includes(s.path) && covers(s, url)));
+  const place = (e: Entry) => JSON.stringify([e.group, e.identity]);
+  const from = new Set(state.entries.filter((e) => named.has(e.group) && inside(e.group, e.url)).map(place));
+  return next.flatMap((e, i) => (named.has(e.group) && !inside(e.group, e.url) && !from.has(place(e)) ? [i] : []));
 }
 
 export function approvalFaults(state: State, at: number, today: number, limit = HOUSE_LIMIT, released = populations(state.entries)): ApprovalFault[] {
@@ -116,6 +124,7 @@ export function decide(record: PageRecord, request: Request, limit = HOUSE_LIMIT
     ["PagesGrouped", request.pages.findIndex((p) => !state.groups.some((g) => reach(g.scopes, p.url) >= 0))],
     ["OneLivePage", next.findIndex((e, i) => firstUrl.get(e.url) !== i || firstIdentity.get(e.identity) !== i)],
     ["TwinsTogether", request.twins.findIndex(([one, other]) => live.has(one) && live.has(other) && groupAt(state.groups, one) !== groupAt(state.groups, other))],
+    ["FoldersApproved", outsideApproval(state, next)[0] ?? -1],
     ["WithinAuthorized", state.groups.findIndex((g) => (after.get(g.id)?.size ?? 0) > authorized(g, state.approvals, limit))],
     ["Recorded", request.recording ? -1 : next.findIndex((e) => !recorded.has(JSON.stringify([e.group, e.identity, e.url])))],
   ];

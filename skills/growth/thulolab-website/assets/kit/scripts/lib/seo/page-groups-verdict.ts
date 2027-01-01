@@ -1,5 +1,5 @@
 import { type SiteCtx } from "./context.ts";
-import { approvalFaults, authorized, candidates, decide, groupAt, HOUSE_LIMIT, openingFault, POLICY_VERSION, populations, type ApprovalFault, type Group, type OpeningFault, type Refusal, type Request } from "./page-groups.ts";
+import { approvalFaults, authorized, candidates, decide, groupAt, HOUSE_LIMIT, openingFault, outsideApproval, POLICY_VERSION, populations, type ApprovalFault, type Group, type OpeningFault, type Refusal, type Request } from "./page-groups.ts";
 import { GROUPS_FILE, LEDGER_FILE, loadRecord, MIGRATE, requestOf, stripLanguage, type Loaded } from "./page-groups-record.ts";
 
 export type Hit = [where: string, message: string];
@@ -69,13 +69,20 @@ function explain({ rule, at }: Refusal, { record, problem }: Loaded, request: Re
       for (const p of pages) if (groupAt(state.groups, p.url) === "") open.set(folderOf(p.url), (open.get(folderOf(p.url)) ?? 0) + 1);
       return [...open].sort().map(([folder, n]) => {
         const owner = groupAt(state.groups, stripLanguage(folder));
-        return [folder, n + " pages belong to no group. " + (folder !== stripLanguage(folder) && owner ? "Add this folder to the scope of " + owner + ", whose pages it translates, in " : "Ask the owner and open a group for this folder with " + OPEN + " --group <name> --folder " + folder + ' --by "<owner>", or add it to the scope of the group it grew out of, in ') + GROUPS_FILE + ". A new group starts with " + HOUSE_LIMIT + " pages."];
+        return [folder, n + " pages belong to no group. " + (folder !== stripLanguage(folder) && owner ? "Add this folder to the scope of " + owner + ", whose pages it translates, in " : "Ask the owner and open a group for this folder with " + OPEN + " --group <name> --folder " + folder + ' --by "<owner>", or add it to the scope of the group it grew out of, in ') + GROUPS_FILE + ". A new group starts with " + HOUSE_LIMIT + " pages. An approval does not cover a folder added later."];
       });
     }
     case "OneLivePage": return [[next[at].url, "takes the place of " + next[at].identity + ", and another live page already does. One earlier page leads to one new page."]];
     case "TwinsTogether": {
       const [one, other] = request.twins[at];
       return [[other, "is a translation of " + one + " and sits in another group. Put both folders in one scope in " + GROUPS_FILE + "."]];
+    }
+    case "FoldersApproved": {
+      const open = outsideApproval(state, next).map((i) => next[i]);
+      return [...new Set(open.map((e) => e.group))].map((id) => {
+        const own = open.filter((e) => e.group === id), folders = [...new Set(own.map((e) => folderOf(e.url)))].sort();
+        return [id, "has " + own.length + " pages in " + some(folders) + ", and its approval names only " + state.approvals.findLast((a) => a.group === id)!.scopes.join(" ") + ". A yes does not cover a folder added later. Ask the owner and open a group for them with " + OPEN + ", or ask for a new approval with numbers from after the last one."];
+      });
     }
     case "WithinAuthorized": {
       const after = populations([...state.entries, ...next]), before = populations(state.entries);

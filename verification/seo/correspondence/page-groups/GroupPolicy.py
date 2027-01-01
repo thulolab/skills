@@ -49,6 +49,38 @@ class default__:
                         raise _dafny.TailCall()
                 break
     @staticmethod
+    def LastScopes(group, approvals):
+        while True:
+            with _dafny.label():
+                if (len(approvals)) == (0):
+                    return GroupState.Option_None()
+                elif True:
+                    d_0_last_ = (len(approvals)) - (1)
+                    if (((approvals)[d_0_last_]).group) == (group):
+                        return GroupState.Option_Some(((approvals)[d_0_last_]).scopes)
+                    elif True:
+                        in0_ = group
+                        in1_ = _dafny.SeqWithoutIsStrInference((approvals)[:d_0_last_:])
+                        group = in0_
+                        approvals = in1_
+                        raise _dafny.TailCall()
+                break
+    @staticmethod
+    def InFolders(groups, group, paths, url):
+        def lambda0_(exists_var_0_):
+            def lambda1_(exists_var_1_):
+                d_1_k_: int = exists_var_1_
+                return ((((0) <= (d_1_k_)) and ((d_1_k_) < (len(((groups)[d_0_g_]).scopes)))) and ((((((groups)[d_0_g_]).scopes)[d_1_k_]).path) in (paths))) and (GroupState.default__.Covers((((groups)[d_0_g_]).scopes)[d_1_k_], url))
+            d_0_g_: int = exists_var_0_
+            return ((((0) <= (d_0_g_)) and ((d_0_g_) < (len(groups)))) and ((((groups)[d_0_g_]).id_) == (group))) and (_dafny.quantifier(_dafny.IntegerRange(0, len(((groups)[d_0_g_]).scopes)), False, lambda1_))
+        return _dafny.quantifier(_dafny.IntegerRange(0, len(groups)), False, lambda0_)
+    @staticmethod
+    def CameFrom(s, paths, e):
+        def lambda0_(exists_var_0_):
+            d_0_j_: int = exists_var_0_
+            return (((((0) <= (d_0_j_)) and ((d_0_j_) < (len((s).entries)))) and (((((s).entries)[d_0_j_]).group) == ((e).group))) and (((((s).entries)[d_0_j_]).identity) == ((e).identity))) and (default__.InFolders((s).groups, (e).group, paths, (((s).entries)[d_0_j_]).url))
+        return _dafny.quantifier(_dafny.IntegerRange(0, len((s).entries)), False, lambda0_)
+    @staticmethod
     def PathSound(path):
         return (((len(path)) > (0)) and (((path)[0]) == (_dafny.CodePoint('/')))) and (((path)[(len(path)) - (1)]) == (_dafny.CodePoint('/')))
     @staticmethod
@@ -129,6 +161,24 @@ class default__:
     def TwinOk(s, q, i):
         return (((0) <= (i)) and ((i) < (len((q).twins)))) and (not ((((((q).twins)[i]).one) in (GroupState.default__.Live((q).pages))) and (((((q).twins)[i]).other) in (GroupState.default__.Live((q).pages)))) or ((GroupState.default__.GroupAt((s).groups, (((q).twins)[i]).one)) == (GroupState.default__.GroupAt((s).groups, (((q).twins)[i]).other))))
     @staticmethod
+    def FolderOk(s, q, i):
+        pat_let_tv0_ = s
+        pat_let_tv1_ = s
+        pat_let_tv2_ = s
+        def iife0_(_pat_let0_0):
+            def iife1_(d_0_e_):
+                def lambda0_():
+                    source0_ = default__.LastScopes((d_0_e_).group, (pat_let_tv0_).approvals)
+                    if True:
+                        if source0_.is_None:
+                            return True
+                    if True:
+                        d_1_paths_ = source0_.value
+                        return (default__.InFolders((pat_let_tv1_).groups, (d_0_e_).group, d_1_paths_, (d_0_e_).url)) or (default__.CameFrom(pat_let_tv2_, d_1_paths_, d_0_e_))
+                return lambda0_()
+            return iife1_(_pat_let0_0)
+        return (((0) <= (i)) and ((i) < (len((q).pages)))) and (iife0_((GroupState.default__.Candidates(s, (q).pages))[i]))
+    @staticmethod
     def SizeOk(limit, s, q, i):
         return (((0) <= (i)) and ((i) < (len((s).groups)))) and ((len(GroupState.default__.Population(GroupState.default__.After(s, (q).pages), (((s).groups)[i]).id_))) <= (default__.Authorized(limit, ((s).groups)[i], (s).approvals)))
     @staticmethod
@@ -171,6 +221,9 @@ class default__:
                 if source0_.is_TwinsTogether:
                     return len((q).twins)
             if True:
+                if source0_.is_FoldersApproved:
+                    return len((q).pages)
+            if True:
                 if source0_.is_WithinAuthorized:
                     return len(((r).state).groups)
             if True:
@@ -210,6 +263,9 @@ class default__:
                 if source0_.is_TwinsTogether:
                     return default__.TwinOk((r).state, q, i)
             if True:
+                if source0_.is_FoldersApproved:
+                    return default__.FolderOk((r).state, q, i)
+            if True:
                 if source0_.is_WithinAuthorized:
                     return default__.SizeOk(limit, (r).state, q, i)
             if True:
@@ -221,7 +277,7 @@ class default__:
 class Rule:
     @_dafny.classproperty
     def AllSingletonConstructors(cls):
-        return [Rule_StateReadable(), Rule_GroupsSound(), Rule_GroupsOpened(), Rule_LedgerSound(), Rule_InventoryKept(), Rule_FrozenSound(), Rule_ApprovalsSound(), Rule_PagesGrouped(), Rule_OneLivePage(), Rule_TwinsTogether(), Rule_WithinAuthorized(), Rule_Recorded()]
+        return [Rule_StateReadable(), Rule_GroupsSound(), Rule_GroupsOpened(), Rule_LedgerSound(), Rule_InventoryKept(), Rule_FrozenSound(), Rule_ApprovalsSound(), Rule_PagesGrouped(), Rule_OneLivePage(), Rule_TwinsTogether(), Rule_FoldersApproved(), Rule_WithinAuthorized(), Rule_Recorded()]
     @classmethod
     def default(cls, ):
         return lambda: Rule_StateReadable()
@@ -257,6 +313,9 @@ class Rule:
     @property
     def is_TwinsTogether(self) -> bool:
         return isinstance(self, Rule_TwinsTogether)
+    @property
+    def is_FoldersApproved(self) -> bool:
+        return isinstance(self, Rule_FoldersApproved)
     @property
     def is_WithinAuthorized(self) -> bool:
         return isinstance(self, Rule_WithinAuthorized)
@@ -331,6 +390,13 @@ class Rule_TwinsTogether(Rule, NamedTuple('TwinsTogether', [])):
         return f'GroupPolicy.Rule.TwinsTogether'
     def __eq__(self, __o: object) -> bool:
         return isinstance(__o, Rule_TwinsTogether)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_FoldersApproved(Rule, NamedTuple('FoldersApproved', [])):
+    def __dafnystr__(self) -> str:
+        return f'GroupPolicy.Rule.FoldersApproved'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_FoldersApproved)
     def __hash__(self) -> int:
         return super().__hash__()
 class Rule_WithinAuthorized(Rule, NamedTuple('WithinAuthorized', [])):
