@@ -1,0 +1,135 @@
+[
+  {
+    "id": "only-new-pages-counted",
+    "file": "specifications/page-groups/State.dfy",
+    "find": "s.entries + Candidates(s, pages)",
+    "replace": "Candidates(s, pages)",
+    "caughtBy": "PopulationGrows"
+  },
+  {
+    "id": "approval-without-a-limit",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "then approvals[last].size else",
+    "replace": "then approvals[last].size * 1000 else",
+    "caughtBy": "LastCounts"
+  },
+  {
+    "id": "empty-record-not-checked",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "0 <= i < |s.groups| && |Population(After",
+    "replace": "0 <= i < |s.groups| && |s.entries| > 0 ==> |Population(After",
+    "caughtBy": "Within"
+  },
+  {
+    "id": "translation-in-another-group",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "GroupAt(s.groups, q.twins[i].one) == GroupAt(s.groups, q.twins[i].other))",
+    "replace": "true)",
+    "caughtBy": "GRP04_TranslationsShareOneGroup"
+  },
+  {
+    "id": "one-folder-in-two-groups",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": " && groups[i].scopes[a].key != groups[j].scopes[b].key",
+    "replace": "",
+    "caughtBy": "GRP10_OneFolderOneGroup"
+  },
+  {
+    "id": "two-live-pages-count-once",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": " && Candidates(s, q.pages)[j].identity != Candidates(s, q.pages)[i].identity",
+    "replace": "",
+    "caughtBy": "GRP04_EveryLivePageCounts"
+  },
+  {
+    "id": "writing-freezes-again",
+    "file": "specifications/page-groups/Journey.dfy",
+    "find": "then Put(w, w.record.state.(entries := After(w.record.state, request.pages)))",
+    "replace": "then Put(w, w.record.state.(entries := After(w.record.state, request.pages), groups := Freeze(w.record.state.groups, After(w.record.state, request.pages))))",
+    "caughtBy": "GRP02_WritingGrantsNothing"
+  },
+  {
+    "id": "baseline-grants-room",
+    "file": "specifications/page-groups/Journey.dfy",
+    "find": "case RewriteBaseline => w",
+    "replace": "case RewriteBaseline => w.(allowance := map id | id in w.allowance :: w.allowance[id] + 1)",
+    "caughtBy": "GRP02_WritingGrantsNothing"
+  },
+  {
+    "id": "approval-without-evidence",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "a.evidence.captured\n    && ",
+    "replace": "",
+    "caughtBy": "GRP06_EveryApprovalHasEvidence"
+  },
+  {
+    "id": "approval-nobody-saw-pages-for",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "1 <= a.evidence.seen",
+    "replace": "0 <= a.evidence.seen",
+    "caughtBy": "GRP06_EveryApprovalHasEvidence"
+  },
+  {
+    "id": "evidence-used-twice",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "a.evidence.end > before.value",
+    "replace": "true",
+    "caughtBy": "GRP06_EveryApprovalHasEvidence"
+  },
+  {
+    "id": "approval-without-an-owner",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "    && a.named\n",
+    "replace": "",
+    "caughtBy": "GRP05_OnlyAFreshApprovalRaisesALimit"
+  },
+  {
+    "id": "approval-of-another-group-counts",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "if approvals[last].group == g.id then approvals[last].size",
+    "replace": "if true then approvals[last].size",
+    "caughtBy": "GRP07_AnApprovalServesOneGroup"
+  },
+  {
+    "id": "missing-record-accepted",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "if !r.Present? then 1 else",
+    "replace": "if !r.Present? then 0 else",
+    "caughtBy": "GRP09_LostRecordsRefuse"
+  },
+  {
+    "id": "lost-line-accepted",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "url in s.articles || Known(s.entries, url).Some?",
+    "replace": "true",
+    "caughtBy": "GRP09_LostLinesRefuse"
+  },
+  {
+    "id": "adoption-can-run-again",
+    "file": "specifications/page-groups/Journey.dfy",
+    "find": "w.record.Missing? && !w.adopted && Sound",
+    "replace": "w.record.Missing? && Sound",
+    "caughtBy": "GRP09_AdoptionHappensOnce"
+  },
+  {
+    "id": "unrecorded-pages-released",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "(q.recording || Candidates(s, q.pages)[i] in s.entries)",
+    "replace": "true",
+    "caughtBy": "GRP11_NothingUnrecordedIsReleased"
+  },
+  {
+    "id": "frozen-size-typed-by-hand",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "0 <= s.groups[i].frozen <= |Population(s.entries, s.groups[i].id)|",
+    "replace": "0 <= s.groups[i].frozen",
+    "caughtBy": "GRP12_FrozenGroupsStayFrozen"
+  },
+  {
+    "id": "checker-skips-sizes",
+    "file": "specifications/page-groups/Checker.dfy",
+    "find": "TwinsTogether, WithinAuthorized, Recorded]",
+    "replace": "TwinsTogether, TwinsTogether, Recorded]",
+    "caughtBy": "EveryRuleListed"
+  }
+]

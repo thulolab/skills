@@ -16,5 +16,10 @@
 | local-state-folder | the state folder is on a local disk used by one machine | stated in SCORECARD.md, not checked |
 | atomic-rename, fsync-durable | a rename on a local disk happens whole or not at all, and synced data survives | the file and its folder are synced before the run counts as stored |
 | sha256 | two different files never share a digest | none |
+| kit-correspondence | `page-groups.ts` agrees with the proved checker beyond the cases compared | every case of a small world, 20 planted faults |
+| build-adapter | `page-groups-record.ts` reads pages, translations, articles and redirects from the build as they are | tests on built sites |
+| state-adapter | the JSON and the list of released pages are read into the record the proof talks about | tests with lost, broken and older files |
+| owner-approval | the name, date and numbers in an approval are true | none |
+| git-history | nobody rewrites both record files and the commit that held them | `--baseline-vs` in the commit hook and on each PR |
 
 A certificate also takes the export itself on trust. It shows who issued it nowhere.

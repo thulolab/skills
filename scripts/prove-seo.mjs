@@ -55,7 +55,7 @@ const needDafny = () => {
   if (run("java", ["-version"]).status !== 0) die("TLC needs Java 21 on the path");
 };
 
-const sources = (entry) => [entry.policy, entry.checker, ...entry.proofs].filter(Boolean);
+const sources = (entry) => [entry.policy, ...(entry.support ?? []), entry.checker, ...entry.proofs].filter(Boolean);
 
 const explore = (base, model) => {
   const spec = join(base, model.spec), meta = mkdtempSync(join(tmpdir(), "seo-tlc-"));
@@ -89,11 +89,16 @@ const checkRetired = (area, model) => {
   console.log(`${area}: the retired design in ${model.spec} still breaks ${model.breaks}`);
 };
 
-const verify = (base, entry) => run(dafny, ["verify", "--verification-time-limit", "30", ...sources(entry).map((path) => join(base, path))]);
+const unlisted = (entry) => sources(entry).flatMap((path) => [...readFileSync(join(home, path), "utf8").matchAll(/^include "(.+)"$/gm)].map(([, name]) => join(dirname(path), name))).find((path) => !sources(entry).includes(path));
+const base = (entry) => entry.kernel.home ? join(root, entry.kernel.home) : scripts;
+
+const verify = (base, entry, only = []) => run(dafny, ["verify", "--verification-time-limit", "30", ...only, ...sources(entry).map((path) => join(base, path))]);
 
 const prove = (area) => {
   const entry = registry(area);
   const proofs = entry.proofs.map((path) => readFileSync(join(home, path), "utf8")).join("\n");
+  const missing = unlisted(entry);
+  if (missing) die(`${area}: ${missing} is included and not listed in the registry, so nobody checks it`);
   for (const path of sources(entry)) {
     const hatch = readFileSync(join(home, path), "utf8").split("\n").findIndex((line) => hatches.test(line));
     if (hatch !== -1) die(`${path}:${hatch + 1} switches verification off`);
@@ -149,7 +154,8 @@ const build = (area) => {
       if (name === "__main__.py") continue;
       const shared = name.startsWith("_dafny/") || name.startsWith("System_/");
       if (!shared && name !== "module_.py" && !entry.kernel.modules.includes(name)) die(`${area}: translation made ${name}, which the registry does not list`);
-      files[join("assurance/kernel", shared ? "runtime" : entry.kernel.folder, name)] = plain(readFileSync(path, "utf8"));
+      if (shared && entry.kernel.home) continue;
+      files[join(entry.kernel.home ? "" : "assurance/kernel", shared ? "runtime" : entry.kernel.folder, name)] = plain(readFileSync(path, "utf8"));
     }
     return { entry, files };
   } finally {
@@ -173,29 +179,29 @@ const manifestEntry = (entry, files) => {
 const expected = () => {
   const files = {};
   const kinds = {};
-  for (const area of areas().filter((name) => registry(name).kind)) {
+  for (const area of areas().filter((name) => registry(name).kernel)) {
     const made = build(area);
-    Object.assign(files, made.files);
-    kinds[made.entry.kind] = manifestEntry(made.entry, made.files);
+    for (const [name, text] of Object.entries(made.files)) files[join(base(made.entry), name)] = text;
+    if (made.entry.kind) kinds[made.entry.kind] = manifestEntry(made.entry, made.files);
   }
-  files["assurance/manifest.json"] = JSON.stringify({ schema: 1, kinds }, null, 2) + "\n";
+  files[join(scripts, "assurance/manifest.json")] = JSON.stringify({ schema: 1, kinds }, null, 2) + "\n";
   return files;
 };
 
 const generate = () => {
   for (const [name, text] of Object.entries(expected())) {
-    mkdirSync(dirname(join(scripts, name)), { recursive: true });
-    writeFileSync(join(scripts, name), text);
+    mkdirSync(dirname(name), { recursive: true });
+    writeFileSync(name, text);
   }
-  console.log("wrote the shipped kernel and manifest");
+  console.log("wrote the generated checkers and manifest");
 };
 
 const same = () => {
   const files = expected();
-  const stale = Object.entries(files).filter(([name, text]) => !existsSync(join(scripts, name)) || readFileSync(join(scripts, name), "utf8") !== text).map(([name]) => name);
-  const kernel = join(scripts, "assurance/kernel");
-  const extra = existsSync(kernel) ? walk(kernel).filter((path) => path.endsWith(".py")).map((path) => path.slice(scripts.length + 1)).filter((name) => !(name in files)) : [];
-  if (stale.length || extra.length) die(`shipped checker differs from the proved source: ${[...stale, ...extra].join(", ")}. Run: node scripts/prove-seo.mjs generate`);
+  const stale = Object.entries(files).filter(([name, text]) => !existsSync(name) || readFileSync(name, "utf8") !== text).map(([name]) => name);
+  const kernels = [join(scripts, "assurance/kernel"), ...areas().map(registry).filter((entry) => entry.kernel.home).map((entry) => join(base(entry), entry.kernel.folder))];
+  const extra = kernels.filter(existsSync).flatMap(walk).filter((path) => path.endsWith(".py") && !(path in files));
+  if (stale.length || extra.length) die(`shipped checker differs from the proved source: ${[...stale, ...extra].map((path) => path.slice(root.length + 1)).join(", ")}. Run: node scripts/prove-seo.mjs generate`);
   console.log(`shipped checker matches the proved source, ${Object.keys(files).length} files`);
 };
 
@@ -218,7 +224,7 @@ const mutate = (area) => {
       if (text.split(mutant.find).length !== 2) die(`${mutant.id}: the text to break must appear exactly once in ${mutant.file}`);
       writeFileSync(path, text.replace(mutant.find, () => mutant.replace));
       const model = entry.models?.find(({ spec }) => spec === mutant.file);
-      const answer = model ? explore(dir, model) : verify(dir, entry);
+      const answer = model ? explore(dir, model) : verify(dir, entry, ["--filter-symbol", mutant.caughtBy]);
       const broken = model ? brokenRules(dir, model, answer.stdout) : failures(answer.stdout, dir);
       const caught = (model ? [12, 13] : [4]).includes(answer.status) && broken.includes(mutant.caughtBy);
       console.log(`${caught ? "caught" : "MISSED"} ${mutant.id}: ${[...new Set(broken)].join(", ") || `exit ${answer.status}`}`);

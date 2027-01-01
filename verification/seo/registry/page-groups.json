@@ -1,0 +1,189 @@
+{
+  "owner": "website",
+  "specification": {
+    "id": "GRP",
+    "version": 1
+  },
+  "policy": "specifications/page-groups/Policy.dfy",
+  "support": [
+    "specifications/page-groups/State.dfy",
+    "specifications/page-groups/Journey.dfy"
+  ],
+  "checker": "specifications/page-groups/Checker.dfy",
+  "proofs": [
+    "proofs/page-groups/Sequences.dfy",
+    "proofs/page-groups/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "GroupState.py",
+      "GroupPolicy.py",
+      "GroupChecker.py"
+    ],
+    "folder": "page-groups",
+    "home": "verification/seo/correspondence"
+  },
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups.ts",
+      "symbols": [
+        "decide",
+        "candidates",
+        "authorized",
+        "approvalFaults"
+      ],
+      "confirmed": "64815d5400770e33e4d9dfd7d3f16a6414e25959d05eec6a4a14502fe24a3686"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-record.ts",
+      "symbols": [
+        "loadRecord",
+        "requestOf",
+        "recordRelease"
+      ],
+      "confirmed": "34807525b7793ad1e5590eb369bf41105ff3c6d202b49fc803718fed6ce7e779"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-verdict.ts",
+      "symbols": [
+        "judge",
+        "lostRecords"
+      ],
+      "confirmed": "b4451b913cb8ce68bd2d0795cf016774d8f33c8f0efcaca26ae52f7c7022d637"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-start.ts",
+      "symbols": [
+        "startRecord"
+      ],
+      "confirmed": "a0d9db5e8e7d4fd87de499e02994447995323ed001e528dbc3dd60746589cbc7"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/rules-site-groups.ts",
+      "symbols": [
+        "GROUP_RULES"
+      ],
+      "confirmed": "1491e612c52f88fa64c8d711e19eaa451c50e9cbb27d167dd99812a64822b855"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts",
+      "symbols": [
+        "runChecks"
+      ],
+      "confirmed": "d2d376f89f69d42dff583eaf2e6144f4f4ce1309400c3ede59b1fa84f82c109b"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/page-groups.ts",
+      "symbols": [
+        "check",
+        "migrate",
+        "approve"
+      ],
+      "confirmed": "c7f5c6d6384877c132ee5f1eefa0bcfda7d40f2c99a427711abc7bc3c822fe46"
+    }
+  ],
+  "mutations": "mutations/page-groups.json",
+  "assumptions": [
+    "dafny-verifier",
+    "dafny-python-translation",
+    "kit-correspondence",
+    "build-adapter",
+    "state-adapter",
+    "owner-approval",
+    "git-history"
+  ],
+  "properties": [
+    {
+      "id": "GRP-01",
+      "promise": "A new group with no approval never goes above the first limit",
+      "lemmas": [
+        "GRP01_NewGroupStopsAtTheLimit"
+      ]
+    },
+    {
+      "id": "GRP-02",
+      "promise": "Recording addresses or rewriting the baseline never raises a limit",
+      "lemmas": [
+        "GRP02_WritingGrantsNothing"
+      ]
+    },
+    {
+      "id": "GRP-03",
+      "promise": "No sequence of small batches releases more pages than the group is allowed",
+      "lemmas": [
+        "GRP03_BatchesAddUp",
+        "GRP03_PublishingNeverRaisesTheLimit"
+      ]
+    },
+    {
+      "id": "GRP-04",
+      "promise": "Every live page counts, translations included, in the group of the page it translates",
+      "lemmas": [
+        "GRP04_EveryLivePageCounts",
+        "GRP04_TranslationsShareOneGroup"
+      ]
+    },
+    {
+      "id": "GRP-05",
+      "promise": "Only a new, later, named approval raises the limit of a group",
+      "lemmas": [
+        "GRP05_OnlyAFreshApprovalRaisesALimit"
+      ]
+    },
+    {
+      "id": "GRP-06",
+      "promise": "Every approval holds evidence about pages that were already released",
+      "lemmas": [
+        "GRP06_EveryApprovalHasEvidence"
+      ]
+    },
+    {
+      "id": "GRP-07",
+      "promise": "An approval of one group does nothing for another",
+      "lemmas": [
+        "GRP07_AnApprovalServesOneGroup"
+      ]
+    },
+    {
+      "id": "GRP-08",
+      "promise": "A group never goes above the size in its last approval",
+      "lemmas": [
+        "GRP08_NeverAboveTheApprovedSize"
+      ]
+    },
+    {
+      "id": "GRP-09",
+      "promise": "A missing, broken or shortened record refuses, and adoption happens once",
+      "lemmas": [
+        "GRP09_LostRecordsRefuse",
+        "GRP09_LostLinesRefuse",
+        "GRP09_AdoptionHappensOnce"
+      ]
+    },
+    {
+      "id": "GRP-10",
+      "promise": "A moved page or a folder written another way frees no room",
+      "lemmas": [
+        "GRP10_MovingNeverFreesRoom",
+        "GRP10_OneFolderOneGroup",
+        "GRP10_TheNearestFolderWins"
+      ]
+    },
+    {
+      "id": "GRP-11",
+      "promise": "Recording and release follow the same rules, and release takes only recorded pages",
+      "lemmas": [
+        "GRP11_ReleaseAndRecordingAgree",
+        "GRP11_NothingUnrecordedIsReleased"
+      ]
+    },
+    {
+      "id": "GRP-12",
+      "promise": "A group frozen at adoption gains no page without an approval",
+      "lemmas": [
+        "GRP12_FrozenGroupsStayFrozen"
+      ]
+    }
+  ],
+  "syncCommit": "0daafa4"
+}
