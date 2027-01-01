@@ -58,18 +58,20 @@ For a ranking loss or an AI visibility discrepancy, follow [SEARCH.md](SEARCH.md
 
 ## Indexing sample
 
+First ask whether the site is losing pages: compare this sample with the last one in [INDEX-LOSS.md](INDEX-LOSS.md). A page that was indexed before and is not now is never told to wait. The rows below for pages outside the index are for a page that the comparison marks `wait` or `fix-page`.
+
 URL Inspection on the home pages, hubs, the top 20 pages by impressions and 20 random ones. The quota is about 2,000 a day per property; a few hundred is enough. Record coverage state, Google's canonical against ours, and last crawl date.
 
 | State | Next step |
 |---|---|
 | Unknown to Google | internal links and sitemap, then request indexing for money pages |
-| Discovered, not crawled | link it from a crawled hub, then wait two weeks |
+| Discovered, not crawled | new page on a steady site: link it from a crawled hub, then wait two weeks. Older page: its links, and why Google skips it |
 | Crawled, not indexed | the page itself: thin, close to another page, or no demand. Improve or merge |
 | Different canonical chosen | two pages answer one search: merge or separate them |
 | Indexed, no impressions | wording and demand ([COVERAGE.md](COVERAGE.md)) |
 | Indexed, impressions, no clicks | the title rule in COVERAGE.md |
 
-Keep a dated baseline file of the whole sweep. Compare against it before deciding on new pages.
+Save the whole sweep as the next `current.json`. Compare before deciding on new pages.
 
 ## Record
 

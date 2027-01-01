@@ -14,6 +14,7 @@ Thresholds here are house defaults from two studio sites, dated December 2026. L
 | Request | Read, then do |
 |---|---|
 | "How is the site doing?", a weekly report, what to fix first, linking domains, branded demand | [SCORECARD.md](SCORECARD.md) |
+| Pages left Google's index, clicks collapsed, or a page is not indexed yet | [INDEX-LOSS.md](INDEX-LOSS.md) before any advice to wait |
 | Google rankings changed, a Google citation is missing or wrong, or preview settings need review | [SEARCH.md](SEARCH.md) |
 | How much traffic came from Google AI Overviews and AI Mode? | [SCORECARD.md](SCORECARD.md#read-the-numbers). Report the subset once. |
 | Does an assistant cite, name or recommend us? Is its answer accurate? | [AEO.md](AEO.md). Check recorded answers first. |

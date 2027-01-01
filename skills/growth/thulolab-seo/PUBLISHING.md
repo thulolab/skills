@@ -17,7 +17,7 @@ One template that makes many pages (a page per verse, city or product) starts sm
 1. Name the group in `seo/page-groups.json` with every folder it uses, translated folders included: `"verses": {"scope": ["/verses/", "/es/versos/"], "frozen": 0}`. Articles have the weekly limit above and do not count here.
 2. Publish up to 10 pages, all languages together, then run `node scripts/check-seo.ts --write-urls` and commit. The gate, `--write-urls`, the site build and the release-day build refuse more.
 3. Wait until Search Console shows people seeing them, not only that they are indexed. Save the export in the site repo, such as `seo/evidence/verses-2027-01.csv`.
-4. Show the owner both numbers, pages indexed and pages with impressions, and ask for a new total. Then record the yes:
+4. Stop here while the last [index comparison](INDEX-LOSS.md) says `investigate-site`. Otherwise show the owner both numbers, pages indexed and pages with impressions, and ask for a new total. Then record the yes:
 
    ```sh
    node scripts/page-groups.ts approve --group verses --size 25 --by "<owner>" --indexed 8 --with-impressions 6 --from 2026-12-01 --to 2026-12-28 --source seo/evidence/verses-2027-01.csv
@@ -37,7 +37,7 @@ Hide a page before deleting it. Hidden pages stay online for shared links, pins 
 
 1. Take each page's age from the day it went live, not from the first day of the report. A page under four weeks old is too new to judge.
 2. Check visits as well as search views. Pages with no search views can still be opened from social posts.
-3. List the page with its reason in `noindexPages` (`thulolab-website`, CONFIG.md). The same list has to drive the robots tag, the sitemap and the hreflang links: a hidden page names no translation and no page names a hidden one.
+3. Inspect the page and keep the reading, so that the next [index comparison](INDEX-LOSS.md) does not take your own removal for a loss. List it there as removed. Then list the page with its reason in `noindexPages` (`thulolab-website`, CONFIG.md). The same list has to drive the robots tag, the sitemap and the hreflang links: a hidden page names no translation and no page names a hidden one.
 4. Redirect only when another page answers the same need. Google treats a redirect to an unrelated page as a missing page.
 5. Write down the date and the weekly search views, and compare four weeks later. Google has to visit each page again before it goes.
 
