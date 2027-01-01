@@ -19,10 +19,22 @@ const day = value => {
   return Number.isFinite(stamp) && new Date(stamp).toISOString().slice(0, 10) === value;
 };
 
+const thisMonth = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+};
+
+const SAME = "clicks on the same queries";
+const MEASURES = { refresh: [SAME], resource: ["uses", "links", "shares"], "internal-link": ["onward visits"], title: ["clicks and CTR on the same queries"], "new-intent": ["indexing", "impressions"] };
+const WHOLE_DAYS = 28;
+const later = (date, days) => new Date(Date.parse(date) + days * 86400000).toISOString().slice(0, 10);
+
 const checkExperiment = (plan, fail, inText) => {
-  if (!["refresh", "resource", "internal-link", "title", "new-intent"].includes(plan.action)) return fail("experiment", "select a documented organic tactic");
+  if (!Object.hasOwn(MEASURES, plan.action)) return fail("experiment", "select a documented organic tactic");
   if (!domain(plan.url) || !text(plan.basis) || !inText(plan.quote)) fail("experiment", "name the page URL, baseline evidence and exact useful passage");
-  if (!day(plan.start) || !day(plan.review) || plan.review <= plan.start || !text(plan.metric)) fail("experiment", "require a metric and a review date after the change");
+  if (!day(plan.start) || !day(plan.review)) fail("experiment", "give the start and review dates as YYYY-MM-DD");
+  else if (plan.review < later(plan.start, WHOLE_DAYS)) fail("experiment", `set the review date after ${WHOLE_DAYS} whole days: ${later(plan.start, WHOLE_DAYS)} or later`);
+  if (!MEASURES[plan.action].includes(plan.metric)) fail("experiment", `a ${plan.action} is measured by ${MEASURES[plan.action].join(", ")}`);
   if (plan.action !== "title") return;
   if (![plan.pages, plan.dates].every(path => text(path) && path.endsWith(".csv")) || !domain(plan.url)) return fail("experiment", "a title test requires local Pages and Dates CSV exports and the exact URL");
   const result = spawnSync("python3", [join(import.meta.dirname, "opportunities.py"), resolve(plan.pages), resolve(plan.dates), "--check-title", plan.url], { encoding: "utf8", timeout: 10000 });
@@ -60,5 +72,6 @@ export const checkSearch = (search, fail, inText, article) => {
   const outlook = JSON.parse(result.stdout);
   const row = outlook.results.find(item => item.series === plan.series);
   if (plan.target !== outlook.target || row?.status !== "candidate") fail("trends", `need a recurring candidate for ${outlook.target}, found ${row?.status ?? "no matching series"}`);
+  else if (plan.target < thisMonth()) fail("trends", `${plan.target} has passed, screen the next month with a new export`);
   else console.log(`trends: ${row.series} for ${outlook.target}, ${row.hits}/3 historical rises`);
 };

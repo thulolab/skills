@@ -95,6 +95,8 @@ test("an article needs an editing decision and a defensible keyword plan", () =>
   });
   caught(plan("Spike", "2027-01"), /found hold/);
   caught(plan("Basil", "2027-02"), /need a recurring candidate for 2027-01/);
+  const late = plan("Basil", "2026-01");
+  caught({ record: (r, at) => { late.record(r, at); r.search.trends.asOf = "2025-12-26"; r.search.trends.csv = at("old.csv", "Month,Basil\n2022-12,20\n2023-01,30\n2023-12,20\n2024-01,30\n2024-12,20\n2025-01,40\n"); } }, /2026-01 has passed/);
   const ok = run(plan("Basil", "2027-01"));
   assert.equal(ok.code, 0, ok.out);
   assert.match(ok.out, /3\/3 historical rises/);
@@ -104,6 +106,7 @@ test("a title experiment requires a matching baseline before the change", () => 
   const proposal = clicks => ({ record: (r, at) => {
     const plan = r.search.experiment;
     plan.action = "title";
+    plan.metric = "clicks and CTR on the same queries";
     plan.pages = at("Pages.csv", "Top pages,Clicks,Impressions,Position\n" + plan.url + "," + clicks + ",77,12");
     plan.dates = at("Dates.csv", "Date\n" + Array.from({length: 28}, (_, i) => "2025-01-" + String(i + 1).padStart(2, "0")).join("\n"));
   } });
@@ -112,6 +115,13 @@ test("a title experiment requires a matching baseline before the change", () => 
   caught(proposal(1), /Hold title experiment/);
   caught({ record: r => { r.search.experiment.review = "2025-01-01"; } }, /review date after/);
   caught({ record: r => { r.search.experiment.action = "link-exchange"; } }, /organic tactic/);
+});
+
+test("each tactic is judged by its own measure, 28 whole days after the change", () => {
+  caught({ record: (r) => { r.search.experiment.metric = "shares"; } }, /a refresh is measured by clicks on the same queries/);
+  caught({ record: (r) => { r.search.experiment.review = "2025-02-28"; } }, /2025-03-01 or later/);
+  const resource = run({ record: (r) => { Object.assign(r.search.experiment, { action: "resource", metric: "links" }); } });
+  assert.equal(resource.code, 0, resource.out);
 });
 
 test("a new version may repeat the page it replaces and no other", () => {

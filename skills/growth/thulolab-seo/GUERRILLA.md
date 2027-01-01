@@ -32,7 +32,7 @@ Outreach is a complete, useful reply that states who we are, kept as a draft unt
 
 ## Save the decision
 
-Put this under `search.experiment`. `pages` and `dates` are for a title test only. For a new page, `basis` is the documented need.
+Put this under `search.experiment`. `pages` and `dates` are for a title test only. For a new page, `basis` is the documented need. `metric` is the measure from the table: one of them where it lists several. The review comes after 28 whole days of the change, so it compares like with like.
 
 ```json
 { "action": "refresh", "url": "https://example.org/page/", "basis": "28 days, 127 impressions, 2 clicks, position 16.5",

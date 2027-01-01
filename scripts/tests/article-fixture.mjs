@@ -46,7 +46,7 @@ export const run = (change = {}) => {
   const record = {
     writer: "writer",
     evidence: { none: "A watering rule. The Garden Book is quoted and claimed below." },
-    search: { experiment: { action: "refresh", url: "https://site.example/basil", basis: "Readers ask when they should stop watering", quote: "If the soil is damp, wait until it dries.", start: "2025-02-01", review: "2025-03-01", metric: "Successful watering decisions" }, query: "grow basil indoors", country: "United States", language: "en", why: "When to skip watering", trends: { mode: "evergreen", check: "No recurring lift", evidence: "Year-round watering queries in site search" }, ranking: ["a", "b", "c"].map((site) => ({ title: "Growing Basil", site: "https://" + site + ".example/basil" })) },
+    search: { experiment: { action: "refresh", url: "https://site.example/basil", basis: "Readers ask when they should stop watering", quote: "If the soil is damp, wait until it dries.", start: "2025-02-01", review: "2025-03-01", metric: "clicks on the same queries" }, query: "grow basil indoors", country: "United States", language: "en", why: "When to skip watering", trends: { mode: "evergreen", check: "No recurring lift", evidence: "Year-round watering queries in site search" }, ranking: ["a", "b", "c"].map((site) => ({ title: "Growing Basil", site: "https://" + site + ".example/basil" })) },
     answer: "Water basil when the top of the soil feels dry",
     moment: "you are probably being too kind to it",
     opening: { what: "Water basil when the top of the soil feels dry", why: "Wet roots can rot.", who: "If yours keeps dying", trust: "See [pots](/pots/), [light](/light/)" },
