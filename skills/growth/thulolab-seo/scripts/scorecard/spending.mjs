@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { budget, counts, dollars, ledgers, liability, live, overrun, toUnits, WINDOW } from "./budget.mjs";
 import { certifySpending } from "./certificate.mjs";
 import { loadConfig } from "./config.mjs";
-import { stateFor } from "./store.mjs";
+import { HELD, lock, stateFor } from "./store.mjs";
 import { InvalidData, sum, UsageError } from "./util.mjs";
 
 const openAsks = (all) => Object.entries(all).flatMap(([audit, { calls }]) => Object.entries(calls).flatMap(([key, call]) => {
@@ -33,7 +33,9 @@ export function budgetScorecard(o) {
   if (o.settle) {
     const [, audit, key] = o.settle.match(/^([^/]+)\/(.+)$/) ?? [];
     if (!audit || !existsSync(join(folder, `${audit}.json`))) throw new UsageError(`--settle takes an open ask as the budget command prints it, not ${o.settle}`);
-    budget(join(folder, `${audit}.json`), config.budgets).settle(key, { usd: o.usd === undefined ? null : Number(o.usd), note: o.note });
+    const held = lock(state);
+    if (!held.ok) return { code: 1, error: `Nothing was settled, because ${HELD(held.holder)} and may still wait for that answer. Try again when it ends.` };
+    try { budget(join(folder, `${audit}.json`), config.budgets).settle(key, { usd: o.usd === undefined ? null : Number(o.usd), note: o.note }); } finally { held.release(); }
   } else if (o.usd !== undefined || o.note !== undefined) throw new UsageError("--usd and --note go with --settle");
   const { statement: s, open } = certifiedStatement(config, state);
   const lines = [

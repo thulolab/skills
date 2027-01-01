@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { doomedRuns, loadRun, removeRun, storedRuns } from "./runs.mjs";
 import { digest, InvalidData, readJsonOr, UsageError, writeJson } from "./util.mjs";
 
-export { lock } from "./lock.mjs";
+export { HELD, lock } from "./lock.mjs";
 export { latestRun, listRuns, loadRun, newRunId, readRunFile, saveRun } from "./runs.mjs";
 
 const HISTORY = { version: 1, gate: [], answers: [], links: null, ledger: null, index: null, jobs: {}, done: {}, store: null };

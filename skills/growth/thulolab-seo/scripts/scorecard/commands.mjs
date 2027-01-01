@@ -15,10 +15,9 @@ import { followed } from "./index-watch.mjs";
 import { analyzeSearch, inspectionList } from "./search.mjs";
 import { certifiedStatement } from "./spending.mjs";
 import { collectSearch, inspectUrls } from "./search-collect.mjs";
-import { advance, latestRun, loadRun, lock, newRunId, priorFor, readHistory, retain, saveRun, stateFor, writeHistory } from "./store.mjs";
+import { advance, HELD, latestRun, loadRun, lock, newRunId, priorFor, readHistory, retain, saveRun, stateFor, writeHistory } from "./store.mjs";
 import { digest, InvalidData, isDate, pacificDate, readJson, readJsonOr, stable, UsageError, writeJson, writeWhole } from "./util.mjs";
 
-const HELD = (holder) => `another scorecard for this site is running${holder ? ` (process ${holder.pid} since ${holder.since})` : ""}`;
 
 function deployments(config, base) {
   const file = config.routes.deployments;

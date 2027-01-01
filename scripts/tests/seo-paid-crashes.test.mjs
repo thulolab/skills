@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { refreshAnswers } from "../../skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs";
+import { lock } from "../../skills/growth/thulolab-seo/scripts/scorecard/lock.mjs";
 import { makeConfig, prompts } from "./scorecard-fixture.mjs";
 
 const scripts = join(import.meta.dirname, "../../skills/growth/thulolab-seo/scripts"), id = "2026-12-20";
@@ -79,6 +80,28 @@ test("the owner sees an open ask, settles it, and paid work goes on", async (t) 
   const settled = run("--settle", open, "--usd", "3", "--note", "invoice 12");
   assert.equal(settled.status, 0, settled.stderr);
   assert.match(settled.stdout, /\$3\.00 committed/);
+});
+
+test("an ask that is still running cannot be settled, and its bill is kept", async (t) => {
+  const h = home(t), env = { ...process.env, SCORECARD_HOME: join(h.root, "home") }, state = join(h.root, "home", h.config.site), file = join(state, "audits", `${id}.json`);
+  const settle = (key) => spawnSync(process.execPath, ["--no-warnings", join(scripts, "scorecard.mjs"), "budget", "--site", h.base, "--settle", `${id}/${key}`, "--usd", "0", "--note", "nothing on the billing page yet"], { encoding: "utf8", env });
+  mkdirSync(state, { recursive: true });
+  const running = lock(state);
+  let tried = null;
+  try {
+    await refresh({ ...h, state }, async () => {
+      if (!tried) {
+        const before = readFileSync(file, "utf8"), [key] = Object.keys(JSON.parse(before).calls);
+        tried = { key, result: settle(key), same: readFileSync(file, "utf8") === before };
+      }
+      return answer;
+    });
+  } finally { running.release(); }
+  assert.equal(tried.result.status, 1, tried.result.stdout);
+  assert.match(tried.result.stderr, /another scorecard for this site is running[^]*Try again when it ends/);
+  assert.equal(tried.same, true);
+  const call = JSON.parse(readFileSync(file, "utf8")).calls[tried.key];
+  assert.deepEqual([call.settled, call.attempts.length, call.attempts[0].charge], [true, 1, 200000]);
 });
 
 test("paid asks stay off and say why until the overrun is accepted", async (t) => {

@@ -119,7 +119,7 @@ It shows what is due and prints a launchd file and a cron line, and changes noth
 - **The bill is unknown**, because the run died or the answer was cut off. The same ask is not sent again after a crash.
 - **The bill passed the limit.** All paid asks for the site stop.
 
-Ask the owner to read the amount on the provider's billing page, then record it with `budget --settle <open ask> --usd <amount> --note <where it was read>`. Never guess the amount.
+Ask the owner to read the amount on the provider's billing page, then record it with `budget --settle <open ask> --usd <amount> --note <where it was read>`. Never guess the amount. While a run or refresh works, `--settle` is refused, because the ask may still be answered and billed.
 
 ## Certificates
 

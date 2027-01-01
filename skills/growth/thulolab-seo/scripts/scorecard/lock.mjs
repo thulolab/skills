@@ -22,6 +22,8 @@ function take(path) {
   return held;
 }
 
+export const HELD = (holder) => `another scorecard for this site is running${holder ? ` (process ${holder.pid} since ${holder.since})` : ""}`;
+
 export function lock(state) {
   const note = join(state, "lock"), held = take(join(state, "lock.sqlite"));
   if (!held) return { ok: false, holder: holderOf(note) };
