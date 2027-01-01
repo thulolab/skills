@@ -1,28 +1,24 @@
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { openRegistry, sha, SKILL_SCRIPTS } from "./seo-registry.mjs";
 import { unlistedImports } from "./shipped-imports.mjs";
 
 const root = join(import.meta.dirname, "..");
-const home = join(root, "verification/seo");
-const scripts = join(root, "skills/growth/thulolab-seo/scripts");
+const { home, areas, entryOf: registry, sources, reused, specificationDigest, mutantsOf, proofFaults } = openRegistry(root);
+const scripts = join(root, SKILL_SCRIPTS);
 const tools = JSON.parse(readFileSync(join(home, "tools.lock.json"), "utf8"));
 const lock = tools.dafny;
 const toolHome = join(root, ".scratch/tools", `dafny-${lock.version}`);
 const dafny = join(toolHome, "dafny/dafny");
 const tlcHome = join(root, ".scratch/tools", `tla-${tools.tlc.version}`);
 const tlc = join(tlcHome, tools.tlc.file);
-const hatches = /\bassume\b|\{:\s*(axiom|verify|extern|only)\b|@Axiom|@Verify|@Extern/;
-const sha = (data) => createHash("sha256").update(data).digest("hex");
 const die = (message) => {
   console.error(message);
   process.exit(1);
 };
 const run = (command, args, options = {}) => spawnSync(command, args, { encoding: "utf8", timeout: 300000, maxBuffer: 1 << 26, ...options });
-const registry = (area) => JSON.parse(readFileSync(join(home, "registry", `${area}.json`), "utf8"));
-const areas = () => readdirSync(join(home, "registry")).filter((name) => name.endsWith(".json")).map((name) => name.slice(0, -5)).sort();
 
 const fetchPinned = (url, to, digest) => {
   mkdirSync(dirname(to), { recursive: true });
@@ -56,8 +52,6 @@ const needDafny = () => {
   if (run("java", ["-version"]).status !== 0) die("TLC needs Java 21 on the path");
 };
 
-const sources = (entry) => [entry.policy, ...(entry.support ?? []), entry.checker, ...entry.proofs].filter(Boolean);
-const reused = (entry) => (entry.kernel?.reuses ?? []).map(registry);
 const withoutImports = (text) => text.split("\n").filter((line) => !line.startsWith("import ")).join("\n");
 const built = new Map();
 
@@ -71,8 +65,6 @@ const explore = (base, model) => {
 };
 
 const checkModel = (area, model) => {
-  const config = readFileSync(join(home, model.config), "utf8").split(/\s+/);
-  for (const rule of model.rules) if (!config.includes(rule)) die(`${area}: ${model.config} does not check ${rule}`);
   const answer = explore(home, model), states = Number(answer.stdout.match(/, (\d+) distinct states found, 0 states left/)?.[1]);
   if (answer.status !== 0 || !answer.stdout.includes("No error has been found")) die(`${area}: model failed or did not finish\n${answer.stdout.slice(-6000)}${answer.stderr}`);
   if (states !== model.states) die(`${area}: the model reached ${states} states and the registry says ${model.states}. Say why the bounds changed, then record the new number`);
@@ -93,35 +85,34 @@ const checkRetired = (area, model) => {
   console.log(`${area}: the retired design in ${model.spec} still breaks ${model.breaks}`);
 };
 
-const unlisted = (entry) => sources(entry).flatMap((path) => [...readFileSync(join(home, path), "utf8").matchAll(/^include "(.+)"$/gm)].map(([, name]) => join(dirname(path), name))).find((path) => ![entry, ...reused(entry)].flatMap(sources).includes(path));
 const base = (entry) => entry.kernel.home ? join(root, entry.kernel.home) : scripts;
 
 const verify = (base, entry, only = []) => run(dafny, ["verify", "--verification-time-limit", "30", ...only, ...sources(entry).map((path) => join(base, path))]);
 
-const prove = (area) => {
-  const entry = registry(area);
-  const proofs = entry.proofs.map((path) => readFileSync(join(home, path), "utf8")).join("\n");
-  const missing = unlisted(entry);
-  if (missing) die(`${area}: ${missing} is included and not listed in the registry, so nobody checks it`);
-  for (const path of sources(entry)) {
-    const hatch = readFileSync(join(home, path), "utf8").split("\n").findIndex((line) => hatches.test(line));
-    if (hatch !== -1) die(`${path}:${hatch + 1} switches verification off`);
-  }
-  for (const property of entry.properties) for (const lemma of property.lemmas ?? []) if (!new RegExp(`lemma ${lemma}\\b`).test(proofs)) die(`${property.id} names the lemma ${lemma}, which no proof has`);
-  const ruled = new Set((entry.models ?? []).flatMap((model) => model.rules));
-  for (const property of entry.properties) {
-    if (!property.lemmas?.length && !property.rules?.length) die(`${property.id} has neither a lemma nor a model rule`);
-    for (const rule of property.rules ?? []) if (!ruled.has(rule)) die(`${property.id} names the rule ${rule}, which no model checks`);
-  }
-  for (const { file, confirmed } of entry.covered) if (sha(readFileSync(join(root, file))) !== confirmed) die(`${area}: ${file} changed since commit ${entry.syncCommit}. Reread it against the policy, then record its new SHA-256 and commit in the registry`);
-  if (!sources(entry).length && !entry.models?.length) die(`${area}: the registry names neither a proof nor a model`);
-  if (sources(entry).length) {
-    const answer = verify(home, entry);
-    if (answer.status !== 0 || !/ verified, 0 errors\s*$/.test(answer.stdout.trim())) die(`${area}: proof failed or did not finish\n${answer.stdout}${answer.stderr}`);
-    console.log(`${area}: ${answer.stdout.trim().split("\n").at(-1)}, ${entry.properties.length} properties`);
-  }
+const current = (area) => {
+  const entry = registry(area), [fault] = proofFaults(area, entry);
+  if (fault) die(fault);
+  for (const { file, confirmed } of entry.covered) if (sha(readFileSync(join(root, file))) !== confirmed) die(`${area}: ${file} changed since commit ${entry.syncCommit}. Reread it against the policy, then run: node scripts/check-seo-drift.mjs refresh ${area}`);
+  return entry;
+};
+
+const proveLemmas = (area) => {
+  const entry = current(area);
+  if (!sources(entry).length) return;
+  const answer = verify(home, entry);
+  if (answer.status !== 0 || !/ verified, 0 errors\s*$/.test(answer.stdout.trim())) die(`${area}: proof failed or did not finish\n${answer.stdout}${answer.stderr}`);
+  console.log(`${area}: ${answer.stdout.trim().split("\n").at(-1)}, ${entry.properties.length} properties`);
+};
+
+const proveModels = (area) => {
+  const entry = current(area);
   for (const model of entry.models ?? []) checkModel(area, model);
   for (const model of entry.retired ?? []) checkRetired(area, model);
+};
+
+const prove = (area) => {
+  proveLemmas(area);
+  proveModels(area);
 };
 
 const plain = (text) => text.split("\n").filter((line) => line.trim() && !line.trim().startsWith("#")).join("\n") + "\n";
@@ -189,7 +180,7 @@ const manifestEntry = (entry, files) => {
   if (loose.length) die(`${entry.kind}: ${loose.join(", ")}, and the registry does not list it under shipped`);
   const ordered = Object.fromEntries(Object.entries(listed).sort(([a], [b]) => a < b ? -1 : 1));
   return {
-    specification: { ...entry.specification, digest: sha([...sources(entry), ...reused(entry).flatMap(sources)].map((path) => sha(readFileSync(join(home, path)))).join("\n")) },
+    specification: { ...entry.specification, digest: specificationDigest(entry) },
     policyDigest: sha(readFileSync(join(home, entry.policy))),
     checker: { version: entry.checkerVersion, digest: sha(JSON.stringify(ordered)), files: ordered },
     properties: entry.properties.map((property) => property.id),
@@ -235,7 +226,7 @@ const failures = (output, base) => [...output.matchAll(/^(.+\.dfy)\((\d+),\d+\):
 const mutate = (area) => {
   const entry = registry(area);
   const missed = [];
-  const mutants = JSON.parse(readFileSync(join(home, entry.mutations), "utf8"));
+  const mutants = mutantsOf(entry);
   for (const mutant of mutants) {
     const dir = mkdtempSync(join(tmpdir(), "seo-mutant-"));
     try {
@@ -260,17 +251,20 @@ const mutate = (area) => {
 
 const [command, area] = process.argv.slice(2);
 if (command === "setup") setup();
+else if (command === "areas") console.log(JSON.stringify(areas()));
 else {
   const known = areas();
   const chosen = (name) => known.includes(name) ? [name] : die(`unknown area ${name}, expected one of ${known.join(", ")}`);
   const work = {
     all: () => { known.forEach(prove); same(); known.forEach(correspond); },
+    proofs: () => { known.forEach(proveLemmas); same(); },
+    models: () => known.forEach(proveModels),
     correspondence: () => known.forEach(correspond),
     mutations: () => known.forEach(mutate),
     mutate: () => chosen(area).forEach(mutate),
     generate: () => { known.forEach(prove); generate(); },
   }[command] ?? (known.includes(command) ? () => { prove(command); same(); correspond(command); } : null);
-  if (!work) die(`usage: node scripts/prove-seo.mjs setup | all | mutations | correspondence | generate | mutate <area> | <area>\nareas: ${known.join(", ")}`);
+  if (!work) die(`usage: node scripts/prove-seo.mjs setup | areas | all | proofs | models | mutations | correspondence | generate | mutate <area> | <area>\nareas: ${known.join(", ")}`);
   needDafny();
   work();
 }
