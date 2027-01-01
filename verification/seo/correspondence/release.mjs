@@ -39,6 +39,7 @@ export const inCode = (gates, text = readFileSync(source, "utf8")) => {
   const dir = mkdtempSync(join(tmpdir(), "seo-release-kit-")), release = join(dir, "site/lib/release.ts");
   try {
     cpSync(join(kit, "site/lib"), join(dir, "site/lib"), { recursive: true });
+    cpSync(join(kit, "scripts/lib/node-version.mjs"), join(dir, "scripts/lib/node-version.mjs"));
     writeFileSync(join(dir, "site.config.json"), JSON.stringify(config));
     writeFileSync(release, text);
     return gates.flatMap(({ file, cases }) => answered(process.execPath, [join(import.meta.dirname, "release-run.mjs"), release], cases, { SITE_CONFIG_FILE: file }));
