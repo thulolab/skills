@@ -57,9 +57,12 @@ def coverage(b):
     need(drafted["groups"] == [] and drafted["judge"]["by"] == "", "the draft decides something by itself")
     found = json.loads(b.good("phrases matched against the built pages", "python3", "-I", b.seo("coverage.py"), "match", words / "phrases.csv", words / "build", "--site", SITE, "--on", "2026-06-14"))
     need(found == json.loads((words / "coverage.json").read_text()), "the same build gave another match")
-    b.good("a quote the owner approved", *issue(b, "quote", quote, *when))
+    b.refused("a yes that ran out, whatever the as-of date says", *issue(b, "quote", quote, *when), says="FAIL SEO-QTE-004")
+    today = date.today().isoformat()
+    b.change(quote / "quote.json", lambda one: (one["price"].update(readOn=today), one["approval"].update(on=today)))
+    b.good("a quote the owner approved", *issue(b, "quote", quote))
     b.change(quote / "quote.json", lambda one: one.update(approval=None))
-    b.refused("a paid lookup nobody approved", *issue(b, "quote", quote, *when), says="FAIL SEO-QTE-002")
+    b.refused("a paid lookup nobody approved", *issue(b, "quote", quote), says="FAIL SEO-QTE-002")
     page = b.write(b.work / "brief/brief.json", brief()).parent
     words.rename(page / "keywords")
     words = page / "keywords"
