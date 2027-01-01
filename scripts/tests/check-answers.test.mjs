@@ -28,6 +28,7 @@ const fixture = (t) => {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   write(join(dir, "prompts.md"), TABLE);
   for (const id of ["p01", "b01"]) write(join(dir, `answers/claude/${id}.md`), answer(id));
+  write(join(dir, "answers/settings.json"), { claude: { date: "2027-01-05", country: "US", signedIn: false } });
   write(join(dir, "results.json"), { brand: "Lamp", answers: [scored("p01"), scored("b01")] });
   return dir;
 };
@@ -93,4 +94,19 @@ test("check-answers reads the whole panel", (t) => check(t, [
   ["catches an answer file nobody asked for", (dir) => write(join(dir, "answers/claude/p09.md"), answer("p01")), 1, /claude\/p09.md: was not read/],
   ["catches an answer saved as another kind of file", (dir) => write(join(dir, "answers/claude/p01.txt"), answer("p01")), 1, /claude\/p01.txt: was not read/],
   ["catches a run in which no engine answered", (dir) => { for (const id of ["p01", "b01"]) rmSync(join(dir, `answers/claude/${id}.md`)); write(join(dir, "answers/claude/not-run.md"), "- p01: signed out\n- b01: signed out\n"); rows((list) => list.splice(0))(dir); }, 1, /0 answers were saved, so nothing was checked/],
+]));
+
+const settings = (change) => (dir) => edit(join(dir, "answers/settings.json"), change);
+
+test("check-answers reads how each answer was taken", (t) => check(t, [
+  ["catches answers without a record of how they were taken", (dir) => rmSync(join(dir, "answers/settings.json")), 1, /settings.json: does not say how claude was asked/],
+  ["catches a record that leaves one engine out", settings((all) => { delete all.claude; }), 1, /settings.json: does not say how claude was asked/],
+  ["catches a date that is not one", settings((all) => { all.claude.date = "January"; }), 1, /claude needs a date/],
+  ["catches a missing country", settings((all) => { delete all.claude.country; }), 1, /claude needs a country/],
+  ["catches a sign-in state nobody wrote down", settings((all) => { all.claude.signedIn = null; }), 1, /claude needs signedIn/],
+  ["catches an answer without its prompt", (dir) => write(join(dir, "answers/claude/p01.md"), answer("p01").replace("best lamp app", "Notes")), 1, /claude\/p01: does not hold its prompt/],
+  ["catches an answer without sources", (dir) => write(join(dir, "answers/claude/p01.md"), answer("p01").replace("https://example.com/p01", "")), 1, /claude\/p01: names no source/],
+  ["accepts an answer that gave no sources and says so", (dir) => { write(join(dir, "answers/claude/p01.md"), answer("p01").replace("https://example.com/p01", "\n\nSources: none")); rows((list) => { list[0].cited_urls = []; })(dir); }, 0, /answers ok/],
+  ["says that answers saved before scoring are not scored", (dir) => rmSync(join(dir, "results.json")), 0, /^(?![\s\S]*answers ok)[\s\S]*answers saved, NOT SCORED: 2 prompts, claude 2/, ["--before-scoring"]],
+  ["still checks the answers before scoring", (dir) => write(join(dir, "answers/claude/p01.md"), "error"), 1, /not a whole answer/, ["--before-scoring"]],
 ]));

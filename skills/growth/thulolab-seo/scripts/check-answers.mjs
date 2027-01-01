@@ -4,7 +4,7 @@ import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
 import { captureProblems, fileText, review } from "./scorecard/answers-read.mjs";
 import { panelDigest, panelProblems, readPrompts } from "./scorecard/prompts.mjs";
-import { InvalidData, readJson } from "./scorecard/util.mjs";
+import { InvalidData, isDate, readJson } from "./scorecard/util.mjs";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -13,12 +13,13 @@ const { values, positionals } = parseArgs({
     results: { type: "string" },
     since: { type: "string" },
     panel: { type: "string" },
+    "before-scoring": { type: "boolean", default: false },
   },
 });
 
 const root = positionals[0];
 if (!root) {
-  console.error("usage: check-answers.mjs aeo [--answers answers-2027-01-05] [--results results.json] [--since aeo-old/prompts.md] [--panel 12]");
+  console.error("usage: check-answers.mjs aeo [--answers answers-2027-01-05] [--results results.json] [--since aeo-old/prompts.md] [--panel 12] [--before-scoring]");
   process.exit(2);
 }
 
@@ -90,6 +91,17 @@ if (audit) {
   for (const problem of captureProblems(audit, { prompts, textOf: fileText(folder) })) fail("audit.json", problem);
 }
 
+const settingsFile = join(folder, "settings.json");
+const settings = existsSync(settingsFile) ? attempt("settings.json", () => readJson(settingsFile, "settings.json")) : null;
+const checkSettings = (engine) => {
+  const how = settings?.[engine];
+  if (!how) return fail("settings.json", `does not say how ${engine} was asked. Write { "${engine}": { "date", "country", "signedIn" } }`);
+  if (!isDate(how.date)) fail("settings.json", `${engine} needs a date such as 2027-01-05`);
+  if (!/^[A-Z]{2}$/.test(how.country ?? "")) fail("settings.json", `${engine} needs a country of two letters, such as US`);
+  if (typeof how.signedIn !== "boolean") fail("settings.json", `${engine} needs signedIn, true or false`);
+};
+const flat = (text) => text.replace(/\s+/g, " ").trim().toLowerCase();
+
 const counts = {};
 const saved = new Map();
 for (const engine of engines) {
@@ -115,10 +127,13 @@ for (const engine of engines) {
     if (/\b(?:Bearer\s+[\w-]{20,}|eyJ[\w-]{20,}\.[\w-]{10,})/.test(text)) fail(`${engine}/${id}`, "holds a session token. Remove it before committing");
     const body = text.replace(/\s+/g, " ").trim();
     const own = captureOf.get(`${engine}/${id}.md`);
+    if (!own && !flat(text).includes(flat(prompts.get(id).prompt))) fail(`${engine}/${id}`, "does not hold its prompt, so nothing shows which question it answers");
+    if (!own && !/https?:\/\/\S|^sources: none\b/im.test(text)) fail(`${engine}/${id}`, "names no source. When the answer gave none, add the line \"Sources: none\"");
     const apart = own && captureOf.get(`${engine}/${texts.get(body)}.md`) && own !== captureOf.get(`${engine}/${texts.get(body)}.md`);
     if (texts.has(body) && !apart) fail(`${engine}/${id}`, `is the same text as ${texts.get(body)}`);
     texts.set(body, id);
   }
+  if ([...prompts.keys()].some((id) => saved.has(`${engine}/${id}`) && !captureOf.has(`${engine}/${id}.md`))) checkSettings(engine);
 }
 
 if (engines.length && !saved.size) fail(values.answers, "0 answers were saved, so nothing was checked");
@@ -168,7 +183,7 @@ const scoresFromResults = () => {
   return [...scores.values()];
 };
 
-const scores = existsSync(join(folder, "review.json")) && audit ? scoresFromReview() : scoresFromResults();
+const scores = values["before-scoring"] ? [] : existsSync(join(folder, "review.json")) && audit ? scoresFromReview() : scoresFromResults();
 const totals = (list) => MEASURES.filter((measure) => list.some((row) => row[measure])).map((measure) => {
   const count = (value) => list.filter((row) => row[measure] === value).length;
   return `${measure} ${count("yes")}/${count("yes") + count("no")}${count("unknown") ? ` and ${count("unknown")} unknown` : ""}`;
@@ -184,4 +199,4 @@ for (const engine of engines) for (const [kind, letter] of [["unbranded", "p"], 
   if (list.length) console.log(`${engine}, ${list.length} ${kind}: ${totals(list)}`);
 }
 for (const note of notes) console.log(note);
-console.log(`answers ok: ${prompts.size} prompts, ${engines.map((engine) => `${engine} ${counts[engine]}`).join(", ")}`);
+console.log(`${values["before-scoring"] ? "answers saved, NOT SCORED" : "answers ok"}: ${prompts.size} prompts, ${engines.map((engine) => `${engine} ${counts[engine]}`).join(", ")}`);
