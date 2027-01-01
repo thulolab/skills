@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { openRegistry, sha, SKILL_SCRIPTS } from "./seo-registry.mjs";
+import { checkingOnly, openRegistry, sha, SKILL_SCRIPTS } from "./seo-registry.mjs";
 import { unlistedImports } from "./shipped-imports.mjs";
 
 const root = join(import.meta.dirname, "..");
@@ -233,6 +233,7 @@ const mutate = (area) => {
       if (text.split(mutant.find).length !== 2) die(`${mutant.id}: the text to break must appear exactly once in ${mutant.file}`);
       writeFileSync(path, text.replace(mutant.find, () => mutant.replace));
       const model = entry.models?.find(({ spec }) => spec === mutant.file);
+      if (model) writeFileSync(join(dir, model.config), checkingOnly(readFileSync(join(dir, model.config), "utf8"), mutant.caughtBy));
       const answer = model ? explore(dir, model) : verify(dir, entry, ["--filter-symbol", mutant.caughtBy]);
       const broken = model ? brokenRules(dir, model, answer.stdout) : failures(answer.stdout, dir);
       const caught = (model ? [12, 13] : [4]).includes(answer.status) && broken.includes(mutant.caughtBy);

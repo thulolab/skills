@@ -73,7 +73,7 @@ node scripts/check-seo-trials.mjs summarize --phase pilot --trials <folder>
 - **`Invariant ... is violated`**: TLC prints the steps that break the rule. Read them with `/statechart`, then replay them against the real code as a test. If the code cannot do it, the model is wrong.
 - **`reached N states`**: the bounds moved. Say why before you record the new number.
 - **`the code and the proved rule disagree`**: it prints the case. Run that case by hand.
-- **`MISSED`**: a planted fault got through. Strengthen the lemma.
+- **`MISSED`**: a planted fault got through. Strengthen the lemma. The run of a broken model checks only the rule in `caughtBy`, because one fault can break several and TLC names the one it meets first.
 - **A correspondence test fails**: the real script and the proved rule disagree. Replay that CSV by hand, then decide which one is wrong.
 
 Report a product bug separately, with the input that shows it. Fix it in its own branch, apart from proof upkeep.

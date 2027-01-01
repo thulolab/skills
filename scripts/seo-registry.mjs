@@ -6,6 +6,13 @@ export const SKILL_SCRIPTS = "skills/growth/thulolab-seo/scripts";
 const SWITCHED_OFF = /\bassume\b|\{:\s*(axiom|verify|extern|only)\b|@Axiom|@Verify|@Extern/;
 export const sha = (data) => createHash("sha256").update(data).digest("hex");
 
+export const checkingOnly = (config, rule) => {
+  const at = config.search(/^(?:INVARIANTS|PROPERTIES)$/m), list = (name) => config.match(new RegExp(`^${name}\\n((?:  .+\\n?)+)`, "m"))?.[1].trim().split(/\s+/) ?? [];
+  const kind = ["INVARIANTS", "PROPERTIES"].find((name) => list(name).includes(rule));
+  if (!kind) throw new Error(`no model checks the rule ${rule}`);
+  return `${config.slice(0, at)}${kind}\n  ${rule}\n`;
+};
+
 export const openRegistry = (root) => {
   const home = join(root, "verification/seo");
   const read = (path) => readFileSync(join(home, path), "utf8");
