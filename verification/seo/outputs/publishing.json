@@ -36,24 +36,24 @@
       "consumers": ["skills/growth/thulolab-website/assets/kit/integrations/sitemap.ts", "skills/growth/thulolab-website/assets/kit/integrations/sitemap-by-language.ts", "skills/growth/thulolab-website/assets/kit/scripts/check-site.ts"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "a page is out only from its date on and after its review", "class": "TESTED"}
+        {"promise": "a page is out only from its date on and, where the site asks for one, after the review of its text", "class": "CERTIFIED"}
       ],
       "trusted": ["the review record and the clock"],
-      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/release-reviews.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/layout.test.mjs"],
-      "acceptance": {"command": "node --test scripts/tests/seo-release-eligibility.test.mjs"}
+      "tests": ["scripts/tests/seo-release-certificate.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/release-reviews.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/layout.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind release --bundle <folder>"}
     },
     {
       "id": "publishing.last-release",
       "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/last-release.ts", "entry": "console.log"},
-      "writes": ["the last waiting date"],
+      "writes": ["the last waiting date", "seo/release with articles.json, release-days.json and certificate.json"],
       "consumers": ["skills/growth/thulolab-website/SKILL.md"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "a failure is not read as no waiting article", "class": "TESTED"}
+        {"promise": "on this day every ready article is out, and an impossible date is not read as no waiting article", "class": "CERTIFIED"}
       ],
       "trusted": ["the article dates"],
-      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/release-day.test.mjs"],
-      "acceptance": {"command": "node --test scripts/tests/seo-release-eligibility.test.mjs"}
+      "tests": ["scripts/tests/seo-release-certificate.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/release-day.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind release --bundle <folder>"}
     },
     {
       "id": "publishing.release-check",
@@ -62,12 +62,13 @@
       "consumers": ["site owner"],
       "owner": "thulolab-website",
       "properties": [
+        {"promise": "the last date is the one on which every ready article is out", "class": "CERTIFIED"},
         {"promise": "the site passes as it will stand on the last date", "class": "TESTED"},
         {"promise": "the verdict says whether the site asks for a review, and from which day", "class": "TESTED"}
       ],
       "trusted": ["the build"],
-      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/release-day.test.mjs"],
-      "acceptance": {"command": "node skills/growth/thulolab-website/assets/kit/scripts/verify-release.mjs"}
+      "tests": ["scripts/tests/seo-release-certificate.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/release-day.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind release --bundle <folder>"}
     },
     {
       "id": "publishing.lastmod-state",

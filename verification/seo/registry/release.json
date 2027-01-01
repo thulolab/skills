@@ -1,9 +1,11 @@
 {
+  "kind": "seo.release",
   "owner": "website",
   "specification": {
     "id": "SEO-REL",
-    "version": 1
+    "version": 2
   },
+  "checkerVersion": "1.0.0",
   "policy": "specifications/release/Policy.dfy",
   "checker": "specifications/release/Checker.dfy",
   "proofs": [
@@ -14,9 +16,15 @@
       "ReleasePolicy.py",
       "ReleaseChecker.py"
     ],
-    "folder": "release",
-    "home": "verification/seo/correspondence"
+    "folder": "release"
   },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/bundles.mjs",
+    "assurance/release.py",
+    "assurance/reading.py"
+  ],
   "compared": "specifications/release/Checker.dfy",
   "correspondence": "correspondence/release.mjs",
   "covered": [
@@ -44,6 +52,12 @@
       "symbols": [
         "textDigest"
       ]
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/release-record.ts",
+      "symbols": [
+        "releaseFiles"
+      ]
     }
   ],
   "mutations": "mutations/release.json",
@@ -52,7 +66,8 @@
     "dafny-python-translation",
     "release-correspondence",
     "article-adapter",
-    "reviewed-text"
+    "reviewed-text",
+    "recorded-days"
   ],
   "properties": [
     {

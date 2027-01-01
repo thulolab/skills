@@ -9,20 +9,18 @@
   "policyDigest": "79dfe6af369fea9978f7908ddb612a6958d1f7f9bc7028c8bdf2f886383c9498",
   "checker": {
     "version": "1.0.0",
-    "digest": "cf0953a05e524443d402d43d3446df2569c3252a0aada1ba8ed86b278984c0c1",
+    "digest": "b5ec97eeb7d82d2409983cd71f1a8d4c4aab5db472763c912b8dc6e5970a4b8d",
     "files": {
-      "assurance/bundles.mjs": "ef43613c320f39868efcab835742ccf4c7ae9f65a8f2d74f33c679894f420241",
+      "assurance/bundles.mjs": "512b7a8e3039c2aa252f3991b8a6845d48530baf3c1f59eddc4d852c94ed35d4",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
       "assurance/kernel/schedule/ScheduleChecker.py": "741a947b99c838c98c2b1973de225c3fe38e7113fa7dbfded7dc1cb351a516b1",
       "assurance/kernel/schedule/SchedulePolicy.py": "32458b6ae6c363bcf3a2c25639e63a6565c280472c4551b8ba75cb65ca6bdaa9",
       "assurance/kernel/schedule/module_.py": "910cf9755d50d8608731468d2355c6684bba4401e0ed405be8be6615b4c0e392",
-      "assurance/kinds.mjs": "18e9121ae8a99194e895aee4047cf2644f14fc7087ab1996490b66825c5bbff4",
+      "assurance/kinds.mjs": "3f7ab5470e6baf01bea20ff152508ef47cd16b21b965b9b579460ee1580bf051",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "assurance/schedule.py": "c601c9eda136a4d0d362fb4af1bee0de907004736d1431f06779778586ca6f89",
-      "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
-      "assurance/yeses.mjs": "dfe1a23071ece36a219aca558a2db6f68de8194a58adbe57a468df9db4de9560",
-      "certify.mjs": "a83d6237b20d0b41aad271fc6284fc344e57a031bd4bca1be906b11a04692d25"
+      "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
     }
   },
   "properties": [

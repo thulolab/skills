@@ -3,26 +3,24 @@
   "kind": "seo.spending",
   "specification": {
     "id": "SEO-BUD",
-    "version": 3,
-    "digest": "aaf3f2501120648bafe373e5b2c9d4aab00e6e4c69a34bd9a026440308012ef5"
+    "version": 2,
+    "digest": "9903972965f6b7e18287bf2801991786f22bfc9c2959b1ffc891121f70c1fd36"
   },
-  "policyDigest": "0345ec22ca07ddb8008e887d0872adb9964fa4c39e8bde0419e5fae07459fb5d",
+  "policyDigest": "31334b7b06b5cd87ba365ad04d1f79e8d0473f8e4efb2a349cdb27c039690975",
   "checker": {
-    "version": "1.1.0",
-    "digest": "f89ccff3532de2904a66aae33f9c97aeaf40581a052b0d9310069e379be5eab3",
+    "version": "1.0.0",
+    "digest": "9621538a96a14bbc3f410096e50c580b045ad7fa91c3af59dc56978c8c836847",
     "files": {
-      "assurance/bundles.mjs": "ef43613c320f39868efcab835742ccf4c7ae9f65a8f2d74f33c679894f420241",
+      "assurance/bundles.mjs": "512b7a8e3039c2aa252f3991b8a6845d48530baf3c1f59eddc4d852c94ed35d4",
       "assurance/kernel/budget/BudgetChecker.py": "bb4a2f631fe3b40ba71e2412fce7ee709cae02e12e0623138c415cf6d33865a8",
-      "assurance/kernel/budget/BudgetPolicy.py": "c25a8788f3e79c3e0060ba97118679766afed6b740b8d61a46b77b6baa81da8b",
+      "assurance/kernel/budget/BudgetPolicy.py": "8075bd3fd25a1bb6a378bed5b8952962ef6fd52ad5b16acf2ed5ee03c7f14b71",
       "assurance/kernel/budget/module_.py": "5a2dc35e2be55dacb1704bbcf804812fab3b69f0756bedccdc838226a9058b86",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "18e9121ae8a99194e895aee4047cf2644f14fc7087ab1996490b66825c5bbff4",
+      "assurance/kinds.mjs": "3f7ab5470e6baf01bea20ff152508ef47cd16b21b965b9b579460ee1580bf051",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "assurance/spending.py": "5f8e0b797ab7b9e28434865ce64308591f030b0415d73f13cb331b99b78da430",
-      "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
-      "assurance/yeses.mjs": "dfe1a23071ece36a219aca558a2db6f68de8194a58adbe57a468df9db4de9560",
-      "certify.mjs": "a83d6237b20d0b41aad271fc6284fc344e57a031bd4bca1be906b11a04692d25"
+      "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
     }
   },
   "properties": [
@@ -38,7 +36,6 @@
     "SEO-BUD-10",
     "SEO-BUD-11",
     "SEO-BUD-12",
-    "SEO-BUD-13",
-    "SEO-BUD-14"
+    "SEO-BUD-13"
   ]
 }

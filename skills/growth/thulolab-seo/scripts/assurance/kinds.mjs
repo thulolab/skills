@@ -110,6 +110,17 @@ export const KINDS = {
     trusts: "that the run saw the whole site and found these faults, that before.json is the file the last commit held, that two messages which differ only in a number are one fault, and that the person named said yes",
     unclaimed: "that the site passes now, that a known fault is harmless, or that somebody will fix it",
   },
+  release: {
+    id: "seo.release",
+    inputs: ["articles.json"],
+    output: "release-days.json",
+    future: "SEO-REL-001",
+    fix: "Correct the article it names, then run node scripts/last-release.ts --certify, which writes this folder.",
+    command: (dir, record) => [join(here, "release.py"), dir, "--as-of", record.asOf],
+    covers: ({ day, reviewed_from: from, out, held, last, over }) => `Covers ${out.length + held.length} articles on ${day}: ${out.length} out, ${held.length} held back, ${last ? `the last one dated ${last}` : "none waiting for a date"}. ${from ? `An article dated from ${from} on needs a review of its text.` : "The site asks for no review, so the date alone decides."} ${over.days.length + over.weeks.length ? `Over the limit: ${[...over.days.map((on) => `the day ${on}`), ...over.weeks.map((on) => `the week of ${on}`)].join(", ")}.` : "No day and no week is over its limit."}`,
+    trusts: "that articles.json lists every article as it stood, with the digest of its text, the review that was written down, its translations and its recorded day, and that the clock was right",
+    unclaimed: "that the built or the live site follows this list, that a review was a careful one, or that the pages pass their checks on the last day",
+  },
   scorecard: {
     id: "seo.scorecard",
     inputs: ["run.json.gz"],

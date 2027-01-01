@@ -180,8 +180,6 @@
     "article.check",
     "article.links",
     "article.screenshots",
-    "publishing.held-pages",
-    "publishing.last-release",
     "publishing.build",
     "publishing.postbuild",
     "research.coverage-match",

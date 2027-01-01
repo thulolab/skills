@@ -29,6 +29,7 @@ Put the output and the files it came from in one folder, under the names below. 
 | `public-pages` | `policy.json`, `release.json`, both written by `public-pages.ts --certify` from a build | [PUBLISHING.md](PUBLISHING.md#certify-a-build) |
 | `page-groups` | `seo/page-groups/` with `group-pages.json`, written by `page-groups.ts check --certify`. The checker reads the site's own record and evidence beside it | [PUBLISHING.md](PUBLISHING.md#a-new-group-of-pages) |
 | `baseline` | `seo/baselines/<file>/` with `before.json` and `baseline-change.json`, for the baseline two folders up. The write and the prune command write it and issue | [GATE.md](GATE.md#baseline) |
+| `release` | `articles.json`, `release-days.json`, both written by `last-release.ts --certify`. It says which articles are out on that day, the last release day and whether a review was asked | [PUBLISHING.md](PUBLISHING.md#scheduling) |
 | `schedule` | `articles.json`, `release-plan.json`, both written by `schedule.ts` or `shift-release.ts` | [PUBLISHING.md](PUBLISHING.md#scheduling) |
 | `scorecard`, `history`, `spending` | made by the scorecard itself, never by hand | [SCORECARD.md](SCORECARD.md#certificates) |
 | `answer-audit` | an `answers-<date>/` folder with `answer-audit.json`. `check-answers.mjs --certify` fills it and issues | [AEO.md](AEO.md#recorded-audits-for-the-scorecard) |

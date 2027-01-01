@@ -61,7 +61,7 @@ function seedMergeHook(repo) {
 }
 
 const MAKE_INCLUDE = "include scorecard.mk";
-const IGNORED = ["/seo/scorecard/", "/seo/scorecard.local.json", "/seo/public-pages/", "/seo/page-groups/"];
+const IGNORED = ["/seo/scorecard/", "/seo/scorecard.local.json", "/seo/public-pages/", "/seo/page-groups/", "/seo/release/"];
 const linesOf = (path) => (existsSync(path) ? readFileSync(path, "utf8").split("\n") : []);
 const targetsOf = (lines) => new Set(lines.flatMap((line) => /^([\w./ -]+?)\s*::?(?![=:])/.exec(line)?.[1].split(/\s+/) ?? []));
 const makefileOf = (site) => ["GNUmakefile", "makefile", "Makefile"].map((name) => join(site, name)).find((path) => existsSync(path) && readdirSync(site).includes(basename(path))) ?? join(site, "Makefile");

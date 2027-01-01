@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { firstDifference, inCode, paceCases, paceInCode, paceSource, proved, provedPace, sitesIn, source } from "../../verification/seo/correspondence/release.mjs";
 
 const root = join(import.meta.dirname, "../..");
-const kernel = [join(root, "skills/growth/thulolab-seo/scripts/assurance/kernel/runtime"), join(root, "verification/seo/correspondence/release")];
+const kernel = [join(root, "skills/growth/thulolab-seo/scripts/assurance/kernel/runtime"), join(root, "skills/growth/thulolab-seo/scripts/assurance/kernel/release")];
 
 const faults = {
   "a page goes out a day early": ["published <= now", "published <= now || published === \"2027-01-03\""],

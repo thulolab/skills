@@ -84,6 +84,14 @@ for (const python of pythons) {
       adopted(fault);
       const accepted = issue("baseline", book, "--as-of", "2026-12-26");
       assert.equal(accepted.status, 0, accepted.stderr);
+      const days = join(home, "release"), list = (out, held) => writeFileSync(join(days, "release-days.json"), JSON.stringify({ day: "2026-12-26", reviewed_from: "2026-01-01", out, held, last: null, over: { days: [], weeks: [] } }));
+      mkdirSync(days);
+      writeFileSync(join(days, "articles.json"), JSON.stringify({ reviewed_from: "2026-01-01", recorded: true, per_day: 8, per_week: 2, articles: [{ file: "a.md", path: "/a/", group: "/a/", published: "2026-12-01", draft: false, text: "0123456789abcdef", review: null, recorded: null }] }));
+      list(["/a/"], []);
+      assert.match(issue("release", days, "--as-of", "2026-12-26").stderr, /FAIL SEO-REL-001/);
+      list([], ["/a/"]);
+      const release = issue("release", days, "--as-of", "2026-12-26");
+      assert.equal(release.status, 0, release.stderr);
       const owner = join(home, "reports/june"), told = (...args) => spawnSync(process.execPath, [join(skill, "scripts/owner-report.mjs"), ...args], options);
       mkdirSync(owner, { recursive: true });
       writeFileSync(join(owner, "owner-report.json"), JSON.stringify({ version: 1, writer: "Ana", reader: "Bo", sources: [{ id: "S1", folder: "../../title-test/baseline" }], facts: [{ id: "F1", source: "S1", say: "page", about: "https://site.example/a" }], recommendations: [], judgements: [{ id: "J1", text: "The page is worth a look." }], unknowns: [] }));
