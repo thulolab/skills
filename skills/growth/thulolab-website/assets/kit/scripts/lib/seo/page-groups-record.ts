@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { OTHER_LANGS } from "../../../site/lib/site-config.ts";
-import { listArticles, realDay } from "../../../site/lib/release.ts";
+import { certificateDay, listArticles, realDay } from "../../../site/lib/release.ts";
 import { filesAt, Refusal } from "../baseline-files.ts";
 import { sitePath, type SiteCtx } from "./context.ts";
 import { follow, retiredTargets } from "./link-graph.ts";
@@ -36,7 +36,7 @@ export const scopeOf = (folder: string): Scope => {
   return { path, key, deep: key !== "/" };
 };
 
-export { realDay };
+export { certificateDay, realDay };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export function dayNumber(day: unknown, name: string): number {
@@ -185,5 +185,5 @@ export function replaceFile(path: string, text: string): void {
 export function recordRelease(c: SiteCtx, state: State, request: Request, articles: Recorded): void {
   const path = resolve(c.web, LEDGER_FILE);
   const had = new Set(state.entries.map(lineOf)), fresh = candidates(state, request).filter((e) => !had.has(lineOf(e)));
-  replaceFile(path, ledgerText(readFileSync(path, "utf8"), fresh, articles, realDay()));
+  replaceFile(path, ledgerText(readFileSync(path, "utf8"), fresh, articles, certificateDay()));
 }

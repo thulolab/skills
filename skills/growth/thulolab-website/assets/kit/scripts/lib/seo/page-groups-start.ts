@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { isDay } from "../../../site/lib/calendar.ts";
-import { isOut, listArticles } from "../../../site/lib/release.ts";
+import { isOut, listArticles, realDay } from "../../../site/lib/release.ts";
 import type { Recorded } from "../release-pace.ts";
 import { LANG_PREFIXES, sitePath, type SiteCtx } from "./context.ts";
 import { HOUSE_LIMIT, MIGRATION, type Entry } from "./page-groups.ts";
@@ -73,10 +73,10 @@ export function startRecord(c: SiteCtx, date: string, live: { keys: string[]; fr
   const served = new Set(live?.keys ?? []), days: Recorded = new Map(released.flatMap((url): [string, string][] => {
     const typed = articles.get(url)?.published;
     if (typed === undefined) return [];
-    if (isDay(typed) && (typed <= date || !served.has(url))) return [[url, typed]];
-    return served.has(url) ? [[url, date]] : [];
+    if (isDay(typed) && (typed <= realDay() || !served.has(url))) return [[url, typed]];
+    return served.has(url) ? [[url, realDay()]] : [];
   }));
-  const unlisted = [...articles].filter(([url, a]) => !days.has(url) && a.meta.draft !== "yes" && isOut(a, date)).map(([url]) => url).sort();
+  const unlisted = [...articles].filter(([url, a]) => !days.has(url) && a.meta.draft !== "yes" && isOut(a, realDay())).map(([url]) => url).sort();
   const ledger = ledgerText("", entries, days, date);
   const undated: Hit[] = released.filter((url) => articles.has(url) && !days.has(url)).map((url) => [url, "is in " + PUBLISHED_FILE + ", and its article has no date. If it was live, save the live sitemap and add --live <file>. If it never was, take its line out of " + PUBLISHED_FILE + "."]);
   const hits = undated.length ? undated : judgeWith({ record: { kind: "present", state: stateOf(file, ledger, c.web) }, problem: "", file }, { ...request, published: released });

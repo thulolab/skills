@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { add, against, approval, backdate, change, commit, drop, everywhere, full, git, groups, hooked, ok, open, put, read, refused, started, urls, write } from "./page-groups-site.mjs";
+import { add, against, approval, backdate, change, commit, drop, everywhere, full, git, groups, hooked, ok, open, put, read, recordDay, refused, started, urls, write } from "./page-groups-site.mjs";
 
 test("a group typed into the file without a person is refused at every door", () => {
   const made = full();
@@ -38,7 +38,7 @@ test("open writes the folder, the person and the day, and the group starts at te
   ok(open(made, "cities", "/cities/", "--dry-run"), /nothing was written/);
   assert.equal(read(made, "seo/page-groups.json"), before);
   ok(open(made, "cities", "/cities/", "--folder", "/es/ciudades/"), /cities: opened by the owner for \/cities\/ \/es\/ciudades\/, may have 10/);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = recordDay();
   assert.deepEqual(JSON.parse(read(made, "seo/page-groups.json")).groups.cities, { scope: ["/cities/", "/es/ciudades/"], frozen: 0, openedBy: "the owner", openedAt: today });
   ok(write(made));
   ok(groups(made, "check"));
@@ -96,7 +96,7 @@ test("an approval pays for the folders it names and for renames out of them, not
 });
 
 test("evidence from before its pages were recorded is refused, and every line keeps its first day", () => {
-  const made = full("/guides/", ""), today = new Date().toISOString().slice(0, 10), lines = () => read(made, "seo/released-pages.txt").split("\n").filter((line) => line.startsWith("guides"));
+  const made = full("/guides/", ""), today = recordDay(), lines = () => read(made, "seo/released-pages.txt").split("\n").filter((line) => line.startsWith("guides"));
   put(made, "seo/evidence/guides.csv", "Top pages,Impressions\n");
   const early = /starts its evidence before the pages it speaks for were recorded[\s\S]*recorded on \d{4}-\d{2}-\d{2}, so --from is that day or later/;
   refused(groups(made, ...approval(5000, { from: "2001-01-01", to: "2001-01-01" })), early);

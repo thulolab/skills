@@ -13,7 +13,7 @@
         {"promise": "the gate refuses what the proved checker refuses", "class": "TESTED"}
       ],
       "trusted": ["the owner's approval", "the kit's reader of built files"],
-      "tests": ["scripts/tests/seo-page-groups-certificate.test.mjs", "scripts/tests/seo-page-groups-correspondence.test.mjs", "scripts/tests/seo-page-groups-yes.test.mjs"],
+      "tests": ["scripts/tests/seo-page-groups-certificate.test.mjs", "scripts/tests/seo-certificate-day.test.mjs", "scripts/tests/seo-page-groups-correspondence.test.mjs", "scripts/tests/seo-page-groups-yes.test.mjs"],
       "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind page-groups --bundle <folder>"}
     },
     {

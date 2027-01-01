@@ -9,6 +9,8 @@ export const LANGS = OTHER_LANGS;
 
 export const realDay = (): string => new Date().toISOString().slice(0, 10);
 
+export const certificateDay = (day = realDay()): string => [day, new Date().toLocaleDateString("sv-SE")].sort()[0];
+
 export function today(): string {
   const pinned = siteEnv("TODAY");
   if (pinned !== undefined) {

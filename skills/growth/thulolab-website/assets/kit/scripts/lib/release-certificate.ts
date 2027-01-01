@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { dayText } from "../../site/lib/calendar.ts";
+import { certificateDay } from "../../site/lib/release.ts";
 import { HOST } from "../../site/lib/site-config.ts";
 import type { Accept, Planned } from "./release-dates.ts";
 import { seoScript } from "./seo-skill.mjs";
@@ -9,11 +10,6 @@ import { seoScript } from "./seo-skill.mjs";
 export const PLANS = "seo/schedules";
 
 const json = (value: unknown): string => JSON.stringify(value, null, 1) + "\n";
-
-function localToday(): string {
-  const now = new Date();
-  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
-}
 
 function newFolder(root: string, day: string): string {
   mkdirSync(join(root, PLANS), { recursive: true });
@@ -42,7 +38,7 @@ export function planFiles({ request, move, entries }: Planned): Record<string, s
 
 export const certified = (root: string): Accept => (planned) => {
   const certify = seoScript("certify.mjs");
-  const asOf = [dayText(planned.request.today), localToday()].sort()[0];
+  const asOf = certificateDay(dayText(planned.request.today));
   const run = newFolder(root, asOf), dir = join(root, PLANS, run);
   const discard = () => rmSync(dir, { recursive: true });
   for (const [name, text] of Object.entries(planFiles(planned))) writeFileSync(join(dir, name), text);

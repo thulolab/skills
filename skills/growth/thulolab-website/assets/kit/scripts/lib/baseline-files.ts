@@ -4,8 +4,9 @@ import { resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { adopt, counts, empty, growth, isOlder, pageOf, prune, spread, unnamed, WRITE, type Allowed, type Debt, type Rule, type Run, type Unnamed, type Versions } from "./baseline.ts";
 import { websiteRoot } from "./data-files.ts";
+import { certificateDay } from "../../site/lib/release.ts";
 import { envName } from "../../site/lib/site-config.ts";
-import { certifyChange, dayNow } from "./baseline-record.ts";
+import { certifyChange } from "./baseline-record.ts";
 
 export type Layout = "by-fault" | "by-page";
 export type Adoption = { by: string; on: string; rules: Versions };
@@ -132,7 +133,7 @@ export function pruneBook({ path, file, layout = LAYOUT[file], versions, run, ow
   const debt = { ...next, places: Object.fromEntries(Object.entries(next.places).filter(([rule]) => owns(rule))) };
   const removed = sum(book.debt) - sum(debt);
   if (book.debt.open.length) return { code: refuse(`${file} holds the older form, which names no faults. Run the checker with ${WRITE}.`), removed: 0 };
-  const failed = certifyChange({ path, file, text: bookText({ ...book, debt }, layout), action: "prune", by: null, on: dayNow(), versions, run, before: book.debt });
+  const failed = certifyChange({ path, file, text: bookText({ ...book, debt }, layout), action: "prune", by: null, on: certificateDay(), versions, run, before: book.debt });
   return failed ? { code: refuse(failed), removed: 0 } : { code: 0, removed };
 }
 
@@ -143,7 +144,7 @@ export function adoptBook({ path, file, layout = LAYOUT[file], versions, run, by
   const rules = Object.fromEntries(Object.entries(debt.adopted).filter(([rule, version]) => book.debt.adopted[rule] !== version));
   if (!Object.keys(rules).length) return refuse(`every rule in ${file} is already adopted, and a baseline takes no new faults. Fix what fails.`);
   if ((old || sum(book.debt)) && filesAt("HEAD")(file) !== textOf(path)) return refuse(`${file} differs from the last commit. Commit it first, so the one you replace can be recovered.`);
-  const on = dayNow(), name = by.trim();
+  const on = certificateDay(), name = by.trim();
   const failed = certifyChange({ path, file, text: bookText({ debt, adoptions: [...book.adoptions, { by: name, on, rules }] }, layout), action: "adopt", by: name, on, versions, run, before: book.debt });
   if (failed) return refuse(failed);
   console.log(`wrote ${file}: ${Object.keys(rules).length} rules adopted by ${name}, ${sum(debt)} known gaps${old ? ", only those the older file allowed" : ""}. From here it only shrinks.`);

@@ -10,7 +10,7 @@ import { seoScript } from "./lib/seo-skill.mjs";
 import { loadContext, type SiteCtx } from "./lib/seo/context.ts";
 import { approvalFaults, authorized, HOUSE_LIMIT, MIGRATION, populations, type Entry, type Request } from "./lib/seo/page-groups.ts";
 import { lostSince } from "./lib/seo/page-groups-kept.ts";
-import { approvalOf, dayNumber, digestOf, GROUPS_FILE, groupsAt, groupsText, isSource, lastCommit, LEDGER_FILE, loadRecord, pageKey, realDay, replaceFile, stateOf, type ApprovalRecord, type GroupsFile } from "./lib/seo/page-groups-record.ts";
+import { approvalOf, certificateDay, dayNumber, digestOf, GROUPS_FILE, groupsAt, groupsText, isSource, lastCommit, LEDGER_FILE, loadRecord, pageKey, realDay, replaceFile, stateOf, type ApprovalRecord, type GroupsFile } from "./lib/seo/page-groups-record.ts";
 import { articleSummary, liveKeys, startRecord, startSummary } from "./lib/seo/page-groups-start.ts";
 import { FAULTS, groupAbove, judge, judgeWith } from "./lib/seo/page-groups-verdict.ts";
 
@@ -32,7 +32,7 @@ const built = (): SiteCtx | null => { const c = loadContext(); return c.docs.siz
 const NO_BUILD = "no built pages. Run node scripts/build.mjs first.";
 
 function certify({ published, pages, twins }: Request): number {
-  const day = realDay(), bundle = at("seo/page-groups");
+  const day = certificateDay(), bundle = at("seo/page-groups");
   mkdirSync(bundle, { recursive: true });
   replaceFile(resolve(bundle, "group-pages.json"), json({ day, languages: OTHER_LANGS, published, pages, twins, earlier: groupsText(lastCommit()) }));
   const answer = spawnSync(process.execPath, [seoScript("certify.mjs"), "issue", "--kind", "page-groups", "--bundle", bundle, "--site", HOST, "--run", day, "--as-of", day], { encoding: "utf8" });
@@ -62,7 +62,7 @@ function migrate(): number {
   if (past) return fail([LEDGER_FILE + " existed at commit " + past + ". Starting again would forget what was counted. Restore it and " + GROUPS_FILE + " from git."]);
   const c = built();
   if (!c) return fail([NO_BUILD]);
-  const start = startRecord(c, realDay(), o.live ? { keys: liveKeys(resolve(o.live)), from: o.live } : null, problem === "old" ? JSON.parse(readFileSync(at(GROUPS_FILE), "utf8")) : undefined);
+  const start = startRecord(c, certificateDay(), o.live ? { keys: liveKeys(resolve(o.live)), from: o.live } : null, problem === "old" ? JSON.parse(readFileSync(at(GROUPS_FILE), "utf8")) : undefined);
   console.log((o["dry-run"] ? "would start" : "starting") + " with " + start.published.length + " released pages:");
   for (const line of [...startSummary(start.file), ...articleSummary(start)]) console.log(line);
   if (start.hits.length) return fail([...start.hits.map(([where, message]) => where + ": " + message), "nothing was written. If these pages are live already, save the live sitemap and add --live <file>. If they are new, build without them, run this again, then publish them in steps."]);
@@ -80,10 +80,10 @@ function open(): number {
   const { record, problem, file } = loadRecord(web);
   if (record.kind !== "present" || !file) return fail([GROUPS_FILE + " cannot be used: " + problem]);
   if (Object.hasOwn(file.groups, o.group)) return fail(["there is already a group " + o.group + "."]);
-  const scope = [...new Set(o.folder.map(pageKey))], day = realDay();
+  const scope = [...new Set(o.folder.map(pageKey))], day = certificateDay();
   const next: GroupsFile = { ...file, groups: { ...file.groups, [o.group]: { scope, frozen: 0, openedBy: o.by.trim(), openedAt: day } } };
   const state = stateOf(next, readFileSync(at(LEDGER_FILE), "utf8"), web);
-  const hits = judgeWith({ record: { kind: "present", state }, problem: "", file: next }, { today: dayNumber(day, "today"), published: [], pages: [], twins: [], recording: true, earlier: groupsAt(lastCommit()) });
+  const hits = judgeWith({ record: { kind: "present", state }, problem: "", file: next }, { today: dayNumber(realDay(), "today"), published: [], pages: [], twins: [], recording: true, earlier: groupsAt(lastCommit()) });
   if (hits.length) return fail(hits.map(([where, message]) => where + ": " + message));
   for (const [folder, above] of groupAbove(state.groups, state.groups.at(-1)!)) console.log(folder + " belonged to the group " + above + " above it. Pages already counted there stay counted there too.");
   console.log(o.group + ": opened by " + o.by.trim() + " for " + scope.join(" ") + ", may have " + HOUSE_LIMIT + " pages" + (o["dry-run"] ? " (nothing was written)" : ""));
@@ -106,7 +106,7 @@ function approve(): number {
   const { state } = record, group = state.groups.find((g) => g.id === o.group);
   if (!group) return fail(["there is no group " + o.group + ". Groups: " + state.groups.map((g) => g.id).join(", ")]);
   const made: ApprovalRecord = {
-    group: group.id, scope: file.groups[group.id].scope, approvedSize: Number(o.size), previousSize: populations(state.entries).get(group.id)?.size ?? 0, approvedAt: realDay(), approvedBy: o.by!,
+    group: group.id, scope: file.groups[group.id].scope, approvedSize: Number(o.size), previousSize: populations(state.entries).get(group.id)?.size ?? 0, approvedAt: certificateDay(), approvedBy: o.by!,
     evidence: { indexed: Number(o.indexed), withImpressions: Number(o["with-impressions"]), from: o.from!, to: o.to!, source: o.source!, sha256: isSource(web, o.source!) ? digestOf(web, o.source!) : "" }, policyVersion: 1,
   };
   const next = { ...state, approvals: [...state.approvals, approvalOf(made, state.approvals.length, web)] };

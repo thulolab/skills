@@ -8,8 +8,6 @@ import { seoScript } from "./seo-skill.mjs";
 
 export type Written = { path: string; file: string; text: string; action: "adopt" | "prune"; by: string | null; on: string; versions: Versions; run: Run; before: Debt };
 
-export const dayNow = (): string => [new Date().toISOString().slice(0, 10), new Date().toLocaleDateString("sv-SE")].sort()[0];
-
 const textOf = (path: string): string | null => (existsSync(path) ? readFileSync(path, "utf8") : null);
 
 function save(path: string, text: string): void {

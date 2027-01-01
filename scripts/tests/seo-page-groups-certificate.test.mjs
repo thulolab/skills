@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { add, approval, backdate, change, commit, full, groups, ok, open, put, read, refused, rule, urls, write } from "./page-groups-site.mjs";
+import { add, approval, backdate, change, commit, full, groups, ok, open, put, read, recordDay, refused, rule, urls, write } from "./page-groups-site.mjs";
 
 const SKILL = join(import.meta.dirname, "../../skills/growth/thulolab-seo");
 process.env.THULOLAB_SEO_DIR = SKILL;
 const LEDGER = "seo/released-pages.txt", BUILD = "seo/page-groups/group-pages.json";
-const today = new Date().toISOString().slice(0, 10);
+const today = recordDay();
 
 const certify = (made, command, ...more) => {
   const out = spawnSync(process.execPath, [join(SKILL, "scripts/certify.mjs"), command, "--kind", "page-groups", "--bundle", join(made, "seo/page-groups"), ...more], { encoding: "utf8" });

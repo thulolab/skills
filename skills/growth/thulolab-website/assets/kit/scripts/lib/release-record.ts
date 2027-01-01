@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { groupOf, isOut, lastWaiting, listArticles, today } from "../../site/lib/release.ts";
+import { certificateDay, groupOf, isOut, lastWaiting, listArticles, today } from "../../site/lib/release.ts";
 import { CONFIG, HOST } from "../../site/lib/site-config.ts";
 import { fullDays, fullWeeks, pacedOf } from "./release-pace.ts";
 import { dayIn, recordedDays } from "./seo/article-days.ts";
@@ -11,9 +11,8 @@ import { seoScript } from "./seo-skill.mjs";
 export const RELEASE = "seo/release";
 
 const json = (value: unknown): string => JSON.stringify(value, null, 1) + "\n";
-const asOf = (): string => [today(), new Date().toLocaleDateString("sv-SE")].sort()[0];
 
-export function releaseFiles(root: string, day = asOf()): Record<string, string> {
+export function releaseFiles(root: string, day = certificateDay(today())): Record<string, string> {
   const days = recordedDays(root), listed = listArticles(root), real = listed.filter((a) => a.meta.draft !== "yes");
   const { perDay, perWeek } = CONFIG.editorial, reviewedFrom = CONFIG.release.reviews ? CONFIG.release.reviewedFrom : null;
   const paced = listed.map((a) => pacedOf(a, dayIn(days, a, day)));
@@ -35,7 +34,7 @@ export function releaseFiles(root: string, day = asOf()): Record<string, string>
 }
 
 export function certifyRelease(root: string): number {
-  const day = asOf(), texts = releaseFiles(root, day), certify = seoScript("certify.mjs"), dir = join(root, RELEASE);
+  const day = certificateDay(today()), texts = releaseFiles(root, day), certify = seoScript("certify.mjs"), dir = join(root, RELEASE);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   for (const [name, text] of Object.entries(texts)) writeFileSync(join(dir, name), text);

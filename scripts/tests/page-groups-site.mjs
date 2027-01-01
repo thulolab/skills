@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { makeSite, page, put, urlFile } from "../../skills/growth/thulolab-website/tests/gate-fixture.mjs";
 
 export { page, put };
+export const recordDay = () => [new Date().toISOString().slice(0, 10), new Date().toLocaleDateString("sv-SE")].sort()[0];
 export const run = (site, ...args) => {
   const env = { ...process.env, SITE_CACHE: join(site, "..", "cache"), THULOLAB_SEO_DIR: join(import.meta.dirname, "../../skills/growth/thulolab-seo") };
   delete env.SITE_CONFIG_FILE;
