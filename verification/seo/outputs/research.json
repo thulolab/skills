@@ -1,0 +1,186 @@
+{
+  "outputs": [
+    {
+      "id": "research.keyword-inventory",
+      "producer": {"path": "skills/growth/thulolab-seo/COVERAGE.md", "entry": "Collect phrases"},
+      "writes": ["the phrase list with source and date, kept in the site"],
+      "consumers": ["skills/growth/thulolab-seo/CONTENT.md", "site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "every phrase appears once and has one disposition", "class": "UNKNOWN", "target": "CERTIFIED"},
+        {"promise": "demand comes from a dated source", "class": "EVIDENCED"}
+      ],
+      "trusted": ["search tool exports"],
+      "acceptance": {"pending": "stage 12"}
+    },
+    {
+      "id": "research.rival-gaps",
+      "producer": {"path": "skills/growth/thulolab-seo/COVERAGE.md", "entry": "What rivals get that we do not"},
+      "writes": ["the rival phrase table"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "market, source, cost and decision are complete", "class": "UNKNOWN", "target": "CERTIFIED"},
+        {"promise": "rival rankings were observed on a date", "class": "EVIDENCED"}
+      ],
+      "trusted": ["DataForSEO or OpenSEO answers", "the owner's approval of the price"],
+      "acceptance": {"pending": "stage 12"}
+    },
+    {
+      "id": "research.clusters",
+      "producer": {"path": "skills/growth/thulolab-seo/COVERAGE.md", "entry": "Group by question"},
+      "writes": ["phrase groups, one page for each"],
+      "consumers": ["skills/growth/thulolab-seo/CONTENT.md"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "every phrase is in one group", "class": "UNKNOWN", "target": "CERTIFIED"},
+        {"promise": "the phrases ask one question", "class": "JUDGED"}
+      ],
+      "trusted": ["the reviewer's reading of each results page"],
+      "acceptance": {"pending": "stage 12"}
+    },
+    {
+      "id": "research.phrase-decisions",
+      "producer": {"path": "skills/growth/thulolab-seo/COVERAGE.md", "entry": "Sort the misses"},
+      "writes": ["a class A, B or C with its action for every phrase"],
+      "consumers": ["skills/growth/thulolab-seo/CONTENT.md", "skills/growth/thulolab-article/SKILL.md"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "one rule gives every phrase one decision", "class": "UNKNOWN", "target": "PROVED"},
+        {"promise": "the written decision follows that rule", "class": "UNKNOWN", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the facts given to the rule"],
+      "acceptance": {"pending": "stage 12"}
+    },
+    {
+      "id": "research.rejected-phrases",
+      "producer": {"path": "skills/growth/thulolab-seo/COVERAGE.md", "entry": "leave out, with the reason"},
+      "writes": ["phrases left out, each with its reason"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "every rejected phrase keeps its reason and source", "class": "UNKNOWN", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the source export"],
+      "acceptance": {"pending": "stage 12"}
+    },
+    {
+      "id": "research.opportunities",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/opportunities.py", "entry": "classify"},
+      "writes": ["opportunities.json on stdout"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/certify.mjs", "skills/growth/thulolab-seo/GUERRILLA.md", "skills/growth/thulolab-seo/scripts/article-search.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "the class and order rules hold for every valid export", "class": "PROVED"},
+        {"promise": "this list holds every page once, with its class and source values", "class": "CERTIFIED"}
+      ],
+      "trusted": ["Search Console's figures", "the CSV and JSON adapters", "Python, Dafny and SHA-256"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind opportunities --bundle <folder>"}
+    },
+    {
+      "id": "research.opportunity-certificate",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/certify.mjs", "entry": "certificate.json"},
+      "writes": ["certificate.json beside the bundle"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/GUERRILLA.md"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "a changed input, output, rule or checker makes it stale", "class": "CERTIFIED"}
+      ],
+      "trusted": ["SHA-256", "the installed files"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind opportunities --bundle <folder>"}
+    },
+    {
+      "id": "research.title-eligibility",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/opportunities.py", "entry": "--check-title"},
+      "writes": ["one eligible page as JSON, or exit 1"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/article-search.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "a title test names an eligible page", "class": "CERTIFIED"}
+      ],
+      "trusted": ["Search Console's figures"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind opportunities --bundle <folder>"}
+    },
+    {
+      "id": "research.long-window",
+      "producer": {"path": "skills/growth/thulolab-seo/GUERRILLA.md", "entry": "Find an opening"},
+      "writes": ["a twelve month list of phrases without a page"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "periods match and missing rows are never called zero", "class": "UNKNOWN", "target": "CERTIFIED"}
+      ],
+      "trusted": ["Search Console export limits"],
+      "acceptance": {"pending": "stage 12"}
+    },
+    {
+      "id": "research.outlook",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/next-month.py", "entry": "argparse.ArgumentParser"},
+      "writes": ["seasonal outlook JSON on stdout"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/article-search.mjs", "skills/growth/thulolab-seo/FORECAST.md"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "month choice, sums and class follow the documented rule", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "Trends values were observed on a date", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the Google Trends export"],
+      "tests": ["scripts/tests/next-month.test.mjs"],
+      "acceptance": {"pending": "stage 13"}
+    },
+    {
+      "id": "research.search-page",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/search-page.ts", "entry": "async function collect"},
+      "writes": ["the search-page.json named by --record"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/article-search.mjs", "skills/growth/thulolab-seo/scripts/search-page-lib.ts", "skills/growth/thulolab-article/scripts/finish.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "enough dated records are present and linked to the draft", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "pages and suggestions were read on a date", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the ranking sites", "Google suggestions", "Search Console"],
+      "tests": ["scripts/tests/search-page.test.mjs"],
+      "check": "node skills/growth/thulolab-seo/scripts/search-page.ts <article.md> --record <search-page.json> --check",
+      "acceptance": {"pending": "stage 14"}
+    },
+    {
+      "id": "research.forums",
+      "producer": {"path": "skills/growth/thulolab-article/RESEARCH.md", "entry": "Let the forums ask the questions"},
+      "writes": ["forums.json, taken into search-page.json"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/search-page.ts"],
+      "owner": "thulolab-article",
+      "properties": [
+        {"promise": "each question keeps its thread, date and words", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "somebody really asked it", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the saved thread"],
+      "tests": ["scripts/tests/search-page.test.mjs"],
+      "acceptance": {"pending": "stage 14"}
+    },
+    {
+      "id": "research.experiment",
+      "producer": {"path": "skills/growth/thulolab-seo/GUERRILLA.md", "entry": "Save the decision"},
+      "writes": ["the experiment in the article record"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/article-search.mjs", "skills/growth/thulolab-article/scripts/finish.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "the baseline ends before the change and a review date follows", "class": "TESTED", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the dates the writer gives"],
+      "tests": ["scripts/tests/check-article.test.mjs"],
+      "acceptance": {"pending": "stage 13"}
+    },
+    {
+      "id": "research.product-brief",
+      "producer": {"path": "skills/growth/thulolab-seo/CONTENT.md", "entry": "Before the draft"},
+      "writes": ["the brief for one product page"],
+      "consumers": ["skills/growth/thulolab-seo/CONTENT.md"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "required fields are filled and every capability has evidence", "class": "UNKNOWN", "target": "CERTIFIED"},
+        {"promise": "the promise matters to the reader", "class": "JUDGED"}
+      ],
+      "trusted": ["product evidence and the reviewer"],
+      "acceptance": {"pending": "stage 12"}
+    }
+  ]
+}

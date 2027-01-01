@@ -1,0 +1,278 @@
+{
+  "outputs": [
+    {
+      "id": "publishing.schedule",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/schedule.ts", "entry": "export function plan"},
+      "writes": ["published dates in the articles"],
+      "consumers": ["skills/growth/thulolab-website/assets/kit/site/lib/release.ts", "skills/growth/thulolab-website/assets/kit/scripts/lib/content-editorial.ts"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "every plan ends, keeps the day and week limits and keeps translations together", "class": "UNKNOWN", "target": "PROVED"},
+        {"promise": "these dates are real and follow the plan", "class": "UNKNOWN", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the calendar"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/schedule.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-content.ts",
+      "acceptance": {"pending": "stage 9"}
+    },
+    {
+      "id": "publishing.shifted-dates",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/shift-release.ts", "entry": "export function shiftSchedule"},
+      "writes": ["moved dates in the articles"],
+      "consumers": ["skills/growth/thulolab-website/assets/kit/site/lib/release.ts"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "order and limits still hold after the move", "class": "UNKNOWN", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the calendar"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/shift-release.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-content.ts",
+      "acceptance": {"pending": "stage 9"}
+    },
+    {
+      "id": "publishing.held-pages",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/site/lib/release.ts", "entry": "export function heldArticles"},
+      "writes": ["the pages that are out and the pages that wait"],
+      "consumers": ["skills/growth/thulolab-website/assets/kit/integrations/sitemap.ts", "skills/growth/thulolab-website/assets/kit/integrations/sitemap-by-language.ts", "skills/growth/thulolab-website/assets/kit/scripts/check-site.ts"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "a page is out only on its date and after its review", "class": "TESTED", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the review record and the clock"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/release-reviews.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/layout.test.mjs"],
+      "acceptance": {"pending": "stage 9"}
+    },
+    {
+      "id": "publishing.last-release",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/last-release.ts", "entry": "console.log"},
+      "writes": ["the last waiting date"],
+      "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/verify-release.mjs"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "a failure is not read as no waiting article", "class": "UNKNOWN", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the article dates"],
+      "acceptance": {"pending": "stage 9"}
+    },
+    {
+      "id": "publishing.release-check",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/verify-release.mjs", "entry": "process.exit"},
+      "writes": ["the release-day verdict"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "the site passes as it will stand on the last date", "class": "UNKNOWN", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the build"],
+      "acceptance": {"pending": "stage 9"}
+    },
+    {
+      "id": "publishing.redirects",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/rules-site-moves.ts", "entry": "retired-urls.json"},
+      "writes": ["seo/retired-urls.json, written by a person and checked here"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/verify-live.mjs", "skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "each old address leads in one step to a page that exists", "class": "TESTED", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the host's redirect rules"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/seo-site.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/seo-site-pages.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts",
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "publishing.canonicals",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/rules-page-head.ts", "entry": "canonical"},
+      "writes": ["the canonical link, made by the site and checked here"],
+      "consumers": ["search engines"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "each indexable page names itself", "class": "TESTED", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the site's template"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/seo-page-mistakes.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts",
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "publishing.alternates",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/rules-page-head.ts", "entry": "meta.hreflang"},
+      "writes": ["language links, made by the site and checked here"],
+      "consumers": ["search engines"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "language links are valid and include the page itself", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "translations name each other and never a hidden page", "class": "UNKNOWN", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the site's template"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/seo-site-pages.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts",
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "publishing.noindex",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/rules-site.ts", "entry": "site.noindex"},
+      "writes": ["noindexPages in the config and the robots tag"],
+      "consumers": ["search engines", "skills/growth/thulolab-website/assets/kit/integrations/sitemap.ts"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "the list, the tag and the sitemap agree", "class": "TESTED", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the site's template"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/seo-site.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts",
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "publishing.sitemap",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/integrations/sitemap.ts", "entry": "export function writeSitemap"},
+      "writes": ["sitemap.xml, and held links turned into text"],
+      "consumers": ["search engines", "skills/growth/thulolab-website/assets/kit/scripts/indexnow.ts"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "it lists exactly the released indexable pages", "class": "TESTED", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the build"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/sitemap-dates.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/sitemap-release-days.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-site.ts",
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "publishing.language-sitemaps",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/integrations/sitemap-by-language.ts", "entry": "export async function writeSitemapsByLanguage"},
+      "writes": ["sitemap-<language>.xml and their index"],
+      "consumers": ["search engines", "skills/growth/thulolab-website/assets/kit/scripts/indexnow.ts"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "each page is in one sitemap and the index names them all", "class": "TESTED", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the build"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/sitemap-by-language.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/sitemap-release-days.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-site.ts",
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "publishing.lastmod-state",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/integrations/sitemap.ts", "entry": "sitemap-lastmod.json"},
+      "writes": ["tools/data/sitemap-lastmod.json"],
+      "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/indexnow.ts", "skills/growth/thulolab-website/assets/kit/integrations/sitemap-by-language.ts"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "a date moves only when the page's words changed", "class": "TESTED", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the committed state file"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/sitemap-dates.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/sitemap-by-language.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/sitemap-release-days.test.mjs"],
+      "acceptance": {"pending": "stage 16"}
+    },
+    {
+      "id": "publishing.feeds",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/check-site.ts", "entry": "export function feedMembers"},
+      "writes": ["RSS and Atom files, made by the site and checked here"],
+      "consumers": ["feed readers"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "each feed holds every released article and no hidden one", "class": "TESTED", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the site's feed code"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/site-options.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/release-reviews.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-site.ts",
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "publishing.llms",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/rules-site-discovery.ts", "entry": "site.discovery"},
+      "writes": ["llms.txt, made by the site and checked here"],
+      "consumers": ["AI assistants"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "its links lead to released pages", "class": "TESTED", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the site's own text"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/seo-site.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts",
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "publishing.robots",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/rules-site-crawl.ts", "entry": "site.robots"},
+      "writes": ["robots.txt, made by the site and checked here"],
+      "consumers": ["search engines and AI crawlers"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "named crawlers are allowed and no listed page is blocked", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "what the live host sends", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the host"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/seo-site.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts",
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "publishing.json-ld",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/check-schema.ts", "entry": "function main"},
+      "writes": ["JSON-LD, made by the site and checked here"],
+      "consumers": ["search engines"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "each block parses, has its fields and agrees with the page", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "the facts in it", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the site's template"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/site-options.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/seo-gate.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-schema.ts",
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "publishing.link-graph",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/link-graph.ts", "entry": "export"},
+      "writes": ["the internal link graph in the gate report"],
+      "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-evidence.ts", "skills/growth/thulolab-seo/scripts/scorecard/navigation.mjs"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "every link, redirect and section is counted once", "class": "TESTED", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the build"],
+      "tests": ["skills/growth/thulolab-website/tests/gate-evidence.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/seo-borrowed.test.mjs"],
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "publishing.build",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/build.mjs", "entry": "function recordedBuild"},
+      "writes": ["dist and the saved build"],
+      "consumers": ["the host", "skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "a saved build is used only for the same inputs", "class": "TESTED", "target": "CERTIFIED"}
+      ],
+      "trusted": ["Astro", "the clock"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/build-staged.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/build-cache-state.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/build-cache-prune.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/build-inputs.test.mjs"],
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "publishing.build-identity",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/build-identity.ts", "entry": "console.log"},
+      "writes": ["the build's commit, input and output digests"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/gate-collect.mjs", "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "a changed build gets another identity", "class": "TESTED", "target": "CERTIFIED"}
+      ],
+      "trusted": ["SHA-256 and Git"],
+      "tests": ["scripts/tests/scorecard-gate.test.mjs", "skills/growth/thulolab-website/tests/gate-external.test.mjs"],
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "publishing.postbuild",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/tools/postbuild.mjs", "entry": "const rewrites"},
+      "writes": ["_headers, small scripts and rewritten pages in dist"],
+      "consumers": ["the host"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "each plug-in runs once and a missing build is refused", "class": "TESTED"}
+      ],
+      "trusted": ["the site's plug-ins"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/site-options.test.mjs"],
+      "acceptance": {"command": "node --test skills/growth/thulolab-website/assets/kit/tests/kit/site-options.test.mjs"}
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "outputs": [
+    {
+      "id": "live.deploy-report",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/verify-live.mjs", "entry": "live ok"},
+      "writes": ["the live verdict on stdout"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/LIVE.md"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "the report names the sites and pages it read and none failed", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "what the site answered", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the network", "the host"],
+      "tests": ["scripts/tests/verify-live.test.mjs"],
+      "check": "node skills/growth/thulolab-seo/scripts/verify-live.mjs <origin> --path <path>",
+      "acceptance": {"pending": "stage 16"}
+    },
+    {
+      "id": "live.crawl",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/seo-crawl.ts", "entry": "async function main"},
+      "writes": ["seo-crawl.json and a summary"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/LIVE.md"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "an unread sitemap or a page limit is named", "class": "UNKNOWN", "target": "CERTIFIED"},
+        {"promise": "what each page answered", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the host"],
+      "acceptance": {"pending": "stage 16"}
+    },
+    {
+      "id": "live.indexing-check",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/check-live-indexing.ts", "entry": "async function main"},
+      "writes": ["the live noindex check on stdout"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "no sampled page is closed to search", "class": "UNKNOWN", "target": "CERTIFIED"},
+        {"promise": "what each page answered", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the host"],
+      "acceptance": {"pending": "stage 16"}
+    },
+    {
+      "id": "live.indexnow",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/indexnow.ts", "entry": "async function send"},
+      "writes": ["addresses sent to IndexNow, and the log"],
+      "consumers": ["Bing and other IndexNow engines", "site owner"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "each changed address is sent once and a refusal fails the job", "class": "UNKNOWN", "target": "CERTIFIED"},
+        {"promise": "the endpoint accepted it", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the IndexNow endpoints"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/indexnow.test.mjs"],
+      "acceptance": {"pending": "stage 16"}
+    },
+    {
+      "id": "live.indexing-sample",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/search-collect.mjs", "entry": "export async function inspectUrls"},
+      "writes": ["the index source inside the run"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs", "skills/growth/thulolab-seo/LIVE.md"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "the sample and its gaps are named", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "Google's state for each address", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the URL Inspection API"],
+      "tests": ["scripts/tests/scorecard-search.test.mjs"],
+      "acceptance": {"pending": "stage 15"}
+    },
+    {
+      "id": "live.index-loss",
+      "producer": {"path": "skills/growth/thulolab-seo/LIVE.md", "entry": "## Indexing sample"},
+      "writes": ["the dated sweep and its comparison"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "the alarm rule is the same for every pair of samples", "class": "UNKNOWN", "target": "PROVED"},
+        {"promise": "a page that left the index is told apart from a new one", "class": "UNKNOWN", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the URL Inspection API"],
+      "acceptance": {"pending": "stage 15"}
+    },
+    {
+      "id": "live.ladder",
+      "producer": {"path": "skills/growth/thulolab-seo/SKILL.md", "entry": "## Verification ladder"},
+      "writes": ["how far a change has been checked"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "no step is claimed before the one under it", "class": "UNKNOWN", "target": "PROVED"},
+        {"promise": "each step names its evidence", "class": "UNKNOWN", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the evidence of each step"],
+      "acceptance": {"pending": "stage 16"}
+    },
+    {
+      "id": "live.recommendations",
+      "producer": {"path": "skills/growth/thulolab-seo/SKILL.md", "entry": "## Route"},
+      "writes": ["advice to the owner"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "each piece of advice links to its evidence", "class": "UNKNOWN", "target": "CERTIFIED"},
+        {"promise": "the advice is worth following", "class": "JUDGED"}
+      ],
+      "trusted": ["the adviser"],
+      "acceptance": {"pending": "stage 17"}
+    },
+    {
+      "id": "live.owner-report",
+      "producer": {"path": "skills/growth/thulolab-seo/LIVE.md", "entry": "## Record"},
+      "writes": ["marketing/metrics/ notes and reports to the owner"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "each number and claim binds to a record", "class": "UNKNOWN", "target": "CERTIFIED"},
+        {"promise": "what it means for the business", "class": "JUDGED"}
+      ],
+      "trusted": ["the writer"],
+      "acceptance": {"pending": "stage 17"}
+    }
+  ]
+}

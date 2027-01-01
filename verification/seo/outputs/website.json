@@ -1,0 +1,220 @@
+{
+  "outputs": [
+    {
+      "id": "website.page-groups",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups.ts", "entry": "export function largeNewGroups"},
+      "writes": ["the verdict on new pages and seo/page-groups.json"],
+      "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts", "site owner"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "a group never grows past its approved size", "class": "UNKNOWN", "target": "PROVED"},
+        {"promise": "each approval names its size, evidence and owner", "class": "UNKNOWN", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the owner's approval"],
+      "acceptance": {"pending": "stage 5"}
+    },
+    {
+      "id": "website.published-urls",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts", "entry": "published-urls.txt"},
+      "writes": ["seo/published-urls.txt"],
+      "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/lib/seo/rules-site.ts", "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-evidence.ts"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "a published address stays unless it is retired with a reason", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "an empty list cannot hide new pages", "class": "UNKNOWN", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the build"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/seo-site.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/page-groups.test.mjs"],
+      "acceptance": {"pending": "stage 5"}
+    },
+    {
+      "id": "website.baseline",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts", "entry": "baseline.json"},
+      "writes": ["seo/baseline.json"],
+      "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts", "site owner"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "known debt never grows, for any pages", "class": "UNKNOWN", "target": "PROVED"},
+        {"promise": "each entry names the page it covers", "class": "UNKNOWN", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the owner's decision to accept debt"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts --baseline-vs <ref>",
+      "acceptance": {"pending": "stage 8"}
+    },
+    {
+      "id": "website.content-baseline",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/content-state.ts", "entry": "export function writeBaseline"},
+      "writes": ["seo/content-baseline.json"],
+      "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/check-content.ts", "skills/growth/thulolab-website/assets/kit/scripts/check-site.ts"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "counts only fall", "class": "TESTED", "target": "PROVED"},
+        {"promise": "an unknown reference is refused", "class": "UNKNOWN", "target": "CERTIFIED"}
+      ],
+      "trusted": ["Git"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/content-state.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/site-options.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-content.ts --baseline-vs <ref>",
+      "acceptance": {"pending": "stage 8"}
+    },
+    {
+      "id": "website.checklist-ids",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts", "entry": "checklist-ids.txt"},
+      "writes": ["seo/checklist-ids.txt"],
+      "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/lib/seo/coverage.ts"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "an item id never points at another item", "class": "TESTED", "target": "CERTIFIED"}
+      ],
+      "trusted": ["the checklist pages"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/seo-checklist.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts --coverage",
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "website.gate-report",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts", "entry": "export async function runChecks"},
+      "writes": ["the gate result on stdout"],
+      "consumers": ["site owner", "skills/growth/thulolab-website/assets/kit/scorecard.mk"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "every rule ran on at least one page or says why", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "a failed or crashed rule fails the gate", "class": "UNKNOWN", "target": "CERTIFIED"}
+      ],
+      "trusted": ["each rule"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/seo-runner.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/seo-gate.test.mjs", "skills/growth/thulolab-website/tests/gate-evidence.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts --with-ext",
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "website.gate-evidence",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-evidence.ts", "entry": "export class Evidence"},
+      "writes": ["the --json gate report"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/gate-collect.mjs"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "findings keep their page, rule and count", "class": "TESTED", "target": "CERTIFIED"}
+      ],
+      "trusted": ["each rule"],
+      "tests": ["skills/growth/thulolab-website/tests/gate-evidence.test.mjs", "skills/growth/thulolab-website/tests/gate-external.test.mjs"],
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "website.external-checks",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-external.ts", "entry": "runExternal"},
+      "writes": ["exit codes and output of the site's own checks"],
+      "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "a crash, limit or missing command is not a pass", "class": "TESTED"}
+      ],
+      "trusted": ["the site's scripts"],
+      "tests": ["skills/growth/thulolab-website/tests/gate-external.test.mjs"],
+      "acceptance": {"command": "node --test skills/growth/thulolab-website/tests/gate-external.test.mjs"}
+    },
+    {
+      "id": "website.check-cache",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/check-cache.ts", "entry": "export function writeCached"},
+      "writes": ["saved check results in the cache folder"],
+      "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts", "skills/growth/thulolab-website/assets/kit/scripts/run-tests.mjs"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "a saved pass is used only for the same inputs and checks", "class": "UNKNOWN", "target": "CERTIFIED"}
+      ],
+      "trusted": ["file size and time"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/seo-runner.test.mjs"],
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "website.staged-report",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/check-staged.ts", "entry": "function report"},
+      "writes": ["the commit hook's verdict"],
+      "consumers": ["the person who commits"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "the staged text is checked, not the working copy", "class": "TESTED", "target": "CERTIFIED"}
+      ],
+      "trusted": ["Git"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/build-staged.test.mjs"],
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "website.content-report",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/check-content.ts", "entry": "export function checkContent"},
+      "writes": ["the editorial check on stdout"],
+      "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "every editorial rule ran and a fault fails", "class": "TESTED", "target": "CERTIFIED"}
+      ],
+      "trusted": ["each rule"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/content-state.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/content-source.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/content-pages.test.mjs"],
+      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-content.ts",
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "website.manual-dates",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-coverage.ts", "entry": "manualFindings"},
+      "writes": ["seo/attestations.json, written by a person and checked here"],
+      "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "dates are real, recent and name who did the work", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "the work was done", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the person who signs"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/options.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/content-state.test.mjs"],
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "website.hook-state",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/hooks-installed.ts", "entry": "hooks"},
+      "writes": ["whether the repository's hooks are on"],
+      "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/run-tests.mjs"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "a repository without its hooks fails", "class": "TESTED"}
+      ],
+      "trusted": ["Git"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/hooks.test.mjs"],
+      "acceptance": {"command": "node --test skills/growth/thulolab-website/assets/kit/tests/kit/hooks.test.mjs"}
+    },
+    {
+      "id": "website.test-report",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/run-tests.mjs", "entry": "const passes"},
+      "writes": ["the test result, and a cached pass"],
+      "consumers": ["skills/growth/thulolab-website/assets/kit/scorecard.mk"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "a cached pass is used only for the same tests and code", "class": "UNKNOWN", "target": "CERTIFIED"}
+      ],
+      "trusted": ["Node's test runner"],
+      "acceptance": {"pending": "stage 10"}
+    },
+    {
+      "id": "website.kit-check",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/check-kit.mjs", "entry": "kit.lock.json"},
+      "writes": ["the drift verdict"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "an edited kit file is named", "class": "TESTED"}
+      ],
+      "trusted": ["SHA-256"],
+      "tests": ["skills/growth/thulolab-website/tests/install.test.mjs"],
+      "acceptance": {"command": "node --test skills/growth/thulolab-website/tests/install.test.mjs"}
+    },
+    {
+      "id": "website.install",
+      "producer": {"path": "skills/growth/thulolab-website/scripts/install.mjs", "entry": "export function install"},
+      "writes": ["kit files, hooks, starter records, package scripts and kit.lock.json"],
+      "consumers": ["site owner", "skills/growth/thulolab-website/assets/kit/scripts/check-kit.mjs"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "a site's own records outlive an install", "class": "TESTED"}
+      ],
+      "trusted": ["Git"],
+      "tests": ["skills/growth/thulolab-website/tests/install.test.mjs", "skills/growth/thulolab-website/tests/install-scorecard.test.mjs"],
+      "acceptance": {"command": "node --test skills/growth/thulolab-website/tests/install.test.mjs"}
+    }
+  ]
+}
