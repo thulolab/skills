@@ -8,7 +8,7 @@ import { refuseUnfinished, writeTogether, type Change } from "./release-write.ts
 
 export type Limits = { perDay: number; perWeek: number };
 export type Planned = { request: Request; move: Move; entries: Entry[]; changes: Change[] };
-export type Accept = (planned: Planned) => void;
+export type Accept = (planned: Planned) => (() => void) | void;
 
 const field = (key: string): string => CONFIG.frontMatter.fields[key] ?? key;
 const byDay = (a: Entry, b: Entry): number => a.day - b.day;
@@ -105,10 +105,15 @@ export function planDates(root: string, move: Move, { perDay, perWeek }: Limits,
 
 export function writeDates(root: string, planned: Planned, accept: Accept): void {
   if (!planned.entries.length) return;
-  accept(planned);
+  const discard = accept(planned);
   const wanted = new Map(planned.entries.map(({ file, day }) => [file, day]));
   const expected = JSON.stringify(planned.request.articles.map((a) => ({ ...a, slot: wanted.get(a.file) ?? a.slot })));
-  const standing = JSON.stringify(articlesOf(root, sources(root)));
-  if (standing !== JSON.stringify(planned.request.articles)) throw new Error("The articles changed after the dates were planned. Nothing was written. Plan again.");
-  writeTogether(root, planned.changes, () => (JSON.stringify(articlesOf(root, sources(root))) === expected ? null : "The dates in the articles are not the planned ones after writing."));
+  const standing = () => JSON.stringify(articlesOf(root, sources(root)));
+  try {
+    if (standing() !== JSON.stringify(planned.request.articles)) throw new Error("The articles changed after the dates were planned. Nothing was written. Plan again.");
+    writeTogether(root, planned.changes, () => (standing() === expected ? null : "The dates in the articles are not the planned ones after writing."));
+  } catch (error) {
+    discard?.();
+    throw error;
+  }
 }

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { folder } from "./with-config.mjs";
 import { dayNumber, dayText } from "../../site/lib/calendar.ts";
@@ -105,5 +105,10 @@ test("nothing is written when the plan is not accepted, or when an article chang
   const text = () => readFileSync(join(root, "content/a.md"), "utf8"), before = text();
   assert.throws(() => schedule(root, "2027-01-04", { now, accept: () => { throw new Error("refused"); } }), /refused/);
   assert.throws(() => schedule(root, "2027-01-04", { now, accept: () => writeFileSync(join(root, "content/b.md"), post("/b/", "2027-01-04")) }), /changed after the dates were planned/);
+  const kept = join(root, "plan");
+  const accept = () => { writeFileSync(kept, ""); writeFileSync(join(root, "content/b.md"), post("/b/", "queue") + "more"); return () => rmSync(kept); };
+  writeFileSync(join(root, "content/b.md"), post("/b/", "queue"));
+  assert.throws(() => schedule(root, "2027-01-04", { now, accept }), /content\/b\.md changed while/);
+  assert.ok(!existsSync(kept));
   assert.equal(text(), before);
 });

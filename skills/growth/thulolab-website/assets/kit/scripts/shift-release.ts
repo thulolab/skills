@@ -1,6 +1,7 @@
 import { dayNumber, isDay } from "../site/lib/calendar.ts";
 import { today } from "../site/lib/release.ts";
 import { MAX_PER_DAY, MAX_PER_WEEK } from "./lib/content-editorial.ts";
+import { certified } from "./lib/release-certificate.ts";
 import { calendarOf, planDates, writeDates, type Accept } from "./lib/release-dates.ts";
 
 type Options = { dry?: boolean; now?: string; perDay?: number; perWeek?: number; accept: Accept };
@@ -19,7 +20,7 @@ function main(argv: string[]): number {
     console.error("Usage: node scripts/shift-release.ts --from YYYY-MM-DD --days N [--dry-run]\n--from must be a real day, and N a whole number that is not 0.");
     return 2;
   }
-  const moved = shiftSchedule(process.cwd(), from, days, { dry, accept: () => {} });
+  const moved = shiftSchedule(process.cwd(), from, days, { dry, accept: certified(process.cwd()) });
   for (const [path, day] of moved) console.log(day + "  " + path);
   console.log((dry ? "Would move " : "Moved ") + moved.length + " articles by " + days + " days.");
   return 0;

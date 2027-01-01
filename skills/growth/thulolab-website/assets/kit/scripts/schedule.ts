@@ -1,6 +1,7 @@
 import { addDays, dayNumber, isDay } from "../site/lib/calendar.ts";
 import { today } from "../site/lib/release.ts";
 import { MAX_PER_DAY, MAX_PER_WEEK } from "./lib/content-editorial.ts";
+import { certified } from "./lib/release-certificate.ts";
 import { calendarOf, planDates, writeDates, type Accept } from "./lib/release-dates.ts";
 import { recover } from "./lib/release-write.ts";
 
@@ -24,7 +25,7 @@ function main(argv: string[]): number {
     console.error("Usage: node scripts/schedule.ts [--from YYYY-MM-DD] [--dry-run]\n       node scripts/schedule.ts --recover\n--from must be a real day.");
     return 2;
   }
-  const planned = schedule(process.cwd(), from, { dry, accept: () => {} });
+  const planned = schedule(process.cwd(), from, { dry, accept: certified(process.cwd()) });
   for (const [path, day] of planned) console.log(day + "  " + path);
   const last = planned.at(-1)?.[1];
   console.log((dry ? "Would date " : "Dated ") + planned.length + " queued articles, at most " + MAX_PER_DAY + " pages a day and " + MAX_PER_WEEK + " articles a week" + (last ? ", the last on " + last : "") + ".");

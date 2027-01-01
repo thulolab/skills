@@ -1,17 +1,16 @@
 #!/usr/bin/env node
 
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { seoScript } from "./lib/seo-skill.mjs";
 
 const site = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const places = [resolve(site, ".."), site, homedir()].flatMap((root) => [".agents/skills", ".claude/skills"].map((folder) => join(root, folder, "thulolab-seo")));
-const chosen = process.env.THULOLAB_SEO_DIR ? [resolve(process.env.THULOLAB_SEO_DIR)] : places;
-const skill = chosen.find((path) => existsSync(join(path, "scripts/scorecard.mjs")));
-if (!skill) {
-  console.error("thulolab-seo with scripts/scorecard.mjs is not in " + chosen.join(", ") + ". Install or update the skill, or set THULOLAB_SEO_DIR to its folder.");
+let scorecard;
+try {
+  scorecard = seoScript("scorecard.mjs");
+} catch (error) {
+  console.error(error.message);
   process.exit(2);
 }
 
@@ -24,5 +23,5 @@ const fromMake = [
 ];
 const args = process.argv.slice(2);
 const sited = [...args, ...fromMake].some((arg) => arg === "--site" || arg.startsWith("--site="));
-const run = spawnSync(process.execPath, [join(skill, "scripts/scorecard.mjs"), ...args, ...fromMake, ...(sited ? [] : ["--site=" + site])], { stdio: "inherit" });
+const run = spawnSync(process.execPath, [scorecard, ...args, ...fromMake, ...(sited ? [] : ["--site=" + site])], { stdio: "inherit" });
 process.exit(run.status ?? 1);

@@ -3,31 +3,31 @@
     {
       "id": "publishing.schedule",
       "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/schedule.ts", "entry": "export function schedule("},
-      "writes": ["published dates in the articles"],
+      "writes": ["seo/schedules/<day>-<n> with the certified plan, and its dates in the articles"],
       "consumers": ["skills/growth/thulolab-website/assets/kit/site/lib/release.ts", "skills/growth/thulolab-website/assets/kit/scripts/lib/content-editorial.ts"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "every plan ends, keeps the day and week limits and keeps translations together", "class": "TESTED", "target": "PROVED"},
-        {"promise": "these dates are real and follow the plan", "class": "TESTED", "target": "CERTIFIED"}
+        {"promise": "this plan gives each waiting page one real day ahead, keeps the day and week limits and keeps translations together", "class": "CERTIFIED"},
+        {"promise": "planning ends with dates or with the rule that stops it", "class": "TESTED"},
+        {"promise": "the articles hold the certified dates, or their old ones after a stopped run is recovered", "class": "TESTED"}
       ],
       "trusted": ["the calendar"],
-      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/schedule.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/release-write.test.mjs"],
-      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-content.ts",
-      "acceptance": {"pending": "stage 9"}
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/schedule.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/release-write.test.mjs", "scripts/tests/seo-schedule-properties.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind schedule --bundle <folder>"}
     },
     {
       "id": "publishing.shifted-dates",
       "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/shift-release.ts", "entry": "export function shiftSchedule"},
-      "writes": ["moved dates in the articles"],
+      "writes": ["seo/schedules/<day>-<n> with the certified move, and its dates in the articles"],
       "consumers": ["skills/growth/thulolab-website/assets/kit/site/lib/release.ts"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "order and limits still hold after the move", "class": "TESTED", "target": "CERTIFIED"}
+        {"promise": "order, distance and limits still hold after the move", "class": "CERTIFIED"},
+        {"promise": "the articles hold the certified dates, or their old ones after a stopped run is recovered", "class": "TESTED"}
       ],
       "trusted": ["the calendar"],
-      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/shift-release.test.mjs"],
-      "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-content.ts",
-      "acceptance": {"pending": "stage 9"}
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/shift-release.test.mjs", "scripts/tests/seo-schedule-properties.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind schedule --bundle <folder>"}
     },
     {
       "id": "publishing.held-pages",
@@ -36,11 +36,11 @@
       "consumers": ["skills/growth/thulolab-website/assets/kit/integrations/sitemap.ts", "skills/growth/thulolab-website/assets/kit/integrations/sitemap-by-language.ts", "skills/growth/thulolab-website/assets/kit/scripts/check-site.ts"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "a page is out only on its date and after its review", "class": "TESTED", "target": "CERTIFIED"}
+        {"promise": "a page is out only from its date on and after its review", "class": "TESTED"}
       ],
       "trusted": ["the review record and the clock"],
       "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/release-reviews.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/layout.test.mjs"],
-      "acceptance": {"pending": "stage 9"}
+      "acceptance": {"command": "node --test scripts/tests/seo-release-eligibility.test.mjs"}
     },
     {
       "id": "publishing.last-release",
@@ -49,11 +49,11 @@
       "consumers": ["skills/growth/thulolab-website/SKILL.md"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "a failure is not read as no waiting article", "class": "TESTED", "target": "CERTIFIED"}
+        {"promise": "a failure is not read as no waiting article", "class": "TESTED"}
       ],
       "trusted": ["the article dates"],
       "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/release-day.test.mjs"],
-      "acceptance": {"pending": "stage 9"}
+      "acceptance": {"command": "node --test scripts/tests/seo-release-eligibility.test.mjs"}
     },
     {
       "id": "publishing.release-check",
