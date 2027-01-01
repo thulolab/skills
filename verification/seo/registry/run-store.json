@@ -67,7 +67,7 @@
       "confirmed": "9b77f0e7178bca66115dc8fdd4997aafab81fd74a60f32fb2df47df55445c206"
     }
   ],
-  "syncCommit": "e7c98e3",
+  "syncCommit": "a0eb90a",
   "mutations": "mutations/run-store.json",
   "assumptions": [
     "one-writer-lock",

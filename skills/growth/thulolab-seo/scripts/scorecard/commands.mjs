@@ -3,7 +3,8 @@ import { join, resolve } from "node:path";
 import { analyze } from "./analyze.mjs";
 import { collectAnswers } from "./answers-read.mjs";
 import { refreshAnswers } from "./answers-collect.mjs";
-import { budget, counts, dollars, ledgers, liability, live, overrun, toUnits, WINDOW } from "./budget.mjs";
+import { ledgers, WINDOW } from "./budget.mjs";
+import { certifyHistory, checkHistory, checkReport, dropReports, storeReport } from "./certificate.mjs";
 import { configured, loadConfig } from "./config.mjs";
 import { missing, POLICY, reason, SCHEMA } from "./contract.mjs";
 import { collectGate } from "./gate-collect.mjs";
@@ -11,6 +12,7 @@ import { linkReview } from "./link-review.mjs";
 import { collectLinks, readRatings } from "./links-import.mjs";
 import { definitions, due } from "./schedule.mjs";
 import { analyzeSearch, inspectionList } from "./search.mjs";
+import { certifiedStatement } from "./spending.mjs";
 import { collectSearch, inspectUrls } from "./search-collect.mjs";
 import { advance, latestRun, loadRun, lock, newRunId, priorFor, readHistory, retain, saveRun, stateFor, writeHistory } from "./store.mjs";
 import { digest, InvalidData, isDate, pacificDate, readJson, readJsonOr, stable, UsageError, writeJson, writeWhole } from "./util.mjs";
@@ -69,14 +71,18 @@ async function underLock(o, config, state, say, failed = false) {
   const sources = await gather({ config, site: o.site, now, run, offline: o.offline, say });
   const history = readHistory(state);
   const snapshot = JSON.parse(stable({ schema: SCHEMA, policy: POLICY, run, site: config.site, clock: new Date().toISOString(), config, sources, deployments: inventories, prior: priorFor(state, history, sources) }));
-  const report = analyze(snapshot);
-  saveRun(state, { ...snapshot, reportDigest: digest(report) });
+  const report = analyze(snapshot), sealed = { ...snapshot, reportDigest: digest(report) };
+  say(`certified report: ${storeReport(state, sealed, report)}`);
+  saveRun(state, sealed);
   const code = failed ? 1 : exitCode(report, config, o.strict);
   const next = advance(history, snapshot, report);
-  if (code === 0) next.jobs = { ...history.jobs, ...Object.fromEntries((o.jobs ?? []).map((id) => [id, now])) };
-  const { gone } = retain(state, config.retention.runs, next);
+  if (code === 0) for (const id of o.jobs ?? []) { next.jobs = { ...next.jobs, [id]: now }; next.done = { ...next.done, [id]: { run, at: now, code } }; }
+  const { gone, history: kept } = retain(state, config.retention.runs, next);
+  dropReports(state);
   if (gone.length) say(`removed ${gone.length} runs past the retention limit`);
-  return { code, report };
+  const got = certifyHistory(state, kept, now);
+  if (!got.ok) say(`The run history was refused:\n${got.text}`);
+  return { code: got.ok ? code : 1, report };
 }
 
 function openAudit(config, site, now) {
@@ -105,6 +111,7 @@ export async function refreshScorecard(o, say) {
         notes.push(`Audit ${audit} was not refreshed: ${error.message}`);
       }
     }
+    notes.splice(0).forEach(say);
     const out = await underLock(o, config, state, say, failed);
     if (out.report.links) {
       const path = join(o.site, "seo/scorecard/link-review.json");
@@ -118,34 +125,9 @@ export async function refreshScorecard(o, say) {
         notes.push(`The link review queue was not renewed and ${path} was left as it is: ${error.message}`);
       }
     }
+    if (Object.keys(ledgers(join(state, "audits"))).length) certifiedStatement(config, state);
     return { ...out, notes };
   } finally { held.release(); }
-}
-
-const openAsks = (all) => Object.entries(all).flatMap(([audit, { calls }]) => Object.entries(calls).flatMap(([key, call]) => {
-  const ask = call.attempts.findLast((a) => !a.confirmed && (a.charge === null || a.charge > a.hold));
-  return ask ? [{ id: `${audit}/${key}`, startedAt: ask.startedAt, outcome: ask.outcome, text: ask.charge === null ? `${dollars(ask.hold)} held, the bill is unknown` : `billed ${dollars(ask.charge)} against ${dollars(ask.hold)} allowed` }] : [];
-}));
-
-export function budgetScorecard(o) {
-  const { config } = loadConfig(o.site, o.config), folder = join(stateFor(config.site), "audits"), now = new Date().toISOString();
-  if (o.settle) {
-    const [, audit, key] = o.settle.match(/^([^/]+)\/(.+)$/) ?? [];
-    if (!audit || !existsSync(join(folder, `${audit}.json`))) throw new UsageError(`--settle takes an open ask as the budget command prints it, not ${o.settle}`);
-    budget(join(folder, `${audit}.json`), config.budgets).settle(key, { usd: o.usd === undefined ? null : Number(o.usd), note: o.note });
-  } else if (o.usd !== undefined || o.note !== undefined) throw new UsageError("--usd and --note go with --settle");
-  const all = ledgers(folder), calls = Object.values(all).flatMap((ledger) => Object.values(ledger.calls)), open = openAsks(all);
-  const committed = calls.reduce((total, call) => total + liability(call, now), 0), held = calls.flatMap((call) => call.attempts).filter((a) => a.charge === null).reduce((total, a) => total + a.hold, 0);
-  const charged = calls.flatMap((call) => call.attempts).filter((a) => a.charge !== null && counts(a, now)).reduce((total, a) => total + a.charge, 0);
-  const cap = toUnits(config.budgets.usd), halted = calls.some(overrun);
-  const lines = [
-    `In the last ${WINDOW} days: ${dollars(charged)} charged, ${dollars(held)} held for asks with an unknown bill, ${dollars(committed)} committed of ${dollars(cap)}.`,
-    `${calls.filter((call) => live(call, now)).length} of ${config.budgets.prompts} prompts used.`,
-    halted ? "Paid asks are stopped: one cost more than it was allowed to." : committed > cap ? "Paid asks are stopped: the cap is already passed." : config.budgets.acceptOverrun ? "Paid asks may go on inside the cap. The last request of an ask can pass its own limit." : "Paid asks are off: budgets.acceptOverrun is not true.",
-    ...open.map((ask) => `open: ${ask.id}, ${ask.text}, ${ask.outcome}, ${ask.startedAt}`),
-    ...(open.length ? ["Read the amount on the provider's billing page, then run: scorecard.mjs budget --settle <open ask> --usd <amount> --note <where you read it>"] : []),
-  ];
-  return { code: halted || committed > cap || open.length ? 1 : 0, text: lines.join("\n") + "\n" };
 }
 
 function stored(o) {
@@ -153,27 +135,47 @@ function stored(o) {
   const { config } = loadConfig(o.site, o.config), state = stateFor(config.site), snapshot = o.run === "latest" ? latestRun(state) : loadRun(state, o.run);
   const { reportDigest, ...inputs } = snapshot, report = analyze(inputs);
   if (digest(report) !== reportDigest) throw new InvalidData(`run ${snapshot.run} does not give the same report with this version of the skill. Use the version that made it, or start a new run`);
+  checkReport(snapshot, report);
   return { report, config: snapshot.config };
 }
 export const replayScorecard = (o) => { const { report, config } = stored(o); return { code: exitCode(report, config, o.strict), report }; };
 export const detailScorecard = (o) => ({ code: 0, report: stored(o).report, detail: true });
 
+function soundHistory(state) {
+  const held = lock(state);
+  if (!held.ok) return { ok: false, busy: true, text: `The run history was not checked: ${HELD(held.holder)}.` };
+  try {
+    const history = readHistory(state), got = checkHistory(state, history);
+    return { ...got, history, text: got.none ? "The run history has no certificate yet. The next run makes one." : got.ok ? null : `The run history does not hold, so a due date here can be wrong:\n${got.text}` };
+  } finally { held.release(); }
+}
+
 export async function scheduleScorecard(o, script, say) {
   const { config, path } = loadConfig(o.site, o.config), state = stateFor(config.site), now = new Date().toISOString();
-  const history = readHistory(state);
+  const sound = soundHistory(state), history = sound.history ?? readHistory(state), shown = sound.text ? [sound.text] : [], code = sound.ok ? 0 : 1;
   const links = Object.values(history.links ?? {}).map((p) => p.observedAt).sort().at(-1) ?? null;
   const jobs = due(history.jobs, now, links), plan = jobs.map((j) => `${j.due ? "due now " : "not due "} ${j.id.padEnd(16)} every ${j.every} days, last ${j.last ?? "never"}: ${j.what}`);
   if (!o.tick) {
     const d = definitions({ site: config.site, folder: resolve(o.site), script, config: path, state });
-    if (!o.install) return { code: 0, text: [...plan, "", "Nothing was installed or run. Paid calls allowed by the config: " + (config.budgets.prompts > 0 && config.budgets.usd > 0 ? `${config.budgets.prompts} prompts and $${config.budgets.usd} in any ${WINDOW} days` : "none"), "", `launchd (${d.path}):`, d.plist, "cron:", d.cron, ""].join("\n") };
+    if (!o.install) return { code, text: [...plan, ...shown, "", "Nothing was installed or run. Paid calls allowed by the config: " + (config.budgets.prompts > 0 && config.budgets.usd > 0 ? `${config.budgets.prompts} prompts and $${config.budgets.usd} in any ${WINDOW} days` : "none"), "", `launchd (${d.path}):`, d.plist, "cron:", d.cron, ""].join("\n") };
     writeWhole(d.path, d.plist, 0o644);
     return { code: 0, text: `Wrote ${d.path}. Start it with: launchctl bootstrap gui/$(id -u) ${d.path}\n` };
   }
-  if (o["dry-run"]) return { code: 0, text: plan.join("\n") + "\n" };
+  if (o["dry-run"]) return { code, text: [...plan, ...shown].join("\n") + "\n" };
+  if (!sound.ok && !sound.busy) {
+    say(sound.text);
+    const out = await runScorecard({ ...o, jobs: ["weekly-run"] }, say);
+    return { ...out, code: 1, notes: ["This run listed the stored runs again. The next tick goes by the new history."] };
+  }
   const remind = () => {
     const held = lock(state);
     if (!held.ok) return;
-    try { const h = readHistory(state); writeHistory(state, { ...h, jobs: { ...h.jobs, "link-export": now } }); } finally { held.release(); }
+    try {
+      const next = { ...readHistory(state), jobs: { ...readHistory(state).jobs, "link-export": now } };
+      writeHistory(state, next);
+      const got = certifyHistory(state, next, now);
+      if (!got.ok) throw new InvalidData(`the run history was refused\n${got.text}`);
+    } finally { held.release(); }
   };
   const wanted = new Set(jobs.filter((j) => j.due).map((j) => j.id)), done = [];
   if (wanted.has("link-export")) { done.push(`Reminder: ${jobs.find((j) => j.id === "link-export").what}`); remind(); }

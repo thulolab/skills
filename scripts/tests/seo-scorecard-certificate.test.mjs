@@ -1,0 +1,133 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { delimiter, join } from "node:path";
+import { runsOf, shape, site } from "./scorecard-site.mjs";
+import { certifier } from "./seo-bundles.mjs";
+
+const certify = certifier();
+const bundle = (s) => join(s.state, "reports", readdirSync(join(s.state, "reports")).at(-1));
+const edit = (path, change) => { const value = JSON.parse(readFileSync(path, "utf8")); change(value); writeFileSync(path, JSON.stringify(value)); };
+const claiming = (s, verdict, status) => {
+  const bin = join(s.repo, "bin");
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, "python3"), `#!/bin/sh\necho '${JSON.stringify({ verdict, property: "SEO-SC-001", message: "planted" })}'\nexit ${status}\n`);
+  chmodSync(join(bin, "python3"), 0o755);
+  s.env.PATH = bin + delimiter + s.env.PATH;
+  return () => { s.env.PATH = s.env.PATH.slice(bin.length + 1); };
+};
+
+test("a run leaves a certified report and history, and an edit to either is found", () => {
+  const s = site();
+  assert.equal(s.go("run").status, 0);
+  const report = bundle(s);
+  assert.equal(certify("check", "--kind", "scorecard", "--bundle", report).status, 0);
+  assert.match(certify("explain", "--bundle", report).stdout, /gains[^]*Not claimed/);
+  assert.equal(certify("check", "--kind", "history", "--bundle", s.state).status, 0);
+  assert.match(certify("explain", "--bundle", s.state).stdout, /Covers the stored runs/);
+  edit(join(report, "report.json"), (r) => { r.categories.content.value = 12; });
+  const broken = certify("check", "--bundle", report);
+  assert.equal(broken.status, 1);
+  assert.match(broken.stderr, /SEO-SC-001/);
+  edit(join(s.state, "history.json"), (h) => { h.jobs["weekly-run"] = new Date(Date.now() + 1000).toISOString(); });
+  const claimed = certify("check", "--bundle", s.state);
+  assert.equal(claimed.status, 1);
+  assert.match(claimed.stderr, /SEO-RUN-12/);
+  const plan = s.go("schedule");
+  assert.equal(plan.status, 1);
+  assert.match(plan.stdout, /history does not hold/);
+  const tick = s.go("schedule", "--tick");
+  assert.equal(tick.status, 1);
+  assert.equal(runsOf(s).length, 2);
+  assert.equal(s.go("schedule").status, 0);
+});
+
+test("a refused report is neither printed nor stored, and the run exits 1", () => {
+  const s = site();
+  assert.equal(s.go("run").status, 0);
+  const before = runsOf(s), history = readFileSync(join(s.state, "history.json"), "utf8"), restore = claiming(s, "rejected", 1);
+  const out = s.go("run");
+  assert.deepEqual([out.status, out.stdout], [1, ""]);
+  assert.match(out.stderr, /was refused, so it is not shown or stored[^]*planted/);
+  assert.deepEqual(runsOf(s), before);
+  assert.equal(readFileSync(join(s.state, "history.json"), "utf8"), history);
+  const files = shape(s);
+  for (const command of ["replay", "detail"]) {
+    const again = s.go(command, "--run", "latest", "--json");
+    assert.deepEqual([again.status, again.stdout], [1, ""]);
+  }
+  assert.deepEqual(shape(s), files);
+  restore();
+  assert.equal(s.go("run").status, 0);
+  assert.equal(readdirSync(join(s.state, "reports")).length, 2);
+});
+
+test("a history certificate from an older checker is renewed when the rules still hold", () => {
+  const s = site(), path = join(s.state, "certificate.json");
+  s.go("run");
+  edit(path, (c) => { c.checker.digest = "0".repeat(64); });
+  assert.equal(certify("check", "--bundle", s.state).status, 3);
+  assert.equal(s.go("schedule").status, 0);
+  assert.equal(certify("check", "--bundle", s.state).status, 0);
+  edit(join(s.state, "history.json"), (h) => { h.links = { old: 1 }; });
+  assert.equal(s.go("schedule").status, 1);
+});
+
+test("a run that leaves the folder unrecorded is found, and the next run records what is there", () => {
+  const s = site();
+  s.go("run");
+  s.go("run");
+  const [first] = runsOf(s);
+  rmSync(join(s.state, "runs", first), { force: true });
+  const lost = certify("check", "--bundle", s.state);
+  assert.equal(lost.status, 1);
+  assert.match(lost.stderr, /SEO-RUN-11/);
+  assert.equal(s.go("run").status, 0);
+  assert.equal(certify("check", "--bundle", s.state).status, 0);
+});
+
+test("a limit removes the report with its run, and the history says which", () => {
+  const s = site();
+  s.set((c) => { c.retention = { runs: 2 }; });
+  for (let i = 0; i < 4; i += 1) assert.equal(s.go("run").status, 0);
+  assert.equal(readdirSync(join(s.state, "reports")).length, runsOf(s).length);
+  assert.equal(certify("check", "--bundle", s.state).status, 0);
+  edit(join(s.state, "history.json"), (h) => { h.store.removed = []; h.store.before = h.store.before.slice(-1); });
+  assert.notEqual(certify("check", "--bundle", s.state).status, 0);
+});
+
+test("a history from before certificates is a note, not a failure", () => {
+  const s = site();
+  s.go("run");
+  edit(join(s.state, "history.json"), (h) => { delete h.store; delete h.done; h.jobs = { "monthly-refresh": "2026-12-20T00:00:00.000Z" }; });
+  rmSync(join(s.state, "certificate.json"));
+  const plan = s.go("schedule");
+  assert.equal(plan.status, 0);
+  assert.match(plan.stdout, /no certificate yet/);
+  assert.equal(s.go("run").status, 0);
+  assert.equal(s.go("schedule").status, 0);
+  assert.ok(existsSync(join(s.state, "certificate.json")));
+});
+
+test("the spending statement is certified, and a kinder one is refused", () => {
+  const s = site(), ledger = join(s.state, "audits/2026-12-20.json"), now = new Date().toISOString();
+  const asked = (charge, more = {}) => ({ settled: true, reserved: 500000, attempts: [{ startedAt: now, finishedAt: now, charge, hold: 500000, outcome: "done", ...more }] });
+  s.set((c) => { c.budgets = { prompts: 5, usd: 2, usdPerCall: 0.5, retries: 0, acceptOverrun: true }; });
+  mkdirSync(join(s.state, "audits"), { recursive: true });
+  writeFileSync(ledger, JSON.stringify({ version: 2, unit: "one millionth of a dollar", calls: { one: asked(300000), two: asked(null, { finishedAt: null }) } }));
+  const out = s.go("budget"), folder = join(s.state, "spending");
+  assert.equal(out.status, 1);
+  assert.match(out.stdout, /\$0\.30 charged, \$0\.50 held[^]*open: 2026-12-20\/two/);
+  assert.equal(certify("check", "--kind", "spending", "--bundle", folder).status, 0);
+  assert.match(certify("explain", "--bundle", folder).stdout, /1 open/);
+  for (const [rule, change] of [["SEO-BUD-11", (x) => { x.charged = 0; }], ["SEO-BUD-11", (x) => { x.held = 0; }], ["SEO-BUD-11", (x) => { x.committed -= 1; }], ["SEO-BUD-13", (x) => { x.live = 1; }], ["SEO-BUD-06", (x) => { x.halted = true; }], ["SEO-BUD-12", (x) => { x.open = []; }], ["SEO-BUD-12", (x) => { x.clear = true; }]]) {
+    s.go("budget");
+    edit(join(folder, "spending.json"), change);
+    const refused = certify("check", "--bundle", folder);
+    assert.equal(refused.status, 1);
+    assert.match(refused.stderr, new RegExp(rule));
+  }
+  const restore = claiming(s, "rejected", 1), hidden = s.go("budget");
+  assert.deepEqual([hidden.status, hidden.stdout], [1, ""]);
+  restore();
+});

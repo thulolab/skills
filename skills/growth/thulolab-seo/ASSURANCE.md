@@ -27,6 +27,7 @@ Put the output and the files it came from in one folder, under the names below. 
 | `keywords` | `sources.json`, `phrases.csv`, `coverage.json`, `decisions.json` | [COVERAGE.md](COVERAGE.md#write-the-record) |
 | `brief` | `brief.json`, and for a new page `keywords/` with a certified `keywords` folder | [CONTENT.md](CONTENT.md#record-the-page) |
 | `schedule` | `articles.json`, `release-plan.json`, both written by `schedule.ts` or `shift-release.ts` | [PUBLISHING.md](PUBLISHING.md#scheduling) |
+| `scorecard`, `history`, `spending` | made by the scorecard itself, never by hand | [SCORECARD.md](SCORECARD.md#certificates) |
 
 ```sh
 node "$SKILL/scripts/certify.mjs" issue --kind opportunities --bundle "$BUNDLE" --site example.com --run 2027-01

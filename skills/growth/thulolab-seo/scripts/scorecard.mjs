@@ -3,8 +3,9 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { budgetScorecard, detailScorecard, refreshScorecard, replayScorecard, runScorecard, scheduleScorecard } from "./scorecard/commands.mjs";
+import { detailScorecard, refreshScorecard, replayScorecard, runScorecard, scheduleScorecard } from "./scorecard/commands.mjs";
 import { figures, renderDetail, renderReport } from "./scorecard/render.mjs";
+import { budgetScorecard } from "./scorecard/spending.mjs";
 import { InvalidData, redact, redactText, UsageError } from "./scorecard/util.mjs";
 
 const HELP = `usage: scorecard.mjs <command> [options]
@@ -26,8 +27,8 @@ const HELP = `usage: scorecard.mjs <command> [options]
   --strict           exit 1 unless every configured source is fresh and complete
   --offline          use local imports, no network and no paid calls
 
-exit 0 for a valid report, even with gate defects. 1 when an ask waits to be settled, a required source failed, supplied data
-is invalid, or --strict is not met. 2 for a wrong command line.
+exit 0 for a valid report, even with gate defects. 1 when a certificate is refused, an ask waits to be settled, a required
+source failed or is stale, supplied data is invalid, a scheduled job was skipped, or --strict is not met. 2 for a wrong command line.
 
 examples
   node scripts/scorecard.mjs run --site website --offline

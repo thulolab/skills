@@ -16,16 +16,16 @@
     {
       "id": "answers.budget-ledger",
       "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/budget.mjs", "entry": "export function budget"},
-      "writes": ["audits/<audit>.json in the state folder"],
+      "writes": ["audits/<audit>.json in the state folder", "spending/ with the statement and its ledgers"],
       "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs", "skills/growth/thulolab-seo/scripts/scorecard/commands.mjs"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "committed spending never passes the cap", "class": "TESTED", "target": "PROVED"},
-        {"promise": "a call that did not finish keeps its hold", "class": "TESTED", "target": "CERTIFIED"}
+        {"promise": "the amounts shown are what the ledger holds, and an unfinished call keeps its hold", "class": "CERTIFIED"},
+        {"promise": "an ask that would pass the cap is not sent", "class": "TESTED"}
       ],
       "trusted": ["the cost the provider reports", "the file system"],
-      "tests": ["scripts/tests/seo-budget-reservations.test.mjs", "scripts/tests/scorecard-answers.test.mjs"],
-      "acceptance": {"pending": "stage 14"}
+      "tests": ["scripts/tests/seo-budget-reservations.test.mjs", "scripts/tests/scorecard-answers.test.mjs", "scripts/tests/seo-scorecard-certificate.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind spending --bundle <state>/spending"}
     },
     {
       "id": "answers.paid-collection",

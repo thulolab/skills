@@ -118,6 +118,20 @@ It shows what is due and prints a launchd file and a cron line, and changes noth
 
 Ask the owner to read the amount on the provider's billing page, then record it with `budget --settle <open ask> --usd <amount> --note <where it was read>`. Never guess the amount.
 
+## Certificates
+
+A report is printed or stored only after the proved checker accepts it. Otherwise the run prints nothing, keeps the last run as the latest and exits 1. `replay`, `detail` and `budget` check again each time. It needs Python 3.9 or newer.
+
+| Folder in the site's [state folder](#when-something-is-missing) | Kind | Covers |
+|---|---|---|
+| `reports/<run id>/` | `scorecard` | scores, changes, gains, tasks, search, Google AI, brand split, link ratings, gaps |
+| the state folder itself | `history` | which runs are stored, what was removed, which is latest, when the weekly and monthly jobs last ended well |
+| `spending/` | `spending` | what paid asks cost, hold and leave open |
+
+Check one with `node scripts/certify.mjs check --bundle <folder>`, and read `explain` for what it leaves out. Navigation, answer figures, dropped pages and the printed wording are tested, not certified.
+
+`schedule` checks the history. When it does not hold, the plan exits 1, and a tick does one plain run, which lists the stored runs again, and exits 1.
+
 ## When something is missing
 
 Every gap prints its reason and a next step.
@@ -131,6 +145,7 @@ Every gap prints its reason and a next step.
 | lost buyer prompt without a fix or a reason | Add one to `fixes.json` ([AEO](AEO.md#recorded-audits-for-the-scorecard)) |
 | stale | Export or collect again. Importing an old file again does not make it fresh |
 | waiting for the paste pack | Fill `responses.json`, then refresh with the same `AUDIT` |
+| the report was refused | Read the rule it names. The files stay in `reports/<run id>/` until the next good run. Report it, and do not use its numbers |
 | another scorecard is running | Wait. The lock of a process that died on this machine is taken over |
 | does not give the same report | The skill changed since. Use the version that made the run, or start a new one |
 
