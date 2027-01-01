@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -26,6 +27,19 @@ test("a sound page is seen at both widths and leaves its pictures", options, () 
   assert.equal(code, 0, out);
   assert.deepEqual(pictures.sort(), ["basil-1280-section.png", "basil-1280-top.png", "basil-390-section.png", "basil-390-top.png"]);
   for (const name of pictures) assert.equal(widthOf(name), Number(name.split("-")[1]), name);
+});
+
+test("--record binds the pictures to the built file", options, () => {
+  const folder = mkdtempSync(join(tmpdir(), "site-")), record = join(folder, "look.json"), sha = (data) => createHash("sha256").update(data).digest("hex");
+  const look = (html) => {
+    for (const [path, text] of [["basil", html], ["pots", good]]) { mkdirSync(join(folder, path), { recursive: true }); writeFileSync(join(folder, path, "index.html"), text); }
+    spawnSync("node", [script, folder, "/basil/", "--out", join(folder, "proof"), "--widths", "390", "--record", record], { encoding: "utf8" });
+    return JSON.parse(readFileSync(record, "utf8"));
+  };
+  const seen = look(good);
+  assert.deepEqual([seen.ok, seen.faults, seen.pages], [true, [], [{ path: "/basil/", built: sha(good) }]]);
+  assert.deepEqual(seen.pictures, readdirSync(seen.folder).sort().map((name) => ({ name, sha256: sha(readFileSync(join(seen.folder, name))) })));
+  assert.equal(look(good + "{{raw}}").ok, false);
 });
 
 test("every planted fault is named", options, () => {

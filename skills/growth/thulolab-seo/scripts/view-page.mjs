@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { parseArgs } from "node:util";
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { article: { type: "boolean" }, out: { type: "string", default: ".logs/pages" }, widths: { type: "string", default: "390,1280" } } });
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { article: { type: "boolean" }, out: { type: "string", default: ".logs/pages" }, widths: { type: "string", default: "390,1280" }, record: { type: "string" } } });
 const [from, ...paths] = positionals;
 if (!from || !paths.length) {
-  console.error("usage: view-page.mjs dist/ /path/ [/path/ ...] | view-page.mjs http://localhost:8787 /path/ [--article] [--out folder] [--widths 390,1280]");
+  console.error("usage: view-page.mjs dist/ /path/ [/path/ ...] | view-page.mjs http://localhost:8787 /path/ [--article] [--out folder] [--widths 390,1280] [--record look.json]");
   process.exit(2);
 }
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -177,6 +178,11 @@ try {
   server.close();
   if (browser.exitCode === null) await new Promise((done) => (browser.once("exit", done), browser.kill()));
   rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+}
+if (values.record) {
+  const digest = (path) => (path ? createHash("sha256").update(readFileSync(path)).digest("hex") : null);
+  const pictures = readdirSync(evidence).filter((name) => name.endsWith(".png")).sort().map((name) => ({ name, sha256: digest(join(evidence, name)) }));
+  writeFileSync(values.record, JSON.stringify({ version: 1, at: new Date().toISOString(), ok: !failures.length, folder: evidence, pages: paths.map((path) => ({ path, built: remote ? null : digest(find(path)) })), pictures, faults: failures }, null, 2) + "\n");
 }
 for (const line of failures) console.log(line);
 console.log(`${failures.length ? "FAILED" : "seen"}: ${paths.length} pages, ${failures.length} faults. Open the pictures in ${evidence}`);

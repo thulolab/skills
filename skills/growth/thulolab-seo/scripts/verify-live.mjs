@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { agentOf, BING_TRAINING, mayFetch, robotsGroups, SEARCH, sendsRequests, TRAINING, WELCOME } from "./live/crawlers.mjs";
 
@@ -8,6 +9,8 @@ const { values, positionals } = parseArgs({
   options: {
     path: { type: "string", multiple: true, default: [] },
     expect: { type: "string", multiple: true, default: [] },
+    same: { type: "string", multiple: true, default: [] },
+    record: { type: "string" },
     "crawl-only": { type: "boolean", default: false },
     file: { type: "string", multiple: true, default: [] },
     every: { type: "string", default: "15" },
@@ -20,7 +23,7 @@ const { values, positionals } = parseArgs({
 });
 
 if (!positionals[0]) {
-  console.error("usage: verify-live.mjs https://site [--path /changed]... [--expect '/changed=new sentence']... [--file /llms.txt]... [--every 15] [--blocked GPTBot]... [--training declined] [--edge-read Googlebot]... [--also https://other-address]... [--moved seo/retired-urls.json] [--crawl-only]");
+  console.error("usage: verify-live.mjs https://site [--path /changed]... [--expect '/changed=new sentence']... [--same /changed=dist/changed/index.html]... [--record live.json] [--file /llms.txt]... [--every 15] [--blocked GPTBot]... [--training declined] [--edge-read Googlebot]... [--also https://other-address]... [--moved seo/retired-urls.json] [--crawl-only]");
   process.exit(2);
 }
 
@@ -41,8 +44,13 @@ const expected = values.expect.map((entry) => {
   if (at < 1 || !sentence) refuse(`--expect ${JSON.stringify(entry)} must be "/path=a sentence that is new on the page"`);
   return { url: onSite(entry.slice(0, at), "--expect"), sentence };
 });
+const twins = new Map(values.same.map((entry) => {
+  const at = entry.indexOf("="), file = entry.slice(at + 1);
+  if (at < 1 || !file) refuse(`--same ${JSON.stringify(entry)} must be "/path=the built file of that page"`);
+  try { return [onSite(entry.slice(0, at), "--same"), { file, html: readFileSync(file, "utf8") }]; } catch (error) { return refuse(`--same cannot read ${file}: ${error.code ?? error.message}`); }
+}));
 const files = [...new Set(values.file.map((path) => onSite(path, "--file")))];
-const changed = [...new Set([...values.path.map((path) => onSite(path, "--path")), ...expected.map((entry) => entry.url)])].filter((url) => !files.includes(url));
+const changed = [...new Set([...values.path.map((path) => onSite(path, "--path")), ...expected.map((entry) => entry.url), ...twins.keys()])].filter((url) => !files.includes(url));
 if (!changed.length && !files.length && !values["crawl-only"]) refuse("this run names no changed page, so it says nothing about a deploy. Name each one with --expect or --path, or pass --crawl-only for a crawl of the sitemap");
 const agent = "Mozilla/5.0 (compatible; site-verify/1.0)";
 if (values.training && values.training !== "declined") refuse(`--training ${values.training} must be declined, or left out when training crawlers are welcome`);
@@ -52,7 +60,7 @@ const welcome = WELCOME.filter((name) => !unwelcome.includes(name));
 const callers = welcome.filter(sendsRequests);
 const edgeRead = values["edge-read"].map(properName);
 for (const name of edgeRead) if (!callers.includes(name)) refuse(`--edge-read ${name} is not a crawler this run asks as: ${callers.join(", ")}`);
-const problems = [];
+const problems = [], began = new Date().toISOString();
 const fail = (where, message) => problems.push(`${where}: ${message}`);
 
 const get = async (url, name) => {
@@ -76,6 +84,12 @@ const visibleText = (html) =>
 
 const attribute = (tag, name) => decode(tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"))?.slice(1).find((v) => v !== undefined) ?? "");
 const tags = (html, name) => html.match(new RegExp(`<${name}\\b[^>]*>`, "gi")) ?? [];
+
+const reading = (html) => {
+  const page = html.replace(/<!--[\s\S]*?-->/g, " ");
+  return [visibleText(page), ...tags(page, "meta").filter((tag) => attribute(tag, "name").toLowerCase() === "description").map((tag) => attribute(tag, "content"))].join("\n");
+};
+const reads = (url, body) => !twins.has(url) || reading(body) === reading(twins.get(url).html);
 
 const inspect = (url, { status, headers, body, error }) => {
   if (!status) return [`no answer (${error})`];
@@ -112,6 +126,7 @@ const inspect = (url, { status, headers, body, error }) => {
   if (/noindex|none/i.test(robotsMeta)) found.push("noindex in a meta tag");
   if (/noindex|none/i.test(headers.get("x-robots-tag") ?? "")) found.push("noindex in the X-Robots-Tag header");
   const text = visibleText(markup);
+  if (!reads(url, body)) found.push(`does not read as ${twins.get(url).file}. The host serves another build of this page`);
   if (text.length < 300) found.push(`${text.length} characters of text without JavaScript, wanted 300 or more`);
   for (const [, json] of page.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
     try { JSON.parse(json); } catch { found.push("a JSON-LD block does not parse"); }
@@ -123,7 +138,7 @@ const inspect = (url, { status, headers, body, error }) => {
 const seen = new Map();
 const checkPage = async (url) => {
   const answer = await get(url);
-  seen.set(url, { status: answer.status, problems: inspect(url, answer) });
+  seen.set(url, { status: answer.status, problems: inspect(url, answer), same: twins.has(url) ? answer.status === 200 && reads(url, answer.body) : null });
   for (const problem of seen.get(url).problems) fail(url, problem);
 };
 
@@ -264,6 +279,10 @@ const invented = await get(`${site}/verify-live-no-such-page-${Date.now()}`);
 if (invented.status !== 404) fail("404", `an invented path answered ${invented.status}, wanted 404`);
 
 for (const note of notes) console.log(note);
+if (values.record) {
+  const pages = changed.map((url) => ({ url, ...seen.get(url), built: twins.has(url) ? createHash("sha256").update(readFileSync(twins.get(url).file)).digest("hex") : null }));
+  writeFileSync(values.record, JSON.stringify({ version: 1, site, at: began, ok: !problems.length, pages, problems }, null, 2) + "\n");
+}
 if (problems.length) {
   console.error(problems.join("\n"));
   console.error(`\n${problems.length} problem(s) on ${pages.length} pages of ${unique.length} in the sitemap`);

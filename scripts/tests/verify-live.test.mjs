@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -18,6 +19,8 @@ const temp = (t) => {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 };
+
+const pageOf = (site, canonical) => `<title>Page</title>${site.meta ?? ""}${site.link ?? `<link rel="canonical" href="${canonical}">`}${site.heading ?? "<h1>Page</h1>"}<p>${site.text ?? `Fresh words &amp; more. ${"Plain text. ".repeat(40)}`}</p>`;
 
 const managed = `User-agent: *\nContent-Signal: search=yes,ai-train=no\nAllow: /\n${["Amazonbot", "Applebot-Extended", "Bytespider", "CCBot", "ClaudeBot", "Google-Extended", "GPTBot", "meta-externalagent"].map((name) => `\nUser-agent: ${name}\nDisallow: /\n`).join("")}`;
 
@@ -90,6 +93,12 @@ test("verify-live", async (t) => {
     ["catches a sitemap that is a web page", { files: { "/sitemap.xml": ["text/html", "<h1>Home</h1>"] } }, ["--path", "/a"], 1, /sitemap.xml: is not a sitemap this script can read/],
     ["catches an empty part of a sitemap index", { files: { "/sitemap.xml": ["text/xml", "<sitemapindex><sitemap><loc>ORIGIN/one.xml</loc></sitemap><sitemap><loc>ORIGIN/two.xml</loc></sitemap></sitemapindex>"], "/one.xml": ["text/xml", "<urlset><url><loc>ORIGIN/a</loc></url></urlset>"], "/two.xml": ["text/xml", "<urlset></urlset>"] } }, ["--path", "/a"], 1, /two.xml: lists 0 addresses/],
     ["catches a sitemap index that never reaches pages", { files: { "/sitemap.xml": ["text/xml", "<sitemapindex><sitemap><loc>ORIGIN/sitemap.xml</loc></sitemap></sitemapindex>"] } }, ["--path", "/a"], 1, /is an index inside more than 3 others, so its pages were not read/],
+    ["accepts a live page that reads as its built file", { built: {} }, ["--same", "/a=BUILT"], 0, /1 changed/],
+    ["accepts a built file that differs only in code and spacing", { built: { heading: "<script>1</script>\n<h1>Page</h1>" } }, ["--same", "/a=BUILT"], 0, /1 changed/],
+    ["catches another build on the host", { built: { text: `Newer words. ${"Plain text. ".repeat(40)}` } }, ["--same", "/a=BUILT"], 1, /does not read as .*built\.html/],
+    ["catches another description on the host", { built: { meta: '<meta name="description" content="New">' } }, ["--same", "/a=BUILT"], 1, /does not read as/],
+    ["refuses a built file that is not there", {}, ["--same", "/a=gone.html"], 2, /--same cannot read gone.html: ENOENT/],
+    ["refuses a built file without its page", {}, ["--same", "gone.html"], 2, /--same "gone.html" must be/],
     ["catches a retired URL with no redirect", { moves: { "/old": "/b" }, forgot: true }, ["--moved", "FILE"], 1, /old: answered 404, wanted one 301/],
   ];
   const visits = [];
@@ -109,14 +118,16 @@ test("verify-live", async (t) => {
       if (!["/a", "/b", "/hidden"].includes(request.url)) { response.statusCode = site.missing ?? 404; return response.end("none"); }
       response.setHeader("content-type", site.type ?? "text/html");
       if (site.header) response.setHeader("x-robots-tag", site.header);
-      response.end(`<title>Page</title>${site.meta ?? ""}${site.link ?? `<link rel="canonical" href="${origin}${site.canonical ?? request.url}">`}${site.heading ?? "<h1>Page</h1>"}<p>${site.text ?? `Fresh words &amp; more. ${"Plain text. ".repeat(40)}`}</p>`);
+      response.end(pageOf(site, `${origin}${site.canonical ?? request.url}`));
     });
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     t.after(() => server.close());
     const moved = join(temp(t), "retired-urls.json");
     if (site.moves) writeFileSync(moved, JSON.stringify(site.moves));
-    const filled = args.filter((arg) => arg !== "PLAIN").map((arg) => (arg === "TWIN" ? `http://localhost:${server.address().port}` : arg === "FILE" ? moved : arg));
-    const result = await run([script, `http://127.0.0.1:${server.address().port}`, ...(args.some((arg) => ["--path", "--expect", "PLAIN"].includes(arg)) ? [] : ["--crawl-only"]), ...(args.includes("--every") ? [] : ["--every", "1"]), ...filled]);
+    const built = join(temp(t), "built.html");
+    if (site.built) writeFileSync(built, pageOf(site.built, "/a"));
+    const filled = args.filter((arg) => arg !== "PLAIN").map((arg) => (arg === "TWIN" ? `http://localhost:${server.address().port}` : arg === "FILE" ? moved : arg.replace("BUILT", built)));
+    const result = await run([script, `http://127.0.0.1:${server.address().port}`, ...(args.some((arg) => ["--path", "--expect", "--same", "PLAIN"].includes(arg)) ? [] : ["--crawl-only"]), ...(args.includes("--every") ? [] : ["--every", "1"]), ...filled]);
     assert.equal(result.code, code, result.out);
     assert.match(result.out, pattern);
   })));
@@ -124,6 +135,32 @@ test("verify-live", async (t) => {
   assert.ok(visits.some(([host, caller]) => host.startsWith("127.0.0.1") && !plain(caller)));
   assert.ok(visits.some(([host]) => host.startsWith("localhost")));
   assert.deepEqual(visits.filter(([host, caller]) => host.startsWith("localhost") && !plain(caller)), []);
+});
+
+test("--record keeps what the host answered, also when the run fails", async (t) => {
+  const dir = temp(t), record = join(dir, "live.json"), built = join(dir, "built.html"), served = { text: undefined };
+  const server = createServer((request, response) => {
+    const origin = `http://${request.headers.host}`;
+    for (const name of ["content-security-policy", "x-content-type-options", "referrer-policy", "permissions-policy"]) response.setHeader(name, "x");
+    if (request.url === "/robots.txt") return response.end(`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
+    if (request.url === "/sitemap.xml") return response.end(`<urlset><url><loc>${origin}/a</loc></url></urlset>`);
+    if (request.url !== "/a") { response.statusCode = 404; return response.end("none"); }
+    response.setHeader("content-type", "text/html");
+    response.end(pageOf(served, `${origin}/a`));
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+  const site = `http://127.0.0.1:${server.address().port}`, ask = () => run([script, site, "--same", `/a=${built}`, "--record", record]);
+  writeFileSync(built, pageOf({}, "/a"));
+  const sound = await ask();
+  assert.equal(sound.code, 0, sound.out);
+  const kept = JSON.parse(readFileSync(record, "utf8"));
+  assert.deepEqual([kept.ok, kept.site, kept.problems], [true, site, []]);
+  assert.deepEqual(kept.pages, [{ url: `${site}/a`, status: 200, problems: [], same: true, built: createHash("sha256").update(readFileSync(built)).digest("hex") }]);
+  served.text = `Older words. ${"Plain text. ".repeat(40)}`;
+  assert.equal((await ask()).code, 1);
+  const failed = JSON.parse(readFileSync(record, "utf8"));
+  assert.deepEqual([failed.ok, failed.pages[0].same], [false, false]);
 });
 
 test("a www address that fails is named, and one that does not exist is said to be absent", async (t) => {
