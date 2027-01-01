@@ -7,6 +7,7 @@ const { values, positionals } = parseArgs({
   options: {
     path: { type: "string", multiple: true, default: [] },
     expect: { type: "string", multiple: true, default: [] },
+    file: { type: "string", multiple: true, default: [] },
     every: { type: "string", default: "15" },
     blocked: { type: "string", multiple: true, default: [] },
     also: { type: "string", multiple: true, default: [] },
@@ -15,7 +16,7 @@ const { values, positionals } = parseArgs({
 });
 
 if (!positionals[0]) {
-  console.error("usage: verify-live.mjs https://site [--path /changed]... [--expect '/changed=new sentence']... [--every 15] [--blocked GPTBot]... [--also https://other-address]... [--moved seo/retired-urls.json]");
+  console.error("usage: verify-live.mjs https://site [--path /changed]... [--expect '/changed=new sentence']... [--file /llms.txt]... [--every 15] [--blocked GPTBot]... [--also https://other-address]... [--moved seo/retired-urls.json]");
   process.exit(2);
 }
 
@@ -26,6 +27,18 @@ const refuse = (message) => {
 if (!/^[1-9]\d*$/.test(values.every)) refuse(`--every ${values.every} is not a whole number of 1 or more, so no sample could be taken`);
 
 const site = new URL(positionals[0]).origin;
+const onSite = (text, flag) => {
+  const url = text && URL.canParse(text, site) ? new URL(text, site) : null;
+  if (url?.origin !== site) refuse(`${flag} ${JSON.stringify(text)} is not an address on ${site}`);
+  return url.href;
+};
+const expected = values.expect.map((entry) => {
+  const at = entry.indexOf("="), sentence = entry.slice(at + 1).replace(/\s+/g, " ").trim();
+  if (at < 1 || !sentence) refuse(`--expect ${JSON.stringify(entry)} must be "/path=a sentence that is new on the page"`);
+  return { url: onSite(entry.slice(0, at), "--expect"), sentence };
+});
+const files = [...new Set(values.file.map((path) => onSite(path, "--file")))];
+const changed = [...new Set([...values.path.map((path) => onSite(path, "--path")), ...expected.map((entry) => entry.url)])].filter((url) => !files.includes(url));
 const agent = "Mozilla/5.0 (compatible; site-verify/1.0)";
 const bots = ["Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot", "CCBot"];
 const problems = [];
@@ -81,35 +94,51 @@ const mayFetchHome = (groups, bot) => {
   return !matching.some((rule) => !rule.allow) || matching.some((rule) => rule.allow);
 };
 
-const checkPage = async (url) => {
-  const { status, headers, body, error } = await get(url);
-  if (status !== 200) return fail(url, status ? `answered ${status}${headers.get("location") ? ` to ${headers.get("location")}` : ""}, wanted 200` : `no answer (${error})`);
-  if (!/text\/html/i.test(headers.get("content-type") ?? "")) return;
-  const title = decode(body.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "").trim();
-  if (!title) fail(url, "no title in the raw HTML");
-  const headings = tags(body, "h1").length;
-  if (headings !== 1) fail(url, `${headings} h1 tags in the raw HTML, wanted 1`);
-  const canonicals = tags(body, "link").filter((tag) => attribute(tag, "rel").toLowerCase() === "canonical");
-  if (canonicals.length !== 1) fail(url, `${canonicals.length} canonical links, wanted 1`);
-  else if (new URL(attribute(canonicals[0], "href"), url).href !== new URL(url).href) fail(url, `canonical names ${attribute(canonicals[0], "href")}`);
-  for (const tag of tags(body, "link").filter((tag) => attribute(tag, "rel").toLowerCase() === "alternate" && attribute(tag, "hreflang"))) {
+const inspect = (url, { status, headers, body, error }) => {
+  if (!status) return [`no answer (${error})`];
+  if (status !== 200) return [`answered ${status}${headers.get("location") ? ` to ${headers.get("location")}` : ""}, wanted 200`];
+  const found = [];
+  const type = headers.get("content-type") || "no content type";
+  const wanted = expected.filter((entry) => entry.url === url).map((entry) => entry.sentence);
+  if (!/\b(?:text\/html|application\/xhtml\+xml)\b/i.test(type)) {
+    if (!files.includes(url)) return [`answered ${type}, so no page check ran. When it is a file on purpose, pass --file ${new URL(url).pathname}`];
+    const searchable = /^(?:text\/|application\/(?:[\w.-]+\+)?(?:json|xml)\b)/i.test(type);
+    const text = body.replace(/\s+/g, " ");
+    for (const sentence of wanted) {
+      if (!searchable) found.push(`is ${type}, which this script cannot search for "${sentence}"`);
+      else if (!text.includes(sentence)) found.push(`the live page does not say "${sentence}"`);
+    }
+    return found;
+  }
+  const page = body.replace(/(<(script|style)\b[\s\S]*?<\/\2>)|<!--[\s\S]*?-->/gi, (_, kept) => kept ?? "");
+  const markup = page.replace(/<(script|style|template)\b[\s\S]*?<\/\1>/gi, " ");
+  const title = decode(markup.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "").trim();
+  if (!title) found.push("no title in the raw HTML");
+  const headings = tags(markup, "h1").length;
+  if (headings !== 1) found.push(`${headings} h1 tags in the raw HTML, wanted 1`);
+  const links = tags(markup, "link");
+  const canonicals = links.filter((tag) => attribute(tag, "rel").toLowerCase() === "canonical").map((tag) => attribute(tag, "href"));
+  if (canonicals.length !== 1) found.push(`${canonicals.length} canonical links, wanted 1`);
+  else if (!canonicals[0]) found.push("the canonical has no address");
+  else if (new URL(canonicals[0], url).href !== new URL(url).href) found.push(`canonical names ${canonicals[0]}`);
+  for (const tag of links.filter((tag) => attribute(tag, "rel").toLowerCase() === "alternate" && attribute(tag, "hreflang"))) {
     const target = new URL(attribute(tag, "href"), url);
-    if (target.origin === site && !unique.includes(target.href)) fail(url, `names a ${attribute(tag, "hreflang")} version that is not in the sitemap: ${target.href}`);
+    if (target.origin === site && !unique.includes(target.href)) found.push(`names a ${attribute(tag, "hreflang")} version that is not in the sitemap: ${target.href}`);
   }
-  const robotsMeta = tags(body, "meta").filter((tag) => /^(robots|googlebot|bingbot)$/i.test(attribute(tag, "name"))).map((tag) => attribute(tag, "content")).join(",");
-  if (/noindex|none/i.test(robotsMeta)) fail(url, "noindex in a meta tag");
-  if (/noindex|none/i.test(headers.get("x-robots-tag") ?? "")) fail(url, "noindex in the X-Robots-Tag header");
-  const text = visibleText(body);
-  if (text.length < 300) fail(url, `${text.length} characters of text without JavaScript, wanted 300 or more`);
-  for (const [, json] of body.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
-    try { JSON.parse(json); } catch { fail(url, "a JSON-LD block does not parse"); }
+  const robotsMeta = tags(markup, "meta").filter((tag) => /^(robots|googlebot|bingbot)$/i.test(attribute(tag, "name"))).map((tag) => attribute(tag, "content")).join(",");
+  if (/noindex|none/i.test(robotsMeta)) found.push("noindex in a meta tag");
+  if (/noindex|none/i.test(headers.get("x-robots-tag") ?? "")) found.push("noindex in the X-Robots-Tag header");
+  const text = visibleText(markup);
+  if (text.length < 300) found.push(`${text.length} characters of text without JavaScript, wanted 300 or more`);
+  for (const [, json] of page.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try { JSON.parse(json); } catch { found.push("a JSON-LD block does not parse"); }
   }
-  for (const entry of values.expect) {
-    const at = entry.indexOf("=");
-    if (new URL(entry.slice(0, at), site).href !== new URL(url).href) continue;
-    const wanted = entry.slice(at + 1).replace(/\s+/g, " ").trim();
-    if (!text.includes(wanted) && !title.includes(wanted)) fail(url, `the live page does not say "${wanted}"`);
-  }
+  for (const sentence of wanted) if (!text.includes(sentence) && !title.includes(sentence)) found.push(`the live page does not say "${sentence}"`);
+  return found;
+};
+
+const checkPage = async (url) => {
+  for (const problem of inspect(url, await get(url))) fail(url, problem);
 };
 
 const readSitemap = async (url, depth = 0) => {
@@ -135,11 +164,10 @@ const unique = [...new Set(listed)];
 if (unique.length !== listed.length) fail("sitemap", `${listed.length - unique.length} duplicate URLs`);
 for (const url of unique.filter((entry) => new URL(entry, site).origin !== site).slice(0, 5)) fail("sitemap", `lists another host: ${url}`);
 
-const changed = [...new Set([...values.path, ...values.expect.map((entry) => entry.slice(0, entry.indexOf("=")))])].map((path) => new URL(path, site).href);
 for (const url of changed) if (!unique.includes(url)) fail(url, "is not in the sitemap");
 const own = unique.filter((url) => new URL(url, site).origin === site);
 const sample = own.filter((_, index) => index % Number(values.every) === 0);
-const pages = [...new Set([...changed, ...sample])];
+const pages = [...new Set([...changed, ...sample, ...files])];
 if (!sample.length) fail("sitemap", "0 pages to check in the sitemap sample, so nothing was verified");
 
 const queue = [...pages];
@@ -190,4 +218,4 @@ if (problems.length) {
   console.error(`\n${problems.length} problem(s) on ${pages.length} pages of ${unique.length} in the sitemap`);
   process.exit(1);
 }
-console.log(`live ok: ${changed.length} changed and ${pages.length - changed.length} sampled pages of ${unique.length} in the sitemap, ${new Set(others).size} other addresses, ${retired.length} retired URLs`);
+console.log(`live ok: ${changed.length} changed and ${pages.filter((url) => !changed.includes(url) && !files.includes(url)).length} sampled pages of ${unique.length} in the sitemap, ${expected.length} new sentences found, ${files.length} files, ${new Set(others).size} other addresses, ${retired.length} retired URLs`);

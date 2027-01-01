@@ -47,6 +47,17 @@ test("verify-live", async (t) => {
     ["catches a sample size of zero", {}, ["--path", "/a", "--every", "0"], 2, /--every 0 is not a whole number/],
     ["catches an empty sample beside a changed page", { empty: true }, ["--path", "/a"], 1, /0 pages to check in the sitemap sample/],
     ["samples this site's own pages when the sitemap starts with another host", { sitemap: (origin) => ["https://other.test/x", `${origin}/a`, `${origin}/b`] }, ["--path", "/b", "--every", "15"], 1, /lists another host[\s\S]*on 2 pages of 3/],
+    ["catches a changed page that is not HTML", { type: "text/plain", text: "Nothing" }, ["--expect", "/a=Fresh words"], 1, /a: answered text\/plain, so no page check ran/],
+    ["catches a sampled page that is not HTML", { type: "application/pdf" }, [], 1, /b: answered application\/pdf, so no page check ran/],
+    ["finds the new sentence in a text file named on purpose", { files: { "/llms.txt": ["text/plain", "Lamp is free for ten rooms"] } }, ["--path", "/a", "--file", "/llms.txt", "--expect", "/llms.txt=free for ten"], 0, /1 files/],
+    ["catches a text file without the new sentence", { files: { "/llms.txt": ["text/plain", "Lamp"] } }, ["--path", "/a", "--file", "/llms.txt", "--expect", "/llms.txt=free for ten"], 1, /llms.txt: the live page does not say "free for ten"/],
+    ["catches a sentence it cannot look for in a PDF", { files: { "/guide.pdf": ["application/pdf", "free for ten"] } }, ["--path", "/a", "--file", "/guide.pdf", "--expect", "/guide.pdf=free for ten"], 1, /application\/pdf, which this script cannot search/],
+    ["catches a new sentence that only a comment holds", { meta: "<!-- <p>Tomorrow</p> -->" }, ["--expect", "/a=Tomorrow"], 1, /does not say "Tomorrow"/],
+    ["catches a heading that only a script holds", { heading: "<script>const a = '<h1>Page</h1>'</script>" }, [], 1, /0 h1 tags/],
+    ["catches a canonical without an address", { link: '<link rel="canonical">' }, [], 1, /canonical has no address/],
+    ["refuses an expected sentence that is empty", {}, ["--expect", "/a="], 2, /--expect "\/a=" must be/],
+    ["refuses an expected sentence without a path", {}, ["--expect", "Fresh words"], 2, /--expect "Fresh words" must be/],
+    ["refuses a changed page on another site", {}, ["--path", "https://other.test/a"], 2, /is not an address on/],
     ["catches a retired URL with no redirect", { moves: { "/old": "/b" }, forgot: true }, ["--moved", "FILE"], 1, /old: answered 404, wanted one 301/],
   ];
   await Promise.all(cases.map(([name, site, args, code, pattern]) => t.test(name, async (t) => {
@@ -58,10 +69,11 @@ test("verify-live", async (t) => {
       if (!site.bare) for (const name of ["content-security-policy", "x-content-type-options", "referrer-policy", "permissions-policy"]) response.setHeader(name, "x");
       if (request.url === "/robots.txt") return response.end(`${site.robots ?? "User-agent: *\nAllow: /\n"}\nSitemap: ${origin}/sitemap.xml\n`);
       if (request.url === "/sitemap.xml") return response.end(`<urlset>${site.empty ? "" : (site.sitemap?.(origin) ?? [`${origin}/a`, `${origin}/b`]).map((url) => `<url><loc>${url}</loc></url>`).join("")}</urlset>`);
+      if (site.files?.[request.url]) { const [type, text] = site.files[request.url]; response.setHeader("content-type", type); return response.end(text); }
       if (!["/a", "/b", "/hidden"].includes(request.url)) { response.statusCode = site.missing ?? 404; return response.end("none"); }
-      response.setHeader("content-type", "text/html");
+      response.setHeader("content-type", site.type ?? "text/html");
       if (site.header) response.setHeader("x-robots-tag", site.header);
-      response.end(`<title>Page</title>${site.meta ?? ""}<link rel="canonical" href="${origin}${site.canonical ?? request.url}"><h1>Page</h1><p>${site.text ?? `Fresh words &amp; more. ${"Plain text. ".repeat(40)}`}</p>`);
+      response.end(`<title>Page</title>${site.meta ?? ""}${site.link ?? `<link rel="canonical" href="${origin}${site.canonical ?? request.url}">`}${site.heading ?? "<h1>Page</h1>"}<p>${site.text ?? `Fresh words &amp; more. ${"Plain text. ".repeat(40)}`}</p>`);
     });
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     t.after(() => server.close());
