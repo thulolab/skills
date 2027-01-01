@@ -2,13 +2,14 @@ include "Sequences.dfy"
 
 module GroupProperties {
   import opened GroupState
+  import opened GroupConsent
   import opened GroupPolicy
   import opened GroupJourney
   import opened GroupSequences
 
   lemma Within(limit: int, s: State, q: Request, g: int)
     requires Acceptable(limit, Present(s), q) && 0 <= g < |s.groups|
-    ensures |Population(After(s, q.pages), s.groups[g].id)| <= Authorized(limit, s.groups[g], s.approvals)
+    ensures |Population(After(s, q), s.groups[g].id)| <= Authorized(limit, s.groups[g], s.approvals)
   {
     assert Holds(WithinAuthorized, limit, Present(s), q);
     assert ItemOk(WithinAuthorized, limit, Present(s), q, g);
@@ -25,7 +26,7 @@ module GroupProperties {
     requires Acceptable(limit, Present(s), q) && 0 <= g < |s.groups|
     requires s.groups[g].frozen <= limit
     requires forall i :: 0 <= i < |s.approvals| ==> s.approvals[i].group != s.groups[g].id
-    ensures |Population(After(s, q.pages), s.groups[g].id)| <= limit
+    ensures |Population(After(s, q), s.groups[g].id)| <= limit
   {
     Within(limit, s, q, g);
     Unapproved(limit, s.groups[g], s.approvals);
@@ -105,7 +106,7 @@ module GroupProperties {
   {
     var id := s.groups[g].id;
     assert Holds(OneLivePage, limit, Present(s), q);
-    var live := Candidates(s, q.pages);
+    var live := Candidates(s, q);
     forall i, j | 0 <= i < j < |live| ensures live[i].url != live[j].url && live[i].identity != live[j].identity {
       assert ItemOk(OneLivePage, limit, Present(s), q, j);
     }
@@ -115,11 +116,11 @@ module GroupProperties {
       assert live[i].url == x;
     }
     SmallerSet(LiveIn(s, q, id), UrlsOf(live, id));
-    forall x | x in Population(live, id) ensures x in Population(After(s, q.pages), id) {
+    forall x | x in Population(live, id) ensures x in Population(After(s, q), id) {
       var i :| 0 <= i < |live| && live[i].group == id && live[i].identity == x;
-      assert After(s, q.pages)[|s.entries| + i] == live[i];
+      assert After(s, q)[|s.entries| + i] == live[i];
     }
-    SmallerSet(Population(live, id), Population(After(s, q.pages), id));
+    SmallerSet(Population(live, id), Population(After(s, q), id));
     Within(limit, s, q, g);
   }
 
@@ -152,13 +153,50 @@ module GroupProperties {
     ensures var a := s.approvals[i];
             a.evidence.captured && a.named
             && 1 <= a.evidence.seen <= a.previous && 0 <= a.evidence.indexed <= a.previous
-            && a.previous <= |Population(s.entries, a.group)|
+            && a.previous <= |Cohort(s.entries, a.group, a.evidence.start)|
             && a.evidence.start <= a.evidence.end <= a.day <= q.today
             && (LastDay(a.group, s.approvals[..i]).Some? ==> a.evidence.end > LastDay(a.group, s.approvals[..i]).value)
   {
     assert Holds(ApprovalsSound, limit, Present(s), q);
     assert ItemOk(ApprovalsSound, limit, Present(s), q, i);
     var g :| 0 <= g < |s.groups| && ApprovalFor(limit, s, s.groups[g], s.approvals[i], s.approvals[..i]);
+  }
+
+  lemma GRP06_EvidenceIsAboutTheEarlierPages(limit: int, s: State, q: Request, i: int)
+    requires Acceptable(limit, Present(s), q) && 0 <= i < |s.approvals|
+    ensures var a := s.approvals[i];
+            exists j :: 0 <= j < |s.entries| && s.entries[j].group == a.group && s.entries[j].day <= a.evidence.start
+    ensures s.approvals[i].previous <= |Population(s.entries, s.approvals[i].group)|
+  {
+    GRP06_EveryApprovalHasEvidence(limit, s, q, i);
+    var a := s.approvals[i];
+    var early := Cohort(s.entries, a.group, a.evidence.start);
+    assert early <= Population(s.entries, a.group);
+    SmallerSet(early, Population(s.entries, a.group));
+    var x :| x in early;
+  }
+
+  lemma GRP06_ANewLineGetsTheDayItIsWritten(s: State, q: Request, i: int)
+    requires 0 <= i < |q.pages|
+    requires forall j :: 0 <= j < |s.entries| ==> !SameLine(s.entries[j], Candidates(s, q)[i])
+    ensures Candidates(s, q)[i].day == q.today
+  {
+    NoSuchLine(s.entries, EntryOf(s, q, q.pages[i]).(day := q.today));
+  }
+
+  lemma GRP06_NoLineIsFromTomorrow(limit: int, s: State, q: Request, i: int)
+    requires Acceptable(limit, Present(s), q) && 0 <= i < |s.entries|
+    ensures s.entries[i].day <= q.today
+  {
+    assert Holds(LedgerSound, limit, Present(s), q);
+    assert ItemOk(LedgerSound, limit, Present(s), q, i);
+  }
+
+  lemma NoSuchLine(entries: seq<Entry>, e: Entry)
+    requires forall j :: 0 <= j < |entries| ==> !SameLine(entries[j], e)
+    ensures DayOf(entries, e) == e.day
+  {
+    if |entries| > 0 { NoSuchLine(entries[1..], e); }
   }
 
   lemma GRP07_AnApprovalServesOneGroup(limit: int, g: Group, approvals: seq<Approval>, a: Approval)
@@ -171,7 +209,7 @@ module GroupProperties {
   lemma GRP07_AnApprovalServesTheFoldersItNames(limit: int, s: State, q: Request, i: int)
     requires Acceptable(limit, Present(s), q) && 0 <= i < |q.pages|
     requires LastScopes(GroupAt(s.groups, q.pages[i].url), s.approvals).Some?
-    ensures var e := Candidates(s, q.pages)[i]; var paths := LastScopes(e.group, s.approvals).value;
+    ensures var e := Candidates(s, q)[i]; var paths := LastScopes(e.group, s.approvals).value;
             InFolders(s.groups, e.group, paths, e.url)
             || exists j :: 0 <= j < |s.entries| && s.entries[j].group == e.group && s.entries[j].identity == e.identity && InFolders(s.groups, e.group, paths, s.entries[j].url)
   {
@@ -187,7 +225,7 @@ module GroupProperties {
     ensures !Acceptable(limit, Present(s), q)
   {
     if Acceptable(limit, Present(s), q) {
-      var e := Candidates(s, q.pages)[i];
+      var e := Candidates(s, q)[i];
       GRP07_AnApprovalServesTheFoldersItNames(limit, s, q, i);
       var j :| 0 <= j < |s.entries| && s.entries[j].group == e.group && s.entries[j].identity == e.identity;
       assert Holds(LedgerSound, limit, Present(s), q);
@@ -199,7 +237,7 @@ module GroupProperties {
     requires Acceptable(limit, Present(s), q) && 0 <= g < |s.groups| && 0 <= i < |s.approvals|
     requires s.approvals[i].group == s.groups[g].id
     requires forall j :: i < j < |s.approvals| ==> s.approvals[j].group != s.groups[g].id
-    ensures |Population(After(s, q.pages), s.groups[g].id)| <= s.approvals[i].size
+    ensures |Population(After(s, q), s.groups[g].id)| <= s.approvals[i].size
   {
     Within(limit, s, q, g);
     LastCounts(limit, s.groups[g], s.approvals, i);
@@ -235,11 +273,11 @@ module GroupProperties {
   {
   }
 
-  lemma GRP10_MovingNeverFreesRoom(s: State, pages: seq<Page>, group: string)
-    ensures |Population(s.entries, group)| <= |Population(After(s, pages), group)|
+  lemma GRP10_MovingNeverFreesRoom(s: State, q: Request, group: string)
+    ensures |Population(s.entries, group)| <= |Population(After(s, q), group)|
   {
-    PopulationGrows(s, pages, group);
-    SmallerSet(Population(s.entries, group), Population(After(s, pages), group));
+    PopulationGrows(s, q, group);
+    SmallerSet(Population(s.entries, group), Population(After(s, q), group));
   }
 
   lemma GRP10_OneFolderOneGroup(limit: int, s: State, q: Request, g: int, h: int, a: int, b: int)
@@ -280,6 +318,7 @@ module GroupProperties {
     ensures Acceptable(limit, r, q.(recording := true)) && Holds(Recorded, limit, r, q.(recording := false)) ==> Acceptable(limit, r, q.(recording := false))
   {
     var a, b := q.(recording := false), q.(recording := true);
+    if r.Present? { SameCandidates(r.state, a, b); }
     forall rule: Rule, i: int | rule != Recorded ensures Items(rule, r, a) == Items(rule, r, b) && ItemOk(rule, limit, r, a, i) == ItemOk(rule, limit, r, b, i) {
       match rule
       case StateReadable =>
@@ -309,6 +348,15 @@ module GroupProperties {
     }
   }
 
+  lemma SameCandidates(s: State, a: Request, b: Request)
+    requires a.pages == b.pages && a.today == b.today
+    ensures Candidates(s, a) == Candidates(s, b)
+  {
+    forall i | 0 <= i < |a.pages| ensures Candidates(s, a)[i] == Candidates(s, b)[i] {
+      assert EntryOf(s, a, a.pages[i]) == EntryOf(s, b, b.pages[i]);
+    }
+  }
+
   lemma RecordedEither(limit: int, r: Record, a: Request, b: Request)
     requires Holds(Recorded, limit, r, a) && b == a.(recording := true)
     ensures Holds(Recorded, limit, r, b)
@@ -320,7 +368,7 @@ module GroupProperties {
 
   lemma GRP11_NothingUnrecordedIsReleased(limit: int, s: State, q: Request, i: int)
     requires Acceptable(limit, Present(s), q) && !q.recording && 0 <= i < |q.pages|
-    ensures Candidates(s, q.pages)[i] in s.entries
+    ensures Candidates(s, q)[i] in s.entries
   {
     assert Holds(Recorded, limit, Present(s), q);
     assert ItemOk(Recorded, limit, Present(s), q, i);
@@ -330,24 +378,33 @@ module GroupProperties {
     requires Acceptable(limit, Present(s), q) && 0 <= g < |s.groups|
     requires s.groups[g].frozen >= limit
     requires forall i :: 0 <= i < |s.approvals| ==> s.approvals[i].group != s.groups[g].id
-    ensures Population(After(s, q.pages), s.groups[g].id) == Population(s.entries, s.groups[g].id)
+    ensures Population(After(s, q), s.groups[g].id) == Population(s.entries, s.groups[g].id)
   {
     var id := s.groups[g].id;
     Within(limit, s, q, g);
     Unapproved(limit, s.groups[g], s.approvals);
     assert Holds(FrozenSound, limit, Present(s), q);
     assert ItemOk(FrozenSound, limit, Present(s), q, g);
-    PopulationGrows(s, q.pages, id);
-    var before, after := Population(s.entries, id), Population(After(s, q.pages), id);
+    PopulationGrows(s, q, id);
+    SmallerSet(Cohort(s.entries, id, s.groups[g].day), Population(s.entries, id));
+    var before, after := Population(s.entries, id), Population(After(s, q), id);
     assert after == before + (after - before);
     assert |after - before| == 0;
+  }
+
+  lemma GRP12_PagesRecordedLaterAreNotFrozen(limit: int, s: State, q: Request, g: int)
+    requires Acceptable(limit, Present(s), q) && 0 <= g < |s.groups|
+    ensures s.groups[g].frozen <= |Cohort(s.entries, s.groups[g].id, s.groups[g].day)|
+  {
+    assert Holds(FrozenSound, limit, Present(s), q);
+    assert ItemOk(FrozenSound, limit, Present(s), q, g);
   }
 
   lemma GRP12_ANewGroupHasNoFrozenSize(limit: int, s: State, q: Request, g: int)
     requires limit >= 0 && Acceptable(limit, Present(s), q) && 0 <= g < |s.groups|
     requires q.earlier.Some? && !HasGroup(q.earlier.value, s.groups[g].id)
     requires forall i :: 0 <= i < |s.approvals| ==> s.approvals[i].group != s.groups[g].id
-    ensures s.groups[g].frozen == 0 && |Population(After(s, q.pages), s.groups[g].id)| <= limit
+    ensures s.groups[g].frozen == 0 && |Population(After(s, q), s.groups[g].id)| <= limit
   {
     assert Holds(GroupsOpened, limit, Present(s), q);
     assert ItemOk(GroupsOpened, limit, Present(s), q, g);

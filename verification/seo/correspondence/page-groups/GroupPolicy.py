@@ -6,80 +6,10 @@ import module_ as module_
 import _dafny as _dafny
 import System_ as System_
 import GroupState as GroupState
+import GroupConsent as GroupConsent
 class default__:
     def  __init__(self):
         pass
-    @staticmethod
-    def Authorized(limit, g, approvals):
-        while True:
-            with _dafny.label():
-                if (len(approvals)) == (0):
-                    if ((g).frozen) > (limit):
-                        return (g).frozen
-                    elif True:
-                        return limit
-                elif True:
-                    d_0_last_ = (len(approvals)) - (1)
-                    if (((approvals)[d_0_last_]).group) == ((g).id_):
-                        return ((approvals)[d_0_last_]).size
-                    elif True:
-                        in0_ = limit
-                        in1_ = g
-                        in2_ = _dafny.SeqWithoutIsStrInference((approvals)[:d_0_last_:])
-                        limit = in0_
-                        g = in1_
-                        approvals = in2_
-                        raise _dafny.TailCall()
-                break
-    @staticmethod
-    def LastDay(group, approvals):
-        while True:
-            with _dafny.label():
-                if (len(approvals)) == (0):
-                    return GroupState.Option_None()
-                elif True:
-                    d_0_last_ = (len(approvals)) - (1)
-                    if (((approvals)[d_0_last_]).group) == (group):
-                        return GroupState.Option_Some(((approvals)[d_0_last_]).day)
-                    elif True:
-                        in0_ = group
-                        in1_ = _dafny.SeqWithoutIsStrInference((approvals)[:d_0_last_:])
-                        group = in0_
-                        approvals = in1_
-                        raise _dafny.TailCall()
-                break
-    @staticmethod
-    def LastScopes(group, approvals):
-        while True:
-            with _dafny.label():
-                if (len(approvals)) == (0):
-                    return GroupState.Option_None()
-                elif True:
-                    d_0_last_ = (len(approvals)) - (1)
-                    if (((approvals)[d_0_last_]).group) == (group):
-                        return GroupState.Option_Some(((approvals)[d_0_last_]).scopes)
-                    elif True:
-                        in0_ = group
-                        in1_ = _dafny.SeqWithoutIsStrInference((approvals)[:d_0_last_:])
-                        group = in0_
-                        approvals = in1_
-                        raise _dafny.TailCall()
-                break
-    @staticmethod
-    def InFolders(groups, group, paths, url):
-        def lambda0_(exists_var_0_):
-            def lambda1_(exists_var_1_):
-                d_1_k_: int = exists_var_1_
-                return ((((0) <= (d_1_k_)) and ((d_1_k_) < (len(((groups)[d_0_g_]).scopes)))) and ((((((groups)[d_0_g_]).scopes)[d_1_k_]).path) in (paths))) and (GroupState.default__.Covers((((groups)[d_0_g_]).scopes)[d_1_k_], url))
-            d_0_g_: int = exists_var_0_
-            return ((((0) <= (d_0_g_)) and ((d_0_g_) < (len(groups)))) and ((((groups)[d_0_g_]).id_) == (group))) and (_dafny.quantifier(_dafny.IntegerRange(0, len(((groups)[d_0_g_]).scopes)), False, lambda1_))
-        return _dafny.quantifier(_dafny.IntegerRange(0, len(groups)), False, lambda0_)
-    @staticmethod
-    def CameFrom(s, paths, e):
-        def lambda0_(exists_var_0_):
-            d_0_j_: int = exists_var_0_
-            return (((((0) <= (d_0_j_)) and ((d_0_j_) < (len((s).entries)))) and (((((s).entries)[d_0_j_]).group) == ((e).group))) and (((((s).entries)[d_0_j_]).identity) == ((e).identity))) and (default__.InFolders((s).groups, (e).group, paths, (((s).entries)[d_0_j_]).url))
-        return _dafny.quantifier(_dafny.IntegerRange(0, len((s).entries)), False, lambda0_)
     @staticmethod
     def PathSound(path):
         return (((len(path)) > (0)) and (((path)[0]) == (_dafny.CodePoint('/')))) and (((path)[(len(path)) - (1)]) == (_dafny.CodePoint('/')))
@@ -102,52 +32,14 @@ class default__:
             return not (((0) <= (d_2_j_)) and ((d_2_j_) < (i))) or (_dafny.quantifier(_dafny.IntegerRange(0, len(((groups)[i]).scopes)), True, lambda3_))
         return (((((((0) <= (i)) and ((i) < (len(groups)))) and ((((groups)[i]).id_) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))) and ((len(((groups)[i]).scopes)) > (0))) and (_dafny.quantifier(_dafny.IntegerRange(0, len(((groups)[i]).scopes)), True, lambda0_))) and (_dafny.quantifier(_dafny.IntegerRange(0, i), True, lambda1_))) and (_dafny.quantifier(_dafny.IntegerRange(0, i), True, lambda2_))
     @staticmethod
-    def Kept(g, earlier):
-        def lambda0_(forall_var_0_):
-            d_0_k_: int = forall_var_0_
-            return not ((((0) <= (d_0_k_)) and ((d_0_k_) < (len(earlier)))) and ((((earlier)[d_0_k_]).id_) == ((g).id_))) or ((((((earlier)[d_0_k_]).opener) == ((g).opener)) and ((((earlier)[d_0_k_]).day) == ((g).day))) and ((((earlier)[d_0_k_]).frozen) == ((g).frozen)))
-        return (not (((g).opener) == (GroupState.default__.Migration)) or (default__.HasGroup(earlier, (g).id_))) and (_dafny.quantifier(_dafny.IntegerRange(0, len(earlier)), True, lambda0_))
-    @staticmethod
-    def OpenedOk(groups, today, earlier, i):
-        return ((((((0) <= (i)) and ((i) < (len(groups)))) and ((((groups)[i]).opener) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))) and ((((groups)[i]).day) <= (today))) and (not ((((groups)[i]).frozen) != (0)) or ((((groups)[i]).opener) == (GroupState.default__.Migration)))) and (not ((earlier).is_Some) or (default__.Kept((groups)[i], (earlier).value)))
-    @staticmethod
-    def HasPath(scopes, path):
-        def lambda0_(exists_var_0_):
-            d_0_j_: int = exists_var_0_
-            return (((0) <= (d_0_j_)) and ((d_0_j_) < (len(scopes)))) and ((((scopes)[d_0_j_]).path) == (path))
-        return _dafny.quantifier(_dafny.IntegerRange(0, len(scopes)), False, lambda0_)
-    @staticmethod
-    def HasGroup(groups, id_):
-        def lambda0_(exists_var_0_):
-            d_0_g_: int = exists_var_0_
-            return (((0) <= (d_0_g_)) and ((d_0_g_) < (len(groups)))) and ((((groups)[d_0_g_]).id_) == (id_))
-        return _dafny.quantifier(_dafny.IntegerRange(0, len(groups)), False, lambda0_)
-    @staticmethod
     def EntryOk(s, i):
-        return (((((0) <= (i)) and ((i) < (len((s).entries)))) and (default__.HasGroup((s).groups, (((s).entries)[i]).group))) and ((GroupState.default__.Known((s).entries, (((s).entries)[i]).url)) == (GroupState.Option_Some((((s).entries)[i]).identity)))) and ((GroupState.default__.Known((s).entries, (((s).entries)[i]).identity)) == (GroupState.Option_Some((((s).entries)[i]).identity)))
+        return (((((0) <= (i)) and ((i) < (len((s).entries)))) and (GroupConsent.default__.HasGroup((s).groups, (((s).entries)[i]).group))) and ((GroupState.default__.Known((s).entries, (((s).entries)[i]).url)) == (GroupState.Option_Some((((s).entries)[i]).identity)))) and ((GroupState.default__.Known((s).entries, (((s).entries)[i]).identity)) == (GroupState.Option_Some((((s).entries)[i]).identity)))
     @staticmethod
     def PublishedOk(s, url):
         return ((url) in ((s).articles)) or ((GroupState.default__.Known((s).entries, url)).is_Some)
     @staticmethod
     def FrozenOk(s, i):
-        return (((0) <= (i)) and ((i) < (len((s).groups)))) and (((0) <= ((((s).groups)[i]).frozen)) and (((((s).groups)[i]).frozen) <= (len(GroupState.default__.Population((s).entries, (((s).groups)[i]).id_)))))
-    @staticmethod
-    def EvidenceOk(a, before):
-        return ((((((a).evidence).captured) and (((0) <= (((a).evidence).indexed)) and ((((a).evidence).indexed) <= ((a).previous)))) and (((1) <= (((a).evidence).seen)) and ((((a).evidence).seen) <= ((a).previous)))) and (((((a).evidence).start) <= (((a).evidence).end)) and ((((a).evidence).end) <= ((a).day)))) and (not ((before).is_Some) or ((((a).evidence).end) > ((before).value)))
-    @staticmethod
-    def ApprovalFor(limit, s, g, a, earlier):
-        d_0_allowed_ = default__.Authorized(limit, g, earlier)
-        d_1_before_ = default__.LastDay((g).id_, earlier)
-        def lambda0_(forall_var_0_):
-            d_2_k_: int = forall_var_0_
-            return not (((0) <= (d_2_k_)) and ((d_2_k_) < (len((a).scopes)))) or (default__.HasPath((g).scopes, ((a).scopes)[d_2_k_]))
-        return ((((((((((g).id_) == ((a).group)) and (((a).version) == (default__.PolicyVersion))) and ((a).named)) and (((a).size) > (d_0_allowed_))) and (((a).previous) <= (d_0_allowed_))) and (((a).previous) <= (len(GroupState.default__.Population((s).entries, (g).id_))))) and (default__.EvidenceOk(a, d_1_before_))) and ((len((a).scopes)) > (0))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((a).scopes)), True, lambda0_))
-    @staticmethod
-    def ApprovalOk(limit, s, i):
-        def lambda0_(exists_var_0_):
-            d_0_g_: int = exists_var_0_
-            return (((0) <= (d_0_g_)) and ((d_0_g_) < (len((s).groups)))) and (default__.ApprovalFor(limit, s, ((s).groups)[d_0_g_], ((s).approvals)[i], _dafny.SeqWithoutIsStrInference(((s).approvals)[:i:])))
-        return (((0) <= (i)) and ((i) < (len((s).approvals)))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((s).groups)), False, lambda0_))
+        return (((0) <= (i)) and ((i) < (len((s).groups)))) and (((0) <= ((((s).groups)[i]).frozen)) and (((((s).groups)[i]).frozen) <= (len(GroupState.default__.Cohort((s).entries, (((s).groups)[i]).id_, (((s).groups)[i]).day)))))
     @staticmethod
     def PageOk(s, q, i):
         return (((0) <= (i)) and ((i) < (len((q).pages)))) and ((GroupState.default__.Pick((s).groups, (((q).pages)[i]).url)) != (-1))
@@ -155,35 +47,17 @@ class default__:
     def AloneOk(s, q, i):
         def lambda0_(forall_var_0_):
             d_0_j_: int = forall_var_0_
-            return not (((0) <= (d_0_j_)) and ((d_0_j_) < (i))) or ((((((q).pages)[d_0_j_]).url) != ((((q).pages)[i]).url)) and ((((GroupState.default__.Candidates(s, (q).pages))[d_0_j_]).identity) != (((GroupState.default__.Candidates(s, (q).pages))[i]).identity)))
+            return not (((0) <= (d_0_j_)) and ((d_0_j_) < (i))) or ((((((q).pages)[d_0_j_]).url) != ((((q).pages)[i]).url)) and ((((GroupState.default__.Candidates(s, q))[d_0_j_]).identity) != (((GroupState.default__.Candidates(s, q))[i]).identity)))
         return (((0) <= (i)) and ((i) < (len((q).pages)))) and (_dafny.quantifier(_dafny.IntegerRange(0, i), True, lambda0_))
     @staticmethod
     def TwinOk(s, q, i):
         return (((0) <= (i)) and ((i) < (len((q).twins)))) and (not ((((((q).twins)[i]).one) in (GroupState.default__.Live((q).pages))) and (((((q).twins)[i]).other) in (GroupState.default__.Live((q).pages)))) or ((GroupState.default__.GroupAt((s).groups, (((q).twins)[i]).one)) == (GroupState.default__.GroupAt((s).groups, (((q).twins)[i]).other))))
     @staticmethod
-    def FolderOk(s, q, i):
-        pat_let_tv0_ = s
-        pat_let_tv1_ = s
-        pat_let_tv2_ = s
-        def iife0_(_pat_let0_0):
-            def iife1_(d_0_e_):
-                def lambda0_():
-                    source0_ = default__.LastScopes((d_0_e_).group, (pat_let_tv0_).approvals)
-                    if True:
-                        if source0_.is_None:
-                            return True
-                    if True:
-                        d_1_paths_ = source0_.value
-                        return (default__.InFolders((pat_let_tv1_).groups, (d_0_e_).group, d_1_paths_, (d_0_e_).url)) or (default__.CameFrom(pat_let_tv2_, d_1_paths_, d_0_e_))
-                return lambda0_()
-            return iife1_(_pat_let0_0)
-        return (((0) <= (i)) and ((i) < (len((q).pages)))) and (iife0_((GroupState.default__.Candidates(s, (q).pages))[i]))
-    @staticmethod
     def SizeOk(limit, s, q, i):
-        return (((0) <= (i)) and ((i) < (len((s).groups)))) and ((len(GroupState.default__.Population(GroupState.default__.After(s, (q).pages), (((s).groups)[i]).id_))) <= (default__.Authorized(limit, ((s).groups)[i], (s).approvals)))
+        return (((0) <= (i)) and ((i) < (len((s).groups)))) and ((len(GroupState.default__.Population(GroupState.default__.After(s, q), (((s).groups)[i]).id_))) <= (GroupConsent.default__.Authorized(limit, ((s).groups)[i], (s).approvals)))
     @staticmethod
     def RecordedOk(s, q, i):
-        return (((0) <= (i)) and ((i) < (len((q).pages)))) and (((q).recording) or (((GroupState.default__.Candidates(s, (q).pages))[i]) in ((s).entries)))
+        return (((0) <= (i)) and ((i) < (len((q).pages)))) and (((q).recording) or (((GroupState.default__.Candidates(s, q))[i]) in ((s).entries)))
     @staticmethod
     def Items(rule, r, q):
         if not((r).is_Present):
@@ -240,10 +114,10 @@ class default__:
                     return default__.GroupOk(((r).state).groups, i)
             if True:
                 if source0_.is_GroupsOpened:
-                    return default__.OpenedOk(((r).state).groups, (q).today, (q).earlier, i)
+                    return GroupConsent.default__.OpenedOk(((r).state).groups, (q).today, (q).earlier, i)
             if True:
                 if source0_.is_LedgerSound:
-                    return default__.EntryOk((r).state, i)
+                    return (default__.EntryOk((r).state, i)) and ((((((r).state).entries)[i]).day) <= ((q).today))
             if True:
                 if source0_.is_InventoryKept:
                     return default__.PublishedOk((r).state, ((q).published)[i])
@@ -252,7 +126,7 @@ class default__:
                     return default__.FrozenOk((r).state, i)
             if True:
                 if source0_.is_ApprovalsSound:
-                    return (default__.ApprovalOk(limit, (r).state, i)) and ((((((r).state).approvals)[i]).day) <= ((q).today))
+                    return (GroupConsent.default__.ApprovalOk(limit, (r).state, i)) and ((((((r).state).approvals)[i]).day) <= ((q).today))
             if True:
                 if source0_.is_PagesGrouped:
                     return default__.PageOk((r).state, q, i)
@@ -264,16 +138,13 @@ class default__:
                     return default__.TwinOk((r).state, q, i)
             if True:
                 if source0_.is_FoldersApproved:
-                    return default__.FolderOk((r).state, q, i)
+                    return GroupConsent.default__.FolderOk((r).state, q, i)
             if True:
                 if source0_.is_WithinAuthorized:
                     return default__.SizeOk(limit, (r).state, q, i)
             if True:
                 return default__.RecordedOk((r).state, q, i)
         return (((r).is_Present) and (((0) <= (i)) and ((i) < (default__.Items(rule, r, q))))) and (lambda0_())
-    @_dafny.classproperty
-    def PolicyVersion(instance):
-        return 1
 class Rule:
     @_dafny.classproperty
     def AllSingletonConstructors(cls):

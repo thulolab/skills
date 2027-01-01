@@ -35,10 +35,12 @@ export function started(folder = "/guides/") {
   ok(groups(made, "migrate"), /wrote seo\/page-groups\.json/);
   return made;
 }
-export function full(folder = "/guides/") {
+export const backdate = (site, day) => put(site, "seo/released-pages.txt", read(site, "seo/released-pages.txt").replace(/\t\d{4}-\d{2}-\d{2}(?=\t|$)/gm, "\t" + day));
+export function full(folder = "/guides/", recorded = "2026-10-01") {
   const made = started(folder);
   add(made, urls(folder, 0, 10));
   ok(write(made), /wrote seo\/published-urls\.txt/);
+  if (recorded) backdate(made, recorded);
   return made;
 }
 export const everywhere = (made, pattern) => {

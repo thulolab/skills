@@ -94,14 +94,35 @@ class default__:
         elif True:
             return (page).url
     @staticmethod
-    def EntryOf(s, pages, page):
-        return Entry_Entry(default__.GroupAt((s).groups, (page).url), default__.Identify((s).entries, default__.Live(pages), page), (page).url)
+    def SameLine(a, b):
+        return ((((a).group) == ((b).group)) and (((a).identity) == ((b).identity))) and (((a).url) == ((b).url))
     @staticmethod
-    def Candidates(s, pages):
-        return _dafny.SeqWithoutIsStrInference([default__.EntryOf(s, pages, (pages)[d_0_i_]) for d_0_i_ in range(len(pages))])
+    def DayOf(entries, e):
+        while True:
+            with _dafny.label():
+                if (len(entries)) == (0):
+                    return (e).day
+                elif default__.SameLine((entries)[0], e):
+                    return ((entries)[0]).day
+                elif True:
+                    in0_ = _dafny.SeqWithoutIsStrInference((entries)[1::])
+                    in1_ = e
+                    entries = in0_
+                    e = in1_
+                    raise _dafny.TailCall()
+                break
     @staticmethod
-    def After(s, pages):
-        return ((s).entries) + (default__.Candidates(s, pages))
+    def EntryOf(s, q, page):
+        d_0_e_ = Entry_Entry(default__.GroupAt((s).groups, (page).url), default__.Identify((s).entries, default__.Live((q).pages), page), (page).url, (q).today)
+        d_1_dt__update__tmp_h0_ = d_0_e_
+        d_2_dt__update_hday_h0_ = default__.DayOf((s).entries, d_0_e_)
+        return Entry_Entry((d_1_dt__update__tmp_h0_).group, (d_1_dt__update__tmp_h0_).identity, (d_1_dt__update__tmp_h0_).url, d_2_dt__update_hday_h0_)
+    @staticmethod
+    def Candidates(s, q):
+        return _dafny.SeqWithoutIsStrInference([default__.EntryOf(s, q, ((q).pages)[d_0_i_]) for d_0_i_ in range(len((q).pages))])
+    @staticmethod
+    def After(s, q):
+        return ((s).entries) + (default__.Candidates(s, q))
     @staticmethod
     def Population(entries, group):
         def iife0_():
@@ -110,6 +131,17 @@ class default__:
             for compr_0_ in _dafny.IntegerRange(0, len(entries)):
                 d_0_i_: int = compr_0_
                 if (((0) <= (d_0_i_)) and ((d_0_i_) < (len(entries)))) and ((((entries)[d_0_i_]).group) == (group)):
+                    coll0_ = coll0_.union(_dafny.Set([((entries)[d_0_i_]).identity]))
+            return _dafny.Set(coll0_)
+        return iife0_()
+    @staticmethod
+    def Cohort(entries, group, day):
+        def iife0_():
+            coll0_ = _dafny.Set()
+            compr_0_: int
+            for compr_0_ in _dafny.IntegerRange(0, len(entries)):
+                d_0_i_: int = compr_0_
+                if ((((0) <= (d_0_i_)) and ((d_0_i_) < (len(entries)))) and ((((entries)[d_0_i_]).group) == (group))) and ((((entries)[d_0_i_]).day) <= (day)):
                     coll0_ = coll0_.union(_dafny.Set([((entries)[d_0_i_]).identity]))
             return _dafny.Set(coll0_)
         return iife0_()
@@ -177,17 +209,17 @@ class Group_Group(Group, NamedTuple('Group', [('id_', Any), ('scopes', Any), ('f
 class Entry:
     @classmethod
     def default(cls, ):
-        return lambda: Entry_Entry(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")))
+        return lambda: Entry_Entry(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), int(0))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Entry(self) -> bool:
         return isinstance(self, Entry_Entry)
-class Entry_Entry(Entry, NamedTuple('Entry', [('group', Any), ('identity', Any), ('url', Any)])):
+class Entry_Entry(Entry, NamedTuple('Entry', [('group', Any), ('identity', Any), ('url', Any), ('day', Any)])):
     def __dafnystr__(self) -> str:
-        return f'GroupState.Entry.Entry({self.group.VerbatimString(True)}, {self.identity.VerbatimString(True)}, {self.url.VerbatimString(True)})'
+        return f'GroupState.Entry.Entry({self.group.VerbatimString(True)}, {self.identity.VerbatimString(True)}, {self.url.VerbatimString(True)}, {_dafny.string_of(self.day)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Entry_Entry) and self.group == __o.group and self.identity == __o.identity and self.url == __o.url
+        return isinstance(__o, Entry_Entry) and self.group == __o.group and self.identity == __o.identity and self.url == __o.url and self.day == __o.day
     def __hash__(self) -> int:
         return super().__hash__()
 class Evidence:

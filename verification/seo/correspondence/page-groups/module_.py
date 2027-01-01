@@ -6,5 +6,6 @@ import module_ as module_
 import _dafny as _dafny
 import System_ as System_
 import GroupState as GroupState
+import GroupConsent as GroupConsent
 import GroupPolicy as GroupPolicy
 import GroupChecker as GroupChecker

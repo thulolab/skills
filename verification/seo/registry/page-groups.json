@@ -2,11 +2,12 @@
   "owner": "website",
   "specification": {
     "id": "GRP",
-    "version": 4
+    "version": 5
   },
   "policy": "specifications/page-groups/Policy.dfy",
   "support": [
     "specifications/page-groups/State.dfy",
+    "specifications/page-groups/Consent.dfy",
     "specifications/page-groups/Journey.dfy"
   ],
   "checker": "specifications/page-groups/Checker.dfy",
@@ -17,6 +18,7 @@
   "kernel": {
     "modules": [
       "GroupState.py",
+      "GroupConsent.py",
       "GroupPolicy.py",
       "GroupChecker.py"
     ],
@@ -32,7 +34,8 @@
         "authorized",
         "approvalFaults",
         "openingFault",
-        "outsideApproval"
+        "outsideApproval",
+        "cohort"
       ],
       "confirmed": "64815d5400770e33e4d9dfd7d3f16a6414e25959d05eec6a4a14502fe24a3686"
     },
@@ -101,7 +104,8 @@
     "state-adapter",
     "owner-approval",
     "git-history",
-    "live-list"
+    "live-list",
+    "recorded-days"
   ],
   "properties": [
     {
@@ -148,9 +152,12 @@
     },
     {
       "id": "GRP-06",
-      "promise": "Every approval holds evidence about pages that were already released",
+      "promise": "Every approval holds evidence from a period that starts after the pages it speaks for were recorded, and each page keeps the day it was first recorded",
       "lemmas": [
-        "GRP06_EveryApprovalHasEvidence"
+        "GRP06_EveryApprovalHasEvidence",
+        "GRP06_EvidenceIsAboutTheEarlierPages",
+        "GRP06_ANewLineGetsTheDayItIsWritten",
+        "GRP06_NoLineIsFromTomorrow"
       ],
       "mutation": "approval-without-evidence"
     },
@@ -206,7 +213,8 @@
       "promise": "A frozen size comes only from the adoption, a group opened later has none, and a frozen group gains no page without an approval",
       "lemmas": [
         "GRP12_FrozenGroupsStayFrozen",
-        "GRP12_ANewGroupHasNoFrozenSize"
+        "GRP12_ANewGroupHasNoFrozenSize",
+        "GRP12_PagesRecordedLaterAreNotFrozen"
       ],
       "mutation": "frozen-size-typed-by-hand"
     },

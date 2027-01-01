@@ -4,7 +4,7 @@ export const MIGRATION = "migrate";
 
 export type Scope = { path: string; key: string; deep: boolean };
 export type Group = { id: string; scopes: Scope[]; frozen: number; opener: string; day: number };
-export type Entry = { group: string; identity: string; url: string };
+export type Entry = { group: string; identity: string; url: string; day: number };
 export type Evidence = { indexed: number; seen: number; start: number; end: number; captured: boolean };
 export type Approval = { group: string; scopes: string[]; size: number; previous: number; day: number; named: boolean; evidence: Evidence; version: number };
 export type State = { groups: Group[]; entries: Entry[]; articles: string[]; approvals: Approval[] };
@@ -14,7 +14,7 @@ export type Request = { today: number; published: string[]; pages: Page[]; twins
 export type Rule = "StateReadable" | "GroupsSound" | "GroupsOpened" | "LedgerSound" | "InventoryKept" | "FrozenSound" | "ApprovalsSound" | "PagesGrouped" | "OneLivePage" | "TwinsTogether" | "FoldersApproved" | "WithinAuthorized" | "Recorded";
 export type Refusal = { rule: Rule; at: number };
 export type OpeningFault = "unnamed" | "future" | "sized" | "claimed" | "changed" | "frozen";
-export type ApprovalFault = "group" | "version" | "owner" | "size" | "previous" | "released" | "future" | "source" | "indexed" | "seen" | "period" | "stale" | "scope";
+export type ApprovalFault = "group" | "version" | "owner" | "size" | "previous" | "early" | "future" | "source" | "indexed" | "seen" | "period" | "stale" | "scope";
 
 const covers = (scope: Scope, url: string): boolean => url.startsWith(scope.path) && (scope.deep || !url.slice(scope.path.length, url.length - 1).includes("/"));
 const reach = (scopes: Scope[], url: string): number => Math.max(-1, ...scopes.filter((s) => covers(s, url)).map((s) => s.path.length));
@@ -34,11 +34,15 @@ const knownIn = (entries: Entry[]): Map<string, string> => {
   return known;
 };
 
-export function candidates(state: State, pages: Page[]): Entry[] {
+export const lineOf = (e: Entry): string => JSON.stringify([e.group, e.identity, e.url]);
+
+export function candidates(state: State, { pages, today }: Pick<Request, "pages" | "today">): Entry[] {
+  const days = new Map(state.entries.toReversed().map((e) => [lineOf(e), e.day]));
   const known = knownIn(state.entries), live = new Set(pages.map((p) => p.url));
   return pages.map(({ url, sources }) => {
     const from = sources.find((s) => !live.has(s) && known.has(s));
-    return { group: groupAt(state.groups, url), identity: known.get(url) ?? (from === undefined ? url : known.get(from)!), url };
+    const made = { group: groupAt(state.groups, url), identity: known.get(url) ?? (from === undefined ? url : known.get(from)!), url, day: today };
+    return { ...made, day: days.get(lineOf(made)) ?? today };
   });
 }
 
@@ -50,6 +54,8 @@ export function populations(entries: Entry[]): Map<string, Set<string>> {
   }
   return out;
 }
+
+export const cohort = (entries: Entry[], group: string, day: number): number => new Set(entries.filter((e) => e.group === group && e.day <= day).map((e) => e.identity)).size;
 
 export function authorized(group: Group, approvals: Approval[], limit = HOUSE_LIMIT): number {
   return approvals.findLast((a) => a.group === group.id)?.size ?? Math.max(group.frozen, limit);
@@ -63,7 +69,7 @@ export function outsideApproval(state: State, next: Entry[]): number[] {
   return next.flatMap((e, i) => (named.has(e.group) && !inside(e.group, e.url) && !from.has(place(e)) ? [i] : []));
 }
 
-export function approvalFaults(state: State, at: number, today: number, limit = HOUSE_LIMIT, released = populations(state.entries)): ApprovalFault[] {
+export function approvalFaults(state: State, at: number, today: number, limit = HOUSE_LIMIT): ApprovalFault[] {
   const a = state.approvals[at], earlier = state.approvals.slice(0, at);
   const group = state.groups.find((g) => g.id === a.group);
   if (!group) return ["group"];
@@ -75,7 +81,7 @@ export function approvalFaults(state: State, at: number, today: number, limit = 
     ["owner", !a.named],
     ["size", a.size <= allowed],
     ["previous", a.previous > allowed],
-    ["released", a.previous > (released.get(a.group)?.size ?? 0)],
+    ["early", a.previous > cohort(state.entries, a.group, start)],
     ["future", a.day > today],
     ["source", !captured],
     ["indexed", indexed < 0 || indexed > a.previous],
@@ -103,8 +109,8 @@ const pathSound = (path: string): boolean => path.startsWith("/") && path.endsWi
 export function decide(record: PageRecord, request: Request, limit = HOUSE_LIMIT): Refusal | null {
   if (record.kind !== "present") return { rule: "StateReadable", at: 0 };
   const { state } = record;
-  const known = knownIn(state.entries), released = populations(state.entries);
-  const next = candidates(state, request.pages), after = populations([...state.entries, ...next]);
+  const known = knownIn(state.entries);
+  const next = candidates(state, request), after = populations([...state.entries, ...next]);
   const ids = new Set(state.groups.map((g) => g.id)), articles = new Set(state.articles);
   const live = new Set(request.pages.map((p) => p.url));
   const firstUrl = new Map<string, number>(), firstIdentity = new Map<string, number>();
@@ -112,21 +118,21 @@ export function decide(record: PageRecord, request: Request, limit = HOUSE_LIMIT
     if (!firstUrl.has(e.url)) firstUrl.set(e.url, i);
     if (!firstIdentity.has(e.identity)) firstIdentity.set(e.identity, i);
   });
-  const recorded = new Set(state.entries.map((e) => JSON.stringify([e.group, e.identity, e.url])));
+  const recorded = new Set(state.entries.map(lineOf));
   const apart = (a: Group, b: Group) => a.id !== b.id && a.scopes.every((s) => b.scopes.every((t) => s.path !== t.path && s.key !== t.key));
   const rules: [Rule, number][] = [
     ["GroupsSound", state.groups.findIndex((g, i) => !g.id || !g.scopes.length || !g.scopes.every((s) => pathSound(s.path)) || !state.groups.slice(0, i).every((other) => apart(g, other)))],
     ["GroupsOpened", state.groups.findIndex((g) => openingFault(g, request.today, request.earlier) !== null)],
-    ["LedgerSound", state.entries.findIndex((e) => !ids.has(e.group) || known.get(e.url) !== e.identity || known.get(e.identity) !== e.identity)],
+    ["LedgerSound", state.entries.findIndex((e) => !ids.has(e.group) || known.get(e.url) !== e.identity || known.get(e.identity) !== e.identity || e.day > request.today)],
     ["InventoryKept", request.published.findIndex((url) => !articles.has(url) && !known.has(url))],
-    ["FrozenSound", state.groups.findIndex((g) => g.frozen < 0 || g.frozen > (released.get(g.id)?.size ?? 0))],
-    ["ApprovalsSound", state.approvals.findIndex((_, i) => approvalFaults(state, i, request.today, limit, released).length > 0)],
+    ["FrozenSound", state.groups.findIndex((g) => g.frozen < 0 || g.frozen > cohort(state.entries, g.id, g.day))],
+    ["ApprovalsSound", state.approvals.findIndex((_, i) => approvalFaults(state, i, request.today, limit).length > 0)],
     ["PagesGrouped", request.pages.findIndex((p) => !state.groups.some((g) => reach(g.scopes, p.url) >= 0))],
     ["OneLivePage", next.findIndex((e, i) => firstUrl.get(e.url) !== i || firstIdentity.get(e.identity) !== i)],
     ["TwinsTogether", request.twins.findIndex(([one, other]) => live.has(one) && live.has(other) && groupAt(state.groups, one) !== groupAt(state.groups, other))],
     ["FoldersApproved", outsideApproval(state, next)[0] ?? -1],
     ["WithinAuthorized", state.groups.findIndex((g) => (after.get(g.id)?.size ?? 0) > authorized(g, state.approvals, limit))],
-    ["Recorded", request.recording ? -1 : next.findIndex((e) => !recorded.has(JSON.stringify([e.group, e.identity, e.url])))],
+    ["Recorded", request.recording ? -1 : next.findIndex((e) => !recorded.has(lineOf(e)))],
   ];
   const broken = rules.find(([, at]) => at !== -1);
   return broken ? { rule: broken[0], at: broken[1] } : null;

@@ -2,6 +2,7 @@ from datetime import date, timedelta
 from pathlib import Path
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -85,6 +86,8 @@ def build_master(b):
     b.run("node", "scripts/build.mjs", cwd=site, env=last)
     b.run("node", "scripts/page-groups.ts", "migrate", cwd=site, says="wrote seo/page-groups.json")
     b.run("node", "scripts/check-seo.ts", "--write-urls", cwd=site, env=last)
+    released = site / "seo/released-pages.txt"
+    released.write_text(re.sub(r"\t\d{4}-\d\d-\d\d(?=\t|$)", "\t" + day(-60), released.read_text(), flags=re.M))
     b.run("node", "scripts/check-seo.ts", "--write-baseline", "--by", OWNER, cwd=site, env=last)
     b.run("node", "scripts/check-content.ts", "--write-baseline", "--by", OWNER, cwd=site, env=last)
     b.good("the site builds with the packages of this machine", "node", "scripts/build.mjs", cwd=site, env=quick)

@@ -117,8 +117,9 @@ def groups(b, site):
     with b.planted(site / "seo/page-groups.json", edit=lambda one: one["groups"].update(quiet={"scope": ["/quiet/"], "frozen": 0})):
         b.refused("a group nobody asked for", *check, cwd=site, says="nobody is named for it")
     evidence = b.write(site / "seo/evidence/site.csv", "Page,Impressions\n/calm/,12\n/about/,4\n")
-    approve = lambda shown, by=OWNER: ("node", "scripts/page-groups.ts", "approve", "--group", "site", "--size", 20, "--by", by, "--indexed", 3, "--with-impressions", shown, "--from", day(-30), "--to", day(-3), "--source", evidence.relative_to(site))
+    approve = lambda shown, since=-30, by=OWNER: ("node", "scripts/page-groups.ts", "approve", "--group", "site", "--size", 20, "--by", by, "--indexed", 3, "--with-impressions", shown, "--from", day(since), "--to", day(-3), "--source", evidence.relative_to(site))
     b.refused("more pages while nobody sees the first ones", *approve(0), cwd=site, says="this approval")
+    b.refused("numbers from before the pages were there", *approve(2, since=-90), cwd=site, says="before the pages it speaks for were recorded")
     b.good("more pages on evidence and a name", *approve(2), cwd=site, says="now 20")
     commit(b, site, "more pages")
     with b.planted(site / "seo/page-groups.json", edit=lambda one: one["approvals"][0].update(approvedSize=200)):

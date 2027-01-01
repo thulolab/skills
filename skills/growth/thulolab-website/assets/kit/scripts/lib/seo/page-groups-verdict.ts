@@ -12,9 +12,9 @@ export const FAULTS: Record<ApprovalFault, string> = {
   owner: "has nobody in approvedBy",
   size: "does not raise the size the group already had",
   previous: "has a previousSize above what the group was allowed then",
-  released: "has a previousSize above the pages ever released",
+  early: "starts its evidence before the pages it speaks for were recorded",
   future: "has a date that has not come",
-  source: "names no evidence file that exists in this site",
+  source: "names no evidence file that is in this site as it was on the day of the yes",
   indexed: "has an indexed count that does not fit previousSize",
   seen: "needs withImpressions between 1 and previousSize: people have to see the earlier pages first",
   period: "has a period that is the wrong way round or ends after the approval",
@@ -56,11 +56,11 @@ function explain({ rule, at }: Refusal, { record, problem }: Loaded, request: Re
     return [[GROUPS_FILE, "cannot be used: " + problem + "." + RESTORE]];
   }
   const { state } = record, { pages } = request;
-  const next = candidates(state, pages);
+  const next = candidates(state, request);
   switch (rule) {
     case "GroupsSound": return [[GROUPS_FILE, "the group " + state.groups[at].id + " has a folder that another group already has, perhaps in another language. Each folder and its translations belong to one group."]];
     case "GroupsOpened": return openingHits(state.groups, request.today, request.earlier);
-    case "LedgerSound": return [[LEDGER_FILE, "the line for " + state.entries[at].url + " does not fit the rest." + RESTORE]];
+    case "LedgerSound": return [[LEDGER_FILE, "the line for " + state.entries[at].url + (state.entries[at].day > request.today ? " was recorded on a day that has not come." : " does not fit the rest.") + RESTORE]];
     case "InventoryKept": return [[LEDGER_FILE, "has no line for " + request.published[at] + ", which seo/published-urls.txt lists, so the count is too low." + RESTORE]];
     case "FrozenSound": return [[GROUPS_FILE, "the group " + state.groups[at].id + " has a frozen size above the pages ever released. Only " + MIGRATE + " sets it." + RESTORE]];
     case "ApprovalsSound": return [[GROUPS_FILE, "approval " + (at + 1) + " for " + state.approvals[at].group + " " + approvalFaults(state, at, request.today).map((f) => FAULTS[f]).join("; it ") + "."]];

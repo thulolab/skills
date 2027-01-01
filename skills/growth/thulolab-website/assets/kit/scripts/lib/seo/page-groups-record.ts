@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { OTHER_LANGS } from "../../../site/lib/site-config.ts";
@@ -5,7 +6,7 @@ import { listArticles } from "../../../site/lib/release.ts";
 import { filesAt, Refusal } from "../baseline-files.ts";
 import { sitePath, type SiteCtx } from "./context.ts";
 import { follow, retiredTargets } from "./link-graph.ts";
-import { candidates, MIGRATION, type Approval, type Entry, type Group, type Page, type PageRecord, type Request, type Scope, type State } from "./page-groups.ts";
+import { candidates, lineOf, MIGRATION, type Approval, type Entry, type Group, type Page, type PageRecord, type Request, type Scope, type State } from "./page-groups.ts";
 
 export const GROUPS_FILE = "seo/page-groups.json";
 export const LEDGER_FILE = "seo/released-pages.txt";
@@ -13,7 +14,7 @@ export const PUBLISHED_FILE = "seo/published-urls.txt";
 export const ARTICLES = "articles";
 export const MIGRATE = "node scripts/page-groups.ts migrate";
 
-export type ApprovalRecord = { group: string; scope: string[]; approvedSize: number; previousSize: number; approvedAt: string; approvedBy: string; evidence: { indexed: number; withImpressions: number; from: string; to: string; source: string }; policyVersion: number };
+export type ApprovalRecord = { group: string; scope: string[]; approvedSize: number; previousSize: number; approvedAt: string; approvedBy: string; evidence: { indexed: number; withImpressions: number; from: string; to: string; source: string; sha256: string }; policyVersion: number };
 export type GroupsFile = { policyVersion: number; started: { date: string; from: string[]; earlier?: unknown }; groups: Record<string, { scope: string[]; frozen: number; openedBy?: string; openedAt?: string }>; approvals: ApprovalRecord[] };
 export type Loaded = { record: PageRecord; problem: string; file: GroupsFile | null };
 
@@ -57,15 +58,18 @@ export const isSource = (web: string, source: string): boolean => {
   return source !== "" && path.startsWith(resolve(web) + sep) && existsSync(path) && statSync(path).isFile() && statSync(path).size > 0;
 };
 
+export const digestOf = (web: string, source: string): string => createHash("sha256").update(readFileSync(resolve(web, source))).digest("hex");
+
 export function approvalOf(a: ApprovalRecord, at: number, web: string): Approval {
   const name = "approval " + (at + 1);
   need(a && typeof a === "object" && a.evidence && typeof a.evidence === "object", name + " needs its evidence");
+  const source = words(a.evidence.source, name + " source"), digest = words(a.evidence.sha256, name + " sha256");
   return {
     group: words(a.group, name + " group"), scopes: folders(a.scope, name + " scope").map(pageKey), size: whole(a.approvedSize, name + " approvedSize"), previous: whole(a.previousSize, name + " previousSize"),
     day: dayNumber(a.approvedAt, name + " approvedAt"), named: words(a.approvedBy, name + " approvedBy") !== "", version: whole(a.policyVersion, name + " policyVersion"),
     evidence: {
       indexed: whole(a.evidence.indexed, name + " indexed"), seen: whole(a.evidence.withImpressions, name + " withImpressions"),
-      start: dayNumber(a.evidence.from, name + " from"), end: dayNumber(a.evidence.to, name + " to"), captured: isSource(web, words(a.evidence.source, name + " source")),
+      start: dayNumber(a.evidence.from, name + " from"), end: dayNumber(a.evidence.to, name + " to"), captured: isSource(web, source) && digestOf(web, source) === digest,
     },
   };
 }
@@ -74,16 +78,17 @@ export function parseLedger(text: string): { entries: Entry[]; articles: string[
   const entries: Entry[] = [], articles: string[] = [];
   text.split("\n").forEach((line, i) => {
     if (!line) return;
-    const [group, url, identity = url, ...rest] = line.split("\t");
-    need(group && url && !rest.length && [url, identity].every((u) => pageKey(u) === u), LEDGER_FILE + " line " + (i + 1) + " is not a group and an address");
+    const [group, url, on, identity = url, ...rest] = line.split("\t"), name = LEDGER_FILE + " line " + (i + 1);
+    need(group && url && DAY.test(on ?? "") && !rest.length && [url, identity].every((u) => pageKey(u) === u), name + " is not a group, an address and the day it was recorded");
+    const day = dayNumber(on, name);
     if (group === ARTICLES) articles.push(url);
-    else entries.push({ group, identity, url });
+    else entries.push({ group, identity, url, day });
   });
   return { entries, articles };
 }
 
-export const ledgerText = (entries: Entry[], articles: string[]): string => {
-  const lines = new Set([...articles.map((url) => ARTICLES + "\t" + url), ...entries.map((e) => [e.group, e.url, ...(e.identity === e.url ? [] : [e.identity])].join("\t"))]);
+export const ledgerText = (held: string, entries: Entry[], articles: string[], day: string): string => {
+  const lines = new Set([...held.split("\n").filter(Boolean), ...articles.map((url) => [ARTICLES, url, day].join("\t")), ...entries.map((e) => [e.group, e.url, day, ...(e.identity === e.url ? [] : [e.identity])].join("\t"))]);
   return [...lines].sort().map((line) => line + "\n").join("");
 };
 
@@ -169,7 +174,8 @@ export function replaceFile(path: string, text: string): void {
 }
 
 export function recordRelease(c: SiteCtx, state: State, request: Request): void {
-  const articles = articleKeys(c.web);
-  const shown = [...c.indexable].map(pageKey).filter((url) => articles.has(url));
-  replaceFile(resolve(c.web, LEDGER_FILE), ledgerText([...state.entries, ...candidates(state, request.pages)], [...state.articles, ...shown]));
+  const articles = articleKeys(c.web), path = resolve(c.web, LEDGER_FILE), held = new Set(state.articles);
+  const shown = [...c.indexable].map(pageKey).filter((url) => articles.has(url) && !held.has(url));
+  const had = new Set(state.entries.map(lineOf)), fresh = candidates(state, request).filter((e) => !had.has(lineOf(e)));
+  replaceFile(path, ledgerText(readFileSync(path, "utf8"), fresh, shown, realDay()));
 }

@@ -2,6 +2,7 @@ include "Policy.dfy"
 
 module GroupChecker {
   import opened GroupState
+  import opened GroupConsent
   import opened GroupPolicy
 
   datatype Verdict = Accepted | Refused(rule: Rule, at: int)

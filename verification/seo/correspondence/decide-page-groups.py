@@ -46,7 +46,7 @@ def record(r):
     s = r["state"]
     return state.Record_Present(state.State_State(
         listed([group(g) for g in s["groups"]]),
-        listed([state.Entry_Entry(text(e["group"]), text(e["identity"]), text(e["url"])) for e in s["entries"]]),
+        listed([state.Entry_Entry(text(e["group"]), text(e["identity"]), text(e["url"]), e["day"]) for e in s["entries"]]),
         texts(s["articles"]),
         listed([approval(a) for a in s["approvals"]]),
     ))

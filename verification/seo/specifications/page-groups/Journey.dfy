@@ -2,6 +2,7 @@ include "Policy.dfy"
 
 module GroupJourney {
   import opened GroupState
+  import opened GroupConsent
   import opened GroupPolicy
 
   datatype World = World(record: Record, truth: State, adopted: bool, released: set<Entry>, allowance: map<string, int>)
@@ -25,7 +26,7 @@ module GroupJourney {
 
   ghost function Freeze(groups: seq<Group>, entries: seq<Entry>): seq<Group>
   {
-    seq(|groups|, i requires 0 <= i < |groups| => groups[i].(frozen := |Population(entries, groups[i].id)|, opener := Migration))
+    seq(|groups|, i requires 0 <= i < |groups| => groups[i].(frozen := |Cohort(entries, groups[i].id, groups[i].day)|, opener := Migration))
   }
 
   ghost predicate Sound(limit: int, s: State)
@@ -54,7 +55,7 @@ module GroupJourney {
     match e
     case Adopt(groups, entries, articles) =>
       var s := State(Freeze(groups, entries), entries, articles, []);
-      if w.record.Missing? && !w.adopted && Sound(limit, s)
+      if w.record.Missing? && !w.adopted && Sound(limit, s) && (forall i, g :: 0 <= i < |entries| && 0 <= g < |groups| ==> entries[i].day <= groups[g].day)
       then World(Present(s), s, true, set i | 0 <= i < |entries| :: entries[i], Allow(limit, s.groups))
       else w
     case Open(group) =>
@@ -76,11 +77,11 @@ module GroupJourney {
       else w
     case WriteUrls(request) =>
       if w.record.Present? && request.recording && Acceptable(limit, w.record, request)
-      then Put(w, w.record.state.(entries := After(w.record.state, request.pages)))
+      then Put(w, w.record.state.(entries := After(w.record.state, request)))
       else w
     case Release(request) =>
       if w.record.Present? && !request.recording && Acceptable(limit, w.record, request)
-      then w.(released := w.released + set i | 0 <= i < |request.pages| :: Candidates(w.record.state, request.pages)[i])
+      then w.(released := w.released + set i | 0 <= i < |request.pages| :: Candidates(w.record.state, request)[i])
       else w
     case RewriteBaseline => w
     case Lose => w.(record := Missing)

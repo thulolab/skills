@@ -6,9 +6,9 @@ import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { websiteRoot } from "./lib/data-files.ts";
 import { loadContext, type SiteCtx } from "./lib/seo/context.ts";
-import { approvalFaults, authorized, HOUSE_LIMIT, MIGRATION, populations } from "./lib/seo/page-groups.ts";
+import { approvalFaults, authorized, HOUSE_LIMIT, MIGRATION, populations, type Entry } from "./lib/seo/page-groups.ts";
 import { lostSince } from "./lib/seo/page-groups-kept.ts";
-import { approvalOf, dayNumber, GROUPS_FILE, groupsAt, lastCommit, LEDGER_FILE, loadRecord, pageKey, realDay, replaceFile, stateOf, type ApprovalRecord, type GroupsFile } from "./lib/seo/page-groups-record.ts";
+import { approvalOf, dayNumber, digestOf, GROUPS_FILE, groupsAt, isSource, lastCommit, LEDGER_FILE, loadRecord, pageKey, realDay, replaceFile, stateOf, type ApprovalRecord, type GroupsFile } from "./lib/seo/page-groups-record.ts";
 import { liveKeys, startRecord, startSummary } from "./lib/seo/page-groups-start.ts";
 import { FAULTS, groupAbove, judge, judgeWith } from "./lib/seo/page-groups-verdict.ts";
 
@@ -79,6 +79,12 @@ function open(): number {
   return 0;
 }
 
+function lastRecorded(entries: Entry[], group: string): string {
+  const first = new Map<string, number>();
+  for (const e of entries) if (e.group === group) first.set(e.identity, Math.min(e.day, first.get(e.identity) ?? e.day));
+  return new Date(Math.max(...first.values()) * 86_400_000).toISOString().slice(0, 10);
+}
+
 function approve(): number {
   const wanted = ["group", "size", "by", "indexed", "with-impressions", "from", "to", "source"] as const;
   if (wanted.some((name) => !o[name])) { console.error(USAGE); return 2; }
@@ -88,11 +94,11 @@ function approve(): number {
   if (!group) return fail(["there is no group " + o.group + ". Groups: " + state.groups.map((g) => g.id).join(", ")]);
   const made: ApprovalRecord = {
     group: group.id, scope: file.groups[group.id].scope, approvedSize: Number(o.size), previousSize: populations(state.entries).get(group.id)?.size ?? 0, approvedAt: realDay(), approvedBy: o.by!,
-    evidence: { indexed: Number(o.indexed), withImpressions: Number(o["with-impressions"]), from: o.from!, to: o.to!, source: o.source! }, policyVersion: 1,
+    evidence: { indexed: Number(o.indexed), withImpressions: Number(o["with-impressions"]), from: o.from!, to: o.to!, source: o.source!, sha256: isSource(web, o.source!) ? digestOf(web, o.source!) : "" }, policyVersion: 1,
   };
   const next = { ...state, approvals: [...state.approvals, approvalOf(made, state.approvals.length, web)] };
   const faults = approvalFaults(next, state.approvals.length, dayNumber(realDay(), "today"));
-  if (faults.length) return fail(faults.map((f) => "this approval " + FAULTS[f]));
+  if (faults.length) return fail(faults.map((f) => "this approval " + FAULTS[f] + (f === "early" ? ". The last of them was recorded on " + lastRecorded(state.entries, group.id) + ", so --from is that day or later" : "")));
   console.log(group.id + ": " + made.previousSize + " pages released, allowed " + authorized(group, state.approvals) + ", now " + made.approvedSize + (o["dry-run"] ? " (nothing was written)" : ""));
   if (!o["dry-run"]) replaceFile(at(GROUPS_FILE), json({ ...file, approvals: [...file.approvals, made] }));
   return 0;

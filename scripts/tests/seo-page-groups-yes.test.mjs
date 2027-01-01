@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { add, against, approval, change, commit, drop, everywhere, full, groups, ok, open, put, read, refused, started, urls, write } from "./page-groups-site.mjs";
+import { add, against, approval, backdate, change, commit, drop, everywhere, full, groups, ok, open, put, read, refused, started, urls, write } from "./page-groups-site.mjs";
 
 test("a group typed into the file without a person is refused at every door", () => {
   const made = full();
@@ -54,7 +54,7 @@ test("a frozen size typed into a new group is refused, with its pages typed into
   commit(made);
   ok(open(made, "cities", "/cities/"));
   add(made, urls("/cities/", 0, 500));
-  const typed = urls("/cities/", 0, 500).map((url) => "cities\t" + url + "\n").join("");
+  const typed = urls("/cities/", 0, 500).map((url) => "cities\t" + url + "\t2026-10-01\n").join("");
   put(made, "seo/released-pages.txt", read(made, "seo/released-pages.txt") + typed);
   everywhere(made, /cities: would have 500 pages ever released, translations included, and may have 10/);
   change(made, (file) => { file.groups.cities.frozen = 500; });
@@ -93,6 +93,40 @@ test("an approval pays for the folders it names and for renames out of them, not
   ok(write(made));
   add(made, ["/casino/p1/"]);
   everywhere(made, /guides: has 1 pages in \/casino\//);
+});
+
+test("evidence from before its pages were recorded is refused, and every line keeps its first day", () => {
+  const made = full("/guides/", ""), today = new Date().toISOString().slice(0, 10), lines = () => read(made, "seo/released-pages.txt").split("\n").filter((line) => line.startsWith("guides"));
+  put(made, "seo/evidence/guides.csv", "Top pages,Impressions\n");
+  const early = /starts its evidence before the pages it speaks for were recorded[\s\S]*recorded on \d{4}-\d{2}-\d{2}, so --from is that day or later/;
+  refused(groups(made, ...approval(5000, { from: "2001-01-01", to: "2001-01-01" })), early);
+  assert.ok(lines().every((line) => line.endsWith("\t" + today)));
+  backdate(made, "2026-10-01");
+  put(made, "seo/released-pages.txt", read(made, "seo/released-pages.txt").replace(/^(guides\t\/guides\/p9\/\t).*$/m, "$12026-11-02"));
+  refused(groups(made, ...approval(20)), early);
+  ok(groups(made, ...approval(20, { from: "2026-11-02" })));
+  commit(made);
+  add(made, urls("/guides/", 10, 11));
+  ok(write(made));
+  assert.deepEqual([lines().filter((line) => line.endsWith("\t2026-10-01")).length, lines().filter((line) => line.endsWith("\t" + today)).length], [9, 1]);
+  ok(groups(made, "check"));
+  change(made, (file) => { file.approvals[0].evidence.from = "2026-10-15"; });
+  everywhere(made, /starts its evidence before the pages it speaks for were recorded/);
+  change(made, (file) => { file.approvals[0].evidence.from = "2026-11-02"; });
+  backdate(made, "2026-09-01");
+  refused(groups(made, "check"), /released-pages\.txt lost guides/);
+  backdate(made, "2999-01-01");
+  everywhere(made, /was recorded on a day that has not come/);
+});
+
+test("an approval holds the digest of its evidence file", () => {
+  const made = full();
+  put(made, "seo/evidence/guides.csv", "Top pages,Impressions\n/guides/p1/,9\n");
+  ok(groups(made, ...approval(25)));
+  assert.match(JSON.parse(read(made, "seo/page-groups.json")).approvals[0].evidence.sha256, /^[0-9a-f]{64}$/);
+  ok(groups(made, "check"));
+  put(made, "seo/evidence/guides.csv", "Top pages,Impressions\n/guides/p1/,90\n");
+  everywhere(made, /approval 1 for guides names no evidence file that is in this site as it was on the day of the yes/);
 });
 
 test("only the migration opens groups without a person, and only where there was no record", () => {

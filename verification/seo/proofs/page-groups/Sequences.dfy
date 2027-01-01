@@ -2,6 +2,7 @@ include "../../specifications/page-groups/Journey.dfy"
 
 module GroupSequences {
   import opened GroupState
+  import opened GroupConsent
   import opened GroupPolicy
   import opened GroupJourney
 
@@ -72,11 +73,11 @@ module GroupSequences {
 
   lemma RecordingKeepsLedger(limit: int, s: State, q: Request, i: int)
     requires Acceptable(limit, Present(s), q)
-    requires 0 <= i < |After(s, q.pages)|
-    ensures EntryOk(s.(entries := After(s, q.pages)), i)
+    requires 0 <= i < |After(s, q)|
+    ensures EntryOk(s.(entries := After(s, q)), i)
   {
-    var added := Candidates(s, q.pages);
-    var all := After(s, q.pages);
+    var added := Candidates(s, q);
+    var all := After(s, q);
     assert Holds(LedgerSound, limit, Present(s), q) && Holds(PagesGrouped, limit, Present(s), q);
     if i < |s.entries| {
       assert ItemOk(LedgerSound, limit, Present(s), q, i);
@@ -95,10 +96,10 @@ module GroupSequences {
   lemma AddedIsKnown(limit: int, s: State, q: Request, k: int)
     requires Acceptable(limit, Present(s), q)
     requires 0 <= k < |q.pages|
-    ensures Known(After(s, q.pages), q.pages[k].url) == Some(Candidates(s, q.pages)[k].identity)
-    ensures Known(After(s, q.pages), Candidates(s, q.pages)[k].identity) == Some(Candidates(s, q.pages)[k].identity)
+    ensures Known(After(s, q), q.pages[k].url) == Some(Candidates(s, q)[k].identity)
+    ensures Known(After(s, q), Candidates(s, q)[k].identity) == Some(Candidates(s, q)[k].identity)
   {
-    var added := Candidates(s, q.pages);
+    var added := Candidates(s, q);
     var page := q.pages[k];
     var live := Live(q.pages);
     assert Holds(LedgerSound, limit, Present(s), q) && Holds(OneLivePage, limit, Present(s), q);
@@ -120,14 +121,25 @@ module GroupSequences {
     }
   }
 
-  lemma PopulationGrows(s: State, pages: seq<Page>, group: string)
-    ensures Population(s.entries, group) <= Population(After(s, pages), group)
+  lemma PopulationGrows(s: State, q: Request, group: string)
+    ensures Population(s.entries, group) <= Population(After(s, q), group)
   {
-    var all := After(s, pages);
+    var all := After(s, q);
     forall x | x in Population(s.entries, group) ensures x in Population(all, group) {
       var i :| 0 <= i < |s.entries| && s.entries[i].group == group && s.entries[i].identity == x;
       assert all[i] == s.entries[i];
     }
+  }
+
+  lemma CohortGrows(a: seq<Entry>, b: seq<Entry>, group: string, day: int)
+    requires a <= b
+    ensures |Cohort(a, group, day)| <= |Cohort(b, group, day)|
+  {
+    forall x | x in Cohort(a, group, day) ensures x in Cohort(b, group, day) {
+      var i :| 0 <= i < |a| && a[i].group == group && a[i].day <= day && a[i].identity == x;
+      assert b[i] == a[i];
+    }
+    SmallerSet(Cohort(a, group, day), Cohort(b, group, day));
   }
 
   predicate Named(wanted: seq<string>, scopes: seq<Scope>)
@@ -151,14 +163,14 @@ module GroupSequences {
     requires 0 <= i < |t.approvals| && t.approvals[i] == s.approvals[i] && t.approvals[..i] == s.approvals[..i]
     requires |s.groups| <= |t.groups|
     requires forall g :: 0 <= g < |s.groups| ==> s.groups[g].id == t.groups[g].id && s.groups[g].frozen == t.groups[g].frozen && s.groups[g].scopes <= t.groups[g].scopes
-    requires forall g :: 0 <= g < |s.groups| ==> Population(s.entries, s.groups[g].id) <= Population(t.entries, s.groups[g].id)
+    requires s.entries <= t.entries
     ensures ApprovalOk(limit, t, i)
   {
     var g :| 0 <= g < |s.groups| && ApprovalFor(limit, s, s.groups[g], s.approvals[i], s.approvals[..i]);
     var a := s.approvals[i];
     var had, has := s.groups[g], t.groups[g];
     SameAllowance(limit, had, has, s.approvals[..i]);
-    SmallerSet(Population(s.entries, had.id), Population(t.entries, had.id));
+    CohortGrows(s.entries, t.entries, had.id, a.evidence.start);
     assert Named(a.scopes, had.scopes);
     NamedStays(a.scopes, had.scopes, has.scopes);
     assert ApprovalFor(limit, t, has, a, t.approvals[..i]);
@@ -188,7 +200,10 @@ module GroupSequences {
   {
     var s := State(Freeze(e.groups, e.entries), e.entries, e.articles, []);
     var n := Step(limit, w, e);
-    if w.record.Missing? && !w.adopted && Sound(limit, s) {
+    if w.record.Missing? && !w.adopted && Sound(limit, s) && (forall i, g :: 0 <= i < |e.entries| && 0 <= g < |e.groups| ==> e.entries[i].day <= e.groups[g].day) {
+      forall i | 0 <= i < |s.groups| ensures Cohort(s.entries, s.groups[i].id, s.groups[i].day) == Population(s.entries, s.groups[i].id) {
+        assert s.groups[i].day == e.groups[i].day;
+      }
       forall i, j | 0 <= i < j < |s.groups| ensures s.groups[i].id != s.groups[j].id { GroupNames(s.groups, i, j); }
       forall i | 0 <= i < |s.groups| ensures s.groups[i].id in n.allowance && n.allowance[s.groups[i].id] == Authorized(limit, s.groups[i], []) {
         AllowsEach(limit, s.groups, i);
@@ -316,15 +331,12 @@ module GroupSequences {
     var q := e.request;
     if w.record.Present? && q.recording && Acceptable(limit, w.record, q) {
       var s := w.truth;
-      var t := s.(entries := After(s, q.pages));
+      var t := s.(entries := After(s, q));
       assert Holds(StateReadable, limit, w.record, q);
       forall i | 0 <= i < |t.entries| ensures EntryOk(t, i) { RecordingKeepsLedger(limit, s, q, i); }
-      forall i | 0 <= i < |t.groups| ensures Population(s.entries, t.groups[i].id) <= Population(t.entries, t.groups[i].id) {
-        PopulationGrows(s, q.pages, t.groups[i].id);
-      }
       forall i | 0 <= i < |t.groups| ensures FrozenOk(t, i) {
         assert FrozenOk(s, i);
-        SmallerSet(Population(s.entries, t.groups[i].id), Population(t.entries, t.groups[i].id));
+        CohortGrows(s.entries, t.entries, t.groups[i].id, t.groups[i].day);
       }
       forall i | 0 <= i < |t.approvals| ensures ApprovalOk(limit, t, i) {
         assert ApprovalOk(limit, s, i);
@@ -348,7 +360,7 @@ module GroupSequences {
     var q := e.request;
     if w.record.Present? && !q.recording && Acceptable(limit, w.record, q) {
       assert Holds(StateReadable, limit, w.record, q) && Holds(Recorded, limit, w.record, q);
-      forall i | 0 <= i < |q.pages| ensures Candidates(w.truth, q.pages)[i] in w.truth.entries {
+      forall i | 0 <= i < |q.pages| ensures Candidates(w.truth, q)[i] in w.truth.entries {
         assert ItemOk(Recorded, limit, w.record, q, i);
       }
     }

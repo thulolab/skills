@@ -1,6 +1,6 @@
 export const scope = (path, key = path.replace(/^\/fr\//, "/"), deep = path !== "/" && path !== "/fr/") => ({ path, key, deep });
 export const group = (id, paths, frozen = 0, opener = "owner", day = 1) => ({ id, scopes: paths.map((p) => (typeof p === "string" ? scope(p) : p)), frozen, opener, day });
-export const entry = (owner, url, identity = url) => ({ group: owner, identity, url });
+export const entry = (owner, url, identity = url, day = 0) => ({ group: owner, identity, url, day });
 export const evidence = (more = {}) => ({ indexed: 1, seen: 1, start: 1, end: 2, captured: true, ...more });
 export const approval = ({ evidence: seen, ...more } = {}) => ({ group: "a", scopes: ["/a/"], size: 3, previous: 1, day: 3, named: true, version: 1, ...more, evidence: evidence(seen) });
 export const state = (more = {}) => ({ groups: [group("a", ["/a/", "/fr/a/"]), group("b", ["/b/"])], entries: [], articles: [], approvals: [], ...more });
@@ -76,4 +76,14 @@ const laterFolders = () => {
     make(present({ entries: had, approvals: scopes.map((paths, at) => approval({ scopes: paths, size: 5 + at, previous: 1, day: 3 + at, evidence: { start: 1, end: 2 + 2 * at } })) }), request({ pages: live.map((u) => page(u, sources.filter((s) => s !== u))), recording })));
 };
 
-export const allCases = () => [...sequences(), ...approvals(), ...moves(), ...folders(), ...openings(), ...laterFolders(), ...records()];
+const cohorts = () => {
+  const evidenced = product([1, 2, 3, 4], [1, 2, 3, 4], [null, 1, 3], [1, 2, 3], [1, 2, 3], [3, 4]).map(([one, two, moved, start, previous, today]) => {
+    const entries = [entry("a", "/a/1/", "/a/1/", one), entry("a", "/a/2/", "/a/2/", two), ...(moved === null ? [] : [entry("a", "/a/3/", "/a/1/", moved)])];
+    return make(present({ entries, approvals: [approval({ size: 5, previous, evidence: { start, end: 3 } })] }), request({ today }));
+  });
+  const frozen = product([1, 2, 3], [1, 2, 3], [0, 1, 2], [1, 2, 3]).map(([one, two, n, day]) =>
+    make(present({ groups: [group("a", ["/a/"], n, "migrate", day)], entries: [entry("a", "/a/1/", "/a/1/", one), entry("a", "/a/2/", "/a/2/", two)] }), request()));
+  return [...evidenced, ...frozen];
+};
+
+export const allCases = () => [...sequences(), ...approvals(), ...moves(), ...folders(), ...openings(), ...laterFolders(), ...cohorts(), ...records()];

@@ -2,13 +2,13 @@
   {
     "id": "only-new-pages-counted",
     "file": "specifications/page-groups/State.dfy",
-    "find": "s.entries + Candidates(s, pages)",
-    "replace": "Candidates(s, pages)",
+    "find": "s.entries + Candidates(s, q)",
+    "replace": "Candidates(s, q)",
     "caughtBy": "PopulationGrows"
   },
   {
     "id": "approval-without-a-limit",
-    "file": "specifications/page-groups/Policy.dfy",
+    "file": "specifications/page-groups/Consent.dfy",
     "find": "then approvals[last].size else",
     "replace": "then approvals[last].size * 1000 else",
     "caughtBy": "LastCounts"
@@ -37,15 +37,15 @@
   {
     "id": "two-live-pages-count-once",
     "file": "specifications/page-groups/Policy.dfy",
-    "find": " && Candidates(s, q.pages)[j].identity != Candidates(s, q.pages)[i].identity",
+    "find": " && Candidates(s, q)[j].identity != Candidates(s, q)[i].identity",
     "replace": "",
     "caughtBy": "GRP04_EveryLivePageCounts"
   },
   {
     "id": "writing-freezes-again",
     "file": "specifications/page-groups/Journey.dfy",
-    "find": "then Put(w, w.record.state.(entries := After(w.record.state, request.pages)))",
-    "replace": "then Put(w, w.record.state.(entries := After(w.record.state, request.pages), groups := Freeze(w.record.state.groups, After(w.record.state, request.pages))))",
+    "find": "then Put(w, w.record.state.(entries := After(w.record.state, request)))",
+    "replace": "then Put(w, w.record.state.(entries := After(w.record.state, request), groups := Freeze(w.record.state.groups, After(w.record.state, request))))",
     "caughtBy": "GRP02_WritingGrantsNothing"
   },
   {
@@ -57,35 +57,35 @@
   },
   {
     "id": "approval-without-evidence",
-    "file": "specifications/page-groups/Policy.dfy",
+    "file": "specifications/page-groups/Consent.dfy",
     "find": "a.evidence.captured\n    && ",
     "replace": "",
     "caughtBy": "GRP06_EveryApprovalHasEvidence"
   },
   {
     "id": "approval-nobody-saw-pages-for",
-    "file": "specifications/page-groups/Policy.dfy",
+    "file": "specifications/page-groups/Consent.dfy",
     "find": "1 <= a.evidence.seen",
     "replace": "0 <= a.evidence.seen",
     "caughtBy": "GRP06_EveryApprovalHasEvidence"
   },
   {
     "id": "evidence-used-twice",
-    "file": "specifications/page-groups/Policy.dfy",
+    "file": "specifications/page-groups/Consent.dfy",
     "find": "a.evidence.end > before.value",
     "replace": "true",
     "caughtBy": "GRP06_EveryApprovalHasEvidence"
   },
   {
     "id": "approval-without-an-owner",
-    "file": "specifications/page-groups/Policy.dfy",
+    "file": "specifications/page-groups/Consent.dfy",
     "find": "    && a.named\n",
     "replace": "",
     "caughtBy": "GRP05_OnlyAFreshApprovalRaisesALimit"
   },
   {
     "id": "approval-of-another-group-counts",
-    "file": "specifications/page-groups/Policy.dfy",
+    "file": "specifications/page-groups/Consent.dfy",
     "find": "if approvals[last].group == g.id then approvals[last].size",
     "replace": "if true then approvals[last].size",
     "caughtBy": "GRP07_AnApprovalServesOneGroup"
@@ -114,14 +114,14 @@
   {
     "id": "unrecorded-pages-released",
     "file": "specifications/page-groups/Policy.dfy",
-    "find": "(q.recording || Candidates(s, q.pages)[i] in s.entries)",
+    "find": "(q.recording || Candidates(s, q)[i] in s.entries)",
     "replace": "true",
     "caughtBy": "GRP11_NothingUnrecordedIsReleased"
   },
   {
     "id": "frozen-size-typed-by-hand",
     "file": "specifications/page-groups/Policy.dfy",
-    "find": "0 <= s.groups[i].frozen <= |Population(s.entries, s.groups[i].id)|",
+    "find": "0 <= s.groups[i].frozen <= |Cohort(s.entries, s.groups[i].id, s.groups[i].day)|",
     "replace": "0 <= s.groups[i].frozen",
     "caughtBy": "GRP12_FrozenGroupsStayFrozen"
   },
@@ -134,21 +134,21 @@
   },
   {
     "id": "new-group-without-a-person",
-    "file": "specifications/page-groups/Policy.dfy",
+    "file": "specifications/page-groups/Consent.dfy",
     "find": "    && groups[i].opener != \"\"\n",
     "replace": "",
     "caughtBy": "GRP13_EveryGroupHasSomebodyBehindIt"
   },
   {
     "id": "new-group-claims-the-migration",
-    "file": "specifications/page-groups/Policy.dfy",
+    "file": "specifications/page-groups/Consent.dfy",
     "find": "(g.opener == Migration ==> HasGroup(earlier, g.id))\n    && ",
     "replace": "",
     "caughtBy": "GRP13_EveryGroupHasSomebodyBehindIt"
   },
   {
     "id": "opening-written-over",
-    "file": "specifications/page-groups/Policy.dfy",
+    "file": "specifications/page-groups/Consent.dfy",
     "find": "earlier[k].opener == g.opener && earlier[k].day == g.day",
     "replace": "true",
     "caughtBy": "GRP13_EveryGroupHasSomebodyBehindIt"
@@ -162,30 +162,58 @@
   },
   {
     "id": "new-group-with-a-frozen-size",
-    "file": "specifications/page-groups/Policy.dfy",
+    "file": "specifications/page-groups/Consent.dfy",
     "find": "    && (groups[i].frozen != 0 ==> groups[i].opener == Migration)\n",
     "replace": "",
     "caughtBy": "GRP12_ANewGroupHasNoFrozenSize"
   },
   {
     "id": "frozen-size-raised-later",
-    "file": "specifications/page-groups/Policy.dfy",
+    "file": "specifications/page-groups/Consent.dfy",
     "find": " && earlier[k].frozen == g.frozen",
     "replace": "",
     "caughtBy": "GRP13_EveryGroupHasSomebodyBehindIt"
   },
   {
     "id": "approval-covers-a-later-folder",
-    "file": "specifications/page-groups/Policy.dfy",
+    "file": "specifications/page-groups/Consent.dfy",
     "find": "InFolders(s.groups, e.group, paths, e.url) || CameFrom(s, paths, e)",
     "replace": "true",
     "caughtBy": "GRP07_AnApprovalServesTheFoldersItNames"
   },
   {
     "id": "rename-from-a-folder-nobody-approved",
-    "file": "specifications/page-groups/Policy.dfy",
+    "file": "specifications/page-groups/Consent.dfy",
     "find": " && InFolders(s.groups, e.group, paths, s.entries[j].url)",
     "replace": "",
     "caughtBy": "GRP07_AnApprovalServesTheFoldersItNames"
+  },
+  {
+    "id": "evidence-from-before-the-pages",
+    "file": "specifications/page-groups/Consent.dfy",
+    "find": "|Cohort(s.entries, g.id, a.evidence.start)|",
+    "replace": "|Population(s.entries, g.id)|",
+    "caughtBy": "GRP06_EveryApprovalHasEvidence"
+  },
+  {
+    "id": "a-new-line-gets-an-older-day",
+    "file": "specifications/page-groups/State.dfy",
+    "find": "if |entries| == 0 then e.day",
+    "replace": "if |entries| == 0 then e.day - 30",
+    "caughtBy": "NoSuchLine"
+  },
+  {
+    "id": "a-line-from-tomorrow",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": " && r.state.entries[i].day <= q.today",
+    "replace": "",
+    "caughtBy": "GRP06_NoLineIsFromTomorrow"
+  },
+  {
+    "id": "later-pages-raise-the-frozen-size",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "|Cohort(s.entries, s.groups[i].id, s.groups[i].day)|",
+    "replace": "|Population(s.entries, s.groups[i].id)|",
+    "caughtBy": "GRP12_PagesRecordedLaterAreNotFrozen"
   }
 ]

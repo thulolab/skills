@@ -140,12 +140,12 @@ test("a lost, broken or shortened record refuses, and starting again is refused 
   commit(made);
   ok(run(made, "scripts/check-seo.ts", "--baseline-vs", "HEAD"));
   const ledger = read(made, "seo/released-pages.txt"), file = read(made, "seo/page-groups.json");
-  put(made, "seo/released-pages.txt", ledger.replace("guides\t/guides/p4/\n", ""));
+  put(made, "seo/released-pages.txt", ledger.replace(/^guides\t\/guides\/p4\/.*\n/m, ""));
   for (const out of [groups(made, "check"), rule(made), write(made)]) refused(out, /has no line for \/guides\/p4\//);
   put(made, "seo/published-urls.txt", read(made, "seo/published-urls.txt").replace("/guides/p4/\n", ""));
   refused(run(made, "scripts/check-seo.ts", "--baseline-vs", "HEAD"), /seo\/released-pages\.txt lost guides \/guides\/p4\//);
   put(made, "seo/released-pages.txt", "nonsense\n");
-  for (const out of [groups(made, "check"), rule(made), write(made), groups(made, "migrate")]) refused(out, /is not a group and an address/);
+  for (const out of [groups(made, "check"), rule(made), write(made), groups(made, "migrate")]) refused(out, /is not a group, an address and the day it was recorded/);
   put(made, "seo/released-pages.txt", ledger);
   put(made, "seo/page-groups.json", "{");
   refused(groups(made, "check"), /Restore both .* from git/);
@@ -198,7 +198,7 @@ test("articles keep their own weekly limit and do not use up a group", () => {
   add(made, urls("/blog/", 20, 50));
   ok(write(made));
   ok(groups(made, "check"), /page groups ok: 2 pages/);
-  assert.match(read(made, "seo/released-pages.txt"), /^articles\t\/blog\/p20\/$/m);
+  assert.match(read(made, "seo/released-pages.txt"), /^articles\t\/blog\/p20\/\t\d{4}-\d{2}-\d{2}$/m);
   rmSync(join(made, "content"), { recursive: true });
   put(made, "content/.keep", "");
   everywhere(made, /blog: would have 31 pages/);
@@ -221,7 +221,7 @@ test("the addresses of a scheduled article are recorded ahead with --record", ()
   assert.match(before.text, /verify-release\.mjs --record/);
   assert.doesNotMatch(run(made, "scripts/verify-release.mjs", "--record").text, unrecorded);
   assert.match(read(made, "seo/published-urls.txt"), /^\/later\/$/m);
-  assert.match(read(made, "seo/released-pages.txt"), /^articles\t\/later\/$/m);
+  assert.match(read(made, "seo/released-pages.txt"), /^articles\t\/later\/\t\d{4}-\d{2}-\d{2}$/m);
   assert.doesNotMatch(run(made, "scripts/verify-release.mjs").text, unrecorded);
   ok(run(made, "scripts/check-seo.ts", "--rule", "site.urls-stable", "--skip-manual"));
 });

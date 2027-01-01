@@ -15,14 +15,14 @@ test("fifty batches of ten stop after the first", () => {
   for (let batch = 0; batch < 50; batch++) {
     const request = ask(urls(batch * 10, batch * 10 + 10));
     if (verdict(state, request) !== "ok") continue;
-    state = { ...state, entries: [...state.entries, ...candidates(state, request.pages)] };
+    state = { ...state, entries: [...state.entries, ...candidates(state, { ...request, today: 19900 })] };
     released += 10;
   }
   assert.equal(released, 10);
 });
 
 test("an approval of 25 is not an approval of 5,000", () => {
-  const state = { ...start, entries: candidates(start, ask(urls(0, 10)).pages), approvals: [grant] };
+  const state = { ...start, entries: candidates(start, ask(urls(0, 10), { today: 19900 })), approvals: [grant] };
   assert.equal(verdict(state, ask(urls(0, 25))), "ok");
   assert.equal(verdict(state, ask(urls(0, 26))), "WithinAuthorized");
   assert.equal(verdict(state, ask(urls(10, 5010))), "WithinAuthorized");

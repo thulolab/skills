@@ -7,7 +7,7 @@ module GroupState {
 
   datatype Group = Group(id: string, scopes: seq<Scope>, frozen: int, opener: string, day: int)
 
-  datatype Entry = Entry(group: string, identity: string, url: string)
+  datatype Entry = Entry(group: string, identity: string, url: string, day: int)
 
   datatype Evidence = Evidence(indexed: int, seen: int, start: int, end: int, captured: bool)
 
@@ -79,23 +79,41 @@ module GroupState {
     else page.url
   }
 
-  function EntryOf(s: State, pages: seq<Page>, page: Page): Entry
+  predicate SameLine(a: Entry, b: Entry)
   {
-    Entry(GroupAt(s.groups, page.url), Identify(s.entries, Live(pages), page), page.url)
+    a.group == b.group && a.identity == b.identity && a.url == b.url
   }
 
-  function Candidates(s: State, pages: seq<Page>): seq<Entry>
+  function DayOf(entries: seq<Entry>, e: Entry): int
   {
-    seq(|pages|, i requires 0 <= i < |pages| => EntryOf(s, pages, pages[i]))
+    if |entries| == 0 then e.day
+    else if SameLine(entries[0], e) then entries[0].day
+    else DayOf(entries[1..], e)
   }
 
-  function After(s: State, pages: seq<Page>): seq<Entry>
+  function EntryOf(s: State, q: Request, page: Page): Entry
   {
-    s.entries + Candidates(s, pages)
+    var e := Entry(GroupAt(s.groups, page.url), Identify(s.entries, Live(q.pages), page), page.url, q.today);
+    e.(day := DayOf(s.entries, e))
+  }
+
+  function Candidates(s: State, q: Request): seq<Entry>
+  {
+    seq(|q.pages|, i requires 0 <= i < |q.pages| => EntryOf(s, q, q.pages[i]))
+  }
+
+  function After(s: State, q: Request): seq<Entry>
+  {
+    s.entries + Candidates(s, q)
   }
 
   function Population(entries: seq<Entry>, group: string): set<string>
   {
     set i | 0 <= i < |entries| && entries[i].group == group :: entries[i].identity
+  }
+
+  function Cohort(entries: seq<Entry>, group: string, day: int): set<string>
+  {
+    set i | 0 <= i < |entries| && entries[i].group == group && entries[i].day <= day :: entries[i].identity
   }
 }

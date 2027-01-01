@@ -64,10 +64,10 @@ export function startRecord(c: SiteCtx, date: string, live: { keys: string[]; fr
     const fits = Object.entries(scopes).flatMap(([id, folders]) => folders.map(scopeOf).filter((s) => url.startsWith(s.path)).map((s): [string, number] => [id, s.path.length]));
     return fits.sort((a, b) => b[1] - a[1])[0][0];
   };
-  const entries: Entry[] = counted.map((url) => ({ group: owner(url), identity: url, url }));
+  const entries: Entry[] = counted.map((url) => ({ group: owner(url), identity: url, url, day: request.today }));
   const groups = Object.fromEntries(Object.entries(scopes).map(([id, scope]) => [id, { scope, frozen: entries.filter((e) => e.group === id).length, openedBy: MIGRATION, openedAt: date }]));
   const file: GroupsFile = { policyVersion: 1, started: { date, from: [PUBLISHED_FILE, ...(live ? [live.from] : [])], ...(earlier === undefined ? {} : { earlier }) }, groups, approvals: [] };
-  const ledger = ledgerText(entries, released.filter((url) => articles.has(url)));
+  const ledger = ledgerText("", entries, released.filter((url) => articles.has(url)), date);
   const hits = judgeWith({ record: { kind: "present", state: stateOf(file, ledger, c.web) }, problem: "", file }, { ...request, published: released });
   return { file, ledger, published: released, hits };
 }
