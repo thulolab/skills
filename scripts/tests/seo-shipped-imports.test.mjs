@@ -38,7 +38,8 @@ test("a file that a shipped file loads has to be listed", (t) => {
 test("every released manifest lists what its files load", () => {
   const folder = join(scripts, "assurance/manifest");
   for (const name of readdirSync(folder)) {
-    const listed = Object.keys(JSON.parse(readFileSync(join(folder, name), "utf8")).checker.files);
+    const { kind, checker } = JSON.parse(readFileSync(join(folder, name), "utf8")), listed = Object.keys(checker.files);
+    if (!kind) continue;
     assert.deepEqual(unlistedImports(scripts, listed.filter((path) => !path.includes("/kernel/")), listed), [], name);
   }
 });

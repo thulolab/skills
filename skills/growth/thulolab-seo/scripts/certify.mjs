@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { KINDS } from "./assurance/kinds.mjs";
 import { yesesBeside } from "./assurance/yeses.mjs";
@@ -42,11 +42,25 @@ const readJson = (path, bytes) => {
   }
 };
 
+const manifestOf = (name) => {
+  const path = join(here, "assurance/manifest", `${name}.json`);
+  return readJson(path, readBytes(path, "unsupported", "checker", "Reinstall the skill."));
+};
+
+const LEFT_BY_TOOLS = ["__pycache__", ".DS_Store"];
+const allListed = () => {
+  const names = ["around", ...Object.values(KINDS).map(({ id }) => id.replace(/^seo\./, ""))];
+  const listed = new Set(names.flatMap((name) => [`assurance/manifest/${name}.json`, ...Object.keys(manifestOf(name).checker.files)]));
+  const held = (dir) => readdirSync(dir, { withFileTypes: true }).filter(({ name }) => !LEFT_BY_TOOLS.includes(name)).flatMap((entry) => entry.isDirectory() ? held(join(dir, entry.name)) : [relative(here, join(dir, entry.name))]);
+  const extra = held(join(here, "assurance")).filter((name) => !listed.has(name));
+  if (extra.length) throw new Refusal("unsupported", "checker", `${extra.join(", ")} did not come with the skill, and a file there can change what the checker does.`, "Remove it, or remove the skill and install it again. Then issue the certificate again.");
+};
+
 const installed = (kind) => {
-  const path = join(here, "assurance/manifest", `${kind.id.replace(/^seo\./, "")}.json`);
-  const entry = readJson(path, readBytes(path, "unsupported", "checker", "Reinstall the skill."));
+  allListed();
+  const entry = manifestOf(kind.id.replace(/^seo\./, ""));
   if (entry.schema !== 2 || entry.kind !== kind.id) throw new Refusal("unsupported", "checker", `This install has no checker for ${kind.id}.`, "Update the skill.");
-  for (const [name, digest] of Object.entries(entry.checker.files)) {
+  for (const [name, digest] of Object.entries({ ...manifestOf("around").checker.files, ...entry.checker.files })) {
     const file = join(here, name);
     if (!existsSync(file) || sha(readFileSync(file)) !== digest) throw new Refusal("unsupported", "checker", `${name} is not the released checker file.`, "Reinstall the skill, then issue the certificate again.");
   }
@@ -93,7 +107,7 @@ const judge = (asked, entry, bundle, record, issuedOn) => {
       writeFileSync(join(dir, name), bytes[name]);
     }
     if (kind.yeses) writeFileSync(join(dirname(dir), "yeses.json"), JSON.stringify(yesesBeside(bundle, issuedOn)));
-    const answer = spawnSync("python3", ["-I", "-B", ...kind.command(dir, record, ...bases)], { encoding: "utf8", timeout: 300000, maxBuffer: 1 << 24 });
+    const answer = spawnSync("python3", ["-I", "-B", "-X", `pycache_prefix=${join(home, "cache")}`, ...kind.command(dir, record, ...bases)], { encoding: "utf8", timeout: 300000, maxBuffer: 1 << 24 });
     let verdict;
     try {
       verdict = JSON.parse(answer.stdout);

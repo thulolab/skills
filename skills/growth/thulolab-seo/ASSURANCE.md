@@ -56,7 +56,7 @@ For a report made with `--check-title`, add `--target` with the same URL to `iss
 | 1 | a rule is broken, named by its id, such as `SEO-OPP-003` | follow the message: correct the record, or make the output again from its source |
 | 2 | the command or a file cannot be read | fix what the message names |
 | 3 | no certificate, or a stale one | find what changed, then issue again |
-| 4 | the checker is not the released one | reinstall the skill |
+| 4 | the checker is not the released one, or a file that the skill did not bring lies in `scripts/assurance` | remove the file that the message names, or remove the skill and install it again |
 | 5 | an input is missing | put the original export back |
 | 6 | the checker did not finish | fix the cause, never use the output |
 

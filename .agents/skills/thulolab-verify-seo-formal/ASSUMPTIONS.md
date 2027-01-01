@@ -18,6 +18,7 @@
 | dafny-verifier | Dafny 4.11.0 and its Z3 accept only true statements | pinned archive with a checksum |
 | dafny-python-translation | the generated Python does what the proved source says | planted faults in the real script, random exports |
 | python-runtime | Python 3.9 or newer runs it as written | installed-copy test on each Python found |
+| programs-on-the-path | the `node`, `python3` and `git` found on the PATH, and the standard library of that Python, are the real ones. Somebody who can put another program first on the PATH can print any verdict | none. Every file in `scripts/assurance` has to be in a manifest, so a module added there cannot stand in for one of Python |
 | tlc-explores-all | TLC visits every state within the bounds | pinned jar with a checksum, state count pinned in the registry |
 | history-left-to-read | the `history.json` that a rebuild replaces still lists the runs it knew. When it is gone, unreadable or had a name taken out by hand, nobody can know which run vanished before, and its place can be given again, nor whether a run that still opens was rewritten | the rebuild keeps the highest place and every name it can read, and prints when it could read none |
 | run-store-correspondence | `runs.mjs` orders and prunes as the proved rule does | every list of up to 4 runs, named with and without milliseconds, and the 128 file names that `runs.mjs` and `history.py` have to read alike, compared by `prove-seo.mjs correspondence` |

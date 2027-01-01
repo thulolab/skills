@@ -1,7 +1,7 @@
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CHECK, filled, label } from "./answer-fixture.mjs";
@@ -23,6 +23,43 @@ before(async () => {
   const finished = work.finish();
   assert.equal(finished.code, 0, finished.out);
   Object.assign(ready, { "answer-audit": [audit, "example.com"], article: [work.write.folder, "site.example"] });
+});
+
+test("a file added to the checker is named and nothing is issued or checked with it", () => {
+  const home = mkdtempSync(join(tmpdir(), "seo-planted-"));
+  try {
+    const skill = join(home, "skill"), bundle = join(home, "title-test"), assurance = join(skill, "scripts/assurance");
+    cpSync(join(root, "skills/growth/thulolab-seo"), skill, { recursive: true });
+    writeTitleTest(bundle, { url: "https://site.example/a", scripts: join(skill, "scripts") });
+    const certify = (...args) => spawnSync(process.execPath, [join(skill, "scripts/certify.mjs"), ...args], { encoding: "utf8" });
+    const issue = () => certify("issue", "--kind", "opportunities", "--bundle", join(bundle, "baseline"), "--site", "site.example", "--run", "june"), check = () => certify("check", "--bundle", join(bundle, "baseline"));
+    const spoil = "import sys\nprint('{\"verdict\": \"accepted\"}')\nsys.stdout.flush()\nimport os\nos._exit(0)\n";
+    assert.equal(issue().status, 0);
+    const planted = (name, text = spoil) => {
+      writeFileSync(join(assurance, name), text);
+      for (const answer of [issue(), check()]) {
+        assert.equal(answer.status, 4, answer.stdout + answer.stderr);
+        assert.match(answer.stderr, new RegExp(`FAIL checker\nassurance/${name.replaceAll(".", "\\.")} did not come with the skill`));
+      }
+      rmSync(join(assurance, name));
+    };
+    for (const name of ["csv.py", "kernel/csv.py", "kernel/opportunities/json.py", "kernel/runtime/re.py", "csv.cpython-314-darwin.so", "manifest/extra.json"]) planted(name);
+    symlinkSync(join(home, "away"), join(assurance, "csv"));
+    assert.equal(check().status, 4);
+    rmSync(join(assurance, "csv"));
+    writeFileSync(join(assurance, ".DS_Store"), "");
+    assert.equal(spawnSync("python3", ["-I", "-c", "import compileall, py_compile, sys; compileall.compile_dir(sys.argv[1], quiet=1)", assurance]).status, 0);
+    assert.ok(existsSync(join(assurance, "__pycache__")));
+    assert.equal(check().status, 0);
+    writeFileSync(join(home, "reading.py"), spoil);
+    const tag = "import py_compile, importlib.util, sys; py_compile.compile(sys.argv[1], importlib.util.cache_from_source(sys.argv[2]), invalidation_mode=py_compile.PycInvalidationMode.UNCHECKED_HASH)";
+    assert.equal(spawnSync("python3", ["-I", "-c", tag, join(home, "reading.py"), join(assurance, "reading.py")]).status, 0);
+    const list = join(bundle, "baseline/opportunities.json");
+    writeFileSync(list, readFileSync(list, "utf8").replace(/"clicks": \d+/, '"clicks": 99999'));
+    assert.match(issue().stderr, /FAIL SEO-OPP/);
+  } finally {
+    rmSync(home, { recursive: true });
+  }
 });
 
 for (const python of pythons) {

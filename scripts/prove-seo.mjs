@@ -186,6 +186,7 @@ const manifestEntry = (entry, files) => {
 };
 
 const manifests = join(scripts, "assurance/manifest");
+const AROUND = ["kernel/runtime/LICENSE.txt", "legacy.mjs", "sweep.mjs", "upgrade-apply.mjs", "upgrade-kit.mjs", "upgrade-names.mjs", "upgrade-records.mjs", "upgrade-state.mjs", "upgrade.mjs"].map((name) => `assurance/${name}`);
 
 const expected = () => {
   const files = {};
@@ -195,6 +196,11 @@ const expected = () => {
     for (const [name, text] of Object.entries(made.files)) files[join(scripts, name)] = text;
     if (made.entry.kind) files[join(manifests, `${made.entry.kind.replace(/^seo\./, "")}.json`)] = JSON.stringify({ schema: 2, kind: made.entry.kind, ...manifestEntry(made.entry, made.files) }, null, 2) + "\n";
   }
+  const around = Object.fromEntries(AROUND.map((name) => [name, sha(readFileSync(join(scripts, name)))]));
+  files[join(manifests, "around.json")] = JSON.stringify({ schema: 2, kind: null, checker: { files: around } }, null, 2) + "\n";
+  const listed = new Set(Object.entries(files).filter(([name]) => dirname(name) === manifests).flatMap(([name, text]) => [name, ...Object.keys(JSON.parse(text).checker.files).map((path) => join(scripts, path))]));
+  const loose = walk(join(scripts, "assurance")).filter((path) => !listed.has(path) && !/\/(__pycache__\/.*|\.DS_Store)$/.test(path));
+  if (loose.length) die(`no manifest lists ${loose.map((path) => path.slice(root.length + 1)).join(", ")}, so an install with it is refused. Add it to shipped of its area or to AROUND, or remove it`);
   return files;
 };
 
