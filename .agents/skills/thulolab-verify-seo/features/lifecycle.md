@@ -21,6 +21,6 @@ It ends with words that were settled too early: the tool refuses a build nobody 
 
 ## Gotchas
 
-Indexed needs a crawl at least 7 days after the release, and answered a re-ask after 14. Both rest on real days, so no run on one day can reach them. The journey checks that they stay open, and `seo-lifecycle.test.mjs` covers them with invented dates.
+Indexed needs a crawl after the release, in a reading Google usually gives only days later (the ladder shows it as due after 7), and answered needs a re-ask after 14 days. No run on one day can reach them. The journey checks that `indexed` stays open and takes `answered` out of scope. `seo-lifecycle.test.mjs` covers both with invented dates.
 
 The host, the index job and Google are played. A pass says nothing about a live site.

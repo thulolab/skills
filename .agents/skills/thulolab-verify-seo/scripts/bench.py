@@ -2,6 +2,7 @@ from contextlib import contextmanager
 from pathlib import Path
 import json
 import os
+import re
 import shlex
 import shutil
 import signal
@@ -94,7 +95,7 @@ class Bench:
     def note(self, *words, sep=" "):
         print(*words, file=self.log, flush=True, sep=sep)
 
-    def run(self, *args, code=0, says=(), lacks=(), cwd=None, env=None, stdin=None, limit=LIMIT):
+    def run(self, *args, code=0, says=(), lacks=(), cwd=None, env=None, stdin=None, limit=LIMIT, apart=False):
         command = [str(arg) for arg in args]
         self.note("$", shlex.join(command).replace(str(self.session.top), "<top>")[:2000])
         began = time.monotonic()
@@ -109,7 +110,8 @@ class Bench:
         both = out + err
         self.note(out, err, f"exit {child.returncode} after {time.monotonic() - began:.0f} s", sep="\n")
         wanted, never = ([words] if isinstance(words, str) else list(words) for words in (says, lacks))
-        missing = [words for words in wanted if words not in both]
+        heard = re.sub(r"(?ms)^usage:.*?(?=^\S+: error: |\Z)", "", both) if apart else both
+        missing = [words for words in wanted if words not in heard]
         if child.returncode != code or missing or any(words in both for words in never):
             told = f"exit {child.returncode}, wanted {code}" if child.returncode != code else f"never says {missing}" if missing else f"says one of {never}"
             raise Unexpected(f"{shlex.join(command)[:300]}: {told}\n{both[-1500:]}")
@@ -133,7 +135,7 @@ class Bench:
         self.note("\nPLANTED FAULT:", what)
         need(says, f"{what}: name the words of the refusal, or any failure would count")
         need(code != 0, f"{what}: a refusal needs an exit code other than 0")
-        out = self.run(*args, code=code, says=says, **more)
+        out = self.run(*args, code=code, says=says, apart=True, **more)
         self.refusals.append(what)
         return out
 

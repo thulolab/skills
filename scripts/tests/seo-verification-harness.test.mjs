@@ -88,6 +88,13 @@ test("a planted fault that passes, or is refused for another reason, fails and k
   nothingLeft();
 });
 
+test("words that stand only in the help text are no refusal", () => {
+  const ended = played(`${GOOD}\nb.refused("a wrong one", "node", "-e", "console.error('bad ask\\\\nusage: tool --note <where>'); process.exit(2)", code=2, says="--note")`);
+  assert.equal(ended.code, 1, ended.out);
+  assert.match(ended.out, /never says \['--note'\]/);
+  nothingLeft();
+});
+
 test("a command that runs out of time is no failure and no pass", () => {
   const { code, out, log } = played(`${GOOD}\nb.run("node", "-e", "setInterval(() => {}, 1000)", limit=1)`);
   assert.equal(code, 4, out);

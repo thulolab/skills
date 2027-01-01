@@ -13,7 +13,7 @@ Set `budgets` and `answers` with the engine `claude`, write `prompts.md`, and ru
 
 ## Driving it with verify.py
 
-Run `verify.py paid`. It needs the site packages. `SCORECARD_CLAUDE` names `scripts/played-claude.mjs`, which writes down each call and answers with a fixed text and cost. The journey counts those calls: none before the yes, three under a limit of three, none on a second run. Then one answer is cut off. `open.txt` holds the refusal. The other faults are a settled bill without a source and a statement with another sum.
+Run `verify.py paid`. It needs the site packages. `SCORECARD_CLAUDE` names `scripts/played-claude.mjs`, which writes down each call and answers with a fixed text and cost. The journey counts those calls: none before the yes, three under a limit of three, none on a second run. Then one answer is cut off. `open.txt` holds the refusal. The other faults are an open ask settled without saying where the bill was read, and a statement with another sum.
 
 ## Gotchas
 

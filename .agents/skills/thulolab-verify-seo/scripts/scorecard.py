@@ -66,6 +66,7 @@ def scorecard(b):
     b.good("old runs are removed at the limit", *CARD, "run", "--offline", cwd=site, says="past the retention limit")
     with b.planted(store / "history.json", edit=lambda one: one.update(jobs={"weekly-run": day() + "T00:00:00.000Z"})):
         b.refused("a history somebody edited", *CARD, "schedule", cwd=site, says="history.json was edited by hand")
+        b.good("the history made again from the stored runs", *CARD, "rebuild", cwd=site, says="was rebuilt from 3 stored runs")
     b.change(site / "seo/scorecard.config.json", lambda one: one.update(reserve=True))
     b.refused("a setting nobody knows", *CARD, "run", "--offline", cwd=site, says="reserve")
 
@@ -97,10 +98,10 @@ def paid(b):
     b.extra.pop("PLAYED_FAULT")
     need(len(list(asked.iterdir())) == 4, "the cut answer was not asked")
     b.write(b.proof / "open.txt", b.refused("an ask whose bill nobody knows", *CARD, "budget", cwd=site, says="p04"))
-    b.refused("a bill settled without a source", *CARD, "budget", "--settle", "x", "--usd", "0.2", cwd=site, code=2, says="--note")
     ledger = b.work / f"state/example/audits/{day()}.json"
     ask = f"{day()}/claude/p04/1"
     b.write(b.proof / "ledger.json", ledger.read_text())
+    b.refused("a bill settled without saying where it was read", *CARD, "budget", "--settle", ask, "--usd", "0.2", cwd=site, code=2, says="needs a note that says where the amount was read")
     b.good("the bill the owner read", *CARD, "budget", "--settle", ask, "--usd", "0.2", "--note", "the billing page", cwd=site)
     b.good("nothing is open", *CARD, "budget", cwd=site)
     spending = b.work / "state/example/spending"

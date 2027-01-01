@@ -17,4 +17,4 @@ Run `verify.py publishing`. It needs the site packages. It queues one article, p
 
 ## Gotchas
 
-`scripts/build.mjs` alone builds past a page that says `queue` and leaves it out. The refusal comes from the content check in `bun run build`. An approval raised by hand is seen only against an older commit: `page-groups.ts check` compares the last one, `--baseline-vs` any other. The stop halfway through writing dates is tested in the kit, not here.
+`scripts/build.mjs` itself refuses a page that says `queue`. An approval raised by hand is seen only against an older commit: `page-groups.ts check` compares the last one, `--baseline-vs` any other. The stop halfway through writing dates is tested in the kit, not here.

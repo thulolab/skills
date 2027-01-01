@@ -14,7 +14,7 @@ Follow [COVERAGE.md](../../../../skills/growth/thulolab-seo/COVERAGE.md), then r
 
 ## Driving it with verify.py
 
-Run `verify.py coverage`. The good paths collect an export, draft the decisions, match the phrases again and certify a quote, a record of five groups and a brief. The planted faults are a lookup nobody approved, a new page where one of ours already answers, unknown demand written as zero, a brief without its certified decision and a writer who judges alone. Each has to name its own rule.
+Run `verify.py coverage`. The good paths collect an export, draft the decisions, match the phrases again and certify a quote, a record of five groups and a brief. The planted faults are a lookup nobody approved, a yes that is too old, a page of another site, a new page where one of ours already answers, unknown demand written as zero, a brief without its certified decision and a writer who judges alone. Each has to name its own rule.
 
 ## Gotchas
 
