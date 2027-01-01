@@ -7,7 +7,7 @@ import { join, relative } from "node:path";
 import { runWithInput } from "../with-input.mjs";
 import { certifier, change, source, writeTitleTest } from "./seo-bundles.mjs";
 import { issuer, quote, save, writeKeywords } from "./seo-keyword-bundles.mjs";
-import { climb, put, sha, TOOL, upstream } from "./seo-ladder-fixture.mjs";
+import { climb, put, sha, TOOL, upstream, URL_OF } from "./seo-ladder-fixture.mjs";
 import { DAY, empty, factsOf, PAGE, reportFolder, SITE, tool, writeBrief } from "./seo-report-fixture.mjs";
 
 const cleaners = [], ready = {}, certify = certifier();
@@ -109,13 +109,16 @@ test("the day of a page is that of the reading behind its highest rung, whenever
   const told = (...wanted) => { for (const day of [DAY, "2027-09-30"]) { const { reached, read } = drafted(day); assert.deepEqual([reached, read], wanted, day); } };
   told("answered", "2026-12-20");
   rmSync(at("answers.json"));
-  change(at("index.json"), (index) => { index.canonical = "https://site.example/other/"; });
-  told("submitted", "2026-12-20");
-  rmSync(at("index.json"));
   change(at("live.json"), (live) => { live.at = "2026-12-09T09:00:00Z"; });
+  told("indexed", "2026-12-20");
+  for (const broken of [(index) => { index.canonical = "https://site.example/other/"; }, (index) => { index.canonical = URL_OF; index.crawled = "2026-11-01T09:00:00Z"; }]) {
+    change(at("index.json"), broken);
+    told("submitted", "2026-12-09");
+  }
+  rmSync(at("index.json"));
   told("submitted", "2026-12-09");
   change(at("submission.json"), (sent) => { Object.values(sent.sent)[0].at = "2026-12-11T09:00:00Z"; });
-  told("submitted", "2026-12-11");
+  told("submitted", "2026-12-09");
   rmSync(at("submission.json"));
   told("deployed", "2026-12-09");
   rmSync(at("live.json"));

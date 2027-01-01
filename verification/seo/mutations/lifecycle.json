@@ -366,7 +366,7 @@
   {
     "id": "an-old-page-reads-as-today",
     "file": "specifications/lifecycle/Policy.dfy",
-    "find": "Some(Midnight(MomentOf(q, top.value).value))",
+    "find": "Some(Midnight(MomentOf(q, top.value, held).value))",
     "replace": "Some(Midnight(q.today))",
     "caughtBy": "LIF18_IssuingAgainKeepsTheDay"
   },
@@ -374,7 +374,21 @@
     "id": "a-live-check-renews-the-index-reading",
     "file": "specifications/lifecycle/Days.dfy",
     "find": "case Indexed => if q.reading.Some? then Some(q.reading.value.day) else None",
-    "replace": "case Indexed => LookedUp(q)",
+    "replace": "case Indexed => LookedUp(q, held)",
+    "caughtBy": "LIF18_TheDayIsOfTheReadingBehindTheHighestRung"
+  },
+  {
+    "id": "a-broken-index-reading-renews-the-live-check",
+    "file": "specifications/lifecycle/Days.dfy",
+    "find": "if held && q.reading.Some?",
+    "replace": "if q.reading.Some?",
+    "caughtBy": "LIF18_TheDayIsOfTheReadingBehindTheHighestRung"
+  },
+  {
+    "id": "a-submission-renews-the-live-check",
+    "file": "specifications/lifecycle/Days.dfy",
+    "find": "case Submitted => LookedUp(q, held)",
+    "replace": "case Submitted => if q.sent.Some? then Some(q.sent.value.at) else None",
     "caughtBy": "LIF18_TheDayIsOfTheReadingBehindTheHighestRung"
   }
 ]

@@ -304,13 +304,18 @@ module LifecycleProperties {
     assert Holds(Followed, q, r);
   }
 
+  predicate Supports(q: Record)
+  {
+    q.reading.Some? && q.deployment.Some? && q.reading.value.url == q.url && q.reading.value.indexed && q.reading.value.canonical == q.url && q.deployment.value.at <= q.reading.value.crawled
+  }
+
   lemma LIF18_TheDayIsOfTheReadingBehindTheHighestRung(q: Record, r: Report)
     requires Acceptable(q, r)
     ensures r.read.Some? <==> r.reached.Some?
     ensures r.reached == Some(Staged) ==> q.staged.Some? && r.read == Some(Midnight(q.staged.value.at))
     ensures r.reached == Some(Settled) ==> q.settled.Some? && r.read == Some(Midnight(q.settled.value.at))
     ensures r.reached == Some(Seen) ==> q.look.Some? && r.read == Some(Midnight(q.look.value.judged))
-    ensures r.reached == Some(Deployed) || r.reached == Some(Submitted) ==> exists at :: r.read == Some(Midnight(at)) && ((q.live.Some? && at == q.live.value.at) || (q.sent.Some? && r.reached == Some(Submitted) && at == q.sent.value.at) || (q.reading.Some? && q.reading.value.url == q.url && at == q.reading.value.day))
+    ensures r.reached == Some(Deployed) || r.reached == Some(Submitted) ==> exists at :: r.read == Some(Midnight(at)) && ((q.live.Some? && at == q.live.value.at) || (Supports(q) && at == q.reading.value.day))
     ensures r.reached == Some(Indexed) ==> q.reading.Some? && r.read == Some(Midnight(q.reading.value.day))
     ensures r.reached == Some(Answered) ==> q.asked.Some? && r.read == Some(Midnight(q.asked.value.last))
   {
@@ -319,8 +324,10 @@ module LifecycleProperties {
     if r.reached.Some? {
       var top :| 0 <= top < 7 && StateAt(q, top) == Done && r.reached.value == Ladder[top];
       assert Own(q, Ladder[top]) == Done;
-      assert MomentOf(q, Ladder[top]).Some?;
-      assert r.read == Some(Midnight(MomentOf(q, Ladder[top]).value));
+      var held := OwnIndexed(q) == Done;
+      if top == 4 { ClearBelow(q, 4, 3); assert Holds(Scoped, q, r); }
+      assert MomentOf(q, Ladder[top], held).Some?;
+      assert r.read == Some(Midnight(MomentOf(q, Ladder[top], held).value));
     }
   }
 

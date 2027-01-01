@@ -17,10 +17,10 @@ class default__:
         elif True:
             return one
     @staticmethod
-    def LookedUp(q):
-        return default__.Newest((LifecycleTypes.Option_Some((((q).live).value).at) if ((q).live).is_Some else LifecycleTypes.Option_None()), (LifecycleTypes.Option_Some((((q).reading).value).day) if (((q).reading).is_Some) and (((((q).reading).value).url) == ((q).url)) else LifecycleTypes.Option_None()))
+    def LookedUp(q, held):
+        return default__.Newest((LifecycleTypes.Option_Some((((q).live).value).at) if ((q).live).is_Some else LifecycleTypes.Option_None()), (LifecycleTypes.Option_Some((((q).reading).value).day) if (held) and (((q).reading).is_Some) else LifecycleTypes.Option_None()))
     @staticmethod
-    def MomentOf(q, rung):
+    def MomentOf(q, rung, held):
         source0_ = rung
         if True:
             if source0_.is_Staged:
@@ -42,10 +42,10 @@ class default__:
                     return LifecycleTypes.Option_None()
         if True:
             if source0_.is_Deployed:
-                return default__.LookedUp(q)
+                return default__.LookedUp(q, held)
         if True:
             if source0_.is_Submitted:
-                return default__.Newest(default__.LookedUp(q), (LifecycleTypes.Option_Some((((q).sent).value).at) if ((q).sent).is_Some else LifecycleTypes.Option_None()))
+                return default__.LookedUp(q, held)
         if True:
             if source0_.is_Indexed:
                 if ((q).reading).is_Some:

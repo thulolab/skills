@@ -50,7 +50,7 @@ node "$SKILL/scripts/lifecycle.mjs" report --page seo/lifecycle/basil --need dep
 node "$SKILL/scripts/certify.mjs" check --kind lifecycle --bundle seo/lifecycle/basil
 ```
 
-`report` also names the day of the reading behind the highest rung. Running it again does not move that day. For newer evidence, run the step of that rung again: `deployed` opens the live page, `indexed` takes a new index reading.
+`report` also names the day of the reading that supports the highest rung. Running it again does not move that day, and neither does a submission or an index reading that did not pass. For newer evidence, run the step of that rung again: `deployed` opens the live page, `indexed` takes a new index reading.
 
 Give the owner the highest rung and that day, each open one with its reason and its day, and each one out of scope with its reason. `--need` fails when that rung is not done. Commit the folder and `seo/lifecycle/builds/`.
 

@@ -182,8 +182,8 @@ module LifecyclePolicy {
 
   function ReadOn(q: Record): Option<int>
   {
-    var top := Top(q, |Ladder|);
-    if top.None? || MomentOf(q, top.value).None? then None else Some(Midnight(MomentOf(q, top.value).value))
+    var top, held := Top(q, |Ladder|), OwnIndexed(q) == Done;
+    if top.None? || MomentOf(q, top.value, held).None? then None else Some(Midnight(MomentOf(q, top.value, held).value))
   }
 
   function Written(q: Record): Report
