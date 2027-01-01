@@ -4,7 +4,9 @@ import { dayNumber, dayText, isDay } from "../../site/lib/calendar.ts";
 import { listArticles, realDay, today, type Listed } from "../../site/lib/release.ts";
 import { CONFIG, envName } from "../../site/lib/site-config.ts";
 import { judge, propose, type Article, type Entry, type Move, type Refusal, type Request, type Slot } from "./release-plan.ts";
+import { BACK } from "./public-pages.ts";
 import { dayIn, recordedDays } from "./seo/article-days.ts";
+import { LEDGER_FILE, pageKey } from "./seo/page-groups-record.ts";
 import type { Recorded } from "./release-pace.ts";
 import { refuseUnfinished, writeTogether, type Change } from "./release-write.ts";
 
@@ -61,8 +63,17 @@ function slotOf(a: Listed, file: string, recorded: Recorded | null): Slot {
 
 const sources = (root: string): Listed[] => listArticles(root).sort((a, b) => a.slug.localeCompare(b.slug));
 
+function refuseLive(listed: Listed[], recorded: Recorded | null): void {
+  const live = listed.flatMap((a) => {
+    const day = a.published === "queue" ? recorded?.get(pageKey(a.path)) : undefined;
+    return day !== undefined && day <= realDay() ? [a.path + " is live since " + day + " in " + LEDGER_FILE + ", and its article says queue."] : [];
+  });
+  if (live.length) throw new Error([...live, "A page that is live gets no new date. Nothing was planned. " + BACK + " Then delete its article."].join("\n"));
+}
+
 function articlesOf(root: string, listed: Listed[]): Article[] {
   const recorded = recordedDays(root);
+  refuseLive(listed, recorded);
   return listed.map((a) => {
     const file = relative(root, a.file);
     const others = (a.meta.alternates ?? "").split(/\s+/).filter(Boolean).map((pair) => pair.slice(pair.indexOf("=") + 1));

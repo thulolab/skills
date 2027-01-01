@@ -12,7 +12,7 @@
         {"promise": "the articles hold the certified dates, or their old ones after a stopped run is recovered", "class": "TESTED"}
       ],
       "trusted": ["the calendar"],
-      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/schedule.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/release-write.test.mjs", "scripts/tests/seo-schedule-properties.test.mjs"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/schedule.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/release-write.test.mjs", "scripts/tests/seo-schedule-properties.test.mjs", "scripts/tests/seo-schedule-live.test.mjs"],
       "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind schedule --bundle <folder>"}
     },
     {
@@ -26,7 +26,7 @@
         {"promise": "the articles hold the certified dates, or their old ones after a stopped run is recovered", "class": "TESTED"}
       ],
       "trusted": ["the calendar"],
-      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/shift-release.test.mjs", "scripts/tests/seo-schedule-properties.test.mjs"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/shift-release.test.mjs", "scripts/tests/seo-schedule-properties.test.mjs", "scripts/tests/seo-schedule-live.test.mjs"],
       "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind schedule --bundle <folder>"}
     },
     {

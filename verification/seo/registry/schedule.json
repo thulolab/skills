@@ -54,6 +54,8 @@
       "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/release-dates.ts",
       "symbols": [
         "planDates",
+        "articlesOf",
+        "refuseLive",
         "writeDates",
         "withDate",
         "withShift"
