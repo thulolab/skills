@@ -8,7 +8,7 @@ import { bundledFiles } from "../../integrations/build-inputs.ts";
 import { folder, WEB } from "./with-config.mjs";
 
 const BASE = JSON.parse(readFileSync(join(import.meta.dirname, "site.config.json"), "utf8"));
-const COPIED = ["scripts/build.mjs", ...readdirSync(join(WEB, "scripts/lib")).filter((name) => name.startsWith("build-")).map((name) => "scripts/lib/" + name), "scripts/lib/node-version.mjs", "site/lib/site-config.ts"];
+const COPIED = ["scripts/build.mjs", ...readdirSync(join(WEB, "scripts/lib")).filter((name) => name.startsWith("build-")).map((name) => "scripts/lib/" + name), "scripts/lib/node-version.mjs", "scripts/lib/queued.ts", "site/lib"];
 const BUNDLE = 'import { appendFileSync } from "node:fs"; appendFileSync(process.env.BUILD_READS_FILE, JSON.stringify("bundle") + "\\n");';
 const PAGE = 'import { mkdirSync, writeFileSync } from "node:fs"; mkdirSync("dist", { recursive: true }); writeFileSync("dist/index.html", "page");';
 
@@ -27,7 +27,7 @@ function build(steps, inputs = {}, { bundle = BUNDLE, files = {} } = {}) {
   const web = join(repo, "website"), astro = join(web, "node_modules/astro/bin/astro.mjs");
   for (const path of COPIED) {
     mkdirSync(join(web, path, ".."), { recursive: true });
-    cpSync(join(WEB, path), join(web, path));
+    cpSync(join(WEB, path), join(web, path), { recursive: true });
   }
   mkdirSync(join(astro, ".."), { recursive: true });
   writeFileSync(astro, bundle + PAGE + steps);
