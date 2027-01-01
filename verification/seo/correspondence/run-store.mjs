@@ -1,34 +1,56 @@
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runWithInput } from "../../../scripts/with-input.mjs";
-import { doomedRuns, inCommitOrder, nextPlace } from "../../../skills/growth/thulolab-seo/scripts/scorecard/runs.mjs";
+import { doomedRuns, inCommitOrder, nextPlace, storedRuns } from "../../../skills/growth/thulolab-seo/scripts/scorecard/runs.mjs";
 
-const kernel = process.argv[2];
-const seconds = ["20270101T000001Z", "20270101T000002Z"];
-const kinds = [0, 1, 2, 3, 4].flatMap((place) => seconds.map((second, index) => ({ place, second: index, stamp: second })));
+const kernel = process.argv[2], reader = join(import.meta.dirname, "../../../skills/growth/thulolab-seo/scripts/assurance");
+const stamps = [["20270101T000001Z", 0], ["20270101T000001007Z", 0], ["20270101T000001500Z", 0], ["20270101T000002Z", 1], ["20270101T000002007Z", 1]];
+const kinds = [...stamps.map(([stamp, second]) => ({ place: 0, second, stamp })), ...[1, 2, 3, 4].flatMap((place) => [stamps[1], stamps[3]].map(([stamp, second]) => ({ place, second, stamp })))];
 const cases = [];
+const nameOf = (run) => `${run.stamp}-00000${run.mark}`;
+const ranked = (chosen) => {
+  const names = chosen.map(nameOf).sort();
+  return chosen.map((run) => ({ ...run, name: nameOf(run), id: names.indexOf(nameOf(run)) }));
+};
 const grow = (chosen) => {
-  if (chosen.length) for (const keep of [1, 2, 3]) for (let mask = 0; mask < 2 ** chosen.length; mask += 1) cases.push({ runs: chosen, keep, needed: chosen.map((run) => run.id).filter((_, index) => (mask >> index) & 1) });
+  if (chosen.length) for (const keep of [1, 2, 3]) for (let mask = 0; mask < 2 ** chosen.length; mask += 1) cases.push({ runs: ranked(chosen), keep, mask });
   if (chosen.length === 4) return;
   for (const kind of kinds) {
     if (kind.place && chosen.some((run) => run.place === kind.place)) continue;
-    grow([...chosen, { ...kind, id: (chosen.length * 7 + 3) % 10 }]);
+    grow([...chosen, { ...kind, mark: (chosen.length * 7 + 3) % 10 }]);
   }
 };
 grow([]);
 
-const nameOf = (run) => `${run.stamp}-00000${run.id}`;
-const answers = cases.map(({ runs, keep, needed }) => {
-  const list = runs.map((run) => ({ run: nameOf(run), sequence: run.place || null }));
-  const idOf = (entry) => Number(entry.run.at(-1));
-  return { order: inCommitOrder(list).map(idOf), next: nextPlace(list), gone: doomedRuns(list, keep, new Set(needed.map((id) => nameOf(runs.find((run) => run.id === id))))).map(idOf) };
+const answers = cases.map((one) => {
+  const kept = one.runs.filter((_, index) => (one.mask >> index) & 1), ids = new Map(one.runs.map(({ name, id }) => [name, id]));
+  const list = one.runs.map((run) => ({ run: run.name, sequence: run.place || null })), idOf = (entry) => ids.get(entry.run);
+  one.needed = kept.map(({ id }) => id);
+  return { order: inCommitOrder(list).map(idOf), next: nextPlace(list), gone: doomedRuns(list, one.keep, new Set(kept.map(({ name }) => name))).map(idOf) };
 });
+
+const clocks = ["20270101T000001Z", "20270101T000001007Z", "20270101T00000100Z", "20270101T0000010071Z", "20270101T000001007123Z", "20270101T000001.007Z", "20270101T000001007", "2027-01-01T000001Z"];
+const files = ["", "000000001-", "00000001-", "0000000001-"].flatMap((place) => clocks.flatMap((clock) => ["-00000a", "-00000A", "-0000a", ""].map((end) => `${place}${clock}${end}.json.gz`)));
+const state = mkdtempSync(join(tmpdir(), "seo-names-")), folder = join(state, "runs");
+mkdirSync(folder);
+const readNames = files.map((file) => {
+  for (const old of readdirSync(folder)) rmSync(join(folder, old));
+  writeFileSync(join(folder, file), "");
+  try {
+    const [{ run, sequence }] = storedRuns(state);
+    return [file, [sequence ?? 0, run]];
+  } catch { return [file, null]; }
+});
+rmSync(state, { recursive: true });
+if (!readNames.some(([, found]) => found) || !readNames.some(([, found]) => !found)) throw new Error("the names have to hold some that are read and some that are refused");
 const python = `
-import json, sys
+import importlib, json, sys
 sys.path.insert(0, sys.argv[1])
 import _dafny, RunPolicy as policy
 rules = policy.default__
 wrong = 0
-pairs = json.load(sys.stdin)
+pairs, names = json.load(sys.stdin)
 for case, answer in pairs:
     runs = {run["id"]: policy.Run_Run(run["id"], run["place"], run["second"]) for run in case["runs"]}
     ordered = [runs[id] for id in answer["order"]]
@@ -40,10 +62,17 @@ for case, answer in pairs:
         print("differs", json.dumps([case, answer, gone]))
         if wrong == 3:
             break
-print(len(pairs), "cases of up to 4 runs, the code and the proved rule agree" if not wrong else "cases compared")
+sys.path.insert(0, sys.argv[2])
+history = importlib.import_module("history")
+for name, found in names:
+    told = history.parts(name)
+    if (told and [told[0], told[2]]) != (found or None):
+        wrong += 1
+        print("reads a name differently", json.dumps([name, found, told]))
+print(len(pairs), "cases of up to 4 runs and", len(names), "file names, the code and the proved rule agree" if not wrong else "cases compared")
 sys.exit(1 if wrong or not pairs else 0)
 `;
-const result = runWithInput("python3", ["-I", "-c", python, join(kernel)], JSON.stringify(cases.map((one, index) => [one, answers[index]])));
+const result = runWithInput("python3", ["-I", "-B", "-c", python, kernel, reader], JSON.stringify([cases.map(({ runs, keep, needed }, index) => [{ runs: runs.map(({ id, place, second }) => ({ id, place, second })), keep, needed }, answers[index]]), readNames]));
 process.stdout.write(result.stdout);
 process.stderr.write(result.stderr);
 process.exitCode = result.status ?? 1;
