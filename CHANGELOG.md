@@ -4,7 +4,7 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
-What changed in how `thulolab-seo` proves and refuses its outputs, with the steps for an existing project, is in [CHANGELOG-SEO.md](CHANGELOG-SEO.md).
+What changed in how `thulolab-seo` proves and refuses its outputs, with the steps for an existing project, is in [CHANGELOG-SEO.md](CHANGELOG-SEO.md) and, for the website kit, in [CHANGELOG-SEO-SITE.md](CHANGELOG-SEO-SITE.md).
 
 - **thulolab-seo**, **thulolab-article**: `check-article.mjs` no longer prints `verified`. It prints `record complete: <hash>, JUDGED by N readers`, what it tested, and a `not checked` line for each check that an option left out. Exit codes are as before. It now refuses a results page record made for another article, an undecided sentence that is not on the page, a question writer who also judges, visitors who all had one situation, link words such as "a study", and two people with two-letter names in one paragraph. It now accepts a paragraph right under its heading and a source link with a `#part`. Older records need `kind` (`context` or `overstatement`) on each planted mistake, and `readOn` and `date` on forum threads. `search-page.ts` writes only to the record of the article it was given.
 
