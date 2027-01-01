@@ -14,7 +14,7 @@ import { renderReport } from "../../skills/growth/thulolab-seo/scripts/scorecard
 import { client, hosts } from "../../skills/growth/thulolab-seo/scripts/scorecard/search-api.mjs";
 import { brandChoice } from "../../skills/growth/thulolab-seo/scripts/scorecard/search-collect.mjs";
 import { inspectionList } from "../../skills/growth/thulolab-seo/scripts/scorecard/search.mjs";
-import { advance, lock, priorFor, saveRun } from "../../skills/growth/thulolab-seo/scripts/scorecard/store.mjs";
+import { advance, listRuns, loadRun, lock, newRunId, priorFor, prune, saveRun } from "../../skills/growth/thulolab-seo/scripts/scorecard/store.mjs";
 import { exposureOf, rank } from "../../skills/growth/thulolab-seo/scripts/scorecard/triage.mjs";
 import { holdsSecret, redactText, Unavailable } from "../../skills/growth/thulolab-seo/scripts/scorecard/util.mjs";
 import { AI_SINCE, BRAND_SINCE, covers } from "../../skills/growth/thulolab-seo/scripts/scorecard/windows.mjs";
@@ -185,4 +185,27 @@ test("pages without a search row have unknown clicks, not zero", () => {
   const pages = { listed: ["current", "previous"], rows: { "/a": { current: { clicks: 1 }, previous: null } } };
   assert.equal(exposureOf(["/lost/"], pages), null);
   assert.equal(exposureOf(["/a", "/lost/"], pages).whole, false);
+});
+
+test("runs stored in the same second keep the order they were stored in", () => {
+  const state = folder(), runs = [];
+  mkdirSync(join(state, "runs"));
+  for (let i = 0; i < 20; i++) {
+    const clock = `2027-01-01T03:36:50.${String(i * 7).padStart(3, "0")}Z`, run = newRunId(clock, ["example", i]);
+    saveRun(state, { run, clock });
+    runs.push(run);
+  }
+  assert.deepEqual(listRuns(state), runs);
+  assert.equal(loadRun(state, listRuns(state).at(-1)).run, runs.at(-1));
+  assert.deepEqual(prune(state, 3, { gate: [], answers: [] }), runs.slice(0, -3));
+  assert.deepEqual(listRuns(state), runs.slice(-3));
+});
+
+test("a run stored under the older name still loads and sorts by its second", () => {
+  const state = folder(), old = "20261229T120000Z-ffffff";
+  mkdirSync(join(state, "runs"));
+  const before = newRunId("2026-12-29T11:59:59.999Z", "a"), after = newRunId("2026-12-29T12:00:01.000Z", "b");
+  for (const run of [after, old, before]) saveRun(state, { run });
+  assert.deepEqual(listRuns(state), [before, old, after]);
+  assert.equal(loadRun(state, old).run, old);
 });

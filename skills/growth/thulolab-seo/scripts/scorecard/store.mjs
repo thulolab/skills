@@ -5,7 +5,7 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import { digest, InvalidData, readJsonOr, stable, UsageError, writeJson, writeWhole } from "./util.mjs";
 
 const HISTORY = { version: 1, gate: [], answers: [], links: null, ledger: null, jobs: {} };
-const RUN = /^\d{8}T\d{6}Z-[0-9a-f]{6}$/;
+const RUN = /^\d{8}T\d{6}(\d{3})?Z-[0-9a-f]{6}$/;
 
 export function stateFor(site, env = process.env) {
   const root = env.SCORECARD_HOME || join(env.XDG_STATE_HOME || join(homedir(), ".local/state"), "thulolab-scorecard");
@@ -14,7 +14,7 @@ export function stateFor(site, env = process.env) {
   return path;
 }
 
-export const newRunId = (now, seed) => `${now.replace(/[-:]/g, "").replace(/\.\d+/, "")}-${digest(seed, 6)}`;
+export const newRunId = (now, seed) => `${now.replace(/[-:.]/g, "")}-${digest(seed, 6)}`;
 const runFile = (state, run) => join(state, "runs", `${run}.json.gz`);
 
 export function saveRun(state, snapshot) {

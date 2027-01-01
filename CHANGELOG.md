@@ -4,7 +4,9 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
-- **thulolab-seo**: COVERAGE.md says how to find what rivals rank for and this site does not: up to three rivals from our own results pages, the lookup priced and agreed before it is bought, phrases grouped by question, and each reason marked seen or guess. In eight trial answers, both with the section named a price and neither without it did. AEO.md no longer lists `llms.txt` as a fix for a lost answer, because Google Search does not use it.
+- **thulolab-seo**: `replay --run latest` shows the run stored last, and the retention limit removes the oldest first. Run names now carry milliseconds. Before, two runs in the same second were ordered by chance. Runs stored under the older name still load.
+
+- **thulolab-seo**: COVERAGE.md says how to find what rivals rank for and this site does not: up to three rivals from our own results pages, the lookup priced and agreed before it is bought, phrases grouped by question, and each reason marked seen or guess. In four trial answers, both with the section named a price and neither without it did. AEO.md no longer lists `llms.txt` as a fix for a lost answer, because Google Search does not use it.
 
 - **thulolab-website**, **thulolab-seo**: checks taken from a reading of eight open source Astro SEO kits. `site.hidden-lists` refuses a hidden page in `llms.txt` or a feed. `site.redirects` follows each retired address to a page that is built, live today and open to search. `security.policy` names code, styles and files that the site's own Content-Security-Policy blocks. Existing rules now also catch a translation link to a hidden page, a JSON-LD `@id` that nothing on the page describes, a cut-off description, an alt text such as "image" or `IMG_1234`, and vague link words in more languages. `retired-urls.json` may say `"merged into /page/"`. `verify-live.mjs` checks http and www redirects, the security headers really sent, `--also` addresses and `--moved` retired ones. A site that upgrades fixes what these find or adopts it into its baseline.
 

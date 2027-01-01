@@ -30,7 +30,7 @@ is invalid, or --strict is not met. 2 for a wrong command line.
 examples
   node scripts/scorecard.mjs run --site website --offline
   node scripts/scorecard.mjs detail --site website --run latest --unit meta.description
-  make scorecard-replay RUN=20270105T081500Z-1a2b3c JSON=1
+  make scorecard-replay RUN=20270105T081500250Z-1a2b3c JSON=1
 `;
 const text = { type: "string" }, flag = { type: "boolean" };
 const OPTIONS = { site: text, config: text, run: text, task: text, unit: text, audit: text, json: flag, strict: flag, offline: flag, help: { type: "boolean", short: "h" }, tick: flag, install: flag, "dry-run": flag };
