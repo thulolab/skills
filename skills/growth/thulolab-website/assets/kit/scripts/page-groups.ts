@@ -5,9 +5,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { today } from "../site/lib/release.ts";
+import { filesAt, Refusal } from "./lib/baseline-files.ts";
 import { websiteRoot } from "./lib/data-files.ts";
 import { loadContext, type SiteCtx } from "./lib/seo/context.ts";
 import { approvalFaults, authorized, populations } from "./lib/seo/page-groups.ts";
+import { lostSince } from "./lib/seo/page-groups-kept.ts";
 import { approvalOf, dayNumber, GROUPS_FILE, LEDGER_FILE, loadRecord, replaceFile, type ApprovalRecord } from "./lib/seo/page-groups-record.ts";
 import { liveKeys, startRecord, startSummary } from "./lib/seo/page-groups-start.ts";
 import { FAULTS, judge } from "./lib/seo/page-groups-verdict.ts";
@@ -28,11 +30,18 @@ const fail = (lines: string[], code = 1): number => { for (const line of lines) 
 const built = (): SiteCtx | null => { const c = loadContext(); return c.docs.size ? c : null; };
 const NO_BUILD = "no built pages. Run node scripts/build.mjs first.";
 
+function lastCommit(): ReturnType<typeof filesAt> | null {
+  try { return filesAt("HEAD"); } catch (error) { if (error instanceof Refusal) return null; throw error; }
+}
+
 function check(): number {
   const c = built();
   if (!c) return fail([NO_BUILD]);
   const { hits, loaded, request } = judge(c, false);
   if (hits.length) return fail(hits.map(([where, message]) => where + ": " + message));
+  const then = lastCommit(), lost = then ? lostSince(then, web) : [];
+  if (lost.length) return fail([...lost, "the last commit holds these records, and they only grow. Restore them from git. A larger total needs node scripts/page-groups.ts approve."]);
+  if (!then) console.log("NOT CHECKED: whether a recorded approval was changed, because git has no commit to compare with");
   const state = loaded.record.kind === "present" ? loaded.record.state : null;
   console.log("page groups ok: " + request.pages.length + " pages in " + state!.groups.length + " groups, every one recorded and within its limit");
   return 0;

@@ -16,19 +16,9 @@ import { coverageProblems } from "./lib/seo/gate-coverage.ts";
 import { options } from "./lib/seo/gate-options.ts";
 import { resultKey } from "./lib/seo/result-key.ts";
 import { runChecks } from "./lib/seo/gate-run.ts";
-import { GROUPS_FILE, LEDGER_FILE } from "./lib/seo/page-groups-record.ts";
-import { lostRecords } from "./lib/seo/page-groups-verdict.ts";
+import { lostSince } from "./lib/seo/page-groups-kept.ts";
 
 let stdinText: string | null = null;
-
-function lostSince(then: (file: string) => string | null): string[] {
-  const now = (file: string) => (existsSync(resolve(web, file)) ? readFileSync(resolve(web, file), "utf8") : null);
-  const [ledger, groups] = [then(LEDGER_FILE), then(GROUPS_FILE)];
-  if (ledger === null || groups === null) return [];
-  const [ledgerNow, groupsNow] = [now(LEDGER_FILE), now(GROUPS_FILE)];
-  if (ledgerNow === null || groupsNow === null) return [`${ledgerNow === null ? LEDGER_FILE : GROUPS_FILE} is gone`];
-  try { return lostRecords({ ledger, groups }, { ledger: ledgerNow, groups: groupsNow }); } catch (error) { return [`${GROUPS_FILE} cannot be read: ${(error as Error).message}`]; }
-}
 
 async function runMain(): Promise<number> {
   const o = options();
@@ -52,7 +42,7 @@ async function runMain(): Promise<number> {
   if (ref !== undefined) {
     const then = filesAt(ref);
     const kept = [compareBook(SEO_BASELINE, ref, then, ruleVersions()), compareBook("seo/" + CONTENT_BASELINE, ref, then, CONTENT_VERSIONS)];
-    const lost = lostSince(then);
+    const lost = lostSince(then, web);
     for (const l of lost.slice(0, 40)) console.log("error:", l);
     if (lost.length) console.log(`FAIL: the record of released pages lost ${lost.length} entries against ${ref}. It only grows: restore them from git.`);
     return kept.includes(false) || lost.length ? 1 : 0;

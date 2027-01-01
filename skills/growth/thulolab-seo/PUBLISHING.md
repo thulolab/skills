@@ -25,7 +25,7 @@ One template that makes many pages (a page per verse, city or product) starts sm
 
 Done when `node scripts/page-groups.ts check` exits 0.
 
-The count is every page the group ever released, kept in `seo/released-pages.txt`. Ten pages deleted and ten others made are twenty. A renamed page keeps its place when `seo/retired-urls.json` sends the old address to the new one and the new folder is in the group's scope. An approval covers one group up to one total, and the next one needs newer evidence. One template is one group, so never split it over several groups to get ten more. Never type a line, a `frozen` number or an approval by hand to get past a refusal.
+The count is every page the group ever released, kept in `seo/released-pages.txt`. Ten pages deleted and ten others made are twenty. A renamed page keeps its place when `seo/retired-urls.json` sends the old address to the new one and the new folder is in the group's scope. An approval covers one group up to one total, and the next one needs newer evidence. One template is one group, so never split it over several groups to get ten more. Never type a line, a `frozen` number or an approval by hand to get past a refusal. `check` refuses a recorded one that differs from the last commit, and `--baseline-vs` on the PR one that differs from the base branch. Neither can tell whether a new approval is true.
 
 A site from before this rule runs `node scripts/page-groups.ts migrate --dry-run`, reads the folders, then runs it without `--dry-run`. Each group is frozen at the pages already released, and older written reasons allow nothing. With an empty `seo/published-urls.txt`, add `--live <saved sitemap>`.
 

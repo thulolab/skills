@@ -205,6 +205,26 @@ test("a lost, broken or shortened record refuses, and starting again is refused 
   refused(run(made, "scripts/check-seo.ts", "--baseline-vs", "HEAD"), /is gone/);
 });
 
+test("a recorded approval that was changed by hand is refused, and a new one is not", () => {
+  const made = full();
+  put(made, "seo/evidence/guides.csv", "Top pages,Impressions\n");
+  ok(groups(made, ...approval(25)));
+  ok(groups(made, "check"));
+  commit(made);
+  ok(groups(made, "check"), /page groups ok/);
+  const file = JSON.parse(read(made, "seo/page-groups.json")), change = (edit) => { const next = structuredClone(file); edit(next); put(made, "seo/page-groups.json", JSON.stringify(next)); };
+  change((next) => { next.approvals[0].approvedSize = 5000; });
+  refused(groups(made, "check"), /changed or dropped approval 1[\s\S]*last commit/);
+  change((next) => { next.approvals = []; });
+  refused(groups(made, "check"), /changed or dropped approval 1/);
+  change((next) => { next.groups.guides.frozen = 5; });
+  refused(groups(made, "check"), /changed the frozen size of guides/);
+  change((next) => { next.groups.guides.scope.push("/tips/"); });
+  ok(groups(made, "check"));
+  rmSync(join(made, "..", ".git"), { recursive: true });
+  ok(groups(made, "check"), /NOT CHECKED: whether a recorded approval was changed/);
+});
+
 test("a baseline cannot excuse a group that is too large", () => {
   const made = full();
   add(made, urls("/guides/", 10, 20));
