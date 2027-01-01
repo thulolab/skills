@@ -7,7 +7,7 @@ import { folder, WEB } from "./with-config.mjs";
 
 const CONFIG = JSON.parse(readFileSync(join(import.meta.dirname, "site.config.json"), "utf8"));
 const post = (published) => "---\ntitle: T\npath: /" + published + "/\npublished: " + published + "\n---\nBody\n";
-const step = (name, broken) => 'import { appendFileSync } from "node:fs"; appendFileSync("steps.txt", "' + name + ' " + (process.env.SITE_TODAY ?? "today") + "\\n"); process.exit(' + broken + " ? 1 : 0);\n";
+const step = (name, broken) => 'import { appendFileSync } from "node:fs"; appendFileSync("steps.txt", "' + name + ' " + [process.env.SITE_TODAY ?? "today", ...process.argv.slice(2).filter((flag) => flag === "--write-urls")].join(" ") + "\\n"); process.exit(' + broken + " ? 1 : 0);\n";
 
 function site(dates, { reviews, build = "false", check = "false" } = {}) {
   const root = folder(Object.fromEntries(dates.map((day, i) => ["content/a" + i + ".md", post(day)])));
@@ -20,8 +20,8 @@ function site(dates, { reviews, build = "false", check = "false" } = {}) {
   return root;
 }
 const { SITE_CONFIG_FILE, ...env } = process.env;
-const run = (root, script, more = {}) => {
-  const answer = spawnSync(process.execPath, [join(root, "scripts", script)], { cwd: root, encoding: "utf8", env: { ...env, ...more } });
+const run = (root, script, more = {}, ...args) => {
+  const answer = spawnSync(process.execPath, [join(root, "scripts", script), ...args], { cwd: root, encoding: "utf8", env: { ...env, ...more } });
   return { code: answer.status, out: answer.stdout + answer.stderr, steps: existsSync(join(root, "steps.txt")) ? readFileSync(join(root, "steps.txt"), "utf8").trim().split("\n") : [] };
 };
 
@@ -49,6 +49,16 @@ test("nothing waiting is said only when every date was read, on the clock the bu
   assert.match(quiet.out, /No article is waiting/);
   assert.match(run(site(["2020-01-02"]), "verify-release.mjs", { SITE_TODAY: "2020-01-01" }).out, /stands on 2020-01-02 passes/);
   assert.notEqual(run(root, "verify-release.mjs", { SITE_TODAY: "2020-02-30" }).code, 0);
+});
+
+test("--record writes the addresses of the release day before it checks that day, and nothing else does", () => {
+  const recorded = run(site(["2099-01-01"]), "verify-release.mjs", {}, "--record");
+  assert.equal(recorded.code, 0, recorded.out);
+  assert.deepEqual(recorded.steps, ["build 2099-01-01", "check 2099-01-01 --write-urls", "check 2099-01-01", "build today"]);
+  assert.match(run(site(["2099-01-01"], { check: "true" }), "verify-release.mjs").out, /verify-release\.mjs --record/);
+  const mistyped = run(site(["2099-01-01"]), "verify-release.mjs", {}, "--recrod");
+  assert.equal(mistyped.code, 2);
+  assert.deepEqual(mistyped.steps, []);
 });
 
 test("a failed check or a failed build on the release day fails", () => {

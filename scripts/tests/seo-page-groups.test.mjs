@@ -255,6 +255,20 @@ test("the release-day check runs the same rule", () => {
   refused(run(made, "scripts/verify-release.mjs"), /2099-01-01, when every scheduled article is out[\s\S]*would have 20 pages ever released/);
 });
 
+test("the addresses of a scheduled article are recorded ahead with --record", () => {
+  const made = full(), later = page({ url: "/later/" });
+  put(made, "content/later.md", "---\npath: /later/\npublished: 2099-01-01\n---\nText.\n");
+  put(made, "scripts/build.mjs", `import { mkdirSync, rmSync, writeFileSync } from "node:fs"; rmSync("dist/later", { recursive: true, force: true }); if (process.env.SITE_TODAY) { mkdirSync("dist/later"); writeFileSync("dist/later/index.html", ${JSON.stringify(later)}); }`);
+  const unrecorded = /\/later\/: is a new URL not yet recorded/, before = run(made, "scripts/verify-release.mjs");
+  refused(before, unrecorded);
+  assert.match(before.text, /verify-release\.mjs --record/);
+  assert.doesNotMatch(run(made, "scripts/verify-release.mjs", "--record").text, unrecorded);
+  assert.match(read(made, "seo/published-urls.txt"), /^\/later\/$/m);
+  assert.match(read(made, "seo/released-pages.txt"), /^articles\t\/later\/$/m);
+  assert.doesNotMatch(run(made, "scripts/verify-release.mjs").text, unrecorded);
+  ok(run(made, "scripts/check-seo.ts", "--rule", "site.urls-stable", "--skip-manual"));
+});
+
 test("the site build ends with the same check", async () => {
   const { SCRIPTS } = await import("../../skills/growth/thulolab-website/scripts/install.mjs");
   assert.match(SCRIPTS.build, / && node scripts\/page-groups\.ts check && node scripts\/public-pages\.ts$/);

@@ -135,7 +135,7 @@
       "writers": [
         "skills/growth/thulolab-seo/scripts/scorecard/gate-collect.mjs",
         "skills/growth/thulolab-website/scripts/install.mjs",
-        "skills/growth/thulolab-website/assets/kit/scripts/check-seo.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/verify-release.mjs",
         "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-evidence.ts",
         "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts",
         "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-record.ts",

@@ -4,6 +4,7 @@
 
 - A finished page that waits its turn carries `published: queue`. The scheduler gives each a date: file name order, language versions together, at most 2 articles a week (translations counted as one) and 8 pages a day, counting pages already dated. The build refuses a page that still says queue.
 - Preview with `node scripts/schedule.ts --dry-run`, then run it without the flag. It certifies the plan in `seo/schedules/<day>-<n>/` ([ASSURANCE.md](ASSURANCE.md)) before it writes a date, and refuses a limit below 1, a day that does not exist, translations whose `alternates` disagree and any overfull day or week. Commit the folder with the dates. After a stopped run, `node scripts/schedule.ts --recover` puts every date back. The daily build (`thulolab-website`, DEPLOY.md) publishes each page on its day.
+- After dating pages, run `node scripts/verify-release.mjs --record` and commit `seo/published-urls.txt` and `seo/released-pages.txt`. It builds the last release day, records the addresses that are new then, and checks that day. Without it `bun run verify:release` fails on `site.urls-stable`.
 - With `release.reviews` set (`thulolab-website`, CONFIG.md), a dated page also waits for its review, and the rest of the site still deploys. A page that passes after its date gets a new one, so its date stays true.
 - Links to a page that is still waiting render as text and become links on its day.
 - Dates are true. A batch written today is spread over coming days, never back-dated.
