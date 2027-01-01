@@ -50,4 +50,65 @@ module ReleaseProperties {
   {
     assert Broken(a);
   }
+
+  predicate New(gate: Gate, a: Article, today: int)
+  {
+    !a.draft && Out(gate, a, today) && (a.line.Missing? || a.line.day > today)
+  }
+
+  lemma REL08_ANewPageCountsOnTheDayItGoesOut(gate: Gate, a: Article, today: int)
+    requires New(gate, a, today)
+    ensures LiveDay(gate, a, true, today) == Day(today)
+  {
+  }
+
+  ghost function NewPages(gate: Gate, s: seq<Article>, today: int): nat
+  {
+    if s == [] then 0 else NewPages(gate, s[..|s| - 1], today) + (if New(gate, s[|s| - 1], today) then 1 else 0)
+  }
+
+  ghost function NewGroups(gate: Gate, s: seq<Article>, today: int): set<string>
+  {
+    if s == [] then {} else NewGroups(gate, s[..|s| - 1], today) + (if New(gate, s[|s| - 1], today) then {s[|s| - 1].group} else {})
+  }
+
+  lemma NewAreCounted(gate: Gate, s: seq<Article>, today: int)
+    ensures NewPages(gate, s, today) <= OnDay(Places(gate, s, true, today), today)
+    ensures NewGroups(gate, s, today) <= InWeek(Places(gate, s, true, today), Week(today))
+  {
+    if s != [] {
+      NewAreCounted(gate, s[..|s| - 1], today);
+      assert Places(gate, s, true, today)[..|s| - 1] == Places(gate, s[..|s| - 1], true, today);
+    }
+  }
+
+  lemma SmallerSet(a: set<string>, b: set<string>)
+    requires a <= b
+    ensures |a| <= |b|
+  {
+    assert b == a + (b - a);
+  }
+
+  lemma REL09_ABatchSharesTheLimits(gate: Gate, s: seq<Article>, today: int, perDay: nat, perWeek: nat, days: set<int>, weeks: set<int>)
+    requires Crowded(Places(gate, s, true, today), perDay, perWeek, days, weeks)
+    requires today !in days && Week(today) !in weeks
+    ensures NewPages(gate, s, today) <= perDay && |NewGroups(gate, s, today)| <= perWeek
+  {
+    NewAreCounted(gate, s, today);
+    SmallerSet(NewGroups(gate, s, today), InWeek(Places(gate, s, true, today), Week(today)));
+  }
+
+  lemma REL10_ADayThatCameStays(gate: Gate, a: Article, built: bool, today: int)
+    requires a.line.Recorded? && a.line.day <= today
+    ensures NextLine(gate, a, built, today) == a.line
+    ensures LiveDay(gate, a, true, today) == Day(a.line.day)
+  {
+  }
+
+  lemma REL11_RecordingMovesNoPage(gate: Gate, a: Article, today: int, later: int)
+    requires New(gate, a, today) && today <= later
+    ensures NextLine(gate, a, true, today) == Recorded(today)
+    ensures LiveDay(gate, a.(line := NextLine(gate, a, true, today)), true, later) == Day(today)
+  {
+  }
 }

@@ -17,7 +17,8 @@ import { options } from "./gate-options.ts";
 import { Evidence, writeWhole } from "./gate-evidence.ts";
 import { buildIdentity } from "./build-identity.ts";
 import { EXTERNAL_SECONDS, runExternal, type ExternalResult } from "./gate-external.ts";
-import { recordRelease, replaceFile } from "./page-groups-record.ts";
+import { recordArticles } from "./article-days.ts";
+import { pageKey, recordRelease, replaceFile } from "./page-groups-record.ts";
 import { judge } from "./page-groups-verdict.ts";
 import { CONFIG } from "../../../site/lib/site-config.ts";
 
@@ -111,9 +112,10 @@ export async function runChecks(o: ReturnType<typeof options>, stdinText: string
     const urls = [...ctx.indexable, ...ctx.pdfs.map((f) => f.slice(ctx.root.length))];
     const known = existsSync(SEO("published-urls.txt")) ? readFileSync(SEO("published-urls.txt"), "utf8").split("\n").filter(Boolean) : [];
     const { hits, loaded, request } = judge(ctx, true);
-    for (const [where, message] of hits) console.error(`FAIL: ${where}: ${message}`);
-    if (hits.length || loaded.record.kind !== "present") return 1;
-    recordRelease(ctx, loaded.record.state, request);
+    const articles = loaded.record.kind === "present" ? recordArticles(web, new Set([...ctx.indexable].map(pageKey))) : null;
+    for (const [where, message] of [...hits, ...(articles?.hits ?? [])]) console.error(`FAIL: ${where}: ${message}`);
+    if (hits.length || !articles || articles.hits.length || loaded.record.kind !== "present") return 1;
+    recordRelease(ctx, loaded.record.state, request, articles.days);
     const all = [...new Set([...known, ...urls])].sort();
     replaceFile(SEO("published-urls.txt"), all.join("\n") + "\n");
     console.log(`wrote seo/published-urls.txt (${all.length} URLs) and seo/released-pages.txt`);

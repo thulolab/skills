@@ -52,13 +52,13 @@
 | owner-release-yes | the owner really said the yes that `authorised` holds | none. LIFECYCLE.md says never to write one for them |
 | no-older-build | nobody puts an older build live between the deployment and a later submission or crawl | none. The mutant `an-older-build-goes-live-again` shows that the claim fails without it |
 | page-sources | `page.json` names every file that holds the words of the page | none. A shared layout is not followed |
-| release-correspondence | `release.ts` decides as the proved rule does beyond the cases compared | every site of up to two articles in a small world, 10 planted faults |
+| release-correspondence | `release.ts` and `release-pace.ts` decide as the proved rule does beyond the cases compared | every site of up to two articles in a small world, 3,520 sets of recorded days, 18 planted faults |
 | article-adapter | the front matter, `alternates`, the review file and the limits are read as they are | kit tests with queued, undated, impossible and unreviewed articles |
 | one-person-recovers | one person runs `--recover` at a time, and nobody saves an article in the instant between the check and the write | none |
 | build-adapter | `page-groups-record.ts` reads pages, translations, articles and redirects from the build as they are | tests on built sites |
 | state-adapter | the JSON and the list of released pages are read into the record the proof talks about | tests with lost, broken and older files |
 | owner-approval | the name and day of a new group, and the name, date and numbers in an approval, are true | none. The digest of the evidence file is compared, and its content is not read |
-| recorded-days | the day in a new line of `seo/released-pages.txt` is the one `--write-urls` wrote, from the clock of that machine, and the page went live about then | a day in an earlier commit cannot change, and one that has not come is refused. An older day typed into a new line is not seen |
+| recorded-days | the day in a new line of `seo/released-pages.txt` is the one `--write-urls` wrote, from the clock of that machine, and the page went live about then | a day in an earlier commit cannot change, and one that has not come is refused. An older day typed into a new line is not seen, and an article that moves in with `migrate` keeps its typed day |
 | git-history | nobody rewrites the record files or a baseline together with the commit that held them | `--baseline-vs` in the commit hook, which the kit installs, and on each PR, which is the site's own CI job |
 | live-list | the list given to `page-groups.ts migrate --live` holds only addresses that were live. Each one raises a frozen limit | none. Only the first adoption reads it, and `started.from` names the file |
 | published-list | nobody takes a line out of `seo/published-urls.txt` | none. With the line gone, a lost address is not reported |

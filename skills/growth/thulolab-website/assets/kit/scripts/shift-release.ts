@@ -1,12 +1,11 @@
 import { dayNumber, isDay } from "../site/lib/calendar.ts";
-import { today } from "../site/lib/release.ts";
 import { MAX_PER_DAY, MAX_PER_WEEK } from "./lib/content-editorial.ts";
 import { certified } from "./lib/release-certificate.ts";
-import { calendarOf, planDates, writeDates, type Accept } from "./lib/release-dates.ts";
+import { calendarOf, planDates, planningDay, writeDates, type Accept } from "./lib/release-dates.ts";
 
 type Options = { dry?: boolean; now?: string; perDay?: number; perWeek?: number; accept: Accept };
 
-export function shiftSchedule(root: string, from: string, days: number, { dry = false, now = today(), perDay = MAX_PER_DAY, perWeek = MAX_PER_WEEK, accept }: Options): [path: string, day: string][] {
+export function shiftSchedule(root: string, from: string, days: number, { dry = false, now = planningDay(), perDay = MAX_PER_DAY, perWeek = MAX_PER_WEEK, accept }: Options): [path: string, day: string][] {
   const planned = planDates(root, { action: "shift", from: dayNumber(from), days }, { perDay, perWeek }, now);
   if (!dry) writeDates(root, planned, accept);
   return calendarOf(planned.entries);

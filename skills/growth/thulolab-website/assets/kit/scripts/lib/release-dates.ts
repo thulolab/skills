@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { dayNumber, dayText, isDay } from "../../site/lib/calendar.ts";
-import { listArticles, type Listed } from "../../site/lib/release.ts";
-import { CONFIG } from "../../site/lib/site-config.ts";
+import { listArticles, realDay, today, type Listed } from "../../site/lib/release.ts";
+import { CONFIG, envName } from "../../site/lib/site-config.ts";
 import { judge, propose, type Article, type Entry, type Move, type Refusal, type Request, type Slot } from "./release-plan.ts";
+import { dayIn, recordedDays } from "./seo/article-days.ts";
+import type { Recorded } from "./release-pace.ts";
 import { refuseUnfinished, writeTogether, type Change } from "./release-write.ts";
 
 export type Limits = { perDay: number; perWeek: number };
@@ -44,20 +46,27 @@ function withShift(text: string, from: number, days: number, lang: string): stri
   });
 }
 
-function slotOf(a: Listed, file: string): Slot {
+export function planningDay(): string {
+  const now = today(), real = realDay();
+  if (now < real) throw new Error(envName("TODAY") + " is " + now + ", and that day has passed. Dates planned from it would put pages out at once. Run this again without " + envName("TODAY") + ".");
+  return now;
+}
+
+function slotOf(a: Listed, file: string, recorded: Recorded | null): Slot {
   if (a.published === "queue") return "queue";
   if (a.published === "") return null;
   if (!isDay(a.published)) throw new Error(file + ": published " + a.published + " is not a real day. Correct it first, because every dated article counts toward the limits.");
-  return dayNumber(a.published);
+  return dayNumber(dayIn(recorded, a) ?? a.published);
 }
 
 const sources = (root: string): Listed[] => listArticles(root).sort((a, b) => a.slug.localeCompare(b.slug));
 
 function articlesOf(root: string, listed: Listed[]): Article[] {
+  const recorded = recordedDays(root);
   return listed.map((a) => {
     const file = relative(root, a.file);
     const others = (a.meta.alternates ?? "").split(/\s+/).filter(Boolean).map((pair) => pair.slice(pair.indexOf("=") + 1));
-    return { file, path: a.path, others, slot: slotOf(a, file) };
+    return { file, path: a.path, others, slot: slotOf(a, file, recorded) };
   });
 }
 

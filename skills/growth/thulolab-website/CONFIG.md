@@ -60,7 +60,7 @@ Environment variables, each `<envPrefix>_<NAME>`: `TODAY` (pin the release clock
 | `editorial.referenceMatch` | front matter field to pattern; a page matching any is a reference page |
 | `editorial.referenceName` | how messages name a reference page |
 | `editorial.quoteShortcode` | the shortcode whose references the overlap rule compares |
-| `editorial.from` | rule id to date: the rule holds pages published from that day |
+| `editorial.from` | rule id to date: the rule holds pages published from that day. For `md.pace` and `md.pace-week` it is the day a page really went live |
 | `editorial.perDay` | most articles released on one day |
 | `editorial.perWeek` | most articles released from Monday to Sunday, translations counted as one. House default 2 |
 | `editorial.faqHeadings` | headings that open a question section |

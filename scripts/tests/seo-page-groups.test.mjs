@@ -201,6 +201,9 @@ test("articles keep their own weekly limit and do not use up a group", () => {
   const made = started("/blog/");
   for (const url of urls("/blog/", 20, 50)) { const slug = url.split("/")[2]; put(made, "content/" + slug + ".md", "---\npath: " + url + "\npublished: 2026-01-01\n---\nText.\n"); }
   add(made, urls("/blog/", 20, 50));
+  refused(write(made), /30 articles would go live in the week of/);
+  const config = JSON.parse(read(made, "site.config.json"));
+  put(made, "site.config.json", JSON.stringify({ ...config, editorial: { ...config.editorial, perDay: 30, perWeek: 30 } }));
   ok(write(made));
   ok(groups(made, "check"), /page groups ok: 2 pages/);
   assert.match(read(made, "seo/released-pages.txt"), /^articles\t\/blog\/p20\/\t\d{4}-\d{2}-\d{2}$/m);

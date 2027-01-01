@@ -6,13 +6,15 @@ import { CONFIG, envName, ORIGIN, OTHER_LANGS, siteEnv } from "./site-config.ts"
 
 export const LANGS = OTHER_LANGS;
 
+export const realDay = (): string => new Date().toISOString().slice(0, 10);
+
 export function today(): string {
   const pinned = siteEnv("TODAY");
   if (pinned !== undefined) {
     if (!isDay(pinned)) throw new Error(envName("TODAY") + ' must be a real day written YYYY-MM-DD, got "' + pinned + '"');
     return pinned;
   }
-  return new Date().toISOString().slice(0, 10);
+  return realDay();
 }
 
 export function isReleased(published: string, now: string = today()): boolean {

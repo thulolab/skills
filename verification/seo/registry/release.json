@@ -29,6 +29,15 @@
         "lastWaiting"
       ],
       "confirmed": "0bdb977a398a34d7af19b93bef3cae5b649ac05cd0ee17718298fb10fbd2e0c3"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/release-pace.ts",
+      "symbols": [
+        "liveDay",
+        "nextLine",
+        "fullDays",
+        "fullWeeks"
+      ]
     }
   ],
   "mutations": "mutations/release.json",
@@ -94,6 +103,38 @@
         "REL07_ABrokenDateIsNeverNothing"
       ],
       "mutation": "impossible-date-skipped"
+    },
+    {
+      "id": "SEO-REL-008",
+      "promise": "An article that goes out and has no recorded day counts on today, whatever date is typed in it",
+      "lemmas": [
+        "REL08_ANewPageCountsOnTheDayItGoesOut"
+      ],
+      "mutation": "typed-day-counts"
+    },
+    {
+      "id": "SEO-REL-009",
+      "promise": "When neither today nor this week is over its limit, the newly out articles are within the daily and the weekly limit",
+      "lemmas": [
+        "REL09_ABatchSharesTheLimits"
+      ],
+      "mutation": "a-batch-is-not-counted"
+    },
+    {
+      "id": "SEO-REL-010",
+      "promise": "A recorded day that has come is never written again",
+      "lemmas": [
+        "REL10_ADayThatCameStays"
+      ],
+      "mutation": "a-recorded-day-is-written-again"
+    },
+    {
+      "id": "SEO-REL-011",
+      "promise": "Recording a new article writes today, and it counts on that day from then on",
+      "lemmas": [
+        "REL11_RecordingMovesNoPage"
+      ],
+      "mutation": "the-typed-day-is-recorded"
     }
   ],
   "syncCommit": "3dd5a8c"

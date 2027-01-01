@@ -27,7 +27,7 @@ Read 2027-01-01: [starter guide](https://developers.google.com/search/docs/funda
 | `md.boilerplate` | no heading on more than 6 pages; under 10% of long paragraphs open like another page's |
 | `md.duplicate-text` | under 15% of a page's 7-word runs appear in another page |
 | `md.overlap` | two pages do not quote the same 2+ passages when that is half of the shorter page, unless the pair was reviewed |
-| `md.pace`, `md.pace-week` | at most 8 pages share a publish day, and at most 2 articles a week, translations counted as one |
+| `md.pace`, `md.pace-week` | at most 8 pages go live on one day, and at most 2 articles a week, translations counted as one. The recorded day counts, and today for a page that is out with no record |
 | `md.freshness` | updated within 365 days |
 | `md.editorial` | no em or en dash, no stock AI phrase, outside links only to allowed hosts, a link to another page |
 

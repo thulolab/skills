@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { firstDifference, inCode, proved, sitesIn, source } from "../../verification/seo/correspondence/release.mjs";
+import { firstDifference, inCode, paceCases, paceInCode, paceSource, proved, provedPace, sitesIn, source } from "../../verification/seo/correspondence/release.mjs";
 
 const root = join(import.meta.dirname, "../..");
 const kernel = [join(root, "skills/growth/thulolab-seo/scripts/assurance/kernel/runtime"), join(root, "verification/seo/correspondence/release")];
@@ -37,5 +37,30 @@ for (const [name, [find, replace]] of Object.entries(faults)) {
   test("planted fault: " + name, () => {
     assert.equal(text.split(find).length, 2, "the planted fault must fit exactly one place");
     assert.notEqual(firstDifference(right, inCode(gates, text.replace(find, () => replace))), -1, "no case tells the fault from the proved rule");
+  });
+}
+
+const days = paceCases(), rightDays = provedPace(days, kernel), paceText = readFileSync(paceSource, "utf8");
+test("the kit and the proved rule agree on the live day, the recorded line and the full days and weeks", () => {
+  assert.ok(rightDays.some((one) => one.days.length) && rightDays.some((one) => one.weeks.length));
+  assert.deepEqual(new Set(rightDays.flatMap(({ lines }) => lines)), new Set([null, "2027-01-01", "2027-01-04", "2027-01-05", "2027-01-11"]));
+  const code = paceInCode(days), at = firstDifference(rightDays, code);
+  assert.equal(at, -1, at === -1 ? "" : JSON.stringify({ site: days[at], proved: rightDays[at], kit: code[at] }));
+});
+
+const paceFaults = {
+  "a typed past date counts": ["isOut(a, today)) return today", "isOut(a, today)) return a.published"],
+  "a recorded day is written again": ["export function nextLine(a: Listed | undefined, line: string | undefined, built: boolean, today: string): string | undefined {\n  if (line !== undefined && line <= today)", "export function nextLine(a: Listed | undefined, line: string | undefined, built: boolean, today: string): string | undefined {\n  if (line !== undefined && line < today)"],
+  "the typed day is recorded": ["a.published > today ? a.published : today", "a.published"],
+  "a plan that was taken back stays": ["!a || !goes(a) || ", "!a || "],
+  "a page that was not built is recorded": ["(line === undefined && !built)", "false"],
+  "one page too many": ["size(own) > limit", "size(own) > limit + 1"],
+  "translations count twice": ["new Set(own.map((one) => one.group)).size", "own.length"],
+  "a draft counts": ['if (kept && a.meta.draft !== "yes" && isOut', "if (kept && isOut"],
+};
+for (const [name, [find, replace]] of Object.entries(paceFaults)) {
+  test("planted fault in the count: " + name, () => {
+    assert.equal(paceText.split(find).length, 2, "the planted fault must fit exactly one place");
+    assert.notEqual(firstDifference(rightDays, paceInCode(days, paceText.replace(find, () => replace))), -1, "no case tells the fault from the proved rule");
   });
 }

@@ -26,10 +26,35 @@ def published(text):
         return policy.Published_Unreal()
 
 
+def article(a):
+    line = policy.Line_Recorded(ordinal(a["line"])) if a.get("line") else policy.Line_Missing()
+    return policy.Article_Article(published(a["published"]), a["draft"], a["passed"], line, _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, a.get("group", ""))))
+
+
+def text(day):
+    return date.fromordinal(day).isoformat()
+
+
+def pace(case, gate, articles):
+    rules, today = policy.default__, ordinal(case["today"])
+    places = rules.Places(gate, articles, case["kept"], today)
+    days, weeks = checker.default__.Pace(places, case["per_day"], case["per_week"])
+    lines = [rules.NextLine(gate, one, a["built"], today) for one, a in zip(articles, case["articles"])]
+    return {
+        "places": [text(one.place.day) if one.place.is_Day else None for one in places],
+        "lines": [text(one.day) if one.is_Recorded else None for one in lines],
+        "days": sorted(text(day) for day in days.Elements),
+        "weeks": sorted(text(week * 7 + 1) for week in weeks.Elements),
+    }
+
+
 answers = []
 for case in json.load(sys.stdin):
     gate = policy.Gate_From(ordinal(case["gate"])) if case["gate"] else policy.Gate_Open()
-    articles = _dafny.SeqWithoutIsStrInference([policy.Article_Article(published(a["published"]), a["draft"], a["passed"]) for a in case["articles"]])
+    articles = _dafny.SeqWithoutIsStrInference([article(a) for a in case["articles"]])
+    if "today" in case:
+        answers.append(pace(case, gate, articles))
+        continue
     out, last = checker.default__.Decide(gate, articles, ordinal(case["now"]))
-    answers.append({"out": list(out), "last": None if last.is_Nothing else "unreadable" if last.is_Unreadable else date.fromordinal(last.day).isoformat()})
+    answers.append({"out": list(out), "last": None if last.is_Nothing else "unreadable" if last.is_Unreadable else text(last.day)})
 print(json.dumps(answers))

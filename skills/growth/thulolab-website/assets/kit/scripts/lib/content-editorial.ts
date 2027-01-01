@@ -4,7 +4,10 @@ import {
 import { pyRound } from "../../site/lib/py-text.ts";
 import type { Ctx, Pair, Rule } from "./content-types.ts";
 import { ALLOWED_HOSTS, CONFIG, HOST } from "../../site/lib/site-config.ts";
-import { groupOf, mondayOf } from "../../site/lib/release.ts";
+import { groupOf, listArticles } from "../../site/lib/release.ts";
+import { relative } from "node:path";
+import { fullDays, fullWeeks, type Crowd, type Paced } from "./release-pace.ts";
+import { COUNTS, dayIn, recordedDays } from "./seo/article-days.ts";
 
 const E = CONFIG.editorial;
 const QUOTE = new RegExp("^\\{\\{(?:" + E.quoteShortcode + ") (.+?\\d+:[\\d-]+)");
@@ -52,10 +55,21 @@ export function isReference(src: any): boolean {
   return REFERENCE.some(([field, pattern]) => pattern.test(src.meta[field] ?? (field === "slug" ? src.slug : "")));
 }
 
+type DayOf = (src: any, ctx: Ctx) => string;
+const typedDay: DayOf = (src) => src.meta.published ?? "";
+const realDayOf: DayOf = (src, ctx) => {
+  const days: Map<string, string | null> = ctx.cache("live days", () => {
+    const recorded = recordedDays(ctx.root);
+    return new Map(recorded ? listArticles(ctx.root).map((a) => [relative(ctx.root, a.file), dayIn(recorded, a)]) : []);
+  });
+  return days.get(src.path) ?? typedDay(src, ctx);
+};
+
 export function fromDate(rule: Rule, from: string | undefined): Rule {
   if (!from) return rule;
-  const current = (src: any) => ISO_RE.test(src.meta.published ?? "") && src.meta.published >= from;
-  return { ...rule, summary: rule.summary + ", from " + from, check: (src, ctx) => (current(src) ? rule.check(src, ctx.from(from, current)) : []) };
+  const dayOf = PACE.has(rule.id) ? realDayOf : typedDay;
+  const current = (src: any, ctx: Ctx) => ISO_RE.test(dayOf(src, ctx)) && dayOf(src, ctx) >= from;
+  return { ...rule, summary: rule.summary + ", from " + from, check: (src, ctx) => (current(src, ctx) ? rule.check(src, ctx.from((dayOf === realDayOf ? "the live day " : "") + from, (one) => current(one, ctx))) : []) };
 }
 
 export function floorFor(src: any): number {
@@ -180,26 +194,22 @@ export function overlap(src: any, ctx: Ctx): Pair[] {
   return out;
 }
 
+const PACE = new Set(["md.pace", "md.pace-week"]);
+
+function crowded(src: any, ctx: Ctx, name: string, full: (paced: Paced[]) => Crowd[]): (Crowd & { why: string }) | undefined {
+  const found: Crowd[] = ctx.cache(name, () => full(ctx.sources.map((s: any) => ({ path: s.path, group: groupOf(s), day: ISO_RE.test(realDayOf(s, ctx)) ? realDayOf(s, ctx) : null }))));
+  const crowd = found.find(({ pages }) => pages[0] === src.path);
+  return crowd && { ...crowd, why: ctx.sources.some((s: any) => crowd.pages.includes(s.path) && realDayOf(s, ctx) !== typedDay(s, ctx)) ? " " + COUNTS : "" };
+}
+
 export function pace(src: any, ctx: Ctx): Pair[] {
-  const day = src.meta.published;
-  if (!ISO_RE.test(day ?? "")) return [];
-  const same = ctx.sources.filter((s: any) => s.meta.published === day).map((s: any) => s.path).sort();
-  if (same.length > MAX_PER_DAY && same[0] === src.path) {
-    return [[src.path, src.path + ": " + same.length + " pages are published on " + day + ", the limit is " + MAX_PER_DAY + ". Many pages in one day read as mass production. Move some to later days."]];
-  }
-  return [];
+  const full = crowded(src, ctx, "full days", (paced) => fullDays(paced, MAX_PER_DAY));
+  return full ? [[src.path, src.path + ": " + full.size + " pages are published on " + full.on + ", the limit is " + MAX_PER_DAY + ". Many pages in one day read as mass production. Move some to later days." + full.why]] : [];
 }
 
 export function weekPace(src: any, ctx: Ctx): Pair[] {
-  const day = src.meta.published;
-  if (!ISO_RE.test(day ?? "")) return [];
-  const week = mondayOf(day);
-  const same = ctx.sources.filter((s: any) => ISO_RE.test(s.meta.published ?? "") && mondayOf(s.meta.published) === week);
-  const groups = new Set(same.map((s: any) => groupOf(s)));
-  if (groups.size > MAX_PER_WEEK && same.map((s: any) => s.path).sort()[0] === src.path) {
-    return [[src.path, src.path + ": " + groups.size + " articles are published in the week of " + week + ", the limit is " + MAX_PER_WEEK + " (translations count as one). Move some to later weeks."]];
-  }
-  return [];
+  const full = crowded(src, ctx, "full weeks", (paced) => fullWeeks(paced, MAX_PER_WEEK));
+  return full ? [[src.path, src.path + ": " + full.size + " articles are published in the week of " + full.on + ", the limit is " + MAX_PER_WEEK + " (translations count as one). Move some to later weeks." + full.why]] : [];
 }
 
 export function freshness(src: any, ctx: Ctx): Pair[] {

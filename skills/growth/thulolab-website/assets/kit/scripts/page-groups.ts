@@ -11,7 +11,7 @@ import { loadContext, type SiteCtx } from "./lib/seo/context.ts";
 import { approvalFaults, authorized, HOUSE_LIMIT, MIGRATION, populations, type Entry, type Request } from "./lib/seo/page-groups.ts";
 import { lostSince } from "./lib/seo/page-groups-kept.ts";
 import { approvalOf, dayNumber, digestOf, GROUPS_FILE, groupsAt, groupsText, isSource, lastCommit, LEDGER_FILE, loadRecord, pageKey, realDay, replaceFile, stateOf, type ApprovalRecord, type GroupsFile } from "./lib/seo/page-groups-record.ts";
-import { liveKeys, startRecord, startSummary } from "./lib/seo/page-groups-start.ts";
+import { articleSummary, liveKeys, startRecord, startSummary } from "./lib/seo/page-groups-start.ts";
 import { FAULTS, groupAbove, judge, judgeWith } from "./lib/seo/page-groups-verdict.ts";
 
 const web = websiteRoot();
@@ -64,7 +64,7 @@ function migrate(): number {
   if (!c) return fail([NO_BUILD]);
   const start = startRecord(c, realDay(), o.live ? { keys: liveKeys(resolve(o.live)), from: o.live } : null, problem === "old" ? JSON.parse(readFileSync(at(GROUPS_FILE), "utf8")) : undefined);
   console.log((o["dry-run"] ? "would start" : "starting") + " with " + start.published.length + " released pages:");
-  for (const line of startSummary(start.file)) console.log(line);
+  for (const line of [...startSummary(start.file), ...articleSummary(start)]) console.log(line);
   if (start.hits.length) return fail([...start.hits.map(([where, message]) => where + ": " + message), "nothing was written. If these pages are live already, save the live sitemap and add --live <file>. If they are new, build without them, run this again, then publish them in steps."]);
   if (o["dry-run"]) { console.log("nothing was written"); return 0; }
   replaceFile(at(LEDGER_FILE), start.ledger);

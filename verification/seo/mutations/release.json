@@ -75,5 +75,40 @@
     "find": "return out, Unreadable(i);",
     "replace": "i := i + 1; continue;",
     "caughtBy": "Decide"
+  },
+  {
+    "id": "typed-day-counts",
+    "file": "specifications/release/Policy.dfy",
+    "find": "else if kept && !a.draft && Out(gate, a, today) then Day(today)",
+    "replace": "else if kept && !a.draft && Out(gate, a, today) then Day(a.published.day)",
+    "caughtBy": "REL08_ANewPageCountsOnTheDayItGoesOut"
+  },
+  {
+    "id": "a-batch-is-not-counted",
+    "file": "specifications/release/Policy.dfy",
+    "find": "|InWeek(s, week)| > perWeek",
+    "replace": "|InWeek(s, week)| > perWeek + 1",
+    "caughtBy": "REL09_ABatchSharesTheLimits"
+  },
+  {
+    "id": "a-recorded-day-is-written-again",
+    "file": "specifications/release/Policy.dfy",
+    "find": "if a.line.Recorded? && a.line.day <= today then a.line",
+    "replace": "if a.line.Recorded? && a.line.day < today then a.line",
+    "caughtBy": "REL10_ADayThatCameStays"
+  },
+  {
+    "id": "the-typed-day-is-recorded",
+    "file": "specifications/release/Policy.dfy",
+    "find": "else Recorded(today)",
+    "replace": "else Recorded(a.published.day)",
+    "caughtBy": "REL11_RecordingMovesNoPage"
+  },
+  {
+    "id": "reader-forgets-the-first-page",
+    "file": "specifications/release/Checker.dfy",
+    "find": "Count(counts, p.place.day) + 1]",
+    "replace": "Count(counts, p.place.day)]",
+    "caughtBy": "Pace"
   }
 ]

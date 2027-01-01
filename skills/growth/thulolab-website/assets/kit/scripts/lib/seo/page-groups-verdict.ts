@@ -1,6 +1,7 @@
 import { type SiteCtx } from "./context.ts";
 import { approvalFaults, authorized, candidates, decide, groupAt, HOUSE_LIMIT, openingFault, outsideApproval, POLICY_VERSION, populations, type ApprovalFault, type Group, type OpeningFault, type Refusal, type Request } from "./page-groups.ts";
-import { GROUPS_FILE, LEDGER_FILE, loadRecord, MIGRATE, requestOf, stripLanguage, type Loaded } from "./page-groups-record.ts";
+import { articleDays } from "./article-days.ts";
+import { ARTICLES, GROUPS_FILE, LEDGER_FILE, loadRecord, MIGRATE, realDay, requestOf, stripLanguage, type Loaded } from "./page-groups-record.ts";
 
 export type Hit = [where: string, message: string];
 export type Judged = { hits: Hit[]; loaded: Loaded; request: Request };
@@ -110,10 +111,11 @@ export function judge(c: SiteCtx, recording: boolean): Judged {
   return { hits: judgeWith(loaded, request), loaded, request };
 }
 
-export function lostRecords(before: { groups: string; ledger: string }, after: { groups: string; ledger: string }): string[] {
-  const lines = (text: string) => text.split("\n").filter(Boolean);
-  const kept = new Set(lines(after.ledger)), old = JSON.parse(before.groups), now = JSON.parse(after.groups);
+export function lostRecords(before: { groups: string; ledger: string }, after: { groups: string; ledger: string }, today = realDay()): string[] {
+  const lines = (text: string) => text.split("\n").filter(Boolean), ahead = new Set([...articleDays(before.ledger)].filter(([, day]) => day > today).map((line) => [ARTICLES, ...line].join("\t")));
+  const kept = new Set([...lines(after.ledger), ...ahead]), old = JSON.parse(before.groups), now = JSON.parse(after.groups);
   const out = lines(before.ledger).filter((line) => !kept.has(line)).map((line) => LEDGER_FILE + " lost " + line.replaceAll("\t", " "));
+  if (JSON.stringify(now.started) !== JSON.stringify(old.started)) out.push(GROUPS_FILE + " changed what it says about the start of the record");
   for (const id of Object.keys(old.groups)) if (!now.groups?.[id]) out.push(GROUPS_FILE + " lost the group " + id);
   old.approvals.forEach((a: unknown, i: number) => { if (JSON.stringify(now.approvals?.[i]) !== JSON.stringify(a)) out.push(GROUPS_FILE + " changed or dropped approval " + (i + 1)); });
   return out;

@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
+import { isDay } from "../../../site/lib/calendar.ts";
+import { isOut, listArticles } from "../../../site/lib/release.ts";
+import type { Recorded } from "../release-pace.ts";
 import { LANG_PREFIXES, sitePath, type SiteCtx } from "./context.ts";
 import { HOUSE_LIMIT, MIGRATION, type Entry } from "./page-groups.ts";
-import { ARTICLES, articleKeys, ledgerText, pageKey, publishedKeys, PUBLISHED_FILE, requestOf, scopeOf, stateOf, stripLanguage, twinsOf, type GroupsFile } from "./page-groups-record.ts";
+import { ARTICLES, ledgerText, pageKey, publishedKeys, PUBLISHED_FILE, requestOf, scopeOf, stateOf, stripLanguage, twinsOf, type GroupsFile } from "./page-groups-record.ts";
 import { judgeWith, type Hit } from "./page-groups-verdict.ts";
 
 const SITE_GROUP = "site";
@@ -53,10 +56,10 @@ function named(groups: Map<string, string[]>): Record<string, string[]> {
   return out;
 }
 
-export type Start = { file: GroupsFile; ledger: string; published: string[]; hits: Hit[] };
+export type Start = { file: GroupsFile; ledger: string; published: string[]; articles: Recorded; unlisted: string[]; hits: Hit[] };
 
 export function startRecord(c: SiteCtx, date: string, live: { keys: string[]; from: string } | null, earlier: unknown): Start {
-  const articles = articleKeys(c.web), request = requestOf(c, true);
+  const articles = new Map(listArticles(c.web).map((a) => [pageKey(a.path), a])), request = requestOf(c, true);
   const released = [...new Set([...publishedKeys(c.web), ...(live?.keys ?? [])])].sort();
   const counted = released.filter((url) => !articles.has(url));
   const scopes = named(sections([...new Set([...counted, ...request.pages.map((p) => p.url)])], twinsOf(c)));
@@ -67,10 +70,17 @@ export function startRecord(c: SiteCtx, date: string, live: { keys: string[]; fr
   const entries: Entry[] = counted.map((url) => ({ group: owner(url), identity: url, url, day: request.today }));
   const groups = Object.fromEntries(Object.entries(scopes).map(([id, scope]) => [id, { scope, frozen: entries.filter((e) => e.group === id).length, openedBy: MIGRATION, openedAt: date }]));
   const file: GroupsFile = { policyVersion: 1, started: { date, from: [PUBLISHED_FILE, ...(live ? [live.from] : [])], ...(earlier === undefined ? {} : { earlier }) }, groups, approvals: [] };
-  const ledger = ledgerText("", entries, released.filter((url) => articles.has(url)), date);
+  const days: Recorded = new Map(released.filter((url) => articles.has(url)).map((url) => [url, isDay(articles.get(url)!.published) ? articles.get(url)!.published : date]));
+  const unlisted = [...articles].filter(([url, a]) => !days.has(url) && a.meta.draft !== "yes" && isOut(a, date)).map(([url]) => url).sort();
+  const ledger = ledgerText("", entries, days, date);
   const hits = judgeWith({ record: { kind: "present", state: stateOf(file, ledger, c.web) }, problem: "", file }, { ...request, published: released });
-  return { file, ledger, published: released, hits };
+  return { file, ledger, published: released, articles: days, unlisted, hits };
 }
 
 export const startSummary = (file: GroupsFile): string[] =>
   Object.entries(file.groups).map(([id, g]) => "  " + id + ": " + g.frozen + " pages released, may have " + Math.max(g.frozen, HOUSE_LIMIT) + ", folders " + g.scope.join(" "));
+
+export const articleSummary = ({ articles, unlisted }: Start): string[] => [
+  ...(articles.size ? ["  articles: " + articles.size + " taken as live on the day typed in each, which nobody can check:", ...[...articles].map(([url, day]) => "    " + day + "  " + url)] : []),
+  ...(unlisted.length ? ["  new articles: " + unlisted.length + " are out and in no list, so they count from today. If they were live before, save the live sitemap and add --live <file>:", ...unlisted.map((url) => "    " + url)] : []),
+];

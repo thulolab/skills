@@ -2,10 +2,11 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { OTHER_LANGS } from "../../../site/lib/site-config.ts";
-import { listArticles } from "../../../site/lib/release.ts";
+import { listArticles, realDay } from "../../../site/lib/release.ts";
 import { filesAt, Refusal } from "../baseline-files.ts";
 import { sitePath, type SiteCtx } from "./context.ts";
 import { follow, retiredTargets } from "./link-graph.ts";
+import type { Recorded } from "../release-pace.ts";
 import { candidates, lineOf, MIGRATION, type Approval, type Entry, type Group, type Page, type PageRecord, type Request, type Scope, type State } from "./page-groups.ts";
 
 export const GROUPS_FILE = "seo/page-groups.json";
@@ -35,7 +36,7 @@ export const scopeOf = (folder: string): Scope => {
   return { path, key, deep: key !== "/" };
 };
 
-export const realDay = (): string => new Date().toISOString().slice(0, 10);
+export { realDay };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export function dayNumber(day: unknown, name: string): number {
@@ -81,14 +82,16 @@ export function parseLedger(text: string): { entries: Entry[]; articles: string[
     const [group, url, on, identity = url, ...rest] = line.split("\t"), name = LEDGER_FILE + " line " + (i + 1);
     need(group && url && DAY.test(on ?? "") && !rest.length && [url, identity].every((u) => pageKey(u) === u), name + " is not a group, an address and the day it was recorded");
     const day = dayNumber(on, name);
-    if (group === ARTICLES) articles.push(url);
-    else entries.push({ group, identity, url, day });
+    if (group === ARTICLES) {
+      need(!articles.includes(url), name + " names " + url + " a second time. An article has one day");
+      articles.push(url);
+    } else entries.push({ group, identity, url, day });
   });
   return { entries, articles };
 }
 
-export const ledgerText = (held: string, entries: Entry[], articles: string[], day: string): string => {
-  const lines = new Set([...held.split("\n").filter(Boolean), ...articles.map((url) => [ARTICLES, url, day].join("\t")), ...entries.map((e) => [e.group, e.url, day, ...(e.identity === e.url ? [] : [e.identity])].join("\t"))]);
+export const ledgerText = (held: string, entries: Entry[], articles: Recorded, day: string): string => {
+  const lines = new Set([...held.split("\n").filter((line) => line && !line.startsWith(ARTICLES + "\t")), ...[...articles].map(([url, on]) => [ARTICLES, url, on].join("\t")), ...entries.map((e) => [e.group, e.url, day, ...(e.identity === e.url ? [] : [e.identity])].join("\t"))]);
   return [...lines].sort().map((line) => line + "\n").join("");
 };
 
@@ -179,9 +182,8 @@ export function replaceFile(path: string, text: string): void {
   renameSync(next, path);
 }
 
-export function recordRelease(c: SiteCtx, state: State, request: Request): void {
-  const articles = articleKeys(c.web), path = resolve(c.web, LEDGER_FILE), held = new Set(state.articles);
-  const shown = [...c.indexable].map(pageKey).filter((url) => articles.has(url) && !held.has(url));
+export function recordRelease(c: SiteCtx, state: State, request: Request, articles: Recorded): void {
+  const path = resolve(c.web, LEDGER_FILE);
   const had = new Set(state.entries.map(lineOf)), fresh = candidates(state, request).filter((e) => !had.has(lineOf(e)));
-  replaceFile(path, ledgerText(readFileSync(path, "utf8"), fresh, shown, realDay()));
+  replaceFile(path, ledgerText(readFileSync(path, "utf8"), fresh, articles, realDay()));
 }

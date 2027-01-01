@@ -20,6 +20,32 @@ class default__:
     @staticmethod
     def Broken(a):
         return (not((a).draft)) and (((a).published).is_Unreal)
+    @staticmethod
+    def LiveDay(gate, a, kept, today):
+        if (((a).line).is_Recorded) and ((((a).line).day) <= (today)):
+            return Place_Day(((a).line).day)
+        elif ((kept) and (not((a).draft))) and (default__.Out(gate, a, today)):
+            return Place_Day(today)
+        elif ((a).published).is_On:
+            return Place_Day(((a).published).day)
+        elif True:
+            return Place_Nowhere()
+    @staticmethod
+    def NextLine(gate, a, built, today):
+        if (((a).line).is_Recorded) and ((((a).line).day) <= (today)):
+            return (a).line
+        elif ((((a).draft) or (not(default__.Reviewed(gate, a)))) or (not(((a).published).is_On))) or ((((a).line).is_Missing) and (not(built))):
+            return Line_Missing()
+        elif (((a).published).day) > (today):
+            return Line_Recorded(((a).published).day)
+        elif True:
+            return Line_Recorded(today)
+    @staticmethod
+    def Week(day):
+        return _dafny.euclidian_division((day) - (1), 7)
+    @staticmethod
+    def Places(gate, s, kept, today):
+        return _dafny.SeqWithoutIsStrInference([Placed_Placed(((s)[d_0_i_]).group, default__.LiveDay(gate, (s)[d_0_i_], kept, today)) for d_0_i_ in range(len(s))])
 class Published:
     @classmethod
     def default(cls, ):
@@ -92,20 +118,88 @@ class Gate_From(Gate, NamedTuple('From', [('day', Any)])):
         return isinstance(__o, Gate_From) and self.day == __o.day
     def __hash__(self) -> int:
         return super().__hash__()
+class Line:
+    @classmethod
+    def default(cls, ):
+        return lambda: Line_Missing()
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Missing(self) -> bool:
+        return isinstance(self, Line_Missing)
+    @property
+    def is_Recorded(self) -> bool:
+        return isinstance(self, Line_Recorded)
+class Line_Missing(Line, NamedTuple('Missing', [])):
+    def __dafnystr__(self) -> str:
+        return f'ReleasePolicy.Line.Missing'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Line_Missing)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Line_Recorded(Line, NamedTuple('Recorded', [('day', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'ReleasePolicy.Line.Recorded({_dafny.string_of(self.day)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Line_Recorded) and self.day == __o.day
+    def __hash__(self) -> int:
+        return super().__hash__()
 class Article:
     @classmethod
     def default(cls, ):
-        return lambda: Article_Article(Published.default()(), False, False)
+        return lambda: Article_Article(Published.default()(), False, False, Line.default()(), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Article(self) -> bool:
         return isinstance(self, Article_Article)
-class Article_Article(Article, NamedTuple('Article', [('published', Any), ('draft', Any), ('passed', Any)])):
+class Article_Article(Article, NamedTuple('Article', [('published', Any), ('draft', Any), ('passed', Any), ('line', Any), ('group', Any)])):
     def __dafnystr__(self) -> str:
-        return f'ReleasePolicy.Article.Article({_dafny.string_of(self.published)}, {_dafny.string_of(self.draft)}, {_dafny.string_of(self.passed)})'
+        return f'ReleasePolicy.Article.Article({_dafny.string_of(self.published)}, {_dafny.string_of(self.draft)}, {_dafny.string_of(self.passed)}, {_dafny.string_of(self.line)}, {self.group.VerbatimString(True)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Article_Article) and self.published == __o.published and self.draft == __o.draft and self.passed == __o.passed
+        return isinstance(__o, Article_Article) and self.published == __o.published and self.draft == __o.draft and self.passed == __o.passed and self.line == __o.line and self.group == __o.group
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Place:
+    @classmethod
+    def default(cls, ):
+        return lambda: Place_Nowhere()
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Nowhere(self) -> bool:
+        return isinstance(self, Place_Nowhere)
+    @property
+    def is_Day(self) -> bool:
+        return isinstance(self, Place_Day)
+class Place_Nowhere(Place, NamedTuple('Nowhere', [])):
+    def __dafnystr__(self) -> str:
+        return f'ReleasePolicy.Place.Nowhere'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Place_Nowhere)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Place_Day(Place, NamedTuple('Day', [('day', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'ReleasePolicy.Place.Day({_dafny.string_of(self.day)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Place_Day) and self.day == __o.day
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Placed:
+    @classmethod
+    def default(cls, ):
+        return lambda: Placed_Placed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), Place.default()())
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Placed(self) -> bool:
+        return isinstance(self, Placed_Placed)
+class Placed_Placed(Placed, NamedTuple('Placed', [('group', Any), ('place', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'ReleasePolicy.Placed.Placed({self.group.VerbatimString(True)}, {_dafny.string_of(self.place)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Placed_Placed) and self.group == __o.group and self.place == __o.place
     def __hash__(self) -> int:
         return super().__hash__()
 class Waiting:
