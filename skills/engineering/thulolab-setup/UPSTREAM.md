@@ -82,6 +82,7 @@ These globally installed skills are called by name when present. Setup never cop
 | `argent-create-e2e`, `argent-targets`, `argent-ui-testing`, `argent-profiler` | thulolab-verify and the apple skills | driving, recording and profiling an app | call argent's `get-skill` tool with the name |
 | `animate`, `improve-animations` | thulolab-swiftui MOTION.md | building and auditing motion | follow MOTION.md alone |
 | `openaeo:openaeo` | thulolab-seo AEO.md | the AI answer audit | tell the owner and skip the audit |
+| `openseo:competitor-analysis` | thulolab-seo COVERAGE.md | rival keyword lookups | use `seo-utils`, or the owner's own export |
 | `reverse-engineer-anything` (REA) with Ghidra 12.2+ | thulolab-teardown (SKILL.md, DECODE.md, MAPS.md) | static decode of a decrypted rival IPA, with Ghidra checkpoints | the teardown asks the owner and installs on a yes; setup leaves it out |
 
 Apple skills that live in the Xcode plugin and not in the plain export are called when the skill list shows them: `app-resizability` (thulolab-swiftui LAYOUT-AND-DUO.md), `audit-xcode-security-settings` (FRAMEWORKS-AI-SYSTEM.md) and the three accessibility audit skills (ACCESSIBILITY-L10N.md).

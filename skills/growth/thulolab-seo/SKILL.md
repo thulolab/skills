@@ -22,6 +22,7 @@ Thresholds here are house defaults from two studio sites, dated December 2026. L
 | Guerrilla SEO, quick wins, underperforming pages, organic experiments | [GUERRILLA.md](GUERRILLA.md) |
 | Plan upcoming demand, research keywords or schedule seasonal content | [FORECAST.md](FORECAST.md), then [COVERAGE.md](COVERAGE.md) |
 | "Do our pages cover our keywords?" | [COVERAGE.md](COVERAGE.md) |
+| Rivals get more search traffic, or rank for phrases we do not | [COVERAGE.md](COVERAGE.md#what-rivals-get-that-we-do-not) |
 | Write or edit a guide, review its voice or audit internal links | [Article](../thulolab-article/SKILL.md#which-skill-leads) leads. Use [ARTICLE.md](ARTICLE.md) for search evidence. |
 | Add true stories, case studies or research, or decide `nofollow` for an outside link | [SOURCES.md](SOURCES.md) |
 | Find what people really ask, in forums | [FORUMS.md](FORUMS.md) |

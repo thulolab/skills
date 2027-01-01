@@ -100,7 +100,7 @@ Rank by buyer prompts each fix can move, those closest to buying first. Type eac
 Each fix gets `fixes/NN-<slug>.md`: the prompts it targets, the evidence, what to build, acceptance criteria, the ship date, the re-ask date, and later the result.
 
 Usual order (house default):
-1. Homepage and `llms.txt` state in text what the app does, who it is for, free limits, price terms and availability.
+1. The homepage states in text what the app does, who it is for, free limits, price terms and availability. `llms.txt` repeats it so that the two agree. It is not a fix for a lost answer: [Google Search does not use it](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
 2. Indexing of pages that already answer a lost prompt. When a page exists and no engine returns it, check Bing's crawl date first ([PUBLISHING.md](PUBLISHING.md#bing)).
 3. Group buyer prompts by the question they ask. Check [existing coverage](COVERAGE.md) first. Improve the page that already answers it. For a genuine gap, use [Article](../thulolab-article/SKILL.md) for a guide or [site pages](CONTENT.md) for a product page. Send layout and interaction faults to [Website](../thulolab-website/SKILL.md).
 4. Third-party pages the engines returned: directories, roundups, a video, a disclosed forum answer. Each one needs the owner's yes.

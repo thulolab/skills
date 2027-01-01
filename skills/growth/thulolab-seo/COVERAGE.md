@@ -22,6 +22,19 @@ Before proposing more pages, [screen existing opportunities](GUERRILLA.md#find-a
 
 Record a decision for every phrase. An exact-match miss alone never requires a rewrite.
 
+## What rivals get that we do not
+
+Adds one more source of phrases to step 1. Use the rows the owner already has first.
+
+1. **Pick the rivals.** Up to three sites that keep appearing on the results pages for our own queries. An app rival with no search traffic has nothing to show here.
+2. **Price the lookup, then ask.** Tell the owner the rival domains, country, language, row limit and total cost. Ask for phrases where the rival stands at 1 to 20, each with **the page that ranks**, position and volume, brand names left out. With OpenSEO connected, call the Skill tool with `openseo:competitor-analysis` (`get_ranked_keywords`, `get_serp_results`, `get_backlinks_overview`). In `seo-utils`, find the lookup with `search_actions`. With neither, quote DataForSEO's ranked keywords: $0.012 a request and $0.00012 a row, about $0.13 for 1,000 rows of one rival (read 2027-01-01, check again).
+3. **Group by question.** Put the rows beside our Search Console queries. Phrases that the same pages rank for are one question and get one page.
+4. **Open the results page** for each group worth having. Note what wins: a guide, a tool, a list, a store page. A calculator is not beaten by an article.
+5. **Say why the rival wins** from its ranking page: what it answers that ours does not, and which sites link to it. Mark each reason seen or guess.
+6. **Sort** with the table in step 4 above. That a rival ranks is no reason for a page: the phrase has to fit what this site can truthfully answer. Volume and position here are the tool's estimates, never expected visits.
+
+Done when every group has a decision, and the first three have an action, a measure and a review date.
+
 ## Rules
 
 - **Titles** change only when Search Console shows 0 clicks, 50 or more impressions and an average position of 20 or better over 28 days. A title that earns clicks stays. This is a house rule for optimization. Correct a misleading or inaccurate title regardless of performance.
