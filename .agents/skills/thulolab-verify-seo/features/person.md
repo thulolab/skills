@@ -21,7 +21,7 @@ Then check these tests in the log: "each part shows the reader's own life", "a p
 
 ## Gotchas
 
-The script proves that the words stand on the page. It cannot tell whether they help. Read the `now` answers yourself: the same sentence for every part means the reader was polite.
+The script proves that the words of `answer`, `use`, `mine` and `helps` stand on the page, with 25 characters or more in each. It cannot tell whether the words help. Read the `now` answers yourself: the same sentence for every part means the reader was polite.
 
 A question such as "does this part help you?" gave the same marks to a page an owner had turned down and to its rewrite. Keep the demand for exact words.
 

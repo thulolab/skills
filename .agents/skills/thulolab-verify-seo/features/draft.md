@@ -2,11 +2,11 @@
 
 ## Sub-features
 
-Fingerprint the draft, check it in its own folder and detect a separate copy.
+Fingerprint the draft, check it in its own folder and detect a separate copy: ten words in a row, or more than two of the same H2s.
 
 ## How to get to it (user POV)
 
-Use the draft command in VERIFY.md with the article under the archive root. Use `--hash` to identify the revision.
+Use the draft command in VERIFY.md. The article may stand inside or outside the archive root. Use `--hash` to identify the revision. It covers the title, `seo_title`, description and body, and no other front matter.
 
 ## Driving it with verify.py
 
