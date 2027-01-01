@@ -12,6 +12,8 @@ const KINDS = ["story", "study", "figures"];
 const VAGUE = /^(?:here|click here|this|this (?:page|site|link|article|study|report|post)|(?:the )?(?:link|source|article|study|report|website)|read more|learn more|more|https?:.*)$/i;
 const said = (value, least) => typeof value === "string" && value.trim().length >= least;
 
+const source = (link) => String(link).split("#")[0];
+
 export const relFault = (relation, rel) => {
   if (!Object.hasOwn(RELATIONS, relation)) return `"${relation}" is not a relation. Choose ${Object.keys(RELATIONS).join(", ")}`;
   const tokens = String(rel ?? "").toLowerCase().split(/[\s,]+/).filter(Boolean);
@@ -36,12 +38,12 @@ export const evidenceFaults = ({ evidence, links = [], outside, parts }) => {
   if (Array.isArray(evidence)) {
     if (!items.some((item) => item?.kind === "story")) faults.push("no true story of a person the reader can look up");
     if (!items.some((item) => ["study", "figures"].includes(item?.kind))) faults.push("no study and no figures");
-    if (new Set(items.map((item) => item?.link)).size < items.length) faults.push("one source stands in for two. Find another");
+    if (new Set(items.map((item) => source(item?.link))).size < items.length) faults.push("one source stands in for two. Find another");
   }
   const cited = items.map((item) => item?.link);
   for (const row of links) {
     if (!Object.hasOwn(RELATIONS, row?.relation)) faults.push(relFault(row?.relation));
-    if (cited.includes(row?.link) && row.relation !== "cited") faults.push(`${row.link} is evidence and ${row.relation}. Evidence comes from a source we trust and were not paid to name`);
+    if (cited.map(source).includes(source(row?.link)) && row.relation !== "cited") faults.push(`${row.link} is evidence and ${row.relation}. Evidence comes from a source we trust and were not paid to name`);
   }
   for (const link of new Set(outside)) if (!cited.includes(link) && !links.some((row) => row?.link === link)) faults.push(`nobody said what ${link} is. Add it to evidence, or to outside with its relation`);
   return faults;

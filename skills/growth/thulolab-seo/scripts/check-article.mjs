@@ -79,9 +79,9 @@ if (values.source.length) {
   }
 } else if (quotes.length) fail("quote", `${quotes.length} quotations and no --source to compare them with`);
 
-const links = [...body.matchAll(/(?<!!)\]\(([^)#\s]+)[^)]*\)/g)].map((match) => match[1]);
+const links = [...body.matchAll(/(?<!!)\]\(([^)\s]+)[^)]*\)/g)].map((match) => match[1]);
 const outside = links.filter((link) => /^https?:/.test(link));
-const inside = links.filter((link) => !/^https?:/.test(link));
+const inside = links.filter((link) => !/^https?:/.test(link)).map((link) => link.split("#")[0]).filter(Boolean);
 if (outside.length && !values["outside-links"]) fail("links", `leaves the site: ${outside.join(", ")}`);
 for (const fault of vagueLinks(body)) fail("links", fault);
 if (new Set(inside).size < Number(values.links)) fail("links", `${new Set(inside).size} pages of the site linked, the floor is ${values.links}`);

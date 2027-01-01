@@ -46,6 +46,19 @@ test("a story or a study nobody can look up is refused", () => {
   caught(backed({ evidence: (all) => (all[0].link = trial, all), links: [{ link: diary, relation: "cited" }] }), /one source stands in for two/);
 });
 
+test("a source may be one part of a page, and two parts of a page are one source", () => {
+  const part = trial + "#results";
+  const moved = (rest = {}) => backed({ text: (one) => one.replace(trial, part), page: html().replace("page=2", "page=2#results"), evidence: (all) => (all[1].link = part, all), ...rest });
+  const { code, out } = run(moved());
+  assert.equal(code, 0, out);
+  caught(moved({ page: html() }), /#results is not in/);
+  const both = (one) => one.replace(trial, part).replace(diary, trial + "#method");
+  caught(moved({ text: both, evidence: (all) => (all[0].link = trial + "#method", all[1].link = part, all) }), /one source stands in for two/);
+  caught(moved({ links: [{ link: trial, relation: "paid" }] }), /is evidence and paid/);
+  assert.equal(run(swap("[soil](/soil/)", "[soil](/soil/#size)")).code, 0);
+  caught(swap("[soil](/soil/)", "[soil](#size)"), /links: 3 pages of the site linked/);
+});
+
 test("a source far from the words it supports is refused", () => {
   caught(backed({ text: (one) => one.replace(`${studyTold.did},`, `The rest is below.\n\n## Bright sills\n\n${studyTold.did},`) }), /do not stand in one part/);
 });
