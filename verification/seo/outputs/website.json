@@ -2,16 +2,17 @@
   "outputs": [
     {
       "id": "website.page-groups",
-      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups.ts", "entry": "export function largeNewGroups"},
-      "writes": ["the verdict on new pages and seo/page-groups.json"],
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-record.ts", "entry": "export function recordRelease"},
+      "writes": ["seo/page-groups.json, seo/released-pages.txt and the verdict on new pages"],
       "consumers": ["skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts", "site owner"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "a group never grows past its approved size", "class": "UNKNOWN", "target": "PROVED"},
-        {"promise": "each approval names its size, evidence and owner", "class": "UNKNOWN", "target": "CERTIFIED"}
+        {"promise": "a group never grows past its approved size", "class": "TESTED", "target": "PROVED"},
+        {"promise": "each approval names its size, evidence and owner", "class": "TESTED", "target": "CERTIFIED"}
       ],
       "trusted": ["the owner's approval"],
-      "acceptance": {"pending": "stage 5"}
+      "tests": ["scripts/tests/seo-page-groups-correspondence.test.mjs"],
+      "acceptance": {"pending": "stage 10"}
     },
     {
       "id": "website.published-urls",

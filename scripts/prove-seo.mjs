@@ -199,7 +199,7 @@ const generate = () => {
 const same = () => {
   const files = expected();
   const stale = Object.entries(files).filter(([name, text]) => !existsSync(name) || readFileSync(name, "utf8") !== text).map(([name]) => name);
-  const kernels = [join(scripts, "assurance/kernel"), ...areas().map(registry).filter((entry) => entry.kernel.home).map((entry) => join(base(entry), entry.kernel.folder))];
+  const kernels = [join(scripts, "assurance/kernel"), ...areas().map(registry).filter((entry) => entry.kernel?.home).map((entry) => join(base(entry), entry.kernel.folder))];
   const extra = kernels.filter(existsSync).flatMap(walk).filter((path) => path.endsWith(".py") && !(path in files));
   if (stale.length || extra.length) die(`shipped checker differs from the proved source: ${[...stale, ...extra].map((path) => path.slice(root.length + 1)).join(", ")}. Run: node scripts/prove-seo.mjs generate`);
   console.log(`shipped checker matches the proved source, ${Object.keys(files).length} files`);
