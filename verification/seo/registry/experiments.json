@@ -40,7 +40,7 @@
         "joined",
         "classify"
       ],
-      "confirmed": "6eab4ea0535280413e0c1a6db124f6e0936a0c531960bf38c01978890e059aa5"
+      "confirmed": "14c68ba542c1fe116d130558ee54bcd899d4d98d925031227cd829dc34719444"
     }
   ],
   "mutations": "mutations/experiments.json",
@@ -123,5 +123,12 @@
       "mutation": "recent-baseline-refused"
     }
   ],
-  "syncCommit": "559096a"
+  "syncCommit": "e88d218bc32c9ca8bd4d1287342c188336e6172f",
+  "sourceDigest": "a10f3c14c874e2a24628b73ce1bc6dd16c33c6f5f803ad843123d186c779b2e2",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "The title test now rests on the added up page of the list and not on one exported row, and the specification says so through the rules of the list itself. The eligible page, the kept period, the gap of ten days, the review after 28 whole days and the named measure were compared with the code that writes the plan and agree. All 8 promises and 13 broken variants of the first record are still there. The proof passes with 18 results, three chosen variants fail where they should, and the certificate tests pass."
+  }
 }
