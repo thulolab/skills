@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { unlistedImports } from "./shipped-imports.mjs";
 
 const root = join(import.meta.dirname, "..");
 const home = join(root, "verification/seo");
@@ -184,6 +185,8 @@ const manifestEntry = (entry, files) => {
   const listed = {};
   for (const [name, text] of Object.entries(files)) listed[name] = sha(text);
   for (const name of entry.shipped) listed[name] = sha(readFileSync(join(scripts, name)));
+  const loose = unlistedImports(scripts, entry.shipped, Object.keys(listed));
+  if (loose.length) die(`${entry.kind}: ${loose.join(", ")}, and the registry does not list it under shipped`);
   const ordered = Object.fromEntries(Object.entries(listed).sort(([a], [b]) => a < b ? -1 : 1));
   return {
     specification: { ...entry.specification, digest: sha([...sources(entry), ...reused(entry).flatMap(sources)].map((path) => sha(readFileSync(join(home, path)))).join("\n")) },
