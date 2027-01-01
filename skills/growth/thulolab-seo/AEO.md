@@ -4,7 +4,7 @@ Use this part of [thulolab-seo](SKILL.md) for what an assistant actually said. F
 
 For a supplied answer, inspect the wording, citations and dated sources directly. Report what the sources support and what is wrong or unresolved, then stop. For a trend, read the last comparable [recorded audit](#recorded-audits-for-the-scorecard). For a new panel, call the Skill tool with `openaeo:openaeo` for the audit method. If unavailable, report that gap. Keep existing evidence usable.
 
-Work in `aeo/` in the site repo: `prompts.md`, `answers-<date>/<engine>/<id>.md`, `results.json`, `accuracy.md`, `competitors.md`, `searches.md`, `fixes/NN-<slug>.md`, `report.md`.
+Work in `aeo/` in the site repo: `prompts.md`, `answers-<date>/<engine>/<id>.md`, `results.json`, `accuracy.md`, `competitors.md`, `searches.md`, `fixes/NN-<slug>.md`, `report.md`. Copy every number in a report from the certified audit and name its gaps: nothing reads these pages for you.
 
 For Google Search eligibility, grounding controls and citation disputes, use [SEARCH.md](SEARCH.md).
 
@@ -54,6 +54,14 @@ It fails on a missing answer without a reason, a stub, one answer saved under tw
 5. `fixes.json` maps every lost buyer prompt to a fix (`id`, `type`, `prompts`, `action`, `evidence`, `confirmed`, `owner`, `ship`, `recheck`) or to an entry in `reasons`. The report lists the rest as a gap, and `STRICT=1` fails on it.
 
 `freshContext` is the reviewer's own word: no script can check it. Two audits are compared only with the same prompts, wrapper and settings, and only on prompts both could observe. When both recorded which model answered and it changed, they are not compared. When one did not, the report says the model is not recorded.
+
+Certify the audit before anyone acts on it or asks again:
+
+```bash
+node .agents/skills/thulolab-seo/scripts/check-answers.mjs aeo --answers answers-<date> --config seo/scorecard.config.json --certify example.com --earlier answers-<last date>
+```
+
+It writes `answer-audit.json` and its certificate into `answers-<date>/`, with a copy of the prompts and, for paid answers, of the ledger as `asks.json`. The report holds the rows, the totals of each engine, every lost buyer prompt with its plan, what was charged, and the change since the earlier audit. Leave `--earlier` out the first time. The earlier audit needs a certificate of its own. An engine whose model, settings or questions changed is named and not compared. `--ledger <file>` names a ledger kept elsewhere. Commit the files, and read `certify.mjs explain` for what stays EVIDENCED or JUDGED ([ASSURANCE.md](ASSURANCE.md)). A run scored by hand in `results.json` is TESTED and cannot be certified.
 
 ## 3. Score
 
@@ -114,7 +122,7 @@ Write each fix and each reason for leaving a prompt in `answers-<date>/fixes.jso
 
 ## Re-ask
 
-Count from the day the page or listing is live. Ask again 14 to 28 days later, and right after each App Store launch: the same prompts, the same way, into a new dated folder. This is the one rule for every re-ask, of a fix or of a new page. Keep the earlier results untouched. Write before and after into the fix file and `report.md`, retrieved first. Claim a gain only when the re-ask shows it, and name the sample size.
+Count from the day the page or listing is live. Ask again 14 to 28 days later, and right after each App Store launch: the same prompts, the same way, into a new dated folder, certified with `--earlier`. In `fixes.json` `ship` is the day it went live and `recheck` that window. Both stay null until it ships. This is the one rule for every re-ask, of a fix or of a new page. Keep the earlier results untouched. Write before and after into the fix file and `report.md`, retrieved first. Claim a gain only when the re-ask shows it, and name the sample size.
 
 Between runs, watch:
 - A GA4 channel group "AI assistants", placed above Referral, with source matching `chatgpt\.com|chat\.openai\.com|perplexity\.ai|gemini\.google\.com|copilot\.microsoft\.com|claude\.ai|openai`.

@@ -119,4 +119,12 @@ node "$ARTICLE/scripts/finish.mjs" "$WORK" "$BUILD" "$URL"
 
 Supported optional arguments are --source (repeatable), --pages, --archive, --replaces, --outside-links, --emergency, --links, --max-depth and --home. Use --links only for a documented site floor. With --outside-links it also reads the built page, to see the marks on each outside link ([SOURCES.md](../thulolab-seo/SOURCES.md)). The command checks the round history and current copy, reruns links.py with --review, checks the saved research at WORK/search-page.json, checks every quotation against WORK/quotes.json and runs the studio article verifier. Read every result. Only exit zero plus the final article checks passed line clears these automated checks.
 
+Before that line it writes WORK/verdict.json, with the address, the text, the marks of the last panel and its readers, and certifies it. Hand over WORK with both files. Anyone can check them later, and a changed draft, record, reading, search or quotation makes the certificate stale:
+
+```sh
+node "$SEO/scripts/certify.mjs" check --kind article --bundle "$WORK"
+```
+
+The certificate says that the record is complete and that the verdict follows from it. The marks stay JUDGED and the sources EVIDENCED ([ASSURANCE.md](../thulolab-seo/ASSURANCE.md)). The links and the built page are TESTED on the day finish.mjs ran, so run it again after a new build.
+
 Require the project's own checks, browser journeys and source review separately. Follow the studio owner approval rule for readings that go on record. Keep the current status explicit. Verification cannot publish the page or establish that a real visitor finished it.

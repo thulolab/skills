@@ -1,0 +1,172 @@
+{
+  "kind": "seo.answer-audit",
+  "owner": "seo",
+  "specification": {
+    "id": "SEO-AEO",
+    "version": 1
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/answer-audit/Policy.dfy",
+  "support": [
+    "specifications/answer-audit/Types.dfy",
+    "specifications/answer-audit/Report.dfy",
+    "specifications/answer-audit/Record.dfy",
+    "specifications/answer-audit/Rules.dfy",
+    "specifications/answer-audit/Dues.dfy",
+    "specifications/answer-audit/Counts.dfy"
+  ],
+  "checker": "specifications/answer-audit/Checker.dfy",
+  "proofs": [
+    "proofs/answer-audit/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "AnswerTypes.py",
+      "AnswerReport.py",
+      "AnswerRecord.py",
+      "AnswerRules.py",
+      "AnswerDues.py",
+      "AnswerCounts.py",
+      "AnswerPolicy.py",
+      "AnswerChecker.py"
+    ],
+    "folder": "answer-audit"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/bundles.mjs",
+    "assurance/answers.py",
+    "assurance/reading.py"
+  ],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/answers-report.mjs",
+      "symbols": [
+        "answerReport",
+        "spentIn"
+      ],
+      "confirmed": "ea79f8921ea440ae08ae8fb5292b662bc7087e85917c40f1b22f36a637f1f899"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/answers-plan.mjs",
+      "symbols": [
+        "planFor",
+        "lostBuyers"
+      ],
+      "confirmed": "8a49f9d70938459795b38bcecbfc90f2cbe78027ac96ada2d62f56427712b918"
+    }
+  ],
+  "mutations": "mutations/answer-audit.json",
+  "assumptions": [
+    "json-adapter",
+    "calendar-ordinals",
+    "interned-names",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256",
+    "nested-certificate",
+    "terms-are-the-owners"
+  ],
+  "properties": [
+    {
+      "id": "SEO-AEO-001",
+      "promise": "Every planned answer has a capture or a reason, never both, on a panel of the agreed size",
+      "lemmas": [
+        "AEO01_EveryAnswerIsThereOrExplained",
+        "AEO01_ABuyerPromptIsAskedAgain",
+        "AEO01_ThePanelIsTheOneAgreed"
+      ]
+    },
+    {
+      "id": "SEO-AEO-002",
+      "promise": "Each answer file holds its own question and capture id, and no capture or question stands twice",
+      "lemmas": [
+        "AEO02_OneCaptureAnswersOneQuestion",
+        "AEO02_TheAnswerHoldsItsQuestion",
+        "AEO02_TheFileNamesItsCapture",
+        "AEO02_NoQuestionIsAskedTwice"
+      ]
+    },
+    {
+      "id": "SEO-AEO-003",
+      "promise": "Every total counts its rows, and yes, no and unknown add up to the panel for each engine",
+      "lemmas": [
+        "AEO03_EveryCountAddsUp",
+        "AEO03_NoEngineIsLeftOut"
+      ]
+    },
+    {
+      "id": "SEO-AEO-004",
+      "promise": "A page counts as not retrieved only when the whole trace was seen, and repeats or chats with history never count",
+      "lemmas": [
+        "AEO04_AbsenceNeedsAWholeTrace"
+      ]
+    },
+    {
+      "id": "SEO-AEO-005",
+      "promise": "Every answer has one label, another reader checked five, and a dispute nobody settled counts as unknown",
+      "lemmas": [
+        "AEO05_ADisputeDoesNotCount",
+        "AEO05_AnotherReaderCheckedFive",
+        "AEO05_RecommendedMeansNamed"
+      ]
+    },
+    {
+      "id": "SEO-AEO-006",
+      "promise": "Each claim stands word for word in its answer, with a dated source, and a wrong fact has a correction",
+      "lemmas": [
+        "AEO06_TheAnswerSaidIt"
+      ]
+    },
+    {
+      "id": "SEO-AEO-007",
+      "promise": "Every lost buyer prompt is listed and has a fix or a reason",
+      "lemmas": [
+        "AEO07_EveryLostBuyerPromptHasAPlan"
+      ]
+    },
+    {
+      "id": "SEO-AEO-008",
+      "promise": "A shipped fix is asked again 14 to 28 days later, and names prompts that were asked",
+      "lemmas": [
+        "AEO08_TheQuestionIsAskedAgainInTime",
+        "AEO08_AFixIsWholeAndNamesAskedPrompts",
+        "AEO08_NoDateBeforeItShips"
+      ]
+    },
+    {
+      "id": "SEO-AEO-009",
+      "promise": "Two audits are compared only with the same prompts, wrapper, settings and model, and never on a shared capture",
+      "lemmas": [
+        "AEO09_OnlyTheSameQuestionsAreCompared",
+        "AEO09_TheChangeIsGainsMinusLosses",
+        "AEO09_AnEarlierAnswerIsNotUsedAgain"
+      ]
+    },
+    {
+      "id": "SEO-AEO-010",
+      "promise": "Every paid answer has one settled ask, and every ask that was answered has its capture",
+      "lemmas": [
+        "AEO10_NoPaidAnswerIsUnaccounted",
+        "AEO10_AnAnswerThatWasPaidForIsKept"
+      ]
+    },
+    {
+      "id": "SEO-AEO-011",
+      "promise": "No answer or review comes from the future, and the review follows the answers",
+      "lemmas": [
+        "AEO11_NothingIsFromTheFuture"
+      ]
+    },
+    {
+      "id": "SEO-AEO-012",
+      "promise": "A report that follows from a complete audit is accepted",
+      "lemmas": [
+        "AEO12_AnHonestReportIsAccepted"
+      ]
+    }
+  ],
+  "syncCommit": "3dc8227"
+}

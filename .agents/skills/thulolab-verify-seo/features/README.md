@@ -9,6 +9,7 @@ Run the [verifier](../SKILL.md) from the worktree root. Match each affected jour
 - [Stories, studies and outside links](sources.md) covers the evidence a page needs and the marks on its links.
 - [Editorial decision](editor.md) covers frozen questions, ratings and verdicts.
 - [The person it is for](person.md) covers what every type of page gives its reader: an answer, help or something to use.
+- [Answer audit](answers.md) covers the certified audit, its faults and the re-ask.
 - [Independent readings](readers.md) covers the fact reader, visitors, revision changes and the combined two-round check.
 
 The harness drives the public article and search page commands, and the tests behind the certificate. For a real article use [the review workflow](../../../../skills/growth/thulolab-article/REVIEW.md). For release follow [the site ladder](../../../../skills/growth/thulolab-seo/SKILL.md).

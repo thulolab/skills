@@ -1,0 +1,317 @@
+[
+  {
+    "id": "text-of-another-round",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": " && q.rounds[|q.rounds| - 1].text == q.text",
+    "replace": "",
+    "caughtBy": "ART01_TheVerdictIsForThisText"
+  },
+  {
+    "id": "stale-draft",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "q.rounds[|q.rounds| - 1].body == q.body && ",
+    "replace": "",
+    "caughtBy": "ART01_TheVerdictIsForThisText"
+  },
+  {
+    "id": "reader-of-another-text",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": "r.panel[i].role == Facts || r.panel[i].text == r.text",
+    "replace": "true",
+    "caughtBy": "ART01_TheVerdictIsForThisText"
+  },
+  {
+    "id": "one-round-enough",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": "&& |q.rounds| >= 2",
+    "replace": "&& |q.rounds| >= 1",
+    "caughtBy": "ART02_TwoWholePanelsReadIt"
+  },
+  {
+    "id": "panel-without-a-listener",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": " && Roles(r.panel, Listener) == 1",
+    "replace": "",
+    "caughtBy": "ART02_TwoWholePanelsReadIt"
+  },
+  {
+    "id": "one-visitor-enough",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": "Roles(r.panel, Visitor) >= 2",
+    "replace": "Roles(r.panel, Visitor) >= 1",
+    "caughtBy": "ART02_TwoWholePanelsReadIt"
+  },
+  {
+    "id": "visitors-with-one-task",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": " && r.panel[i].task != r.panel[j].task",
+    "replace": "",
+    "caughtBy": "ART02_TwoWholePanelsReadIt"
+  },
+  {
+    "id": "reading-left-out",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": "forall f :: 0 <= f < |q.files| ==> Assigned(q.rounds, q.files[f])",
+    "replace": "true",
+    "caughtBy": "ART02_NoReadingIsLeftOut"
+  },
+  {
+    "id": "reader-in-two-roles",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": "q.rounds[i].panel[a].who != q.rounds[j].panel[b].who && ",
+    "replace": "",
+    "caughtBy": "ART03_NobodyReadsTwice"
+  },
+  {
+    "id": "reading-used-twice",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": " && q.rounds[i].panel[a].file != q.rounds[j].panel[b].file",
+    "replace": "",
+    "caughtBy": "ART03_NobodyReadsTwice"
+  },
+  {
+    "id": "writer-reads-the-page",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": "q.rounds[i].panel[a].who != q.writer && ",
+    "replace": "",
+    "caughtBy": "ART03_NobodyReadsTwice"
+  },
+  {
+    "id": "asker-reads-the-page",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": " && q.rounds[i].panel[a].who != q.asker",
+    "replace": "",
+    "caughtBy": "ART03_NobodyReadsTwice"
+  },
+  {
+    "id": "finding-not-retested",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": "(forall a :: 0 <= a < |past.findings| ==> exists b :: 0 <= b < |r.retests| && r.retests[b].id == past.findings[a].id)",
+    "replace": "true",
+    "caughtBy": "ART04_AFindingIsClosedByAFreshReader"
+  },
+  {
+    "id": "open-finding-dropped",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": "(t.open ==> exists a :: 0 <= a < |r.findings| && r.findings[a].id == t.id)",
+    "replace": "true",
+    "caughtBy": "ART04_AFindingIsClosedByAFreshReader"
+  },
+  {
+    "id": "finding-left-at-the-end",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": "q.rounds[|q.rounds| - 1].findings == []",
+    "replace": "true",
+    "caughtBy": "ART04_AFindingIsClosedByAFreshReader"
+  },
+  {
+    "id": "retest-by-a-stranger",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": "(exists a :: 0 <= a < |r.panel| && r.panel[a].who == t.who)",
+    "replace": "true",
+    "caughtBy": "ART04_AFindingIsClosedByAFreshReader"
+  },
+  {
+    "id": "failed-draft-unchanged",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": "(past.findings != [] ==> r.body != past.body)",
+    "replace": "true",
+    "caughtBy": "ART04_AFailedDraftChanges"
+  },
+  {
+    "id": "failed-round-without-a-finding",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": "(Failing(r.panel) ==> r.findings != [])",
+    "replace": "true",
+    "caughtBy": "ART05_TheLastPanelClearsTheBar"
+  },
+  {
+    "id": "visitor-below-eight",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": "panel[i].mark < 8000",
+    "replace": "panel[i].mark < 7000",
+    "caughtBy": "ART05_TheLastPanelClearsTheBar"
+  },
+  {
+    "id": "mean-below-the-bar",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": "9250 * Roles(panel, Visitor)",
+    "replace": "9000 * Roles(panel, Visitor)",
+    "caughtBy": "ART05_TheLastPanelClearsTheBar"
+  },
+  {
+    "id": "hold-ignored",
+    "file": "specifications/article-records/Rounds.dfy",
+    "find": "panel[i].held || ",
+    "replace": "",
+    "caughtBy": "ART05_TheLastPanelClearsTheBar"
+  },
+  {
+    "id": "question-dropped",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "q.edit.answers[k].ask == q.brief[i].ask && q.edit.answers[k].critical)",
+    "replace": "true)",
+    "caughtBy": "ART06_EveryFrozenQuestionIsAnswered"
+  },
+  {
+    "id": "half-answered-question",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "q.edit.answers[k].score == 3",
+    "replace": "q.edit.answers[k].score >= 2",
+    "caughtBy": "ART06_EveryFrozenQuestionIsAnswered"
+  },
+  {
+    "id": "answer-not-in-the-text",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": " && Stands(q.edit.answers[k].place, q.body)",
+    "replace": "",
+    "caughtBy": "ART06_EveryFrozenQuestionIsAnswered"
+  },
+  {
+    "id": "two-critical-questions",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "Critical(q.brief) >= 3",
+    "replace": "Critical(q.brief) >= 2",
+    "caughtBy": "ART06_EveryFrozenQuestionIsAnswered"
+  },
+  {
+    "id": "other-weights",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "[15, 20, 20, 10, 15, 10, 5, 5]",
+    "replace": "[20, 15, 20, 10, 15, 10, 5, 5]",
+    "caughtBy": "SumOfEight"
+  },
+  {
+    "id": "score-just-below-ninety",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "Score(q.edit.ratings, Weights) >= 360",
+    "replace": "Score(q.edit.ratings, Weights) >= 355",
+    "caughtBy": "ART07_TheScoreIsTheWeightedSum"
+  },
+  {
+    "id": "weak-part-allowed",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "3 <= q.edit.ratings[i] <= 4",
+    "replace": "2 <= q.edit.ratings[i] <= 4",
+    "caughtBy": "ART07_TheScoreIsTheWeightedSum"
+  },
+  {
+    "id": "score-of-another-editor",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "    && EditedBy(q.rounds[|q.rounds| - 1].panel, q.edit.who)\n",
+    "replace": "",
+    "caughtBy": "ART07_TheFinalEditorScoredIt"
+  },
+  {
+    "id": "four-claims-enough",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "|q.claims| >= 5",
+    "replace": "|q.claims| >= 4",
+    "caughtBy": "ART08_EveryClaimStandsInTheText"
+  },
+  {
+    "id": "claim-not-in-the-text",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "Stands(q.claims[i].quote, q.whole) && ",
+    "replace": "",
+    "caughtBy": "ART08_EveryClaimStandsInTheText"
+  },
+  {
+    "id": "unconfirmed-claim",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "q.claims[i].confirmed && ",
+    "replace": "",
+    "caughtBy": "ART08_EveryClaimStandsInTheText"
+  },
+  {
+    "id": "one-claim-told-twice",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "q.claims[i].quote.words != q.claims[j].quote.words",
+    "replace": "true",
+    "caughtBy": "ART08_EveryClaimStandsInTheText"
+  },
+  {
+    "id": "quotation-not-in-the-article",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "Stands(one.place, q.plain) && ",
+    "replace": "",
+    "caughtBy": "ART09_AQuotationKeepsTheWordsInOrder"
+  },
+  {
+    "id": "words-not-in-the-passage",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "Stands(one.pieces[k], one.passage)",
+    "replace": "true",
+    "caughtBy": "ART09_AQuotationKeepsTheWordsInOrder"
+  },
+  {
+    "id": "pieces-out-of-order",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "one.pieces[k].at + |one.pieces[k].words| <= one.pieces[k + 1].at",
+    "replace": "true",
+    "caughtBy": "ART09_AQuotationKeepsTheWordsInOrder"
+  },
+  {
+    "id": "quotation-without-a-day",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "one.sourced && 0 < one.day <= q.today",
+    "replace": "one.sourced",
+    "caughtBy": "ART09_EveryQuotationHasADatedSource"
+  },
+  {
+    "id": "search-for-another-query",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "q.search.asked == q.search.saved && ",
+    "replace": "",
+    "caughtBy": "ART10_TheSearchIsThisOneAndRecent"
+  },
+  {
+    "id": "old-search",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "q.today - 31 <= q.search.day",
+    "replace": "q.today - 365 <= q.search.day",
+    "caughtBy": "ART10_TheSearchIsThisOneAndRecent"
+  },
+  {
+    "id": "two-ranking-sites",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "q.search.hosts[i])| >= 3",
+    "replace": "q.search.hosts[i])| >= 2",
+    "caughtBy": "ART10_TheSearchIsThisOneAndRecent"
+  },
+  {
+    "id": "page-of-another-site",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "case OwnSite => q.site == q.host",
+    "replace": "case OwnSite => true",
+    "caughtBy": "ART11_ThePageIsOnThisSite"
+  },
+  {
+    "id": "verdict-says-anything",
+    "file": "specifications/article-records/Policy.dfy",
+    "find": "q.rounds != [] ==> v == Written(q)",
+    "replace": "true",
+    "caughtBy": "ART01_TheVerdictIsForThisText"
+  },
+  {
+    "id": "checker-skips-the-findings",
+    "file": "specifications/article-records/Checker.dfy",
+    "find": "if !FindingsClosed(q) {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "checker-skips-the-questions",
+    "file": "specifications/article-records/Checker.dfy",
+    "find": "if !QuestionsAnswered(q) {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "checker-skips-the-verdict",
+    "file": "specifications/article-records/Checker.dfy",
+    "find": "if v != Written(q) {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  }
+]

@@ -1,0 +1,352 @@
+[
+  {
+    "id": "planned-answer-may-be-silent",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": "Taken(q, slot) != Excused(q, slot)",
+    "replace": "true",
+    "caughtBy": "AEO01_EveryAnswerIsThereOrExplained"
+  },
+  {
+    "id": "buyers-asked-once",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": "if prompt in t.buyers then 1 + t.repeats else 1",
+    "replace": "1",
+    "caughtBy": "AEO01_ABuyerPromptIsAskedAgain"
+  },
+  {
+    "id": "branded-buyer-prompt",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": " && !q.prompts[k].branded)",
+    "replace": ")",
+    "caughtBy": "AEO01_ThePanelIsTheOneAgreed"
+  },
+  {
+    "id": "panel-of-any-size",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": "q.terms.low <= Count(q.prompts, false) <= q.terms.high",
+    "replace": "true",
+    "caughtBy": "AEO01_ThePanelIsTheOneAgreed"
+  },
+  {
+    "id": "capture-used-twice",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": "q.captures[i].id != q.captures[j].id && ",
+    "replace": "",
+    "caughtBy": "AEO02_OneCaptureAnswersOneQuestion"
+  },
+  {
+    "id": "answer-without-its-question",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": "Stands(q.prompts[p].words, c.at, c.text)",
+    "replace": "true",
+    "caughtBy": "AEO02_TheAnswerHoldsItsQuestion"
+  },
+  {
+    "id": "words-may-stand-anywhere",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": "text[at..at + |words|] == words",
+    "replace": "true",
+    "caughtBy": "AEO02_TheAnswerHoldsItsQuestion"
+  },
+  {
+    "id": "file-of-another-capture",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": " && Stands(c.stamp, c.stampAt, c.text)",
+    "replace": "",
+    "caughtBy": "AEO02_TheFileNamesItsCapture"
+  },
+  {
+    "id": "stub-answer",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": "|c.text| >= Whole && ",
+    "replace": "",
+    "caughtBy": "AEO02_TheFileNamesItsCapture"
+  },
+  {
+    "id": "question-asked-twice",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": " && q.prompts[i].words != q.prompts[j].words",
+    "replace": "",
+    "caughtBy": "AEO02_NoQuestionIsAskedTwice"
+  },
+  {
+    "id": "unknown-counted-as-no",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "Votes(prompts, rows, engine, branded, m, No), Votes",
+    "replace": "Votes(prompts, rows, engine, branded, m, No) + Votes(prompts, rows, engine, branded, m, Unseen), Votes",
+    "caughtBy": "AEO03_EveryCountAddsUp"
+  },
+  {
+    "id": "first-engine-only",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "Half(prompts, rows, cohorts[0].engine, true) + Tallies(prompts, rows, cohorts[1..])",
+    "replace": "Half(prompts, rows, cohorts[0].engine, true)",
+    "caughtBy": "EveryEngineIsCounted"
+  },
+  {
+    "id": "broken-trace-proves-absence",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "else if c.traceWhole then No else Unseen",
+    "replace": "else No",
+    "caughtBy": "AEO04_AbsenceNeedsAWholeTrace"
+  },
+  {
+    "id": "repeat-counted-as-primary",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "c.slot.sample == 1 && c.clean",
+    "replace": "c.clean",
+    "caughtBy": "AEO04_AbsenceNeedsAWholeTrace"
+  },
+  {
+    "id": "chat-with-history-counted",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "c.slot.sample == 1 && c.clean",
+    "replace": "c.slot.sample == 1",
+    "caughtBy": "AEO04_AbsenceNeedsAWholeTrace"
+  },
+  {
+    "id": "unread-links-counted",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "if !c.linksRead then Unseen else ",
+    "replace": "",
+    "caughtBy": "AEO04_AbsenceNeedsAWholeTrace"
+  },
+  {
+    "id": "dispute-takes-the-first-reader",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "if Disputed(v, l, m) then Ruling(v.settled, l.capture, m) else First(l, m)",
+    "replace": "First(l, m)",
+    "caughtBy": "AEO05_ADisputeDoesNotCount"
+  },
+  {
+    "id": "reviewer-checks-himself",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": "v.seconds[i].reader != v.reader :: ",
+    "replace": "true :: ",
+    "caughtBy": "AEO05_AnotherReaderCheckedFive"
+  },
+  {
+    "id": "three-checks-enough",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": "|Seconds(v)| >= Least(5, |q.captures|)",
+    "replace": "|Seconds(v)| >= Least(3, |q.captures|)",
+    "caughtBy": "AEO05_AnotherReaderCheckedFive"
+  },
+  {
+    "id": "reviewer-with-history",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": "&& v.clean && v.day <= q.today",
+    "replace": "&& v.day <= q.today",
+    "caughtBy": "AEO05_AnotherReaderCheckedFive"
+  },
+  {
+    "id": "label-of-another-answer",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": "v.labels[i].capture == q.captures[i].id && ",
+    "replace": "",
+    "caughtBy": "AEO05_AnotherReaderCheckedFive"
+  },
+  {
+    "id": "recommended-not-named",
+    "file": "specifications/answer-audit/Policy.dfy",
+    "find": " && (r.rows[i].values[3] == Yes ==> r.rows[i].values[2] == Yes)",
+    "replace": "",
+    "caughtBy": "AEO05_RecommendedMeansNamed"
+  },
+  {
+    "id": "made-up-claim",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "Stands(f.span, f.at, q.captures[k].text)",
+    "replace": "true",
+    "caughtBy": "AEO06_TheAnswerSaidIt"
+  },
+  {
+    "id": "wrong-fact-uncorrected",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "f.truth == Outdated ==> f.corrected",
+    "replace": "f.truth == Outdated ==> true",
+    "caughtBy": "AEO06_TheAnswerSaidIt"
+  },
+  {
+    "id": "undated-citation",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "f.cites[k].passage != \"\" && 0 < f.cites[k].day <= q.today",
+    "replace": "f.cites[k].passage != \"\"",
+    "caughtBy": "AEO06_TheAnswerSaidIt"
+  },
+  {
+    "id": "lost-prompt-left-open",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "losses[i].plan != Open",
+    "replace": "true",
+    "caughtBy": "AEO07_EveryLostBuyerPromptHasAPlan"
+  },
+  {
+    "id": "lost-prompt-left-out",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "row.slot.prompt in q.terms.buyers && |row.values| == 4 && row.values[3] == No",
+    "replace": "row.slot.prompt in q.terms.buyers && |row.values| == 4 && row.values[3] == Unseen",
+    "caughtBy": "LossIsListed"
+  },
+  {
+    "id": "empty-reason-counts",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "q.excuses[i].prompt == prompt && q.excuses[i].reason != \"\"",
+    "replace": "q.excuses[i].prompt == prompt",
+    "caughtBy": "AEO07_EveryLostBuyerPromptHasAPlan"
+  },
+  {
+    "id": "asked-again-too-soon",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "f.ship + 14 <= f.recheck",
+    "replace": "f.ship + 1 <= f.recheck",
+    "caughtBy": "AEO08_TheQuestionIsAskedAgainInTime"
+  },
+  {
+    "id": "asked-again-too-late",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "f.recheck <= f.ship + 28",
+    "replace": "f.recheck <= f.ship + 90",
+    "caughtBy": "AEO08_TheQuestionIsAskedAgainInTime"
+  },
+  {
+    "id": "recheck-before-shipping",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "if f.ship == 0 then f.recheck == 0 else",
+    "replace": "if f.ship == 0 then true else",
+    "caughtBy": "AEO08_NoDateBeforeItShips"
+  },
+  {
+    "id": "fix-for-an-unknown-prompt",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "q.prompts[p].id == f.prompts[k])",
+    "replace": "true)",
+    "caughtBy": "AEO08_AFixIsWholeAndNamesAskedPrompts"
+  },
+  {
+    "id": "other-prompts-compared",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "if q.prompts != r.prompts || q.wrapper != r.wrapper then Prompts",
+    "replace": "if q.wrapper != r.wrapper then Prompts",
+    "caughtBy": "AEO09_OnlyTheSameQuestionsAreCompared"
+  },
+  {
+    "id": "other-settings-compared",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "if then_[0].setting != c.setting then Settings else ",
+    "replace": "",
+    "caughtBy": "AEO09_OnlyTheSameQuestionsAreCompared"
+  },
+  {
+    "id": "other-model-compared",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "if then_[0].models != c.models then Model else None",
+    "replace": "None",
+    "caughtBy": "AEO09_OnlyTheSameQuestionsAreCompared"
+  },
+  {
+    "id": "losses-hidden-in-the-change",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "yy + lost, yy + gained, gained, lost",
+    "replace": "yy + lost, yy + gained, gained, 0",
+    "caughtBy": "AEO09_TheChangeIsGainsMinusLosses"
+  },
+  {
+    "id": "earlier-answer-used-again",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "rows[i].capture != q.since.report.rows[j].capture",
+    "replace": "true",
+    "caughtBy": "AEO09_AnEarlierAnswerIsNotUsedAgain"
+  },
+  {
+    "id": "overlapping-audits",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "q.since.report.last <= FirstDay(q.captures)",
+    "replace": "true",
+    "caughtBy": "AEO09_AnEarlierAnswerIsNotUsedAgain"
+  },
+  {
+    "id": "paid-answer-without-an-ask",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "&& q.asks[i].sends != [])",
+    "replace": "&& true)",
+    "caughtBy": "AEO10_NoPaidAnswerIsUnaccounted"
+  },
+  {
+    "id": "open-ask-accepted",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "a.sends[k].known && ",
+    "replace": "",
+    "caughtBy": "AEO10_NoPaidAnswerIsUnaccounted"
+  },
+  {
+    "id": "answer-bought-twice",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "Answers(a.sends) <= 1",
+    "replace": "Answers(a.sends) <= 2",
+    "caughtBy": "AEO10_NoPaidAnswerIsUnaccounted"
+  },
+  {
+    "id": "paid-answer-thrown-away",
+    "file": "specifications/answer-audit/Dues.dfy",
+    "find": "(Answers(a.sends) == 1 ==> exists k :: 0 <= k < |q.captures| && q.captures[k].slot == a.slot && q.captures[k].paid)",
+    "replace": "true",
+    "caughtBy": "AEO10_AnAnswerThatWasPaidForIsKept"
+  },
+  {
+    "id": "spending-left-out",
+    "file": "specifications/answer-audit/Policy.dfy",
+    "find": " && r.spent == Spent(q.asks)",
+    "replace": "",
+    "caughtBy": "AEO10_AnAnswerThatWasPaidForIsKept"
+  },
+  {
+    "id": "review-from-the-future",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": "&& v.clean && v.day <= q.today",
+    "replace": "&& v.clean",
+    "caughtBy": "AEO11_NothingIsFromTheFuture"
+  },
+  {
+    "id": "review-before-the-answers",
+    "file": "specifications/answer-audit/Rules.dfy",
+    "find": " && q.captures[i].day <= v.day + 1",
+    "replace": "",
+    "caughtBy": "AEO11_NothingIsFromTheFuture"
+  },
+  {
+    "id": "honest-branded-count-refused",
+    "file": "specifications/answer-audit/Policy.dfy",
+    "find": "case CountsKept => r.tallies == Tallies(q.prompts, r.rows, q.cohorts)",
+    "replace": "case CountsKept => r.tallies == Tallies(q.prompts, r.rows, q.cohorts) && |r.tallies| <= 8",
+    "caughtBy": "AEO12_AnHonestReportIsAccepted"
+  },
+  {
+    "id": "checker-skips-the-plan",
+    "file": "specifications/answer-audit/Checker.dfy",
+    "find": "if !PlanMet(q) {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "checker-skips-the-rows",
+    "file": "specifications/answer-audit/Checker.dfy",
+    "find": "if r.rows != w.rows {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "checker-skips-the-losses",
+    "file": "specifications/answer-audit/Checker.dfy",
+    "find": "if !LossesPlanned(q, r.losses) {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "checker-skips-the-comparison",
+    "file": "specifications/answer-audit/Checker.dfy",
+    "find": "if r.shifts != w.shifts {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  }
+]

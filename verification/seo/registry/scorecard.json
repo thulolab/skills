@@ -43,6 +43,7 @@
   "shipped": [
     "certify.mjs",
     "assurance/kinds.mjs",
+    "assurance/bundles.mjs",
     "assurance/scorecard.py",
     "assurance/scorecard_sources.py",
     "assurance/scorecard_values.py",

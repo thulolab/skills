@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { answerFiles, articleFiles } from "./bundles.mjs";
 
 const here = import.meta.dirname;
 const SEARCH_CONSOLE = "that Search Console exported these numbers, and that the file readers understood them";
@@ -142,5 +143,27 @@ export const KINDS = {
     covers: ({ build, pages, sitemap }) => `Covers ${pages.length} built pages, ${pages.filter(({ hidden }) => !hidden).length} of them open, and ${sitemap.length} sitemap entries, from commit ${build.commit.slice(0, 12)}${build.dirty ? " with uncommitted changes" : ""}, output ${build.output.slice(0, 12)}.`,
     trusts: "that the kit read the built files as a browser would, and that policy.json is the site's own configuration, article dates and retired addresses",
     unclaimed: "that the live host serves this build, sends these redirects or lets these crawlers in, or that Google will index a page",
+  },
+  "answer-audit": {
+    id: "seo.answer-audit",
+    shape: answerFiles,
+    output: "answer-audit.json",
+    future: "SEO-AEO-011",
+    fix: "Correct the file it names, then run check-answers.mjs with --certify again.",
+    command: (dir, record) => [join(here, "answers.py"), dir, "--as-of", record.asOf, "--site", record.site],
+    covers: (report) => `Covers audit ${report.audit}, ${report.first} to ${report.last}: ${report.prompts.length} prompts, ${report.engines.map(({ engine, models }) => `${engine} (${models.map((model) => model ?? "model not shown").join(", ") || "no answer"})`).join(", ")}, ${report.lost.length} lost buyer prompts, $${(report.spent / 1e6).toFixed(2)} charged. ${report.since ? `Compared with ${report.since}: ${report.changes.map(({ engine, refused }) => `${engine} ${refused ? `not compared, the ${refused} changed` : "compared"}`).join(", ")}` : "Not compared with an earlier audit"}.`,
+    trusts: "that the saved answers, links and traces are what each engine showed, that the terms are the owner's, that the reviewer and the second reader are two fresh people, and that each source says what was copied from it",
+    unclaimed: "that an engine will answer the same way again, that a label is right, or that a fix will work",
+  },
+  article: {
+    id: "seo.article",
+    shape: articleFiles,
+    output: "verdict.json",
+    future: "SEO-ART-010",
+    fix: "Correct the record it names, then run finish.mjs again.",
+    command: (dir, record) => [join(here, "articles.py"), dir, "--as-of", record.asOf, "--site", record.site],
+    covers: (verdict) => `Covers ${verdict.url}, text ${verdict.text}, after ${verdict.rounds} rounds. JUDGED by ${verdict.readBy.length} people in the last one: editor ${verdict.editor.score} of 100, visitors ${verdict.visitors.map(({ mark }) => mark).join(" and ")}. ${verdict.quotations} quotations matched to their passages.`,
+    trusts: "that the readers are different people who read this text with a fresh mind, that each passage was copied from its source, and that the search page was seen as written",
+    unclaimed: "that the claims are true, that the article helps its reader, that the built page shows this text, or that it may be published. The owner decides that",
   },
 };

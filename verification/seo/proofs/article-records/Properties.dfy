@@ -1,0 +1,189 @@
+include "../../specifications/article-records/Policy.dfy"
+
+module ArticleProperties {
+  import opened ArticleTypes
+  import opened ArticleRounds
+  import opened ArticlePolicy
+
+  function Final(q: Record): Round
+    requires q.rounds != []
+  {
+    q.rounds[|q.rounds| - 1]
+  }
+
+  lemma ART01_TheVerdictIsForThisText(q: Record, v: Verdict)
+    requires Acceptable(q, v)
+    ensures q.rounds != [] && v.text == q.text && Final(q).body == q.body && Final(q).text == q.text && v.url == q.url
+    ensures forall a :: 0 <= a < |Final(q).panel| ==> Final(q).panel[a].role == Facts || Final(q).panel[a].text == v.text
+  {
+    assert Holds(Text, q, v) && Holds(VerdictKept, q, v) && Holds(Rounds, q, v);
+    assert PanelWhole(Final(q));
+  }
+
+  lemma ART02_TwoWholePanelsReadIt(q: Record, v: Verdict, i: int)
+    requires Acceptable(q, v) && 0 <= i < |q.rounds|
+    ensures v.rounds == |q.rounds| >= 2
+    ensures Roles(q.rounds[i].panel, Editor) == Roles(q.rounds[i].panel, Facts) == Roles(q.rounds[i].panel, Person) == Roles(q.rounds[i].panel, Listener) == 1
+    ensures Roles(q.rounds[i].panel, Visitor) >= 2
+    ensures exists a, b :: 0 <= a < b < |q.rounds[i].panel| && q.rounds[i].panel[a].task != q.rounds[i].panel[b].task
+  {
+    assert Holds(Rounds, q, v) && Holds(VerdictKept, q, v);
+    assert PanelWhole(q.rounds[i]);
+  }
+
+  lemma ART02_NoReadingIsLeftOut(q: Record, v: Verdict, f: int)
+    requires Acceptable(q, v) && 0 <= f < |q.files|
+    ensures exists i, a :: 0 <= i < |q.rounds| && 0 <= a < |q.rounds[i].panel| && q.rounds[i].panel[a].file == q.files[f]
+  {
+    assert Holds(Rounds, q, v);
+    assert Assigned(q.rounds, q.files[f]);
+    var i :| 0 <= i < |q.rounds| && InPanel(q.rounds[i].panel, q.files[f]);
+    var a :| 0 <= a < |q.rounds[i].panel| && q.rounds[i].panel[a].file == q.files[f];
+  }
+
+  lemma ART03_NobodyReadsTwice(q: Record, v: Verdict, i: int, a: int, j: int, b: int)
+    requires Acceptable(q, v) && 0 <= i <= j < |q.rounds| && 0 <= a < |q.rounds[i].panel| && 0 <= b < |q.rounds[j].panel| && Later(i, a, j, b)
+    ensures q.rounds[i].panel[a].who != q.rounds[j].panel[b].who && q.rounds[i].panel[a].file != q.rounds[j].panel[b].file
+    ensures q.rounds[j].panel[b].who != q.writer && q.rounds[j].panel[b].who != q.asker && q.writer != q.asker
+  {
+    assert Holds(Readers, q, v);
+  }
+
+  lemma ART04_AFindingIsClosedByAFreshReader(q: Record, v: Verdict, i: int, a: int)
+    requires Acceptable(q, v) && 0 <= i < |q.rounds| && 0 <= a < |q.rounds[i].findings|
+    ensures exists j, t, b :: i < j < |q.rounds| && 0 <= t < |q.rounds[j].retests| && 0 <= b < |q.rounds[j].panel| && q.rounds[j].retests[t].id == q.rounds[i].findings[a].id && !q.rounds[j].retests[t].open && q.rounds[j].retests[t].who == q.rounds[j].panel[b].who
+    decreases |q.rounds| - i
+  {
+    assert Holds(Findings, q, v);
+    assert i + 1 < |q.rounds|;
+    assert FindingsKept(q, i + 1);
+    var id, next := q.rounds[i].findings[a].id, q.rounds[i + 1];
+    var t :| 0 <= t < |next.retests| && next.retests[t].id == id;
+    var b :| 0 <= b < |next.panel| && next.panel[b].who == next.retests[t].who;
+    if next.retests[t].open {
+      var c :| 0 <= c < |next.findings| && next.findings[c].id == id;
+      ART04_AFindingIsClosedByAFreshReader(q, v, i + 1, c);
+    }
+  }
+
+  lemma ART04_AFailedDraftChanges(q: Record, v: Verdict, i: int)
+    requires Acceptable(q, v) && 0 <= i < |q.rounds| && Failing(q.rounds[i].panel)
+    ensures i + 1 < |q.rounds| && q.rounds[i + 1].body != q.rounds[i].body
+  {
+    assert Holds(Findings, q, v);
+    assert FindingsKept(q, i);
+    assert i + 1 < |q.rounds|;
+    assert FindingsKept(q, i + 1);
+  }
+
+  lemma ART05_TheLastPanelClearsTheBar(q: Record, v: Verdict, a: int)
+    requires Acceptable(q, v) && q.rounds != [] && 0 <= a < |Final(q).panel|
+    ensures !Final(q).panel[a].held
+    ensures Final(q).panel[a].role == Visitor ==> Final(q).panel[a].passed && Final(q).panel[a].mark >= 8000
+    ensures Total(Final(q).panel) >= 9250 * Roles(Final(q).panel, Visitor)
+  {
+    assert Holds(Findings, q, v);
+    assert FindingsKept(q, |q.rounds| - 1);
+    assert !Failing(Final(q).panel);
+  }
+
+  lemma ART06_EveryFrozenQuestionIsAnswered(q: Record, v: Verdict, i: int)
+    requires Acceptable(q, v) && 0 <= i < |q.brief| && q.brief[i].critical
+    ensures Critical(q.brief) >= 3
+    ensures exists k :: 0 <= k < |q.edit.answers| && q.edit.answers[k].ask == q.brief[i].ask && q.edit.answers[k].score == 3 && Stands(q.edit.answers[k].place, q.body)
+  {
+    assert Holds(Questions, q, v);
+  }
+
+  lemma ART07_TheScoreIsTheWeightedSum(q: Record, v: Verdict)
+    requires Acceptable(q, v)
+    ensures |q.edit.ratings| == 8 && v.score >= 360 && v.editor == q.edit.who
+    ensures v.score == 15 * q.edit.ratings[0] + 20 * q.edit.ratings[1] + 20 * q.edit.ratings[2] + 10 * q.edit.ratings[3] + 15 * q.edit.ratings[4] + 10 * q.edit.ratings[5] + 5 * q.edit.ratings[6] + 5 * q.edit.ratings[7]
+    ensures forall i :: 0 <= i < 8 ==> q.edit.ratings[i] >= 3
+  {
+    assert Holds(Editing, q, v) && Holds(VerdictKept, q, v) && Holds(Text, q, v);
+    SumOfEight(q.edit.ratings);
+  }
+
+  lemma Peel(r: seq<int>, k: int)
+    requires 0 <= k < |r| && |r| == 8
+    ensures Score(r[k..], Weights[k..]) == r[k] * Weights[k] + Score(r[k + 1..], Weights[k + 1..])
+  {
+    assert r[k..][1..] == r[k + 1..] && Weights[k..][1..] == Weights[k + 1..];
+  }
+
+  lemma SumOfEight(r: seq<int>)
+    requires |r| == 8
+    ensures Score(r, Weights) == 15 * r[0] + 20 * r[1] + 20 * r[2] + 10 * r[3] + 15 * r[4] + 10 * r[5] + 5 * r[6] + 5 * r[7]
+  {
+    Peel(r, 0); Peel(r, 1); Peel(r, 2); Peel(r, 3); Peel(r, 4); Peel(r, 5); Peel(r, 6); Peel(r, 7);
+    assert r[0..] == r && Weights[0..] == Weights && r[8..] == [];
+  }
+
+  lemma ART07_TheFinalEditorScoredIt(q: Record, v: Verdict)
+    requires Acceptable(q, v)
+    ensures q.rounds != [] && EditedBy(Final(q).panel, v.editor)
+  {
+    assert Holds(Editing, q, v) && Holds(VerdictKept, q, v);
+  }
+
+  lemma ART08_EveryClaimStandsInTheText(q: Record, v: Verdict, i: int)
+    requires Acceptable(q, v) && 0 <= i < |q.claims|
+    ensures |q.claims| >= 5 && q.claims[i].confirmed && q.claims[i].sourced
+    ensures exists a, b :: 0 <= a < b <= |q.whole| && q.whole[a..b] == q.claims[i].quote.words
+    ensures forall j :: 0 <= j < |q.claims| && j != i ==> q.claims[j].quote.words != q.claims[i].quote.words
+  {
+    assert Holds(Claims, q, v);
+    var p := q.claims[i].quote;
+    assert q.whole[p.at..p.at + |p.words|] == p.words;
+  }
+
+  lemma ART09_AQuotationKeepsTheWordsInOrder(q: Record, v: Verdict, i: int, k: int)
+    requires Acceptable(q, v) && 0 <= i < |q.quotations| && 0 <= k < |q.quotations[i].pieces| - 1
+    ensures Stands(q.quotations[i].place, q.plain) && Stands(q.quotations[i].pieces[k], q.quotations[i].passage) && Stands(q.quotations[i].pieces[k + 1], q.quotations[i].passage)
+    ensures q.quotations[i].pieces[k].at < q.quotations[i].pieces[k + 1].at
+  {
+    assert Holds(Quotations, q, v);
+  }
+
+  lemma ART09_EveryQuotationHasADatedSource(q: Record, v: Verdict, i: int)
+    requires Acceptable(q, v) && 0 <= i < |q.quotations|
+    ensures v.quotations == |q.quotations| && q.quotations[i].sourced && 0 < q.quotations[i].day <= q.today && q.quotations[i].pieces != [] && Stands(q.quotations[i].pieces[0], q.quotations[i].passage)
+  {
+    assert Holds(Quotations, q, v) && Holds(VerdictKept, q, v) && Holds(Text, q, v);
+  }
+
+  lemma ART10_TheSearchIsThisOneAndRecent(q: Record, v: Verdict)
+    requires Acceptable(q, v)
+    ensures q.search.asked == q.search.saved && q.search.land == q.search.savedLand && q.search.day <= q.today + 1 && q.today - q.search.day <= 31
+    ensures exists a, b, c :: a in q.search.hosts && b in q.search.hosts && c in q.search.hosts && a != b && b != c && a != c
+  {
+    assert Holds(Searched, q, v);
+    var all := set i | 0 <= i < |q.search.hosts| :: q.search.hosts[i];
+    var a :| a in all;
+    var rest := all - {a};
+    assert |rest| >= 2;
+    var b :| b in rest;
+    var last := rest - {b};
+    assert |last| >= 1;
+    var c :| c in last;
+    assert a in q.search.hosts && b in q.search.hosts && c in q.search.hosts;
+  }
+
+  lemma ART11_ThePageIsOnThisSite(q: Record, v: Verdict)
+    requires Acceptable(q, v)
+    ensures q.site == q.host && v.url == q.url
+  {
+    assert Holds(OwnSite, q, v) && Holds(VerdictKept, q, v) && Holds(Text, q, v);
+  }
+
+  lemma ART12_AnHonestVerdictIsAccepted(q: Record)
+    requires q.site == q.host && RoundsWhole(q) && ReadersApart(q) && FindingsClosed(q) && TextBound(q) && QuestionsAnswered(q) && EditorClears(q) && ClaimsStand(q) && QuotationsStand(q) && SearchKept(q)
+    ensures Acceptable(q, Written(q))
+  {
+    forall rule: Rule ensures Holds(rule, q, Written(q)) {
+      match rule
+      case OwnSite => case Rounds => case Readers => case Findings => case Text => case Questions => case Editing => case Claims => case Quotations => case Searched => case VerdictKept =>
+    }
+  }
+}

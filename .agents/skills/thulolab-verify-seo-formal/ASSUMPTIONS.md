@@ -3,6 +3,9 @@
 | Name in the registry | Taken on trust | Guarded by |
 |---|---|---|
 | csv-adapter, json-adapter | `scripts/assurance/<area>.py` reads each file into the record the proof talks about | tests with broken numbers, repeated fields, NaN, missing cells and long decimals |
+| interned-names | the adapter gives two names one number only when they are the same name. Readers are compared without case and outer spaces | tests with a reviewer who checks himself and one person in two roles |
+| terms-are-the-owners | the buyer prompts, limits and hosts in `answer-audit.json` are the ones in the owner's config | `check-answers.mjs --certify` copies them, and a domain outside them is refused |
+| readers-are-people | each name in a record is one person with a fresh mind who wrote that reading | none, so every mark stays JUDGED |
 | calendar-ordinals | Python counts calendar days correctly | tests with a short, repeated and broken period |
 | source-envelopes | the gate, the exports and the earlier run say what happened | each source's digest, checked before the run is scored |
 | float-rounding | a number in the report may be off by 0.000000001 from the exact fraction | stated in the rule, and a planted point more is refused |
@@ -18,7 +21,7 @@
 | local-state-folder | the state folder is on a local disk used by one machine | stated in SCORECARD.md, not checked |
 | atomic-rename, fsync-durable | a rename on a local disk happens whole or not at all, and synced data survives | the file and its folder are synced before the run counts as stored |
 | trends-zero | a 0, `<1` or empty cell in a Trends export means too few searches to count | FORECAST.md says so, and tests hold it |
-| nested-certificate | `certify.mjs` checks the list's own certificate before the experiment checker reads the list | tests with a missing, stale, edited and borrowed list certificate. The list's rules are checked again inside the proved checker |
+| nested-certificate | `certify.mjs` checks the certificate of a list or an earlier audit before the checker reads it | tests with a missing, stale, edited and borrowed list certificate. The list's rules are checked again inside the proved checker |
 | same-day-readings | the count and the inspected pages of one reading were taken in one sitting, so a state read from a page also holds in the count | INDEX-LOSS.md says so. A count below what the pages show is `UNKNOWN` |
 | removal-list | pages listed as removed were taken out on purpose, and either that list or the list of new pages is whole | each entry needs a date and a reason. Pages missing from both lists are seen only when the number of eligible pages moved |
 | lookup-approval | the owner really gave the yes that `approval` holds, and the bill in `charged` is the real one | none. COVERAGE.md says never to write an approval for them |

@@ -9,8 +9,9 @@
   "policyDigest": "2d5dd11a08167006328b30f4542ab4aba41c1b26a4037befdd79478921f9ccac",
   "checker": {
     "version": "1.0.0",
-    "digest": "37b3b096bd8149a73119966eca97c2b9b54a3e70086c27ccd536e6d1f649b5dd",
+    "digest": "b197c79bcb54c4e48252bd8e459a1752b814e71dd9fd91b51ac00ac74340dba5",
     "files": {
+      "assurance/bundles.mjs": "589023a2df252f99a8d6b73bcb99fbb6ef84c00652124c6591cfbf6b2787e3d0",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
       "assurance/kernel/scorecard/LinkPolicy.py": "b15f7671386fb6c4f59e7fca6b4c6f67b56baccded7d503f001b455074967238",
@@ -23,12 +24,12 @@
       "assurance/kernel/scorecard/TaskPolicy.py": "65b1b9d59fb16ccfe76677293c64301eb7095a98b46b457d419004a696bdc91a",
       "assurance/kernel/scorecard/WorkPolicy.py": "0b04242604edb0b31b6b5b7752d2e0d1da60dece4b93bc6ca0347a063f388855",
       "assurance/kernel/scorecard/module_.py": "47464285aa9384d7b1eaebb211bbfdd467999a97bb103c8e3e7f676b2a3d0716",
-      "assurance/kinds.mjs": "739662902b0ddd0f209fbca7f34c507ac9257f7a306d4c9a5afcb7a73d2c3748",
-      "assurance/reading.py": "3934c6a0973ba8a79c36a358f5eec2e420f773f25b557e5e4179cd28d6d81687",
+      "assurance/kinds.mjs": "9c97f0c3285e3417fe9b28c45b0cfbdb240b9b4d6b9e0704685d215ce8a8626c",
+      "assurance/reading.py": "1fea2779b5b1d74662f24c6a8d82774ae8a35e71224eb6f01f9d3bd77e85cf5c",
       "assurance/scorecard.py": "bdea4a2a47fa65320e1bbb9c5bef414b4844c89bb340bdd56ad5cf6dac979dd8",
       "assurance/scorecard_sources.py": "8b03ea024ca0aece52995b664c0ab95a186f33f6f008a342dee773f7c4d37346",
       "assurance/scorecard_values.py": "e06a7af6501fda13208698a8ec072c5202ec3ce7569f3a6dbb334cee43ab9e72",
-      "certify.mjs": "2609b0c80c2b2790ba84d0ca24301ba20624b6f56df7906cb810eb2a56a0e90c"
+      "certify.mjs": "b218d49a1744af7dfd103cac202d83c1b805bae57b7fda731d53918dbba15c9a"
     }
   },
   "properties": [

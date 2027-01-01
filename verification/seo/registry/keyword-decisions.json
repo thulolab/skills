@@ -30,6 +30,7 @@
   "shipped": [
     "certify.mjs",
     "assurance/kinds.mjs",
+    "assurance/bundles.mjs",
     "assurance/keywords.py",
     "assurance/keyword_answers.py",
     "assurance/quotes.py",

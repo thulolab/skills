@@ -1,0 +1,164 @@
+import test, { after } from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { checkRounds, joinParts, verdictOf } from "../../skills/growth/thulolab-article/scripts/finish.mjs";
+import { fixture, url } from "./article-work.mjs";
+import { certifier } from "./seo-bundles.mjs";
+
+const certify = certifier(), home = mkdtempSync(join(tmpdir(), "article-certificates-"));
+after(() => rmSync(home, { recursive: true, force: true }));
+const json = (path) => JSON.parse(readFileSync(path, "utf8"));
+const put = (path, value) => writeFileSync(path, typeof value === "string" ? value : JSON.stringify(value));
+const edit = (path, change) => { const value = json(path); change(value); put(path, value); };
+const work = fixture({ after });
+const finished = work.finish();
+let copies = 0;
+
+const copy = (change = () => {}) => {
+  const dir = join(home, String(copies += 1));
+  cpSync(work.write.folder, dir, { recursive: true });
+  rmSync(join(dir, "build"), { recursive: true });
+  const at = (...names) => join(dir, ...names);
+  const bundle = {
+    at,
+    record: (change) => edit(at("record.json"), change),
+    reading: (name, change) => edit(at("readings", name), change),
+    issue: (site = "site.example") => certify("issue", "--kind", "article", "--bundle", dir, "--site", site, "--run", "r"),
+    check: () => certify("check", "--kind", "article", "--bundle", dir),
+    rounds: () => {
+      const readings = Object.fromEntries(readdirSync(at("readings")).map((name) => [name, json(at("readings", name))])), record = joinParts(json(at("record.json")), dir);
+      const drafts = record.rounds.map((_, index) => { const body = readFileSync(at("rounds", `${index + 1}.md`), "utf8"); return { body, hash: hash(body) }; });
+      checkRounds(record, readings, drafts, readFileSync(at("article.md"), "utf8"));
+      return verdictOf(record, readings, json(at("quotes.json")).quotes.length);
+    },
+  };
+  change(bundle);
+  return bundle;
+};
+const hash = (text) => {
+  const [, front, body] = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/), head = (name) => front.match(new RegExp(`^${name}: *"?(.*?)"?$`, "m"))?.[1] ?? "";
+  return createHash("sha256").update([head("title"), head("seo_title"), head("description")].join("\n") + "\n" + body.trim()).digest("hex").slice(0, 16);
+};
+const refused = (answer, code, pattern) => {
+  assert.equal(answer.status, code, answer.stdout + answer.stderr);
+  assert.match(answer.stderr, pattern);
+};
+
+test("finish.mjs writes the verdict, and it passes only with its certificate", () => {
+  assert.equal(finished.code, 0, finished.out);
+  assert.match(finished.out, /CERTIFIED seo\.article for site\.example[\s\S]*Article checks passed/);
+  const one = copy(), verdict = json(one.at("verdict.json"));
+  assert.equal(one.check().status, 0);
+  assert.deepEqual(verdict, one.rounds());
+  assert.equal(verdict.url, url);
+  assert.equal(verdict.readBy.length, 7);
+  const told = certify("explain", "--bundle", one.at()).stdout;
+  assert.match(told, /after 2 rounds\. JUDGED by 7 people[\s\S]*1 quotations matched/);
+  assert.match(told, /Not claimed: that the claims are true/);
+});
+
+const withFinding = (bundle) => {
+  const text = readFileSync(bundle.at("article.md"), "utf8"), earlier = text.replace("If the soil is damp, wait until it dries. ", ""), id = hash(earlier);
+  put(bundle.at("rounds", "1.md"), earlier);
+  bundle.record((record) => {
+    Object.assign(record.rounds[0], { text: id, findings: [{ id: "wet", quote: "Wet roots can rot.", problem: "What should I do now?" }] });
+    for (const file of record.rounds[0].panel) bundle.reading(file, (one) => { if (!file.startsWith("facts")) one.text = id; });
+    record.rounds[1].retests = [{ id: "wet", change: "Said what to do", by: json(bundle.at("readings", record.rounds[1].panel[0])).by, outcome: "Chose to wait", quote: "If the soil is damp, wait until it dries.", result: "resolved" }];
+  });
+};
+const last = (bundle, role) => json(bundle.at("record.json")).rounds[1].panel.filter((file) => file.startsWith(role))[0];
+
+const rounds = {
+  "one round": ["002", (b) => b.record((r) => { r.rounds.pop(); })],
+  "a panel without a listener": ["002", (b) => b.record((r) => { r.rounds[1].panel = r.rounds[1].panel.filter((file) => !file.startsWith("listener")); })],
+  "a visitor who came alone": ["002", (b) => b.record((r) => { r.rounds[1].panel = r.rounds[1].panel.filter((file) => file !== last(b, "visitor")); })],
+  "a reading nobody mentions": ["002", (b) => put(b.at("readings", "visitor-99.json"), { ...json(b.at("readings", last(b, "visitor"))), by: "forgotten" })],
+  "two visitors with one task": ["002", (b) => { for (const file of json(b.at("record.json")).rounds[1].panel.filter((one) => one.startsWith("visitor"))) b.reading(file, (one) => { one.task.scenario = "The same plant"; }); }],
+  "a reader of another text": ["002", (b) => b.reading(last(b, "editor"), (one) => { one.text = "0123456789abcdef"; })],
+  "one person in two roles": ["003", (b) => b.reading(last(b, "listener"), (one) => { one.by = json(b.at("readings", last(b, "person"))).by.toUpperCase(); })],
+  "the writer as a reader": ["003", (b) => b.reading(last(b, "visitor"), (one) => { one.by = "Writer"; })],
+  "a finding nobody retested": ["004", (b) => { withFinding(b); b.record((r) => { r.rounds[1].retests = []; }); }],
+  "a finding still open at the end": ["004", (b) => { withFinding(b); b.record((r) => { r.rounds[1].retests[0].result = "open"; r.rounds[1].findings = r.rounds[0].findings; }); }],
+  "a retest by somebody outside the panel": ["004", (b) => { withFinding(b); b.record((r) => { r.rounds[1].retests[0].by = "a friend"; }); }],
+  "a retest of words that are not there": ["004", (b) => { withFinding(b); b.record((r) => { r.rounds[1].retests[0].quote = "Water it every morning."; }); }],
+  "a failed draft nobody changed": ["004", (b) => { withFinding(b); const text = readFileSync(b.at("article.md"), "utf8"); put(b.at("rounds", "1.md"), text); b.record((r) => { r.rounds[0].text = hash(text); for (const file of r.rounds[0].panel) b.reading(file, (one) => { if (!file.startsWith("facts")) one.text = hash(text); }); }); }],
+  "a visitor who failed the task in the last round": ["004", (b) => b.reading(last(b, "visitor"), (one) => { one.task.passed = false; })],
+  "a visitor below 8 in the last round": ["004", (b) => b.reading(last(b, "visitor"), (one) => { one.mark = 7.9; })],
+  "an editor who holds the page": ["004", (b) => b.reading(last(b, "editor"), (one) => { one.blockers = ["The ending is missing"]; })],
+  "a draft edited after the last panel": ["001", (b) => put(b.at("article.md"), readFileSync(b.at("article.md"), "utf8").replace("Choose a bright sill.", "Choose a bright sill. Turn it weekly."))],
+};
+for (const [name, [property, harm]] of Object.entries(rounds)) test(`${name} is refused by the proved checker and by finish.mjs`, () => {
+  const one = copy(harm);
+  refused(one.issue(), 1, new RegExp(`FAIL SEO-ART-${property}`));
+  refused(one.check(), 1, new RegExp(`FAIL SEO-ART-${property}`));
+  assert.throws(one.rounds);
+});
+
+test("a finding that was fixed and retested, and a third round, are accepted by both", () => {
+  const closed = copy(withFinding);
+  put(closed.at("verdict.json"), closed.rounds());
+  assert.equal(closed.issue().status, 0);
+  const third = copy((b) => b.record((record) => {
+    const panel = record.rounds[1].panel.map((file, index) => {
+      const name = file.replace(/-\d+/, `-${index + 20}`);
+      put(b.at("readings", name), { ...json(b.at("readings", file)), by: `third reader ${index}` });
+      return name;
+    });
+    record.readers = record.readers.map((one, index) => ({ ...one, by: json(b.at("readings", panel.filter((file) => file.startsWith("visitor"))[index])).by }));
+    record.rounds.push({ ...record.rounds[1], panel });
+    cpSync(b.at("rounds", "2.md"), b.at("rounds", "3.md"));
+  }));
+  refused(third.issue(), 1, /FAIL SEO-ART-001/);
+  put(third.at("verdict.json"), third.rounds());
+  assert.equal(third.issue().status, 0);
+});
+
+const facts = {
+  "a frozen question the editor dropped": ["006", (b) => b.reading(last(b, "editor"), (one) => { one.questions.shift(); })],
+  "a frozen question the editor reworded": ["006", (b) => b.reading(last(b, "editor"), (one) => { one.questions[0].question = "Is basil nice?"; })],
+  "a question answered in part": ["006", (b) => b.reading(last(b, "editor"), (one) => { one.questions[0].score = 2; })],
+  "an answer that is not in the text": ["006", (b) => b.reading(last(b, "editor"), (one) => { one.questions[0].where = "Water it every morning."; })],
+  "a part rated 2": ["007", (b) => b.reading(last(b, "editor"), (one) => { one.ratings.economy = 2; })],
+  "a total of 89": ["007", (b) => b.reading(last(b, "editor"), (one) => { Object.assign(one.ratings, { coverage: 3, evidence: 3, explanation: 4, payoff: 4, promise: 4, limits: 4, contribution: 3, economy: 4 }); })],
+  "four claims": ["008", (b) => b.record((r) => { r.claims.pop(); })],
+  "a claim the article does not make": ["008", (b) => b.record((r) => { r.claims[0].quote = "Water basil every morning"; })],
+  "a claim nobody confirmed": ["008", (b) => b.record((r) => { r.claims[0].verdict = "unclear"; })],
+  "one claim told twice": ["008", (b) => b.record((r) => { r.claims[0] = r.claims[1]; })],
+  "a quotation with another word": ["009", (b) => edit(b.at("quotes.json"), (q) => { q.quotes[0].source.passage = "Basil likes cold feet and a dry collar."; })],
+  "a quotation read tomorrow": ["009", (b) => edit(b.at("quotes.json"), (q) => { q.quotes[0].source.read = "2999-01-01"; })],
+  "a search for another query": ["010", (b) => edit(b.at("search-page.json"), (s) => { s.query = "grow mint"; })],
+  "a search page of last year": ["010", (b) => edit(b.at("search-page.json"), (s) => { s.on = "2025-01-01"; })],
+  "two ranking sites": ["010", (b) => b.record((r) => { r.search.ranking[2].site = r.search.ranking[1].site; })],
+  "a verdict with a higher score": ["001", (b) => edit(b.at("verdict.json"), (v) => { v.editor.score += 1; })],
+  "a verdict with a kinder mark": ["001", (b) => edit(b.at("verdict.json"), (v) => { v.visitors[0].mark = 10; v.visitors[1].mark = 10; v.visitors[0].by = "nobody"; })],
+  "a verdict that leaves a reader out": ["001", (b) => edit(b.at("verdict.json"), (v) => { v.readBy.pop(); })],
+};
+for (const [name, [property, harm]] of Object.entries(facts)) test(`${name} is refused by SEO-ART-${property}`, () => {
+  const one = copy(harm);
+  refused(one.issue(), 1, new RegExp(`FAIL SEO-ART-${property}`));
+  refused(one.check(), 1, new RegExp(`FAIL SEO-ART-${property}`));
+});
+
+test("another site, an unreadable record and a missing file issue nothing", () => {
+  refused(copy().issue("rival.example"), 1, /FAIL SEO-ART-011/);
+  for (const harm of [
+    (b) => b.record((r) => { r.rounds[1].panel.push("friend-1.json"); }),
+    (b) => edit(b.at("verdict.json"), (v) => { v.decision = "published"; }),
+    (b) => b.reading(last(b, "visitor"), (one) => { one.mark = "10"; }),
+    (b) => put(b.at("record-claims.json"), { claims: [] }),
+    (b) => put(b.at("record.json"), "{"),
+    (b) => put(b.at("rounds", "1.md"), "another text"),
+  ]) refused(copy(harm).issue(), 2, /FAIL record/);
+  refused(copy((b) => rmSync(b.at("search-page.json"))).issue(), 5, /FAIL bundle/);
+  const stale = copy((b) => b.record((r) => { r.note = "added later"; }));
+  refused(stale.check(), 3, /inputs/);
+  assert.equal(existsSync(stale.at("certificate.json")), true);
+});
+
+test("a later reading added to the folder turns the certificate stale or wrong", () => {
+  const one = copy((b) => put(b.at("readings", "notes.json"), { text: "x" }));
+  refused(one.check(), 3, /inputs/);
+});

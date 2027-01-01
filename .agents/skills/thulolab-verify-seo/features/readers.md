@@ -17,3 +17,5 @@ Read `article-flow.test.mjs` for the combined `finish.mjs` journey. Two rounds p
 ## Gotchas
 
 The 7, 10, 10 fixture also misses the mean. Inspect the individual-floor diagnostic. Earlier visitors for another hash are filtered out. The last visitor file gets an explicit revision check. Names are compared after trimming and folding case. A name cannot prove who wrote a file. Keep independent sessions and retain the original readings.
+
+`seo-article-certificates.test.mjs` takes the finished record of the two-round test and plants one fault at a time. The proved checker and `checkRounds` in `finish.mjs` must both refuse the faults in the rounds, and both accept a closed finding and a third round.

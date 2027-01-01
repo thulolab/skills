@@ -29,6 +29,8 @@ Put the output and the files it came from in one folder, under the names below. 
 | `public-pages` | `policy.json`, `release.json`, both written by `public-pages.ts --certify` from a build | [PUBLISHING.md](PUBLISHING.md#certify-a-build) |
 | `schedule` | `articles.json`, `release-plan.json`, both written by `schedule.ts` or `shift-release.ts` | [PUBLISHING.md](PUBLISHING.md#scheduling) |
 | `scorecard`, `history`, `spending` | made by the scorecard itself, never by hand | [SCORECARD.md](SCORECARD.md#certificates) |
+| `answer-audit` | an `answers-<date>/` folder with `answer-audit.json`. `check-answers.mjs --certify` fills it and issues | [AEO.md](AEO.md#recorded-audits-for-the-scorecard) |
+| `article` | the work folder of one article with `verdict.json`. `finish.mjs` fills it and issues | [REVIEW.md](../thulolab-article/REVIEW.md#finish) |
 
 ```sh
 node "$SKILL/scripts/certify.mjs" issue --kind opportunities --bundle "$BUNDLE" --site example.com --run 2027-01
@@ -37,7 +39,7 @@ node "$SKILL/scripts/certify.mjs" explain --bundle "$BUNDLE"
 node "$SKILL/scripts/certify.mjs" check-all --root seo/
 ```
 
-For a report made with `--check-title`, add `--target` with the same URL to `issue`. For an outlook made with `--as-of`, pass the same date. An experiment rests on its list: when the list goes stale, so does the experiment. `check-article.mjs` refuses a seasonal claim or a title test without its certificate. It needs Node and Python 3.9 or newer, nothing else.
+For a report made with `--check-title`, add `--target` with the same URL to `issue`. For an outlook made with `--as-of`, pass the same date. An experiment rests on its list: when the list goes stale, so does the experiment. An answer audit that names an earlier one rests on it in the same way. `check-article.mjs` refuses a seasonal claim or a title test without its certificate. It needs Node and Python 3.9 or newer, nothing else.
 
 `check` runs the checker again and compares every field, so a certificate that only says CERTIFIED is worth nothing. Any changed input, output or checker makes it stale.
 
@@ -51,4 +53,4 @@ For a report made with `--check-title`, add `--target` with the same URL to `iss
 | 5 | an input is missing | put the original export back |
 | 6 | the checker did not finish | fix the cause, never use the output |
 
-A certificate says the output follows our rule on these files. It does not say that Search Console, Trends or a keyword tool counted right, that a judgement is right, that the owner really said yes, that an article still holds its planned date, that the live host serves the build it describes, who issued it, or that acting on it will help.
+A certificate says the output follows our rule on these files. It does not say that Search Console, Trends or a keyword tool counted right, that a judgement or a source is right, that two names are two people, that the owner really said yes, that an article still holds its planned date, that the live host serves the build it describes, who issued it, or that acting on it will help.

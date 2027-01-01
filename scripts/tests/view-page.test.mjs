@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -18,13 +18,14 @@ const see = (html, ...args) => {
   }
   const result = spawnSync("node", [script, folder, "/basil/", "--out", join(folder, "proof"), ...args], { encoding: "utf8" });
   const run = readdirSync(join(folder, "proof"))[0];
-  return { code: result.status, out: result.stdout + result.stderr, pictures: readdirSync(join(folder, "proof", run)) };
+  return { code: result.status, out: result.stdout + result.stderr, pictures: readdirSync(join(folder, "proof", run)), widthOf: (name) => readFileSync(join(folder, "proof", run, name)).readUInt32BE(16) };
 };
 
 test("a sound page is seen at both widths and leaves its pictures", options, () => {
-  const { code, out, pictures } = see(good);
+  const { code, out, pictures, widthOf } = see(good);
   assert.equal(code, 0, out);
   assert.deepEqual(pictures.sort(), ["basil-1280-section.png", "basil-1280-top.png", "basil-390-section.png", "basil-390-top.png"]);
+  for (const name of pictures) assert.equal(widthOf(name), Number(name.split("-")[1]), name);
 });
 
 test("every planted fault is named", options, () => {

@@ -53,6 +53,8 @@ Everyone below is a fresh agent that did not write the page, under a name of its
    node <skill>/scripts/check-article.mjs article.md --record record.json --readings readings/ --source source.tsv --pages pages.tsv --archive content/blog
    ```
 
+For a whole article, `finish.mjs` in [REVIEW.md](../thulolab-article/REVIEW.md#finish) runs this last command for you and certifies the verdict.
+
 Changed words start again at 2. Below the bar, make the changes the visitors named. Let one visitor mark the live page and a ranking page too, so the number has something to stand beside. Three rounds without a rise mean the idea is wrong and not the sentences: narrow the reader, split the page, or bring new material. Delete the copy with the planted mistakes, keep the readings, report the marks as they are.
 
 A site people use, such as a game or a shop, also needs its own `verify` skill: `/pstack:create-verification-skill`.

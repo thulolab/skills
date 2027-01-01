@@ -7,12 +7,12 @@
       "consumers": ["skills/growth/thulolab-seo/scripts/check-article.mjs"],
       "owner": "thulolab-article",
       "properties": [
-        {"promise": "query, country, trend export and experiment agree", "class": "TESTED", "target": "CERTIFIED"}
+        {"promise": "query and country match the saved search page, at most 31 days old, with three ranking sites", "class": "CERTIFIED"},
+        {"promise": "the trend export and the experiment agree with the plan", "class": "TESTED"}
       ],
-      "trusted": ["the Google Trends export"],
-      "tests": ["scripts/tests/check-article.test.mjs"],
-      "check": "node skills/growth/thulolab-article/scripts/finish.mjs <work-folder> <html-root> <full-url>",
-      "acceptance": {"pending": "stage 14"}
+      "trusted": ["the saved search page", "the Google Trends export"],
+      "tests": ["scripts/tests/check-article.test.mjs", "scripts/tests/seo-article-certificates.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind article --bundle <folder>"}
     },
     {
       "id": "article.draft",
@@ -21,28 +21,27 @@
       "consumers": ["skills/growth/thulolab-article/scripts/finish.mjs", "skills/growth/thulolab-seo/scripts/check-article.mjs"],
       "owner": "thulolab-article",
       "properties": [
-        {"promise": "each reading belongs to the exact text it names", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "each reading belongs to the exact text it names, and the last panel read this one", "class": "CERTIFIED"},
         {"promise": "the article helps its reader", "class": "JUDGED"}
       ],
       "trusted": ["the writer and readers"],
-      "tests": ["scripts/tests/check-article.test.mjs", "scripts/tests/article-flow.test.mjs"],
-      "check": "node skills/growth/thulolab-article/scripts/finish.mjs <work-folder> <html-root> <full-url>",
-      "acceptance": {"pending": "stage 14"}
+      "tests": ["scripts/tests/check-article.test.mjs", "scripts/tests/article-flow.test.mjs", "scripts/tests/seo-article-certificates.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind article --bundle <folder>"}
     },
     {
       "id": "article.sources",
       "producer": {"path": "skills/growth/thulolab-article/scripts/check-quotes.mjs", "entry": "export function checkQuotes"},
       "writes": ["quotes.json checks on stdout"],
-      "consumers": ["skills/growth/thulolab-article/SKILL.md"],
+      "consumers": ["skills/growth/thulolab-article/SKILL.md", "skills/growth/thulolab-article/scripts/finish.mjs"],
       "owner": "thulolab-article",
       "properties": [
-        {"promise": "each quotation matches its saved passage", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "each recorded quotation stands in the article and in its saved passage, in order", "class": "CERTIFIED"},
+        {"promise": "a quotation without a record, a changed meaning or copied wording fails", "class": "TESTED"},
         {"promise": "the passage stands in the source", "class": "EVIDENCED"}
       ],
       "trusted": ["the saved passage"],
-      "tests": ["scripts/tests/check-quotes.test.mjs", "scripts/tests/article-evidence.test.mjs"],
-      "check": "node skills/growth/thulolab-article/scripts/check-quotes.mjs <article> <quotes.json>",
-      "acceptance": {"pending": "stage 14"}
+      "tests": ["scripts/tests/check-quotes.test.mjs", "scripts/tests/article-evidence.test.mjs", "scripts/tests/seo-article-certificates.test.mjs", "scripts/tests/article-flow.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind article --bundle <folder>"}
     },
     {
       "id": "article.editor",
@@ -51,12 +50,12 @@
       "consumers": ["skills/growth/thulolab-seo/scripts/check-article.mjs"],
       "owner": "thulolab-article",
       "properties": [
-        {"promise": "questions were frozen and the sums are right", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "every frozen critical question is answered in the text, and the score is the weighted sum", "class": "CERTIFIED"},
         {"promise": "the ratings", "class": "JUDGED"}
       ],
       "trusted": ["an editor with a fresh context"],
-      "tests": ["scripts/tests/article-readers.test.mjs"],
-      "acceptance": {"pending": "stage 14"}
+      "tests": ["scripts/tests/article-readers.test.mjs", "scripts/tests/seo-article-certificates.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind article --bundle <folder>"}
     },
     {
       "id": "article.readings",
@@ -65,12 +64,12 @@
       "consumers": ["skills/growth/thulolab-article/scripts/finish.mjs", "skills/growth/thulolab-seo/scripts/check-article.mjs"],
       "owner": "thulolab-article",
       "properties": [
-        {"promise": "each reading names a different reader and this text", "class": "TESTED", "target": "CERTIFIED"},
-        {"promise": "what the reader understood", "class": "JUDGED"}
+        {"promise": "each reading has its own name and this text, none is left out and every finding was retested", "class": "CERTIFIED"},
+        {"promise": "what the reader understood, and that the readers are different people", "class": "JUDGED"}
       ],
       "trusted": ["fresh readers"],
-      "tests": ["scripts/tests/article-readers.test.mjs", "scripts/tests/article-voice.test.mjs"],
-      "acceptance": {"pending": "stage 14"}
+      "tests": ["scripts/tests/article-readers.test.mjs", "scripts/tests/article-voice.test.mjs", "scripts/tests/seo-article-certificates.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind article --bundle <folder>"}
     },
     {
       "id": "article.check",
@@ -79,26 +78,26 @@
       "consumers": ["skills/growth/thulolab-article/scripts/finish.mjs"],
       "owner": "thulolab-article",
       "properties": [
-        {"promise": "a listed fault in the text or record fails", "class": "TESTED", "target": "CERTIFIED"}
+        {"promise": "a listed fault in the text or record fails", "class": "TESTED"}
       ],
       "trusted": ["the record"],
       "tests": ["scripts/tests/check-article.test.mjs", "scripts/tests/article-flow.test.mjs"],
-      "acceptance": {"pending": "stage 14"}
+      "acceptance": {"command": "node --test scripts/tests/check-article.test.mjs"}
     },
     {
       "id": "article.verdict",
       "producer": {"path": "skills/growth/thulolab-article/scripts/finish.mjs", "entry": "Article checks passed"},
-      "writes": ["the final article verdict"],
+      "writes": ["verdict.json and certificate.json in the work folder, and the final verdict on stdout"],
       "consumers": ["site owner", "skills/growth/thulolab-seo/PUBLISHING.md"],
       "owner": "thulolab-article",
       "properties": [
-        {"promise": "the verdict is for this text, build and address", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "the verdict is for this text and address, and says what the last panel said", "class": "CERTIFIED"},
+        {"promise": "the build holds this address with the links that were reviewed", "class": "TESTED"},
         {"promise": "the owner still reviews it", "class": "JUDGED"}
       ],
       "trusted": ["the readers", "the build"],
-      "tests": ["scripts/tests/article-flow.test.mjs"],
-      "check": "node skills/growth/thulolab-article/scripts/finish.mjs <work-folder> <html-root> <full-url>",
-      "acceptance": {"pending": "stage 14"}
+      "tests": ["scripts/tests/article-flow.test.mjs", "scripts/tests/seo-article-certificates.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind article --bundle <folder>"}
     },
     {
       "id": "article.links",
@@ -107,13 +106,12 @@
       "consumers": ["skills/growth/thulolab-article/scripts/finish.mjs", "skills/growth/thulolab-article/LINKS.md"],
       "owner": "thulolab-article",
       "properties": [
-        {"promise": "every internal link and section exists in the build", "class": "TESTED", "target": "CERTIFIED"},
+        {"promise": "every internal link and section exists in the build", "class": "TESTED"},
         {"promise": "the link helps the reader", "class": "JUDGED"}
       ],
       "trusted": ["the build"],
       "tests": ["scripts/tests/article-flow.test.mjs"],
-      "check": "python3 skills/growth/thulolab-article/scripts/links.py <html-root> <full-url>",
-      "acceptance": {"pending": "stage 14"}
+      "acceptance": {"command": "node --test scripts/tests/article-flow.test.mjs"}
     },
     {
       "id": "article.screenshots",
@@ -122,13 +120,13 @@
       "consumers": ["article reviewer", "site owner"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "the picture is of the named page at the named width", "class": "UNKNOWN", "target": "CERTIFIED"},
+        {"promise": "each picture has the width it names, and a page that is not there fails", "class": "TESTED"},
         {"promise": "contents links lead to their headings", "class": "TESTED"},
         {"promise": "the page looks right", "class": "JUDGED"}
       ],
       "trusted": ["Chrome", "the local server"],
       "tests": ["scripts/tests/view-page.test.mjs"],
-      "acceptance": {"pending": "stage 14"}
+      "acceptance": {"command": "node --test scripts/tests/view-page.test.mjs"}
     }
   ]
 }

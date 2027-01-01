@@ -4,6 +4,7 @@ import io
 import json
 import re
 import sys
+import unicodedata
 from fractions import Fraction
 from pathlib import Path
 
@@ -86,13 +87,42 @@ def load_json(raw, shape=dict):
     return found
 
 
+def read_any(path):
+    return load_json(Path(path).read_bytes(), object)
+
+
 def read_json(path, keys):
-    return with_keys(load_json(Path(path).read_bytes(), object), keys, "the report")
+    return with_keys(read_any(path), keys, "the report")
 
 
 def with_keys(value, keys, what):
     need(isinstance(value, dict) and set(value) == set(keys), f"{what} needs exactly {', '.join(keys[:-1])} and {keys[-1]}")
     return value
+
+
+def filled(value, what):
+    need(isinstance(value, str) and value.strip(), f"{what} must be filled")
+    return value
+
+
+def items(value, what):
+    need(isinstance(value, list) and all(isinstance(one, dict) for one in value), f"{what} must be a list of records")
+    return value
+
+
+SPACES = re.compile("[\t-\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+")
+
+
+def flat(text):
+    return SPACES.sub(" ", unicodedata.normalize("NFC", text)).strip(" ")
+
+
+class Names:
+    def __init__(self):
+        self.known = {}
+
+    def __call__(self, name):
+        return self.known.setdefault(name, len(self.known))
 
 
 def answer(verdict, **more):

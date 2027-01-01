@@ -37,3 +37,10 @@ test("with the config a discovery prompt that names the brand fails, and a missi
   assert.equal(none.status, 2);
   assert.match(none.stderr, /does not exist/);
 });
+
+test("the schedule prints the cap in the config as the paid allowance", async () => {
+  const { h } = await buying((h) => { h.config = { ...h.config, budgets: { ...h.config.budgets, prompts: 12, usd: 7.5, usdPerCall: 0.5, retries: 1 } }; })();
+  const shown = spawnSync(process.execPath, [join(CHECK, "../scorecard.mjs"), "schedule", "--site", h.base, "--config", join(h.root, "scorecard.config.json")], { encoding: "utf8", env: { ...process.env, SCORECARD_HOME: h.state } });
+  assert.equal(shown.status, 0, shown.stderr);
+  assert.match(shown.stdout, /Nothing was installed or run\. Paid calls allowed by the config: 12 prompts and \$7\.5 in any 28 days/);
+});

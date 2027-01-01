@@ -69,9 +69,12 @@ const resting = ({ on, folder, property }, bundle, site) => {
 };
 
 const shaped = (kind, bundle) => {
-  const path = join(bundle, kind.output);
-  if (!kind.rests?.when || kind.rests.when(readJson(path, readBytes(path, "unavailable", "bundle", kind.fix)))) return kind;
-  return { ...kind, rests: undefined, inputs: kind.inputs.filter((name) => !name.startsWith(`${kind.rests.folder}/`)) };
+  const { fault, ...shape } = kind.shape?.(bundle) ?? {};
+  if (fault) throw new Refusal("malformed", "record", fault, kind.fix);
+  const own = { ...kind, ...shape };
+  const path = join(bundle, own.output);
+  if (!own.rests?.when || own.rests.when(readJson(path, readBytes(path, "unavailable", "bundle", own.fix)))) return own;
+  return { ...own, rests: undefined, inputs: own.inputs.filter((name) => !name.startsWith(`${own.rests.folder}/`)) };
 };
 
 const judge = (asked, entry, bundle, record) => {
@@ -84,7 +87,7 @@ const judge = (asked, entry, bundle, record) => {
     inputs.push(`${kind.lists}.json`);
     bytes[inputs.at(-1)] = listing(join(bundle, kind.lists), kind.fix);
   }
-  const dir = mkdtempSync(join(tmpdir(), "seo-certify-"));
+  const home = mkdtempSync(join(tmpdir(), "seo-certify-")), dir = join(home, "bundle");
   try {
     for (const name of Object.keys(bytes)) {
       mkdirSync(dirname(join(dir, name)), { recursive: true });
@@ -99,10 +102,10 @@ const judge = (asked, entry, bundle, record) => {
     }
     const agreed = { accepted: 0, rejected: 1, malformed: 2 }[verdict.verdict];
     if (answer.error || agreed === undefined || agreed !== answer.status) throw new Refusal("crashed", "checker", `The checker did not finish: ${answer.error?.message ?? (answer.stderr?.trim().split("\n").at(-1) || `exit ${answer.status}`)}`, "It needs Python 3.9 or newer as python3.");
-    if (agreed === 2) throw new Refusal("malformed", "record", verdict.message.replaceAll(dir + "/", ""), kind.fix);
+    if (agreed === 2) throw new Refusal("malformed", "record", verdict.message.replaceAll(dir + "/", "").replaceAll(home + "/", "../"), kind.fix);
     if (agreed === 1) throw new Refusal("rejected", verdict.property, verdict.message, kind.fix);
   } finally {
-    rmSync(dir, { recursive: true });
+    rmSync(home, { recursive: true });
   }
   return {
     schema: 1,

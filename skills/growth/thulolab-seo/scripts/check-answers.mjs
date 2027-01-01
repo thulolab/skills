@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
+import { certifyAnswers } from "./answers-report.mjs";
 import { lostBuyers, planFor, readConfig, readPlan } from "./answers-plan.mjs";
 import { captureProblems, fileText, review } from "./scorecard/answers-read.mjs";
 import { panelDigest, panelProblems, readPrompts } from "./scorecard/prompts.mjs";
@@ -15,13 +16,16 @@ const { values, positionals } = parseArgs({
     since: { type: "string" },
     panel: { type: "string" },
     config: { type: "string" },
+    certify: { type: "string" },
+    earlier: { type: "string" },
+    ledger: { type: "string" },
     "before-scoring": { type: "boolean", default: false },
   },
 });
 
 const root = positionals[0];
 if (!root) {
-  console.error("usage: check-answers.mjs aeo [--answers answers-2027-01-05] [--results results.json] [--since aeo-old/prompts.md] [--panel 12] [--config seo/scorecard.config.json] [--before-scoring]");
+  console.error("usage: check-answers.mjs aeo [--answers answers-2027-01-05] [--results results.json] [--since aeo-old/prompts.md] [--panel 12] [--config seo/scorecard.config.json] [--before-scoring]\n       check-answers.mjs aeo --answers answers-2027-01-05 --config seo/scorecard.config.json --certify example.com [--earlier answers-2026-12-01] [--ledger audit.json]");
   process.exit(2);
 }
 
@@ -40,6 +44,11 @@ if (values.config) {
 }
 if (config && values.panel) {
   console.error("--panel is for a run without --config. The config names its own panel size");
+  process.exit(2);
+}
+
+if (values.certify && (!config || values["before-scoring"])) {
+  console.error("--certify needs --config and a scored audit");
   process.exit(2);
 }
 
@@ -158,12 +167,14 @@ const yes = (value) => (value ? "yes" : "no");
 const links = (text) => new Set((text.match(/https?:\/\/[^\s)\]>"'<]+/g) ?? []).map((url) => url.replace(/[.,;:]+$/, "")));
 const sameSet = (a, b) => a.size === b.size && [...a].every((entry) => b.has(entry));
 
+let labels = null;
 const scoresFromReview = () => {
   const primary = (audit.captures ?? []).filter((capture) => capture.sample === 1);
   const read = attempt("review.json", () => review(folder, audit.captures ?? []));
   if (!read) return [];
   for (const problem of read.problems) fail("review.json", problem);
   if (read.pending) { fail("review.json", `the answers are not scored: ${read.pending}`); return []; }
+  labels = read.labels;
   return primary.flatMap(({ id, engine, prompt, context }) => {
     const label = read.labels[id];
     if (!label) fail(`${engine}/${prompt}`, "has no label in review.json");
@@ -220,3 +231,17 @@ for (const engine of engines) for (const [kind, letter] of [["unbranded", "p"], 
 }
 for (const note of notes) console.log(note);
 console.log(`${values["before-scoring"] ? "answers saved, NOT SCORED" : "answers ok"}: ${prompts.size} prompts, ${engines.map((engine) => `${engine} ${counts[engine]}`).join(", ")}`);
+if (values.certify) {
+  if (!labels) {
+    console.error("only a recorded audit with its review.json can be certified");
+    process.exit(2);
+  }
+  try {
+    const { code } = certifyAnswers({ folder, promptsFile, audit, prompts, labels, config, site: values.certify, ledgerPath: values.ledger, since: values.earlier });
+    process.exitCode = code;
+  } catch (error) {
+    if (!(error instanceof InvalidData) && !(error instanceof UsageError)) throw error;
+    console.error(error.message);
+    process.exitCode = 2;
+  }
+}

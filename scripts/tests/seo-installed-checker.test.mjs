@@ -1,13 +1,29 @@
-import test from "node:test";
+import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { CHECK, filled, label } from "./answer-fixture.mjs";
+import { fixture } from "./article-work.mjs";
 import { writeOutlook, writeTitleTest } from "./seo-bundles.mjs";
 
 const root = join(import.meta.dirname, "../..");
 const pythons = ["python3", "/usr/bin/python3"].filter((name, index) => index === 0 || existsSync(name));
+
+const ready = {}, cleaners = [];
+after(() => cleaners.forEach((clean) => clean()));
+before(async () => {
+  const h = await filled(), audit = join(h.dir, "answers-2026-12-20"), config = join(h.root, "config.json"), work = fixture({ after: (clean) => cleaners.push(clean) });
+  label(h);
+  writeFileSync(config, JSON.stringify({ ...h.config, answers: { ...h.config.answers, dir: h.dir } }));
+  writeFileSync(join(audit, "fixes.json"), JSON.stringify({ fixes: [], reasons: ["p07", "p08", "p09", "p10"].map((prompt) => ({ prompt, reason: "another kind of app" })) }));
+  const made = spawnSync(process.execPath, [CHECK, h.dir, "--answers", "answers-2026-12-20", "--config", config, "--certify", "example.com"], { encoding: "utf8" });
+  assert.equal(made.status, 0, made.stderr);
+  const finished = work.finish();
+  assert.equal(finished.code, 0, finished.out);
+  Object.assign(ready, { "answer-audit": [audit, "example.com"], article: [work.write.folder, "site.example"] });
+});
 
 for (const python of pythons) {
   test(`a copied skill certifies with only Node and ${python} on the path`, () => {
@@ -58,6 +74,13 @@ for (const python of pythons) {
       change("2026-12-28");
       const schedule = issue("schedule", dates, "--as-of", "2026-12-26");
       assert.equal(schedule.status, 0, schedule.stderr);
+      for (const [kind, [from, site]] of Object.entries(ready)) {
+        const folder = join(home, kind);
+        cpSync(from, folder, { recursive: true });
+        rmSync(join(folder, "certificate.json"));
+        const fresh = spawnSync(process.execPath, [join(skill, "scripts/certify.mjs"), "issue", "--kind", kind, "--bundle", folder, "--site", site, "--run", "june"], options);
+        assert.equal(fresh.status, 0, fresh.stderr);
+      }
       assert.equal(readdirSync(skill, { recursive: true }).some((name) => String(name).includes("__pycache__")), false);
     } finally {
       rmSync(home, { recursive: true });
