@@ -22,6 +22,7 @@ Put the output and the files it came from in one folder, under the names below. 
 | `opportunities` | `Pages.csv`, `Dates.csv`, `opportunities.json` | [GUERRILLA.md](GUERRILLA.md#find-an-opening) |
 | `outlook` | `multiTimeline.csv`, `outlook.json` | [FORECAST.md](FORECAST.md) |
 | `experiment` | `experiment.json`, and `baseline/` with a certified `opportunities` folder | [GUERRILLA.md](GUERRILLA.md#open-a-title-test) |
+| `index-loss` | `baseline.json`, `current.json`, `changes.json`, `index-loss.json` | [INDEX-LOSS.md](INDEX-LOSS.md) |
 
 ```sh
 node "$SKILL/scripts/certify.mjs" issue --kind opportunities --bundle "$BUNDLE" --site example.com --run 2027-01
@@ -37,7 +38,7 @@ For a report made with `--check-title`, add `--target` with the same URL to `iss
 | Exit | Meaning | Do |
 |---|---|---|
 | 0 | every rule holds | use the output |
-| 1 | a rule is broken, named as `SEO-OPP-...`, `SEO-FC-...` or `SEO-EXP-...` | make the output again from the export |
+| 1 | a rule is broken, named as `SEO-OPP-...`, `SEO-FC-...`, `SEO-EXP-...` or `SEO-IL-...` | make the output again from the export |
 | 2 | the command or a file cannot be read | fix what the message names |
 | 3 | no certificate, or a stale one | find what changed, then issue again |
 | 4 | the checker is not the released one | reinstall the skill |

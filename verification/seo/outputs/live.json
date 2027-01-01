@@ -67,20 +67,24 @@
       ],
       "trusted": ["the URL Inspection API"],
       "tests": ["scripts/tests/scorecard-search.test.mjs"],
-      "acceptance": {"pending": "stage 15"}
+      "acceptance": {"pending": "stage 11"}
     },
     {
       "id": "live.index-loss",
-      "producer": {"path": "skills/growth/thulolab-seo/LIVE.md", "entry": "## Indexing sample"},
-      "writes": ["the dated sweep and its comparison"],
-      "consumers": ["site owner"],
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/index-loss.py", "entry": "Draft(request)"},
+      "writes": ["index-loss.json on stdout"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/scripts/certify.mjs", "skills/growth/thulolab-seo/INDEX-LOSS.md", "skills/growth/thulolab-seo/LIVE.md", "skills/growth/thulolab-seo/PUBLISHING.md"],
       "owner": "thulolab-seo",
       "properties": [
-        {"promise": "the alarm rule is the same for every pair of samples", "class": "UNKNOWN", "target": "PROVED"},
-        {"promise": "a page that left the index is told apart from a new one", "class": "UNKNOWN", "target": "CERTIFIED"}
+        {"promise": "the alarm rule is the same for every pair of readings", "class": "PROVED"},
+        {"promise": "a page that left the index is told apart from a new one and from one removed on purpose", "class": "CERTIFIED"},
+        {"promise": "a recovery test is small, keeps pages to compare with and has a review date", "class": "CERTIFIED"},
+        {"promise": "the limits for an alarm suit this site", "class": "JUDGED"},
+        {"promise": "why the site fell and whether it comes back", "class": "UNKNOWN"}
       ],
-      "trusted": ["the URL Inspection API"],
-      "acceptance": {"pending": "stage 15"}
+      "trusted": ["the readings", "the list of pages removed on purpose", "the JSON adapter", "Python, Dafny and SHA-256"],
+      "tests": ["scripts/tests/seo-index-loss.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind index-loss --bundle <folder>"}
     },
     {
       "id": "live.ladder",

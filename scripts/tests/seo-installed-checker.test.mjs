@@ -43,6 +43,13 @@ for (const python of pythons) {
       assert.equal(issue("opportunities", join(titleTest, "baseline")).status, 0);
       const experiment = issue("experiment", titleTest);
       assert.equal(experiment.status, 0, experiment.stderr);
+      const reading = (date) => JSON.stringify({ site: "site.example", date, index: { method: "submitted", complete: true, indexed: 9, eligible: 9 }, pages: null, traffic: null });
+      const loss = join(home, "index");
+      mkdirSync(loss);
+      for (const [name, text] of Object.entries({ baseline: reading("2026-11-20"), current: reading("2026-12-20"), changes: '{"removed": [], "events": [], "recovery": null}' })) writeFileSync(join(loss, `${name}.json`), text);
+      writeFileSync(join(loss, "index-loss.json"), spawnSync("python3", [join(skill, "scripts/index-loss.py"), loss, "--site", "site.example", "--as-of", "2026-12-26"], options).stdout);
+      const compared = issue("index-loss", loss, "--as-of", "2026-12-26");
+      assert.equal(compared.status, 0, compared.stderr);
       assert.equal(readdirSync(skill, { recursive: true }).some((name) => String(name).includes("__pycache__")), false);
     } finally {
       rmSync(home, { recursive: true });

@@ -39,4 +39,15 @@ export const KINDS = {
     trusts: SEARCH_CONSOLE,
     unclaimed: "that the new title is accurate, that only the title changed, or that it caused what you will see",
   },
+  "index-loss": {
+    id: "seo.index-loss",
+    inputs: ["baseline.json", "current.json", "changes.json"],
+    output: "index-loss.json",
+    future: "SEO-IL-010",
+    fix: "Regenerate index-loss.json from the same readings with index-loss.py and the same --as-of date, then issue a new certificate.",
+    command: (dir, record) => [join(here, "index_loss.py"), dir, "--as-of", record.asOf, "--site", record.site],
+    covers: (report) => `Covers ${report.baseline} against ${report.current} and ${report.pages.length} inspected pages. The verdict is ${report.verdict}.`,
+    trusts: "that Google showed these counts and states on those days, that each reading was taken in one sitting, and that the pages listed as removed were taken out on purpose",
+    unclaimed: "why anything fell, that it will come back, or that Google approves of the limits",
+  },
 };

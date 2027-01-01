@@ -17,6 +17,8 @@
 | atomic-rename, fsync-durable | a rename on a local disk happens whole or not at all, and synced data survives | the file and its folder are synced before the run counts as stored |
 | trends-zero | a 0, `<1` or empty cell in a Trends export means too few searches to count | FORECAST.md says so, and tests hold it |
 | nested-certificate | `certify.mjs` checks the list's own certificate before the experiment checker reads the list | tests with a missing, stale, edited and borrowed list certificate. The list's rules are checked again inside the proved checker |
+| same-day-readings | the count and the inspected pages of one reading were taken in one sitting, so a state read from a page also holds in the count | INDEX-LOSS.md says so. A count below what the pages show is `UNKNOWN` |
+| removal-list | pages listed as removed were taken out on purpose, and either that list or the list of new pages is whole | each entry needs a date and a reason. Pages missing from both lists are seen only when the number of eligible pages moved |
 | sha256 | two different files never share a digest | none |
 | kit-correspondence | `page-groups.ts` agrees with the proved checker beyond the cases compared | every case of a small world, 20 planted faults |
 | baseline-correspondence | `baseline.ts` agrees with the proved rule beyond the cases compared | 37,824 cases of a small world, 19 planted faults |
