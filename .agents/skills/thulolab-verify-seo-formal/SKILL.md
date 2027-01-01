@@ -1,6 +1,6 @@
 ---
 name: thulolab-verify-seo-formal
-description: "Machine-checked proofs behind certified thulolab-seo outputs. Use when changing opportunities.py, certify.mjs, anything under scripts/assurance or verification/seo, a threshold those rules use, or when a proof, mutant or drift check fails."
+description: "Machine-checked proofs behind certified thulolab-seo outputs. Use when adding or changing an SEO script or output, opportunities.py, certify.mjs, anything under scripts/assurance or verification/seo, a threshold those rules use, or when a proof, mutant or drift check fails."
 ---
 
 # Prove the SEO rules
@@ -12,6 +12,7 @@ node scripts/prove-seo.mjs setup
 node scripts/prove-seo.mjs all
 node scripts/prove-seo.mjs mutations
 node --test scripts/tests/seo-*.test.mjs
+node scripts/check-seo-coverage.mjs
 ```
 
 `setup` downloads the pinned Dafny (about 55 MB) and TLC (about 5 MB) into `.scratch/tools`. Both are MIT, with checksums in `verification/seo/tools.lock.json`. TLC needs Java 21. Ask the user before the first download. Use this archive and not Homebrew: that formula is deprecated, and the archive carries its own runtime.
@@ -28,6 +29,16 @@ node --test scripts/tests/seo-*.test.mjs
 | `lock` | two scorecards write for one site and lose each other's history or spend twice | 4 processes and up to 3 crashes at any step; a run that keeps trying gets its turn. `retired` holds the old takeover, which must keep failing | a model only, no proof for more processes; network folders; a run of the older skill starting in the same instant |
 
 A `run-store`, `lock` or `budget` property backed by a lemma holds at every size. One backed only by a model rule holds inside the bounds above, so never call it proved beyond them. What we trust without proof is in [ASSUMPTIONS.md](ASSUMPTIONS.md).
+
+## Every output has a class
+
+`verification/seo/outputs/<family>.json` lists each thing the SEO skills write, print or send: its producer, consumers, owner, trusted parts and one class for each promise. `verification/seo/surfaces.json` counts the writes, network and process calls in each producing file. `node scripts/check-seo-coverage.mjs` finds those calls itself and fails on any that are not listed.
+
+- `class` is what holds today. `target` is what the named stage still has to reach. Delete the target once it is reached.
+- PROVED and CERTIFIED need a `certify.mjs check` command. An existing check that proves less goes in `check`, and the output stays pending.
+- `--final` refuses every pending output. Run it before a release that claims the work is finished.
+- **`is not registered`** or **`now has`**: a script gained an output. Describe the output first, then correct the count.
+- The scan reads the code and cannot see a write reached through a computed name. List such an output by hand.
 
 ## Read the result
 

@@ -13,6 +13,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y jq dash libimage-exiftool-perl
       - run: npm i -g @ast-grep/cli@0.51.3
       - run: node scripts/check-skills.mjs
+      - run: node scripts/check-seo-coverage.mjs
       - run: python3 -IB research/site-scorecard/tools/test_parts.py
       - run: sh skills/engineering/thulolab-guardrails/scripts/thulolab-instructions --tracked
       - run: sh skills/engineering/thulolab-guardrails/tests/run.sh
