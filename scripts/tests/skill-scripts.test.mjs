@@ -130,6 +130,7 @@ test("check-skills", async (t) => {
     ["catches a page the router names that is gone", (dir) => edit(dir, router, "FLOWS.md", "NOFLOWS.md"), 1, /names NOFLOWS\.md/],
     ["catches a script no page tells the agent to run", (dir) => write(join(dir, "skills/growth/thulolab-seo/scripts/lonely.mjs"), "export {};\n"), 1, /lonely\.mjs: no page/],
     ["catches a call to a skill nobody ships", (dir) => edit(dir, "skills/engineering/thulolab-verify/SKILL.md", "Skill tool with `argent-create-e2e`", "Skill tool with `argent-create-flow`"), 1, /calls the skill argent-create-flow/],
+    ["catches a merge conflict nobody settled", (dir) => write(join(dir, "skills/growth/thulolab-seo/LEFT.md"), `One.\n${"<".repeat(7)} HEAD\nTwo.\n`), 1, /LEFT\.md: holds a merge conflict/],
     ["catches a skill missing from the README", (dir) => edit(dir, "README.md", "thulolab-sound", "sounds"), 1, /README does not list thulolab-sound/],
   ];
   await Promise.all(cases.map(([name, change, code, pattern]) => t.test(name, async (t) => {
