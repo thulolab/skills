@@ -65,7 +65,7 @@ def scorecard(b):
     b.refused("a saved reading written again", *two, code=2, says="A saved reading is never written again")
     b.good("old runs are removed at the limit", *CARD, "run", "--offline", cwd=site, says="past the retention limit")
     with b.planted(store / "history.json", edit=lambda one: one.update(jobs={"weekly-run": day() + "T00:00:00.000Z"})):
-        b.refused("a history somebody edited", *CARD, "schedule", cwd=site, says="The run history does not hold")
+        b.refused("a history somebody edited", *CARD, "schedule", cwd=site, says="history.json was edited by hand")
     b.change(site / "seo/scorecard.config.json", lambda one: one.update(reserve=True))
     b.refused("a setting nobody knows", *CARD, "run", "--offline", cwd=site, says="reserve")
 
