@@ -85,8 +85,6 @@ const checkRetired = (area, model) => {
   console.log(`${area}: the retired design in ${model.spec} still breaks ${model.breaks}`);
 };
 
-const base = (entry) => entry.kernel.home ? join(root, entry.kernel.home) : scripts;
-
 const verify = (base, entry, only = []) => run(dafny, ["verify", "--verification-time-limit", "30", ...only, ...sources(entry).map((path) => join(base, path))]);
 
 const current = (area) => {
@@ -164,8 +162,7 @@ const translateKernel = (area) => {
         continue;
       }
       if (!shared && name !== "module_.py" && !entry.kernel.modules.includes(name)) die(`${area}: translation made ${name}, which the registry does not list`);
-      if (shared && entry.kernel.home) continue;
-      files[join(entry.kernel.home ? "" : "assurance/kernel", shared ? "runtime" : entry.kernel.folder, name)] = text;
+      files[join("assurance/kernel", shared ? "runtime" : entry.kernel.folder, name)] = text;
     }
     return { entry, files };
   } finally {
@@ -194,8 +191,8 @@ const expected = () => {
   const files = {};
   for (const area of areas().filter((name) => registry(name).kernel)) {
     const made = build(area);
-    for (const [name, text] of Object.entries(made.files)) if ((files[join(base(made.entry), name)] ?? text) !== text) die(`${area}: translates ${name} differently from an earlier area`);
-    for (const [name, text] of Object.entries(made.files)) files[join(base(made.entry), name)] = text;
+    for (const [name, text] of Object.entries(made.files)) if ((files[join(scripts, name)] ?? text) !== text) die(`${area}: translates ${name} differently from an earlier area`);
+    for (const [name, text] of Object.entries(made.files)) files[join(scripts, name)] = text;
     if (made.entry.kind) files[join(manifests, `${made.entry.kind.replace(/^seo\./, "")}.json`)] = JSON.stringify({ schema: 2, kind: made.entry.kind, ...manifestEntry(made.entry, made.files) }, null, 2) + "\n";
   }
   return files;
@@ -212,8 +209,7 @@ const generate = () => {
 const same = () => {
   const files = expected();
   const stale = Object.entries(files).filter(([name, text]) => !existsSync(name) || readFileSync(name, "utf8") !== text).map(([name]) => name);
-  const kernels = [join(scripts, "assurance/kernel"), ...areas().map(registry).filter((entry) => entry.kernel?.home).map((entry) => join(base(entry), entry.kernel.folder))];
-  const extra = [...kernels.filter(existsSync).flatMap(walk).filter((path) => path.endsWith(".py")), ...(existsSync(manifests) ? walk(manifests) : []), join(scripts, "assurance/manifest.json")].filter((path) => existsSync(path) && !(path in files));
+  const extra = [...walk(join(scripts, "assurance/kernel")).filter((path) => path.endsWith(".py")), ...(existsSync(manifests) ? walk(manifests) : []), join(scripts, "assurance/manifest.json")].filter((path) => existsSync(path) && !(path in files));
   if (stale.length || extra.length) die(`shipped checker differs from the proved source: ${[...stale, ...extra].map((path) => path.slice(root.length + 1)).join(", ")}. Run: node scripts/prove-seo.mjs generate`);
   console.log(`shipped checker matches the proved source, ${Object.keys(files).length} files`);
 };

@@ -9,9 +9,9 @@
   "policyDigest": "bd6f61d281ee5025d26f98a2374567bd1933d7a8682281dfe358842e87256adc",
   "checker": {
     "version": "1.0.0",
-    "digest": "f40c398ad8e142e35de4801dc2a12ac2ef4cef5ea363b082c894201e5cbd6128",
+    "digest": "21f6135741a77ba81be7d5ac27d8cc94fe7e83f8ba8ddfd73d1fff61d8a53f8a",
     "files": {
-      "assurance/bundles.mjs": "512b7a8e3039c2aa252f3991b8a6845d48530baf3c1f59eddc4d852c94ed35d4",
+      "assurance/bundles.mjs": "003801c1fdd88a22622f45316824bdd91df14752b6bda229c13ae278a303ae65",
       "assurance/kernel/public-pages/PublicChecker.py": "db1377c403499ea6ab8e79e071e5a76e80d138831b1affc27ccdd61bedb8d296",
       "assurance/kernel/public-pages/PublicPolicy.py": "ad45ba9ef3a70563083f596cba864a428507ab1d1673923a757e9202ef249acc",
       "assurance/kernel/public-pages/PublicSite.py": "a1ed1f3f3839c7afae78174f8f8931814d33e732c216ef2ef925722b97b19548",
@@ -19,10 +19,12 @@
       "assurance/kernel/public-pages/module_.py": "43a708483d5724209c92994239ac91588e3350774b0a1acd54da74cb2c5b4b75",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "3f7ab5470e6baf01bea20ff152508ef47cd16b21b965b9b579460ee1580bf051",
+      "assurance/kinds.mjs": "47a7638f83e5a69ecc84efcb3ab760521c870864b34655ec360b37e71a045cd3",
       "assurance/public_pages.py": "deb54a5f41f27306c0e886e5a99adc25708ebb778b61c682e56a12a7b18256f5",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
-      "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
+      "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
+      "assurance/yeses.mjs": "dfe1a23071ece36a219aca558a2db6f68de8194a58adbe57a468df9db4de9560",
+      "certify.mjs": "a83d6237b20d0b41aad271fc6284fc344e57a031bd4bca1be906b11a04692d25"
     }
   },
   "properties": [

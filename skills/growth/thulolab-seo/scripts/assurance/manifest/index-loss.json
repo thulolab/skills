@@ -3,27 +3,29 @@
   "kind": "seo.index-loss",
   "specification": {
     "id": "SEO-IL",
-    "version": 1,
-    "digest": "089a5df650d4bf4bacfa84847d065dbad93db35a402fee4cd2032a68ce52bbb8"
+    "version": 2,
+    "digest": "3902c47e5bf97a496064d9339583f826976db7b4ad2c379d168d4d28b78cd652"
   },
-  "policyDigest": "af963fdf15bb6f2c4511a378f04d638411f8f17f4465c8949d4abd3b1e533ee0",
+  "policyDigest": "f8e803b5d071d32c2a0dea81928510b1b33fa4f017e28e8602deeefb8f1f2448",
   "checker": {
     "version": "1.0.0",
-    "digest": "1b99b84898e36c930640edf2bff4d343d5cad32d838ff2a30b8908d3a522c640",
+    "digest": "5af955a674626aaaf128a8c7ac3f9f56fb54f4fdef31065a35fe5f8ac093e8b1",
     "files": {
-      "assurance/bundles.mjs": "512b7a8e3039c2aa252f3991b8a6845d48530baf3c1f59eddc4d852c94ed35d4",
+      "assurance/bundles.mjs": "003801c1fdd88a22622f45316824bdd91df14752b6bda229c13ae278a303ae65",
       "assurance/index_loss.py": "e27d333690fb3c4cf7d8b5eabf339eec253e8d888bbeaf0a3938a506ba31332c",
       "assurance/kernel/index-loss/IndexLossAnswers.py": "d1e2f99cf9028b0f24b57ab0b64b5faf6edefe22b45804afe617b817ea6036cb",
       "assurance/kernel/index-loss/IndexLossChecker.py": "eaf553260f862da16816981ceb756730cefa090d5ceffcc7113fb5b2b3965ea0",
-      "assurance/kernel/index-loss/IndexLossPolicy.py": "553c1b81bccc8c35fe5646dc1c84c8ba8562dfa88ae455dfe33e4cfbc892c44d",
+      "assurance/kernel/index-loss/IndexLossPolicy.py": "cfc2d28adb209aec57d99a552d8da764514a7ad68eaac4882666a8914955735a",
       "assurance/kernel/index-loss/IndexLossReadings.py": "d50c585e423827ed54dff869580245884d0986313551eb43ad595427ef7e82df",
       "assurance/kernel/index-loss/IndexLossSignals.py": "c0a1ef175588680226df615c0ae7e9c33750f84f1cb75bc446072c400e316974",
       "assurance/kernel/index-loss/module_.py": "d5322ff1ee4c86d1fef70be71eb55b3af93189d7dd7cc6e5473673fae804d274",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "3f7ab5470e6baf01bea20ff152508ef47cd16b21b965b9b579460ee1580bf051",
+      "assurance/kinds.mjs": "47a7638f83e5a69ecc84efcb3ab760521c870864b34655ec360b37e71a045cd3",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
-      "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
+      "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
+      "assurance/yeses.mjs": "dfe1a23071ece36a219aca558a2db6f68de8194a58adbe57a468df9db4de9560",
+      "certify.mjs": "a83d6237b20d0b41aad271fc6284fc344e57a031bd4bca1be906b11a04692d25"
     }
   },
   "properties": [
@@ -38,6 +40,7 @@
     "SEO-IL-009",
     "SEO-IL-010",
     "SEO-IL-011",
-    "SEO-IL-012"
+    "SEO-IL-012",
+    "SEO-IL-013"
   ]
 }

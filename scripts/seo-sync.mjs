@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { openRegistry, sha, SKILL_SCRIPTS } from "./seo-registry.mjs";
@@ -27,7 +27,6 @@ const filesOf = (root, entry) => {
     const named = registry.has(entry.correspondence) ? registry.read(entry.correspondence).match(/[\w-]+\.(?:mjs|py)\b/g) ?? [] : [];
     add("the comparison", [entry.correspondence, ...new Set(named.map((name) => join("correspondence", name)).filter(registry.has))].map((path) => join(HOME, path)));
   }
-  if (entry.kernel?.home) add("the generated checker", readdirSync(join(root, entry.kernel.home, entry.kernel.folder)).filter((name) => name.endsWith(".py")).map((name) => join(entry.kernel.home, entry.kernel.folder, name)));
   add("the proof tools", [join(HOME, "tools.lock.json")]);
   return files;
 };

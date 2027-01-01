@@ -25,7 +25,7 @@ const defines = (path, symbol) => (path.endsWith(".py") ? new RegExp(`^\\s*(?:as
 
 const missingFiles = (entry) => {
   const proof = [...registry.allSources(entry), entry.mutations, entry.correspondence, entry.compared, ...[...(entry.models ?? []), ...(entry.retired ?? [])].flatMap(({ spec, config }) => [spec, config])].filter(Boolean).map((path) => `verification/seo/${path}`);
-  const shipped = (entry.shipped ?? []).map((name) => `${SKILL_SCRIPTS}/${name}`), kernel = entry.kernel ? entry.kernel.modules.map((name) => join(entry.kernel.home ?? `${SKILL_SCRIPTS}/assurance/kernel`, entry.kernel.folder, name)) : [];
+  const shipped = (entry.shipped ?? []).map((name) => `${SKILL_SCRIPTS}/${name}`), kernel = entry.kernel ? entry.kernel.modules.map((name) => join(`${SKILL_SCRIPTS}/assurance/kernel`, entry.kernel.folder, name)) : [];
   return [...entry.covered.map(({ file }) => file), ...proof, ...shipped, ...kernel].filter((path) => !existsSync(at(path)));
 };
 

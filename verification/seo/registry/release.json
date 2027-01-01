@@ -21,6 +21,8 @@
   "shipped": [
     "certify.mjs",
     "assurance/kinds.mjs",
+    "assurance/told.mjs",
+    "assurance/yeses.mjs",
     "assurance/bundles.mjs",
     "assurance/release.py",
     "assurance/reading.py"
