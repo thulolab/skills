@@ -82,7 +82,7 @@ Label each lost answer once: not in the running, open ground (no app recommended
 
 Split every count by engine, language, prompt type, and category against buyer words.
 
-Engines differ, so read each one's sources (observed): ChatGPT returns aggregators, app sites, YouTube, Reddit and Google Play. Claude returns almost only App Store listings and weighs the name and first line, so its fix is often the listing, which belongs to `thulolab-aso`.
+Engines differ, so read each one's sources. Observed by 22 December 2026: ChatGPT returned aggregators, app sites, YouTube, Reddit and Google Play. Claude returned almost only App Store listings, so its fix was often the listing, which belongs to `thulolab-aso`.
 
 `check-answers.mjs` reads the scores row by row. For a recorded audit they are in `review.json`. Otherwise run openaeo's `score_answers.py aeo --answers aeo/answers-<date>`, read each answer, fill its `recommended` list, and run it again. Add `"retrieved": "yes"` or `"no"` to a row when you saw the search trace, after the last run of `score_answers.py`, which drops it. Without it the count is unknown. An answer to a branded prompt always counts as named, because its file holds the prompt.
 
@@ -96,6 +96,8 @@ Compare every claim about the app with the live listing and site. For each error
 - List the facts that go stale at the next release (prices, free limits, languages, availability) and update every place on release day.
 
 ## 5. One name
+
+A house rule. No source we opened says that one name raises visibility.
 
 Renames split the entity: engines keep old store slugs and cannot join the names (observed after five store names in six weeks).
 
@@ -111,10 +113,10 @@ Rank by buyer prompts each fix can move, those closest to buying first. Type eac
 Each fix gets `fixes/NN-<slug>.md`: the prompts it targets, the evidence, what to build, acceptance criteria, the ship date, the re-ask date, and later the result.
 
 Usual order (house default):
-1. The homepage states in text what the app does, who it is for, free limits, price terms and availability. `llms.txt` repeats it so that the two agree. It is not a fix for a lost answer: [Google Search does not use it](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
+1. The homepage states in text what the app does, who it is for, free limits, price terms and availability. `llms.txt` repeats it so that the two agree. It is not a fix for a lost answer: [Google Search does not use it](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), read 2027-01-01. Other engines do not say.
 2. Indexing of pages that already answer a lost prompt. When a page exists and no engine returns it, check Bing's crawl date first ([PUBLISHING.md](PUBLISHING.md#bing)).
 3. Group buyer prompts by the question they ask. Check [existing coverage](COVERAGE.md) first. Improve the page that already answers it. For a genuine gap, use [Article](../thulolab-article/SKILL.md) for a guide or [site pages](CONTENT.md) for a product page. Send layout and interaction faults to [Website](../thulolab-website/SKILL.md).
-4. Third-party pages the engines returned: directories, roundups, a video, a disclosed forum answer. Each one needs the owner's yes.
+4. Third-party pages the engines returned: directories, roundups, a video, a disclosed forum answer. Each one needs the owner's yes. A paid place is an advert: see [GUERRILLA.md](GUERRILLA.md).
 
 Informational articles that target no lost prompt wait until the next measurement.
 

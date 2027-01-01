@@ -1,7 +1,5 @@
 {
-  "pending": {
-    "AEO.md": 1
-  },
+  "pending": {},
   "claims": [
     {"id":"1","claim":"Pages near the first results page come before new ones","decision":"covered","class":"UNKNOWN","scope":"A house choice. No source opened compares the two.","sources":[],"held":["skills/growth/thulolab-seo/GUERRILLA.md#find-an-opening","scripts/tests/opportunities.test.mjs"]},
     {"id":"2","claim":"A long export shows which phrases have no page","decision":"adapt","class":"EVIDENCED","scope":"Only the limits of the export. A table holds at most 1,000 rows and leaves out rare queries, so a missing phrase is unknown.","sources":["SCDATA","SCDEEP","SCAPI"],"held":["skills/growth/thulolab-seo/COVERAGE.md#look-back-twelve-months","scripts/tests/seo-long-window.test.mjs"]},
