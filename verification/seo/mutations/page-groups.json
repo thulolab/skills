@@ -229,5 +229,12 @@
     "find": "q.recording || v.next[i] in v.lines",
     "replace": "true",
     "caughtBy": "QuickIsTheRule"
+  },
+  {
+    "id": "known-line-gets-a-new-day",
+    "file": "specifications/page-groups/State.dfy",
+    "find": "if SameLine(entries[0], e) then entries[0].day",
+    "replace": "if SameLine(entries[0], e) then e.day",
+    "caughtBy": "GRP06_AKnownLineKeepsItsDay"
   }
 ]

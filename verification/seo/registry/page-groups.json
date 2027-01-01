@@ -174,7 +174,8 @@
         "GRP06_EveryApprovalHasEvidence",
         "GRP06_EvidenceIsAboutTheEarlierPages",
         "GRP06_ANewLineGetsTheDayItIsWritten",
-        "GRP06_NoLineIsFromTomorrow"
+        "GRP06_NoLineIsFromTomorrow",
+        "GRP06_AKnownLineKeepsItsDay"
       ],
       "mutation": "approval-without-evidence"
     },

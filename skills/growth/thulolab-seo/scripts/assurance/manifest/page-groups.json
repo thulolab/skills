@@ -4,7 +4,7 @@
   "specification": {
     "id": "GRP",
     "version": 6,
-    "digest": "603b1490f72f09764a2ee170d59972290f6d7c75ec3b9232a0313e35b5ba9032"
+    "digest": "80d947cd4a8b5a02500437f973588c12a5bef3e5eb75d46cc1a5e003d87d51de"
   },
   "policyDigest": "dc975dc1550e96ec0c276911effd8b10a6749315814b94b36990b28abc91ea8a",
   "checker": {

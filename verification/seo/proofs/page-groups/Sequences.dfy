@@ -13,6 +13,14 @@ module GroupSequences {
     assert b == a + (b - a);
   }
 
+  lemma GRP06_AKnownLineKeepsItsDay(entries: seq<Entry>, e: Entry, j: int)
+    requires 0 <= j < |entries| && SameLine(entries[j], e)
+    requires forall k :: 0 <= k < j ==> !SameLine(entries[k], e)
+    ensures DayOf(entries, e) == entries[j].day
+  {
+    if j > 0 { GRP06_AKnownLineKeepsItsDay(entries[1..], e, j - 1); }
+  }
+
   lemma SameAllowance(limit: int, g: Group, h: Group, approvals: seq<Approval>)
     requires g.id == h.id && g.frozen == h.frozen
     ensures Authorized(limit, g, approvals) == Authorized(limit, h, approvals)
