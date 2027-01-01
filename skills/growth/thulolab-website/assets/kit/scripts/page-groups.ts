@@ -76,6 +76,7 @@ function approve(): number {
   return 0;
 }
 
-const work = { check, migrate, approve }[command ?? ""];
+const WORK: Record<string, () => number> = { check, migrate, approve };
+const work = Object.hasOwn(WORK, command ?? "") ? WORK[command] : undefined;
 if (!work || (o.live && !existsSync(resolve(o.live)))) { console.error(work ? "FAIL: " + o.live + " does not exist" : USAGE); process.exitCode = 2; }
 else try { process.exitCode = work(); } catch (error) { process.exitCode = fail([(error as Error).message]); }
