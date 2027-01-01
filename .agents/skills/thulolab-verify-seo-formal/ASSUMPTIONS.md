@@ -8,6 +8,7 @@
 | readers-are-people | each name in a record is one person with a fresh mind who wrote that reading | none, so every mark stays JUDGED |
 | calendar-ordinals | Python counts calendar days correctly | tests with a short, repeated and broken period |
 | source-envelopes | the gate, the exports and the earlier run say what happened | each source's digest, checked before the run is scored |
+| retired-list | `seo/retired-urls.json` holds only addresses somebody meant to take out of search | the page is named in the report as removed, never dropped in silence |
 | float-rounding | a number in the report may be off by 0.000000001 from the exact fraction | stated in the rule, and a planted point more is refused |
 | dafny-verifier | Dafny 4.11.0 and its Z3 accept only true statements | pinned archive with a checksum |
 | dafny-python-translation | the generated Python does what the proved source says | planted faults in the real script, random exports |

@@ -11,6 +11,11 @@ import WorkPolicy as WorkPolicy
 import SourcePolicy as SourcePolicy
 import PagePolicy as PagePolicy
 import LinkPolicy as LinkPolicy
+import IndexLossReadings as IndexLossReadings
+import IndexLossSignals as IndexLossSignals
+import IndexLossAnswers as IndexLossAnswers
+import IndexLossPolicy as IndexLossPolicy
+import WatchPolicy as WatchPolicy
 import ScorecardBoard as ScorecardBoard
 class default__:
     def  __init__(self):
@@ -45,13 +50,13 @@ class default__:
             def lambda0_(forall_var_0_):
                 d_0_i_: int = forall_var_0_
                 return not (((0) <= (d_0_i_)) and ((d_0_i_) < (len((c).types)))) or (ScorePolicy.default__.SameGrade((((c).types)[d_0_i_]).told, ScorePolicy.default__.GradeOf((c).checks, ScorePolicy.Scope_Only((((c).types)[d_0_i_]).scope))))
-            def iife0_(_pat_let1_0):
+            def iife0_(_pat_let2_0):
                 def iife1_(d_1_typed_):
                     def lambda1_(forall_var_1_):
                         d_2_k_: int = forall_var_1_
                         return not (((0) <= (d_2_k_)) and ((d_2_k_) < (len((pat_let_tv1_).checks)))) or (((((pat_let_tv2_).checks)[d_2_k_]).eligible).issubset(d_1_typed_))
                     return _dafny.quantifier(_dafny.IntegerRange(0, len((pat_let_tv0_).checks)), True, lambda1_)
-                return iife1_(_pat_let1_0)
+                return iife1_(_pat_let2_0)
             return (_dafny.quantifier(_dafny.IntegerRange(0, len((c).types)), True, lambda0_)) and (iife0_(default__.Typed((c).types)))
     @staticmethod
     def ChangeHolds(c, built):
@@ -78,10 +83,10 @@ class default__:
             d_3_i_: int = forall_var_0_
             return not (((0) <= (d_3_i_)) and ((d_3_i_) < (len((b).tasks)))) or (TaskPolicy.default__.SameGains((((b).tasks)[d_3_i_]).gains, TaskPolicy.default__.GainsWith(d_0_site_, d_1_technical_, d_2_content_, (((b).tasks)[d_3_i_]).findings)))
         def lambda1_(forall_var_1_):
-            def iife0_(_pat_let2_0):
+            def iife0_(_pat_let3_0):
                 def iife1_(d_5_ids_):
                     return (ScorePolicy.default__.Agrees(((((pat_let_tv0_).batches)[d_4_i_]).told).technical, ScorePolicy.default__.GainWhen(d_1_technical_, ((pat_let_tv1_).technical).checks, d_5_ids_))) and (ScorePolicy.default__.Agrees(((((pat_let_tv2_).batches)[d_4_i_]).told).content, ScorePolicy.default__.GainWhen(d_2_content_, ((pat_let_tv3_).content).checks, d_5_ids_)))
-                return iife1_(_pat_let2_0)
+                return iife1_(_pat_let3_0)
             d_4_i_: int = forall_var_1_
             return not (((0) <= (d_4_i_)) and ((d_4_i_) < (len((b).batches)))) or (iife0_(TaskPolicy.default__.Ids((((b).batches)[d_4_i_]).findings)))
         return ((_dafny.quantifier(_dafny.IntegerRange(0, len((b).tasks)), True, lambda0_)) and (not (not((b).built)) or ((len((b).batches)) == (0)))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((b).batches)), True, lambda1_))
@@ -147,13 +152,13 @@ class default__:
         if True:
             if source0_.is_RatingRule:
                 def lambda3_(forall_var_3_):
-                    def iife0_(_pat_let3_0):
+                    def iife0_(_pat_let4_0):
                         def iife1_(d_5_p_):
                             def lambda4_(forall_var_4_):
                                 d_6_k_: int = forall_var_4_
                                 return not (((0) <= (d_6_k_)) and ((d_6_k_) < (len((d_5_p_).domains)))) or ((((d_5_p_).told)[d_6_k_]) == (LinkPolicy.default__.StandingOf(((d_5_p_).domains)[d_6_k_], (pat_let_tv0_).limit)))
                             return ((len((d_5_p_).told)) == (len((d_5_p_).domains))) and (_dafny.quantifier(_dafny.IntegerRange(0, len((d_5_p_).domains)), True, lambda4_))
-                        return iife1_(_pat_let3_0)
+                        return iife1_(_pat_let4_0)
                     d_4_i_: int = forall_var_3_
                     return not (((0) <= (d_4_i_)) and ((d_4_i_) < (len((b).providers)))) or (iife0_(((b).providers)[d_4_i_]))
                 return _dafny.quantifier(_dafny.IntegerRange(0, len((b).providers)), True, lambda3_)
@@ -164,14 +169,26 @@ class default__:
                     return not (((0) <= (d_7_i_)) and ((d_7_i_) < (len((b).providers)))) or ((LinkPolicy.default__.SummaryFits((((b).providers)[d_7_i_]).told, (((b).providers)[d_7_i_]).summary)) and (LinkPolicy.default__.QueueFits((((b).providers)[d_7_i_]).told, (((b).providers)[d_7_i_]).queue)))
                 return _dafny.quantifier(_dafny.IntegerRange(0, len((b).providers)), True, lambda5_)
         if True:
-            def lambda6_(forall_var_6_):
-                d_8_i_: int = forall_var_6_
-                return not (((0) <= (d_8_i_)) and ((d_8_i_) < (len((b).sources)))) or ((SourcePolicy.default__.StatusFits(((b).sources)[d_8_i_])) and (not (((b).whole) and ((((b).sources)[d_8_i_]).wanted)) or ((((b).sources)[d_8_i_]).told)))
-            return (_dafny.quantifier(_dafny.IntegerRange(0, len((b).sources)), True, lambda6_)) and (not ((b).whole) or (((b).unplanned) == (0)))
+            if source0_.is_SourceRule:
+                def lambda6_(forall_var_6_):
+                    d_8_i_: int = forall_var_6_
+                    return not (((0) <= (d_8_i_)) and ((d_8_i_) < (len((b).sources)))) or ((SourcePolicy.default__.StatusFits(((b).sources)[d_8_i_])) and (not (((b).whole) and ((((b).sources)[d_8_i_]).wanted)) or ((((b).sources)[d_8_i_]).told)))
+                return (_dafny.quantifier(_dafny.IntegerRange(0, len((b).sources)), True, lambda6_)) and (not ((b).whole) or (((b).unplanned) == (0)))
+        if True:
+            if source0_.is_WatchRule:
+                return (((b).watching) == (((b).watch).is_Some)) and (not (((b).watch).is_Some) or (WatchPolicy.default__.ReportFits(((b).watch).value)))
+        if True:
+            if source0_.is_LossRule:
+                def lambda7_(forall_var_7_):
+                    d_9_i_: int = forall_var_7_
+                    return not (((0) <= (d_9_i_)) and ((d_9_i_) < (len((((b).watch).value).waiting)))) or (WatchPolicy.default__.PageFits(((b).watch).value, ((((b).watch).value).waiting)[d_9_i_]))
+                return not (((b).watch).is_Some) or ((WatchPolicy.default__.WorkFits(((b).watch).value)) and (_dafny.quantifier(_dafny.IntegerRange(0, len((((b).watch).value).waiting)), True, lambda7_)))
+        if True:
+            return not (((b).watch).is_Some) or (WatchPolicy.default__.NextFits(((b).watch).value))
 class Rule:
     @_dafny.classproperty
     def AllSingletonConstructors(cls):
-        return [Rule_ScoreRule(), Rule_TypeRule(), Rule_ChangeRule(), Rule_GainRule(), Rule_TaskRule(), Rule_OrderRule(), Rule_CompleteRule(), Rule_ItemRule(), Rule_SearchRule(), Rule_PageRule(), Rule_AiRule(), Rule_BrandRule(), Rule_RatingRule(), Rule_QueueRule(), Rule_SourceRule()]
+        return [Rule_ScoreRule(), Rule_TypeRule(), Rule_ChangeRule(), Rule_GainRule(), Rule_TaskRule(), Rule_OrderRule(), Rule_CompleteRule(), Rule_ItemRule(), Rule_SearchRule(), Rule_PageRule(), Rule_AiRule(), Rule_BrandRule(), Rule_RatingRule(), Rule_QueueRule(), Rule_SourceRule(), Rule_WatchRule(), Rule_LossRule(), Rule_FollowRule()]
     @classmethod
     def default(cls, ):
         return lambda: Rule_ScoreRule()
@@ -222,6 +239,15 @@ class Rule:
     @property
     def is_SourceRule(self) -> bool:
         return isinstance(self, Rule_SourceRule)
+    @property
+    def is_WatchRule(self) -> bool:
+        return isinstance(self, Rule_WatchRule)
+    @property
+    def is_LossRule(self) -> bool:
+        return isinstance(self, Rule_LossRule)
+    @property
+    def is_FollowRule(self) -> bool:
+        return isinstance(self, Rule_FollowRule)
 class Rule_ScoreRule(Rule, NamedTuple('ScoreRule', [])):
     def __dafnystr__(self) -> str:
         return f'ScorecardRules.Rule.ScoreRule'
@@ -325,5 +351,26 @@ class Rule_SourceRule(Rule, NamedTuple('SourceRule', [])):
         return f'ScorecardRules.Rule.SourceRule'
     def __eq__(self, __o: object) -> bool:
         return isinstance(__o, Rule_SourceRule)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_WatchRule(Rule, NamedTuple('WatchRule', [])):
+    def __dafnystr__(self) -> str:
+        return f'ScorecardRules.Rule.WatchRule'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_WatchRule)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_LossRule(Rule, NamedTuple('LossRule', [])):
+    def __dafnystr__(self) -> str:
+        return f'ScorecardRules.Rule.LossRule'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_LossRule)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_FollowRule(Rule, NamedTuple('FollowRule', [])):
+    def __dafnystr__(self) -> str:
+        return f'ScorecardRules.Rule.FollowRule'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_FollowRule)
     def __hash__(self) -> int:
         return super().__hash__()

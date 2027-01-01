@@ -9,7 +9,7 @@
   "policyDigest": "b503c1b7c2195010a05f0772764693390ee763747928bded481291bc64423e7b",
   "checker": {
     "version": "1.0.0",
-    "digest": "2190e72f9461405893118f4cdad075ac7c66321a253aef610e5ef35d804eca31",
+    "digest": "2e1466958757509c58c14ec31a7289dadc607837c9fb172850dadee6f5fdf05b",
     "files": {
       "assurance/bundles.mjs": "589023a2df252f99a8d6b73bcb99fbb6ef84c00652124c6591cfbf6b2787e3d0",
       "assurance/kernel/opportunities/OpportunityChecker.py": "752a4001fa20ab1038cf0abf0de0ee30512c53c826c0832c661579f9d181b948",
@@ -17,7 +17,7 @@
       "assurance/kernel/opportunities/module_.py": "4c3fb0e33a04e03aa034fdab08eb067bb26b04bb940215f25136b1964e3fbcee",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "9c97f0c3285e3417fe9b28c45b0cfbdb240b9b4d6b9e0704685d215ce8a8626c",
+      "assurance/kinds.mjs": "c3aa1e5a0968ebee463391cc5be86499b69d26f5bb7a77a8bb85c80b95499534",
       "assurance/opportunities.py": "65bd38761dd1fc1adb8db27e298db52b06be08cf1cc6e5199d3641eca3acf944",
       "assurance/reading.py": "1fea2779b5b1d74662f24c6a8d82774ae8a35e71224eb6f01f9d3bd77e85cf5c",
       "certify.mjs": "b218d49a1744af7dfd103cac202d83c1b805bae57b7fda731d53918dbba15c9a"

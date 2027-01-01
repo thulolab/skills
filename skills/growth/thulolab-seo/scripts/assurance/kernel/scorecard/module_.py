@@ -11,6 +11,12 @@ import WorkPolicy as WorkPolicy
 import SourcePolicy as SourcePolicy
 import PagePolicy as PagePolicy
 import LinkPolicy as LinkPolicy
+import IndexLossReadings as IndexLossReadings
+import IndexLossSignals as IndexLossSignals
+import IndexLossAnswers as IndexLossAnswers
+import IndexLossPolicy as IndexLossPolicy
+import WatchPolicy as WatchPolicy
 import ScorecardBoard as ScorecardBoard
 import ScorecardRules as ScorecardRules
 import ScorecardChecker as ScorecardChecker
+import IndexLossChecker as IndexLossChecker

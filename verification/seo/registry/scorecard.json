@@ -3,9 +3,9 @@
   "owner": "scorecard",
   "specification": {
     "id": "SEO-SC",
-    "version": 1
+    "version": 2
   },
-  "checkerVersion": "1.0.0",
+  "checkerVersion": "1.1.0",
   "policy": "specifications/scorecard/Policy.dfy",
   "support": [
     "specifications/scorecard/Tasks.dfy",
@@ -14,6 +14,7 @@
     "specifications/scorecard/Pages.dfy",
     "specifications/scorecard/Links.dfy",
     "specifications/scorecard/Board.dfy",
+    "specifications/scorecard/Watch.dfy",
     "specifications/scorecard/Rules.dfy"
   ],
   "checker": "specifications/scorecard/Checker.dfy",
@@ -24,6 +25,7 @@
     "proofs/scorecard/Tasks.dfy",
     "proofs/scorecard/Sources.dfy",
     "proofs/scorecard/Links.dfy",
+    "proofs/scorecard/Watch.dfy",
     "proofs/scorecard/Properties.dfy"
   ],
   "kernel": {
@@ -34,18 +36,24 @@
       "SourcePolicy.py",
       "PagePolicy.py",
       "LinkPolicy.py",
+      "WatchPolicy.py",
       "ScorecardBoard.py",
       "ScorecardRules.py",
       "ScorecardChecker.py"
     ],
-    "folder": "scorecard"
+    "folder": "scorecard",
+    "reuses": [
+      "index-loss"
+    ]
   },
   "shipped": [
     "certify.mjs",
     "assurance/kinds.mjs",
     "assurance/bundles.mjs",
+    "assurance/index_loss.py",
     "assurance/scorecard.py",
     "assurance/scorecard_sources.py",
+    "assurance/scorecard_watch.py",
     "assurance/scorecard_values.py",
     "assurance/reading.py"
   ],
@@ -121,6 +129,7 @@
     "json-adapter",
     "calendar-ordinals",
     "source-envelopes",
+    "retired-list",
     "float-rounding",
     "dafny-verifier",
     "dafny-python-translation",
@@ -280,6 +289,44 @@
       "lemmas": [
         "ST01_OldOrPartialSourceIsNamed",
         "RP13_CompleteReportHasNoGap"
+      ]
+    },
+    {
+      "id": "SEO-SC-018",
+      "promise": "A page that was read as indexed and is out of the index now is reported and in the work list, whatever the clicks did",
+      "lemmas": [
+        "WT01_PageThatLeftIsNamedWhateverTheClicks",
+        "RP15_LostPageIsReportedAndOpenWork"
+      ]
+    },
+    {
+      "id": "SEO-SC-019",
+      "promise": "A missing or part inspection reads as UNKNOWN with its reason, never as steady",
+      "lemmas": [
+        "WT02_MissingOrPartReadingIsNeverSteady",
+        "WT03_NoInspectionOrNoEarlierOneIsNeverSteady",
+        "RP16_WatchedReportAlwaysAnswers"
+      ]
+    },
+    {
+      "id": "SEO-SC-020",
+      "promise": "The work list carries the verdict, every reason for UNKNOWN and each lost page, and a page leaves it only when it is read as indexed or retired",
+      "lemmas": [
+        "WT04_WorkCarriesTheVerdictAndEveryReason",
+        "WT05_SiteAlarmIsAlwaysWork",
+        "WT06_LostPageClosesOnlyWhenReadAsIndexed",
+        "WT07_LostPageStaysInTheWork",
+        "RP17_LostPageLeavesTheWorkOnlyAfterAReading"
+      ]
+    },
+    {
+      "id": "SEO-SC-021",
+      "promise": "The next run compares with the newest whole earlier reading, and no followed page is dropped without notice",
+      "lemmas": [
+        "WT08_PartReadingNeverReplacesAWholeOne",
+        "WT09_FollowedPageIsNeverDropped",
+        "WT10_StoredReadingIsWhatGoogleSaid",
+        "RP18_NextRunComparesWithAWholeReading"
       ]
     }
   ],

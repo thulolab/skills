@@ -44,25 +44,23 @@ class default__:
     def AddsUp(total, list_):
         return not (((default__.Known(list_)) and (((total).clicks).is_Some)) and (((total).impressions).is_Some)) or (((default__.Sum(list_, True)) == (((total).clicks).value)) and ((default__.Sum(list_, False)) == (((total).impressions).value)))
     @staticmethod
+    def DatesFit(p, days):
+        def lambda0_(forall_var_0_):
+            d_0_i_: int = forall_var_0_
+            return not (((0) <= (d_0_i_)) and ((d_0_i_) < (len(days)))) or (((((p).window).start) <= (((days)[d_0_i_]).date)) and ((((days)[d_0_i_]).date) <= (((p).window).end)))
+        def lambda1_(forall_var_1_):
+            def lambda2_(forall_var_2_):
+                d_2_j_: int = forall_var_2_
+                return not ((((0) <= (d_1_i_)) and ((d_1_i_) < (d_2_j_))) and ((d_2_j_) < (len(days)))) or ((((days)[d_1_i_]).date) != (((days)[d_2_j_]).date))
+            d_1_i_: int = forall_var_1_
+            return _dafny.quantifier(_dafny.IntegerRange((d_1_i_) + (1), len(days)), True, lambda2_)
+        return (_dafny.quantifier(_dafny.IntegerRange(0, len(days)), True, lambda0_)) and (_dafny.quantifier(_dafny.IntegerRange(0, len(days)), True, lambda1_))
+    @staticmethod
+    def CountsOf(days):
+        return _dafny.SeqWithoutIsStrInference([((days)[d_0_i_]).counts for d_0_i_ in range(len(days))])
+    @staticmethod
     def DaysFit(p, complete):
-        pat_let_tv0_ = p
-        pat_let_tv1_ = p
-        pat_let_tv2_ = complete
-        pat_let_tv3_ = p
-        def iife0_(_pat_let0_0):
-            def iife1_(d_0_days_):
-                def lambda0_(forall_var_0_):
-                    d_1_i_: int = forall_var_0_
-                    return not (((0) <= (d_1_i_)) and ((d_1_i_) < (len(d_0_days_)))) or (((((pat_let_tv0_).window).start) <= (((d_0_days_)[d_1_i_]).date)) and ((((d_0_days_)[d_1_i_]).date) <= (((pat_let_tv1_).window).end)))
-                def lambda1_(forall_var_1_):
-                    def lambda2_(forall_var_2_):
-                        d_3_j_: int = forall_var_2_
-                        return not ((((0) <= (d_2_i_)) and ((d_2_i_) < (d_3_j_))) and ((d_3_j_) < (len(d_0_days_)))) or ((((d_0_days_)[d_2_i_]).date) != (((d_0_days_)[d_3_j_]).date))
-                    d_2_i_: int = forall_var_1_
-                    return _dafny.quantifier(_dafny.IntegerRange((d_2_i_) + (1), len(d_0_days_)), True, lambda2_)
-                return ((_dafny.quantifier(_dafny.IntegerRange(0, len(d_0_days_)), True, lambda0_)) and (_dafny.quantifier(_dafny.IntegerRange(0, len(d_0_days_)), True, lambda1_))) and (not (pat_let_tv2_) or (default__.AddsUp((pat_let_tv3_).total, _dafny.SeqWithoutIsStrInference([((d_0_days_)[d_4_i_]).counts for d_4_i_ in range(len(d_0_days_))]))))
-            return iife1_(_pat_let0_0)
-        return not (((p).days).is_Some) or (iife0_(((p).days).value))
+        return not (((p).days).is_Some) or ((default__.DatesFit(p, ((p).days).value)) and (not (complete) or (default__.AddsUp((p).total, default__.CountsOf(((p).days).value)))))
     @staticmethod
     def FeedFits(f):
         return (((default__.WindowsFit(f)) and (default__.DaysFit((f).now, (f).complete))) and (default__.DaysFit((f).before, (f).complete))) and (not ((f).complete) or ((not(((f).now).cut)) and (not(((f).before).cut))))

@@ -11,6 +11,11 @@ import WorkPolicy as WorkPolicy
 import SourcePolicy as SourcePolicy
 import PagePolicy as PagePolicy
 import LinkPolicy as LinkPolicy
+import IndexLossReadings as IndexLossReadings
+import IndexLossSignals as IndexLossSignals
+import IndexLossAnswers as IndexLossAnswers
+import IndexLossPolicy as IndexLossPolicy
+import WatchPolicy as WatchPolicy
 import ScorecardBoard as ScorecardBoard
 import ScorecardRules as ScorecardRules
 class default__:
@@ -33,7 +38,7 @@ class default__:
         return v
     @_dafny.classproperty
     def Rules(instance):
-        return _dafny.SeqWithoutIsStrInference([ScorecardRules.Rule_SearchRule(), ScorecardRules.Rule_PageRule(), ScorecardRules.Rule_AiRule(), ScorecardRules.Rule_BrandRule(), ScorecardRules.Rule_RatingRule(), ScorecardRules.Rule_QueueRule(), ScorecardRules.Rule_ScoreRule(), ScorecardRules.Rule_TypeRule(), ScorecardRules.Rule_ChangeRule(), ScorecardRules.Rule_TaskRule(), ScorecardRules.Rule_GainRule(), ScorecardRules.Rule_OrderRule(), ScorecardRules.Rule_CompleteRule(), ScorecardRules.Rule_ItemRule(), ScorecardRules.Rule_SourceRule()])
+        return _dafny.SeqWithoutIsStrInference([ScorecardRules.Rule_SearchRule(), ScorecardRules.Rule_PageRule(), ScorecardRules.Rule_AiRule(), ScorecardRules.Rule_BrandRule(), ScorecardRules.Rule_RatingRule(), ScorecardRules.Rule_QueueRule(), ScorecardRules.Rule_ScoreRule(), ScorecardRules.Rule_TypeRule(), ScorecardRules.Rule_ChangeRule(), ScorecardRules.Rule_TaskRule(), ScorecardRules.Rule_GainRule(), ScorecardRules.Rule_OrderRule(), ScorecardRules.Rule_CompleteRule(), ScorecardRules.Rule_ItemRule(), ScorecardRules.Rule_SourceRule(), ScorecardRules.Rule_WatchRule(), ScorecardRules.Rule_LossRule(), ScorecardRules.Rule_FollowRule()])
 class Verdict:
     @classmethod
     def default(cls, ):

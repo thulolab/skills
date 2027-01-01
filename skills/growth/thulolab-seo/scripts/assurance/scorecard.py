@@ -7,12 +7,13 @@ import zlib
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
-sys.path[:0] = [str(here), str(here / "kernel/scorecard")]
+sys.path[:0] = [str(here), str(here / "kernel/scorecard"), str(here / "kernel/index-loss")]
 sys.setrecursionlimit(20000)
 
 from reading import UNREADABLE, Malformed, answer, listed, load_json, near, need
 from scorecard_sources import coverage, feeds, rated, splits
 from scorecard_values import Names, grouped, option, real
+from scorecard_watch import MARK, watch
 import _dafny
 import ScorePolicy as scores
 import ScorecardBoard as parts
@@ -41,6 +42,9 @@ PROPERTY = {
     "RatingRule": ("SEO-SC-015", "A linking domain counts a rating that does not hold for it."),
     "QueueRule": ("SEO-SC-016", "The link counts do not add up, or a domain due for review is not in the queue."),
     "SourceRule": ("SEO-SC-017", "A source that is missing, partial or old is not named as a gap."),
+    "WatchRule": ("SEO-SC-018", "The index verdict, a reason or a page is not what the two readings give, or is left out."),
+    "LossRule": ("SEO-SC-020", "A page that left the index, the verdict or a reason is missing from the work list, or an earlier lost page was closed without a reading."),
+    "FollowRule": ("SEO-SC-021", "The reading kept for the next run is not the one that was made, or drops a page."),
 }
 
 
@@ -156,23 +160,28 @@ class Tester:
     def member(self, text):
         unit, _, rest = text.partition("|")
         at = rest.split("|")[0]
-        kinds = {"fact": work.Kind_Fact, "link": work.Kind_Link, "publication": work.Kind_Address, "external": work.Kind_Outside, "baseline.stale": work.Kind_Resting}
+        kinds = {"fact": work.Kind_Fact, "index": work.Kind_Fact, "link": work.Kind_Link, "publication": work.Kind_Address, "external": work.Kind_Outside, "baseline.stale": work.Kind_Resting}
         found = self.units.get(unit)
         sound = found is not None and not found["crashes"] and (not found["category"] or scores.default__.Tested(self.checks[unit]))
         tested = found is not None and any(self.gate["routes"][i]["route"] == at for i in found["evaluated"])
-        return work.Member_Member(kinds.get(unit, work.Kind_Rule)(), text in self.opened, text in self.held, self.answers, self.gate is not None, at in self.built, at in self.retired, at in self.passed, found is not None, sound, PAGE.fullmatch(at) is not None, at.startswith("/"), found is not None and found["predicate"] is None, found is not None and found["checked"] > 0, tested)
+        return work.Member_Member(kinds.get(unit, work.Kind_Rule)(), text in self.opened, text in self.held, self.answers and unit != "index", self.gate is not None, at in self.built, at in self.retired, at in self.passed, found is not None, sound, PAGE.fullmatch(at) is not None, at.startswith("/"), found is not None and found["predicate"] is None, found is not None and found["checked"] > 0, tested)
 
 
-def items(report, ledger, tester, names):
-    told = grouped(((entry["task"], entry["member"]), fate) for fate, entries in (("closed", report["closed"]), ("superseded", report["superseded"]), ("carried", report["carried"]), ("excepted", report["exceptions"]["open"])) for entry in entries)
+def fates(report):
+    return grouped(((entry["task"], entry["member"]), FATES[fate]()) for fate, entries in (("closed", report["closed"]), ("superseded", report["superseded"]), ("carried", report["carried"]), ("excepted", report["exceptions"]["open"])) for entry in entries)
+
+
+def items(report, ledger, told, tester, names, watched):
     after = report["next"]["ledger"]
     made = []
     for task, entry in (ledger or {}).items():
         for member, since in entry["members"].items():
-            fates = [FATES[fate]() for fate in told.pop((task, member), [])] + ([work.Fate_Open()] if member in tester.opened else [])
+            if watched and member.startswith(MARK):
+                continue
+            fates = told.pop((task, member), []) + ([work.Fate_Open()] if member in tester.opened else [])
             kept = after.get(task, {"members": {}})["members"].get(member)
             made.append(work.Item_Item(scores.Option_Some(tester.member(member)), names[since], listed(fates), option(names.__getitem__, kept)))
-    return made + [work.Item_Item(scores.Option_None(), 0, listed(FATES[fate]() for fate in fates), scores.Option_None()) for fates in told.values()]
+    return made + [work.Item_Item(scores.Option_None(), 0, listed(fates), scores.Option_None()) for fates in told.values()]
 
 
 def table_of(pages, names):
@@ -209,6 +218,9 @@ def board(run, report):
     if report["batch"]:
         for key, chosen in (("top", tasks[:3]), ("all", tasks)):
             batches.append(parts.Batch_Batch(listed(fault for task in chosen for fault in task.findings), gains(report["batch"][key])))
+    watching, told = bool(config["search"] and run["policy"].get("index")), fates(report)
+    watched = watch(run, report, envelopes, gate, told, opened, names) if report.get("watch") else None
+    rest = lambda members: _dafny.Set(names[member] for member in members if not (watched and member.startswith(MARK)))
     unplanned = {entry["prompt"] for entry in answers["lostBuyers"] if not entry["fix"] and not entry["reason"]} if answers and run["policy"].get("answers", 1) > 1 else ()
     return parts.Board_Board(
         gate is not None,
@@ -218,9 +230,9 @@ def board(run, report):
         listed(tasks),
         listed(batches),
         listed(names[fault] for fault in faults),
-        _dafny.Set(names[member] for member in due),
-        _dafny.Set(names[member] for member in opened),
-        listed(items(report, run["prior"].get("ledger"), tester, names)),
+        rest(due),
+        rest(opened),
+        listed(items(report, run["prior"].get("ledger"), told, tester, names, watched)),
         *(feeds(name, envelopes, report, names) for name in ("search", "ai")),
         listed(splits(envelopes, report)),
         listed(rated(envelopes, report, config, run["clock"], names)),
@@ -228,6 +240,8 @@ def board(run, report):
         listed(coverage(envelopes, report, config, run["clock"])),
         report["status"] == "complete",
         len(unplanned),
+        watching,
+        option(lambda made: made, watched),
     )
 
 

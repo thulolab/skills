@@ -7,6 +7,14 @@ const SEARCH_CONSOLE = "that Search Console exported these numbers, and that the
 const dollars = (millionths) => `${(millionths / 1e6).toFixed(6)} dollars`;
 const tally = (groups) => Object.entries(Object.groupBy(groups, ({ decision }) => decision)).map(([decision, { length }]) => `${length} ${decision}`).join(", ");
 
+const onIndex = (watch) => {
+  if (!watch) return "It says nothing about pages that leave Google's index.";
+  const { verdict, signals, pages } = watch.answer, named = (kind) => pages.filter((page) => page.class === kind).map((page) => page.url);
+  const unknown = Object.entries(signals).filter(([, signal]) => signal.status === "UNKNOWN").map(([name, { reason }]) => `${name} ${reason}`);
+  const listed = [["Left the index", named("lost")], ["Not read", named("unread")]].filter(([, urls]) => urls.length).map(([label, urls]) => ` ${label}: ${urls.join(", ")}.`);
+  return `Google's index: ${verdict}.${unknown.length ? ` Not known: ${unknown.join(", ")}.` : ""}${listed.join("")}`;
+};
+
 export const KINDS = {
   opportunities: {
     id: "seo.opportunities",
@@ -106,7 +114,7 @@ export const KINDS = {
     future: "SEO-SC-017",
     fix: "Run the scorecard again with this version of the skill. If it is refused again, report it with the run id.",
     command: (dir, record) => [join(here, "scorecard.py"), join(dir, "run.json.gz"), join(dir, "report.json"), "--as-of", record.asOf, "--site", record.site, "--name", record.run],
-    covers: (report) => `Covers run ${report.run} of ${report.clock}: both scores and their page types, the change since the earlier build, gains, ${report.tasks.length} tasks and their order, search and Google AI figures, the brand split, link ratings and the named gaps.`,
+    covers: (report) => `Covers run ${report.run} of ${report.clock}: both scores and their page types, the change since the earlier build, gains, ${report.tasks.length} tasks and their order, search and Google AI figures, the brand split, link ratings and the named gaps. ${onIndex(report.watch)}`,
     trusts: "the checks that built the run, the numbers each source sent, the stored earlier build and work list, the reviewer's marks, and that the file readers understood them",
     unclaimed: "that a fix will change rankings or traffic, that a rating or an answer review is right, or that the printed text rounds well",
   },

@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here / "kernel/index-loss")]
 
-from reading import MAX_ROWS, UNREADABLE, Malformed, answer, listed, need, ordinal, read_json, sealed, with_keys
+from reading import MAX_ROWS, UNREADABLE, Malformed, answer, listed, load_json, need, ordinal, read_json, sealed, with_keys
 import _dafny
 import IndexLossAnswers as answers
 import IndexLossChecker as checker
@@ -150,8 +150,8 @@ def read_traffic(value):
     return readings.Traffic_Traffic(listed(words(scope[key], f"traffic.scope.{key}") for key in ("source", "type", "country", "device")), flag(value["complete"], "traffic.complete"), ordinal(value["start"]), ordinal(value["end"]), whole(value["clicks"], "clicks"), whole(value["impressions"], "impressions"))
 
 
-def read_snapshot(path, site):
-    value = read_json(path, ("site", "date", "index", "pages", "traffic"))
+def snapshot_of(value, site):
+    with_keys(value, ("site", "date", "index", "pages", "traffic"), "a reading")
     return readings.Snapshot_Snapshot(words(value["site"], "site"), ordinal(value["date"]), maybe(value["index"], read_index), maybe(value["pages"], lambda sample: read_sample(sample, site)), maybe(value["traffic"], read_traffic))
 
 
@@ -179,7 +179,7 @@ def read_plan(value, site):
 
 def read_request(folder, as_of, site):
     folder = Path(folder)
-    before, now = (read_snapshot(folder / name, site) for name in ("baseline.json", "current.json"))
+    before, now = (snapshot_of(load_json(Path(folder / name).read_bytes(), object), site) for name in ("baseline.json", "current.json"))
     changes = read_json(folder / "changes.json", ("removed", "events", "recovery"))
     removed = once([read_removal(row, site) for row in rows(changes["removed"], "removed")], "removed")
     return readings.Request_Request(sealed(site), ordinal(as_of), readings.Facts_Facts(before, now, removed), read_events(changes["events"]), maybe(changes["recovery"], lambda plan: read_plan(plan, site)))
@@ -204,8 +204,8 @@ def read_signal(value, what):
     return signals.Signal_Falling(severe, *counts) if status == "falling" else signals.Signal_Steady(*counts)
 
 
-def read_report(path, site):
-    value = read_json(path, ("site", "baseline", "current", "recheck", "verdict", "severe", "signals", "pages", "cause", "events"))
+def report_of(value, site):
+    with_keys(value, ("site", "baseline", "current", "recheck", "verdict", "severe", "signals", "pages", "cause", "events"), "the report")
     need(value["site"] == site, f"the report is for {value['site']!r}, not {site}")
     told = with_keys(value["signals"], SIGNALS, "signals")
     lines = []
@@ -228,7 +228,7 @@ def main():
     args = parser.parse_args()
     try:
         request = read_request(args.bundle, args.as_of, args.site)
-        report = read_report(args.bundle / "index-loss.json", args.site)
+        report = report_of(load_json((args.bundle / "index-loss.json").read_bytes(), object), args.site)
     except (Malformed, *UNREADABLE) as error:
         return answer("malformed", message=str(error))
     verdict = checker.default__.Check(request, report)

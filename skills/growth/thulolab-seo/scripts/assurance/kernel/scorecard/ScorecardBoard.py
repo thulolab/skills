@@ -11,6 +11,11 @@ import WorkPolicy as WorkPolicy
 import SourcePolicy as SourcePolicy
 import PagePolicy as PagePolicy
 import LinkPolicy as LinkPolicy
+import IndexLossReadings as IndexLossReadings
+import IndexLossSignals as IndexLossSignals
+import IndexLossAnswers as IndexLossAnswers
+import IndexLossPolicy as IndexLossPolicy
+import WatchPolicy as WatchPolicy
 class TypeView:
     @classmethod
     def default(cls, ):
@@ -110,16 +115,16 @@ class Provider_Provider(Provider, NamedTuple('Provider', [('domains', Any), ('to
 class Board:
     @classmethod
     def default(cls, ):
-        return lambda: Board_Board(False, Category.default()(), Category.default()(), _dafny.Set({}), ScorePolicy.Option.default()(), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}), _dafny.Set({}), _dafny.Set({}), _dafny.Seq({}), ScorePolicy.Option.default()(), ScorePolicy.Option.default()(), _dafny.Seq({}), _dafny.Seq({}), int(0), _dafny.Seq({}), False, int(0))
+        return lambda: Board_Board(False, Category.default()(), Category.default()(), _dafny.Set({}), ScorePolicy.Option.default()(), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}), _dafny.Set({}), _dafny.Set({}), _dafny.Seq({}), ScorePolicy.Option.default()(), ScorePolicy.Option.default()(), _dafny.Seq({}), _dafny.Seq({}), int(0), _dafny.Seq({}), False, int(0), False, ScorePolicy.Option.default()())
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Board(self) -> bool:
         return isinstance(self, Board_Board)
-class Board_Board(Board, NamedTuple('Board', [('built', Any), ('technical', Any), ('content', Any), ('priority', Any), ('table', Any), ('tasks', Any), ('batches', Any), ('faults', Any), ('due', Any), ('members', Any), ('items', Any), ('search', Any), ('ai', Any), ('splits', Any), ('providers', Any), ('limit', Any), ('sources', Any), ('whole', Any), ('unplanned', Any)])):
+class Board_Board(Board, NamedTuple('Board', [('built', Any), ('technical', Any), ('content', Any), ('priority', Any), ('table', Any), ('tasks', Any), ('batches', Any), ('faults', Any), ('due', Any), ('members', Any), ('items', Any), ('search', Any), ('ai', Any), ('splits', Any), ('providers', Any), ('limit', Any), ('sources', Any), ('whole', Any), ('unplanned', Any), ('watching', Any), ('watch', Any)])):
     def __dafnystr__(self) -> str:
-        return f'ScorecardBoard.Board.Board({_dafny.string_of(self.built)}, {_dafny.string_of(self.technical)}, {_dafny.string_of(self.content)}, {_dafny.string_of(self.priority)}, {_dafny.string_of(self.table)}, {_dafny.string_of(self.tasks)}, {_dafny.string_of(self.batches)}, {_dafny.string_of(self.faults)}, {_dafny.string_of(self.due)}, {_dafny.string_of(self.members)}, {_dafny.string_of(self.items)}, {_dafny.string_of(self.search)}, {_dafny.string_of(self.ai)}, {_dafny.string_of(self.splits)}, {_dafny.string_of(self.providers)}, {_dafny.string_of(self.limit)}, {_dafny.string_of(self.sources)}, {_dafny.string_of(self.whole)}, {_dafny.string_of(self.unplanned)})'
+        return f'ScorecardBoard.Board.Board({_dafny.string_of(self.built)}, {_dafny.string_of(self.technical)}, {_dafny.string_of(self.content)}, {_dafny.string_of(self.priority)}, {_dafny.string_of(self.table)}, {_dafny.string_of(self.tasks)}, {_dafny.string_of(self.batches)}, {_dafny.string_of(self.faults)}, {_dafny.string_of(self.due)}, {_dafny.string_of(self.members)}, {_dafny.string_of(self.items)}, {_dafny.string_of(self.search)}, {_dafny.string_of(self.ai)}, {_dafny.string_of(self.splits)}, {_dafny.string_of(self.providers)}, {_dafny.string_of(self.limit)}, {_dafny.string_of(self.sources)}, {_dafny.string_of(self.whole)}, {_dafny.string_of(self.unplanned)}, {_dafny.string_of(self.watching)}, {_dafny.string_of(self.watch)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Board_Board) and self.built == __o.built and self.technical == __o.technical and self.content == __o.content and self.priority == __o.priority and self.table == __o.table and self.tasks == __o.tasks and self.batches == __o.batches and self.faults == __o.faults and self.due == __o.due and self.members == __o.members and self.items == __o.items and self.search == __o.search and self.ai == __o.ai and self.splits == __o.splits and self.providers == __o.providers and self.limit == __o.limit and self.sources == __o.sources and self.whole == __o.whole and self.unplanned == __o.unplanned
+        return isinstance(__o, Board_Board) and self.built == __o.built and self.technical == __o.technical and self.content == __o.content and self.priority == __o.priority and self.table == __o.table and self.tasks == __o.tasks and self.batches == __o.batches and self.faults == __o.faults and self.due == __o.due and self.members == __o.members and self.items == __o.items and self.search == __o.search and self.ai == __o.ai and self.splits == __o.splits and self.providers == __o.providers and self.limit == __o.limit and self.sources == __o.sources and self.whole == __o.whole and self.unplanned == __o.unplanned and self.watching == __o.watching and self.watch == __o.watch
     def __hash__(self) -> int:
         return super().__hash__()

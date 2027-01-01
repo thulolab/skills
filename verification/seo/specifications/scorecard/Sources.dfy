@@ -44,12 +44,15 @@ module SourcePolicy {
     Known(list) && total.clicks.Some? && total.impressions.Some? ==> Sum(list, true) == total.clicks.value && Sum(list, false) == total.impressions.value
   }
 
+  predicate DatesFit(p: Period, days: seq<Day>) {
+    (forall i :: 0 <= i < |days| ==> p.window.start <= days[i].date <= p.window.end)
+    && (forall i, j :: 0 <= i < j < |days| ==> days[i].date != days[j].date)
+  }
+
+  function CountsOf(days: seq<Day>): seq<Pair> { seq(|days|, i requires 0 <= i < |days| => days[i].counts) }
+
   predicate DaysFit(p: Period, complete: bool) {
-    p.days.Some? ==>
-      var days := p.days.value;
-      (forall i :: 0 <= i < |days| ==> p.window.start <= days[i].date <= p.window.end)
-      && (forall i, j :: 0 <= i < j < |days| ==> days[i].date != days[j].date)
-      && (complete ==> AddsUp(p.total, seq(|days|, i requires 0 <= i < |days| => days[i].counts)))
+    p.days.Some? ==> DatesFit(p, p.days.value) && (complete ==> AddsUp(p.total, CountsOf(p.days.value)))
   }
 
   predicate FeedFits(f: Feed) {

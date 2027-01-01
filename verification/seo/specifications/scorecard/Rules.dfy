@@ -8,8 +8,9 @@ module ScorecardRules {
   import opened PagePolicy
   import opened LinkPolicy
   import opened ScorecardBoard
+  import W = WatchPolicy
 
-  datatype Rule = ScoreRule | TypeRule | ChangeRule | GainRule | TaskRule | OrderRule | CompleteRule | ItemRule | SearchRule | PageRule | AiRule | BrandRule | RatingRule | QueueRule | SourceRule
+  datatype Rule = ScoreRule | TypeRule | ChangeRule | GainRule | TaskRule | OrderRule | CompleteRule | ItemRule | SearchRule | PageRule | AiRule | BrandRule | RatingRule | QueueRule | SourceRule | WatchRule | LossRule | FollowRule
 
   predicate ScoreHolds(c: Category, built: bool) {
     if built then c.told.Some? && SameGrade(c.told.value, GradeOf(c.checks, Everywhere)) else c.told.None?
@@ -65,5 +66,8 @@ module ScorecardRules {
       |p.told| == |p.domains| && forall k :: 0 <= k < |p.domains| ==> p.told[k] == StandingOf(p.domains[k], b.limit)
     case QueueRule => forall i :: 0 <= i < |b.providers| ==> SummaryFits(b.providers[i].told, b.providers[i].summary) && QueueFits(b.providers[i].told, b.providers[i].queue)
     case SourceRule => (forall i :: 0 <= i < |b.sources| ==> StatusFits(b.sources[i]) && (b.whole && b.sources[i].wanted ==> b.sources[i].told)) && (b.whole ==> b.unplanned == 0)
+    case WatchRule => b.watching == b.watch.Some? && (b.watch.Some? ==> W.ReportFits(b.watch.value))
+    case LossRule => b.watch.Some? ==> W.WorkFits(b.watch.value) && forall i :: 0 <= i < |b.watch.value.waiting| ==> W.PageFits(b.watch.value, b.watch.value.waiting[i])
+    case FollowRule => b.watch.Some? ==> W.NextFits(b.watch.value)
   }
 }

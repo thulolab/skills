@@ -3,6 +3,7 @@ include "Changes.dfy"
 include "Tasks.dfy"
 include "Sources.dfy"
 include "Links.dfy"
+include "Watch.dfy"
 include "../../specifications/scorecard/Checker.dfy"
 
 module ScorecardProperties {
@@ -19,6 +20,11 @@ module ScorecardProperties {
   import opened GainProperties
   import opened TaskProperties
   import opened LinkProperties
+  import opened WatchProperties
+  import W = WatchPolicy
+  import R = IndexLossReadings
+  import S = IndexLossSignals
+  import A = IndexLossAnswers
 
   lemma RP01_PrintedScoreIsTheExactOne(b: Board)
     requires Acceptable(b) && b.built && b.content.told.Some? && b.content.told.value.Scored?
@@ -146,5 +152,41 @@ module ScorecardProperties {
     ensures b.ai.value.figures.total.clicks.value <= b.search.value.feed.now.total.clicks.value
   {
     assert Holds(AiRule, b);
+  }
+
+  lemma RP15_LostPageIsReportedAndOpenWork(b: Board, base: W.Seen, url: string)
+    requires Acceptable(b) && b.watching && b.watch.Some? && W.Baseline(b.watch.value.stored, b.watch.value.day) == R.Some(base)
+    requires url in base.pages && base.pages[url] == R.Indexed && url !in b.watch.value.removed && S.Out(W.StateNow(b.watch.value, url))
+    ensures b.watch.value.told.verdict == A.InvestigateSite || b.watch.value.told.verdict == A.InvestigatePages
+    ensures url in b.watch.value.told.lines && b.watch.value.told.lines[url].class_ == A.Lost && url in b.watch.value.listed
+  {
+    assert Holds(WatchRule, b) && Holds(LossRule, b);
+    WT01_PageThatLeftIsNamedWhateverTheClicks(b.watch.value, base, url);
+  }
+
+  lemma RP16_WatchedReportAlwaysAnswers(b: Board)
+    requires Acceptable(b) && b.watching
+    ensures b.watch.Some?
+    ensures b.watch.value.now.None? ==> b.watch.value.told.sample.Unknown? && b.watch.value.told.verdict != A.AllSteady
+  {
+    assert Holds(WatchRule, b);
+    if b.watch.value.now.None? { WT03_NoInspectionOrNoEarlierOneIsNeverSteady(b.watch.value); }
+  }
+
+  lemma RP17_LostPageLeavesTheWorkOnlyAfterAReading(b: Board, i: nat)
+    requires Acceptable(b) && b.watch.Some? && i < |b.watch.value.waiting| && Closed in b.watch.value.waiting[i].told
+    ensures W.StateNow(b.watch.value, b.watch.value.waiting[i].url) == R.Indexed
+  {
+    assert Holds(LossRule, b);
+    WT06_LostPageClosesOnlyWhenReadAsIndexed(b.watch.value, b.watch.value.waiting[i]);
+  }
+
+  lemma RP18_NextRunComparesWithAWholeReading(b: Board, base: W.Seen, url: string)
+    requires Acceptable(b) && b.watch.Some? && b.watch.value.now.Some? && W.Baseline(b.watch.value.stored, b.watch.value.day) == R.Some(base)
+    requires url in base.pages && url !in b.watch.value.removed
+    ensures |b.watch.value.next| == 2 && base in b.watch.value.next && (url in b.watch.value.next[1].pages || !b.watch.value.next[1].whole)
+  {
+    assert Holds(FollowRule, b);
+    WT09_FollowedPageIsNeverDropped(b.watch.value, base, url);
   }
 }

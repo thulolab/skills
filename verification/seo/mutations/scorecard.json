@@ -306,5 +306,152 @@
     "find": "(b.whole && b.sources[i].wanted ==> b.sources[i].told)",
     "replace": "(b.whole && b.sources[i].wanted ==> b.sources[i].complete)",
     "caughtBy": "RP13_CompleteReportHasNoGap"
+  },
+  {
+    "id": "part-reading-replaces-a-whole-one",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": "if sound.Some? then sound else Latest(stored, day, false)",
+    "replace": "Latest(stored, day, false)",
+    "caughtBy": "WT08_PartReadingNeverReplacesAWholeOne"
+  },
+  {
+    "id": "reading-of-the-same-day-compared",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": "if last.day < day && (whole",
+    "replace": "if last.day <= day && (whole",
+    "caughtBy": "Sound"
+  },
+  {
+    "id": "report-not-compared-with-the-rule",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": "P.Valid(q) && w.told == P.Decide(q)",
+    "replace": "P.Valid(q) && w.told.lines == P.Decide(q).lines",
+    "caughtBy": "WT01_PageThatLeftIsNamedWhateverTheClicks"
+  },
+  {
+    "id": "pages-left-out-of-the-report",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": "P.Valid(q) && w.told == P.Decide(q)",
+    "replace": "P.Valid(q) && w.told.verdict == P.Decide(q).verdict && w.told.sample == P.Decide(q).sample",
+    "caughtBy": "WT01_PageThatLeftIsNamedWhateverTheClicks"
+  },
+  {
+    "id": "missing-inspection-may-be-steady",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": "P.Valid(q) && w.told == P.Decide(q)",
+    "replace": "P.Valid(q) && (w.now.None? || w.told == P.Decide(q))",
+    "caughtBy": "WT03_NoInspectionOrNoEarlierOneIsNeverSteady"
+  },
+  {
+    "id": "unread-page-read-as-indexed",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": "R.Reading(seen.value.pages[url], R.None))",
+    "replace": "R.Reading(if seen.value.pages[url] == R.NotRead then R.Indexed else seen.value.pages[url], R.None))",
+    "caughtBy": "Read"
+  },
+  {
+    "id": "unread-page-closes-the-work",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": "case NotRead => Carried",
+    "replace": "case NotRead => Closed",
+    "caughtBy": "WT06_LostPageClosesOnlyWhenReadAsIndexed"
+  },
+  {
+    "id": "page-still-out-closes-the-work",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": "case _ => Open",
+    "replace": "case _ => Closed",
+    "caughtBy": "WT06_LostPageClosesOnlyWhenReadAsIndexed"
+  },
+  {
+    "id": "only-new-losses-stay-open",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": "&& FateNow(w, w.waiting[i].url) == Open :: w.waiting[i].url",
+    "replace": "&& FateNow(w, w.waiting[i].url) == Closed :: w.waiting[i].url",
+    "caughtBy": "WT07_LostPageStaysInTheWork"
+  },
+  {
+    "id": "lost-page-missing-from-the-work",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": "w.listed == open && w.job",
+    "replace": "w.listed <= open && w.job",
+    "caughtBy": "WT01_PageThatLeftIsNamedWhateverTheClicks"
+  },
+  {
+    "id": "site-alarm-without-work",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": "w.told.verdict == A.InvestigateSite || open != {}",
+    "replace": "open != {}",
+    "caughtBy": "WT05_SiteAlarmIsAlwaysWork"
+  },
+  {
+    "id": "unread-pages-without-work",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": " || exists url :: url in w.told.lines && w.told.lines[url].class_ == A.Unread",
+    "replace": "",
+    "caughtBy": "WT02_MissingOrPartReadingIsNeverSteady"
+  },
+  {
+    "id": "work-hides-a-reason",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": "[Why(r.coverage), Why(r.sample),",
+    "replace": "[Why(r.coverage), R.None,",
+    "caughtBy": "WT04_WorkCarriesTheVerdictAndEveryReason"
+  },
+  {
+    "id": "lost-page-dated-anew",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": "then R.Some(p.since) else R.None",
+    "replace": "then p.kept else R.None",
+    "caughtBy": "WT06_LostPageClosesOnlyWhenReadAsIndexed"
+  },
+  {
+    "id": "followed-page-forgotten",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": " || url in last.pages)",
+    "replace": " || true)",
+    "caughtBy": "WT09_FollowedPageIsNeverDropped"
+  },
+  {
+    "id": "part-reading-called-whole",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": "last.whole == WholeNow(w, base)",
+    "replace": "(WholeNow(w, base) ==> last.whole)",
+    "caughtBy": "WT10_StoredReadingIsWhatGoogleSaid"
+  },
+  {
+    "id": "earlier-reading-dropped",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": "w.next[..|held|] == held",
+    "replace": "true",
+    "caughtBy": "WT09_FollowedPageIsNeverDropped"
+  },
+  {
+    "id": "stored-state-not-the-read-one",
+    "file": "specifications/scorecard/Watch.dfy",
+    "find": " && last.pages[url] == w.now.value.pages[url])",
+    "replace": ")",
+    "caughtBy": "WT10_StoredReadingIsWhatGoogleSaid"
+  },
+  {
+    "id": "index-section-may-be-missing",
+    "file": "specifications/scorecard/Rules.dfy",
+    "find": "b.watching == b.watch.Some?",
+    "replace": "(b.watch.Some? ==> b.watching)",
+    "caughtBy": "RP16_WatchedReportAlwaysAnswers"
+  },
+  {
+    "id": "lost-page-closed-unchecked",
+    "file": "specifications/scorecard/Rules.dfy",
+    "find": " && forall i :: 0 <= i < |b.watch.value.waiting| ==> W.PageFits(b.watch.value, b.watch.value.waiting[i])",
+    "replace": "",
+    "caughtBy": "RP17_LostPageLeavesTheWorkOnlyAfterAReading"
+  },
+  {
+    "id": "next-reading-unchecked",
+    "file": "specifications/scorecard/Rules.dfy",
+    "find": "case FollowRule => b.watch.Some? ==> W.NextFits(b.watch.value)",
+    "replace": "case FollowRule => true",
+    "caughtBy": "RP18_NextRunComparesWithAWholeReading"
   }
 ]

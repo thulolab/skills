@@ -6,7 +6,7 @@ module ScorecardChecker {
 
   datatype Verdict = Accepted | Rejected(rule: Rule)
 
-  const Rules: seq<Rule> := [SearchRule, PageRule, AiRule, BrandRule, RatingRule, QueueRule, ScoreRule, TypeRule, ChangeRule, TaskRule, GainRule, OrderRule, CompleteRule, ItemRule, SourceRule]
+  const Rules: seq<Rule> := [SearchRule, PageRule, AiRule, BrandRule, RatingRule, QueueRule, ScoreRule, TypeRule, ChangeRule, TaskRule, GainRule, OrderRule, CompleteRule, ItemRule, SourceRule, WatchRule, LossRule, FollowRule]
 
   ghost predicate Acceptable(b: Board) { forall r: Rule :: Holds(r, b) }
 
@@ -41,6 +41,9 @@ module ScorecardChecker {
         case CompleteRule => assert r == Rules[12];
         case ItemRule => assert r == Rules[13];
         case SourceRule => assert r == Rules[14];
+        case WatchRule => assert r == Rules[15];
+        case LossRule => assert r == Rules[16];
+        case FollowRule => assert r == Rules[17];
       }
     }
     return Accepted;
