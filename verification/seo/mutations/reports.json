@@ -185,7 +185,7 @@
     "id": "the-certificate-is-not-named",
     "file": "specifications/reports/Layout.dfy",
     "find": "Fixed(\", certificate \"), Value(s.digest)",
-    "replace": "Fixed(\", certificate \"), Value(s.run)",
+    "replace": "Fixed(\", certificate \"), Value(s.kind)",
     "caughtBy": "RPT13_EverySourceIsNamedWithItsCertificate"
   },
   {
@@ -229,5 +229,12 @@
     "find": " && q.hand != q.eye",
     "replace": "",
     "caughtBy": "RPT14_TwoPeopleStandBehindAnOpinion"
+  },
+  {
+    "id": "a-typed-label-beside-a-source",
+    "file": "specifications/reports/Layout.dfy",
+    "find": "Fixed(\", as of \"), Value(s.asOf.text)",
+    "replace": "Fixed(\", as of \"), Value(s.id)",
+    "caughtBy": "SourceLineFromRecords"
   }
 ]

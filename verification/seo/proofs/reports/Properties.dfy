@@ -263,7 +263,7 @@ module ReportProperties {
     var s := SourceAt(q.sources, f.source).value;
     SourceStands(q.sources, s);
     assert SourceSound(s);
-    assert SourceLine(s)[9] == Value(s.digest);
+    assert SourceLine(s)[7] == Value(s.digest);
   }
 
   lemma RPT14_TwoPeopleStandBehindAnOpinion(q: Request, told: seq<string>)

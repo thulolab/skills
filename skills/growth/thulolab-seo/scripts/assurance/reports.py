@@ -92,7 +92,7 @@ def asked(record, sources, site, day):
     need(record["version"] == 1, "owner-report.json must have version 1")
     return parts.Request_Request(
         sealed(site), date(day), date(after(day, LATER)), *(sealed(flat(record[key])) for key in ("writer", "reader")), *(sealed(person(record[key])) for key in ("writer", "reader")),
-        listed(parts.Source_Source(*(sealed(one[key]) for key in ("id", "site", "kind", "folder", "run")), date(one["day"]), sealed(one["digest"]), listed(one["offers"]), listed(one["gaps"])) for one in sources),
+        listed(parts.Source_Source(*(sealed(one[key]) for key in ("id", "site", "kind")), date(one["day"]), sealed(one["digest"]), listed(one["offers"]), listed(one["gaps"])) for one in sources),
         rows(record, "facts", ("id", "source", "say", "about"), parts.Fact_Fact), listed(advised(one) for one in items(record["recommendations"], "recommendations")),
         rows(record, "judgements", ("id", "text"), parts.Opinion_Opinion), rows(record, "unknowns", ("id", "text", "blocks", "next"), parts.Doubt_Doubt),
     )

@@ -148,7 +148,7 @@ class default__:
                 break
     @staticmethod
     def SourceLine(s):
-        return _dafny.SeqWithoutIsStrInference([Piece_Fixed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "- "))), Piece_Ref((s).id_), Piece_Fixed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ": "))), Piece_Value((s).kind), Piece_Fixed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ", run "))), Piece_Value((s).run), Piece_Fixed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ", as of "))), Piece_Value(((s).asOf).text), Piece_Fixed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ", certificate "))), Piece_Value((s).digest), Piece_Fixed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, " in "))), Piece_Value((s).folder)])
+        return _dafny.SeqWithoutIsStrInference([Piece_Fixed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "- "))), Piece_Ref((s).id_), Piece_Fixed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ": "))), Piece_Value((s).kind), Piece_Fixed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ", as of "))), Piece_Value(((s).asOf).text), Piece_Fixed(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ", certificate "))), Piece_Value((s).digest)])
     @staticmethod
     def SourceLines(sources):
         d_0___accumulator_ = _dafny.SeqWithoutIsStrInference([])

@@ -176,7 +176,7 @@
     },
     {
       "id": "SEO-RPT-013",
-      "promise": "Every source is of this site and is listed with its folder, run, day and certificate",
+      "promise": "Every source is of this site and is listed with its kind, day and certificate, and never with a folder or run name somebody typed",
       "lemmas": [
         "SourceStands",
         "RPT13_EverySourceIsNamedWithItsCertificate"

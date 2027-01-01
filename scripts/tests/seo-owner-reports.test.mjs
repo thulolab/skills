@@ -47,7 +47,7 @@ test("a report is written from its records, certified, and every claim says wher
   assert.match(text, /- A3 \[JUDGED\] .*: done: ship the plant guide/);
   assert.match(text, /## Judgements, not facts\n\n- F5 \[JUDGED, S5\]/);
   assert.match(text, /## Not known\n\n- S3 \[UNKNOWN\] Google index[^]*- U1 \[UNKNOWN\] Nobody knows/);
-  assert.match(text, /- S1: seo\.opportunities, run one, as of 2026-12-21, certificate [0-9a-f]{16} in /);
+  assert.match(text, /- S1: seo\.opportunities, as of 2026-12-21, certificate [0-9a-f]{16}\n/);
   held(s.write());
   assert.equal(textOf(s.bundle), text);
   const all = tool("explain", "--bundle", s.bundle);
@@ -179,6 +179,18 @@ test("a source that changed, lost its certificate or belongs to another site tak
   assert.match(s.write("rival.example").stderr, /FAIL SEO-RPT-013/);
   assert.equal(textOf(s.bundle), before);
   held(s.check());
+});
+
+test("no word somebody typed for a folder or a run reaches the report", (t) => {
+  const s = scene(t), label = "guaranteed to triple traffic, 900 percent", folder = join(s.root, label);
+  cpSync(s.from.opportunities, folder, { recursive: true });
+  change(join(folder, "certificate.json"), (c) => { c.run = "traffic will double by 2028"; });
+  const record = june(s.bundle, s.from);
+  record.sources.find(({ id }) => id === "S1").folder = relative(s.bundle, folder);
+  s.record(record);
+  held(s.write());
+  assert.doesNotMatch(textOf(s.bundle), /guaranteed|percent|will double/);
+  assert.match(tool("explain", "--bundle", s.bundle, "F1").stdout, /guaranteed to triple traffic, 900 percent[^]*traffic will double by 2028/);
 });
 
 test("a source outside the report's reach, and a report as a source, are refused", (t) => {

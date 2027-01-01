@@ -17,7 +17,7 @@ module ReportPieces {
 
   ghost predicate OfSource(s: Source, text: string)
   {
-    || text in [s.kind, s.run, s.asOf.text, s.digest, s.folder]
+    || text in [s.kind, s.asOf.text, s.digest]
     || (exists i :: 0 <= i < |s.offers| && OfOffer(s.offers[i], text))
     || (exists i :: 0 <= i < |s.gaps| && CellIn(s.gaps[i].bits, text))
   }
@@ -235,7 +235,13 @@ module ReportPieces {
     requires forall i :: 0 <= i < |opinions| ==> opinions[i].id in IdsOf(q) && Plain(opinions[i].text)
     ensures LinesSane(q, OpinionLines(opinions))
   {
-    if opinions != [] { OpinionLinesPlain(q, opinions[1..]); }
+    if opinions != [] {
+      var first: Line := [Fixed("- "), Ref(opinions[0].id), Fixed(" ["), Fixed("JUDGED"), Fixed("] "), Typed(opinions[0].text)];
+      assert LineSane(q, first);
+      OpinionLinesPlain(q, opinions[1..]);
+      assert OpinionLines(opinions) == [first] + OpinionLines(opinions[1..]);
+      Stacks(q, [first], OpinionLines(opinions[1..]));
+    }
   }
 
   lemma GapLineFromRecords(q: Request, s: Source, g: Gap)
@@ -288,14 +294,21 @@ module ReportPieces {
     requires forall i :: 0 <= i < |doubts| ==> doubts[i].id in IdsOf(q) && Plain(doubts[i].text) && Plain(doubts[i].blocks) && Plain(doubts[i].next)
     ensures LinesSane(q, DoubtLines(doubts))
   {
-    if doubts != [] { DoubtLinesPlain(q, doubts[1..]); }
+    if doubts != [] {
+      var d := doubts[0];
+      var first: Line := [Fixed("- "), Ref(d.id), Fixed(" ["), Fixed("UNKNOWN"), Fixed("] "), Typed(d.text), Fixed(" Blocks: "), Typed(d.blocks), Fixed(" Next: "), Typed(d.next)];
+      assert LineSane(q, first);
+      DoubtLinesPlain(q, doubts[1..]);
+      assert DoubtLines(doubts) == [first] + DoubtLines(doubts[1..]);
+      Stacks(q, [first], DoubtLines(doubts[1..]));
+    }
   }
 
   lemma SourceLineFromRecords(q: Request, s: Source)
     requires s in q.sources && s.id in IdsOf(q)
     ensures LineSane(q, SourceLine(s))
   {
-    forall text | text in [s.kind, s.run, s.asOf.text, s.digest, s.folder] ensures Recorded(q, text) { FromSource(q, s, text); }
+    forall text | text in [s.kind, s.asOf.text, s.digest] ensures Recorded(q, text) { FromSource(q, s, text); }
   }
 
   lemma SourceLinesFromRecords(q: Request, from: nat)
