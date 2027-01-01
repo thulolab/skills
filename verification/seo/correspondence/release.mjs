@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,8 +11,10 @@ const config = JSON.parse(readFileSync(join(kit, "tests/kit/site.config.json"), 
 const GATE = "2027-01-03", NOWS = ["2026-12-31", "2027-01-02", "2027-01-03", "2027-01-04"];
 
 const kinds = ["", "queue", "2026-02-30", "soon", "2027-01-02", "2027-01-03", "2027-01-05", "2027-01-06"]
-  .flatMap((published) => [true, false].flatMap((draft) => [true, false].map((passed) => ({ published, draft, passed }))));
+  .flatMap((published) => [true, false].flatMap((draft) => ["same", "older", null].map((read) => ({ published, draft, read, text: "same", review: read }))));
 const worlds = [[], ...kinds.map((kind) => [kind]), ...kinds.flatMap((one, i) => kinds.slice(i + 1).map((other) => [one, other]))];
+const digest = (body) => createHash("sha256").update("\n\n\n" + body).digest("hex").slice(0, 16);
+const READ = { same: digest("Body"), older: digest("An older body") };
 const page = ({ published, draft }, i) => `---\npath: /${i}/\n${published && `published: ${published}\n`}${draft ? "draft: yes\n" : ""}---\nBody\n`;
 
 const answered = (command, args, input, env = {}) => {
@@ -25,7 +28,7 @@ export const sitesIn = (dir) => {
     const root = join(dir, String(n));
     mkdirSync(join(root, "content"), { recursive: true });
     articles.forEach((article, i) => writeFileSync(join(root, "content", `${i}.md`), page(article, i)));
-    writeFileSync(join(root, "reviews.json"), JSON.stringify(Object.fromEntries(articles.flatMap(({ passed }, i) => passed ? [[`content/${i}.md`, "read"]] : []))));
+    writeFileSync(join(root, "reviews.json"), JSON.stringify(Object.fromEntries(articles.flatMap(({ read }, i) => read ? [[`content/${i}.md`, { text: READ[read] }]] : []))));
     return root;
   });
   return ["", GATE].map((gate) => {
@@ -37,7 +40,7 @@ export const sitesIn = (dir) => {
 
 const TODAY = "2027-01-04", product = (...lists) => lists.reduce((all, list) => all.flatMap((had) => list.map((item) => [...had, item])), [[]]);
 const DATES = ["queue", "2027-01-02", TODAY, "2027-01-05", "2027-01-11"], LINES = [null, "2027-01-01", TODAY, "2027-01-05"], YES = [true, false];
-const live = (published, line, passed, draft = false, built = true, group = "/a/") => ({ published, line, passed, draft, built, group });
+const live = (published, line, passed, draft = false, built = true, group = "/a/") => ({ published, line, passed, draft, built, group, text: "same", review: passed ? "same" : null });
 const paceCase = (articles, kept = true) => ({ today: TODAY, gate: "2026-01-01", per_day: 1, per_week: 1, kept, articles });
 const typedPairs = product(DATES, LINES, YES).map((one) => live(...one));
 export const paceCases = () => [

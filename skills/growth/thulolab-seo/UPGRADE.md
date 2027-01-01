@@ -24,7 +24,7 @@ node "$SKILL/scripts/certify.mjs" migrate --site "$SITE" --dry-run
 ```
 
 2. **Update the website kit** when the report says that it is older than the skill: run `install.mjs` of [thulolab-website](../thulolab-website/SKILL.md), then build. Commit after step 3: until then the hook refuses an older content baseline.
-3. **Migrate**, with the name of the person who accepts the known faults in the baseline.
+3. **Migrate**, with the name of the person who accepts the known faults in the baseline and the texts of older reviews.
 
 ```sh
 node "$SKILL/scripts/certify.mjs" migrate --site "$SITE" --by "<name>"
@@ -72,12 +72,14 @@ node "$SKILL/scripts/certify.mjs" check-all --site "$SITE"
 | Recorded answer audit | Certified when its questions, captures and review pass. Missing details are never filled in. |
 | Answers scored by hand, prose reports | LEGACY |
 | Article record | LEGACY. Only `finish.mjs` on the built page certifies an article. |
+| Article reviews without a digest | Each one names the text as it is today, in the name given with `--by`. |
 | Waiting articles | Dates stay. `schedule.ts` and `shift-release.ts` refuse a new date that breaks a rule. |
 | Certificate of an earlier release | Issued again only when every input is unchanged and passes. An output that fails or lost an input is LEGACY. A changed input is OPEN. |
 
 ## What the owner decides
 
 - **Who accepts the known faults** (`--by`). Without a name the baseline stays as it was and the line is OPEN.
+- **Whether the reviewed articles are still the ones that were read** (`--by`). Read again any that changed since its review, and record that text by hand.
 - **A group that should grow.** Growth past the frozen count needs a new approval with a limit ([a new group of pages](PUBLISHING.md#a-new-group-of-pages)).
 - **An unknown bill.** Read it on the provider's billing page, then run `scorecard.mjs budget --settle`.
 - **Pages that are live and not in the build.** Pass `--live <sitemap or list of addresses>`, so they count as released.

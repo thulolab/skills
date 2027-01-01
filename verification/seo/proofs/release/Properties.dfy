@@ -7,12 +7,12 @@ module ReleaseProperties {
   lemma REL01_OutOnlyOnItsDayAndReviewed(gate: Gate, a: Article, now: int)
     requires Out(gate, a, now)
     ensures a.published.On? && a.published.day <= now
-    ensures gate.From? && a.published.day >= gate.day ==> a.passed
+    ensures gate.From? && a.published.day >= gate.day ==> a.review == Read(a.text)
   {
   }
 
   lemma REL02_AReadyArticleGoesOut(a: Article, gate: Gate, now: int)
-    requires a.published.On? && a.published.day <= now && a.passed
+    requires a.published.On? && a.published.day <= now && a.review == Read(a.text)
     ensures Out(gate, a, now)
   {
   }
@@ -109,6 +109,13 @@ module ReleaseProperties {
     requires New(gate, a, today) && today <= later
     ensures NextLine(gate, a, true, today) == Recorded(today)
     ensures LiveDay(gate, a.(line := NextLine(gate, a, true, today)), true, later) == Day(today)
+  {
+  }
+
+  lemma REL12_AChangedTextWaitsForANewReview(gate: Gate, a: Article, text: string, now: int)
+    requires gate.From? && a.published.On? && a.published.day >= gate.day && a.review == Read(a.text) && text != a.text
+    ensures !Out(gate, a.(text := text), now)
+    ensures a.published.day <= now ==> Out(gate, a.(text := text, review := Read(text)), now)
   {
   }
 }

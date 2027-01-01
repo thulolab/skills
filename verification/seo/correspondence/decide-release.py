@@ -26,9 +26,14 @@ def published(text):
         return policy.Published_Unreal()
 
 
+def words(value):
+    return _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, value))
+
+
 def article(a):
+    review = policy.Review_Read(words(a["review"])) if a["review"] else policy.Review_Unread()
     line = policy.Line_Recorded(ordinal(a["line"])) if a.get("line") else policy.Line_Missing()
-    return policy.Article_Article(published(a["published"]), a["draft"], a["passed"], line, _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, a.get("group", ""))))
+    return policy.Article_Article(published(a["published"]), a["draft"], words(a["text"]), review, line, words(a.get("group", "")))
 
 
 def text(day):

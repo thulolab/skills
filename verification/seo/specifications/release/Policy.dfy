@@ -5,7 +5,9 @@ module ReleasePolicy {
 
   datatype Line = Missing | Recorded(day: int)
 
-  datatype Article = Article(published: Published, draft: bool, passed: bool, line: Line, group: string)
+  datatype Review = Unread | Read(text: string)
+
+  datatype Article = Article(published: Published, draft: bool, text: string, review: Review, line: Line, group: string)
 
   datatype Place = Nowhere | Day(day: int)
 
@@ -13,9 +15,14 @@ module ReleasePolicy {
 
   datatype Waiting = Nothing | Last(day: int) | Unreadable(at: int)
 
+  predicate Passed(a: Article)
+  {
+    a.review == Read(a.text)
+  }
+
   predicate Reviewed(gate: Gate, a: Article)
   {
-    gate.Open? || a.passed || (a.published.On? && a.published.day < gate.day)
+    gate.Open? || Passed(a) || (a.published.On? && a.published.day < gate.day)
   }
 
   predicate Out(gate: Gate, a: Article, now: int)

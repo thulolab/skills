@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { CONTENT, PUBLIC, ROOT, ORIGIN } from "../site/lib/paths.ts";
-import { listArticles, isOut, today } from "../site/lib/release.ts";
+import { listArticles, isOut, today, type Listed } from "../site/lib/release.ts";
 import { htmlFile, loadDocs, indexable, type Doc } from "./lib/content-doc.ts";
 import { discoveryErrors, headErrors, headerErrors, idErrors, linkErrors, manifestErrors, srcsetErrors } from "./lib/site-rules.ts";
 import { definedClasses, htmlClasses, scriptClasses, scriptStyleErrors, sourceErrors, stylesheetErrors, unknownClasses, unsetDataVariantErrors } from "./lib/style-rules.ts";
@@ -136,8 +136,10 @@ function main(): number {
   const released = articles.filter((a) => a.meta.draft !== "yes" && isOut(a, day));
   const heldPaths = new Set(held.map((a) => a.path));
 
+  const unread = (a: Listed) => CONFIG.release.reviews + (a.readText === null ? " has no review of it." : " has a review of an older text. Read it again, then record \"text\": \"" + a.text + "\" for " + relative(ROOT, a.file) + ".");
   for (const a of held) {
-    if (existsSync(htmlFile(root, a.path))) problems.push(a.path + (a.reviewed ? ": held page (published " + a.published + ") was built before its date." : ": was built, and " + CONFIG.release.reviews + " has no review of it."));
+    if (existsSync(htmlFile(root, a.path))) problems.push(a.path + (a.reviewed ? ": held page (published " + a.published + ") was built before its date." : ": was built, and " + unread(a)));
+    else if (!a.reviewed && a.readText !== null) console.log("note: " + a.path + " stays out of the build: " + unread(a));
   }
   for (const a of released) {
     if (!existsSync(htmlFile(root, a.path))) problems.push(a.path + ": released page (published " + a.published + ") is not built.");

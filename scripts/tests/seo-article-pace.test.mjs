@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { textDigest } from "../../skills/growth/thulolab-website/assets/kit/site/lib/text-digest.ts";
 import { add, against, commit, groups, ok, put, read, refused, run, site, write } from "./page-groups-site.mjs";
 
 const LEDGER = "seo/released-pages.txt", today = new Date().toISOString().slice(0, 10);
@@ -39,7 +40,7 @@ test("a batch that was reviewed in one afternoon is held to the same limits", ()
   put(made, "editorial/reviews.json", "{}");
   several(made, 0, 9, typed);
   ok(pace(made), /0 errors/);
-  put(made, "editorial/reviews.json", JSON.stringify(Object.fromEntries(Array.from({ length: 9 }, (_, i) => ["content/a" + i + ".md", {}]))));
+  put(made, "editorial/reviews.json", JSON.stringify(Object.fromEntries(Array.from({ length: 9 }, (_, i) => ["content/a" + i + ".md", { text: textDigest(read(made, "content/a" + i + ".md")) }]))));
   refused(pace(made), /9 pages are published on/);
 });
 

@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, symlinkSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 
 const GROUPS = "seo/page-groups.json", LEDGER = "seo/released-pages.txt";
@@ -48,6 +48,25 @@ function baselines(job, copy, books) {
   for (const file of books) job.say("ready", join(job.site, file), `each known fault is named with its page, accepted by ${job.by}. Nothing the older file did not allow is kept`);
 }
 
+function reviews(job, config) {
+  const name = config.release?.reviews, path = name && join(job.site, name), held = name ? json(path) : null;
+  const older = Object.keys(held ?? {}).filter((file) => existsSync(join(job.site, file)) && !/^[0-9a-f]{16}$/.test(held[file]?.text ?? ""));
+  if (!older.length) return true;
+  const listed = older.join(", ");
+  if (!job.by) { job.say("open", path, `${older.length} reviews do not say which text was read: ${listed}. Somebody who knows that these texts were not changed since has to say so by name. Add --by "<name>", or read them again and record the digest that check-article.mjs --hash prints`); return false; }
+  for (const file of older) {
+    const read = job.run(join(import.meta.dirname, "../check-article.mjs"), ["--hash", join(job.site, file)]);
+    if (read.code !== 0) { job.say("open", join(job.site, file), `its text could not be read. ${read.why}`); return false; }
+    const { text, ...entry } = typeof held[file] === "object" && held[file] !== null ? held[file] : { review: held[file] };
+    held[file] = { ...entry, text: read.answer.stdout.trim(), text_accepted_by: job.by };
+  }
+  job.copyIn(path);
+  writeFileSync(job.staged(path), JSON.stringify(held, null, 2) + "\n");
+  job.change(path);
+  job.say("ready", path, `${older.length} reviews now name the text as it is today, accepted by ${job.by}: ${listed}. A later change of one needs a new review`);
+  return true;
+}
+
 function dates(job, config) {
   const folder = join(job.site, config?.paths?.content ?? "content");
   if (!existsSync(folder)) return;
@@ -67,6 +86,7 @@ export function surveyKit(job) {
     job.say("open", at("scripts"), `the website kit is older than this skill. Run install.mjs of thulolab-website on this site, build, run migrate again, then commit it all${books.length ? ". Its baseline has the older form too" : ""}`);
     return;
   }
+  if (!reviews(job, config)) return;
   const held = json(at(GROUPS)), whole = held !== null && "policyVersion" in held;
   if ((whole || existsSync(at(LEDGER))) && !(whole && existsSync(at(LEDGER)))) { job.say("open", at(GROUPS), `${GROUPS} and ${LEDGER} belong together and one is missing or damaged. Restore both from git`); return; }
   const forgotten = !whole && git(job.site, "log", "-1", "--format=%h", "--", LEDGER);
@@ -74,7 +94,8 @@ export function surveyKit(job) {
   if (whole) job.say("current", at(GROUPS), "the record of released pages is in use");
   if (whole && !books.length) return;
   if (!existsSync(join(job.site, config.paths?.built ?? "dist", "index.html"))) { job.say("open", at(whole ? books[0] : GROUPS), "the site is not built. Run node scripts/build.mjs, then run this again"); return; }
-  const copy = copyOf(job);
+  const copy = copyOf(job), name = config.release?.reviews;
+  if (name && job.changes.has(at(name))) job.copyTo(job.staged(at(name)), join(copy.site, name));
   if (!whole && !groups(job, copy)) return;
   if (books.length && !job.by) job.say("open", at(books[0]), 'somebody has to accept the known faults by name. Add --by "<name>"');
   else if (books.length) baselines(job, copy, books);

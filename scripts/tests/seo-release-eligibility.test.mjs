@@ -13,6 +13,7 @@ const faults = {
   "a page waits one day too long": ["published <= now", "published < now"],
   "no review is needed": ["article.reviewed && isReleased", "isReleased"],
   "the review day itself is free": ["published < reviewedFrom", "published <= reviewedFrom"],
+  "a review of an older text counts": ["readText === text", "readText !== null"],
   "an impossible date goes out": ["isDay(published) && published <= now", "published <= now"],
   "an impossible date reads as nothing waiting": ["if (undated)", "if (false)"],
   "a queued article hides the last day": ['isDay(a.published) && a.published > now', 'a.published > now'],

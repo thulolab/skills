@@ -52,7 +52,8 @@
 | owner-release-yes | the owner really said the yes that `authorised` holds | none. LIFECYCLE.md says never to write one for them |
 | no-older-build | nobody puts an older build live between the deployment and a later submission or crawl | none. The mutant `an-older-build-goes-live-again` shows that the claim fails without it |
 | page-sources | `page.json` names every file that holds the words of the page | none. A shared layout is not followed |
-| release-correspondence | `release.ts` and `release-pace.ts` decide as the proved rule does beyond the cases compared | every site of up to two articles in a small world, 3,520 sets of recorded days, 18 planted faults |
+| release-correspondence | `release.ts` and `release-pace.ts` decide as the proved rule does beyond the cases compared | every site of up to two articles in a small world, 3,520 sets of recorded days, 19 planted faults |
+| reviewed-text | the person named in a review read the text with that digest. `migrate` takes their word for an older review | the digest covers the title, the description and the body. Another line of the front matter, such as `lede`, can change without a new review |
 | article-adapter | the front matter, `alternates`, the review file and the limits are read as they are | kit tests with queued, undated, impossible and unreviewed articles |
 | one-person-recovers | one person runs `--recover` at a time, and nobody saves an article in the instant between the check and the write | none |
 | build-adapter | `page-groups-record.ts` reads pages, translations, articles and redirects from the build as they are | tests on built sites |

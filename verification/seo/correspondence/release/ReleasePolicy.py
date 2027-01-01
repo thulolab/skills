@@ -9,8 +9,11 @@ class default__:
     def  __init__(self):
         pass
     @staticmethod
+    def Passed(a):
+        return ((a).review) == (Review_Read((a).text))
+    @staticmethod
     def Reviewed(gate, a):
-        return (((gate).is_Open) or ((a).passed)) or ((((a).published).is_On) and ((((a).published).day) < ((gate).day)))
+        return (((gate).is_Open) or (default__.Passed(a))) or ((((a).published).is_On) and ((((a).published).day) < ((gate).day)))
     @staticmethod
     def Out(gate, a, now):
         return ((default__.Reviewed(gate, a)) and (((a).published).is_On)) and ((((a).published).day) <= (now))
@@ -144,20 +147,46 @@ class Line_Recorded(Line, NamedTuple('Recorded', [('day', Any)])):
         return isinstance(__o, Line_Recorded) and self.day == __o.day
     def __hash__(self) -> int:
         return super().__hash__()
+class Review:
+    @classmethod
+    def default(cls, ):
+        return lambda: Review_Unread()
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Unread(self) -> bool:
+        return isinstance(self, Review_Unread)
+    @property
+    def is_Read(self) -> bool:
+        return isinstance(self, Review_Read)
+class Review_Unread(Review, NamedTuple('Unread', [])):
+    def __dafnystr__(self) -> str:
+        return f'ReleasePolicy.Review.Unread'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Review_Unread)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Review_Read(Review, NamedTuple('Read', [('text', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'ReleasePolicy.Review.Read({self.text.VerbatimString(True)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Review_Read) and self.text == __o.text
+    def __hash__(self) -> int:
+        return super().__hash__()
 class Article:
     @classmethod
     def default(cls, ):
-        return lambda: Article_Article(Published.default()(), False, False, Line.default()(), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")))
+        return lambda: Article_Article(Published.default()(), False, _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), Review.default()(), Line.default()(), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Article(self) -> bool:
         return isinstance(self, Article_Article)
-class Article_Article(Article, NamedTuple('Article', [('published', Any), ('draft', Any), ('passed', Any), ('line', Any), ('group', Any)])):
+class Article_Article(Article, NamedTuple('Article', [('published', Any), ('draft', Any), ('text', Any), ('review', Any), ('line', Any), ('group', Any)])):
     def __dafnystr__(self) -> str:
-        return f'ReleasePolicy.Article.Article({_dafny.string_of(self.published)}, {_dafny.string_of(self.draft)}, {_dafny.string_of(self.passed)}, {_dafny.string_of(self.line)}, {self.group.VerbatimString(True)})'
+        return f'ReleasePolicy.Article.Article({_dafny.string_of(self.published)}, {_dafny.string_of(self.draft)}, {self.text.VerbatimString(True)}, {_dafny.string_of(self.review)}, {_dafny.string_of(self.line)}, {self.group.VerbatimString(True)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Article_Article) and self.published == __o.published and self.draft == __o.draft and self.passed == __o.passed and self.line == __o.line and self.group == __o.group
+        return isinstance(__o, Article_Article) and self.published == __o.published and self.draft == __o.draft and self.text == __o.text and self.review == __o.review and self.line == __o.line and self.group == __o.group
     def __hash__(self) -> int:
         return super().__hash__()
 class Place:

@@ -110,5 +110,12 @@
     "find": "Count(counts, p.place.day) + 1]",
     "replace": "Count(counts, p.place.day)]",
     "caughtBy": "Pace"
+  },
+  {
+    "id": "an-older-review-counts",
+    "file": "specifications/release/Policy.dfy",
+    "find": "a.review == Read(a.text)",
+    "replace": "a.review.Read?",
+    "caughtBy": "REL12_AChangedTextWaitsForANewReview"
   }
 ]

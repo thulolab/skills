@@ -45,7 +45,7 @@ const split = (raw) => {
 };
 const fieldOf = (front, name) => new RegExp(`^${name}: *"?(.*?)"?$`, "m").exec(front)?.[1] ?? "";
 const hashOf = (raw) => {
-  const { front, body } = split(raw);
+  const { front, body } = split(raw.replace(/\r\n?/g, "\n"));
   return createHash("sha256").update(["title", "seo_title", "description"].map((name) => fieldOf(front, name)).join("\n") + "\n" + body.trim()).digest("hex").slice(0, 16);
 };
 const raw = readFileSync(file, "utf8");
