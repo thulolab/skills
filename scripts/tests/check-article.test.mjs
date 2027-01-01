@@ -29,6 +29,16 @@ test("no run over readings calls the article verified", () => {
   for (const out of [run().out, bare.stdout, refused.out]) assert.doesNotMatch(out, /verified/i);
 });
 
+test("an empty record file is a record that fails", () => {
+  const folder = mkdtempSync(join(tmpdir(), "empty-"));
+  const draft = join(folder, "draft.md"), record = join(folder, "record.json");
+  writeFileSync(draft, article);
+  writeFileSync(record, "null");
+  const { status, stdout } = spawnSync("node", [script, draft, "--source", draft, "--record", record, "--readings", folder], { encoding: "utf8" });
+  assert.equal(status, 1, stdout);
+  assert.match(stdout, /The record is not complete/);
+});
+
 test("each check that a flag turns off is named", () => {
   const archive = mkdtempSync(join(tmpdir(), "archive-"));
   const off = run({ args: () => ["--links", "0", "--emergency", "--archive", archive] });

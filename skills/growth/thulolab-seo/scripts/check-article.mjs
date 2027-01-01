@@ -171,7 +171,7 @@ const checkable = /\b(?:1[0-9]|20)\d\d\b|\d+ ?(?:%|percent)|\b(?:stud(?:y|ies)|r
 const metadata = ["title", "seo_title", "description"].map(field);
 const sentences = [...metadata, ...plain.split("\n").flatMap((line) => line.replace(/^#+\s*/, "").split("|").map(part => part.trim()))].flatMap((line) => line.split(/(?<=[.!?]["”]?)\s+/)).filter((line) => checkable.test(line));
 
-const given = values.record ? JSON.parse(readFileSync(values.record, "utf8")) : null;
+const given = values.record ? JSON.parse(readFileSync(values.record, "utf8")) || {} : null;
 let readers = [];
 if (given) {
   const record = given;
