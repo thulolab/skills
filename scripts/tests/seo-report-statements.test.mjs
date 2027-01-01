@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { analyze } from "../../skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs";
 import { golden, makeConfig, searchRows, snapshot, source } from "./scorecard-fixture.mjs";
 import { source as scripts } from "./seo-bundles.mjs";
+import { world } from "./seo-scorecard-cases.mjs";
 
 const DRIVER = `
 import json, sys
@@ -46,6 +47,17 @@ test("figures without an earlier window make no comparison, and unknown figures 
   assert.ok(!missing.facts.some(({ say: name }) => name === "search"));
   has(missing, /^Google Search brought a number of clicks or impressions that is not known, from 2026-11-28 to 2026-12-25\.$/);
   has(missing, /no complete reading of Google AI figures/);
+});
+
+test("a task about Google's index has its sentence, whether pages left, figures went down or nobody read them", () => {
+  const task = (report) => report.tasks.find(({ kind }) => kind === "index-loss");
+  const sortOf = (report) => (task(report).members.length ? "left" : report.watch.answer.verdict === "investigate-site" ? "down" : "unread"), found = {};
+  for (let seed = 1; seed <= 60 && Object.keys(found).length < 3; seed += 1) for (const [, report] of world(seed)) if (task(report)) found[sortOf(report)] ??= report;
+  const [left, down, unread] = say(...["left", "down", "unread"].map((sort) => ["scorecard", found[sort]]));
+  has(left, /^Task \w+ is open in the run of 2026-12-\d\d: [\d,]+ pages? left Google's index\.$/);
+  has(down, /^Task \w+ is open in the run of 2026-12-\d\d: figures of Google's index or of Google Search went down past a limit\.$/);
+  has(unread, /^Task \w+ is open in the run of 2026-12-\d\d: pages that were in Google's index were not read\.$/);
+  assert.ok([left, down, unread].every((told) => !lines(told).some((line) => /check index fails/.test(line))));
 });
 
 test("every verdict, step and reason of an index comparison has its sentence", () => {

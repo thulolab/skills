@@ -9,7 +9,7 @@
   "policyDigest": "8875d13e33ecb88afdae1856361135ed8fabba64ba0ffc39d53fbf3debf1bbe3",
   "checker": {
     "version": "1.0.0",
-    "digest": "4f4e9577e87aae8158977b70a8c7e2942e7735b82790e923ec8564d5b21504c8",
+    "digest": "da705c8c5239a19a47e7a0d4e25ded6b620fb5d5725dd1c47891004d172d3f3a",
     "files": {
       "assurance/bundles.mjs": "0f55360d9cf7adbd6df2c18c6731c1f2b9ffb037a8ebfc8bd2a5b405e2879105",
       "assurance/kernel/reports/ReportChecker.py": "18358f17405d9613382f74a1cd757bed48c0bc501d5d874e2a4526bc4f866ff5",
@@ -24,7 +24,7 @@
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
       "assurance/kinds.mjs": "bdf0d83aebc3e52f2098e58a8fe725dfb90559a23f192dd5b2303f97ed34b4c7",
       "assurance/reading.py": "1fea2779b5b1d74662f24c6a8d82774ae8a35e71224eb6f01f9d3bd77e85cf5c",
-      "assurance/report_offers.py": "0a5081ff570dd100153aa77c3150fa0c08067a035bbcad1191f9acc6c5e46be3",
+      "assurance/report_offers.py": "13e54c20706bdd9975db15e2852300fc9407493e40d9317d95945545dfff0cba",
       "assurance/reports.py": "5490d3a6e57322c129d48c05a83326a0fbbc5b9eb9bd45e56d8a1527fffe908d",
       "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
     }

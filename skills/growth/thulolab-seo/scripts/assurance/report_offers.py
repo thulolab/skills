@@ -165,6 +165,22 @@ def traffic(say, lead, told, origin):
     yield offer(say, origin, "EVIDENCED", bits(line, **counts, **days))
 
 
+def failed_check(task):
+    first, *rest = task["members"][0].split("|")
+    check = name(rest[0] if first == "external" else first)
+    if task["routes"]:
+        return "the check {check} fails on {pages}.", dict(check=check, pages=many("Amount", len(task["routes"]), "page"))
+    return "the check {check} fails for the site as a whole.", dict(check=check)
+
+
+def index_task(task, verdict):
+    if task["members"]:
+        return "{pages} left Google's index.", dict(pages=many("Amount", len(task["members"]), "page"))
+    if verdict == "investigate-site":
+        return "figures of Google's index or of Google Search went down past a limit.", {}
+    return "pages that were in Google's index were not read.", {}
+
+
 def scorecard(report, site):
     origin = report["origin"]
     for key, told in report["categories"].items():
@@ -175,13 +191,8 @@ def scorecard(report, site):
     if report["ai"] and not report["ai"].get("withheld"):
         yield from traffic("google-ai", "Of the search figures, Google AI answers brought", report["ai"], origin)
     for task in report["tasks"]:
-        first, *rest = task["members"][0].split("|")
-        told = dict(id=name(task["id"]), check=name(rest[0] if first == "external" else first), on=day(report["clock"]))
-        if task["routes"]:
-            line = bits("Task {id} is open in the run of {on}: the check {check} fails on {pages}.", pages=many("Amount", len(task["routes"]), "page"), **told)
-        else:
-            line = bits("Task {id} is open in the run of {on}: the check {check} fails for the site as a whole.", **told)
-        yield offer("task", task["id"], "CERTIFIED", line, backs=["clear the task"])
+        line = index_task(task, report["watch"]["answer"]["verdict"]) if task["kind"] == "index-loss" else failed_check(task)
+        yield offer("task", task["id"], "CERTIFIED", bits("Task {id} is open in the run of {on}: " + line[0], id=name(task["id"]), on=day(report["clock"]), **line[1]), backs=["clear the task"])
     sources = {"gate": "the build check", "search": "search figures", "ai": "Google AI figures", "brand": "the brand split", "index": "index status", "links": "linking sites", "answers": "recorded answers"}
     for found in report["gaps"]:
         yield gap(bits(f"The scorecard has no complete reading of {sources[found['source']]}."), "Collect it and run the scorecard again.")

@@ -1,6 +1,6 @@
 # Unreleased changes to thulolab-seo
 
-The part of the next [changelog](CHANGELOG.md) section about outputs that are proved, certified or refused. Newest first. Each entry says what an existing project must do. What changed in the website kit is in [CHANGELOG-SEO-SITE.md](CHANGELOG-SEO-SITE.md). An existing project starts with [UPGRADE.md](skills/growth/thulolab-seo/UPGRADE.md).
+The part of the next [changelog](CHANGELOG.md) section about outputs that are proved, certified or refused. Newest first. Each entry says what an existing project must do. What changed in the website kit is in [CHANGELOG-SEO-SITE.md](CHANGELOG-SEO-SITE.md). Corrected checkers are in [CHANGELOG-SEO-FIXES.md](CHANGELOG-SEO-FIXES.md). An existing project starts with [UPGRADE.md](skills/growth/thulolab-seo/UPGRADE.md).
 
 - **thulolab-seo**: `scorecard.mjs budget --settle` is refused while a run or refresh works. Before, it could close an ask that was still running. Its real bill was then lost, and the same ask could be paid again. What an existing project must do: nothing. If you settled an ask during a refresh, compare the ledger with the billing page.
 
