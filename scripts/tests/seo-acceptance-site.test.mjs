@@ -36,7 +36,7 @@ plant("website.external-checks", "a check of the site that stops with an error",
 });
 plant("website.checklist-ids", "an id that points at another item", () => {
   const { site: at } = site();
-  return { site: at, spoil: () => again(join(at, "seo/checklist-ids.txt"), (text) => text.replace(/^(\S+)\t.+$/m, "$1\tAnother item")), says: /the snapshot says "Another item"/ };
+  return { site: at, spoil: () => again(join(at, "seo/checklist-ids.txt"), (text) => text.replace(/^(\S+)\t.+$/m, "$1\tAnother item")), says: /it was given to "Another item"/ };
 });
 plant("website.manual-dates", "a task done on a day that does not exist", () => {
   const { site: at } = site();

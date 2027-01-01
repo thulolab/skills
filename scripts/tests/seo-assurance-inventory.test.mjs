@@ -160,25 +160,9 @@ test("a final release accepts no pending output, and passes once none is left", 
   assert.match(answer.stdout, / 0 pending a stage/);
 });
 
-test("an output may wait for a kind only while the kind is missing and a suite stands in for it", (t) => {
-  const root = copy(t), DRIFT = "verification/seo/drift.json", suite = { command: "node --test scripts/tests/opportunities.test.mjs" };
-  const waits = (kind) => change(root, DRIFT, (value) => { value.awaitsKind = { ...value.awaitsKind, "research.search-page": kind }; });
-  waits("rivals");
-  refused(root, /research\.search-page no longer waits for the kind rivals/);
-  change(root, FAMILY, (value) => { output(value, "research.search-page").acceptance = suite; });
-  const answer = check(root);
-  assert.equal(answer.status, 0, answer.stderr);
-  assert.match(answer.stdout, /1 waiting for a kind \(research\.search-page\)|\d+ waiting for a kind \([^)]*research\.search-page\)/);
-  waits("opportunities");
-  refused(root, /research\.search-page no longer waits for the kind opportunities/);
-  waits("rivals");
-  change(root, DRIFT, (value) => { value.awaitsKind["research.gone"] = "rivals"; });
-  refused(root, /research\.gone no longer waits for the kind rivals/);
-});
-
 test("the last line counts the tools apart from what a command accepts", () => {
-  const [, all, accepted, tools, waiting] = /(\d+) outputs, (\d+) accepted by a command that reads the file, (\d+) tools with their own tests, (\d+) waiting for a kind/.exec(check(REPO).stdout).map(Number);
-  assert.equal(accepted + tools + waiting, all);
+  const [, all, accepted, tools] = /(\d+) outputs, (\d+) accepted by a command that reads the file, (\d+) tools with their own tests/.exec(check(REPO).stdout).map(Number);
+  assert.equal(accepted + tools, all);
   assert.ok(tools > 0 && accepted > tools);
 });
 

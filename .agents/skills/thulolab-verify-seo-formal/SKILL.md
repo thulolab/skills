@@ -85,7 +85,6 @@ Report a product bug separately, with the input that shows it. Fix it in its own
 - `protects`: the broken variant each domain must keep. `waits` names the stage that still owes one.
 - `state`: every file that names a protected file and writes something, or calls its writer. A new one fails until somebody has read it against the proof.
 - `testedHereOnly`: the tools. Any other output needs an acceptance an installed copy can run.
-- `awaitsKind`: outputs that wait for a kind of another branch, refused once it is there.
 - `commands`: what CI has to run. A job that is gone or may fail without stopping the run is refused.
 
 After you read the changes and committed them, one command renews a record:

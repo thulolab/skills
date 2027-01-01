@@ -172,7 +172,6 @@
       ]
     }
   ],
-  "awaitsKind": {},
   "testedHereOnly": [
     "scorecard.search-requests",
     "scorecard.lock",
