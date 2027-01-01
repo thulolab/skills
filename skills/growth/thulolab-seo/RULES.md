@@ -60,7 +60,7 @@ Read 2027-01-01: [starter guide](https://developers.google.com/search/docs/funda
 
 | Rule | Holds |
 |---|---|
-| `site.robots` | allows search and AI crawlers, declares the sitemap |
+| `site.robots` | allows search crawlers always, and AI crawlers unless the owner refused them in `crawlers` (`thulolab-website`, CONFIG.md); declares the sitemap |
 | `site.sitemap` | exactly the indexable pages and their images, canonical, unique, with a true date per page |
 | `site.release` | a page waiting for its date is not built, linked, listed or fed |
 | `site.feeds`, `site.discovery` | feeds parse and list only released pages; `llms.txt`, the IndexNow key file and Bing verification are present and agree |

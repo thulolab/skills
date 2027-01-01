@@ -67,6 +67,47 @@ for (const [name, [files, message]] of Object.entries(faults)) test("caught: " +
   assert.match(out, message);
 }));
 
+const refusing = (...names) => (text) => text + names.map((name) => "\nUser-agent: " + name + "\nDisallow: /\n").join("");
+const policy = (training, ...blocked) => (text) => JSON.stringify({ ...JSON.parse(text), crawlers: { training, blocked } });
+const TRAINING = ["Amazonbot", "Applebot-Extended", "Bytespider", "CCBot", "ClaudeBot", "Google-Extended", "GPTBot", "meta-externalagent"];
+const robotsRule = () => { const answer = run(site, "scripts/check-seo.ts", "--rule", "site.robots"); return { code: answer.status, out: answer.stdout + answer.stderr }; };
+const allowed = {
+  "training declined": { "dist/robots.txt": refusing(...TRAINING), "site.config.json": policy("declined") },
+  "one crawler refused by name, in any case": { "dist/robots.txt": refusing("perplexitybot"), "site.config.json": policy("", "PerplexityBot") },
+  "training declined at the edge, so the built file does not say it": { "site.config.json": policy("declined") },
+};
+for (const [name, files] of Object.entries(allowed)) test("the owner's crawler policy is kept: " + name, () => changed(files, () => {
+  for (const { code, out } of [robotsRule(), check()]) assert.equal(code, 0, out);
+}));
+const refusedAnyway = {
+  "training crawlers, and no policy": [{ "dist/robots.txt": refusing("GPTBot"), "site.config.json": policy("") }, "GPTBot"],
+  "another crawler than the policy names": [{ "dist/robots.txt": refusing("PerplexityBot"), "site.config.json": policy("declined") }, "PerplexityBot"],
+  "Googlebot, with training declined": [{ "dist/robots.txt": refusing("Googlebot"), "site.config.json": policy("declined") }, "Googlebot"],
+  "Googlebot in one group with a training crawler": [{ "dist/robots.txt": (text) => text + "\nUser-agent: GPTBot\nUser-agent: Googlebot\nDisallow: /\n", "site.config.json": policy("declined") }, "Googlebot"],
+  "everyone, with training declined": [{ "dist/robots.txt": (text) => text.replace("Allow: /", "Disallow: /"), "site.config.json": policy("declined") }, "\\*"],
+  "Bingbot, named in the policy": [{ "dist/robots.txt": refusing("Bingbot"), "site.config.json": policy("", "Bingbot") }, "Bingbot"],
+};
+for (const [name, [files, bot]] of Object.entries(refusedAnyway)) test("a closed crawler still fails: " + name, () => changed(files, () => {
+  const rule = robotsRule(), lists = check();
+  assert.equal(rule.code, 1, rule.out);
+  assert.match(rule.out, new RegExp(bot + ".* is disallowed from the whole site"));
+  assert.equal(lists.code, 1, lists.out);
+  assert.match(lists.out, new RegExp("robots\\.txt for .*" + bot));
+}));
+test("the kit and verify-live.mjs name the same crawlers", async () => {
+  const live = await import("../../thulolab-seo/scripts/live/crawlers.mjs");
+  const kit = run(site, "--input-type=module", "-e", 'import * as c from "./scripts/lib/seo/crawlers.ts"; console.log(JSON.stringify([c.SEARCH, c.WELCOME, c.TRAINING]));');
+  assert.equal(kit.status, 0, kit.stderr);
+  assert.deepEqual(JSON.parse(kit.stdout), [live.SEARCH, live.WELCOME, live.TRAINING]);
+});
+test("a crawler policy that closes search or cannot be read is named", () => {
+  for (const [value, message] of [[policy("", "Googlebot"), /crawlers\.blocked names Googlebot, which is a search crawler/], [policy("", "Gogglebot"), /crawlers\.blocked names Gogglebot, which is not one of/], [policy("no"), /crawlers\.training must be "declined" or empty/]]) changed({ "site.config.json": value }, () => {
+    const { code, out } = robotsRule();
+    assert.equal(code, 1, out);
+    assert.match(out, message);
+  });
+});
+
 const harmless = {
   "a verification file that is no page": { "dist/google1234.html": "google-site-verification: google1234.html" },
   "a sentence that ends after an address": { "dist/llms.txt": (text) => text + "More at " + ORIGIN + "/about/.\n" },

@@ -30,6 +30,7 @@ export type SiteConfig = {
   homeName: string;
   stopWords: string[];
   noindexPages: Record<string, string>;
+  crawlers: { training: string; blocked: string[] };
   shortPages: string[];
   hiddenLinks: string[];
   analytics: Record<string, string>;

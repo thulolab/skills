@@ -6,11 +6,10 @@ import { split, urljoin, norm } from "./seo-crawl-urls.ts";
 import { Robots } from "./seo-crawl-robots.ts";
 import { CrawlPage, flat, jsonldProblems } from "./seo-crawl-page.ts";
 import { UA, REDIRECTS, fetchUrl, chain, parseSitemap, setRate } from "./seo-crawl-requests.ts";
+import { KNOWN, policyFaults, REFUSED, TRAINING, WELCOME } from "./lib/seo/crawlers.ts";
 import { CONFIG, HOST, OTHER_LANGS } from "../site/lib/site-config.ts";
 
 const MOBILE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1 ThuloLabSEOCrawl/1.0";
-const BOTS = ["Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot", "CCBot"];
-const TRAINING = ["Amazonbot", "Applebot-Extended", "Bytespider", "CCBot", "ClaudeBot", "Google-Extended", "GPTBot", "meta-externalagent"];
 const SKIP_EXT = [".pdf", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".ico", ".css", ".js", ".woff2", ".txt", ".xml", ".json", ".mp4", ".zip"];
 const md5 = (text: string) => createHash("md5").update(text).digest("hex");
 
@@ -32,9 +31,10 @@ function options(argv: string[]) {
   if (!["http", "https"].includes(values.scheme)) throw new Error("--scheme must be http or https");
   if (values.training !== undefined && values.training !== "declined") throw new Error("--training must be declined, or left out when training crawlers are welcome");
   if (positionals.length && !values.hosts) throw new Error("unexpected " + positionals.join(" "));
-  const known = [...BOTS, ...TRAINING], unknown = values.blocked.find((name) => !known.includes(name));
-  if (unknown !== undefined) throw new Error("--blocked " + unknown + " is not one of " + [...new Set(known)].join(", "));
-  const refused = new Set([...values.blocked, ...(values.training ? TRAINING : [])]);
+  const unknown = values.blocked.find((name) => !KNOWN.includes(name));
+  if (policyFaults.length) throw new Error("site.config.json: " + policyFaults.join(" "));
+  if (unknown !== undefined) throw new Error("--blocked " + unknown + " is not one of " + KNOWN.join(", "));
+  const refused = new Set([...REFUSED, ...values.blocked, ...(values.training ? TRAINING : [])]);
   return { rate, limit, out: values.out, scheme: values.scheme, workersDev: values["workers-dev"], hosts: values.hosts ? [...values.hosts, ...positionals] : [HOST], refused };
 }
 
@@ -61,9 +61,9 @@ async function main(argv: string[]): Promise<number> {
     H.robots_status = rs;
     if (rs !== 200) fail(host, "robots", "robots.txt answered " + rs + ", so no crawler rule was read");
     const robots = new Robots(rt.split(/\r\n|\n|\r/));
-    H.robots_allowed = Object.fromEntries([...new Set([...BOTS, ...refused])].map((b) => [b, robots.canFetch(b, base + "/")]));
+    H.robots_allowed = Object.fromEntries([...new Set([...WELCOME, ...refused])].map((b) => [b, robots.canFetch(b, base + "/")]));
     for (const [b, ok] of Object.entries(H.robots_allowed)) {
-      if (!ok && !refused.has(b)) fail(host, "robots", b + " is blocked. When the owner refuses it, pass --blocked " + b + (TRAINING.includes(b) ? " or --training declined" : ""));
+      if (!ok && !refused.has(b)) fail(host, "robots", b + " is blocked. When the owner refuses it, record that in crawlers in site.config.json, or pass --blocked " + b + (TRAINING.includes(b) ? " or --training declined" : ""));
       if (ok && refused.has(b)) fail(host, "robots", b + " is allowed, and the owner's policy refuses it");
     }
     if (!new RegExp("^sitemap:\\s*" + escapeRegex(base) + "/sitemap.xml", "im").test(rt)) fail(host, "robots", "no Sitemap line for this host");

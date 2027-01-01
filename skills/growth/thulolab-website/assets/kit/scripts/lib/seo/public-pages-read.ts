@@ -13,10 +13,11 @@ import { languageLinks, NOINDEX_OK } from "./applies.ts";
 import { diskPath } from "./assets.ts";
 import { builtFiles, deployedRoot, digestOf } from "./build-identity.ts";
 import { pathLang, type SiteCtx } from "./context.ts";
+import { isRefused, WELCOME } from "./crawlers.ts";
 import { ldNodes, typesOf, type Doc } from "./doc.ts";
 import { git, readJson, SEO } from "./gate-files.ts";
 import { cleanPath, hopsFrom, linkGraph, retiredTargets } from "./link-graph.ts";
-import { AI_BOTS, glob, headerBlocks } from "./rules-site-crawl.ts";
+import { glob, headerBlocks } from "./rules-site-crawl.ts";
 
 const HOME = "/";
 const FEED = /<(rss|feed)\b/;
@@ -86,7 +87,7 @@ function blockers(c: SiteCtx): (url: string) => string[] {
   const path = join(c.root, "robots.txt"), robots = new Robots(existsSync(path) ? readFileSync(path, "utf8").split("\n") : []);
   const shut = headerBlocks(c.headersText).filter((b) => b.lines.some((line) => /^x-robots-tag:.*\b(?:noindex|none)\b/i.test(line))).map((b) => ({ pattern: b.pattern, test: glob(b.pattern) }));
   return (url) => [
-    ...["*", ...AI_BOTS].filter((bot) => !robots.canFetch(bot, ORIGIN + url)).map((bot) => "robots.txt for " + bot),
+    ...["*", ...WELCOME.filter((name) => !isRefused(name))].filter((bot) => !robots.canFetch(bot, ORIGIN + url)).map((bot) => "robots.txt for " + bot),
     ...shut.filter((b) => b.test.test(BUILT_PREFIX + url)).map((b) => "X-Robots-Tag on " + b.pattern),
   ];
 }

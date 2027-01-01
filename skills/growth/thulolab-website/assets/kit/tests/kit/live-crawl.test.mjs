@@ -67,10 +67,26 @@ test("a crawl stopped by its limit fails as a sample and accuses no unread page"
 test("declined training crawlers pass only when the policy is given and carried out", async (t) => {
   const declined = await site(t, { robots: DECLINED + OPEN }), open = await site(t);
   assert.equal((await crawl(declined, "--training", "declined")).code, 0);
-  assert.match((await crawl(declined)).out, /GPTBot is blocked\. When the owner refuses it, pass --blocked GPTBot or --training declined/);
+  assert.match((await crawl(declined)).out, /GPTBot is blocked\. When the owner refuses it, record that in crawlers in site\.config\.json, or pass --blocked GPTBot or --training declined/);
   assert.match((await crawl(open, "--training", "declined")).out, /GPTBot is allowed, and the owner's policy refuses it/);
   const searchClosed = await site(t, { robots: "User-agent: Googlebot\nDisallow: /\n" + DECLINED + OPEN });
   assert.match((await crawl(searchClosed, "--training", "declined")).out, /Googlebot is blocked/);
+});
+
+test("the crawl reads the crawler policy of the site's own config", async (t) => {
+  const config = JSON.parse(readFileSync(join(WEB, "tests/kit/site.config.json"), "utf8")), before = process.env.SITE_CONFIG_FILE;
+  t.after(() => { if (before === undefined) delete process.env.SITE_CONFIG_FILE; else process.env.SITE_CONFIG_FILE = before; });
+  const under = (crawlers) => { process.env.SITE_CONFIG_FILE = join(folder({ "site.config.json": JSON.stringify({ ...config, crawlers }) }), "site.config.json"); };
+  const declined = await site(t, { robots: DECLINED + OPEN }), open = await site(t);
+  const searchClosed = await site(t, { robots: "User-agent: Googlebot\nDisallow: /\n" + DECLINED + OPEN });
+  under({ training: "declined", blocked: [] });
+  assert.equal((await crawl(declined)).code, 0);
+  assert.match((await crawl(open)).out, /GPTBot is allowed, and the owner's policy refuses it/);
+  assert.match((await crawl(searchClosed)).out, /Googlebot is blocked/);
+  under({ training: "", blocked: ["Bingbot"] });
+  const refused = await crawl(declined);
+  assert.equal(refused.code, 2);
+  assert.match(refused.out, /Bingbot, which is a search crawler/);
 });
 
 test("the preview address is asked only for the account that was named", async (t) => {

@@ -2,6 +2,7 @@ import { existsSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathLang, SITE, type SiteCtx } from "./context.ts";
 import { saysNoindex } from "./applies.ts";
+import { isRefused, policyFaults, WELCOME } from "./crawlers.ts";
 import type { Hit, SiteRule } from "./rules-site.ts";
 import { read } from "./rules-site-helpers.ts";
 import { BUILT_PREFIX, CONFIG, siteEnv } from "../../../site/lib/site-config.ts";
@@ -31,15 +32,13 @@ const sitemapFiles = (c: SiteCtx) => {
   return [...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(SITE + "/", ""));
 };
 
-export const AI_BOTS = ["Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Applebot", "Google-Extended"];
-
 export const CRAWL_RULES: SiteRule[] = [
   {
-    id: "site.robots", severity: "error", summary: "robots.txt exists, allows crawling, declares reachable sitemaps, names no blocked search or AI crawler",
+    id: "site.robots", severity: "error", summary: "robots.txt exists, allows crawling, declares reachable sitemaps, names no blocked search or AI crawler the owner did not refuse",
     run(c) {
       const path = resolve(c.root, "robots.txt");
       if (!existsSync(path)) return [["/robots.txt", "missing. Add site/pages/robots.txt.ts."]];
-      const out: Hit[] = [];
+      const out: Hit[] = policyFaults.map((fault) => ["site.config.json", fault]);
       const text = read(path);
       const groups: { agents: string[]; rules: [string, string][] }[] = [];
       for (const raw of text.split("\n")) {
@@ -51,7 +50,7 @@ export const CRAWL_RULES: SiteRule[] = [
         else groups.at(-1)?.rules.push([k, m[2]]);
       }
       if (!groups.some((g) => g.agents.includes("*"))) out.push(["/robots.txt", "no `User-agent: *` group."]);
-      for (const g of groups) for (const [k, v] of g.rules) {
+      for (const g of groups.filter((one) => !one.agents.every(isRefused))) for (const [k, v] of g.rules) {
         if (k === "disallow" && v === "/") out.push(["/robots.txt", `${g.agents.join(", ")} is disallowed from the whole site. Remove "Disallow: /".`]);
         if (k === "disallow" && v && v !== "/") {
           const re = new RegExp("^" + v.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\\\$$/, "$"));
@@ -66,7 +65,7 @@ export const CRAWL_RULES: SiteRule[] = [
         if (!s.startsWith(SITE + "/")) out.push(["/robots.txt", `Sitemap ${s} is not an absolute URL on ${SITE}.`]);
         else if (!existsSync(resolve(c.root, s.slice(SITE.length + 1)))) out.push(["/robots.txt", `Sitemap ${s} does not exist in the build.`]);
       }
-      for (const bot of AI_BOTS) {
+      for (const bot of WELCOME.filter((name) => !isRefused(name))) {
         const g = groups.find((x) => x.agents.some((a) => a.toLowerCase() === bot.toLowerCase()));
         if (g?.rules.some(([k, v]) => k === "disallow" && v === "/")) out.push(["/robots.txt", `${bot} is blocked. The policy is to allow search and AI crawlers; remove the rule or record the decision.`]);
       }

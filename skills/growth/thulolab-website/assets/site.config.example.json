@@ -149,6 +149,10 @@
   "analytics": {
     "/ga.js": "GA4"
   },
+  "crawlers": {
+    "training": "",
+    "blocked": []
+  },
   "noindexPages": {
     "/waitlist/joined/": "the thank-you page after a sign-up: it has nothing to rank for"
   },

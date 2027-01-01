@@ -38,7 +38,7 @@ Run `verify-live.mjs` with `--crawl-only --every 1` for the rows it covers (obse
 node scripts/seo-crawl.ts --workers-dev <account> --out marketing/metrics/crawl.json
 ```
 
-Pass the owner's crawler policy to it as above, with `--training declined` or `--blocked <name>`. Without `--workers-dev`, the name before `.workers.dev` in the Cloudflare dashboard, it says that the preview host was not checked. It fails on a sitemap part it could not read and on a crawl that `--limit` cut short, because neither is a whole crawl. `node scripts/check-live-indexing.ts --every 1` is the quick check that no sitemap page is closed to search.
+It reads the owner's crawler policy from `crawlers` in `site.config.json`, the same one the gate reads. `verify-live.mjs` does not read that file, so pass it the same policy as above. Without `--workers-dev`, the name before `.workers.dev` in the Cloudflare dashboard, it says that the preview host was not checked. It fails on a sitemap part it could not read and on a crawl that `--limit` cut short, because neither is a whole crawl. `node scripts/check-live-indexing.ts --every 1` is the quick check that no sitemap page is closed to search.
 
 It names every address that breaks a rule on robots, sitemap, noindex, canonicals, redirects, broken links, the 404 page, orphans, text without JavaScript, images, JSON-LD, the mobile copy or an open preview host. By hand, put one page of each template through PageSpeed.
 
