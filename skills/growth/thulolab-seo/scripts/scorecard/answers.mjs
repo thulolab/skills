@@ -2,7 +2,7 @@ import { metric, POLICY } from "./contract.mjs";
 import { stable } from "./util.mjs";
 
 export const MEASURES = ["retrieved", "cited", "named", "recommended"];
-const SETTINGS = ["surface", "locale", "signedIn", "context", "method", "model"];
+const SETTINGS = ["surface", "locale", "signedIn", "context", "method"];
 const observable = (value) => value === "yes" || value === "no";
 
 function tally(prompts, primary, measure) {
@@ -29,10 +29,12 @@ function agreement(captures, primary) {
   }));
 }
 
-const settingsOf = (rows, engine) => Object.fromEntries(SETTINGS.map((k) => [k, rows.engines[engine]?.[k] ?? null]));
+const settingsOf = (rows, engine, policy) => Object.fromEntries([...SETTINGS, ...(policy > 2 ? [] : ["model"])].map((k) => [k, rows.engines[engine]?.[k] ?? null]));
 const primaries = (rows, engine) => new Map(rows.captures.filter((c) => c.engine === engine && c.sample === 1 && c.context === "fresh").map((c) => [c.prompt, c]));
 
-const modelsOf = (primary) => [...new Set([...primary.values()].map((c) => c.model ?? null))].sort();
+const modelsOf = (captures) => [...new Set(captures.map((c) => c.model || null))].sort();
+const shownBy = (rows, engine) => modelsOf(rows.captures.filter((c) => c.engine === engine));
+const spoken = (models) => models.map((model) => model ?? "one nobody recorded").join(" and ");
 const nameOf = (models) => (models.length && models.every(Boolean) ? models.join(" and ") : null);
 
 export function compareAudits(now, then, engine, policy = POLICY.answers) {
@@ -41,8 +43,9 @@ export function compareAudits(now, then, engine, policy = POLICY.answers) {
   if (then.audit === now.audit) return refuse("this is the audit already stored");
   if (now.panel !== then.panel) return refuse("the prompts or the wrapper changed");
   if (!then.engines[engine]) return refuse("the engine was not in the earlier audit");
-  if (stable(settingsOf(now, engine)) !== stable(settingsOf(then, engine))) return refuse("the collection settings changed");
-  const a = primaries(then, engine), b = primaries(now, engine), was = nameOf(modelsOf(a)), is = nameOf(modelsOf(b));
+  if (stable(settingsOf(now, engine, policy)) !== stable(settingsOf(then, engine, policy))) return refuse("the collection settings changed");
+  const a = primaries(then, engine), b = primaries(now, engine), before = policy > 2 ? shownBy(then, engine) : modelsOf([...a.values()]), after = policy > 2 ? shownBy(now, engine) : modelsOf([...b.values()]), was = nameOf(before), is = nameOf(after);
+  if (policy > 2 && stable(before) !== stable(after)) return refuse(`the model changed from ${spoken(before)} to ${spoken(after)}`);
   if (policy > 1 && was && is && was !== is) return refuse(`the model changed from ${was} to ${is}`);
   const ids = now.prompts.map((p) => p.id).filter((id) => id.startsWith("p"));
   return {

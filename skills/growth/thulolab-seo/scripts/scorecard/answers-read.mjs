@@ -63,13 +63,15 @@ export const fileText = (folder) => (c) => {
 };
 const audits = (dir) => (existsSync(dir) ? readdirSync(dir).filter((name) => /^answers-/.test(name) && existsSync(join(dir, name, "audit.json"))).sort() : []);
 
+const personOf = (name) => (typeof name === "string" ? normal(name).toLowerCase() : "");
+
 export function review(folder, captures) {
   const file = readJsonOr(join(folder, "review.json"), null);
   const none = (why) => ({ labels: {}, reviewer: null, pending: why, conflicts: [], problems: [] });
   if (!file) return none("nobody has read the answers yet");
   const problems = [], byId = new Map(captures.map((c) => [c.id, c]));
   if (file.version !== 1 || typeof file.labels !== "object") throw new InvalidData("review.json must be { version: 1, reviewer, freshContext, date, labels, checks }");
-  if (typeof file.reviewer !== "string" || !isMoment(file.date)) problems.push("review.json needs a reviewer and a date");
+  if (!personOf(file.reviewer) || !isMoment(file.date)) problems.push("review.json needs a reviewer and a date");
   for (const [id, l] of Object.entries(file.labels)) {
     if (!byId.has(id)) { problems.push(`review.json labels ${id}, which is not a capture of this audit`); continue; }
     for (const key of ["named", "recommended"]) if (!ANSWERS.includes(l[key])) problems.push(`review.json ${id}: ${key} must be yes, no or unknown`);
@@ -79,10 +81,10 @@ export function review(folder, captures) {
   }
   if (problems.length) return { ...none("the review file has errors"), problems };
   if (file.freshContext !== true) return none("the reviewer did not start in a fresh context window");
-  const settled = new Map((file.resolutions ?? []).map((r) => [`${r.capture}/${r.measure}`, r.value]));
+  const settled = new Map((file.resolutions ?? []).toReversed().map((r) => [`${r.capture}/${r.measure}`, r.value]));
   const conflicts = [], labels = {};
   for (const [id, l] of Object.entries(file.labels)) labels[id] = { ...l };
-  const checks = (file.checks ?? []).filter((k) => file.labels[k.capture] && k.by && k.by !== file.reviewer);
+  const checks = (file.checks ?? []).filter((k) => file.labels[k.capture] && personOf(k.by) && personOf(k.by) !== personOf(file.reviewer));
   for (const k of checks) for (const measure of ["named", "recommended", "cited"]) {
     const first = file.labels[k.capture][measure];
     if (k[measure] === undefined || first === undefined || k[measure] === first) continue;
@@ -115,7 +117,7 @@ function assertions(folder, captures, textOf) {
   return { list, problems };
 }
 
-function fixesOf(folder, prompts) {
+export function fixesOf(folder, prompts) {
   const file = readJsonOr(join(folder, "fixes.json"), { version: 1, fixes: [], reasons: [] });
   const problems = [];
   for (const f of file.fixes ?? []) {
@@ -124,7 +126,7 @@ function fixesOf(folder, prompts) {
     for (const key of ["ship", "recheck"]) if (f[key] !== null && !isMoment(f[key])) problems.push(`fixes.json ${f.id}: ${key} must be a date or null`);
     for (const p of f.prompts ?? []) if (!prompts.has(p)) problems.push(`fixes.json ${f.id}: names the unknown prompt ${p}`);
   }
-  for (const r of file.reasons ?? []) if (!prompts.has(r.prompt) || !r.reason) problems.push("fixes.json: a reason needs a known prompt and a text");
+  for (const r of file.reasons ?? []) if (!prompts.has(r.prompt) || typeof r.reason !== "string" || !r.reason.trim()) problems.push("fixes.json: a reason needs a known prompt and a text");
   return { fixes: file.fixes ?? [], reasons: file.reasons ?? [], problems };
 }
 
