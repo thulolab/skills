@@ -63,7 +63,7 @@ const built = new Map();
 const explore = (base, model) => {
   const spec = join(base, model.spec), meta = mkdtempSync(join(tmpdir(), "seo-tlc-"));
   try {
-    return run("java", ["-XX:+UseParallelGC", "-cp", tlc, "tlc2.TLC", "-workers", "auto", "-deadlock", "-metadir", meta, "-config", join(base, model.config), spec], { cwd: dirname(spec) });
+    return run("java", ["-XX:+UseParallelGC", "-cp", tlc, "tlc2.TLC", "-noGenerateSpecTE", "-workers", "auto", "-deadlock", "-metadir", meta, "-config", join(base, model.config), spec], { cwd: dirname(spec) });
   } finally {
     rmSync(meta, { recursive: true });
   }
