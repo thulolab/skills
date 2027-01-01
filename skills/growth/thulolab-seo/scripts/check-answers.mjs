@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
 import { certifyAnswers } from "./answers-report.mjs";
-import { lostBuyers, planFaults, planFor, readConfig, readPlan, reviewFaults, unansweredIn } from "./answers-plan.mjs";
+import { lostBuyers, openIn, planFaults, planFor, readConfig, readPlan, reviewFaults, unansweredIn } from "./answers-plan.mjs";
 import { answersTold } from "./assurance/kinds.mjs";
 import { captureProblems, fileText, review } from "./scorecard/answers-read.mjs";
 import { panelDigest, panelProblems, readPrompts } from "./scorecard/prompts.mjs";
@@ -168,7 +168,7 @@ const yes = (value) => (value ? "yes" : "no");
 const links = (text) => new Set((text.match(/https?:\/\/[^\s)\]>"'<]+/g) ?? []).map((url) => url.replace(/[.,;:]+$/, "")));
 const sameSet = (a, b) => a.size === b.size && [...a].every((entry) => b.has(entry));
 
-let labels = null;
+let labels = null, fresh = [];
 const scoresFromReview = () => {
   const primary = (audit.captures ?? []).filter((capture) => capture.sample === 1);
   const read = attempt("review.json", () => review(folder, audit.captures ?? []));
@@ -177,6 +177,8 @@ const scoresFromReview = () => {
   if (read.pending) { fail("review.json", `the answers are not scored: ${read.pending}`); return []; }
   for (const fault of reviewFaults(folder)) fail("review.json", fault);
   labels = read.labels;
+  fresh = (audit.captures ?? []).filter(({ id, engine, context }) => labels[id] && (context ?? audit.engines[engine]?.context) === "fresh");
+  for (const { id, engine, prompt } of fresh.filter(({ id, prompt }) => config?.answers.buyers.includes(prompt) && read.conflicts.some((one) => one.capture === id && one.measure === "recommended"))) fail(`${engine}/${prompt}`, "two readers disagree whether it recommends you. Settle it in resolutions");
   return primary.flatMap(({ id, engine, prompt, context }) => {
     const label = read.labels[id];
     if (!label) fail(`${engine}/${prompt}`, "has no label in review.json");
@@ -217,10 +219,11 @@ if (config && !values["before-scoring"]) {
   const plan = attempt("fixes.json", () => readPlan(folder)), rows = scores.map(({ id, ...row }) => ({ ...row, prompt: id })), { buyers } = config.answers, lost = lostBuyers(rows, buyers);
   if (plan) for (const fault of attempt("fixes.json", () => planFaults(folder, prompts)) ?? []) fail("fixes.json", fault.replace(/^fixes\.json:? /, ""));
   if (plan) for (const one of lost) if (!planFor(plan, one)) fail(`${one.engine}/${one.prompt}`, "a lost buyer prompt without a fix or a reason. Add it to fixes.json");
-  const unanswered = unansweredIn(rows, engines, [...prompts.keys()]), { asked, unknown } = answersTold({ engines, buyers, unanswered });
-  if (scores.length && !rows.some(({ prompt }) => buyers.includes(prompt))) fail(values.answers, "no buyer prompt has a first answer, so nothing can be said about lost ones. Ask them first");
-  notes.push(...asked, ...(unknown ? [unknown] : []));
-  notes.push(`${lost.length} lost buyer prompts, each with a fix or a reason`);
+  const unanswered = unansweredIn(rows, engines, [...prompts.keys()]), { asked, unknown, left } = answersTold({ engines, buyers, unanswered, open: openIn(rows, fresh, labels, buyers) });
+  if (!buyers.length) fail("answers.buyers", "answers.buyers names no buyer prompt, so nothing can be said about lost ones. Name the ten closest to buying");
+  else if (scores.length && !rows.some(({ prompt }) => buyers.includes(prompt))) fail(values.answers, "no buyer prompt has a first answer, so nothing can be said about lost ones. Ask them first");
+  notes.push(...asked, ...[unknown, left].filter(Boolean));
+  notes.push(`${lost.length} buyer prompts lost in the first answer, each with a fix or a reason`);
 }
 const totals = (list) => MEASURES.filter((measure) => list.some((row) => row[measure])).map((measure) => {
   const count = (value) => list.filter((row) => row[measure] === value).length;

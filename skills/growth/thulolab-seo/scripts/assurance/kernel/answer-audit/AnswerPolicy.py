@@ -11,10 +11,11 @@ import AnswerRecord as AnswerRecord
 import AnswerRules as AnswerRules
 import AnswerDues as AnswerDues
 import AnswerCounts as AnswerCounts
+import AnswerOpen as AnswerOpen
 class Rule:
     @_dafny.classproperty
     def AllSingletonConstructors(cls):
-        return [Rule_Panel(), Rule_Planned(), Rule_Bound(), Rule_Paid(), Rule_Reviewed(), Rule_Facts(), Rule_Fixes(), Rule_RowsKept(), Rule_LabelsSound(), Rule_CountsKept(), Rule_LossesKept(), Rule_LossesPlan(), Rule_Before(), Rule_ShiftsKept(), Rule_HeadKept(), Rule_Asked(), Rule_SilencesKept()]
+        return [Rule_Panel(), Rule_Planned(), Rule_Bound(), Rule_Paid(), Rule_Reviewed(), Rule_Facts(), Rule_Fixes(), Rule_RowsKept(), Rule_LabelsSound(), Rule_CountsKept(), Rule_LossesKept(), Rule_LossesPlan(), Rule_Before(), Rule_ShiftsKept(), Rule_HeadKept(), Rule_Asked(), Rule_SilencesKept(), Rule_Settling(), Rule_DoubtsKept()]
     @classmethod
     def default(cls, ):
         return lambda: Rule_Panel()
@@ -71,6 +72,12 @@ class Rule:
     @property
     def is_SilencesKept(self) -> bool:
         return isinstance(self, Rule_SilencesKept)
+    @property
+    def is_Settling(self) -> bool:
+        return isinstance(self, Rule_Settling)
+    @property
+    def is_DoubtsKept(self) -> bool:
+        return isinstance(self, Rule_DoubtsKept)
 class Rule_Panel(Rule, NamedTuple('Panel', [])):
     def __dafnystr__(self) -> str:
         return f'AnswerPolicy.Rule.Panel'
@@ -188,5 +195,19 @@ class Rule_SilencesKept(Rule, NamedTuple('SilencesKept', [])):
         return f'AnswerPolicy.Rule.SilencesKept'
     def __eq__(self, __o: object) -> bool:
         return isinstance(__o, Rule_SilencesKept)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_Settling(Rule, NamedTuple('Settling', [])):
+    def __dafnystr__(self) -> str:
+        return f'AnswerPolicy.Rule.Settling'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_Settling)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_DoubtsKept(Rule, NamedTuple('DoubtsKept', [])):
+    def __dafnystr__(self) -> str:
+        return f'AnswerPolicy.Rule.DoubtsKept'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_DoubtsKept)
     def __hash__(self) -> int:
         return super().__hash__()

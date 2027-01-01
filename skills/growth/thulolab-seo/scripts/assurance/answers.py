@@ -10,11 +10,12 @@ sys.path[:0] = [str(here), str(here / "kernel/answer-audit")]
 
 from reading import UNREADABLE, Malformed, Names, answer, filled, flat, items, listed, need, ordinal, person, read_any, read_json, sealed, with_keys
 import AnswerChecker as checker
+import AnswerOpen as opens
 import AnswerRecord as records
 import AnswerReport as reports
 import AnswerTypes as types
 
-PROPERTY = {"Planned": 1, "Panel": 2, "Bound": 2, "CountsKept": 3, "HeadKept": 3, "RowsKept": 4, "LabelsSound": 5, "Reviewed": 5, "Facts": 6, "LossesKept": 7, "LossesPlan": 7, "Fixes": 8, "Before": 9, "ShiftsKept": 9, "Paid": 10, "Asked": 13, "SilencesKept": 13}
+PROPERTY = {"Planned": 1, "Panel": 2, "Bound": 2, "CountsKept": 3, "HeadKept": 3, "RowsKept": 4, "LabelsSound": 5, "Reviewed": 5, "Facts": 6, "LossesKept": 7, "LossesPlan": 7, "Fixes": 8, "Before": 9, "ShiftsKept": 9, "Paid": 10, "Asked": 13, "SilencesKept": 13, "Settling": 14, "DoubtsKept": 14}
 WHY = {
     "Planned": "An answer that was planned has neither a capture nor a reason, or has both.",
     "Panel": "The panel is not the one the terms describe: an id or a question stands twice, a buyer prompt is missing, or the size is outside the limits.",
@@ -32,6 +33,8 @@ WHY = {
     "ShiftsKept": "The comparison does not follow from the two audits. Only the same prompts, wrapper, settings and model are compared.",
     "Asked": "No buyer prompt has a first answer in this audit, so it cannot say how many were lost. Ask them first.",
     "SilencesKept": "The prompts without a first answer are not the ones the report names as unanswered.",
+    "Settling": "Two readers disagree whether a buyer prompt recommends the site and nobody settled it in resolutions, or the terms name no buyer prompt.",
+    "DoubtsKept": "The report does not name every buyer prompt that is open: a first answer nobody could judge, or a loss seen only in a repeat.",
     "Paid": "A paid answer has no settled ask in asks.json, or an ask that was answered has no capture. Settle it with scorecard.mjs budget.",
 }
 SETTINGS = ("surface", "locale", "signedIn", "context", "method")
@@ -40,8 +43,9 @@ MEASURE = dict(zip(MEASURES, (types.Measure_Retrieved, types.Measure_Cited, type
 VALUE = {"yes": types.Value_Yes, "no": types.Value_No, "unknown": types.Value_Unseen}
 SUPPORT = {"supported": records.Support_Backed, "contradicted": records.Support_Opposed, "insufficient": records.Support_TooLittle, "unchecked": records.Support_Unchecked}
 TRUTH = {"correct": records.Truth_Correct, "wrong": records.Truth_Wrong, "outdated": records.Truth_Outdated, "unchecked": records.Truth_Unread}
+WHEN = {"not judged": False, "lost in a repeat": True}
 BY_HAND = ("paste", "capture")
-REPORT = ("version", "audit", "since", "terms", "wrapper", "first", "last", "prompts", "engines", "rows", "totals", "lost", "spent", "changes", "unanswered")
+REPORT = ("version", "audit", "since", "terms", "wrapper", "first", "last", "prompts", "engines", "rows", "totals", "lost", "spent", "changes", "unanswered", "open")
 OBSTACLE = {None: reports.Obstacle_None, "prompts": reports.Obstacle_Prompts, "engine": reports.Obstacle_NewEngine, "settings": reports.Obstacle_Settings, "model": reports.Obstacle_Model}
 
 
@@ -180,6 +184,7 @@ class Reader:
             self.prompts(prompts), sealed(filled(found["wrapper"], "the wrapper")), listed([self.cohort(one.get("engine"), one.get("settings"), one.get("models") or []) for one in items(found["engines"], "engines")]),
             ordinal(found["first"]), ordinal(found["last"]), listed(rows), listed(tallies), listed(losses), whole(found["spent"], "spent"), listed([self.shift(one) for one in items(found["changes"], "changes")]),
             listed([reports.Silence_Silence(self.name(one.get("engine")), self.name(one.get("prompt"))) for one in items(found["unanswered"], "unanswered")]),
+            listed([reports.Doubt_Doubt(self.name(one.get("engine")), self.name(one.get("prompt")), self.name(one.get("capture")), chosen(WHEN, one.get("why"), "why")) for one in items(found["open"], "open")]),
         )
 
     def shift(self, one):
@@ -205,6 +210,7 @@ class Reader:
         need(all(one.get("engine") in engines for one in captures), "an answer belongs to an engine without settings")
         models = {engine: sorted({one.get("model") or settings.get("model") for one in captures if one["engine"] == engine}, key=lambda model: (model is None, model or "")) for engine, settings in engines.items()}
         cohorts = listed([self.cohort(engine, settings, models[engine]) for engine, settings in engines.items()])
+        self.places = [f"{one.get('engine')} {one.get('prompt')}" for one in captures]
         made = listed([self.capture(one, engines[one["engine"]], found["terms"]["owned"]) for one in captures])
         texts = {one["id"]: flat((self.bundle / one["file"]).read_text("utf-8")) for one in captures}
         fixes, since = self.optional("fixes.json", {}), reports.Since_Nothing()
@@ -231,14 +237,16 @@ def main():
         parser.add_argument(name, required=True)
     args = parser.parse_args()
     try:
-        request, report = Reader(args.bundle, ordinal(args.as_of), args.site).read()
+        reader = Reader(args.bundle, ordinal(args.as_of), args.site)
+        request, report = reader.read()
     except (Malformed, AttributeError, TypeError, *UNREADABLE) as error:
         return answer("malformed", message=str(error))
     verdict = checker.default__.Check(request, report)
     if verdict.is_Accepted:
         return answer("accepted")
     rule = type(verdict.rule).__name__[len("Rule_"):]
-    return answer("rejected", property=f"SEO-AEO-{PROPERTY[rule]:03}", message=WHY[rule])
+    open_ = [place for at, place in enumerate(reader.places) if rule == "Settling" and len(request.review.labels) == len(reader.places) and opens.default__.Contested(request, at)]
+    return answer("rejected", property=f"SEO-AEO-{PROPERTY[rule]:03}", message=WHY[rule] + (f" Not settled: {', '.join(open_)}." if open_ else ""))
 
 
 if __name__ == "__main__":

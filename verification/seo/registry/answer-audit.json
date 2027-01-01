@@ -13,11 +13,13 @@
     "specifications/answer-audit/Record.dfy",
     "specifications/answer-audit/Rules.dfy",
     "specifications/answer-audit/Dues.dfy",
-    "specifications/answer-audit/Counts.dfy"
+    "specifications/answer-audit/Counts.dfy",
+    "specifications/answer-audit/Open.dfy"
   ],
   "checker": "specifications/answer-audit/Checker.dfy",
   "proofs": [
-    "proofs/answer-audit/Properties.dfy"
+    "proofs/answer-audit/Properties.dfy",
+    "proofs/answer-audit/Open.dfy"
   ],
   "kernel": {
     "modules": [
@@ -27,6 +29,7 @@
       "AnswerRules.py",
       "AnswerDues.py",
       "AnswerCounts.py",
+      "AnswerOpen.py",
       "AnswerPolicy.py",
       "AnswerChecker.py"
     ],
@@ -53,7 +56,8 @@
       "symbols": [
         "planFor",
         "lostBuyers",
-        "unansweredIn"
+        "unansweredIn",
+        "openIn"
       ],
       "confirmed": "8a49f9d70938459795b38bcecbfc90f2cbe78027ac96ada2d62f56427712b918"
     },
@@ -136,7 +140,7 @@
     },
     {
       "id": "SEO-AEO-007",
-      "promise": "Every lost buyer prompt is listed and has a fix, or a reason that holds for the assistant that lost it",
+      "promise": "Every buyer prompt whose first answer does not recommend the site is listed and has a fix, or a reason that holds for the assistant that lost it",
       "lemmas": [
         "AEO07_EveryLostBuyerPromptHasAPlan"
       ],
@@ -195,6 +199,17 @@
         "AEO13_ABuyerPromptWasAnswered"
       ],
       "mutation": "unanswered-prompt-left-out"
+    },
+    {
+      "id": "SEO-AEO-014",
+      "promise": "Buyer prompts are named, no dispute about one is left unsettled, and a loss seen only in a repeat or a first answer nobody judged is named as open",
+      "lemmas": [
+        "AEO14_ALossInARepeatIsNamed",
+        "AEO14_AFirstAnswerNobodyJudgedIsNamed",
+        "AEO14_NoDisputeIsLeftOpen",
+        "AEO14_TheOwnerNamedBuyerPrompts"
+      ],
+      "mutation": "loss-in-a-repeat-left-out"
     }
   ],
   "syncCommit": "3dc8227"

@@ -225,6 +225,9 @@ def answer_audit(found, site):
         rest = [one for one in silent if one not in found["terms"]["buyers"]]
         if rest:
             yield gap(bits("{engine} gave no first answer to these other questions: {prompts}.", engine=name(engine), prompts=name(", ".join(rest))), "Ask them, or write down why they cannot be asked.")
+    for one in found["open"]:
+        said = "was not judged" if one["why"] == "not judged" else "did not recommend us in a repeat, and no first answer shows that loss"
+        yield gap(bits("The answer of {engine} to \"{prompt}\" " + said + ".", engine=name(one["engine"]), prompt=name(worded[one["prompt"]])), "Read that answer again, or ask the question again.")
     for change in found["changes"]:
         if change["refused"]:
             yield gap(bits("The answers of {engine} cannot be compared with {since}, because the {what} changed.", engine=name(change["engine"]), since=name(found["since"]), what=name(change["refused"])), "Ask the same questions in the same way next time.")

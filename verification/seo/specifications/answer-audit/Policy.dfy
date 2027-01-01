@@ -4,6 +4,7 @@ include "Record.dfy"
 include "Rules.dfy"
 include "Dues.dfy"
 include "Counts.dfy"
+include "Open.dfy"
 
 module AnswerPolicy {
   import opened AnswerTypes
@@ -12,8 +13,9 @@ module AnswerPolicy {
   import opened AnswerRules
   import opened AnswerDues
   import opened AnswerCounts
+  import opened AnswerOpen
 
-  datatype Rule = Panel | Planned | Bound | Paid | Reviewed | Facts | Fixes | RowsKept | LabelsSound | CountsKept | LossesKept | LossesPlan | Before | ShiftsKept | HeadKept | Asked | SilencesKept
+  datatype Rule = Panel | Planned | Bound | Paid | Reviewed | Facts | Fixes | RowsKept | LabelsSound | CountsKept | LossesKept | LossesPlan | Before | ShiftsKept | HeadKept | Asked | SilencesKept | Settling | DoubtsKept
 
   ghost predicate Holds(rule: Rule, q: Audit, r: Report)
   {
@@ -34,6 +36,8 @@ module AnswerPolicy {
     case ShiftsKept => r.shifts == if q.since.Nothing? then [] else Shifts(q, r.rows, q.since.report, q.cohorts)
     case Asked => BuyersHeard(q)
     case SilencesKept => r.silences == Silences(q.prompts, r.rows, q.cohorts)
+    case Settling => BuyersSettled(q)
+    case DoubtsKept => ReviewWhole(q) ==> r.doubts == Doubts(q, r.rows, |q.captures|)
     case HeadKept => r.prompts == q.prompts && r.wrapper == q.wrapper && r.cohorts == q.cohorts && r.first == FirstDay(q.captures) && r.last == LastDay(q.captures) && r.spent == Spent(q.asks)
   }
 

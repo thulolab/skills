@@ -11,6 +11,7 @@ import AnswerRecord as AnswerRecord
 import AnswerRules as AnswerRules
 import AnswerDues as AnswerDues
 import AnswerCounts as AnswerCounts
+import AnswerOpen as AnswerOpen
 import AnswerPolicy as AnswerPolicy
 class default__:
     def  __init__(self):
@@ -24,7 +25,10 @@ class default__:
         if not(AnswerRules.default__.PlanMet(q)):
             v = Verdict_Rejected(AnswerPolicy.Rule_Planned())
             return v
-        if not(AnswerCounts.default__.BuyersHeard(q)):
+        if not(AnswerOpen.default__.BuyersSettled(q)):
+            v = Verdict_Rejected(AnswerPolicy.Rule_Settling())
+            return v
+        if not(AnswerOpen.default__.BuyersHeard(q)):
             v = Verdict_Rejected(AnswerPolicy.Rule_Asked())
             return v
         if not(AnswerRules.default__.CapturesBound(q)):
@@ -43,7 +47,7 @@ class default__:
             v = Verdict_Rejected(AnswerPolicy.Rule_Fixes())
             return v
         d_0_w_: AnswerReport.Report
-        d_0_w_ = AnswerCounts.default__.Written(q)
+        d_0_w_ = AnswerOpen.default__.Written(q)
         if ((r).rows) != ((d_0_w_).rows):
             v = Verdict_Rejected(AnswerPolicy.Rule_RowsKept())
             return v
@@ -58,6 +62,9 @@ class default__:
             return v
         if ((r).silences) != ((d_0_w_).silences):
             v = Verdict_Rejected(AnswerPolicy.Rule_SilencesKept())
+            return v
+        if ((r).doubts) != ((d_0_w_).doubts):
+            v = Verdict_Rejected(AnswerPolicy.Rule_DoubtsKept())
             return v
         if ((r).losses) != ((d_0_w_).losses):
             v = Verdict_Rejected(AnswerPolicy.Rule_LossesKept())

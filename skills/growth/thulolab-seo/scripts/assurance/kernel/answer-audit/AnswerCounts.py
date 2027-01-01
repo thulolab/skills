@@ -173,52 +173,6 @@ class default__:
                     raise _dafny.TailCall()
                 break
     @staticmethod
-    def Heard(rows, engine, prompt):
-        def lambda0_(exists_var_0_):
-            d_0_i_: int = exists_var_0_
-            return ((((0) <= (d_0_i_)) and ((d_0_i_) < (len(rows)))) and (((((rows)[d_0_i_]).slot).engine) == (engine))) and (((((rows)[d_0_i_]).slot).prompt) == (prompt))
-        return _dafny.quantifier(_dafny.IntegerRange(0, len(rows)), False, lambda0_)
-    @staticmethod
-    def Quiet(prompts, rows, engine):
-        d_0___accumulator_ = _dafny.SeqWithoutIsStrInference([])
-        while True:
-            with _dafny.label():
-                if (prompts) == (_dafny.SeqWithoutIsStrInference([])):
-                    return (d_0___accumulator_) + (_dafny.SeqWithoutIsStrInference([]))
-                elif True:
-                    d_0___accumulator_ = (d_0___accumulator_) + ((_dafny.SeqWithoutIsStrInference([]) if default__.Heard(rows, engine, ((prompts)[0]).id_) else _dafny.SeqWithoutIsStrInference([AnswerReport.Silence_Silence(engine, ((prompts)[0]).id_)])))
-                    in0_ = _dafny.SeqWithoutIsStrInference((prompts)[1::])
-                    in1_ = rows
-                    in2_ = engine
-                    prompts = in0_
-                    rows = in1_
-                    engine = in2_
-                    raise _dafny.TailCall()
-                break
-    @staticmethod
-    def Silences(prompts, rows, cohorts):
-        d_0___accumulator_ = _dafny.SeqWithoutIsStrInference([])
-        while True:
-            with _dafny.label():
-                if (cohorts) == (_dafny.SeqWithoutIsStrInference([])):
-                    return (d_0___accumulator_) + (_dafny.SeqWithoutIsStrInference([]))
-                elif True:
-                    d_0___accumulator_ = (d_0___accumulator_) + (default__.Quiet(prompts, rows, ((cohorts)[0]).engine))
-                    in0_ = prompts
-                    in1_ = rows
-                    in2_ = _dafny.SeqWithoutIsStrInference((cohorts)[1::])
-                    prompts = in0_
-                    rows = in1_
-                    cohorts = in2_
-                    raise _dafny.TailCall()
-                break
-    @staticmethod
-    def BuyersHeard(q):
-        def lambda0_(exists_var_0_):
-            d_0_i_: int = exists_var_0_
-            return ((((0) <= (d_0_i_)) and ((d_0_i_) < (len((q).captures)))) and (default__.Primary(((q).captures)[d_0_i_]))) and ((((((q).captures)[d_0_i_]).slot).prompt) in (((q).terms).buyers))
-        return _dafny.quantifier(_dafny.IntegerRange(0, len((q).captures)), False, lambda0_)
-    @staticmethod
     def CohortOf(cohorts, engine):
         while True:
             with _dafny.label():
@@ -327,7 +281,3 @@ class default__:
             return ((captures)[0]).day
         elif True:
             return (0) - (AnswerRules.default__.Least((0) - (((captures)[0]).day), (0) - (default__.LastDay(_dafny.SeqWithoutIsStrInference((captures)[1::])))))
-    @staticmethod
-    def Written(q):
-        d_0_rows_ = default__.Rows(q, len((q).captures))
-        return AnswerReport.Report_Report((q).prompts, (q).wrapper, (q).cohorts, default__.FirstDay((q).captures), default__.LastDay((q).captures), d_0_rows_, default__.Tallies((q).prompts, d_0_rows_, (q).cohorts), AnswerDues.default__.Losses(q, d_0_rows_), AnswerDues.default__.Spent((q).asks), (_dafny.SeqWithoutIsStrInference([]) if ((q).since).is_Nothing else default__.Shifts(q, d_0_rows_, ((q).since).report, (q).cohorts)), default__.Silences((q).prompts, d_0_rows_, (q).cohorts))

@@ -17,14 +17,15 @@ const onIndex = (watch) => {
 
 const byEngine = (list) => Object.entries(Object.groupBy(list, ({ engine }) => engine)).map(([engine, ones]) => `${engine} ${ones.map(({ prompt }) => prompt).join(", ")}`).join("; ");
 
-export const answersTold = ({ engines, buyers, unanswered }) => ({
+export const answersTold = ({ engines, buyers, unanswered, open }) => ({
   asked: engines.map((engine) => `${buyers.length - unanswered.filter((one) => one.engine === engine && buyers.includes(one.prompt)).length} of ${buyers.length} buyer prompts answered on ${engine}`),
   unknown: unanswered.length ? `UNKNOWN without a first answer: ${byEngine(unanswered)}` : "",
+  left: open.length ? `Open: ${open.map(({ engine, prompt, why }) => `${engine} ${prompt} ${why}`).join(", ")}` : "",
 });
 
-const answersIn = ({ engines, terms, unanswered }) => {
-  const { asked, unknown } = answersTold({ engines: engines.map(({ engine }) => engine), buyers: terms.buyers, unanswered });
-  return [asked.join(", "), unknown].filter(Boolean).join(". ");
+const answersIn = ({ engines, terms, unanswered, open }) => {
+  const { asked, unknown, left } = answersTold({ engines: engines.map(({ engine }) => engine), buyers: terms.buyers, unanswered, open });
+  return [asked.join(", "), unknown, left].filter(Boolean).join(". ");
 };
 
 export const KINDS = {
@@ -194,7 +195,7 @@ export const KINDS = {
     future: "SEO-AEO-011",
     fix: "Correct the file it names, then run check-answers.mjs with --certify again.",
     command: (dir, record) => [join(here, "answers.py"), dir, "--as-of", record.asOf, "--site", record.site],
-    covers: (report) => `Covers audit ${report.audit}, ${report.first} to ${report.last}: ${report.prompts.length} prompts, ${report.engines.map(({ engine, models }) => `${engine} (${models.map((model) => model ?? "model not shown").join(", ") || "no answer"})`).join(", ")}, ${report.lost.length} lost buyer prompts, $${(report.spent / 1e6).toFixed(2)} charged. ${answersIn(report)}. ${report.since ? `Compared with ${report.since}: ${report.changes.map(({ engine, refused }) => `${engine} ${refused ? `not compared, the ${refused} changed` : "compared"}`).join(", ")}` : "Not compared with an earlier audit"}.`,
+    covers: (report) => `Covers audit ${report.audit}, ${report.first} to ${report.last}: ${report.prompts.length} prompts, ${report.engines.map(({ engine, models }) => `${engine} (${models.map((model) => model ?? "model not shown").join(", ") || "no answer"})`).join(", ")}, ${report.lost.length} buyer prompts lost in the first answer, $${(report.spent / 1e6).toFixed(2)} charged. ${answersIn(report)}. ${report.since ? `Compared with ${report.since}: ${report.changes.map(({ engine, refused }) => `${engine} ${refused ? `not compared, the ${refused} changed` : "compared"}`).join(", ")}` : "Not compared with an earlier audit"}.`,
     trusts: "that the saved answers, links and traces are what each engine showed, that the terms are the owner's, that the reviewer and the second reader are two fresh people, and that each source says what was copied from it",
     unclaimed: "that an engine will answer the same way again, that a label is right, or that a fix will work",
   },

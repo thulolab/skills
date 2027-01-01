@@ -201,6 +201,7 @@
       "owner": "thulolab-seo",
       "properties": [
         {"promise": "every row, total, lost prompt and comparison follows from the captures, traces and review", "class": "CERTIFIED"},
+        {"promise": "the first answers decide what is lost, and a loss seen only in a repeat, a first answer nobody judged and a dispute nobody settled are named or refused", "class": "CERTIFIED"},
         {"promise": "a prompt without a first answer is named as UNKNOWN, and an audit without any answer to a buyer prompt is refused", "class": "CERTIFIED"},
         {"promise": "an engine will answer the same way again", "class": "UNKNOWN"}
       ],

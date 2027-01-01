@@ -28,6 +28,12 @@ export const silence = (h, which) => {
     r.checks = [0, 1, 7, 12, captures.length - 1].map((i) => captures[i]).map(({ id }) => ({ capture: id, by: "ben", named: r.labels[id].named, recommended: r.labels[id].recommended }));
   });
 };
+export const again = (h, prompt, recommended, sample = 2) => edit(h.at("audit.json"), (a) => {
+  const one = a.captures.find((c) => c.prompt === prompt && c.sample === 1), id = `${one.id}-again-${sample}`, file = `${one.engine}/${prompt}-s${sample}.md`;
+  writeFileSync(h.at(file), `${readFileSync(h.at(one.file), "utf8").replaceAll(one.id, id)}\nAsked again, time ${sample}.\n`);
+  a.captures.push({ ...one, id, file, sample });
+  edit(h.at("review.json"), (r) => { r.labels[id] = { named: recommended, recommended, loss: recommended === "no" ? "not in the running" : null }; });
+});
 export const buyer = ({ prompt }) => /^p(0[1-9]|10)$/.test(prompt);
 
 export const audit = (setup = () => {}) => {

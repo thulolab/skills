@@ -106,6 +106,22 @@ class Silence_Silence(Silence, NamedTuple('Silence', [('engine', Any), ('prompt'
         return isinstance(__o, Silence_Silence) and self.engine == __o.engine and self.prompt == __o.prompt
     def __hash__(self) -> int:
         return super().__hash__()
+class Doubt:
+    @classmethod
+    def default(cls, ):
+        return lambda: Doubt_Doubt(int(0), int(0), int(0), False)
+    def __ne__(self, __o: object) -> bool:
+        return not self.__eq__(__o)
+    @property
+    def is_Doubt(self) -> bool:
+        return isinstance(self, Doubt_Doubt)
+class Doubt_Doubt(Doubt, NamedTuple('Doubt', [('engine', Any), ('prompt', Any), ('capture', Any), ('later', Any)])):
+    def __dafnystr__(self) -> str:
+        return f'AnswerReport.Doubt.Doubt({_dafny.string_of(self.engine)}, {_dafny.string_of(self.prompt)}, {_dafny.string_of(self.capture)}, {_dafny.string_of(self.later)})'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Doubt_Doubt) and self.engine == __o.engine and self.prompt == __o.prompt and self.capture == __o.capture and self.later == __o.later
+    def __hash__(self) -> int:
+        return super().__hash__()
 class Move:
     @classmethod
     def default(cls, ):
@@ -226,16 +242,16 @@ class Since_Earlier(Since, NamedTuple('Earlier', [('report', Any)])):
 class Report:
     @classmethod
     def default(cls, ):
-        return lambda: Report_Report(_dafny.Seq({}), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.Seq({}), int(0), int(0), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}), int(0), _dafny.Seq({}), _dafny.Seq({}))
+        return lambda: Report_Report(_dafny.Seq({}), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.Seq({}), int(0), int(0), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}), int(0), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Report(self) -> bool:
         return isinstance(self, Report_Report)
-class Report_Report(Report, NamedTuple('Report', [('prompts', Any), ('wrapper', Any), ('cohorts', Any), ('first', Any), ('last', Any), ('rows', Any), ('tallies', Any), ('losses', Any), ('spent', Any), ('shifts', Any), ('silences', Any)])):
+class Report_Report(Report, NamedTuple('Report', [('prompts', Any), ('wrapper', Any), ('cohorts', Any), ('first', Any), ('last', Any), ('rows', Any), ('tallies', Any), ('losses', Any), ('spent', Any), ('shifts', Any), ('silences', Any), ('doubts', Any)])):
     def __dafnystr__(self) -> str:
-        return f'AnswerReport.Report.Report({_dafny.string_of(self.prompts)}, {self.wrapper.VerbatimString(True)}, {_dafny.string_of(self.cohorts)}, {_dafny.string_of(self.first)}, {_dafny.string_of(self.last)}, {_dafny.string_of(self.rows)}, {_dafny.string_of(self.tallies)}, {_dafny.string_of(self.losses)}, {_dafny.string_of(self.spent)}, {_dafny.string_of(self.shifts)}, {_dafny.string_of(self.silences)})'
+        return f'AnswerReport.Report.Report({_dafny.string_of(self.prompts)}, {self.wrapper.VerbatimString(True)}, {_dafny.string_of(self.cohorts)}, {_dafny.string_of(self.first)}, {_dafny.string_of(self.last)}, {_dafny.string_of(self.rows)}, {_dafny.string_of(self.tallies)}, {_dafny.string_of(self.losses)}, {_dafny.string_of(self.spent)}, {_dafny.string_of(self.shifts)}, {_dafny.string_of(self.silences)}, {_dafny.string_of(self.doubts)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Report_Report) and self.prompts == __o.prompts and self.wrapper == __o.wrapper and self.cohorts == __o.cohorts and self.first == __o.first and self.last == __o.last and self.rows == __o.rows and self.tallies == __o.tallies and self.losses == __o.losses and self.spent == __o.spent and self.shifts == __o.shifts and self.silences == __o.silences
+        return isinstance(__o, Report_Report) and self.prompts == __o.prompts and self.wrapper == __o.wrapper and self.cohorts == __o.cohorts and self.first == __o.first and self.last == __o.last and self.rows == __o.rows and self.tallies == __o.tallies and self.losses == __o.losses and self.spent == __o.spent and self.shifts == __o.shifts and self.silences == __o.silences and self.doubts == __o.doubts
     def __hash__(self) -> int:
         return super().__hash__()

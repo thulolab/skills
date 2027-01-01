@@ -27,7 +27,7 @@ test("a lost buyer prompt without a fix or a reason fails the check", async () =
   writeFileSync(join(h.dir, "answers-2026-12-20/fixes.json"), JSON.stringify({ version: 1, fixes: [fix], reasons: [{ prompt: "p09", reason: "another kind of app" }, { prompt: "p10", reason: "left for spring" }] }));
   const planned = check();
   assert.equal(planned.status, 0, planned.stderr);
-  assert.match(planned.stdout, /4 lost buyer prompts, each with a fix or a reason/);
+  assert.match(planned.stdout, /4 buyer prompts lost in the first answer, each with a fix or a reason/);
 });
 
 test("the check refuses what the certificate refuses", async () => {

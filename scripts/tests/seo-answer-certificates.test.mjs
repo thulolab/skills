@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { cpSync, existsSync, readFileSync, readdirSync, renameSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { edit } from "./answer-fixture.mjs";
-import { NOW, THEN, audit, buyer, certify, first, fix, ok, refused, run } from "./seo-answer-audits.mjs";
+import { NOW, THEN, again, audit, buyer, certify, first, fix, ok, refused, run } from "./seo-answer-audits.mjs";
 
 test("a reviewed audit is certified, explained and checked again", () => {
   const h = audit();
@@ -15,7 +15,7 @@ test("a reviewed audit is certified, explained and checked again", () => {
   assert.deepEqual(report.totals.find((one) => one.panel === "unbranded" && one.measure === "retrieved"), { engine: "chatgpt", panel: "unbranded", measure: "retrieved", yes: 14, no: 8, unknown: 13 });
   assert.deepEqual(report.lost.map(({ prompt, fix }) => [prompt, fix]), [["p07", "f1"], ["p08", "f1"], ["p09", "f1"], ["p10", "f1"]]);
   const told = certify("explain", "--bundle", join(h.dir, NOW)).stdout;
-  assert.match(told, /40 prompts, chatgpt \(model not shown\), 4 lost buyer prompts, \$0\.00 charged\. 10 of 10 buyer prompts answered on chatgpt\. Not compared/);
+  assert.match(told, /40 prompts, chatgpt \(model not shown\), 4 buyer prompts lost in the first answer, \$0\.00 charged\. 10 of 10 buyer prompts answered on chatgpt\. Not compared/);
   assert.match(told, /Not claimed: that an engine will answer the same way again/);
 });
 
@@ -38,7 +38,7 @@ const broken = {
   "a label that is missing": ["SEO-AEO-005", (h) => edit(h.at("review.json"), (r) => { delete r.labels[Object.keys(r.labels)[39]]; })],
   "a label from a chat with history": ["SEO-AEO-005", (h) => edit(h.at("review.json"), (r) => { r.freshContext = false; })],
   "a recommended app nobody named": ["SEO-AEO-005", (h) => edit(h.at("review.json"), (r) => { r.labels[Object.keys(r.labels)[0]].named = "no"; })],
-  "a dispute counted as the first reader says": ["SEO-AEO-004", (h) => edit(h.at("review.json"), (r) => { r.checks[0].recommended = "no"; })],
+  "a dispute counted as the first reader says": ["SEO-AEO-004", (h) => edit(h.at("review.json"), (r) => { r.checks[3].recommended = "yes"; })],
   "a claim the answer does not make": ["SEO-AEO-006", (h) => writeFileSync(h.at("facts.json"), JSON.stringify({ assertions: [{ capture: first(h).id, span: "It costs 40 dollars", truth: { status: "unchecked" } }] }))],
   "a wrong fact without a correction": ["SEO-AEO-006", (h) => writeFileSync(h.at("facts.json"), JSON.stringify({ assertions: [{ capture: first(h).id, span: "several focus apps", truth: { status: "wrong", evidenceUrl: "https://example.com/", date: "2026-12-21" } }] }))],
   "a citation without its passage": ["SEO-AEO-006", (h) => writeFileSync(h.at("facts.json"), JSON.stringify({ assertions: [{ capture: first(h).id, span: "several focus apps", citations: [{ url: "https://example.com/", support: "supported", date: "2026-12-21" }], truth: { status: "unchecked" } }] }))],
@@ -194,15 +194,17 @@ test("random audits: the written report and the proved checker agree on every ro
       for (const one of Object.values(r.labels)) { one.named = pick(["yes", "no", "unknown"]); one.recommended = one.named === "yes" ? pick(["yes", "no", "unknown"]) : pick(["no", "unknown"]); }
       ["yes", "no", "unknown"].forEach((value, index) => { r.labels[r.checks[index].capture] = { named: value, recommended: value }; });
       for (const one of r.checks) { const first = r.labels[one.capture]; one.named = first.named; one.recommended = pick([first.recommended, "no", "unknown"]); }
-      r.resolutions = [{ capture: r.checks[0].capture, measure: "recommended", value: "no", reason: "read again" }];
+      r.resolutions = [0, 1, 2].map((index) => ({ capture: r.checks[index].capture, measure: "recommended", value: index ? pick(["no", "unknown"]) : "no", reason: "read again" }));
     });
+    for (const prompt of ["p01", "p04", "p09", "p10"]) again(h, prompt, pick(["yes", "no", "unknown"]));
     edit(h.at("fixes.json"), (f) => { f.fixes[0].prompts = ["p01", "p02", "p03", "p04", "p05"]; f.reasons = ["p06", "p07", "p08", "p09", "p10"].map((prompt) => ({ prompt, reason: "another kind of app" })); });
     ok(h.produce());
     const report = JSON.parse(readFileSync(h.at("answer-audit.json"), "utf8"));
+    for (const { why } of report.open) seen.add(why);
     for (const row of report.rows) for (const key of ["retrieved", "cited", "recommended"]) seen.add(`${key} ${row[key]}`);
     const total = pick(report.totals), way = pick(["yes", "no", "unknown"]);
     edit(h.at("answer-audit.json"), (r) => { r.totals.find((one) => one.panel === total.panel && one.measure === total.measure)[way] += 1; });
     refused(h.issue(), 1, /FAIL SEO-AEO-003/);
   }
-  assert.equal(seen.size, 9);
+  assert.equal(seen.size, 11);
 });

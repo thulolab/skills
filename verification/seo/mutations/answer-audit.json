@@ -358,14 +358,14 @@
   },
   {
     "id": "unanswered-prompt-left-out",
-    "file": "specifications/answer-audit/Counts.dfy",
+    "file": "specifications/answer-audit/Open.dfy",
     "find": "if Heard(rows, engine, prompts[0].id) then [] else [Silence(engine, prompts[0].id)]",
     "replace": "if prompts[0].branded || Heard(rows, engine, prompts[0].id) then [] else [Silence(engine, prompts[0].id)]",
     "caughtBy": "QuietIsExact"
   },
   {
     "id": "no-buyer-prompt-answered",
-    "file": "specifications/answer-audit/Counts.dfy",
+    "file": "specifications/answer-audit/Open.dfy",
     "find": "Primary(q.captures[i]) && q.captures[i].slot.prompt in q.terms.buyers }",
     "replace": "Primary(q.captures[i]) }",
     "caughtBy": "AEO13_ABuyerPromptWasAnswered"
@@ -374,6 +374,41 @@
     "id": "checker-skips-the-unanswered",
     "file": "specifications/answer-audit/Checker.dfy",
     "find": "if r.silences != w.silences {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "loss-in-a-repeat-left-out",
+    "file": "specifications/answer-audit/Open.dfy",
+    "find": "c.slot.sample != 1 && value == No && Look(",
+    "replace": "c.slot.sample > 2 && value == No && Look(",
+    "caughtBy": "AEO14_ALossInARepeatIsNamed"
+  },
+  {
+    "id": "unjudged-first-answer-left-out",
+    "file": "specifications/answer-audit/Open.dfy",
+    "find": "c.slot.sample == 1 && value == Unseen then",
+    "replace": "false then",
+    "caughtBy": "AEO14_AFirstAnswerNobodyJudgedIsNamed"
+  },
+  {
+    "id": "dispute-left-open",
+    "file": "specifications/answer-audit/Open.dfy",
+    "find": "settled[k].capture == capture && settled[k].measure == Recommended }",
+    "replace": "settled[k].capture == capture }",
+    "caughtBy": "AEO14_NoDisputeIsLeftOpen"
+  },
+  {
+    "id": "no-buyer-prompt-named",
+    "file": "specifications/answer-audit/Open.dfy",
+    "find": "q.terms.buyers != [] && (",
+    "replace": "(",
+    "caughtBy": "AEO14_TheOwnerNamedBuyerPrompts"
+  },
+  {
+    "id": "checker-skips-the-open-prompts",
+    "file": "specifications/answer-audit/Checker.dfy",
+    "find": "if r.doubts != w.doubts {",
     "replace": "if false {",
     "caughtBy": "Check"
   }

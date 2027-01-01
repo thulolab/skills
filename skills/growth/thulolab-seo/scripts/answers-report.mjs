@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { lostBuyers, planFor, readPlan, unansweredIn } from "./answers-plan.mjs";
+import { lostBuyers, openIn, planFor, readPlan, unansweredIn } from "./answers-plan.mjs";
 import { ownsUrl } from "./scorecard/config.mjs";
 import { MEASURES } from "./scorecard/answers.mjs";
 import { stateFor } from "./scorecard/store.mjs";
@@ -56,18 +56,19 @@ const changes = (now, then) => now.engines.map((cohort) => {
 export const spentIn = (ledger) => Object.values(ledger?.calls ?? {}).flatMap(({ attempts }) => attempts).filter(({ free }) => !free).reduce((sum, { charge }) => sum + (charge ?? 0), 0);
 
 export const answerReport = ({ audit, prompts, labels, config, plan, ledger, since, earlier }) => {
-  const settingsOf = (capture) => audit.engines[capture.engine], days = audit.captures.map(({ capturedAt }) => capturedAt.slice(0, 10)).sort();
+  const settingsOf = (capture) => audit.engines[capture.engine], fresh = audit.captures.filter((capture) => (capture.context || settingsOf(capture).context) === "fresh"), days = audit.captures.map(({ capturedAt }) => capturedAt.slice(0, 10)).sort();
   const report = {
     version: 1, audit: audit.audit, since: since ?? null,
     terms: { buyers: config.answers.buyers, repeats: config.answers.repeats, panel: pick(config.answers.panel, ["unbranded", "branded"]), owned: config.owned },
     wrapper: audit.wrapper, first: days[0], last: days.at(-1),
     prompts: [...prompts.values()].map(({ id, prompt }) => ({ id, prompt: flat(prompt) })),
     engines: Object.entries(audit.engines).map(([engine, settings]) => ({ engine, settings: pick(settings, SETTINGS), models: [...new Set(audit.captures.filter((capture) => capture.engine === engine).map((capture) => capture.model || settings.model || null))].sort(byCode) })),
-    rows: audit.captures.filter((capture) => capture.sample === 1 && (capture.context || settingsOf(capture).context) === "fresh").map(rowOf(audit, labels, config)),
+    rows: fresh.filter(({ sample }) => sample === 1).map(rowOf(audit, labels, config)),
   };
   report.totals = counting(report);
   report.lost = lostBuyers(report.rows, config.answers.buyers).map(({ engine, prompt, capture }) => ({ engine, prompt, capture, fix: planFor(plan, { engine, prompt })?.fix ?? null }));
   report.unanswered = unansweredIn(report.rows, Object.keys(audit.engines), [...prompts.keys()]);
+  report.open = openIn(report.rows, fresh, labels, config.answers.buyers);
   report.spent = spentIn(ledger);
   report.changes = earlier ? changes(report, earlier) : [];
   return report;

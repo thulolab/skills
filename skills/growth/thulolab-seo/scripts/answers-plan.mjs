@@ -66,3 +66,11 @@ export const unansweredIn = (rows, engines, prompts) => {
   const heard = new Set(rows.map(({ engine, prompt }) => `${engine}/${prompt}`));
   return engines.flatMap((engine) => prompts.filter((prompt) => !heard.has(`${engine}/${prompt}`)).map((prompt) => ({ engine, prompt })));
 };
+
+export const openIn = (rows, captures, labels, buyers) => {
+  const first = new Map(rows.map((row) => [`${row.engine}/${row.prompt}`, row.recommended]));
+  return captures.filter(({ prompt }) => buyers.includes(prompt)).flatMap(({ id, engine, prompt, sample }) => {
+    const value = labels[id].recommended, why = sample === 1 ? value === "unknown" && "not judged" : value === "no" && first.get(`${engine}/${prompt}`) !== "no" && "lost in a repeat";
+    return why ? [{ engine, prompt, capture: id, why }] : [];
+  });
+};
