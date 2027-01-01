@@ -1,9 +1,10 @@
-import { linkSync, mkdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
-import { homedir, hostname } from "node:os";
+import { mkdirSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { doomedRuns, loadRun, removeRun, storedRuns } from "./runs.mjs";
 import { digest, InvalidData, readJsonOr, UsageError, writeJson } from "./util.mjs";
 
+export { lock } from "./lock.mjs";
 export { latestRun, listRuns, loadRun, newRunId, readRunFile, saveRun } from "./runs.mjs";
 
 const HISTORY = { version: 1, gate: [], answers: [], links: null, ledger: null, jobs: {} };
@@ -59,31 +60,4 @@ export function retain(state, keep, history, remove = (run) => removeRun(state, 
   writeHistory(state, kept);
   gone.forEach(remove);
   return { history: kept, gone };
-}
-
-const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };
-const holderOf = (path) => { try { return JSON.parse(readFileSync(path, "utf8")); } catch { return null; } };
-const exclusive = (from, to) => { try { linkSync(from, to); return true; } catch (e) { if (e.code === "EEXIST") return false; throw e; } };
-const olderThan = (path, ms) => { try { return Date.now() - statSync(path).mtimeMs > ms; } catch { return false; } };
-const drop = (path) => { try { unlinkSync(path); } catch (e) { if (e.code !== "ENOENT") throw e; } };
-const isDead = (holder) => holder !== null && holder.host === hostname() && !alive(holder.pid);
-
-export function lock(state) {
-  const path = join(state, "lock"), mine = `${path}.${process.pid}`, guard = `${path}.takeover`;
-  writeFileSync(mine, JSON.stringify({ pid: process.pid, host: hostname(), since: new Date().toISOString() }), { mode: 0o600 });
-  try {
-    if (!exclusive(mine, path)) {
-      const holder = holderOf(path);
-      if (!isDead(holder)) return { ok: false, holder };
-      if (!exclusive(mine, guard)) {
-        if (olderThan(guard, 60000)) drop(guard);
-        return { ok: false, holder: null };
-      }
-      try {
-        if (isDead(holderOf(path))) drop(path);
-        if (!exclusive(mine, path)) return { ok: false, holder: holderOf(path) };
-      } finally { drop(guard); }
-    }
-  } finally { drop(mine); }
-  return { ok: true, release() { if (holderOf(path)?.pid === process.pid) drop(path); } };
 }

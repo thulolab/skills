@@ -107,7 +107,7 @@ After an authorized site edit, follow the [verification ladder](SKILL.md#verific
 make scorecard-schedule
 ```
 
-It shows what is due and prints a launchd file and a cron line, and changes nothing. Each day's tick runs the weekly run or the monthly refresh when due and reminds you of the link export. After the owner's yes, `node scripts/scorecard.mjs schedule --install` writes the launchd file and prints the command that starts it. Two runs for one site never overlap: the second one says so and stops. A schedule spends money only when `budgets` allows it.
+It shows what is due and prints a launchd file and a cron line, and changes nothing. Each day's tick runs the weekly run or the monthly refresh when due and reminds you of the link export. After the owner's yes, `node scripts/scorecard.mjs schedule --install` writes the launchd file and prints the command that starts it. Two runs for one site never overlap: the second one says so and stops. The system frees the lock the moment a run ends or crashes, so there is no lock file to delete by hand. Keep the state folder on a local disk: network folders are not supported, and neither are two machines sharing one. A schedule spends money only when `budgets` allows it.
 
 ## When something is missing
 
