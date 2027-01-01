@@ -72,10 +72,7 @@ const resting = ({ on, folder, property, site: own }, bundle, site) => {
 const shaped = (kind, bundle) => {
   const { fault, ...shape } = kind.shape?.(bundle) ?? {};
   if (fault) throw new Refusal("malformed", "record", fault, kind.fix);
-  const own = { ...kind, ...shape };
-  const path = join(bundle, own.output);
-  if (!own.rests?.when || own.rests.when(readJson(path, readBytes(path, "unavailable", "bundle", own.fix)))) return own;
-  return { ...own, rests: undefined, inputs: own.inputs.filter((name) => !name.startsWith(`${own.rests.folder}/`)) };
+  return { ...kind, ...shape };
 };
 
 const judge = (asked, entry, bundle, record) => {

@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { answerFiles, articleFiles, baselineFiles, groupFiles, lifecycleFiles, reportFiles } from "./bundles.mjs";
+import { answerFiles, articleFiles, baselineFiles, briefFiles, groupFiles, lifecycleFiles, reportFiles } from "./bundles.mjs";
 
 const here = import.meta.dirname;
 const SEARCH_CONSOLE = "that Search Console exported these numbers, and that the file readers understood them";
@@ -99,14 +99,13 @@ export const KINDS = {
   },
   brief: {
     id: "seo.brief",
-    inputs: ["keywords/decisions.json", "keywords/certificate.json"],
+    shape: briefFiles,
     output: "brief.json",
-    rests: { on: "keywords", folder: "keywords", property: "SEO-BRF-003", when: (brief) => brief?.page === "new" },
     future: "SEO-BRF-004",
     fix: "Correct brief.json, then issue a new certificate.",
-    command: (dir, record) => [join(here, "briefs.py"), dir, "--as-of", record.asOf],
+    command: (dir, record) => [join(here, "briefs.py"), dir, "--as-of", record.asOf, "--site", record.site],
     covers: (brief) => `Covers the ${brief.page} page ${brief.url} for "${brief.search.query}", with ${brief.capabilities.length} capabilities, judged by ${brief.judge.by}, reviewed on ${brief.review}.`,
-    trusts: "the evidence behind each capability, and the judge's reading",
+    trusts: "the evidence behind each capability, the judge's reading, and that the list an existing page stands on is the site's own",
     unclaimed: "that readers will agree, or that the page will rank or sell",
   },
   schedule: {

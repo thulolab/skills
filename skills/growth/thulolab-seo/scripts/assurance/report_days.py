@@ -19,7 +19,7 @@ def researched(folder, found):
 
 def briefed(folder, found):
     rivals, base = (found["compares"] or {"rivals": []})["rivals"], folder / "keywords"
-    decided = researched(base, read_any(base / "decisions.json")) if found["page"] == "new" else []
+    decided = researched(base, read_any(base / "decisions.json")) if found["page"] == "new" or found["listed"] is None else []
     return [found["judge"]["on"], *(one["seen"] for one in [*found["capabilities"], *rivals]), *decided]
 
 

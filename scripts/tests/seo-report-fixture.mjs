@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { site } from "./scorecard-site.mjs";
 import { certifier, source, writeOutlook, writeTitleTest } from "./seo-bundles.mjs";
@@ -17,7 +17,8 @@ const passed = (answer) => {
 const issue = (kind, bundle, ...more) => passed(certify("issue", "--kind", kind, "--bundle", bundle, "--site", SITE, "--run", "one", "--as-of", DAY, ...more));
 
 export const writeBrief = (folder, edit = {}) => {
-  save(join(folder, "brief.json"), { page: "existing", url: "https://site.example/pricing/", reader: "a parent who plans on Sunday and has ten minutes", takeaway: "what the free plan leaves out", search: { query: "Meal planner price", country: "us", language: "en" }, capabilities: [{ claim: "plans seven days from one list", evidence: "version 2.1 on the store, screenshot plan.png", seen: "2026-06-12", released: "2026-05-02" }], next: "open the store page", measure: "store visits from this page", live: "2026-06-20", review: "2026-07-18", writer: "Writer", judge: { by: "Reviewer", on: "2026-06-14", useful: true }, compares: null, ...edit });
+  save(join(folder, "brief.json"), { page: "existing", url: "https://site.example/pricing/", reader: "a parent who plans on Sunday and has ten minutes", takeaway: "what the free plan leaves out", search: { query: "Meal planner price", country: "us", language: "en" }, capabilities: [{ claim: "plans seven days from one list", evidence: "version 2.1 on the store, screenshot plan.png", seen: "2026-06-12", released: "2026-05-02" }], next: "open the store page", measure: "store visits from this page", live: "2026-06-20", review: "2026-07-18", writer: "Writer", judge: { by: "Reviewer", on: "2026-06-14", useful: true }, compares: null, listed: "published-urls.txt", ...edit });
+  writeFileSync(join(folder, "published-urls.txt"), "https://site.example/pricing/\n");
   passed(issuer("brief", folder)());
 };
 

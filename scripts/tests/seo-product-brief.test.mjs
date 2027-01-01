@@ -1,15 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { change, inFolder } from "./seo-bundles.mjs";
 import { SITE, checker, issuer, save, writeKeywords } from "./seo-keyword-bundles.mjs";
 
 const brief = (edit = () => {}) => {
-  const found = { page: "existing", url: `https://${SITE}/pricing/`, reader: "a parent who plans on Sunday and has ten minutes", takeaway: "what the free plan leaves out", search: { query: "Meal planner price", country: "us", language: "en" }, capabilities: [{ claim: "plans seven days from one list", evidence: "version 2.1 on the store, screenshot plan.png", seen: "2026-06-12", released: "2026-05-02" }], next: "open the store page", measure: "store visits from this page", live: "2026-06-20", review: "2026-07-18", writer: "Writer", judge: { by: "Reviewer", on: "2026-06-14", useful: true }, compares: null };
+  const found = { page: "existing", url: `https://${SITE}/pricing/`, reader: "a parent who plans on Sunday and has ten minutes", takeaway: "what the free plan leaves out", search: { query: "Meal planner price", country: "us", language: "en" }, capabilities: [{ claim: "plans seven days from one list", evidence: "version 2.1 on the store, screenshot plan.png", seen: "2026-06-12", released: "2026-05-02" }], next: "open the store page", measure: "store visits from this page", live: "2026-06-20", review: "2026-07-18", writer: "Writer", judge: { by: "Reviewer", on: "2026-06-14", useful: true }, compares: null, listed: "published-urls.txt" };
   edit(found);
   return found;
 };
-const fresh = (edit = () => {}) => brief((b) => { Object.assign(b, { page: "new", url: `https://${SITE}/app/` }); b.search.query = "Free meal planner app"; edit(b); });
+const fresh = (edit = () => {}) => brief((b) => { Object.assign(b, { page: "new", url: `https://${SITE}/app/`, listed: null }); b.search.query = "Free meal planner app"; edit(b); });
 
 const comparing = (edit = () => {}) => brief((b) => {
   b.compares = { disclosure: "We make the second of these three", method: "one week planned in each on the same phone", rivals: [{ name: "Rival", source: "https://rival.example/app", seen: "2026-06-13", better: "shares one list between two phones" }], first: false, evidence: "" };
@@ -18,6 +19,7 @@ const comparing = (edit = () => {}) => brief((b) => {
 
 const decide = (found, code, pattern, prepare = () => {}) => inFolder((dir) => {
   save(join(dir, "brief.json"), found);
+  writeFileSync(join(dir, "published-urls.txt"), `https://${SITE}/\nhttps://${SITE}/pricing/\n`);
   prepare(dir);
   const answer = issuer("brief", dir)();
   assert.equal(answer.status, code, answer.stdout + answer.stderr);
@@ -30,7 +32,7 @@ const decided = (options) => (dir) => {
   assert.equal(answer.status, 0, answer.stderr);
 };
 
-test("a brief for an existing page needs no keyword record", () => decide(brief(), 0));
+test("a brief for a page on the published list needs no keyword record", () => decide(brief(), 0));
 test("a new page rests on its certified decision", () => decide(fresh(), 0, undefined, decided()));
 test("a new page without a certified decision is refused", () => {
   decide(fresh(), 3, /FAIL SEO-BRF-003[\s\S]*certificate\.json is missing/);
@@ -49,7 +51,34 @@ const unsupported = {
 for (const [name, edit] of Object.entries(unsupported)) test(`a new page for ${name} is refused`, () => decide(fresh(edit), 1, /FAIL SEO-BRF-003/, decided()));
 test("a page whose group was told to improve an old one is refused", () => decide(fresh((b) => { b.url = ""; b.search.query = "meal planner"; }), 1, /FAIL SEO-BRF-001/, decided()));
 
+const home = (b, listed) => Object.assign(b, { listed });
+test("the built pages and the ledger show an existing page too, whatever way the address is spelled", () => {
+  const pages = (dir) => save(join(dir, "release.json"), { pages: [{ url: `https://${SITE}/pricing/` }] });
+  decide(brief((b) => home(b, "release.json")), 0, undefined, pages);
+  decide(brief((b) => home(b, "seo/released-pages.txt")), 0, undefined, (dir) => { mkdirSync(join(dir, "seo")); writeFileSync(join(dir, "seo/released-pages.txt"), "pages\t/\npages\t/pricing/\t/pricing/\n"); });
+  decide(brief((b) => { b.url = `https://www.${SITE}/pricing`; }), 0);
+});
+test("a page that no list holds is not existing", () => {
+  decide(brief((b) => { b.url = `https://${SITE}/brand-new/`; }), 1, /FAIL SEO-BRF-003[\s\S]*existing/);
+  decide(brief((b) => home(b, "release.json")), 1, /FAIL SEO-BRF-003/, (dir) => save(join(dir, "release.json"), { pages: [{ url: "https://rival.example/pricing/" }] }));
+  decide(brief((b) => home(b, null)), 3, /FAIL SEO-BRF-003[\s\S]*certificate\.json is missing/);
+  decide(fresh((b) => { b.page = "existing"; }), 0, undefined, decided());
+  decide(brief((b) => home(b, "notes.txt")), 2, /listed names/);
+  decide(fresh((b) => home(b, "published-urls.txt")), 2, /null for a new one/, decided());
+  decide(brief((b) => home(b, "../../gone/published-urls.txt")), 5, /is missing/);
+});
+test("the list is an input, so a page that left it turns the certificate stale or wrong", () => inFolder((dir) => {
+  save(join(dir, "brief.json"), brief());
+  writeFileSync(join(dir, "published-urls.txt"), `https://${SITE}/pricing/\n`);
+  assert.equal(issuer("brief", dir)().status, 0);
+  writeFileSync(join(dir, "published-urls.txt"), `https://${SITE}/\n`);
+  assert.match(checker("brief", dir)().stderr, /FAIL SEO-BRF-003/);
+}));
+
 const faults = {
+  "a page of another site": ["008", (b) => { b.url = "https://rival.example/app/"; }],
+  "a page of a site whose name ends like ours": ["008", (b) => { b.url = `https://not${SITE}/pricing/`; }],
+  "an address that is none": ["008", (b) => { b.url = "soon"; }],
   "no next step": ["001", (b) => { b.next = ""; }],
   "no takeaway": ["001", (b) => { b.takeaway = ""; }],
   "no capability": ["002", (b) => { b.capabilities = []; }],

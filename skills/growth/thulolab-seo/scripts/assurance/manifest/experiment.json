@@ -9,9 +9,9 @@
   "policyDigest": "ff2ca750c37da4cca79d5be548cfae55cbaaa3adceaadd0c1f6de0d67f4d56e3",
   "checker": {
     "version": "1.0.0",
-    "digest": "a18cc85c4ddccd77abcf0c765172a13f7dd36782cabad8fd5380f3b15e412d82",
+    "digest": "b3d480ffacd9827d3cba01dac51a9e961b4c15fb68c48812ce3ffb51828529cb",
     "files": {
-      "assurance/bundles.mjs": "a7d7f319130233493cade6bf433e03c978dc9e6d6ada2512f2c59bb9fe633f31",
+      "assurance/bundles.mjs": "933576e2c37f7e1925b6693546e1f17169adece301e283b9aeba90925a23f5ed",
       "assurance/experiments.py": "d40649a23dac13ba3fa2d6adac0b2fee33052447361c35d114d3b48228521ad8",
       "assurance/kernel/experiments/ExperimentChecker.py": "5768ffb3b52a26b807420cc090ef59fb6daa2bfd3b5ab1548ca8190478a9885d",
       "assurance/kernel/experiments/ExperimentPolicy.py": "09474ce9dc39ff1dc26598014dbdb58384afc0dc8ea81c2873af5753e23759b7",
@@ -20,10 +20,10 @@
       "assurance/kernel/opportunities/OpportunityPolicy.py": "cb0efa7c68efd30d67a7575bf86e212b5a726941002bde25add739a34fd202a1",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "1409260180de75adbcee908e9ffb52b2332d5f2aafeb5807851c7563db609aa0",
+      "assurance/kinds.mjs": "ae24dc632715810ec66fe787613583a933c5ef7232360fe9ae8f5a295826e97c",
       "assurance/opportunities.py": "65bd38761dd1fc1adb8db27e298db52b06be08cf1cc6e5199d3641eca3acf944",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
-      "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
+      "certify.mjs": "120d377854778e83a609769cf8809b9a012c4e6a5063519742687ef9c22a83ce"
     }
   },
   "properties": [

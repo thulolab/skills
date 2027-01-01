@@ -60,7 +60,7 @@ test("the brief of a new page is as old as the search record that decided it", (
   const root = temporary(), folder = join(root, "brief");
   writeKeywords(join(folder, "keywords"));
   held(issuer("keywords", join(folder, "keywords"))());
-  writeBrief(folder, { page: "new", url: "https://site.example/app/", search: { query: "Free meal planner app", country: "us", language: "en" } });
+  writeBrief(folder, { page: "new", listed: null, url: "https://site.example/app/", search: { query: "Free meal planner app", country: "us", language: "en" } });
   assert.equal(factsOf(folder).day, "2026-06-03");
   held(advise(root, folder, "2026-07-08"));
   assert.match(advise(root, folder, "2026-07-09").stderr, /FAIL SEO-RPT-010/);
@@ -92,15 +92,15 @@ test("a source is as old as the oldest reading it rests on, and never younger th
   const root = temporary(), trends = (name, text) => { save(join(root, name, "multiTimeline.csv"), text); return join(root, name); }, clock = "2026-12-26T10:00:00Z", windows = { current: { start: "2026-08-01", end: "2026-08-28" } };
   writeKeywords(join(root, "brief/keywords"));
   save(join(root, "policy.json"), { day: "2026-12-24" });
-  const existing = { page: "existing", judge: { on: "2026-12-20" }, capabilities: [{ seen: "2026-12-11" }], compares: { rivals: [{ seen: "2026-11-30" }] } };
+  const existing = { page: "existing", listed: "published-urls.txt", judge: { on: "2026-12-20" }, capabilities: [{ seen: "2026-12-11" }], compares: { rivals: [{ seen: "2026-11-30" }] } };
   const run = { clock, search: null, ai: null, watch: null };
   assert.deepEqual(daysOf(
     ["outlook", trends("monthly", "Month,tomato\n2026-11,3\n2026-09,1\n"), {}, DAY], ["outlook", trends("weekly", "Week,tomato\n2026-12-06,3\n"), {}, DAY],
-    ["brief", join(root, "brief"), existing, DAY], ["brief", join(root, "brief"), { ...existing, page: "new" }, DAY],
+    ["brief", join(root, "brief"), existing, DAY], ["brief", join(root, "brief"), { ...existing, page: "new", listed: null }, DAY], ["brief", join(root, "brief"), { ...existing, listed: null }, DAY],
     ["scorecard", root, run, DAY], ["scorecard", root, { ...run, search: { windows } }, DAY], ["scorecard", root, { ...run, ai: { windows } }, DAY], ["scorecard", root, { ...run, ai: { withheld: "no reader" } }, DAY], ["scorecard", root, { ...run, watch: { answer: { current: "2026-12-01" } } }, DAY],
     ["spending", root, { clock: "2026-12-27T01:00:00Z" }, DAY], ["answer-audit", root, { first: "2026-12-20", last: "2026-12-22" }, DAY], ["lifecycle", root, { read: null }, DAY],
     ["opportunities", root, { start: "2026-11-01", end: "2026-11-28" }, DAY], ["index-loss", root, { current: "2026-12-02" }, DAY], ["public-pages", root, {}, DAY], ["schedule", root, {}, DAY], ["article", root, {}, DAY],
-  ), ["2026-11-01", "2026-12-06", "2026-11-30", "2026-06-03", DAY, "2026-08-28", "2026-08-28", DAY, "2026-12-01", DAY, "2026-12-20", null, "2026-11-28", "2026-12-02", "2026-12-24", null, null]);
+  ), ["2026-11-01", "2026-12-06", "2026-11-30", "2026-06-03", "2026-06-03", DAY, "2026-08-28", "2026-08-28", DAY, "2026-12-01", DAY, "2026-12-20", null, "2026-11-28", "2026-12-02", "2026-12-24", null, null]);
 });
 
 test("the day of a page is that of the reading behind its highest rung, whenever it is judged", () => {

@@ -25,7 +25,7 @@ Put the output and the files it came from in one folder, under the names below. 
 | `index-loss` | `baseline.json`, `current.json`, `changes.json`, `index-loss.json` | [INDEX-LOSS.md](INDEX-LOSS.md) |
 | `quote` | `quote.json`, before a paid lookup | [COVERAGE.md](COVERAGE.md#quote-a-paid-lookup) |
 | `keywords` | `sources.json`, `phrases.csv`, `coverage.json`, `decisions.json` | [COVERAGE.md](COVERAGE.md#write-the-record) |
-| `brief` | `brief.json`, and for a new page `keywords/` with a certified `keywords` folder | [CONTENT.md](CONTENT.md#record-the-page) |
+| `brief` | `brief.json`, and `keywords/` with a certified `keywords` folder, or for an existing page the list that holds its address | [CONTENT.md](CONTENT.md#record-the-page) |
 | `public-pages` | `policy.json`, `release.json`, both written by `public-pages.ts --certify` from a build | [PUBLISHING.md](PUBLISHING.md#certify-a-build) |
 | `page-groups` | `seo/page-groups/` with `group-pages.json`, written by `page-groups.ts check --certify`. The checker reads the site's own record and evidence beside it | [PUBLISHING.md](PUBLISHING.md#a-new-group-of-pages) |
 | `baseline` | `seo/baselines/<file>/` with `before.json` and `baseline-change.json`, for the baseline two folders up. The write and the prune command write it and issue | [GATE.md](GATE.md#baseline) |

@@ -66,6 +66,16 @@ export const reportFiles = (bundle, kinds) => {
   return { inputs: [...new Set(inputs)], rests };
 };
 
+const LISTS = /(?:^|\/)(?:release\.json|published-urls\.txt|released-pages\.txt)$/;
+
+export const briefFiles = (bundle) => {
+  const { page, listed } = read(join(bundle, "brief.json")) ?? {};
+  if (page !== "new" && page !== "existing") return { inputs: [] };
+  if (page === "new" || listed === null || listed === undefined) return { inputs: ["keywords/decisions.json", "keywords/certificate.json"], rests: { on: "keywords", folder: "keywords", property: "SEO-BRF-003" } };
+  if (typeof listed !== "string" || !LISTS.test(listed) || !BELOW.test(listed) || listed.replace(/^(?:\.\.\/)+/, "").includes("..")) return { inputs: [], fault: "listed names release.json of the built pages, published-urls.txt or released-pages.txt, as a path from the brief, or is null." };
+  return { inputs: [listed] };
+};
+
 export const answerFiles = (bundle) => {
   const captures = read(join(bundle, "audit.json"))?.captures, since = read(join(bundle, "answer-audit.json"))?.since;
   const filesOf = (list) => (Array.isArray(list) ? list.map((one) => one?.file).filter((file) => /^[a-z0-9-]+\/[\w-]+\.md$/.test(file)) : []);

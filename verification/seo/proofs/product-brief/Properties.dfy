@@ -33,12 +33,26 @@ module BriefProperties {
   }
 
   lemma BRF03_ANewPageWasDecided(q: Request, b: Brief)
-    requires Acceptable(q, b) && b.isNew
+    requires Acceptable(q, b) && (b.isNew || b.at !in q.pages)
     ensures exists d :: d in q.decisions && d.creates && d.page == b.page && b.query in d.phrases && d.country == b.country && d.language == b.language && d.on <= b.judged
   {
     assert Holds(NewPageDecided, q, b);
     var i :| 0 <= i < |q.decisions| && Allows(q.decisions[i], b);
     assert q.decisions[i] in q.decisions;
+  }
+
+  lemma BRF03_AnExistingPageStandsOnAListOrWasDecided(q: Request, b: Brief)
+    requires Acceptable(q, b) && forall d :: d in q.decisions ==> d.page != b.page
+    ensures !b.isNew && b.at in q.pages
+  {
+    assert Holds(NewPageDecided, q, b);
+  }
+
+  lemma BRF08_ThePageLiesOnTheSite(q: Request, b: Brief)
+    requires Acceptable(q, b)
+    ensures b.at.host == q.site && q.site != "" && b.at.path != ""
+  {
+    assert Holds(OnTheSite, q, b);
   }
 
   lemma BRF04_SomebodyElseFoundItUseful(q: Request, b: Brief)
@@ -80,7 +94,7 @@ module BriefProperties {
 
   lemma BRF06_ASoundBriefIsAccepted(q: Request, b: Brief)
     requires Holds(FieldsFilled, q, b) && |b.capabilities| > 0 && forall c :: c in b.capabilities ==> c.claim != "" && c.evidence != "" && c.seen <= b.judged && c.released <= b.live
-    requires !b.isNew && b.useful && b.judge != "" && b.writer != "" && b.judge != b.writer && b.judged <= q.asOf
+    requires Holds(OnTheSite, q, b) && !b.isNew && b.at in q.pages && b.useful && b.judge != "" && b.writer != "" && b.judge != b.writer && b.judged <= q.asOf
     requires b.judged <= b.live && b.review >= b.live + 28
     requires b.comparison.NoComparison? || SoundComparison(b.comparison, b.judged)
     ensures Acceptable(q, b)

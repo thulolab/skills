@@ -29,16 +29,16 @@ For a landing, product, pricing or tool page, save the answers as `brief.json` i
   "search": { "query": "recipe cost calculator", "country": "us", "language": "en" },
   "capabilities": [{ "claim": "adds up a recipe from store prices", "evidence": "version 2.1 on the App Store, cost.png", "seen": "2026-12-30", "released": "2026-11-02" }],
   "next": "open the store page", "measure": "store visits from this page", "live": "2027-01-10", "review": "2027-02-07",
-  "writer": "Agent A", "judge": { "by": "Agent B", "on": "2027-01-02", "useful": true }, "compares": null }
+  "writer": "Agent A", "judge": { "by": "Agent B", "on": "2027-01-02", "useful": true }, "compares": null, "listed": null }
 ```
 
-A `new` page also needs `keywords/` in that folder: the [certified keyword record](COVERAGE.md#certify-the-record) whose decision makes this page. An `existing` page does not. The judge is not the writer, and starts with a fresh context window when it is an agent. Ask it one question: does this promise matter to that reader?
+A `new` page also needs `keywords/` in that folder: the [certified keyword record](COVERAGE.md#certify-the-record) whose decision makes this page. An `existing` page does not, when `listed` names a file that holds its address, as a path from the brief: the `release.json` of the [built pages](PUBLISHING.md#certify-a-build), `seo/published-urls.txt` or `seo/released-pages.txt`. With `listed` null it needs the decision too. The judge is not the writer, and starts with a fresh context window when it is an agent. Ask it one question: does this promise matter to that reader?
 
 ```sh
 node "$SKILL/scripts/certify.mjs" issue --kind brief --bundle "$BRIEF" --site example.com --run 2027-01
 ```
 
-It refuses an empty field, a capability without evidence or not released when the page goes live, a new page nobody decided on, and a review before 28 whole days. It cannot tell whether the promise is good.
+It refuses an empty field, a capability without evidence or not released when the page goes live, an address outside `--site`, a page nobody decided on that no list shows, and a review before 28 whole days. It cannot tell whether the promise is good.
 
 ### A page that compares us with others
 

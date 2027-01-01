@@ -3,7 +3,7 @@
   "owner": "seo",
   "specification": {
     "id": "SEO-BRF",
-    "version": 2
+    "version": 3
   },
   "checkerVersion": "1.0.0",
   "policy": "specifications/product-brief/Policy.dfy",
@@ -59,9 +59,10 @@
     },
     {
       "id": "SEO-BRF-003",
-      "promise": "A new page follows a certified decision to make it for this search, market and address",
+      "promise": "A page that is new, or that no built page, published list or ledger shows, follows a certified decision to make it for this search, market and address",
       "lemmas": [
-        "BRF03_ANewPageWasDecided"
+        "BRF03_ANewPageWasDecided",
+        "BRF03_AnExistingPageStandsOnAListOrWasDecided"
       ],
       "mutation": "new-page-undecided"
     },
@@ -98,6 +99,14 @@
         "BRF07_FirstPlaceNeedsEvidence"
       ],
       "mutation": "comparison-hides-us"
+    },
+    {
+      "id": "SEO-BRF-008",
+      "promise": "The address of the page lies on the site of the certificate",
+      "lemmas": [
+        "BRF08_ThePageLiesOnTheSite"
+      ],
+      "mutation": "page-of-another-site"
     }
   ],
   "syncCommit": "93e5996"

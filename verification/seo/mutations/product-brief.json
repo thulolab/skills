@@ -30,7 +30,7 @@
   {
     "id": "new-page-undecided",
     "file": "specifications/product-brief/Policy.dfy",
-    "find": "b.isNew ==> exists i :: 0 <= i < |q.decisions| && Allows(q.decisions[i], b)",
+    "find": "b.isNew || b.at !in q.pages ==> exists i :: 0 <= i < |q.decisions| && Allows(q.decisions[i], b)",
     "replace": "true",
     "caughtBy": "BRF03_ANewPageWasDecided"
   },
@@ -138,5 +138,26 @@
     "find": "(c.first ==> c.evidence != \"\")",
     "replace": "c.evidence != \"\"",
     "caughtBy": "BRF06_ASoundBriefIsAccepted"
+  },
+  {
+    "id": "existing-without-a-list",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "b.isNew || b.at !in q.pages ==>",
+    "replace": "b.isNew ==>",
+    "caughtBy": "BRF03_ANewPageWasDecided"
+  },
+  {
+    "id": "page-of-another-site",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && b.at.host == q.site",
+    "replace": "",
+    "caughtBy": "BRF08_ThePageLiesOnTheSite"
+  },
+  {
+    "id": "address-without-a-site",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "b.at.host != \"\" && ",
+    "replace": "",
+    "caughtBy": "BRF08_ThePageLiesOnTheSite"
   }
 ]

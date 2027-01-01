@@ -43,7 +43,7 @@ def keywords(b):
 
 
 def brief():
-    return {"page": "new", "url": f"https://{SITE}/app/", "reader": "a parent who plans on Sunday and has ten minutes", "takeaway": "what the free plan leaves out", "search": {"query": "Free meal planner app", "country": "us", "language": "en"}, "capabilities": [{"claim": "plans seven days from one list", "evidence": "version 2.1 on the store, screenshot plan.png", "seen": "2026-06-12", "released": "2026-05-02"}], "next": "open the store page", "measure": "store visits from this page", "live": "2026-06-20", "review": "2026-07-18", "writer": "Writer", "judge": {"by": "Reviewer", "on": "2026-06-14", "useful": True}, "compares": None}
+    return {"page": "new", "url": f"https://{SITE}/app/", "reader": "a parent who plans on Sunday and has ten minutes", "takeaway": "what the free plan leaves out", "search": {"query": "Free meal planner app", "country": "us", "language": "en"}, "capabilities": [{"claim": "plans seven days from one list", "evidence": "version 2.1 on the store, screenshot plan.png", "seen": "2026-06-12", "released": "2026-05-02"}], "next": "open the store page", "measure": "store visits from this page", "live": "2026-06-20", "review": "2026-07-18", "writer": "Writer", "judge": {"by": "Reviewer", "on": "2026-06-14", "useful": True}, "compares": None, "listed": None}
 
 
 def coverage(b):
@@ -66,6 +66,8 @@ def coverage(b):
     b.refused("a new page without a certified decision", *issue(b, "brief", page, *when), code=3, says="FAIL SEO-BRF-003")
     b.good("one decision for each group of phrases", *issue(b, "keywords", words, *when))
     b.good("a brief on that decision", *issue(b, "brief", page, *when))
+    with b.planted(page / "brief.json", edit=lambda one: one.update(url="https://rival.example/app/")):
+        b.refused("a page of another site", *issue(b, "brief", page, *when), says="FAIL SEO-BRF-008")
     with b.planted(words / "decisions.json", edit=lambda one: one["groups"][0].update(decision="create-article")):
         b.refused("a new page where one of ours answers", *issue(b, "keywords", words, *when), says="FAIL SEO-KEY-004")
     with b.planted(words / "phrases.csv", "suggest,,,", "suggest,0,,"):

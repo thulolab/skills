@@ -3,25 +3,25 @@
   "kind": "seo.brief",
   "specification": {
     "id": "SEO-BRF",
-    "version": 2,
-    "digest": "31c476db09c5d31d69e528a89ac1ab39319b7b854a55db7065b8f1cdece25e61"
+    "version": 3,
+    "digest": "530ba1c61f7e2e6b534070e3e3d295c570d117c5e2409c669e5a58456980ff7b"
   },
-  "policyDigest": "ae3ff46a7e1139e46154dd5201c417cb5dfff64e01129f8194e99333b756c564",
+  "policyDigest": "9f5143c75fa0ff1122d7c15a9b3456795c69b3063505cb87cbc710ef6c33f308",
   "checker": {
     "version": "1.0.0",
-    "digest": "3e958316fb4e8a50bcdce189ef88a8bb932a7caa94ca10b72a784b4c963023d2",
+    "digest": "1bfa451e615d2cac649e0b5eb1f3a8a4ce899c644546ee00144785734eb74a29",
     "files": {
-      "assurance/briefs.py": "805bd3db6c14a581bccd6a662abff8b57ba0d71c5bbf7653055e50b224b0eeba",
-      "assurance/bundles.mjs": "a7d7f319130233493cade6bf433e03c978dc9e6d6ada2512f2c59bb9fe633f31",
-      "assurance/kernel/briefs/BriefChecker.py": "e27c5c7caad623896acb13db3be566bdda6300f657fba7bb3ea4e34947ef8e56",
-      "assurance/kernel/briefs/BriefPolicy.py": "e5401fac843f81447bc302d3bd1a2bd5718778c590558f23687797488c65bc5a",
+      "assurance/briefs.py": "1d610fa475f446b5eeba90dd39c8a2f67afb52ecd24bd06970686f2224ca958d",
+      "assurance/bundles.mjs": "933576e2c37f7e1925b6693546e1f17169adece301e283b9aeba90925a23f5ed",
+      "assurance/kernel/briefs/BriefChecker.py": "4a95bd10d9f6473547e0b5d4e461fd7baebbe90c53a396075096700dd032462a",
+      "assurance/kernel/briefs/BriefPolicy.py": "6ed6d824167cabc4fc418a9d81f2265f327af3d2c252eea3e340301749b2e95a",
       "assurance/kernel/briefs/module_.py": "70d59cdfbbb4baa79fa51fe00b3b80982ffd9e662dcaa751e3dae3fe3f0157d0",
       "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
       "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
-      "assurance/kinds.mjs": "1409260180de75adbcee908e9ffb52b2332d5f2aafeb5807851c7563db609aa0",
+      "assurance/kinds.mjs": "ae24dc632715810ec66fe787613583a933c5ef7232360fe9ae8f5a295826e97c",
       "assurance/phrases.py": "3dd961a71bf9534e3246208d5f503dec13cde6607a18fb92085c3366f5029029",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
-      "certify.mjs": "58b572cd7e4dd16ea110ad0f37b7294fc603b7361fb238924916d967573f1556"
+      "certify.mjs": "120d377854778e83a609769cf8809b9a012c4e6a5063519742687ef9c22a83ce"
     }
   },
   "properties": [
@@ -31,6 +31,7 @@
     "SEO-BRF-004",
     "SEO-BRF-005",
     "SEO-BRF-006",
-    "SEO-BRF-007"
+    "SEO-BRF-007",
+    "SEO-BRF-008"
   ]
 }
