@@ -12,6 +12,8 @@ import { CRAWL_RULES } from "./rules-site-crawl.ts";
 import { DISCOVERY_RULES } from "./rules-site-discovery.ts";
 import { MOVE_RULES } from "./rules-site-moves.ts";
 import { GROUP_RULES } from "./rules-site-groups.ts";
+import { PUBLIC_RULES } from "./rules-site-public.ts";
+import { NOINDEX_OK } from "./applies.ts";
 
 export type Hit = [where: string, message: string];
 export type SiteRule = { id: string; severity: Severity; summary: string; run(c: SiteCtx): Hit[] | Promise<Hit[]> };
@@ -21,9 +23,8 @@ export const SITE_RULES: SiteRule[] = [
   ...DISCOVERY_RULES,
   ...MOVE_RULES,
   ...GROUP_RULES,
+  ...PUBLIC_RULES,
 ];
-
-export const NOINDEX_OK: Record<string, string> = { "/404": "the error page", ...CONFIG.noindexPages };
 
 const more: SiteRule[] = [
   {

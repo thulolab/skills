@@ -3,6 +3,7 @@ import { adoptBook, pruneBook, WRITE } from "../baseline-files.ts";
 import { heldUrls } from "../../../site/lib/release.ts";
 import { SEO, web } from "./gate-files.ts";
 import { GROUP_RULE } from "./rules-site-groups.ts";
+import { PUBLIC_RULE } from "./rules-site-public.ts";
 import type { Finding } from "./types.ts";
 import { registry, type Unit } from "./units.ts";
 
@@ -10,7 +11,7 @@ export const SEO_BASELINE = "seo/baseline.json";
 
 export function ruleVersions(units: Unit[] = registry()): Versions {
   const out: Versions = {};
-  for (const u of units) if (u.exclusion !== "manual" && u.rule !== GROUP_RULE) out[u.rule] = Math.max(u.version, out[u.rule] ?? 0);
+  for (const u of units) if (u.exclusion !== "manual" && ![GROUP_RULE, PUBLIC_RULE].includes(u.rule)) out[u.rule] = Math.max(u.version, out[u.rule] ?? 0);
   return out;
 }
 

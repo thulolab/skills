@@ -31,6 +31,16 @@ A site from before this rule runs `node scripts/page-groups.ts migrate --dry-run
 
 Observed on one site: 622 verse pages made two thirds of everything Google had indexed and earned no click in five weeks.
 
+## Certify a build
+
+`node scripts/public-pages.ts` reads the built site once and compares every list that names a page: redirects, canonicals, language links, noindex, sitemaps, feeds, robots, `llms.txt`, structured data and links. `bun run build` ends with it, and the gate runs it as `site.public-pages`. Each fault names the page and what to do. No baseline excuses one.
+
+- **Hidden on purpose**: list the page with its reason in `noindexPages` (`thulolab-website`, CONFIG.md). It then has to be out of the sitemap, feeds, `llms.txt` and language links.
+- **No path from the home page**: link the page from one that readers can reach, or hide it. A link from a hidden page does not count.
+- **Structured data the page does not show**: correct the value or show it. Price 0 is skipped.
+
+`bun run certify:pages` writes `policy.json`, `release.json` and `certificate.json` to `seo/public-pages/`, which git ignores, for the commit and the digest of every built file. `bun run verify` ends with it. Right before a deploy by hand, run `node scripts/public-pages.ts --check`: it reads the build again and refuses one that changed. What the live host sends is checked after the deploy ([LIVE.md](LIVE.md#right-after-a-deploy)).
+
 ## Taking pages out of search
 
 Hide a page before deleting it. Hidden pages stay online for shared links, pins and the app, and come back by removing one line.

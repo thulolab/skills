@@ -3,7 +3,7 @@ import { files as filesUnder } from "../html-reader.ts";
 import { resolve } from "node:path";
 import { sitePath } from "./context.ts";
 import { cleanPath, follow, retiredTargets } from "./link-graph.ts";
-import { type Hit, type SiteRule } from "./rules-site.ts";
+import type { Hit, SiteRule } from "./rules-site.ts";
 import { read } from "./rules-site-helpers.ts";
 import { heldUrls } from "../../../site/lib/release.ts";
 import { ORIGIN_PATTERN } from "../../../site/lib/site-config.ts";

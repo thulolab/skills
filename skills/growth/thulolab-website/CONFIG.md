@@ -29,7 +29,7 @@ Environment variables, each `<envPrefix>_<NAME>`: `TODAY` (pin the release clock
 | `feeds` | languages that have `rss.xml` and `atom.xml`; a page in any other language need not advertise a feed |
 | `analytics` | script to label, by path: each indexable page must load every one, `{"/ga.js": "GA4"}` |
 | `indexNowKey` | the key the site serves at `/<key>.txt` |
-| `noindexPages` | path to reason, for each page that is meant to be noindex |
+| `noindexPages` | path to reason, for each page that is meant to be noindex. A hidden page that is not here, or a page here that is not hidden, fails `site.public-pages` |
 | `shortPages` | pages the word floors skip, such as support and privacy |
 | `hiddenLinks` | outside links that are hidden on purpose, such as directory badges. Only these may be hidden or carry a tracking parameter |
 | `crawlProbe` | a folder of real pages; the live crawl asks it for a page that does not exist and expects a 404 |

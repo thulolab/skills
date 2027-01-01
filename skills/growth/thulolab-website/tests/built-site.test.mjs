@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -68,6 +69,23 @@ test("the gate's saved result is not reused after any input changed", () => {
   assert.equal(keys.start, keys.again);
   const rest = Object.fromEntries(Object.entries(keys).filter(([name]) => name !== "again"));
   assert.equal(new Set(Object.values(rest)).size, Object.keys(rest).length, JSON.stringify(rest, null, 1));
+});
+
+test("a saved pass of the site's tests is used again only while nothing it reads changed", () => {
+  const { site } = makeSite([{ url: "/" }]);
+  rmSync(join(site, "tests/kit"), { recursive: true });
+  put(site, "tests/kit/one.test.mjs", 'import { readFileSync } from "node:fs";\nimport { test } from "node:test";\ntest("one", () => { if (readFileSync("content/answer.txt", "utf8") !== "yes") throw new Error("no"); });\n');
+  put(site, "content/answer.txt", "yes");
+  const env = { ...process.env, SITE_CACHE: join(site, "..", "cache") };
+  for (const name of ["SITE_CONFIG_FILE", "NODE_TEST_CONTEXT"]) delete env[name];
+  const run = () => spawnSync(process.execPath, ["scripts/run-tests.mjs"], { cwd: site, encoding: "utf8", env });
+  const first = run();
+  assert.equal(first.status, 0, first.stdout + first.stderr);
+  assert.match(first.stdout, /pass 1/);
+  assert.equal(run().stdout, first.stdout);
+  put(site, "content/answer.txt", "no");
+  assert.equal(run().status, 1);
+  assert.equal(run().status, 1);
 });
 
 test("the build identity changes with any deployed file, beside the pages folder and behind a linked folder too", () => {

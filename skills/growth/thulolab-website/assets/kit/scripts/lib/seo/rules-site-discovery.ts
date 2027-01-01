@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathLang, sitePath } from "./context.ts";
-import { type Hit, type SiteRule } from "./rules-site.ts";
+import type { Hit, SiteRule } from "./rules-site.ts";
 import { read } from "./rules-site-helpers.ts";
 import { hopsFrom, pageLinks } from "./link-graph.ts";
 import { CONFIG, ORIGIN_PATTERN, OTHER_LANGS } from "../../../site/lib/site-config.ts";

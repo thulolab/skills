@@ -132,4 +132,15 @@ export const KINDS = {
     trusts: "the amounts the provider reported and the owner typed in",
     unclaimed: "what the provider will bill later, or asks made outside this tool",
   },
+  "public-pages": {
+    id: "seo.public-pages",
+    inputs: ["policy.json"],
+    output: "release.json",
+    future: "SEO-PUB-003",
+    fix: "Fix the page or the list, build again, then run node scripts/public-pages.ts --certify.",
+    command: (dir, record) => [join(here, "public_pages.py"), join(dir, "policy.json"), join(dir, "release.json"), "--as-of", record.asOf, "--site", record.site],
+    covers: ({ build, pages, sitemap }) => `Covers ${pages.length} built pages, ${pages.filter(({ hidden }) => !hidden).length} of them open, and ${sitemap.length} sitemap entries, from commit ${build.commit.slice(0, 12)}${build.dirty ? " with uncommitted changes" : ""}, output ${build.output.slice(0, 12)}.`,
+    trusts: "that the kit read the built files as a browser would, and that policy.json is the site's own configuration, article dates and retired addresses",
+    unclaimed: "that the live host serves this build, sends these redirects or lets these crawlers in, or that Google will index a page",
+  },
 };

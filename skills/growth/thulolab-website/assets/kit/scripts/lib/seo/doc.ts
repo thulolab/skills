@@ -96,7 +96,7 @@ export class Doc {
   get mainText(): string { return this.all("main")[0]?.text ?? ""; }
   get ldBlocks(): unknown[] {
     const out: unknown[] = [];
-    for (const m of this.html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    for (const m of this.html.matchAll(/<script\b[^>]*\btype\s*=\s*["']?application\/ld\+json\b[^>]*>([\s\S]*?)<\/script>/gi)) {
       try { out.push(JSON.parse(m[1])); } catch { /* jsonLdErrors reports it */ }
     }
     return out;

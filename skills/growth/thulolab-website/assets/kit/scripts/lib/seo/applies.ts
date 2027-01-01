@@ -2,7 +2,9 @@ import { ldNodes, typesOf, type Doc, type El } from "./doc.ts";
 import { pathLang, sitePath, type SiteCtx } from "./context.ts";
 import { hides } from "../html-reader.ts";
 import { BARE, isArticle, wordCount, words } from "./rules-page-helpers.ts";
-import { OTHER_LANGS } from "../../../site/lib/site-config.ts";
+import { CONFIG, OTHER_LANGS } from "../../../site/lib/site-config.ts";
+
+export const NOINDEX_OK: Record<string, string> = { "/404": "the error page", ...CONFIG.noindexPages };
 
 export type Applies = { name: string; test(d: Doc, c: SiteCtx): boolean };
 

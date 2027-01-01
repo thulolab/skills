@@ -26,6 +26,7 @@ Put the output and the files it came from in one folder, under the names below. 
 | `quote` | `quote.json`, before a paid lookup | [COVERAGE.md](COVERAGE.md#quote-a-paid-lookup) |
 | `keywords` | `sources.json`, `phrases.csv`, `coverage.json`, `decisions.json` | [COVERAGE.md](COVERAGE.md#write-the-record) |
 | `brief` | `brief.json`, and for a new page `keywords/` with a certified `keywords` folder | [CONTENT.md](CONTENT.md#record-the-page) |
+| `public-pages` | `policy.json`, `release.json`, both written by `public-pages.ts --certify` from a build | [PUBLISHING.md](PUBLISHING.md#certify-a-build) |
 | `schedule` | `articles.json`, `release-plan.json`, both written by `schedule.ts` or `shift-release.ts` | [PUBLISHING.md](PUBLISHING.md#scheduling) |
 | `scorecard`, `history`, `spending` | made by the scorecard itself, never by hand | [SCORECARD.md](SCORECARD.md#certificates) |
 
@@ -50,4 +51,4 @@ For a report made with `--check-title`, add `--target` with the same URL to `iss
 | 5 | an input is missing | put the original export back |
 | 6 | the checker did not finish | fix the cause, never use the output |
 
-A certificate says the output follows our rule on these files. It does not say that Search Console, Trends or a keyword tool counted right, that a judgement is right, that the owner really said yes, that an article still holds its planned date, who issued it, or that acting on it will help.
+A certificate says the output follows our rule on these files. It does not say that Search Console, Trends or a keyword tool counted right, that a judgement is right, that the owner really said yes, that an article still holds its planned date, that the live host serves the build it describes, who issued it, or that acting on it will help.

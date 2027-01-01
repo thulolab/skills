@@ -1,6 +1,6 @@
 import { readFileSync, statSync } from "node:fs";
 import { sitePath, type SiteCtx } from "./context.ts";
-import { type Hit, type SiteRule } from "./rules-site.ts";
+import type { Hit, SiteRule } from "./rules-site.ts";
 
 const pdfInfo = new Map<string, Promise<{ title: string; author: string; pages: number; lang: boolean }>>();
 let pdfLib: Promise<typeof import("pdf-lib")> | null = null;

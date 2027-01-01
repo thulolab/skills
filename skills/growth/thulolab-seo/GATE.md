@@ -36,7 +36,7 @@ The baseline lets an old site adopt the gate without fixing everything first. It
 - A fixed fault is an error until `--prune-baseline` takes it out (on the checker that printed the message), so a fix cannot quietly come undone. Pages waiting for their date keep their entries.
 - `--baseline-vs <ref>` fails when the file gained anything, lost an adoption or is gone, when git does not have `<ref>`, or when the record of released pages lost a line or an approval. It runs in the commit hook and on every PR. A CI checkout has to fetch the base branch.
 - A rule that crashed is never recorded or excused. A partial or crashed run cannot write or prune.
-- Manual tasks and `site.page-groups` never enter the baseline.
+- Manual tasks, `site.page-groups` and `site.public-pages` never enter the baseline.
 
 A file from an older kit names no faults (`"*"` or a list of pages under a message with holes in it), so `seo/baseline.json` in that form allows nothing. Commit it, build, and run the write command: it keeps only what the older file allowed. An older `seo/content-baseline.json` still works as counts until it is written again. In the commit hook the file on disk is compared, not the staged one; the PR check reads the commit.
 
@@ -73,6 +73,7 @@ One command, in this order, each part failing the whole:
 4. `check-seo --with-ext` on everything.
 5. Unit tests, including a planted mistake for every rule: the test plants the fault and expects the rule to catch it.
 6. **Release-day build.** Build and check the site with the clock pinned to the last scheduled publish date, against a copy of the sitemap state, then rebuild for today. Held pages are never built today, so without this no page check sees them until they are live. When a batch spans many days, also pin to the first release date.
+7. `certify:pages`, which gives the last build a certificate ([PUBLISHING.md](PUBLISHING.md#certify-a-build)).
 
 Trust it on two conditions:
 

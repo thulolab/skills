@@ -3,7 +3,7 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import type { Source } from "../content-text.ts";
 import { heldUrls } from "../../../site/lib/release.ts";
 import { CONFIG } from "../../../site/lib/site-config.ts";
-import { saysNoindex } from "./applies.ts";
+import { NOINDEX_OK, saysNoindex } from "./applies.ts";
 import type { BuildIdentity } from "./build-identity.ts";
 import { pathLang, type SiteCtx } from "./context.ts";
 import type { Doc } from "./doc.ts";
@@ -11,7 +11,6 @@ import type { ExternalResult } from "./gate-external.ts";
 import { SEO, web } from "./gate-files.ts";
 import { kindOf } from "./kind.ts";
 import { linkGraph, retiredTargets } from "./link-graph.ts";
-import { NOINDEX_OK } from "./rules-site.ts";
 import type { Finding } from "./types.ts";
 import { LEADING_TAG, registry, registryDigest, registryProblems, unitOf, type Unit } from "./units.ts";
 

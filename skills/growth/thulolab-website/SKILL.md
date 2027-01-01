@@ -30,7 +30,7 @@ Done when all hold: `install.mjs --check website` prints PASS, `git config core.
 
 ## Upgrade a site
 
-Run `install.mjs website` from the newer pack. When it says the site has no count of its released pages, build, run `node scripts/page-groups.ts migrate --dry-run`, read the folders of each group, run it again without `--dry-run` and commit both files (`thulolab-seo`, PUBLISHING.md). When the gate says `seo/baseline.json` holds the older form, ask who accepts the known gaps and rewrite it once (`thulolab-seo`, GATE.md, Baseline). Then run `bun run verify`. Each `stale:` line names a kit or hook file the kit dropped; the lock keeps naming it on every run until it is gone. List them for the owner and delete them on a yes. Done when `--check` prints PASS, no `stale:` line is left and verify exits 0.
+Run `install.mjs website` from the newer pack. When it says the site has no count of its released pages, build, run `node scripts/page-groups.ts migrate --dry-run`, read the folders of each group, run it again without `--dry-run` and commit both files (`thulolab-seo`, PUBLISHING.md). When the gate says `seo/baseline.json` holds the older form, ask who accepts the known gaps and rewrite it once (`thulolab-seo`, GATE.md, Baseline). Commit, build and run `node scripts/public-pages.ts`: fix every fault it names, since no baseline covers them (`thulolab-seo`, PUBLISHING.md, Certify a build). Then run `bun run verify`. Each `stale:` line names a kit or hook file the kit dropped; the lock keeps naming it on every run until it is gone. List them for the owner and delete them on a yes. Done when `--check` prints PASS, no `stale:` line is left and verify exits 0.
 
 ## Site scorecard
 

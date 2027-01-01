@@ -2,7 +2,7 @@ import { existsSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathLang, SITE, type SiteCtx } from "./context.ts";
 import { saysNoindex } from "./applies.ts";
-import { type Hit, type SiteRule } from "./rules-site.ts";
+import type { Hit, SiteRule } from "./rules-site.ts";
 import { read } from "./rules-site-helpers.ts";
 import { BUILT_PREFIX, CONFIG, siteEnv } from "../../../site/lib/site-config.ts";
 
@@ -10,9 +10,9 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T[\d:.+Z-]+)?$/;
 
 const today = () => new Date((siteEnv("TODAY") ? Date.parse(siteEnv("TODAY") + "T08:00:00Z") : Date.now()) + 86400000).toISOString().slice(0, 10);
 
-const glob = (g: string) => new RegExp("^" + g.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
+export const glob = (g: string) => new RegExp("^" + g.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
 
-function headerBlocks(text: string): { pattern: string; lines: string[] }[] {
+export function headerBlocks(text: string): { pattern: string; lines: string[] }[] {
   const out: { pattern: string; lines: string[] }[] = [];
   for (const line of text.split("\n")) {
     if (!line.trim()) continue;
@@ -31,7 +31,7 @@ const sitemapFiles = (c: SiteCtx) => {
   return [...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(SITE + "/", ""));
 };
 
-const AI_BOTS = ["Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Applebot", "Google-Extended"];
+export const AI_BOTS = ["Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Applebot", "Google-Extended"];
 
 export const CRAWL_RULES: SiteRule[] = [
   {

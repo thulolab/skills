@@ -67,6 +67,7 @@ Read 2027-01-01: [starter guide](https://developers.google.com/search/docs/funda
 | `site.hidden-lists` | `llms.txt` and the feeds name no page that is hidden from search |
 | `site.redirects` | each address in `seo/retired-urls.json` goes in one step to a page that is built, live today and open to search; at most 3 go to the home page |
 | `site.page-groups` | a group of pages, translations included, never has more pages ever released than 10 or the size the owner approved on evidence, and every page is recorded. No baseline can excuse it ([PUBLISHING.md](PUBLISHING.md#a-new-group-of-pages)) |
+| `site.public-pages` | all lists of pages in one build agree: redirects, canonicals, language links, sitemaps, feeds, `llms.txt`, robots, links and structured data name only pages that are built and open, and every open page is reached from home. No baseline can excuse it ([PUBLISHING.md](PUBLISHING.md#certify-a-build)) |
 | `site.unique-meta` | no two indexable pages share a title or description |
 | `site.architecture` | every page within 3 clicks of home, with an inbound link |
 | `site.noindex` | only pages on the allow-list are noindex |

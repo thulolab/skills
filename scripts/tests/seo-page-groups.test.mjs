@@ -237,6 +237,6 @@ test("the release-day check runs the same rule", () => {
 
 test("the site build ends with the same check", async () => {
   const { SCRIPTS } = await import("../../skills/growth/thulolab-website/scripts/install.mjs");
-  assert.match(SCRIPTS.build, / && node scripts\/page-groups\.ts check$/);
+  assert.match(SCRIPTS.build, / && node scripts\/page-groups\.ts check && node scripts\/public-pages\.ts$/);
   assert.match(SCRIPTS.verify, /bun run build && .*bun run check:seo .*bun run verify:release/);
 });

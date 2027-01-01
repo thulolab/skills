@@ -1,5 +1,5 @@
 import { judge } from "./page-groups-verdict.ts";
-import { type SiteRule } from "./rules-site.ts";
+import type { SiteRule } from "./rules-site.ts";
 
 export const GROUP_RULE = "site.page-groups";
 
