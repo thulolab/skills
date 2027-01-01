@@ -74,3 +74,5 @@ Run step 1's command again with only `article.md`, `--record`, `--lang` and `--p
 ## 6. Let others judge
 
 Use [the article review](../thulolab-article/REVIEW.md) for revision history and the combined check. Use [VERIFY.md](VERIFY.md) for the independent roles and record formats. Compare [the voice](../thulolab-article/VOICE.md#ask-for-evidence-of-connection) separately from the scores.
+
+After the verdict is certified, record it with `lifecycle.mjs reviewed --article <work folder>` ([LIFECYCLE.md](LIFECYCLE.md)).
