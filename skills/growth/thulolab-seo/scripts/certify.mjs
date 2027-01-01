@@ -52,6 +52,12 @@ const installed = (kind) => {
   return entry;
 };
 
+const listing = (folder, fix) => {
+  if (!existsSync(folder)) throw new Refusal("unavailable", "bundle", `${folder} is missing.`, fix);
+  const names = readdirSync(folder).sort((a, b) => a < b ? -1 : 1);
+  return JSON.stringify(names.map((name) => ({ name, digest: sha(readBytes(join(folder, name), "unavailable", "bundle", fix)) })));
+};
+
 const resting = ({ on, folder, property }, bundle, site) => {
   try {
     return check(join(bundle, folder), { kind: on, site });
@@ -74,13 +80,18 @@ const judge = (asked, entry, bundle, record) => {
   const base = kind.rests && resting(kind.rests, bundle, record.site);
   const names = [...kind.inputs, kind.output];
   const bytes = Object.fromEntries(names.map((name) => [name, readBytes(join(bundle, name), "unavailable", "bundle", kind.fix)]));
+  const inputs = [...kind.inputs];
+  if (kind.lists) {
+    inputs.push(`${kind.lists}.json`);
+    bytes[inputs.at(-1)] = listing(join(bundle, kind.lists), kind.fix);
+  }
   const dir = mkdtempSync(join(tmpdir(), "seo-certify-"));
   try {
-    for (const name of names) {
+    for (const name of Object.keys(bytes)) {
       mkdirSync(dirname(join(dir, name)), { recursive: true });
       writeFileSync(join(dir, name), bytes[name]);
     }
-    const answer = spawnSync("python3", ["-I", "-B", ...kind.command(dir, record, base)], { encoding: "utf8", timeout: 60000, maxBuffer: 1 << 24 });
+    const answer = spawnSync("python3", ["-I", "-B", ...kind.command(dir, record, base)], { encoding: "utf8", timeout: 300000, maxBuffer: 1 << 24 });
     let verdict;
     try {
       verdict = JSON.parse(answer.stdout);
@@ -104,7 +115,7 @@ const judge = (asked, entry, bundle, record) => {
     specification: entry.specification,
     policyDigest: entry.policyDigest,
     checker: { version: entry.checker.version, digest: entry.checker.digest },
-    inputs: kind.inputs.map((path) => ({ path, digest: sha(bytes[path]) })),
+    inputs: inputs.map((path) => ({ path, digest: sha(bytes[path]) })),
     output: { path: kind.output, digest: sha(bytes[kind.output]) },
     properties: entry.properties,
     result: "CERTIFIED",
@@ -112,7 +123,7 @@ const judge = (asked, entry, bundle, record) => {
 };
 
 const checkRecord = (kind, record) => {
-  if (!filled(record.site) || !/^[a-z0-9.-]+$/.test(record.site)) throw new Refusal("malformed", "record", "Name the site as a bare lower-case domain, such as example.com.");
+  if (!filled(record.site) || !/^[a-z0-9._-]+$/.test(record.site)) throw new Refusal("malformed", "record", "Name the site as a bare lower-case domain, such as example.com.");
   if (!filled(record.run)) throw new Refusal("malformed", "record", "Name the run.");
   if (record.target !== null && !filled(record.target)) throw new Refusal("malformed", "record", "The target must be a page URL.");
   if (record.target !== null && !kind.targeted) throw new Refusal("malformed", "record", `${kind.id} takes no --target.`);

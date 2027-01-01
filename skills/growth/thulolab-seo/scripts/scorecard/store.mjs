@@ -7,7 +7,7 @@ import { digest, InvalidData, readJsonOr, UsageError, writeJson } from "./util.m
 export { lock } from "./lock.mjs";
 export { latestRun, listRuns, loadRun, newRunId, readRunFile, saveRun } from "./runs.mjs";
 
-const HISTORY = { version: 1, gate: [], answers: [], links: null, ledger: null, jobs: {} };
+const HISTORY = { version: 1, gate: [], answers: [], links: null, ledger: null, jobs: {}, done: {}, store: null };
 
 export function stateFor(site, env = process.env) {
   const root = env.SCORECARD_HOME || join(env.XDG_STATE_HOME || join(homedir(), ".local/state"), "thulolab-scorecard");
@@ -50,13 +50,16 @@ export function advance(history, snapshot, report) {
   }
   next.links = report.next.links;
   next.ledger = report.next.ledger;
+  next.store = { ...history.store, site: snapshot.site, since: history.store?.since ?? snapshot.clock };
   return next;
 }
 
 export function retain(state, keep, history, remove = (run) => removeRun(state, run)) {
-  const needed = new Set([...history.gate.slice(-2), ...history.answers.slice(-2)].map((e) => e.run));
-  const gone = doomedRuns(storedRuns(state), keep, needed).map((e) => e.run), stays = (e) => !gone.includes(e.run);
-  const kept = { ...history, gate: history.gate.filter(stays), answers: history.answers.filter(stays) };
+  const before = storedRuns(state), here = new Set(before.map((e) => e.run)), found = (e) => here.has(e.run);
+  const needed = new Set([...history.gate.filter(found).slice(-2), ...history.answers.filter(found).slice(-2)].map((e) => e.run));
+  const gone = doomedRuns(before, keep, needed).map((e) => e.run), stays = (e) => found(e) && !gone.includes(e.run);
+  const latest = before.findLast(stays)?.run ?? null;
+  const kept = { ...history, gate: history.gate.filter(stays), answers: history.answers.filter(stays), store: { ...history.store, keep, before: before.map((e) => e.file), removed: gone, latest } };
   writeHistory(state, kept);
   gone.forEach(remove);
   return { history: kept, gone };

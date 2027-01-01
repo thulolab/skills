@@ -1,12 +1,29 @@
 {
+  "kind": "seo.history",
   "owner": "scorecard",
   "specification": {
     "id": "SEO-RUN",
-    "version": 1
+    "version": 2
   },
+  "checkerVersion": "1.0.0",
   "policy": "specifications/run-store/Policy.dfy",
+  "checker": "specifications/run-store/Checker.dfy",
   "proofs": [
-    "proofs/run-store/Properties.dfy"
+    "proofs/run-store/Properties.dfy",
+    "proofs/run-store/Store.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "RunPolicy.py",
+      "RunChecker.py"
+    ],
+    "folder": "run-store"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/history.py",
+    "assurance/reading.py"
   ],
   "models": [
     {
@@ -38,7 +55,7 @@
         "latestRun",
         "removeRun"
       ],
-      "confirmed": "07038c5d6c780ac6521370b57deeb48628f581180c232391c99b27fd2ba9c26b"
+      "confirmed": "ccb7e56203a2e72c6bd8b629a8c0d02c431b2c1c3ec737e8ab01514f2c80e78b"
     },
     {
       "file": "skills/growth/thulolab-seo/scripts/scorecard/store.mjs",
@@ -47,7 +64,7 @@
         "readHistory",
         "writeHistory"
       ],
-      "confirmed": "8bf9185d2c92386a69d1bf4978c78e09b552fb6b8cb62807725f99f13f149321"
+      "confirmed": "9b77f0e7178bca66115dc8fdd4997aafab81fd74a60f32fb2df47df55445c206"
     }
   ],
   "syncCommit": "e7c98e3",
@@ -56,9 +73,13 @@
     "one-writer-lock",
     "atomic-rename",
     "fsync-durable",
-    "dafny-verifier",
     "tlc-explores-all",
-    "run-store-correspondence"
+    "run-store-correspondence",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "json-adapter",
+    "sha256"
   ],
   "properties": [
     {
@@ -82,7 +103,8 @@
       "id": "SEO-RUN-03",
       "promise": "Latest is the last run stored",
       "lemmas": [
-        "RUN03_LastStoredIsLastInOrder"
+        "RUN03_LastStoredIsLastInOrder",
+        "RUN14_LatestIsTheLastStoredRun"
       ],
       "rules": [
         "LatestIsLastStored"
@@ -106,7 +128,8 @@
       "id": "SEO-RUN-07",
       "promise": "Pruning never removes a run the history still points to",
       "lemmas": [
-        "RUN07_NeededRunsStay"
+        "RUN07_NeededRunsStay",
+        "RUN13_HistoryNamesOnlyStoredRuns"
       ],
       "rules": [
         "HistoryPointsAtStoredRuns",
@@ -118,7 +141,8 @@
       "promise": "Pruning keeps the newest runs up to the limit, and never cuts between old runs of unknown order",
       "lemmas": [
         "RUN08_NewestRunsStay",
-        "RUN08_UnknownOrderIsNeverCut"
+        "RUN08_UnknownOrderIsNeverCut",
+        "RUN11_OnlyOldRunsWentAway"
       ],
       "rules": [
         "NewestRunsStay"
@@ -141,6 +165,20 @@
       ],
       "rules": [
         "LatestIsLastStored"
+      ]
+    },
+    {
+      "id": "SEO-RUN-11",
+      "promise": "No run leaves the folder without being recorded as removed",
+      "lemmas": [
+        "RUN12_NoRunIsMissingWithoutAReason"
+      ]
+    },
+    {
+      "id": "SEO-RUN-12",
+      "promise": "A weekly or monthly job counts as done only after a run that ended well at that time",
+      "lemmas": [
+        "RUN15_JobCountsOnlyAfterASuccessfulRun"
       ]
     }
   ]

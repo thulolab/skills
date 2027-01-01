@@ -110,5 +110,40 @@
     "find": "lock = Nobody /\\ \\A s \\in Sessions : ask[s] # a",
     "replace": "lock = Nobody",
     "caughtBy": "AskingMeansHeld"
+  },
+  {
+    "id": "statement-may-show-less",
+    "file": "specifications/budget/Checker.dfy",
+    "find": "s.committed == Total(l.calls, l.window)",
+    "replace": "s.committed <= Total(l.calls, l.window)",
+    "caughtBy": "BUD12_ChargedAndHeldAreInsideWhatIsCommitted"
+  },
+  {
+    "id": "clear-with-an-open-ask",
+    "file": "specifications/budget/Checker.dfy",
+    "find": " && |s.unsettled| == 0",
+    "replace": "",
+    "caughtBy": "BUD13_ClearMeansNothingIsOpenAndTheCapHolds"
+  },
+  {
+    "id": "open-ask-left-out",
+    "file": "specifications/budget/Checker.dfy",
+    "find": "multiset(s.unsettled) == multiset(",
+    "replace": "multiset(s.unsettled) <= multiset(",
+    "caughtBy": "BUD14_EveryOpenAskIsNamed"
+  },
+  {
+    "id": "prompts-counted-low",
+    "file": "specifications/budget/Checker.dfy",
+    "find": "s.live == LiveCalls(",
+    "replace": "s.live <= LiveCalls(",
+    "caughtBy": "BUD15_LivePromptsAreCountedOnce"
+  },
+  {
+    "id": "old-asks-still-charged",
+    "file": "specifications/budget/Checker.dfy",
+    "find": "if Counts(a, window) && a.known == known",
+    "replace": "if a.known == known",
+    "caughtBy": "IdleIsNothing"
   }
 ]

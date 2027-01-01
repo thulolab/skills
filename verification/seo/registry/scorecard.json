@@ -1,0 +1,286 @@
+{
+  "kind": "seo.scorecard",
+  "owner": "scorecard",
+  "specification": {
+    "id": "SEO-SC",
+    "version": 1
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/scorecard/Policy.dfy",
+  "support": [
+    "specifications/scorecard/Tasks.dfy",
+    "specifications/scorecard/Work.dfy",
+    "specifications/scorecard/Sources.dfy",
+    "specifications/scorecard/Pages.dfy",
+    "specifications/scorecard/Links.dfy",
+    "specifications/scorecard/Board.dfy",
+    "specifications/scorecard/Rules.dfy"
+  ],
+  "checker": "specifications/scorecard/Checker.dfy",
+  "proofs": [
+    "proofs/scorecard/Scores.dfy",
+    "proofs/scorecard/Gains.dfy",
+    "proofs/scorecard/Changes.dfy",
+    "proofs/scorecard/Tasks.dfy",
+    "proofs/scorecard/Sources.dfy",
+    "proofs/scorecard/Links.dfy",
+    "proofs/scorecard/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "ScorePolicy.py",
+      "TaskPolicy.py",
+      "WorkPolicy.py",
+      "SourcePolicy.py",
+      "PagePolicy.py",
+      "LinkPolicy.py",
+      "ScorecardBoard.py",
+      "ScorecardRules.py",
+      "ScorecardChecker.py"
+    ],
+    "folder": "scorecard"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/scorecard.py",
+    "assurance/scorecard_sources.py",
+    "assurance/scorecard_values.py",
+    "assurance/reading.py"
+  ],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/score.mjs",
+      "symbols": [
+        "unitsOf",
+        "category",
+        "gain",
+        "byType",
+        "matched",
+        "comparable",
+        "stableTypes"
+      ],
+      "confirmed": "19a632a7306c95ec9b96b21d5a1efa878615be6a6b491b86d4c21fb451045ab2"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/triage.mjs",
+      "symbols": [
+        "exposureOf",
+        "rank",
+        "buildTasks",
+        "settle"
+      ],
+      "confirmed": "4fc7f0606f552a19f371334cf12f3d2447937ca649affcf611879dacd1497394"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs",
+      "symbols": [
+        "analyze"
+      ],
+      "confirmed": "e0933e05f0d9eccdfc684f296d55951536a12f45cc7bfcecdcbf465ab3268d72"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/search.mjs",
+      "symbols": [
+        "change",
+        "points",
+        "movements",
+        "analyzeSearch",
+        "analyzeAi",
+        "analyzeBrand"
+      ],
+      "confirmed": "397e0efdfca8fe8ed25d1dbb1f0d100601e56db39a3e4a73140a66717e596006"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/brand.mjs",
+      "symbols": [
+        "split",
+        "classifyQueries"
+      ],
+      "confirmed": "56e7006232879083fbaa376bd0fcef3b437e00cc177880e87bbb35a849a00a94"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/links.mjs",
+      "symbols": [
+        "analyzeLinks"
+      ],
+      "confirmed": "803fc0a4db5fb6d63f476330fadd39daa5810e22637d207ab40d3ca0873f6b1f"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/contract.mjs",
+      "symbols": [
+        "aged",
+        "validateEnvelope"
+      ],
+      "confirmed": "aa40c37a14f89783c64474af0c8930f674f487def09b7d8bee9409009f20045c"
+    }
+  ],
+  "mutations": "mutations/scorecard.json",
+  "assumptions": [
+    "json-adapter",
+    "calendar-ordinals",
+    "source-envelopes",
+    "float-rounding",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256"
+  ],
+  "properties": [
+    {
+      "id": "SEO-SC-001",
+      "promise": "A score is the average pass rate of the checks that apply, in exact numbers, and stays between 0 and 100",
+      "lemmas": [
+        "RP01_PrintedScoreIsTheExactOne",
+        "SC01_ScoreStaysBetweenZeroAndAHundred",
+        "SC03_NoCheckMeansNoScore"
+      ]
+    },
+    {
+      "id": "SEO-SC-002",
+      "promise": "A missing build, a crashed check or a page that was not tested hides the score, so incomplete work cannot raise it",
+      "lemmas": [
+        "RP02_HalfTestedBuildShowsNoScore",
+        "RP03_MissingBuildShowsNoScore",
+        "SC02_UntestedPageHidesTheScore"
+      ]
+    },
+    {
+      "id": "SEO-SC-003",
+      "promise": "A new failure never raises a score, a repeated finding changes nothing, and every checked page is in a page type",
+      "lemmas": [
+        "SC04_NewFailureNeverRaisesAScore",
+        "SC05_RepeatedFindingChangesNothing",
+        "RP04_EveryCheckedPageIsInAType"
+      ]
+    },
+    {
+      "id": "SEO-SC-004",
+      "promise": "The raw change is the matched change plus the residual change, exactly",
+      "lemmas": [
+        "CH01_PartsAddUpToTheWhole",
+        "CH04_PagesThatComeOrGoAreNoRepair",
+        "CH05_SamePagesLeaveNothingUnexplained"
+      ]
+    },
+    {
+      "id": "SEO-SC-005",
+      "promise": "Builds with other checks or untested pages are never compared",
+      "lemmas": [
+        "CH02_OtherChecksAreNeverCompared",
+        "CH03_HalfTestedBuildsAreNeverCompared",
+        "RP05_OtherChecksShowNoChange"
+      ]
+    },
+    {
+      "id": "SEO-SC-006",
+      "promise": "A gain is what the score rises when every named finding is fixed, and never more than what is missing",
+      "lemmas": [
+        "SC06_GainIsWhatTheScoreRises",
+        "SC07_GainNeverPassesWhatIsMissing",
+        "SC08_PageCountsOnlyWhenAllItsFaultsAreCleared",
+        "SC09_UntestedCategoryHasNoGain",
+        "RP06_TaskNamesItsGain",
+        "TK08_TaskGainIsWhatTheScoreRises"
+      ]
+    },
+    {
+      "id": "SEO-SC-007",
+      "promise": "Clicks decide the order only when every page of the tier has data, and a page without a row is never read as full data",
+      "lemmas": [
+        "TK03_ClicksDecideOnlyWhenEveryPageHasData",
+        "TK09_MissingRowsAreNeverReadAsFullData",
+        "RP11_CriticalTasksAreMarked"
+      ]
+    },
+    {
+      "id": "SEO-SC-008",
+      "promise": "Tasks have one order, with blocked pages first and priority pages first inside a tier",
+      "lemmas": [
+        "TK01_TwoTasksHaveOneOrder",
+        "TK02_BlocksComeBeforeEverythingElse"
+      ]
+    },
+    {
+      "id": "SEO-SC-009",
+      "promise": "Every open fault is in exactly one task and nothing open is left out",
+      "lemmas": [
+        "TK04_EveryOpenFaultIsInOneTask",
+        "TK05_NoFaultIsInTwoTasks",
+        "RP07_EveryFaultHasATask",
+        "RP08_NothingOpenIsLeftOut"
+      ]
+    },
+    {
+      "id": "SEO-SC-010",
+      "promise": "Earlier work ends in one outcome, closes only after a new test, and keeps its first date until then",
+      "lemmas": [
+        "TK06_ItemClosesOnlyAfterANewTest",
+        "TK07_NoBuildClosesNothing",
+        "RP09_ClosedOnlyAfterANewTest",
+        "RP10_UnfinishedItemKeepsItsFirstDate"
+      ]
+    },
+    {
+      "id": "SEO-SC-011",
+      "promise": "Search figures compare two full 28-day blocks, and an unknown count is never read as zero",
+      "lemmas": [
+        "SR01_WindowsAreTwoBlocksOf28Days",
+        "SR02_CompleteSourceAddsUpAndIsWhole",
+        "SR03_UnknownIsNeverReadAsZero"
+      ]
+    },
+    {
+      "id": "SEO-SC-012",
+      "promise": "Every page that moved is listed, a loss needs a count in both windows, and the page join loses no click",
+      "lemmas": [
+        "SR05_LossNeedsACountInBothWindows",
+        "SR06_EveryMovedPageIsListed",
+        "SR07_JoinLosesNoClick"
+      ]
+    },
+    {
+      "id": "SEO-SC-013",
+      "promise": "Google AI figures are withheld or stay inside the web totals of the same dates",
+      "lemmas": [
+        "SR04_AiNeverExceedsTheWhole",
+        "RP14_AiFiguresAreWithheldOrInsideTheTotal"
+      ]
+    },
+    {
+      "id": "SEO-SC-014",
+      "promise": "Branded, other and unknown add up to the property total, and a missing class stays unknown",
+      "lemmas": [
+        "BR01_PartsAddUpToTheTotal",
+        "BR02_MissingClassStaysUnknown",
+        "BR03_SplitAboveTheTotalIsRefused"
+      ]
+    },
+    {
+      "id": "SEO-SC-015",
+      "promise": "A link rating counts only while it is the newest, unexpired and about the same evidence, and never for a whole shared host",
+      "lemmas": [
+        "LK01_RatingCountsOnlyWhileItHolds",
+        "LK02_RatingOfASharedHostCountsForNoTenant"
+      ]
+    },
+    {
+      "id": "SEO-SC-016",
+      "promise": "Every sampled domain is counted once, and every pending one is in the review queue once",
+      "lemmas": [
+        "LK03_EveryDomainIsCountedOnce",
+        "LK04_EveryPendingDomainIsInTheQueue",
+        "RP12_PendingDomainIsDueForReview"
+      ]
+    },
+    {
+      "id": "SEO-SC-017",
+      "promise": "A source that is missing, partial or old is named as a gap, and a complete report has none",
+      "lemmas": [
+        "ST01_OldOrPartialSourceIsNamed",
+        "RP13_CompleteReportHasNoGap"
+      ]
+    }
+  ],
+  "syncCommit": "b1d401d"
+}

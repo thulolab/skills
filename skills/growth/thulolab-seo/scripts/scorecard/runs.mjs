@@ -51,13 +51,15 @@ function open(state, entry, read = readRunFile) {
   return stored.snapshot;
 }
 
+export const sealRun = (snapshot) => gzipSync(stable({ digest: digest(snapshot), snapshot }));
+
 export function saveRun(state, snapshot) {
   const list = storedRuns(state), place = nextPlace(list);
   if (!RUN.test(snapshot.run)) throw new InvalidData(`${JSON.stringify(snapshot.run)} is not a run id`);
   if (list.some((e) => e.run === snapshot.run)) throw new InvalidData(`run ${snapshot.run} is already stored, and a stored run never changes`);
   if (place > LAST_PLACE) throw new InvalidData("no place is left for another run");
   const path = join(state, "runs", `${String(place).padStart(9, "0")}-${snapshot.run}.json.gz`);
-  writeWhole(path, gzipSync(stable({ digest: digest(snapshot), snapshot })), 0o400);
+  writeWhole(path, sealRun(snapshot), 0o400);
   return path;
 }
 

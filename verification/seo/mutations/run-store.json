@@ -82,5 +82,40 @@
     "find": "seen \\notin files\n  /\\ seen' = Latest",
     "replace": "seen \\notin files\n  /\\ \\E f \\in files : seen' = f",
     "caughtBy": "ReaderGetsARecentRun"
+  },
+  {
+    "id": "job-done-after-a-failed-run",
+    "file": "specifications/run-store/Checker.dfy",
+    "find": "j.done.value.code == 0 && ",
+    "replace": "",
+    "caughtBy": "RUN15_JobCountsOnlyAfterASuccessfulRun"
+  },
+  {
+    "id": "latest-is-the-first-run",
+    "file": "specifications/run-store/Checker.dfy",
+    "find": "Some(s.listing[|s.listing| - 1].id)",
+    "replace": "Some(s.listing[0].id)",
+    "caughtBy": "RUN14_LatestIsTheLastStoredRun"
+  },
+  {
+    "id": "history-may-name-a-removed-run",
+    "file": "specifications/run-store/Checker.dfy",
+    "find": "s.references[i] in ids)",
+    "replace": "s.references[i] in Ids(s.before))",
+    "caughtBy": "RUN13_HistoryNamesOnlyStoredRuns"
+  },
+  {
+    "id": "run-gone-without-a-record",
+    "file": "specifications/run-store/Checker.dfy",
+    "find": "s.listing == Left(s.before, Ids(s.removed))",
+    "replace": "|s.listing| <= |Left(s.before, Ids(s.removed))|",
+    "caughtBy": "RUN12_NoRunIsMissingWithoutAReason"
+  },
+  {
+    "id": "new-runs-removed",
+    "file": "specifications/run-store/Checker.dfy",
+    "find": "s.removed == Doomed(s.before, s.keep, s.needed)",
+    "replace": "|s.removed| == |Doomed(s.before, s.keep, s.needed)|",
+    "caughtBy": "RUN11_OnlyOldRunsWentAway"
   }
 ]

@@ -11,6 +11,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parent / "kernel/runtime")]
 
 import _dafny
 
+STAMP = re.compile(r"(\d{4}-\d\d-\d\d)(?:T(\d\d:\d\d)(?::(\d\d)(?:\.(\d+))?)?(Z|[+-]\d\d:\d\d)?)?", re.ASCII)
 MAX_ROWS = 50000
 UNREADABLE = (OSError, UnicodeError, csv.Error, json.JSONDecodeError, RecursionError)
 
@@ -34,6 +35,21 @@ def ordinal(text):
         return dt.date.fromisoformat(text).toordinal()
     except ValueError as error:
         raise Malformed(f"{text}: {error}") from None
+
+
+def moment(text):
+    found = STAMP.fullmatch(text) if isinstance(text, str) else None
+    need(found, f"{text!r} is not a date or a moment")
+    day, clock, seconds, part, zone = found.groups()
+    try:
+        at = dt.datetime.fromisoformat(f"{day}T{clock or '00:00'}:{seconds or '00'}{'+00:00' if clock is None or zone == 'Z' else zone or ''}")
+    except ValueError as error:
+        raise Malformed(f"{text}: {error}") from None
+    return int(at.timestamp()) * 1000 + int(((part or "") + "000")[:3])
+
+
+def near(clock, day):
+    return abs(moment(clock) - moment(day)) <= 2 * 86400000
 
 
 def fraction(value, what):
@@ -64,9 +80,14 @@ def refuse_constant(name):
     raise Malformed(f"the report holds {name}")
 
 
+def load_json(raw, shape=dict):
+    found = json.loads(raw.decode("utf-8"), parse_float=Exact, parse_constant=refuse_constant, object_pairs_hook=unique_keys)
+    need(isinstance(found, shape), "the file has not the expected shape")
+    return found
+
+
 def read_json(path, keys):
-    found = json.loads(Path(path).read_bytes().decode("utf-8"), parse_float=Exact, parse_constant=refuse_constant, object_pairs_hook=unique_keys)
-    return with_keys(found, keys, "the report")
+    return with_keys(load_json(Path(path).read_bytes(), object), keys, "the report")
 
 
 def with_keys(value, keys, what):

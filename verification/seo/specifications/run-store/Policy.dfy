@@ -35,6 +35,19 @@ module RunPolicy {
       var rest := Remove(past[..|past| - 1], first, needed);
       var last := past[|past| - 1];
       if last.id in needed || Unsure(last, first) then rest else rest + [last]
+  } by method {
+    var k := 0;
+    var gone: seq<Run> := [];
+    while k < |past|
+      invariant 0 <= k <= |past|
+      invariant gone == Remove(past[..k], first, needed)
+    {
+      assert past[..k + 1][..k] == past[..k];
+      if !(past[k].id in needed || Unsure(past[k], first)) { gone := gone + [past[k]]; }
+      k := k + 1;
+    }
+    assert past[..k] == past;
+    return gone;
   }
 
   function Doomed(list: seq<Run>, keep: int, needed: set<int>): seq<Run>

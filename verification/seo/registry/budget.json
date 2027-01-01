@@ -1,12 +1,29 @@
 {
+  "kind": "seo.spending",
   "owner": "answers",
   "specification": {
     "id": "SEO-BUD",
-    "version": 1
+    "version": 2
   },
+  "checkerVersion": "1.0.0",
   "policy": "specifications/budget/Policy.dfy",
+  "checker": "specifications/budget/Checker.dfy",
   "proofs": [
-    "proofs/budget/Properties.dfy"
+    "proofs/budget/Properties.dfy",
+    "proofs/budget/Statement.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "BudgetPolicy.py",
+      "BudgetChecker.py"
+    ],
+    "folder": "budget"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/spending.py",
+    "assurance/reading.py"
   ],
   "models": [
     {
@@ -50,7 +67,11 @@
     "fsync-durable",
     "dafny-verifier",
     "tlc-explores-all",
-    "budget-correspondence"
+    "budget-correspondence",
+    "dafny-python-translation",
+    "python-runtime",
+    "json-adapter",
+    "sha256"
   ],
   "properties": [
     {
@@ -137,6 +158,28 @@
       ],
       "rules": [
         "RealBillsStayInsideTheCap"
+      ]
+    },
+    {
+      "id": "SEO-BUD-11",
+      "promise": "The printed amounts are what the ledgers hold, and what was charged and held is inside what is committed",
+      "lemmas": [
+        "BUD12_ChargedAndHeldAreInsideWhatIsCommitted"
+      ]
+    },
+    {
+      "id": "SEO-BUD-12",
+      "promise": "Every open ask is named, and a clear statement has none and keeps the cap",
+      "lemmas": [
+        "BUD13_ClearMeansNothingIsOpenAndTheCapHolds",
+        "BUD14_EveryOpenAskIsNamed"
+      ]
+    },
+    {
+      "id": "SEO-BUD-13",
+      "promise": "Every prompt inside the window is counted once",
+      "lemmas": [
+        "BUD15_LivePromptsAreCountedOnce"
       ]
     }
   ]

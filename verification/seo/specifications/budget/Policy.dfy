@@ -16,9 +16,33 @@ module BudgetPolicy {
   }
   function Total(calls: seq<Call>, window: nat): nat {
     if |calls| == 0 then 0 else Total(calls[..|calls| - 1], window) + Liability(calls[|calls| - 1], window)
+  } by method {
+    var k, sum := 0, 0;
+    while k < |calls|
+      invariant 0 <= k <= |calls|
+      invariant sum == Total(calls[..k], window)
+    {
+      assert calls[..k + 1][..k] == calls[..k];
+      sum := sum + Liability(calls[k], window);
+      k := k + 1;
+    }
+    assert calls[..k] == calls;
+    return sum;
   }
   function LiveCalls(calls: seq<Call>, window: nat): nat {
     if |calls| == 0 then 0 else LiveCalls(calls[..|calls| - 1], window) + (if Live(calls[|calls| - 1], window) then 1 else 0)
+  } by method {
+    var k, sum := 0, 0;
+    while k < |calls|
+      invariant 0 <= k <= |calls|
+      invariant sum == LiveCalls(calls[..k], window)
+    {
+      assert calls[..k + 1][..k] == calls[..k];
+      if Live(calls[k], window) { sum := sum + 1; }
+      k := k + 1;
+    }
+    assert calls[..k] == calls;
+    return sum;
   }
   predicate Over(a: Attempt) { a.known && a.charge > a.hold && !a.confirmed }
   predicate Overrun(c: Call) { exists i | 0 <= i < |c.attempts| :: Over(c.attempts[i]) }
