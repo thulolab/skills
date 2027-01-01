@@ -17,7 +17,7 @@ Leave out ads, social posts and the site's own page. `answer` is `[]` when there
 Then collect Google's suggestions, the queries the page is already shown for, and the headings of at least three pages that rank:
 
 ```bash
-node <skill>/scripts/search-page.ts article.md --record search-page.json --lang en --country us --query "main search" --results results.json --page https://ranking/page --seed "one search for each part" --volume "searched words=6600" --url https://own.site/page/ --property sc-domain:own.site --site https://own.site
+node <skill>/scripts/search-page.ts article.md --record search-page.json --lang en --country us --query "main search" --results results.json --page https://ranking/page --seed "one search for each part" --volume "searched words=6600" --url https://own.site/page/ --property sc-domain:own.site --site https://own.site --learned "how they word their headings, and what ours takes from that"
 ```
 
 A volume comes from a keyword tool you opened today.
@@ -42,14 +42,14 @@ One item under it means the singular: "A verse about waiting", not "Verses". Wit
 
 ### Get quoted under People also ask
 
-Nobody can mark a page for that box, and FAQ markup has not been shown since May 2026. Google writes or picks an answer and names pages that already rank for the search. Observed December 2026: under "Which verse to read at the turn of the year?" it named three pages from the first results page. So rank first, and make the answer easy to lift:
+Nobody can mark a page for that box. Google [stopped showing FAQ markup on 7 May 2026](https://developers.google.com/search/updates) (read 1 January 2027). Google writes or picks an answer and names pages that already rank for the search. Observed December 2026: under "Which verse to read at the turn of the year?" it named three pages from the first results page. So rank first, and make the answer easy to lift:
 
 1. Each question that fits this reader gets a heading that asks it in their words. The cap on question H2s is three or a quarter of H2s rounded down, whichever is greater. Combine equivalent questions and avoid repeating answers just to fill an FAQ. With six question titles every judge called the page assembled for a search engine.
 2. The first paragraph below answers it, in 60 words at most, and makes sense to someone who sees nothing else. Name the thing: "Read Psalm 90, because", not "There are several". The moment and the story come after it.
 3. The same answer stands for near copies of the question. Never build a page, or a second answer, for a variation: Google counts that as spam.
 4. Skip with a reason what belongs to another page.
 
-Check that nothing shuts you out: no `nosnippet`, `max-snippet:-1`, and in Search Console under Settings, Search generative AI, the site is included. Four weeks after the page is live, open the question again and note who is named.
+Check that nothing shuts you out: no `nosnippet`, `max-snippet:-1`, and the [Search generative AI control](https://developers.google.com/search/docs/fundamentals/gen-ai-controls) in the Search Console settings does not exclude the site (read 1 January 2027). Four weeks after the page is live, open the question again and note who is named.
 
 ### Back it with what happened
 

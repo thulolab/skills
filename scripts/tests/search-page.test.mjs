@@ -144,6 +144,12 @@ test("the command checks a record and names what is missing", () => {
   assert.match(missing.stderr, /nobody researched this article/);
 });
 
+test("the command in ARTICLE.md asks for everything a first record needs", () => {
+  const page = readFileSync(join(import.meta.dirname, "../../skills/growth/thulolab-seo/ARTICLE.md"), "utf8");
+  const printed = /^node .*search-page\.ts .*--results .*$/m.exec(page)[0];
+  for (const flag of ["--lang", "--country", "--query", "--results", "--page", "--volume", "--learned"]) assert.ok(printed.includes(`${flag} `), flag);
+});
+
 test("the command without a file explains how to start it", () => {
   const { status, stderr } = spawnSync("node", [command], { encoding: "utf8" });
   assert.equal(status, 2);
