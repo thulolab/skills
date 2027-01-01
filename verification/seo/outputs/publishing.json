@@ -2,16 +2,16 @@
   "outputs": [
     {
       "id": "publishing.schedule",
-      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/schedule.ts", "entry": "export function plan"},
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/schedule.ts", "entry": "export function schedule("},
       "writes": ["published dates in the articles"],
       "consumers": ["skills/growth/thulolab-website/assets/kit/site/lib/release.ts", "skills/growth/thulolab-website/assets/kit/scripts/lib/content-editorial.ts"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "every plan ends, keeps the day and week limits and keeps translations together", "class": "UNKNOWN", "target": "PROVED"},
-        {"promise": "these dates are real and follow the plan", "class": "UNKNOWN", "target": "CERTIFIED"}
+        {"promise": "every plan ends, keeps the day and week limits and keeps translations together", "class": "TESTED", "target": "PROVED"},
+        {"promise": "these dates are real and follow the plan", "class": "TESTED", "target": "CERTIFIED"}
       ],
       "trusted": ["the calendar"],
-      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/schedule.test.mjs"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/schedule.test.mjs", "skills/growth/thulolab-website/assets/kit/tests/kit/release-write.test.mjs"],
       "check": "node skills/growth/thulolab-website/assets/kit/scripts/check-content.ts",
       "acceptance": {"pending": "stage 9"}
     },
@@ -22,7 +22,7 @@
       "consumers": ["skills/growth/thulolab-website/assets/kit/site/lib/release.ts"],
       "owner": "thulolab-website",
       "properties": [
-        {"promise": "order and limits still hold after the move", "class": "UNKNOWN", "target": "CERTIFIED"}
+        {"promise": "order and limits still hold after the move", "class": "TESTED", "target": "CERTIFIED"}
       ],
       "trusted": ["the calendar"],
       "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/shift-release.test.mjs"],

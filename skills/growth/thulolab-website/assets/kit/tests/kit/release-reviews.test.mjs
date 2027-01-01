@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { folder, withConfig } from "./with-config.mjs";
-import { withDate } from "../../scripts/schedule.ts";
+import { withDate } from "../../scripts/lib/release-dates.ts";
 
 const post = (path, published) => "---\ntitle: T\npath: " + path + "\npublished: " + published + "\n---\nBody\n";
 const files = {
