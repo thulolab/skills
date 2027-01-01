@@ -5,7 +5,7 @@ module GroupPolicy {
 
   const PolicyVersion := 1
 
-  datatype Rule = StateReadable | GroupsSound | LedgerSound | InventoryKept | FrozenSound | ApprovalsSound | PagesGrouped | OneLivePage | TwinsTogether | WithinAuthorized | Recorded
+  datatype Rule = StateReadable | GroupsSound | GroupsOpened | LedgerSound | InventoryKept | FrozenSound | ApprovalsSound | PagesGrouped | OneLivePage | TwinsTogether | WithinAuthorized | Recorded
 
   function Authorized(limit: int, g: Group, approvals: seq<Approval>): int
   {
@@ -37,6 +37,20 @@ module GroupPolicy {
     && (forall j :: 0 <= j < i ==> groups[j].id != groups[i].id)
     && (forall j :: 0 <= j < i ==> forall a, b :: 0 <= a < |groups[i].scopes| && 0 <= b < |groups[j].scopes| ==>
           groups[i].scopes[a].path != groups[j].scopes[b].path && groups[i].scopes[a].key != groups[j].scopes[b].key)
+  }
+
+  predicate Kept(g: Group, earlier: seq<Group>)
+  {
+    (g.opener == Migration ==> HasGroup(earlier, g.id))
+    && forall k :: 0 <= k < |earlier| && earlier[k].id == g.id ==> earlier[k].opener == g.opener && earlier[k].day == g.day
+  }
+
+  predicate OpenedOk(groups: seq<Group>, today: int, earlier: Option<seq<Group>>, i: int)
+  {
+    0 <= i < |groups|
+    && groups[i].opener != ""
+    && groups[i].day <= today
+    && (earlier.Some? ==> Kept(groups[i], earlier.value))
   }
 
   predicate HasPath(scopes: seq<Scope>, path: string)
@@ -130,6 +144,7 @@ module GroupPolicy {
     match rule
     case StateReadable => 0
     case GroupsSound => |r.state.groups|
+    case GroupsOpened => |r.state.groups|
     case LedgerSound => |r.state.entries|
     case InventoryKept => |q.published|
     case FrozenSound => |r.state.groups|
@@ -147,6 +162,7 @@ module GroupPolicy {
     match rule
     case StateReadable => true
     case GroupsSound => GroupOk(r.state.groups, i)
+    case GroupsOpened => OpenedOk(r.state.groups, q.today, q.earlier, i)
     case LedgerSound => EntryOk(r.state, i)
     case InventoryKept => PublishedOk(r.state, q.published[i])
     case FrozenSound => FrozenOk(r.state, i)

@@ -15,7 +15,12 @@
 
 One template that makes many pages (a page per verse, city or product) starts small.
 
-1. Name the group in `seo/page-groups.json` with every folder it uses, translated folders included: `"verses": {"scope": ["/verses/", "/es/versos/"], "frozen": 0}`. Articles have the weekly limit above and do not count here.
+1. Ask the owner, then open the group with every folder it uses, translated folders included. Articles have the weekly limit above and do not count here.
+
+   ```sh
+   node scripts/page-groups.ts open --group verses --folder /verses/ --folder /es/versos/ --by "<owner>"
+   ```
+
 2. Publish up to 10 pages, all languages together, then run `node scripts/check-seo.ts --write-urls` and commit. The gate, `--write-urls`, the site build and the release-day build refuse more.
 3. Wait until Search Console shows people seeing them, not only that they are indexed. Save the export in the site repo, such as `seo/evidence/verses-2027-01.csv`.
 4. Stop here while the last [index comparison](INDEX-LOSS.md) says `investigate-site`. Otherwise show the owner both numbers, pages indexed and pages with impressions, and ask for a new total. Then record the yes:
@@ -26,7 +31,7 @@ One template that makes many pages (a page per verse, city or product) starts sm
 
 Done when `node scripts/page-groups.ts check` exits 0.
 
-The count is every page the group ever released, kept in `seo/released-pages.txt`. Ten pages deleted and ten others made are twenty. A renamed page keeps its place when `seo/retired-urls.json` sends the old address to the new one and the new folder is in the group's scope. An approval covers one group up to one total, and the next one needs newer evidence. One template is one group, so never split it over several groups to get ten more. Never type a line, a `frozen` number or an approval by hand to get past a refusal. `check` refuses a recorded one that differs from the last commit, and `--baseline-vs` on the PR one that differs from the base branch. Neither can tell whether a new approval is true.
+The count is every page the group ever released, kept in `seo/released-pages.txt`. Ten pages deleted and ten others made are twenty. A renamed page keeps its place when `seo/retired-urls.json` sends the old address to the new one and the new folder is in the group's scope. An approval covers one group up to one total, and the next one needs newer evidence. One template is one group, so never split it over several groups to get ten more. A folder inside the folder of a group belongs to that group until the owner opens it apart by name. Never type a group, a line, a `frozen` number or an approval by hand to get past a refusal. `check` refuses a recorded one that differs from the last commit, and `--baseline-vs` on the PR one that differs from the base branch. Both, the gate and `--write-urls` refuse a new group that names nobody or says it came from the migration. None can tell whether a name or an approval is true.
 
 A site from before this rule runs `node scripts/page-groups.ts migrate --dry-run`, reads the folders, then runs it without `--dry-run`. Each group is frozen at the pages already released, and older written reasons allow nothing. With an empty `seo/published-urls.txt`, add `--live <saved sitemap>`.
 

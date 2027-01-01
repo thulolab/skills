@@ -6,7 +6,7 @@ module GroupChecker {
 
   datatype Verdict = Accepted | Refused(rule: Rule, at: int)
 
-  const Order: seq<Rule> := [StateReadable, GroupsSound, LedgerSound, InventoryKept, FrozenSound, ApprovalsSound, PagesGrouped, OneLivePage, TwinsTogether, WithinAuthorized, Recorded]
+  const Order: seq<Rule> := [StateReadable, GroupsSound, GroupsOpened, LedgerSound, InventoryKept, FrozenSound, ApprovalsSound, PagesGrouped, OneLivePage, TwinsTogether, WithinAuthorized, Recorded]
 
   lemma EveryRuleListed(rule: Rule)
     ensures rule in Order
@@ -14,15 +14,16 @@ module GroupChecker {
     match rule
     case StateReadable => assert Order[0] == rule;
     case GroupsSound => assert Order[1] == rule;
-    case LedgerSound => assert Order[2] == rule;
-    case InventoryKept => assert Order[3] == rule;
-    case FrozenSound => assert Order[4] == rule;
-    case ApprovalsSound => assert Order[5] == rule;
-    case PagesGrouped => assert Order[6] == rule;
-    case OneLivePage => assert Order[7] == rule;
-    case TwinsTogether => assert Order[8] == rule;
-    case WithinAuthorized => assert Order[9] == rule;
-    case Recorded => assert Order[10] == rule;
+    case GroupsOpened => assert Order[2] == rule;
+    case LedgerSound => assert Order[3] == rule;
+    case InventoryKept => assert Order[4] == rule;
+    case FrozenSound => assert Order[5] == rule;
+    case ApprovalsSound => assert Order[6] == rule;
+    case PagesGrouped => assert Order[7] == rule;
+    case OneLivePage => assert Order[8] == rule;
+    case TwinsTogether => assert Order[9] == rule;
+    case WithinAuthorized => assert Order[10] == rule;
+    case Recorded => assert Order[11] == rule;
   }
 
   method Decide(limit: int, r: Record, q: Request) returns (v: Verdict)

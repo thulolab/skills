@@ -29,7 +29,7 @@ class default__:
         return v
     @_dafny.classproperty
     def Order(instance):
-        return _dafny.SeqWithoutIsStrInference([GroupPolicy.Rule_StateReadable(), GroupPolicy.Rule_GroupsSound(), GroupPolicy.Rule_LedgerSound(), GroupPolicy.Rule_InventoryKept(), GroupPolicy.Rule_FrozenSound(), GroupPolicy.Rule_ApprovalsSound(), GroupPolicy.Rule_PagesGrouped(), GroupPolicy.Rule_OneLivePage(), GroupPolicy.Rule_TwinsTogether(), GroupPolicy.Rule_WithinAuthorized(), GroupPolicy.Rule_Recorded()])
+        return _dafny.SeqWithoutIsStrInference([GroupPolicy.Rule_StateReadable(), GroupPolicy.Rule_GroupsSound(), GroupPolicy.Rule_GroupsOpened(), GroupPolicy.Rule_LedgerSound(), GroupPolicy.Rule_InventoryKept(), GroupPolicy.Rule_FrozenSound(), GroupPolicy.Rule_ApprovalsSound(), GroupPolicy.Rule_PagesGrouped(), GroupPolicy.Rule_OneLivePage(), GroupPolicy.Rule_TwinsTogether(), GroupPolicy.Rule_WithinAuthorized(), GroupPolicy.Rule_Recorded()])
 class Verdict:
     @classmethod
     def default(cls, ):

@@ -2,7 +2,7 @@
   "owner": "website",
   "specification": {
     "id": "GRP",
-    "version": 1
+    "version": 2
   },
   "policy": "specifications/page-groups/Policy.dfy",
   "support": [
@@ -30,7 +30,8 @@
         "decide",
         "candidates",
         "authorized",
-        "approvalFaults"
+        "approvalFaults",
+        "openingFault"
       ],
       "confirmed": "64815d5400770e33e4d9dfd7d3f16a6414e25959d05eec6a4a14502fe24a3686"
     },
@@ -39,7 +40,8 @@
       "symbols": [
         "loadRecord",
         "requestOf",
-        "recordRelease"
+        "recordRelease",
+        "groupsAt"
       ],
       "confirmed": "34807525b7793ad1e5590eb369bf41105ff3c6d202b49fc803718fed6ce7e779"
     },
@@ -83,7 +85,8 @@
       "symbols": [
         "check",
         "migrate",
-        "approve"
+        "approve",
+        "open"
       ],
       "confirmed": "cb0c43072bc3e831898c13d802607b9cf947188209b5ffc21b4548e07fff19ea"
     }
@@ -202,6 +205,15 @@
         "GRP12_FrozenGroupsStayFrozen"
       ],
       "mutation": "frozen-size-typed-by-hand"
+    },
+    {
+      "id": "GRP-13",
+      "promise": "A group opened after the adoption names the person who wanted it and the day, and only the adoption opens one without a person",
+      "lemmas": [
+        "GRP13_EveryGroupHasSomebodyBehindIt",
+        "GRP13_AfterAdoptionOnlyAPersonOpensAGroup"
+      ],
+      "mutation": "new-group-without-a-person"
     }
   ],
   "syncCommit": "3235d94"

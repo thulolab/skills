@@ -113,6 +113,9 @@ class default__:
                     coll0_ = coll0_.union(_dafny.Set([((entries)[d_0_i_]).identity]))
             return _dafny.Set(coll0_)
         return iife0_()
+    @_dafny.classproperty
+    def Migration(instance):
+        return _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "migrate"))
 class Option:
     @classmethod
     def default(cls, ):
@@ -158,17 +161,17 @@ class Scope_Scope(Scope, NamedTuple('Scope', [('path', Any), ('key', Any), ('dee
 class Group:
     @classmethod
     def default(cls, ):
-        return lambda: Group_Group(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.Seq({}), int(0))
+        return lambda: Group_Group(_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), _dafny.Seq({}), int(0), _dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, "")), int(0))
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Group(self) -> bool:
         return isinstance(self, Group_Group)
-class Group_Group(Group, NamedTuple('Group', [('id_', Any), ('scopes', Any), ('frozen', Any)])):
+class Group_Group(Group, NamedTuple('Group', [('id_', Any), ('scopes', Any), ('frozen', Any), ('opener', Any), ('day', Any)])):
     def __dafnystr__(self) -> str:
-        return f'GroupState.Group.Group({self.id_.VerbatimString(True)}, {_dafny.string_of(self.scopes)}, {_dafny.string_of(self.frozen)})'
+        return f'GroupState.Group.Group({self.id_.VerbatimString(True)}, {_dafny.string_of(self.scopes)}, {_dafny.string_of(self.frozen)}, {self.opener.VerbatimString(True)}, {_dafny.string_of(self.day)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Group_Group) and self.id_ == __o.id_ and self.scopes == __o.scopes and self.frozen == __o.frozen
+        return isinstance(__o, Group_Group) and self.id_ == __o.id_ and self.scopes == __o.scopes and self.frozen == __o.frozen and self.opener == __o.opener and self.day == __o.day
     def __hash__(self) -> int:
         return super().__hash__()
 class Entry:
@@ -306,16 +309,16 @@ class Twin_Twin(Twin, NamedTuple('Twin', [('one', Any), ('other', Any)])):
 class Request:
     @classmethod
     def default(cls, ):
-        return lambda: Request_Request(int(0), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}), False)
+        return lambda: Request_Request(int(0), _dafny.Seq({}), _dafny.Seq({}), _dafny.Seq({}), False, Option.default()())
     def __ne__(self, __o: object) -> bool:
         return not self.__eq__(__o)
     @property
     def is_Request(self) -> bool:
         return isinstance(self, Request_Request)
-class Request_Request(Request, NamedTuple('Request', [('today', Any), ('published', Any), ('pages', Any), ('twins', Any), ('recording', Any)])):
+class Request_Request(Request, NamedTuple('Request', [('today', Any), ('published', Any), ('pages', Any), ('twins', Any), ('recording', Any), ('earlier', Any)])):
     def __dafnystr__(self) -> str:
-        return f'GroupState.Request.Request({_dafny.string_of(self.today)}, {_dafny.string_of(self.published)}, {_dafny.string_of(self.pages)}, {_dafny.string_of(self.twins)}, {_dafny.string_of(self.recording)})'
+        return f'GroupState.Request.Request({_dafny.string_of(self.today)}, {_dafny.string_of(self.published)}, {_dafny.string_of(self.pages)}, {_dafny.string_of(self.twins)}, {_dafny.string_of(self.recording)}, {_dafny.string_of(self.earlier)})'
     def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Request_Request) and self.today == __o.today and self.published == __o.published and self.pages == __o.pages and self.twins == __o.twins and self.recording == __o.recording
+        return isinstance(__o, Request_Request) and self.today == __o.today and self.published == __o.published and self.pages == __o.pages and self.twins == __o.twins and self.recording == __o.recording and self.earlier == __o.earlier
     def __hash__(self) -> int:
         return super().__hash__()

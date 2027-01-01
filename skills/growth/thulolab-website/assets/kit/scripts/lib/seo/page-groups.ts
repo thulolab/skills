@@ -1,17 +1,19 @@
 export const HOUSE_LIMIT = 10;
 export const POLICY_VERSION = 1;
+export const MIGRATION = "migrate";
 
 export type Scope = { path: string; key: string; deep: boolean };
-export type Group = { id: string; scopes: Scope[]; frozen: number };
+export type Group = { id: string; scopes: Scope[]; frozen: number; opener: string; day: number };
 export type Entry = { group: string; identity: string; url: string };
 export type Evidence = { indexed: number; seen: number; start: number; end: number; captured: boolean };
 export type Approval = { group: string; scopes: string[]; size: number; previous: number; day: number; named: boolean; evidence: Evidence; version: number };
 export type State = { groups: Group[]; entries: Entry[]; articles: string[]; approvals: Approval[] };
 export type PageRecord = { kind: "missing" } | { kind: "corrupt" } | { kind: "present"; state: State };
 export type Page = { url: string; sources: string[] };
-export type Request = { today: number; published: string[]; pages: Page[]; twins: [one: string, other: string][]; recording: boolean };
-export type Rule = "StateReadable" | "GroupsSound" | "LedgerSound" | "InventoryKept" | "FrozenSound" | "ApprovalsSound" | "PagesGrouped" | "OneLivePage" | "TwinsTogether" | "WithinAuthorized" | "Recorded";
+export type Request = { today: number; published: string[]; pages: Page[]; twins: [one: string, other: string][]; recording: boolean; earlier: Group[] | null };
+export type Rule = "StateReadable" | "GroupsSound" | "GroupsOpened" | "LedgerSound" | "InventoryKept" | "FrozenSound" | "ApprovalsSound" | "PagesGrouped" | "OneLivePage" | "TwinsTogether" | "WithinAuthorized" | "Recorded";
 export type Refusal = { rule: Rule; at: number };
+export type OpeningFault = "unnamed" | "future" | "claimed" | "changed";
 export type ApprovalFault = "group" | "version" | "owner" | "size" | "previous" | "released" | "future" | "source" | "indexed" | "seen" | "period" | "stale" | "scope";
 
 const covers = (scope: Scope, url: string): boolean => url.startsWith(scope.path) && (scope.deep || !url.slice(scope.path.length, url.length - 1).includes("/"));
@@ -77,6 +79,15 @@ export function approvalFaults(state: State, at: number, today: number, limit = 
   return faults.filter(([, broken]) => broken).map(([name]) => name);
 }
 
+export function openingFault(group: Group, today: number, earlier: Group[] | null): OpeningFault | null {
+  if (!group.opener) return "unnamed";
+  if (group.day > today) return "future";
+  if (!earlier) return null;
+  const had = earlier.filter((e) => e.id === group.id);
+  if (group.opener === MIGRATION && !had.length) return "claimed";
+  return had.some((e) => e.opener !== group.opener || e.day !== group.day) ? "changed" : null;
+}
+
 const pathSound = (path: string): boolean => path.startsWith("/") && path.endsWith("/");
 
 export function decide(record: PageRecord, request: Request, limit = HOUSE_LIMIT): Refusal | null {
@@ -95,6 +106,7 @@ export function decide(record: PageRecord, request: Request, limit = HOUSE_LIMIT
   const apart = (a: Group, b: Group) => a.id !== b.id && a.scopes.every((s) => b.scopes.every((t) => s.path !== t.path && s.key !== t.key));
   const rules: [Rule, number][] = [
     ["GroupsSound", state.groups.findIndex((g, i) => !g.id || !g.scopes.length || !g.scopes.every((s) => pathSound(s.path)) || !state.groups.slice(0, i).every((other) => apart(g, other)))],
+    ["GroupsOpened", state.groups.findIndex((g) => openingFault(g, request.today, request.earlier) !== null)],
     ["LedgerSound", state.entries.findIndex((e) => !ids.has(e.group) || known.get(e.url) !== e.identity || known.get(e.identity) !== e.identity)],
     ["InventoryKept", request.published.findIndex((url) => !articles.has(url) && !known.has(url))],
     ["FrozenSound", state.groups.findIndex((g) => g.frozen < 0 || g.frozen > (released.get(g.id)?.size ?? 0))],

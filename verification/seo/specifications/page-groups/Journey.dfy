@@ -8,7 +8,7 @@ module GroupJourney {
 
   datatype Event =
     | Adopt(groups: seq<Group>, entries: seq<Entry>, articles: seq<string>)
-    | Register(group: Group)
+    | Open(group: Group)
     | Widen(at: int, scope: Scope)
     | Approve(approval: Approval)
     | WriteUrls(request: Request)
@@ -25,12 +25,12 @@ module GroupJourney {
 
   ghost function Freeze(groups: seq<Group>, entries: seq<Entry>): seq<Group>
   {
-    seq(|groups|, i requires 0 <= i < |groups| => groups[i].(frozen := |Population(entries, groups[i].id)|))
+    seq(|groups|, i requires 0 <= i < |groups| => groups[i].(frozen := |Population(entries, groups[i].id)|, opener := Migration))
   }
 
   ghost predicate Sound(limit: int, s: State)
   {
-    (forall i :: 0 <= i < |s.groups| ==> GroupOk(s.groups, i))
+    (forall i :: 0 <= i < |s.groups| ==> GroupOk(s.groups, i) && s.groups[i].opener != "")
     && (forall i :: 0 <= i < |s.entries| ==> EntryOk(s, i))
     && (forall i :: 0 <= i < |s.groups| ==> FrozenOk(s, i))
     && (forall i :: 0 <= i < |s.approvals| ==> ApprovalOk(limit, s, i))
@@ -57,8 +57,8 @@ module GroupJourney {
       if w.record.Missing? && !w.adopted && Sound(limit, s)
       then World(Present(s), s, true, set i | 0 <= i < |entries| :: entries[i], Allow(limit, s.groups))
       else w
-    case Register(group) =>
-      if !w.record.Present? then w else
+    case Open(group) =>
+      if !w.record.Present? || group.opener == "" || group.opener == Migration then w else
       var s := w.record.state.(groups := w.record.state.groups + [group.(frozen := 0)]);
       if GroupOk(s.groups, |s.groups| - 1)
       then Put(w, s).(allowance := w.allowance[group.id := Authorized(limit, group.(frozen := 0), [])])

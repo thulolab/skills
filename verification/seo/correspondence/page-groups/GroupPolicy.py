@@ -70,6 +70,15 @@ class default__:
             return not (((0) <= (d_2_j_)) and ((d_2_j_) < (i))) or (_dafny.quantifier(_dafny.IntegerRange(0, len(((groups)[i]).scopes)), True, lambda3_))
         return (((((((0) <= (i)) and ((i) < (len(groups)))) and ((((groups)[i]).id_) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))) and ((len(((groups)[i]).scopes)) > (0))) and (_dafny.quantifier(_dafny.IntegerRange(0, len(((groups)[i]).scopes)), True, lambda0_))) and (_dafny.quantifier(_dafny.IntegerRange(0, i), True, lambda1_))) and (_dafny.quantifier(_dafny.IntegerRange(0, i), True, lambda2_))
     @staticmethod
+    def Kept(g, earlier):
+        def lambda0_(forall_var_0_):
+            d_0_k_: int = forall_var_0_
+            return not ((((0) <= (d_0_k_)) and ((d_0_k_) < (len(earlier)))) and ((((earlier)[d_0_k_]).id_) == ((g).id_))) or (((((earlier)[d_0_k_]).opener) == ((g).opener)) and ((((earlier)[d_0_k_]).day) == ((g).day)))
+        return (not (((g).opener) == (GroupState.default__.Migration)) or (default__.HasGroup(earlier, (g).id_))) and (_dafny.quantifier(_dafny.IntegerRange(0, len(earlier)), True, lambda0_))
+    @staticmethod
+    def OpenedOk(groups, today, earlier, i):
+        return (((((0) <= (i)) and ((i) < (len(groups)))) and ((((groups)[i]).opener) != (_dafny.SeqWithoutIsStrInference(map(_dafny.CodePoint, ""))))) and ((((groups)[i]).day) <= (today))) and (not ((earlier).is_Some) or (default__.Kept((groups)[i], (earlier).value)))
+    @staticmethod
     def HasPath(scopes, path):
         def lambda0_(exists_var_0_):
             d_0_j_: int = exists_var_0_
@@ -138,6 +147,9 @@ class default__:
                 if source0_.is_GroupsSound:
                     return len(((r).state).groups)
             if True:
+                if source0_.is_GroupsOpened:
+                    return len(((r).state).groups)
+            if True:
                 if source0_.is_LedgerSound:
                     return len(((r).state).entries)
             if True:
@@ -174,6 +186,9 @@ class default__:
                 if source0_.is_GroupsSound:
                     return default__.GroupOk(((r).state).groups, i)
             if True:
+                if source0_.is_GroupsOpened:
+                    return default__.OpenedOk(((r).state).groups, (q).today, (q).earlier, i)
+            if True:
                 if source0_.is_LedgerSound:
                     return default__.EntryOk((r).state, i)
             if True:
@@ -206,7 +221,7 @@ class default__:
 class Rule:
     @_dafny.classproperty
     def AllSingletonConstructors(cls):
-        return [Rule_StateReadable(), Rule_GroupsSound(), Rule_LedgerSound(), Rule_InventoryKept(), Rule_FrozenSound(), Rule_ApprovalsSound(), Rule_PagesGrouped(), Rule_OneLivePage(), Rule_TwinsTogether(), Rule_WithinAuthorized(), Rule_Recorded()]
+        return [Rule_StateReadable(), Rule_GroupsSound(), Rule_GroupsOpened(), Rule_LedgerSound(), Rule_InventoryKept(), Rule_FrozenSound(), Rule_ApprovalsSound(), Rule_PagesGrouped(), Rule_OneLivePage(), Rule_TwinsTogether(), Rule_WithinAuthorized(), Rule_Recorded()]
     @classmethod
     def default(cls, ):
         return lambda: Rule_StateReadable()
@@ -218,6 +233,9 @@ class Rule:
     @property
     def is_GroupsSound(self) -> bool:
         return isinstance(self, Rule_GroupsSound)
+    @property
+    def is_GroupsOpened(self) -> bool:
+        return isinstance(self, Rule_GroupsOpened)
     @property
     def is_LedgerSound(self) -> bool:
         return isinstance(self, Rule_LedgerSound)
@@ -257,6 +275,13 @@ class Rule_GroupsSound(Rule, NamedTuple('GroupsSound', [])):
         return f'GroupPolicy.Rule.GroupsSound'
     def __eq__(self, __o: object) -> bool:
         return isinstance(__o, Rule_GroupsSound)
+    def __hash__(self) -> int:
+        return super().__hash__()
+class Rule_GroupsOpened(Rule, NamedTuple('GroupsOpened', [])):
+    def __dafnystr__(self) -> str:
+        return f'GroupPolicy.Rule.GroupsOpened'
+    def __eq__(self, __o: object) -> bool:
+        return isinstance(__o, Rule_GroupsOpened)
     def __hash__(self) -> int:
         return super().__hash__()
 class Rule_LedgerSound(Rule, NamedTuple('LedgerSound', [])):

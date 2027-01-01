@@ -3,7 +3,9 @@ module GroupState {
 
   datatype Scope = Scope(path: string, key: string, deep: bool)
 
-  datatype Group = Group(id: string, scopes: seq<Scope>, frozen: int)
+  const Migration := "migrate"
+
+  datatype Group = Group(id: string, scopes: seq<Scope>, frozen: int, opener: string, day: int)
 
   datatype Entry = Entry(group: string, identity: string, url: string)
 
@@ -19,7 +21,7 @@ module GroupState {
 
   datatype Twin = Twin(one: string, other: string)
 
-  datatype Request = Request(today: int, published: seq<string>, pages: seq<Page>, twins: seq<Twin>, recording: bool)
+  datatype Request = Request(today: int, published: seq<string>, pages: seq<Page>, twins: seq<Twin>, recording: bool, earlier: Option<seq<Group>>)
 
   function Covers(s: Scope, url: string): bool
   {

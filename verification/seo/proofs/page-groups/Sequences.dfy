@@ -196,8 +196,8 @@ module GroupSequences {
     }
   }
 
-  lemma SafeRegister(limit: int, w: World, e: Event)
-    requires limit >= 0 && Safe(limit, w) && e.Register?
+  lemma SafeOpen(limit: int, w: World, e: Event)
+    requires limit >= 0 && Safe(limit, w) && e.Open?
     ensures Safe(limit, Step(limit, w, e))
   {
     var n := Step(limit, w, e);
@@ -360,7 +360,7 @@ module GroupSequences {
   {
     match e
     case Adopt(_, _, _) => SafeAdopt(limit, w, e);
-    case Register(_) => SafeRegister(limit, w, e);
+    case Open(_) => SafeOpen(limit, w, e);
     case Widen(_, _) => SafeWiden(limit, w, e);
     case Approve(_) => SafeApprove(limit, w, e);
     case WriteUrls(_) => SafeWrite(limit, w, e);

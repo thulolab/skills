@@ -117,7 +117,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ^22.18
-      - run: node --test scripts/tests/seo-run-order.test.mjs scripts/tests/seo-retention.test.mjs scripts/tests/seo-budget-reservations.test.mjs scripts/tests/seo-page-groups.test.mjs scripts/tests/seo-baseline-ratchet.test.mjs scripts/tests/seo-upgrade.test.mjs
+      - run: node --test scripts/tests/seo-run-order.test.mjs scripts/tests/seo-retention.test.mjs scripts/tests/seo-budget-reservations.test.mjs scripts/tests/seo-page-groups.test.mjs scripts/tests/seo-page-groups-yes.test.mjs scripts/tests/seo-baseline-ratchet.test.mjs scripts/tests/seo-upgrade.test.mjs
   seo-drift:
     runs-on: ubuntu-latest
     timeout-minutes: 10

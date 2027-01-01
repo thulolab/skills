@@ -114,6 +114,8 @@ def groups(b, site):
     b.good("each group within its limit", *check, cwd=site, says="page groups ok")
     with b.planted(site / "seo/released-pages.txt", "/calm/", "/quiet/"):
         b.refused("a page missing from the count", *check, cwd=site, says="/calm/")
+    with b.planted(site / "seo/page-groups.json", edit=lambda one: one["groups"].update(quiet={"scope": ["/quiet/"], "frozen": 0})):
+        b.refused("a group nobody asked for", *check, cwd=site, says="nobody is named for it")
     evidence = b.write(site / "seo/evidence/site.csv", "Page,Impressions\n/calm/,12\n/about/,4\n")
     approve = lambda shown, by=OWNER: ("node", "scripts/page-groups.ts", "approve", "--group", "site", "--size", 20, "--by", by, "--indexed", 3, "--with-impressions", shown, "--from", day(-30), "--to", day(-3), "--source", evidence.relative_to(site))
     b.refused("more pages while nobody sees the first ones", *approve(0), cwd=site, says="this approval")

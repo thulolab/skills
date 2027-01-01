@@ -135,7 +135,7 @@ module GroupProperties {
   lemma GRP05_OnlyAFreshApprovalRaisesALimit(limit: int, w: World, e: Event, id: string)
     requires id in w.allowance && id in Step(limit, w, e).allowance
     requires Step(limit, w, e).allowance[id] > w.allowance[id]
-    requires Safe(limit, w) && !e.Register?
+    requires Safe(limit, w) && !e.Open?
     ensures e.Approve? && e.approval.group == id && e.approval.named
     ensures Step(limit, w, e).allowance[id] == e.approval.size
     ensures w.record.Present? && (LastDay(id, w.truth.approvals).Some? ==> e.approval.day > LastDay(id, w.truth.approvals).value)
@@ -257,6 +257,7 @@ module GroupProperties {
       match rule
       case StateReadable =>
       case GroupsSound =>
+      case GroupsOpened =>
       case LedgerSound =>
       case InventoryKept =>
       case FrozenSound =>
@@ -312,5 +313,30 @@ module GroupProperties {
     var before, after := Population(s.entries, id), Population(After(s, q.pages), id);
     assert after == before + (after - before);
     assert |after - before| == 0;
+  }
+
+  lemma GRP13_EveryGroupHasSomebodyBehindIt(limit: int, s: State, q: Request, g: int)
+    requires Acceptable(limit, Present(s), q) && 0 <= g < |s.groups|
+    ensures s.groups[g].opener != "" && s.groups[g].day <= q.today
+    ensures q.earlier.Some? && !HasGroup(q.earlier.value, s.groups[g].id) ==> s.groups[g].opener != Migration
+    ensures q.earlier.Some? ==> forall k :: 0 <= k < |q.earlier.value| && q.earlier.value[k].id == s.groups[g].id ==> q.earlier.value[k].opener == s.groups[g].opener && q.earlier.value[k].day == s.groups[g].day
+  {
+    assert Holds(GroupsOpened, limit, Present(s), q);
+    assert ItemOk(GroupsOpened, limit, Present(s), q, g);
+  }
+
+  lemma GRP13_AfterAdoptionOnlyAPersonOpensAGroup(limit: int, w: World, e: Event, g: int)
+    requires w.adopted && Safe(limit, w)
+    requires 0 <= g < |Step(limit, w, e).truth.groups| && !HasGroup(w.truth.groups, Step(limit, w, e).truth.groups[g].id)
+    ensures e.Open? && Step(limit, w, e).truth.groups[g].opener != "" && Step(limit, w, e).truth.groups[g].opener != Migration
+    ensures Step(limit, w, e).truth.groups[g].frozen == 0
+  {
+    var n := Step(limit, w, e);
+    if g < |w.truth.groups| && !e.Open? {
+      assert w.truth.groups[g].id == n.truth.groups[g].id;
+    }
+    if e.Open? && g < |w.truth.groups| {
+      assert n.truth.groups[g] == w.truth.groups[g];
+    }
   }
 }

@@ -1,10 +1,11 @@
 import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { OTHER_LANGS } from "../../../site/lib/site-config.ts";
-import { listArticles, today } from "../../../site/lib/release.ts";
+import { listArticles } from "../../../site/lib/release.ts";
+import { filesAt, Refusal } from "../baseline-files.ts";
 import { sitePath, type SiteCtx } from "./context.ts";
 import { follow, retiredTargets } from "./link-graph.ts";
-import { candidates, type Approval, type Entry, type Page, type PageRecord, type Request, type Scope, type State } from "./page-groups.ts";
+import { candidates, MIGRATION, type Approval, type Entry, type Group, type Page, type PageRecord, type Request, type Scope, type State } from "./page-groups.ts";
 
 export const GROUPS_FILE = "seo/page-groups.json";
 export const LEDGER_FILE = "seo/released-pages.txt";
@@ -13,7 +14,7 @@ export const ARTICLES = "articles";
 export const MIGRATE = "node scripts/page-groups.ts migrate";
 
 export type ApprovalRecord = { group: string; scope: string[]; approvedSize: number; previousSize: number; approvedAt: string; approvedBy: string; evidence: { indexed: number; withImpressions: number; from: string; to: string; source: string }; policyVersion: number };
-export type GroupsFile = { policyVersion: number; started: { date: string; from: string[]; earlier?: unknown }; groups: Record<string, { scope: string[]; frozen: number }>; approvals: ApprovalRecord[] };
+export type GroupsFile = { policyVersion: number; started: { date: string; from: string[]; earlier?: unknown }; groups: Record<string, { scope: string[]; frozen: number; openedBy?: string; openedAt?: string }>; approvals: ApprovalRecord[] };
 export type Loaded = { record: PageRecord; problem: string; file: GroupsFile | null };
 
 export function pageKey(path: string): string {
@@ -32,6 +33,8 @@ export const scopeOf = (folder: string): Scope => {
   const path = pageKey(folder), key = stripLanguage(path);
   return { path, key, deep: key !== "/" };
 };
+
+export const realDay = (): string => new Date().toISOString().slice(0, 10);
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export function dayNumber(day: unknown, name: string): number {
@@ -98,12 +101,16 @@ export const isOldFormat = (text: string): boolean => {
   } catch { return false; }
 };
 
-export function stateOf(file: GroupsFile, ledger: string, web: string): State {
-  const groups = Object.entries(file.groups).map(([id, g]) => {
+export function groupsOf(file: GroupsFile): Group[] {
+  return Object.entries(file.groups).map(([id, g]) => {
     need(/^[a-z0-9][a-z0-9-]*$/.test(id) && id !== ARTICLES, "the group name " + JSON.stringify(id) + " must be lower-case words with hyphens, and not " + ARTICLES);
-    return { id, scopes: folders(g?.scope, id + " scope").map(scopeOf), frozen: whole(g.frozen, id + " frozen") };
+    const scopes = folders(g?.scope, id + " scope").map(scopeOf), named = words(g.openedBy ?? "", id + " openedBy"), opener = named.toLowerCase() === MIGRATION ? MIGRATION : named;
+    return { id, scopes, frozen: whole(g.frozen, id + " frozen"), opener, day: opener ? dayNumber(g.openedAt, id + " openedAt") : 0 };
   });
-  return { groups, ...parseLedger(ledger), approvals: file.approvals.map((a, i) => approvalOf(a, i, web)) };
+}
+
+export function stateOf(file: GroupsFile, ledger: string, web: string): State {
+  return { groups: groupsOf(file), ...parseLedger(ledger), approvals: file.approvals.map((a, i) => approvalOf(a, i, web)) };
 }
 
 export function loadRecord(web: string): Loaded {
@@ -118,6 +125,17 @@ export function loadRecord(web: string): Loaded {
   } catch (error) {
     return { record: { kind: "corrupt" }, problem: (error as Error).message, file: null };
   }
+}
+
+type Commit = (file: string) => string | null;
+export function lastCommit(): Commit | null {
+  try { return filesAt("HEAD"); } catch (error) { if (error instanceof Refusal) return null; throw error; }
+}
+
+export function groupsAt(then: Commit | null): Group[] | null {
+  const text = then?.(GROUPS_FILE) ?? null;
+  if (text === null || isOldFormat(text)) return null;
+  try { return groupsOf(parseGroups(text)); } catch (error) { throw new Refusal(GROUPS_FILE + " cannot be read in the earlier commit, so nobody can tell which groups are new: " + (error as Error).message); }
 }
 
 export const publishedKeys = (web: string): string[] => {
@@ -141,7 +159,7 @@ export function requestOf(c: SiteCtx, recording: boolean): Request {
     if (to !== null) sources.set(pageKey(to), [...(sources.get(pageKey(to)) ?? []), pageKey(from)]);
   }
   const pages: Page[] = [...c.indexable].map(pageKey).filter((url) => !articles.has(url)).sort().map((url) => ({ url, sources: sources.get(url) ?? [] }));
-  return { today: dayNumber(today(), "today"), published: publishedKeys(c.web), pages, twins: twinsOf(c), recording };
+  return { today: dayNumber(realDay(), "today"), published: publishedKeys(c.web), pages, twins: twinsOf(c), recording, earlier: groupsAt(lastCommit()) };
 }
 
 export function replaceFile(path: string, text: string): void {

@@ -1,5 +1,5 @@
 import { type SiteCtx } from "./context.ts";
-import { approvalFaults, authorized, candidates, decide, groupAt, HOUSE_LIMIT, POLICY_VERSION, populations, type ApprovalFault, type Refusal, type Request } from "./page-groups.ts";
+import { approvalFaults, authorized, candidates, decide, groupAt, HOUSE_LIMIT, openingFault, POLICY_VERSION, populations, type ApprovalFault, type Group, type OpeningFault, type Refusal, type Request } from "./page-groups.ts";
 import { GROUPS_FILE, LEDGER_FILE, loadRecord, MIGRATE, requestOf, stripLanguage, type Loaded } from "./page-groups-record.ts";
 
 export type Hit = [where: string, message: string];
@@ -22,8 +22,30 @@ export const FAULTS: Record<ApprovalFault, string> = {
   scope: "lists a folder its group does not have",
 };
 
+const OPENINGS: Record<Exclude<OpeningFault, "changed">, string> = {
+  unnamed: "is new and nobody is named for it",
+  future: "was opened on a day that has not come",
+  claimed: "claims to come from the migration, and the earlier record does not have it",
+};
+export const OPEN = "node scripts/page-groups.ts open";
+
 const some = (list: string[], n = 3): string => list.slice(0, n).join(", ") + (list.length > n ? " and " + (list.length - n) + " more" : "");
 const folderOf = (url: string): string => url.replace(/[^/]+\/$/, "");
+
+export function groupAbove(groups: Group[], group: Group): [folder: string, above: string][] {
+  const others = groups.filter((g) => g.id !== group.id);
+  return group.scopes.flatMap(({ path }): [string, string][] => { const above = groupAt(others, path); return above ? [[path, above]] : []; });
+}
+
+export function openingHits(groups: Group[], today: number, earlier: Group[] | null): Hit[] {
+  return groups.flatMap((group): Hit[] => {
+    const fault = openingFault(group, today, earlier);
+    if (!fault) return [];
+    if (fault === "changed") return [[GROUPS_FILE, "changed who opened " + group.id + " or when. Restore it from git."]];
+    const inside = groupAbove(groups, group).map(([folder, above]) => " " + folder + " belongs to the group " + above + " above it until somebody opens it apart.").join("");
+    return [[GROUPS_FILE, "the group " + group.id + " " + OPENINGS[fault] + "." + inside + " Take it out of the file, ask the owner, then run " + OPEN + ' --group ' + group.id + " --folder " + group.scopes.map((s) => s.path).join(" --folder ") + ' --by "<owner>".']];
+  });
+}
 
 function explain({ rule, at }: Refusal, { record, problem }: Loaded, request: Request): Hit[] {
   if (record.kind !== "present") {
@@ -35,6 +57,7 @@ function explain({ rule, at }: Refusal, { record, problem }: Loaded, request: Re
   const next = candidates(state, pages);
   switch (rule) {
     case "GroupsSound": return [[GROUPS_FILE, "the group " + state.groups[at].id + " has a folder that another group already has, perhaps in another language. Each folder and its translations belong to one group."]];
+    case "GroupsOpened": return openingHits(state.groups, request.today, request.earlier);
     case "LedgerSound": return [[LEDGER_FILE, "the line for " + state.entries[at].url + " does not fit the rest." + RESTORE]];
     case "InventoryKept": return [[LEDGER_FILE, "has no line for " + request.published[at] + ", which seo/published-urls.txt lists, so the count is too low." + RESTORE]];
     case "FrozenSound": return [[GROUPS_FILE, "the group " + state.groups[at].id + " has a frozen size above the pages ever released. Only " + MIGRATE + " sets it." + RESTORE]];
@@ -44,7 +67,7 @@ function explain({ rule, at }: Refusal, { record, problem }: Loaded, request: Re
       for (const p of pages) if (groupAt(state.groups, p.url) === "") open.set(folderOf(p.url), (open.get(folderOf(p.url)) ?? 0) + 1);
       return [...open].sort().map(([folder, n]) => {
         const owner = groupAt(state.groups, stripLanguage(folder));
-        return [folder, n + " pages belong to no group. " + (folder !== stripLanguage(folder) && owner ? "Add this folder to the scope of " + owner + ", whose pages it translates, in " : "Name a group for this folder, or add it to the group it grew out of, in ") + GROUPS_FILE + ". A new group starts with " + HOUSE_LIMIT + " pages and frozen 0."];
+        return [folder, n + " pages belong to no group. " + (folder !== stripLanguage(folder) && owner ? "Add this folder to the scope of " + owner + ", whose pages it translates, in " : "Ask the owner and open a group for this folder with " + OPEN + " --group <name> --folder " + folder + ' --by "<owner>", or add it to the scope of the group it grew out of, in ') + GROUPS_FILE + ". A new group starts with " + HOUSE_LIMIT + " pages."];
       });
     }
     case "OneLivePage": return [[next[at].url, "takes the place of " + next[at].identity + ", and another live page already does. One earlier page leads to one new page."]];

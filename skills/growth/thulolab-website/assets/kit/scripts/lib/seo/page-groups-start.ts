@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { LANG_PREFIXES, sitePath, type SiteCtx } from "./context.ts";
-import { HOUSE_LIMIT, type Entry } from "./page-groups.ts";
+import { HOUSE_LIMIT, MIGRATION, type Entry } from "./page-groups.ts";
 import { ARTICLES, articleKeys, ledgerText, pageKey, publishedKeys, PUBLISHED_FILE, requestOf, scopeOf, stateOf, stripLanguage, twinsOf, type GroupsFile } from "./page-groups-record.ts";
 import { judgeWith, type Hit } from "./page-groups-verdict.ts";
 
@@ -65,7 +65,7 @@ export function startRecord(c: SiteCtx, date: string, live: { keys: string[]; fr
     return fits.sort((a, b) => b[1] - a[1])[0][0];
   };
   const entries: Entry[] = counted.map((url) => ({ group: owner(url), identity: url, url }));
-  const groups = Object.fromEntries(Object.entries(scopes).map(([id, scope]) => [id, { scope, frozen: entries.filter((e) => e.group === id).length }]));
+  const groups = Object.fromEntries(Object.entries(scopes).map(([id, scope]) => [id, { scope, frozen: entries.filter((e) => e.group === id).length, openedBy: MIGRATION, openedAt: date }]));
   const file: GroupsFile = { policyVersion: 1, started: { date, from: [PUBLISHED_FILE, ...(live ? [live.from] : [])], ...(earlier === undefined ? {} : { earlier }) }, groups, approvals: [] };
   const ledger = ledgerText(entries, released.filter((url) => articles.has(url)));
   const hits = judgeWith({ record: { kind: "present", state: stateOf(file, ledger, c.web) }, problem: "", file }, { ...request, published: released });

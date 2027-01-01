@@ -28,6 +28,10 @@ def scope(s):
     return state.Scope_Scope(text(s["path"]), text(s["key"]), s["deep"])
 
 
+def group(g):
+    return state.Group_Group(text(g["id"]), listed([scope(x) for x in g["scopes"]]), g["frozen"], text(g["opener"]), g["day"])
+
+
 def approval(a):
     e = a["evidence"]
     evidence = state.Evidence_Evidence(e["indexed"], e["seen"], e["start"], e["end"], e["captured"])
@@ -41,7 +45,7 @@ def record(r):
         return state.Record_Corrupt()
     s = r["state"]
     return state.Record_Present(state.State_State(
-        listed([state.Group_Group(text(g["id"]), listed([scope(x) for x in g["scopes"]]), g["frozen"]) for g in s["groups"]]),
+        listed([group(g) for g in s["groups"]]),
         listed([state.Entry_Entry(text(e["group"]), text(e["identity"]), text(e["url"])) for e in s["entries"]]),
         texts(s["articles"]),
         listed([approval(a) for a in s["approvals"]]),
@@ -55,6 +59,7 @@ def request(q):
         listed([state.Page_Page(text(p["url"]), texts(p["sources"])) for p in q["pages"]]),
         listed([state.Twin_Twin(text(one), text(other)) for one, other in q["twins"]]),
         q["recording"],
+        state.Option_None() if q["earlier"] is None else state.Option_Some(listed([group(g) for g in q["earlier"]])),
     )
 
 

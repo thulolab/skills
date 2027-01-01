@@ -44,7 +44,7 @@ async function runMain(): Promise<number> {
     const kept = [compareBook(SEO_BASELINE, ref, then, ruleVersions()), compareBook("seo/" + CONTENT_BASELINE, ref, then, CONTENT_VERSIONS)];
     const lost = lostSince(then, web);
     for (const l of lost.slice(0, 40)) console.log("error:", l);
-    if (lost.length) console.log(`FAIL: the record of released pages lost ${lost.length} entries against ${ref}. It only grows: restore them from git.`);
+    if (lost.length) console.log(`FAIL: the record of released pages differs in ${lost.length} entries from ${ref}. It only grows, and a person opens each new group: restore the rest from git.`);
     return kept.includes(false) || lost.length ? 1 : 0;
   }
 

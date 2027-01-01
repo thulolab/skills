@@ -1,54 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { makeSite, page, put, urlFile } from "../../skills/growth/thulolab-website/tests/gate-fixture.mjs";
-
-const run = (site, ...args) => {
-  const env = { ...process.env, SITE_CACHE: join(site, "..", "cache") };
-  delete env.SITE_CONFIG_FILE;
-  const out = spawnSync(process.execPath, args, { cwd: site, encoding: "utf8", env });
-  return { status: out.status, text: out.stdout + out.stderr };
-};
-const groups = (site, ...args) => run(site, "scripts/page-groups.ts", ...args);
-const write = (site) => run(site, "scripts/check-seo.ts", "--write-urls");
-const rule = (site) => run(site, "scripts/check-seo.ts", "--rule", "site.page-groups", "--skip-manual");
-const urls = (folder, from, to) => Array.from({ length: to - from }, (_, i) => folder + "p" + (from + i) + "/");
-const add = (site, list, head = () => "") => { for (const url of list) put(site, urlFile(url), page({ url }).replace("</head>", head(url) + "</head>")); };
-const drop = (site, folder) => rmSync(join(site, "dist" + folder), { recursive: true });
-const read = (site, file) => readFileSync(join(site, file), "utf8");
-const ok = (out, pattern = /./) => { assert.equal(out.status, 0, out.text); assert.match(out.text, pattern); };
-const refused = (out, pattern) => { assert.equal(out.status, 1, out.text); assert.match(out.text, pattern); };
-const commit = (site) => { execFileSync("git", ["add", "-A"], { cwd: join(site, "..") }); execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.test", "-c", "core.hooksPath=/dev/null", "commit", "-qm", "x"], { cwd: join(site, "..") }); };
-
-const LANGUAGES = { en: "en", es: "es" };
-function site({ published = "", live = [] } = {}) {
-  const made = makeSite([{ url: "/" }]).site;
-  put(made, "site.config.json", JSON.stringify({ ...JSON.parse(read(made, "site.config.json")), languages: LANGUAGES }));
-  if (published) put(made, "seo/published-urls.txt", published);
-  add(made, live);
-  return made;
-}
-function started(folder = "/guides/") {
-  const made = site({ published: "/\n", live: urls(folder, 0, 1) });
-  ok(groups(made, "migrate"), /wrote seo\/page-groups\.json/);
-  return made;
-}
-function full(folder = "/guides/") {
-  const made = started(folder);
-  add(made, urls(folder, 0, 10));
-  ok(write(made), /wrote seo\/published-urls\.txt/);
-  return made;
-}
-const everywhere = (made, pattern) => {
-  refused(groups(made, "check"), pattern);
-  refused(rule(made), pattern);
-  const before = [read(made, "seo/published-urls.txt"), read(made, "seo/released-pages.txt")];
-  refused(write(made), pattern);
-  assert.deepEqual([read(made, "seo/published-urls.txt"), read(made, "seo/released-pages.txt")], before);
-};
-const approval = (size, more = {}) => ["approve", ...Object.entries({ group: "guides", size, by: "the owner", indexed: 8, "with-impressions": 6, from: "2026-11-01", to: "2026-11-28", source: "seo/evidence/guides.csv", ...more }).flatMap(([name, value]) => ["--" + name, String(value)])];
+import { add, approval, commit, drop, everywhere, full, groups, ok, page, put, read, refused, rule, run, site, started, urls, write } from "./page-groups-site.mjs";
 
 test("ten pages and then ten more: the second batch is refused at every door", () => {
   const made = full();
@@ -97,7 +51,7 @@ test("eight English and three translated pages are eleven", () => {
 test("a translation under another folder name belongs to the group of the page it translates", () => {
   const made = started();
   const file = JSON.parse(read(made, "seo/page-groups.json"));
-  file.groups.guias = { scope: ["/es/guias/"], frozen: 0 };
+  file.groups.guias = { scope: ["/es/guias/"], frozen: 0, openedBy: "the owner", openedAt: "2026-12-01" };
   put(made, "seo/page-groups.json", JSON.stringify(file));
   add(made, ["/es/guias/p0/"], () => '<link rel="alternate" hreflang="en" href="https://example.test/guides/p0/"><link rel="alternate" hreflang="x-default" href="https://example.test/">');
   everywhere(made, /\/guides\/p0\/: is a translation of \/es\/guias\/p0\/ and sits in another group/);

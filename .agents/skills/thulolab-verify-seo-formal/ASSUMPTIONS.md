@@ -52,7 +52,7 @@
 | one-person-recovers | one person runs `--recover` at a time, and nobody saves an article in the instant between the check and the write | none |
 | build-adapter | `page-groups-record.ts` reads pages, translations, articles and redirects from the build as they are | tests on built sites |
 | state-adapter | the JSON and the list of released pages are read into the record the proof talks about | tests with lost, broken and older files |
-| owner-approval | the name, date and numbers in an approval are true | none |
+| owner-approval | the name and day of a new group, and the name, date and numbers in an approval, are true | none |
 | git-history | nobody rewrites the record files or a baseline together with the commit that held them | `--baseline-vs` in the commit hook, which the kit installs, and on each PR, which is the site's own CI job |
 | live-list | the list given to `page-groups.ts migrate --live` holds only addresses that were live. Each one raises a frozen limit | none. Only the first adoption reads it, and `started.from` names the file |
 | published-list | nobody takes a line out of `seo/published-urls.txt` | none. With the line gone, a lost address is not reported |

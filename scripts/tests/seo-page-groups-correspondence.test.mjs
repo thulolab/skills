@@ -25,7 +25,7 @@ test("the kit and the proved checker give one answer on every case in the small 
 
 test("the small world reaches acceptance and every refusal", () => {
   const seen = new Set(answers.map((a) => a?.rule ?? "Accepted"));
-  assert.deepEqual([...seen].sort(), ["Accepted", "ApprovalsSound", "FrozenSound", "GroupsSound", "InventoryKept", "LedgerSound", "OneLivePage", "PagesGrouped", "Recorded", "StateReadable", "TwinsTogether", "WithinAuthorized"]);
+  assert.deepEqual([...seen].sort(), ["Accepted", "ApprovalsSound", "FrozenSound", "GroupsOpened", "GroupsSound", "InventoryKept", "LedgerSound", "OneLivePage", "PagesGrouped", "Recorded", "StateReadable", "TwinsTogether", "WithinAuthorized"]);
 });
 
 const faults = {
@@ -44,6 +44,10 @@ const faults = {
   "an approval for another group": ["approvals.findLast((a) => a.group === group.id)?.size", "approvals.at(-1)?.size"],
   "a missing record accepted": ['if (record.kind !== "present") return { rule: "StateReadable", at: 0 };', 'if (record.kind !== "present") return null;'],
   "a lost line accepted": ["!articles.has(url) && !known.has(url)", "false"],
+  "a new group with nobody named": ['if (!group.opener) return "unnamed";', ""],
+  "a group opened tomorrow": ["group.day > today", "false"],
+  "a new group that claims the migration": ["group.opener === MIGRATION && !had.length", "false"],
+  "an opening written over": ["e.opener !== group.opener || e.day !== group.day", "false"],
   "a frozen size typed by hand": ["g.frozen > (released.get(g.id)?.size ?? 0)", "false"],
   "one folder in two groups": ["s.path !== t.path && s.key !== t.key", "true"],
   "translations in two groups": ["groupAt(state.groups, one) !== groupAt(state.groups, other)", "false"],

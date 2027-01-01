@@ -5,8 +5,8 @@ import { pageKey } from "../../scripts/lib/seo/page-groups-record.ts";
 
 const urls = (from, to, folder = "/guides/") => Array.from({ length: to - from }, (_, i) => folder + "p" + (from + i) + "/");
 const scope = (path, key = path) => ({ path, key, deep: path !== "/" });
-const start = { groups: [{ id: "guides", scopes: [scope("/guides/"), scope("/es/guias/", "/guias/")], frozen: 0 }], entries: [], articles: [], approvals: [] };
-const ask = (list, more = {}) => ({ today: 20000, published: [], pages: list.map((url) => ({ url, sources: [] })), twins: [], recording: true, ...more });
+const start = { groups: [{ id: "guides", scopes: [scope("/guides/"), scope("/es/guias/", "/guias/")], frozen: 0, opener: "the owner", day: 19900 }], entries: [], articles: [], approvals: [] };
+const ask = (list, more = {}) => ({ today: 20000, published: [], pages: list.map((url) => ({ url, sources: [] })), twins: [], recording: true, earlier: null, ...more });
 const verdict = (state, request) => decide({ kind: "present", state }, request)?.rule ?? "ok";
 const grant = { group: "guides", scopes: ["/guides/"], size: 25, previous: 10, day: 19990, named: true, version: 1, evidence: { indexed: 8, seen: 6, start: 19950, end: 19980, captured: true } };
 

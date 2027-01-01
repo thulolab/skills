@@ -8,10 +8,11 @@
       "owner": "thulolab-website",
       "properties": [
         {"promise": "a group never grows past its approved size", "class": "TESTED"},
+        {"promise": "each group opened after the adoption names the person who wanted it", "class": "TESTED"},
         {"promise": "each approval names its size, evidence and owner", "class": "TESTED"}
       ],
       "trusted": ["the owner's approval"],
-      "tests": ["scripts/tests/seo-page-groups-correspondence.test.mjs"],
+      "tests": ["scripts/tests/seo-page-groups-correspondence.test.mjs", "scripts/tests/seo-page-groups-yes.test.mjs"],
       "acceptance": {"command": "node --test scripts/tests/seo-page-groups-correspondence.test.mjs"}
     },
     {

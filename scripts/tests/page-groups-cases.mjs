@@ -1,11 +1,11 @@
 export const scope = (path, key = path.replace(/^\/fr\//, "/"), deep = path !== "/" && path !== "/fr/") => ({ path, key, deep });
-export const group = (id, paths, frozen = 0) => ({ id, scopes: paths.map((p) => (typeof p === "string" ? scope(p) : p)), frozen });
+export const group = (id, paths, frozen = 0, opener = "owner", day = 1) => ({ id, scopes: paths.map((p) => (typeof p === "string" ? scope(p) : p)), frozen, opener, day });
 export const entry = (owner, url, identity = url) => ({ group: owner, identity, url });
 export const evidence = (more = {}) => ({ indexed: 1, seen: 1, start: 1, end: 2, captured: true, ...more });
 export const approval = ({ evidence: seen, ...more } = {}) => ({ group: "a", scopes: ["/a/"], size: 3, previous: 1, day: 3, named: true, version: 1, ...more, evidence: evidence(seen) });
 export const state = (more = {}) => ({ groups: [group("a", ["/a/", "/fr/a/"]), group("b", ["/b/"])], entries: [], articles: [], approvals: [], ...more });
 export const page = (url, sources = []) => ({ url, sources });
-export const request = (more = {}) => ({ today: 9, published: [], pages: [], twins: [], recording: true, ...more });
+export const request = (more = {}) => ({ today: 9, published: [], pages: [], twins: [], recording: true, earlier: null, ...more });
 export const present = (more) => ({ kind: "present", state: state(more) });
 const make = (record, asked, limit = 2) => ({ limit, record, request: asked });
 
@@ -60,4 +60,11 @@ const records = () => {
   return [...lost, ...kept, ...frozen];
 };
 
-export const allCases = () => [...sequences(), ...approvals(), ...moves(), ...folders(), ...records()];
+const openings = () => {
+  const openers = ["", "owner", "other", "migrate"], a = (opener, day) => group("a", ["/a/"], 0, opener, day), b = (opener, day) => group("b", ["/a/x/"], 0, opener, day);
+  const before = [null, [], [a("migrate", 1)], [a("owner", 1)], [a("owner", 1), b("owner", 1)], [b("migrate", 2)]];
+  return product(openers, openers, [1, 2, 3], before, [true, false]).map(([one, other, day, earlier, recording]) =>
+    make(present({ groups: [a(one, 1), b(other, day)] }), request({ today: 2, earlier, recording })));
+};
+
+export const allCases = () => [...sequences(), ...approvals(), ...moves(), ...folders(), ...openings(), ...records()];

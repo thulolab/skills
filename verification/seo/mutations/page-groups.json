@@ -131,5 +131,33 @@
     "find": "TwinsTogether, WithinAuthorized, Recorded]",
     "replace": "TwinsTogether, TwinsTogether, Recorded]",
     "caughtBy": "EveryRuleListed"
+  },
+  {
+    "id": "new-group-without-a-person",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "    && groups[i].opener != \"\"\n",
+    "replace": "",
+    "caughtBy": "GRP13_EveryGroupHasSomebodyBehindIt"
+  },
+  {
+    "id": "new-group-claims-the-migration",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "(g.opener == Migration ==> HasGroup(earlier, g.id))\n    && ",
+    "replace": "",
+    "caughtBy": "GRP13_EveryGroupHasSomebodyBehindIt"
+  },
+  {
+    "id": "opening-written-over",
+    "file": "specifications/page-groups/Policy.dfy",
+    "find": "earlier[k].opener == g.opener && earlier[k].day == g.day",
+    "replace": "true",
+    "caughtBy": "GRP13_EveryGroupHasSomebodyBehindIt"
+  },
+  {
+    "id": "a-step-opens-as-the-migration",
+    "file": "specifications/page-groups/Journey.dfy",
+    "find": " || group.opener == Migration then",
+    "replace": " then",
+    "caughtBy": "GRP13_AfterAdoptionOnlyAPersonOpensAGroup"
   }
 ]
