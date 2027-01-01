@@ -24,9 +24,10 @@ node --test scripts/tests/seo-*.test.mjs
 |---|---|---|---|
 | `opportunities` | a page that earns clicks gets a new title, or a page silently leaves the list | any number of pages, any whole counts, any decimal position | reading CSV and JSON, whether Google's numbers are right, the order of pages that tie, whether the advice helps |
 | `run-store` | the owner reads an old scorecard as the current one, or a limit deletes the newest run | the ordering and pruning rule for any number of runs; storing, pruning, crashing and reading in every order for 2 writers, 1 reader and 4 runs | power loss on a disk that ignores `fsync`, network folders, two writers at once (the lock is its own area) |
+| `budget` | the owner pays more than the cap, or twice for one answer | the admission rule for any ledger, price and order of events; two sessions, three asks, two retries, one crash and four sends in every order | what the provider really bills; `budget.mjs` itself, which is compared with the rule on sampled ledgers |
 | `lock` | two scorecards write for one site and lose each other's history or spend twice | 4 processes and up to 3 crashes at any step; a run that keeps trying gets its turn. `retired` holds the old takeover, which must keep failing | a model only, no proof for more processes; network folders; a run of the older skill starting in the same instant |
 
-A `run-store` or `lock` property backed by a lemma holds at every size. One backed only by a model rule holds inside the bounds above, so never call it proved beyond them. What we trust without proof is in [ASSUMPTIONS.md](ASSUMPTIONS.md).
+A `run-store`, `lock` or `budget` property backed by a lemma holds at every size. One backed only by a model rule holds inside the bounds above, so never call it proved beyond them. What we trust without proof is in [ASSUMPTIONS.md](ASSUMPTIONS.md).
 
 ## Read the result
 

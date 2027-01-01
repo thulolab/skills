@@ -1,0 +1,143 @@
+{
+  "owner": "answers",
+  "specification": {
+    "id": "SEO-BUD",
+    "version": 1
+  },
+  "policy": "specifications/budget/Policy.dfy",
+  "proofs": [
+    "proofs/budget/Properties.dfy"
+  ],
+  "models": [
+    {
+      "spec": "models/budget/Budget.tla",
+      "config": "models/budget/Budget.cfg",
+      "states": 116064,
+      "rules": [
+        "LedgerStaysInsideTheCap",
+        "RealBillsStayInsideTheCap",
+        "NothingIsSentAfterAnOverrun",
+        "OneRunPerAsk",
+        "AskingMeansHeld"
+      ]
+    }
+  ],
+  "correspondence": "correspondence/budget.mjs",
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/budget.mjs",
+      "symbols": [
+        "admission",
+        "liability",
+        "counts",
+        "budget"
+      ],
+      "confirmed": "97ab9bb89d1d38200c350f4ab737ce2e164430867cb4795e8f4480112865b14d"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs",
+      "symbols": [
+        "collectClaude"
+      ],
+      "confirmed": "4e30b627f1d6efcdb41226ce3d3891b430d3dc574dbe3d9ee37b3fc4a2461ab5"
+    }
+  ],
+  "syncCommit": "d6c240d",
+  "mutations": "mutations/budget.json",
+  "assumptions": [
+    "provider-bill-inside-the-hold",
+    "one-writer-lock",
+    "fsync-durable",
+    "dafny-verifier",
+    "tlc-explores-all",
+    "budget-correspondence"
+  ],
+  "properties": [
+    {
+      "id": "SEO-BUD-01",
+      "promise": "An ask is sent only when everything charged and held still fits the cap with its full limit added",
+      "lemmas": [
+        "BUD01_AdmittedAskFitsTheCap",
+        "BUD08_PassedCapAllowsNothing"
+      ],
+      "rules": [
+        "LedgerStaysInsideTheCap"
+      ]
+    },
+    {
+      "id": "SEO-BUD-02",
+      "promise": "Every paid ask is held on disk before it is sent",
+      "lemmas": [
+        "BUD02_EverySentAskIsHeldFirst"
+      ],
+      "rules": [
+        "AskingMeansHeld"
+      ]
+    },
+    {
+      "id": "SEO-BUD-03",
+      "promise": "No attempt disappears from the ledger",
+      "lemmas": [
+        "BUD03_NoAttemptDisappears"
+      ]
+    },
+    {
+      "id": "SEO-BUD-04",
+      "promise": "An ask whose bill is unknown keeps its hold however old it is",
+      "lemmas": [
+        "BUD04_UnknownBillCountsAtAnyAge"
+      ]
+    },
+    {
+      "id": "SEO-BUD-05",
+      "promise": "A bill inside the hold never raises the total",
+      "lemmas": [
+        "BUD05_BillInsideTheHoldNeverRaisesTheTotal"
+      ]
+    },
+    {
+      "id": "SEO-BUD-06",
+      "promise": "A bill above the hold stops every further ask until the owner settles it",
+      "lemmas": [
+        "BUD06_BillAboveTheHoldStopsEveryAsk"
+      ],
+      "rules": [
+        "NothingIsSentAfterAnOverrun"
+      ]
+    },
+    {
+      "id": "SEO-BUD-07",
+      "promise": "The ledger records the real bill and never trims it to the hold",
+      "lemmas": [
+        "BUD07_BillIsRecordedAsItIs"
+      ]
+    },
+    {
+      "id": "SEO-BUD-08",
+      "promise": "An ask that is running, crashed or settled is not sent again",
+      "lemmas": [
+        "BUD09_OpenAskIsNotSentAgain"
+      ],
+      "rules": [
+        "OneRunPerAsk"
+      ]
+    },
+    {
+      "id": "SEO-BUD-09",
+      "promise": "Time alone never raises the total",
+      "lemmas": [
+        "BUD10_TimeNeverRaisesTheTotal"
+      ]
+    },
+    {
+      "id": "SEO-BUD-10",
+      "promise": "While every bill stays inside its hold, no order of asks, bills and waits passes the cap",
+      "lemmas": [
+        "BUD11_AnyOrderOfAsksBillsAndWaitsStaysInsideTheCap"
+      ],
+      "rules": [
+        "RealBillsStayInsideTheCap"
+      ]
+    }
+  ]
+}

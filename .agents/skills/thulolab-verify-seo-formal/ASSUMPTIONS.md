@@ -10,6 +10,8 @@
 | tlc-explores-all | TLC visits every state within the bounds | pinned jar with a checksum, state count pinned in the registry |
 | run-store-correspondence | `runs.mjs` orders and prunes as the proved rule does | every list of up to 4 runs compared by `prove-seo.mjs correspondence` |
 | one-writer-lock | one scorecard at a time writes for a site | the `lock` area |
+| provider-bill-inside-the-hold | a provider never bills more than the limit sent with the ask | not guaranteed: claude checks it while it works. A larger bill stops all paid asks, and the owner accepts the risk with `acceptOverrun` |
+| budget-correspondence | `budget.mjs` admits and adds up as the proved rule does | 96,644 ledgers of up to 3 asks compared by `prove-seo.mjs correspondence` |
 | sqlite-exclusive | `BEGIN EXCLUSIVE` admits one connection, and the system frees it when the process dies | eight competing processes, a paused one and a killed one in `seo-lock-recovery.test.mjs` |
 | local-state-folder | the state folder is on a local disk used by one machine | stated in SCORECARD.md, not checked |
 | atomic-rename, fsync-durable | a rename on a local disk happens whole or not at all, and synced data survives | the file and its folder are synced before the run counts as stored |
