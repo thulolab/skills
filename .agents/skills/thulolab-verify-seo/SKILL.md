@@ -1,6 +1,6 @@
 ---
 name: thulolab-verify-seo
-description: "Verify the thulolab-seo article and lifecycle CLIs. Use when changing draft, archive, editor, reader or lifecycle checks. Run positive and planted-failure journeys locally."
+description: "Verify the thulolab-seo article, lifecycle and owner report CLIs. Use when changing draft, archive, editor, reader, lifecycle or report checks. Run positive and planted-failure journeys locally."
 ---
 
 # Verify the article checker

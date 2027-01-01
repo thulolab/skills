@@ -11,6 +11,7 @@ Run the [verifier](../SKILL.md) from the worktree root. Match each affected jour
 - [The person it is for](person.md) covers what every type of page gives its reader: an answer, help or something to use.
 - [Answer audit](answers.md) covers the certified audit, its faults and the re-ask.
 - [How far one page has come](lifecycle.md) covers the ladder from the first draft to the re-ask, and the claims it refuses.
+- [What the owner is told](reports.md) covers a report built from certified sources, the edits it refuses and old free prose.
 - [Independent readings](readers.md) covers the fact reader, visitors, revision changes and the combined two-round check.
 
 The harness drives the public article and search page commands, and the tests behind the certificate. For a real article use [the review workflow](../../../../skills/growth/thulolab-article/REVIEW.md). For release follow [the site ladder](../../../../skills/growth/thulolab-seo/SKILL.md).

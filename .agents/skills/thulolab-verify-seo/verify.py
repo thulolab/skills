@@ -59,6 +59,7 @@ See [dates](/dates/), [rooms](/rooms/), [teams](/teams/) and [events](/events/).
     run("node", "--test", "scripts/tests/seo-article-certificates.test.mjs", contains="finish.mjs writes the verdict")
     run("node", "--test", "scripts/tests/seo-lifecycle-journey.test.mjs", contains="a new text starts again")
     run("node", "--test", "scripts/tests/seo-lifecycle.test.mjs", contains="no advanced verdict: the host serves the previous text")
+    run("node", "--test", "scripts/tests/seo-owner-reports.test.mjs", contains="an edit to the text is refused")
     run("node", "--test", "scripts/tests/article-voice.test.mjs", contains="a part without a quotation gives the reader something to use")
     run("node", "--test", "scripts/tests/article-evidence.test.mjs", contains="a cited source keeps a plain link on the served page")
     run("node", ".agents/skills/thulolab-article-sources/prove.mjs", contains="Proved.")
