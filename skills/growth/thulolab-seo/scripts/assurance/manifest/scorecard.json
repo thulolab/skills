@@ -9,7 +9,7 @@
   "policyDigest": "2d5dd11a08167006328b30f4542ab4aba41c1b26a4037befdd79478921f9ccac",
   "checker": {
     "version": "1.2.0",
-    "digest": "a1e39e74db591e38e7b5902dfa4aa0e2fbaec3a389211238c0082d4c9081b797",
+    "digest": "ab06a46d273bf93f737615804c8b6645d9cbb7da2b9be395ad43d43a9e4debb8",
     "files": {
       "assurance/bundles.mjs": "ef43613c320f39868efcab835742ccf4c7ae9f65a8f2d74f33c679894f420241",
       "assurance/index_loss.py": "e27d333690fb3c4cf7d8b5eabf339eec253e8d888bbeaf0a3938a506ba31332c",
@@ -32,13 +32,14 @@
       "assurance/kernel/scorecard/WatchPolicy.py": "8ffbcb9d0f519fa248a1014343738c19ad7a37f95ab9de604ae8d04ad24b2548",
       "assurance/kernel/scorecard/WorkPolicy.py": "7e99f674f643602f7c7a32c866ceb92ab92cff3a9f39366c2fe2e6dcd2bdce1f",
       "assurance/kernel/scorecard/module_.py": "443b61f586e2e93b8eb6259dd875a690b98c6b3c862adf59f45bbb80b5632d31",
-      "assurance/kinds.mjs": "bae99ee46035f5b4d93737a49b628640e1c841182e705e1cef0112267a77520e",
+      "assurance/kinds.mjs": "18e9121ae8a99194e895aee4047cf2644f14fc7087ab1996490b66825c5bbff4",
       "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
       "assurance/scorecard.py": "1749459a98555901dda199b9bc6480a3a7344f22050381a702adc8ffcdb0d253",
       "assurance/scorecard_parts.py": "927441f484754de139fe880858fa86bc4ce26f5cf1dc497cd5e0ac43fb431259",
       "assurance/scorecard_sources.py": "8b03ea024ca0aece52995b664c0ab95a186f33f6f008a342dee773f7c4d37346",
       "assurance/scorecard_values.py": "e06a7af6501fda13208698a8ec072c5202ec3ce7569f3a6dbb334cee43ab9e72",
       "assurance/scorecard_watch.py": "92a6e551187358c8c82d24896dffa420a0fac403e8093e8cd175cc8323767e01",
+      "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
       "assurance/yeses.mjs": "dfe1a23071ece36a219aca558a2db6f68de8194a58adbe57a468df9db4de9560",
       "certify.mjs": "a83d6237b20d0b41aad271fc6284fc344e57a031bd4bca1be906b11a04692d25"
     }

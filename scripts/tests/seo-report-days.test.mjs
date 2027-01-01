@@ -86,7 +86,7 @@ test("demand is as old as the newest period behind its group, whenever that peri
   const brief = join(past.root, "brief");
   writeKeywords(join(brief, "keywords"), { sources: JSON.parse(readFileSync(join(past.folder, "sources.json"), "utf8")) });
   held(issuer("keywords", join(brief, "keywords"))());
-  writeBrief(brief, { page: "new", url: "https://site.example/app/", search: { query: "Free meal planner app", country: "us", language: "en" } });
+  writeBrief(brief, { page: "new", listed: null, url: "https://site.example/app/", search: { query: "Free meal planner app", country: "us", language: "en" } });
   assert.equal(factsOf(brief).day, "2023-06-11");
   const year = demand(temporary(), (sources) => { sources[0].window = window("2025-06-01", "2026-05-31"); });
   assert.equal(factsOf(year.folder).day, "2026-05-31");

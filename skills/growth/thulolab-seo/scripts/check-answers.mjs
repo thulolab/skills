@@ -4,7 +4,7 @@ import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
 import { certifyAnswers } from "./answers-report.mjs";
 import { lostBuyers, openIn, planFaults, planFor, readConfig, readPlan, reviewFaults, unansweredIn } from "./answers-plan.mjs";
-import { answersTold } from "./assurance/kinds.mjs";
+import { answersTold } from "./assurance/told.mjs";
 import { captureProblems, fileText, review } from "./scorecard/answers-read.mjs";
 import { panelDigest, panelProblems, readPrompts } from "./scorecard/prompts.mjs";
 import { InvalidData, isDate, readJson, UsageError } from "./scorecard/util.mjs";
