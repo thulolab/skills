@@ -3,7 +3,7 @@
   "owner": "seo",
   "specification": {
     "id": "SEO-AEO",
-    "version": 2
+    "version": 3
   },
   "checkerVersion": "1.0.0",
   "policy": "specifications/answer-audit/Policy.dfy",
@@ -52,7 +52,8 @@
       "file": "skills/growth/thulolab-seo/scripts/answers-plan.mjs",
       "symbols": [
         "planFor",
-        "lostBuyers"
+        "lostBuyers",
+        "unansweredIn"
       ],
       "confirmed": "8a49f9d70938459795b38bcecbfc90f2cbe78027ac96ada2d62f56427712b918"
     },
@@ -185,6 +186,15 @@
         "AEO12_AnHonestReportIsAccepted"
       ],
       "mutation": "honest-branded-count-refused"
+    },
+    {
+      "id": "SEO-AEO-013",
+      "promise": "A prompt without a first answer is UNKNOWN by name, and at least one buyer prompt was answered",
+      "lemmas": [
+        "AEO13_APromptWithoutAnAnswerIsNamed",
+        "AEO13_ABuyerPromptWasAnswered"
+      ],
+      "mutation": "unanswered-prompt-left-out"
     }
   ],
   "syncCommit": "3dc8227"

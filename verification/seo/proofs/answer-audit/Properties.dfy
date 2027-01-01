@@ -331,13 +331,53 @@ module AnswerProperties {
   }
 
   lemma AEO12_AnHonestReportIsAccepted(q: Audit)
-    requires PanelSound(q) && PlanMet(q) && CapturesBound(q) && PaidAccounted(q) && ReviewWhole(q) && FactsStand(q) && FixesDated(q)
+    requires PanelSound(q) && PlanMet(q) && CapturesBound(q) && PaidAccounted(q) && ReviewWhole(q) && BuyersHeard(q) && FactsStand(q) && FixesDated(q)
     requires Holds(LabelsSound, q, Written(q)) && LossesPlanned(q, Written(q).losses) && EarlierApart(q, Written(q).rows)
     ensures Acceptable(q, Written(q))
   {
     forall rule: Rule ensures Holds(rule, q, Written(q)) {
       match rule
-      case Panel => case Planned => case Bound => case Paid => case Reviewed => case Facts => case Fixes => case RowsKept => case LabelsSound => case CountsKept => case LossesKept => case LossesPlan => case Before => case ShiftsKept => case HeadKept =>
+      case Panel => case Planned => case Bound => case Paid => case Reviewed => case Facts => case Fixes => case RowsKept => case LabelsSound => case CountsKept => case LossesKept => case LossesPlan => case Before => case ShiftsKept => case HeadKept => case Asked => case SilencesKept =>
     }
+  }
+
+  lemma QuietIsExact(prompts: seq<Prompt>, rows: seq<Row>, engine: Name, s: Silence)
+    ensures s in Quiet(prompts, rows, engine) <==> s.engine == engine && !Heard(rows, engine, s.prompt) && exists p :: 0 <= p < |prompts| && prompts[p].id == s.prompt
+  {
+    if prompts != [] {
+      QuietIsExact(prompts[1..], rows, engine, s);
+      if exists p :: 0 <= p < |prompts| && prompts[p].id == s.prompt {
+        var p :| 0 <= p < |prompts| && prompts[p].id == s.prompt;
+        assert p > 0 ==> prompts[1..][p - 1] == prompts[p];
+      }
+    }
+  }
+
+  lemma SilencesAreExact(prompts: seq<Prompt>, rows: seq<Row>, cohorts: seq<Cohort>, s: Silence)
+    ensures s in Silences(prompts, rows, cohorts) <==> !Heard(rows, s.engine, s.prompt) && (exists p :: 0 <= p < |prompts| && prompts[p].id == s.prompt) && exists e :: 0 <= e < |cohorts| && cohorts[e].engine == s.engine
+  {
+    if cohorts != [] {
+      QuietIsExact(prompts, rows, cohorts[0].engine, s);
+      SilencesAreExact(prompts, rows, cohorts[1..], s);
+      if exists e :: 0 <= e < |cohorts| && cohorts[e].engine == s.engine {
+        var e :| 0 <= e < |cohorts| && cohorts[e].engine == s.engine;
+        assert e > 0 ==> cohorts[1..][e - 1] == cohorts[e];
+      }
+    }
+  }
+
+  lemma AEO13_APromptWithoutAnAnswerIsNamed(q: Audit, r: Report, e: int, p: int)
+    requires Acceptable(q, r) && 0 <= e < |q.cohorts| && 0 <= p < |q.prompts|
+    ensures Silence(q.cohorts[e].engine, q.prompts[p].id) in r.silences <==> !Heard(r.rows, q.cohorts[e].engine, q.prompts[p].id)
+  {
+    assert Holds(SilencesKept, q, r);
+    SilencesAreExact(q.prompts, r.rows, q.cohorts, Silence(q.cohorts[e].engine, q.prompts[p].id));
+  }
+
+  lemma AEO13_ABuyerPromptWasAnswered(q: Audit, r: Report)
+    requires Acceptable(q, r)
+    ensures exists i :: 0 <= i < |q.captures| && q.captures[i].slot.prompt in q.terms.buyers && q.captures[i].slot.sample == 1 && q.captures[i].clean
+  {
+    assert Holds(Asked, q, r);
   }
 }

@@ -201,10 +201,11 @@
       "owner": "thulolab-seo",
       "properties": [
         {"promise": "every row, total, lost prompt and comparison follows from the captures, traces and review", "class": "CERTIFIED"},
+        {"promise": "a prompt without a first answer is named as UNKNOWN, and an audit without any answer to a buyer prompt is refused", "class": "CERTIFIED"},
         {"promise": "an engine will answer the same way again", "class": "UNKNOWN"}
       ],
       "trusted": ["the captures", "the terms copied from seo/scorecard.config.json"],
-      "tests": ["scripts/tests/seo-answer-certificates.test.mjs"],
+      "tests": ["scripts/tests/seo-answer-certificates.test.mjs", "scripts/tests/seo-answer-gaps.test.mjs"],
       "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind answer-audit --bundle <folder>"}
     }
   ]

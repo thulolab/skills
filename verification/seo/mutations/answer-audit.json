@@ -355,5 +355,26 @@
     "find": " && Covers(q.excuses[i].scope, engine)",
     "replace": "",
     "caughtBy": "AEO07_EveryLostBuyerPromptHasAPlan"
+  },
+  {
+    "id": "unanswered-prompt-left-out",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "if Heard(rows, engine, prompts[0].id) then [] else [Silence(engine, prompts[0].id)]",
+    "replace": "if prompts[0].branded || Heard(rows, engine, prompts[0].id) then [] else [Silence(engine, prompts[0].id)]",
+    "caughtBy": "QuietIsExact"
+  },
+  {
+    "id": "no-buyer-prompt-answered",
+    "file": "specifications/answer-audit/Counts.dfy",
+    "find": "Primary(q.captures[i]) && q.captures[i].slot.prompt in q.terms.buyers }",
+    "replace": "Primary(q.captures[i]) }",
+    "caughtBy": "AEO13_ABuyerPromptWasAnswered"
+  },
+  {
+    "id": "checker-skips-the-unanswered",
+    "file": "specifications/answer-audit/Checker.dfy",
+    "find": "if r.silences != w.silences {",
+    "replace": "if false {",
+    "caughtBy": "Check"
   }
 ]

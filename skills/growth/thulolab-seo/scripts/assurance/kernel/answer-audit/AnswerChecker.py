@@ -24,6 +24,9 @@ class default__:
         if not(AnswerRules.default__.PlanMet(q)):
             v = Verdict_Rejected(AnswerPolicy.Rule_Planned())
             return v
+        if not(AnswerCounts.default__.BuyersHeard(q)):
+            v = Verdict_Rejected(AnswerPolicy.Rule_Asked())
+            return v
         if not(AnswerRules.default__.CapturesBound(q)):
             v = Verdict_Rejected(AnswerPolicy.Rule_Bound())
             return v
@@ -52,6 +55,9 @@ class default__:
             return v
         if ((r).tallies) != ((d_0_w_).tallies):
             v = Verdict_Rejected(AnswerPolicy.Rule_CountsKept())
+            return v
+        if ((r).silences) != ((d_0_w_).silences):
+            v = Verdict_Rejected(AnswerPolicy.Rule_SilencesKept())
             return v
         if ((r).losses) != ((d_0_w_).losses):
             v = Verdict_Rejected(AnswerPolicy.Rule_LossesKept())

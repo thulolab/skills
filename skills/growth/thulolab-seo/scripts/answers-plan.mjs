@@ -61,3 +61,8 @@ export const reviewFaults = (folder) => {
 };
 
 export const lostBuyers = (rows, buyers) => rows.filter((row) => buyers.includes(row.prompt) && row.recommended === "no");
+
+export const unansweredIn = (rows, engines, prompts) => {
+  const heard = new Set(rows.map(({ engine, prompt }) => `${engine}/${prompt}`));
+  return engines.flatMap((engine) => prompts.filter((prompt) => !heard.has(`${engine}/${prompt}`)).map((prompt) => ({ engine, prompt })));
+};

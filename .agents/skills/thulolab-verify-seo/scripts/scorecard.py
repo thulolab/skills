@@ -122,7 +122,7 @@ def answers(b):
         b.refused("a lost buyer prompt without a fix or a reason", *check, says="p10")
     with b.planted(folder / "review.json", edit=lambda one: one.update(checks=[])):
         b.refused("labels nobody checked", *check, says="0 of 5 labels were checked")
-    suite(b, ("check-answers-config", "a lost buyer prompt without a fix or a reason fails the check"), ("seo-answer-certificates", "a re-ask compares the same questions"))
+    suite(b, ("check-answers-config", "a lost buyer prompt without a fix or a reason fails the check"), ("seo-answer-certificates", "a re-ask compares the same questions"), ("seo-answer-gaps", "a prompt without an answer is UNKNOWN by name"))
 
 
 JOURNEYS = {"scorecard": scorecard, "paid": paid, "answers": answers}

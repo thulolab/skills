@@ -13,7 +13,7 @@ module AnswerPolicy {
   import opened AnswerDues
   import opened AnswerCounts
 
-  datatype Rule = Panel | Planned | Bound | Paid | Reviewed | Facts | Fixes | RowsKept | LabelsSound | CountsKept | LossesKept | LossesPlan | Before | ShiftsKept | HeadKept
+  datatype Rule = Panel | Planned | Bound | Paid | Reviewed | Facts | Fixes | RowsKept | LabelsSound | CountsKept | LossesKept | LossesPlan | Before | ShiftsKept | HeadKept | Asked | SilencesKept
 
   ghost predicate Holds(rule: Rule, q: Audit, r: Report)
   {
@@ -32,6 +32,8 @@ module AnswerPolicy {
     case LossesPlan => LossesPlanned(q, r.losses)
     case Before => EarlierApart(q, r.rows)
     case ShiftsKept => r.shifts == if q.since.Nothing? then [] else Shifts(q, r.rows, q.since.report, q.cohorts)
+    case Asked => BuyersHeard(q)
+    case SilencesKept => r.silences == Silences(q.prompts, r.rows, q.cohorts)
     case HeadKept => r.prompts == q.prompts && r.wrapper == q.wrapper && r.cohorts == q.cohorts && r.first == FirstDay(q.captures) && r.last == LastDay(q.captures) && r.spent == Spent(q.asks)
   }
 

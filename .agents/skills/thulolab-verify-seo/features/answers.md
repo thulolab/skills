@@ -13,7 +13,7 @@ Fill a recorded audit as AEO.md says, then run its certify command. Read the res
 
 ## Driving it with verify.py
 
-Run `verify.py answers`. In the log, `check-answers-config.test.mjs` drives the plan check and `seo-answer-certificates.test.mjs` drives the public commands on a made-up audit of 40 prompts. A fault in the audit is refused by the rule it breaks, before and after certification. Ledger faults are planted before it only, and a missing ledger, an unreadable review or another site exits 2 without a rule.
+Run `verify.py answers`. In the log, `check-answers-config.test.mjs` drives the plan check and `seo-answer-certificates.test.mjs` and `seo-answer-gaps.test.mjs` drive the public commands on a made-up audit of 40 prompts. A fault in the audit is refused by the rule it breaks, before and after certification. Ledger faults are planted before it only, and a missing ledger, an unreadable review or another site exits 2 without a rule.
 
 ## Gotchas
 

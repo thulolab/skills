@@ -1,43 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, readFileSync, readdirSync, renameSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { CHECK, edit, filled, label } from "./answer-fixture.mjs";
-import { certifier } from "./seo-bundles.mjs";
-
-const NOW = "answers-2026-12-20", THEN = "answers-2026-11-25";
-const fix = (more = {}) => ({ id: "f1", type: "OWN", prompts: ["p07", "p08", "p09", "p10"], action: "say the price", evidence: "no price on the page", owner: "ana", ship: null, recheck: null, ...more });
-const certify = certifier();
-const run = (folder, ...args) => spawnSync(process.execPath, [CHECK, folder, ...args], { encoding: "utf8" });
-
-const made = await filled();
-label(made);
-const settings = { ...made.config, answers: { ...made.config.answers, dir: made.dir } };
-writeFileSync(join(made.dir, NOW, "fixes.json"), JSON.stringify({ version: 1, fixes: [fix()], reasons: [] }));
-let copies = 0;
-
-const audit = (setup = () => {}) => {
-  const dir = join(made.root, `copy-${copies += 1}`), config = join(made.root, `config-${copies}.json`);
-  cpSync(made.dir, dir, { recursive: true });
-  writeFileSync(config, JSON.stringify(settings));
-  const at = (name) => join(dir, NOW, name);
-  const h = {
-    dir, at, config,
-    produce: (...more) => run(dir, "--answers", NOW, "--config", config, "--certify", "example.com", ...more),
-    issue: () => certify("issue", "--kind", "answer-audit", "--bundle", join(dir, NOW), "--site", "example.com", "--run", "2026-12-20"),
-    check: () => certify("check", "--kind", "answer-audit", "--bundle", join(dir, NOW)),
-  };
-  setup(h);
-  return h;
-};
-
-const ok = (answer) => assert.equal(answer.status, 0, answer.stdout + answer.stderr);
-const refused = (answer, code, pattern) => {
-  assert.equal(answer.status, code, answer.stdout + answer.stderr);
-  assert.match(answer.stderr, pattern);
-};
-const first = (h) => JSON.parse(readFileSync(h.at("audit.json"), "utf8")).captures[0];
+import { edit } from "./answer-fixture.mjs";
+import { NOW, THEN, audit, buyer, certify, first, fix, ok, refused, run } from "./seo-answer-audits.mjs";
 
 test("a reviewed audit is certified, explained and checked again", () => {
   const h = audit();
@@ -49,7 +15,7 @@ test("a reviewed audit is certified, explained and checked again", () => {
   assert.deepEqual(report.totals.find((one) => one.panel === "unbranded" && one.measure === "retrieved"), { engine: "chatgpt", panel: "unbranded", measure: "retrieved", yes: 14, no: 8, unknown: 13 });
   assert.deepEqual(report.lost.map(({ prompt, fix }) => [prompt, fix]), [["p07", "f1"], ["p08", "f1"], ["p09", "f1"], ["p10", "f1"]]);
   const told = certify("explain", "--bundle", join(h.dir, NOW)).stdout;
-  assert.match(told, /40 prompts, chatgpt \(model not shown\), 4 lost buyer prompts, \$0\.00 charged\. Not compared/);
+  assert.match(told, /40 prompts, chatgpt \(model not shown\), 4 lost buyer prompts, \$0\.00 charged\. 10 of 10 buyer prompts answered on chatgpt\. Not compared/);
   assert.match(told, /Not claimed: that an engine will answer the same way again/);
 });
 

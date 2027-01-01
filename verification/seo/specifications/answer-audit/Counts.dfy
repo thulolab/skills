@@ -80,6 +80,21 @@ module AnswerCounts {
     else Half(prompts, rows, cohorts[0].engine, false) + Half(prompts, rows, cohorts[0].engine, true) + Tallies(prompts, rows, cohorts[1..])
   }
 
+  predicate Heard(rows: seq<Row>, engine: Name, prompt: Name) { exists i :: 0 <= i < |rows| && rows[i].slot.engine == engine && rows[i].slot.prompt == prompt }
+
+  function Quiet(prompts: seq<Prompt>, rows: seq<Row>, engine: Name): seq<Silence>
+  {
+    if prompts == [] then []
+    else (if Heard(rows, engine, prompts[0].id) then [] else [Silence(engine, prompts[0].id)]) + Quiet(prompts[1..], rows, engine)
+  }
+
+  function Silences(prompts: seq<Prompt>, rows: seq<Row>, cohorts: seq<Cohort>): seq<Silence>
+  {
+    if cohorts == [] then [] else Quiet(prompts, rows, cohorts[0].engine) + Silences(prompts, rows, cohorts[1..])
+  }
+
+  predicate BuyersHeard(q: Audit) { exists i :: 0 <= i < |q.captures| && Primary(q.captures[i]) && q.captures[i].slot.prompt in q.terms.buyers }
+
   function CohortOf(cohorts: seq<Cohort>, engine: Name): seq<Cohort>
   {
     if cohorts == [] then [] else if cohorts[0].engine == engine then [cohorts[0]] else CohortOf(cohorts[1..], engine)
@@ -140,6 +155,7 @@ module AnswerCounts {
   {
     var rows := Rows(q, |q.captures|);
     Report(q.prompts, q.wrapper, q.cohorts, FirstDay(q.captures), LastDay(q.captures), rows, Tallies(q.prompts, rows, q.cohorts), Losses(q, rows), Spent(q.asks),
-      if q.since.Nothing? then [] else Shifts(q, rows, q.since.report, q.cohorts))
+      if q.since.Nothing? then [] else Shifts(q, rows, q.since.report, q.cohorts),
+      Silences(q.prompts, rows, q.cohorts))
   }
 }

@@ -3,7 +3,8 @@ import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
 import { certifyAnswers } from "./answers-report.mjs";
-import { lostBuyers, planFaults, planFor, readConfig, readPlan, reviewFaults } from "./answers-plan.mjs";
+import { lostBuyers, planFaults, planFor, readConfig, readPlan, reviewFaults, unansweredIn } from "./answers-plan.mjs";
+import { answersTold } from "./assurance/kinds.mjs";
 import { captureProblems, fileText, review } from "./scorecard/answers-read.mjs";
 import { panelDigest, panelProblems, readPrompts } from "./scorecard/prompts.mjs";
 import { InvalidData, isDate, readJson, UsageError } from "./scorecard/util.mjs";
@@ -213,9 +214,12 @@ const scoresFromResults = () => {
 
 const scores = values["before-scoring"] ? [] : existsSync(join(folder, "review.json")) && audit ? scoresFromReview() : scoresFromResults();
 if (config && !values["before-scoring"]) {
-  const plan = attempt("fixes.json", () => readPlan(folder)), lost = lostBuyers(scores.map(({ id, ...row }) => ({ ...row, prompt: id })), config.answers.buyers);
+  const plan = attempt("fixes.json", () => readPlan(folder)), rows = scores.map(({ id, ...row }) => ({ ...row, prompt: id })), { buyers } = config.answers, lost = lostBuyers(rows, buyers);
   if (plan) for (const fault of attempt("fixes.json", () => planFaults(folder, prompts)) ?? []) fail("fixes.json", fault.replace(/^fixes\.json:? /, ""));
   if (plan) for (const one of lost) if (!planFor(plan, one)) fail(`${one.engine}/${one.prompt}`, "a lost buyer prompt without a fix or a reason. Add it to fixes.json");
+  const unanswered = unansweredIn(rows, engines, [...prompts.keys()]), { asked, unknown } = answersTold({ engines, buyers, unanswered });
+  if (scores.length && !rows.some(({ prompt }) => buyers.includes(prompt))) fail(values.answers, "no buyer prompt has a first answer, so nothing can be said about lost ones. Ask them first");
+  notes.push(...asked, ...(unknown ? [unknown] : []));
   notes.push(`${lost.length} lost buyer prompts, each with a fix or a reason`);
 }
 const totals = (list) => MEASURES.filter((measure) => list.some((row) => row[measure])).map((measure) => {

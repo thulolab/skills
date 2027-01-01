@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { lostBuyers, planFor, readPlan } from "./answers-plan.mjs";
+import { lostBuyers, planFor, readPlan, unansweredIn } from "./answers-plan.mjs";
 import { ownsUrl } from "./scorecard/config.mjs";
 import { MEASURES } from "./scorecard/answers.mjs";
 import { stateFor } from "./scorecard/store.mjs";
@@ -67,6 +67,7 @@ export const answerReport = ({ audit, prompts, labels, config, plan, ledger, sin
   };
   report.totals = counting(report);
   report.lost = lostBuyers(report.rows, config.answers.buyers).map(({ engine, prompt, capture }) => ({ engine, prompt, capture, fix: planFor(plan, { engine, prompt })?.fix ?? null }));
+  report.unanswered = unansweredIn(report.rows, Object.keys(audit.engines), [...prompts.keys()]);
   report.spent = spentIn(ledger);
   report.changes = earlier ? changes(report, earlier) : [];
   return report;

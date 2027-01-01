@@ -218,6 +218,13 @@ def answer_audit(found, site):
             yield offer("total", about, basis(row["measure"]), bits("{engine} " + MEASURED[row["measure"]] + " in {yes} of {known} answers that could be read for this, to questions that do not name us, from {start} to {end}.", engine=name(row["engine"]), yes=cell("Part", plain(row["yes"])), known=cell("Whole", plain(known)), **span), subject=row["engine"])
         if row["unknown"]:
             yield gap(bits("Whether {engine} " + MEASURED[row["measure"]] + " is open for {unread} of {asked} answers.", engine=name(row["engine"]), unread=cell("Part", plain(row["unknown"])), asked=cell("Whole", plain(asked))), "Capture those answers again with their sources.")
+    for engine in dict.fromkeys(one["engine"] for one in found["unanswered"]):
+        silent = [one["prompt"] for one in found["unanswered"] if one["engine"] == engine]
+        for prompt in (one for one in silent if one in found["terms"]["buyers"]):
+            yield gap(bits("{engine} gave no first answer to the buyer question \"{prompt}\", so whether it recommends us there is unknown.", engine=name(engine), prompt=name(worded[prompt])), "Ask that question, or write down why it cannot be asked.")
+        rest = [one for one in silent if one not in found["terms"]["buyers"]]
+        if rest:
+            yield gap(bits("{engine} gave no first answer to these other questions: {prompts}.", engine=name(engine), prompts=name(", ".join(rest))), "Ask them, or write down why they cannot be asked.")
     for change in found["changes"]:
         if change["refused"]:
             yield gap(bits("The answers of {engine} cannot be compared with {since}, because the {what} changed.", engine=name(change["engine"]), since=name(found["since"]), what=name(change["refused"])), "Ask the same questions in the same way next time.")
