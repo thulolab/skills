@@ -1,39 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { join } from "node:path";
-import { gunzipSync, gzipSync } from "node:zlib";
-import { digest, stable } from "../../skills/growth/thulolab-seo/scripts/scorecard/util.mjs";
-import { makeSite, put, urlFile, page } from "../../skills/growth/thulolab-website/tests/gate-fixture.mjs";
-
-const CLI = join(import.meta.dirname, "../../skills/growth/thulolab-seo/scripts/scorecard.mjs");
-const HOME = { url: "/", body: '<a href="/a/">First example</a> <a href="/b/">Second example</a>' };
-const A = { url: "/a/", title: "First example page to read" }, B = { url: "/b/", title: "Second example page to read" };
-const GONE = '<a href="/gone/">Old guide</a>';
-
-function site(pages = [HOME, A, B], more = {}) {
-  const made = makeSite(pages, more);
-  put(made.site, "scripts/build.mjs", "");
-  const path = join(made.site, "seo/scorecard.config.json");
-  const set = (fn) => { const c = JSON.parse(readFileSync(path, "utf8")); fn(c); writeFileSync(path, JSON.stringify(c)); };
-  set((c) => Object.assign(c, { search: null, brand: null, links: null, answers: null }));
-  const env = { ...process.env, SITE_CACHE: join(made.repo, "cache"), SCORECARD_HOME: join(made.repo, "state") };
-  delete env.SITE_CONFIG_FILE;
-  const { site: id } = JSON.parse(readFileSync(path, "utf8"));
-  const go = (...args) => { const r = spawnSync(process.execPath, [CLI, ...args, "--site", made.site], { encoding: "utf8", env }); return { ...r, json: r.stdout.startsWith("{") ? JSON.parse(r.stdout) : null }; };
-  return { ...made, go, set, env, state: join(made.repo, "state", id), draw: (p) => put(made.site, urlFile(p.url), page(p)) };
-}
-const runsOf = (s) => readdirSync(join(s.state, "runs")).sort();
-const shape = (s) => readdirSync(s.state, { recursive: true }).sort().map((f) => { try { return [f, digest(readFileSync(join(s.state, f), "latin1"))]; } catch { return [f, "folder"]; } });
-const rewrite = (s, fn, seal = true) => {
-  const name = runsOf(s).filter((f) => f.endsWith(".json.gz")).at(-1), path = join(s.state, "runs", name), stored = JSON.parse(gunzipSync(readFileSync(path)));
-  fn(stored.snapshot);
-  if (seal) stored.digest = digest(stored.snapshot);
-  chmodSync(path, 0o600);
-  writeFileSync(path, gzipSync(stable(stored)));
-};
+import { gunzipSync } from "node:zlib";
+import { put, page } from "../../skills/growth/thulolab-website/tests/gate-fixture.mjs";
+import { CLI, HOME, A, B, GONE, site, runsOf, shape, rewrite } from "./scorecard-site.mjs";
 
 test("a run with gate defects is a valid report, strict asks for more, and usage faults are 2", () => {
   const s = site(), out = s.go("run", "--json");
@@ -179,9 +152,22 @@ test("a changed run, an unknown policy and a half-written file are caught", () =
 
 test("two runs at once: one works, the other says so, and a dead lock is taken over", async () => {
   const s = site();
-  put(s.site, "scripts/build.mjs", "await new Promise((r) => setTimeout(r, 900));");
+  const building = join(s.repo, "building"), answered = join(s.repo, "answered");
+  put(s.site, "scripts/build.mjs", `import { existsSync, writeFileSync } from "node:fs";
+writeFileSync(${JSON.stringify(building)}, "");
+for (let left = 6000; !existsSync(${JSON.stringify(answered)}); left -= 1) {
+  if (!left) throw new Error("the second run never answered");
+  await new Promise((r) => setTimeout(r, 50));
+}
+`);
   const start = () => new Promise((done) => { const c = spawn(process.execPath, [CLI, "run", "--site", s.site], { env: s.env }); let text = ""; c.stderr.on("data", (d) => { text += d; }); c.on("close", (code) => done({ code, text })); });
-  const both = await Promise.all([start(), start()]);
+  const first = start();
+  let ended = false;
+  first.then(() => { ended = true; });
+  while (!existsSync(building) && !ended) await new Promise((r) => setTimeout(r, 20));
+  const second = await start();
+  writeFileSync(answered, "");
+  const both = [await first, second];
   assert.deepEqual(both.map((r) => r.code).sort(), [0, 1]);
   assert.match(both.find((r) => r.code === 1).text, /another scorecard for this site is running/);
   assert.equal(runsOf(s).length, 1);
