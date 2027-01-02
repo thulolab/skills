@@ -48,6 +48,16 @@ const server = createServer((request, response) => {
 });
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const base = remote ? from.replace(/\/$/, "") : `http://127.0.0.1:${server.address().port}`;
+const cleared = async (folder) => {
+  for (let left = 25; ; left -= 1) {
+    try {
+      return rmSync(folder, { recursive: true, force: true });
+    } catch (error) {
+      if (!left) return console.error(`${folder} could not be deleted (${error.code}). Delete it by hand.`);
+      await new Promise((done) => setTimeout(done, 200));
+    }
+  }
+};
 const profile = mkdtempSync(join(tmpdir(), "view-page-"));
 const browser = spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-first-run", "--use-mock-keychain", "--password-store=basic", "--hide-scrollbars", "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank"], { stdio: "ignore" });
 const evidence = join(values.out, new Date().toISOString().replace(/[:.]/g, "-"));
@@ -190,7 +200,7 @@ try {
   server.closeAllConnections();
   server.close();
   if (browser.exitCode === null) await new Promise((done) => (browser.once("exit", done), browser.kill()));
-  rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  await cleared(profile);
 }
 if (values.record) {
   const pictures = readdirSync(evidence).filter((name) => name.endsWith(".png")).sort().map((name) => ({ name, sha256: digest(join(evidence, name)) }));

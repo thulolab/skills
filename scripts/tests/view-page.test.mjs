@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -125,4 +125,18 @@ test("a table that hides its text on a wide screen is named, and one that wraps 
   assert.match(out, /at 1280.*the table "If you use Then" hides \d+px behind a sideways scroll/);
   assert.doesNotMatch(out, /at 390.*hides/);
   assert.equal(see(good.replace("</h1>", "</h1>" + table(""))).code, 0);
+});
+
+test("a profile that cannot be deleted is named and does not replace the answer", { skip: options.skip || (process.getuid?.() === 0 && "root can delete anything") }, () => {
+  const folder = mkdtempSync(join(tmpdir(), "site-")), temporary = mkdtempSync(join(tmpdir(), "profiles-")), wrapper = join(folder, "chrome.sh");
+  mkdirSync(join(folder, "basil"));
+  writeFileSync(join(folder, "basil/index.html"), good.replace("/pots/", "/basil/"));
+  writeFileSync(wrapper, '#!/bin/sh\nfor one in "$@"; do case "$one" in --user-data-dir=*) held="${one#*=}/held"; mkdir "$held" && touch "$held/file" && chmod 500 "$held";; esac; done\nexec "$REAL_CHROME" "$@"\n');
+  chmodSync(wrapper, 0o755);
+  const { status, stdout, stderr } = spawnSync("node", [script, folder, "/basil/", "--out", join(folder, "proof"), "--widths", "390"], { encoding: "utf8", env: { ...process.env, TMPDIR: temporary, CHROME: wrapper, REAL_CHROME: chrome } });
+  const [profile] = readdirSync(temporary).filter((name) => name.startsWith("view-page-"));
+  chmodSync(join(temporary, profile, "held"), 0o700);
+  rmSync(temporary, { recursive: true, force: true });
+  assert.equal(status, 0, stdout + stderr);
+  assert.match(stderr, new RegExp(`${profile} could not be deleted \\(E[A-Z]+\\)`));
 });

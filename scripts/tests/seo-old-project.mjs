@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 const root = join(import.meta.dirname, "../..");
-export const OLD = "559096a404fd4d50477457818796e5e561f84f36", EARLIER_RELEASE = "dbe76a9b5bac8edfa6ffa5bd7de5e0f5658ba935";
+export const OLD = "559096a404fd4d50477457818796e5e561f84f36", EARLIER_RELEASE = "9eb83919225e163cb3e2e621123a3ea969707c5b";
 export const SITE = "example", AUDIT = "answers-2026-12-20";
 const git = (...args) => spawnSync("git", args, { cwd: root, encoding: "buffer", maxBuffer: 1 << 28 });
 
