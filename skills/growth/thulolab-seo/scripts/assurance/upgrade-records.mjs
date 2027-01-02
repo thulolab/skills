@@ -9,6 +9,8 @@ const CERTIFICATE = "certificate.json";
 const CHECKS = join(import.meta.dirname, "../check-answers.mjs");
 const kindOf = (id) => Object.entries(KINDS).find(([, kind]) => kind.id === id);
 const byDepth = (a, b) => b.split("/").length - a.split("/").length || (a < b ? -1 : 1);
+const RESTS = { "seo.experiment": 1, "seo.brief": 1, "seo.answer-audit": 1, "seo.lifecycle": 2, "seo.report": 3 };
+const rankOf = ({ dir, sealed }) => (sealed && RESTS[parsed(join(dir, CERTIFICATE))?.kind]) || 0;
 const parsed = (path) => { try { return JSON.parse(readFileSync(path, "utf8")); } catch { return null; } };
 
 const lookAt = (root) => walk(root, (path) => Object.values(PLACES).some((place) => path.endsWith("/" + place)));
@@ -65,7 +67,7 @@ function bare(job, dir, output) {
 
 export function surveyCertificates(job, folders) {
   const bundles = folders.map((dir) => ({ dir, names: readdirSync(dir) })).map(({ dir, names }) => ({ dir, sealed: names.includes(CERTIFICATE), outputs: names.filter((name) => OUTPUTS.has(name)) }))
-    .filter(({ dir, sealed, outputs: found }) => sealed || (found.length && dir !== job.state)).sort((a, b) => byDepth(a.dir, b.dir));
+    .filter(({ dir, sealed, outputs: found }) => !job.changes.has(join(dir, CERTIFICATE)) && (sealed || (found.length && dir !== job.state))).map((one) => ({ ...one, rank: rankOf(one) })).sort((a, b) => a.rank - b.rank || byDepth(a.dir, b.dir));
   job.sealed ||= bundles.some(({ sealed }) => sealed);
   const bought = folders.filter((dir) => existsSync(join(dir, "sources.json")) && !bundles.some((one) => one.dir === dir));
   for (const dir of [...bundles.map((one) => one.dir), ...bought]) job.copyIn(dir);

@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { AUDIT, filesUnder, json, oldPack, oldProject, put, remove } from "./seo-old-project.mjs";
 import { change, source } from "./seo-bundles.mjs";
+import { save } from "./seo-keyword-bundles.mjs";
+import { certifiedSources, DAY, june, reportFolder, SITE, tool } from "./seo-report-fixture.mjs";
 
 const made = [];
 let old;
@@ -59,4 +61,41 @@ test("a run an older copy stored after the upgrade waits until the list of runs 
   const told = run("certify.mjs", "doctor");
   assert.doesNotMatch(part(told, "OPEN"), new RegExp(id));
   assert.match(part(told, "UNKNOWN"), new RegExp(`${id} after the upgrade, and the list of runs holds them now`));
+});
+
+test("one upgrade renews what a report and a page record rest on before the report and the page record", async (t) => {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "seo-rests-"))), states = realpathSync(mkdtempSync(join(tmpdir(), "seo-rests-state-")));
+  made.push(root, states);
+  const bundle = reportFolder(root), from = await certifiedSources(root, t);
+  save(join(bundle, "owner-report.json"), june(bundle, from));
+  const written = tool("write", "--bundle", bundle, "--site", SITE, "--as-of", DAY);
+  assert.equal(written.status, 0, written.stderr);
+  const sealed = filesUnder(root).filter((path) => basename(path) === "certificate.json"), run = (...args) => spawnSync(process.execPath, [join(source, "certify.mjs"), ...args], { encoding: "utf8", env: { ...process.env, SCORECARD_HOME: states }, maxBuffer: 1 << 28 });
+  assert.ok(new Set(sealed.map((path) => json(path).kind)).size >= 12);
+  for (const path of sealed) change(path, (one) => { one.checker.digest = "0".repeat(64); });
+  const told = run("migrate", "--site", root, "--domain", SITE);
+  for (const path of sealed) {
+    const checked = run("check", "--bundle", dirname(path));
+    assert.equal(checked.status, 0, `${path}\n${checked.stderr}\n${told.stdout}`);
+  }
+  assert.deepEqual(json(join(root, "seo/assurance/upgrade.json")).legacy.filter(({ path }) => sealed.some((one) => one === join(root, path, "certificate.json"))), []);
+  assert.match(run("migrate", "--site", root, "--domain", SITE).stdout, /Nothing to change\./);
+});
+
+test("no run is lost when the older list of runs is put back beside the newer certificate", () => {
+  const top = realpathSync(mkdtempSync(join(tmpdir(), "seo-way-back-"))), site = join(top, "repo/website"), states = join(top, "state"), state = join(states, "example");
+  made.push(top);
+  cpSync(old.repo, join(top, "repo"), { recursive: true });
+  cpSync(old.home, states, { recursive: true });
+  const run = (...args) => spawnSync(process.execPath, [join(source, "certify.mjs"), ...args, "--site", site], { encoding: "utf8", env: { ...process.env, SCORECARD_HOME: states, SITE_CACHE: join(top, "cache") }, maxBuffer: 1 << 28 });
+  assert.equal(run("migrate").status, 3);
+  const runs = readdirSync(join(state, "runs")).sort(), { kept } = json(join(state, "assurance/upgrade.json")).upgrades[0].changed.find(({ path }) => path === "history.json");
+  cpSync(join(state, kept), join(state, "history.json"));
+  for (const command of [["doctor"], ["migrate", "--dry-run"], ["migrate"], ["migrate"]]) {
+    const answer = run(...command);
+    assert.equal(answer.status, 3, answer.stdout + answer.stderr);
+    assert.deepEqual(readdirSync(join(state, "runs")).sort(), runs, command.join(" "));
+  }
+  const checked = spawnSync(process.execPath, [join(source, "certify.mjs"), "check", "--bundle", state], { encoding: "utf8" });
+  assert.equal(checked.status, 0, checked.stderr);
 });

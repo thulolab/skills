@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, symlinkSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import { isExact, ledgers } from "../scorecard/budget.mjs";
 import { changedRuns, loadRun, nextPlace, storedRuns } from "../scorecard/runs.mjs";
@@ -10,7 +10,7 @@ const paidIn = (state) => { const folder = join(state, "audits"); return existsS
 export const holdsAsks = (state) => paidIn(state).length > 0;
 export const neverUpgraded = (state, folders) => {
   const { value, fault } = readable(() => ({ runs: existsSync(join(state, "runs")) ? storedRuns(state) : [], books: paidIn(state).map((path) => readJson(path)), past: existsSync(join(state, "history.json")) ? readJson(join(state, "history.json")) : {} }));
-  return !fault && !folders.some((dir) => existsSync(join(dir, "certificate.json"))) && !value.past.store && value.runs.every(({ sequence }) => sequence === null) && value.books.every(({ version }) => version === 1) && value.runs.length + value.books.length > 0;
+  return !fault && !existsSync(join(state, "assurance")) && Boolean(value.past) && !folders.some((dir) => existsSync(join(dir, "certificate.json"))) && !value.past.store && value.runs.every(({ sequence }) => sequence === null) && value.books.every((book) => book?.version === 1) && value.runs.length + value.books.length > 0;
 };
 const neverRemoved = (run) => { throw new Error(`the upgrade tried to remove the stored run ${run}`); };
 const secondOf = (run) => run.slice(0, 15);
@@ -68,8 +68,7 @@ function history(job, list) {
   if (start === "Rebuild") { job.say("open", path, fault); return; }
   if (start === "Settle") { job.say("open", path, "the newest runs share one second, so no latest run can be named. Run the scorecard once, which settles it"); return; }
   const copy = job.staged(state);
-  mkdirSync(copy, { recursive: true });
-  symlinkSync(join(state, "runs"), join(copy, "runs"));
+  job.copyIn(join(state, "runs"));
   const { history: next } = retain(copy, null, { ...held, store: { site: name, address, since: now } }, neverRemoved);
   const issued = job.certify("issue", "--kind", "history", "--bundle", copy, "--site", name, "--run", next.store.latest);
   if (issued.code) { job.say("open", path, `the list of runs was refused. Run the scorecard once. ${issued.why}`); return; }

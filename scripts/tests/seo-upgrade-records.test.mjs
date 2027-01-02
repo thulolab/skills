@@ -140,3 +140,20 @@ test("a quote whose yes ran out is renewed after an update, and nothing else can
   ok(moved, 3);
   assert.match(moved.stderr, /quote\.json changed after the certificate was issued, so it cannot be renewed/);
 });
+
+test("a state with a file that holds nothing or with an assurance folder is never taken for an old one", () => {
+  for (const [name, edit] of Object.entries({
+    "an empty list of runs": (p) => put(join(p.state, "history.json"), null),
+    "an empty ledger": (p) => put(join(p.state, "audits/2026-12-20.json"), null),
+    "kept originals": (p) => put(join(p.state, "assurance/originals/a-history.json"), {}),
+  })) {
+    const p = project(), book = join(p.state, "audits/2026-12-19.json");
+    ok(p.certify("migrate"));
+    put(book, { version: 1, calls: {} });
+    utimesSync(book, 1, 1);
+    edit(p);
+    const refused = p.certify("migrate");
+    assert.equal(refused.status, 1, name + refused.stdout + refused.stderr);
+    assert.match(refused.stderr, /upgrade\.json is gone\./, name);
+  }
+});
