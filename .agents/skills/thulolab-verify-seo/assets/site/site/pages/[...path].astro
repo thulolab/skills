@@ -1,0 +1,11 @@
+---
+import { body, CODES, head, pages, type Page } from "../lib/pages.ts";
+
+export const getStaticPaths = () => pages().map((page) => ({ params: { path: page.url === "/" ? undefined : page.url.slice(1, -1) }, props: { page } }));
+const { page } = Astro.props as { page: Page };
+---
+<!doctype html>
+<html lang={CODES[page.lang]}>
+  <head><Fragment set:html={head(page)} /></head>
+  <body set:html={body(page)} />
+</html>

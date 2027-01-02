@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { analyze } from "../../skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs";
 import { budget } from "../../skills/growth/thulolab-seo/scripts/scorecard/budget.mjs";
 import { configProblems } from "../../skills/growth/thulolab-seo/scripts/scorecard/config.mjs";
@@ -14,9 +15,9 @@ import { renderReport } from "../../skills/growth/thulolab-seo/scripts/scorecard
 import { client, hosts } from "../../skills/growth/thulolab-seo/scripts/scorecard/search-api.mjs";
 import { brandChoice } from "../../skills/growth/thulolab-seo/scripts/scorecard/search-collect.mjs";
 import { inspectionList } from "../../skills/growth/thulolab-seo/scripts/scorecard/search.mjs";
-import { advance, listRuns, loadRun, lock, newRunId, priorFor, prune, saveRun } from "../../skills/growth/thulolab-seo/scripts/scorecard/store.mjs";
+import { advance, listRuns, loadRun, lock, newRunId, priorFor, retain, saveRun } from "../../skills/growth/thulolab-seo/scripts/scorecard/store.mjs";
 import { exposureOf, rank } from "../../skills/growth/thulolab-seo/scripts/scorecard/triage.mjs";
-import { holdsSecret, redactText, Unavailable } from "../../skills/growth/thulolab-seo/scripts/scorecard/util.mjs";
+import { digest, holdsSecret, redactText, stable, Unavailable } from "../../skills/growth/thulolab-seo/scripts/scorecard/util.mjs";
 import { AI_SINCE, BRAND_SINCE, covers } from "../../skills/growth/thulolab-seo/scripts/scorecard/windows.mjs";
 import { fault, gateRows, gateSource, linkRows, makeConfig, NOW, rating, snapshot, unitRow } from "./scorecard-fixture.mjs";
 
@@ -48,22 +49,22 @@ test("the start dates count from their own day", () => {
 
 test("the cap holds over retries, a dearer price and other audits", () => {
   const dir = folder(), at = (name) => join(dir, name), clock = () => NOW;
-  const first = budget(at("a.json"), { prompts: 9, usd: 2, usdPerCall: 0.5, retries: 1 }, clock);
+  const first = budget(at("a.json"), { prompts: 9, usd: 2, usdPerCall: 0.5, retries: 1, acceptOverrun: true }, clock);
   assert.equal(first.begin("p1").ok, true);
   first.finish("p1", { usd: 0.5, ok: false, outcome: "no" });
-  const dearer = budget(at("a.json"), { prompts: 9, usd: 2, usdPerCall: 1.8, retries: 1 }, clock);
+  const dearer = budget(at("a.json"), { prompts: 9, usd: 2, usdPerCall: 1.8, retries: 1, acceptOverrun: true }, clock);
   assert.equal(dearer.begin("p1").code, "usd");
-  const other = budget(at("b.json"), { prompts: 9, usd: 1.5, usdPerCall: 0.5, retries: 0 }, clock);
+  const other = budget(at("b.json"), { prompts: 9, usd: 1.5, usdPerCall: 0.5, retries: 0, acceptOverrun: true }, clock);
   assert.equal(other.begin("q1").ok, true);
   other.finish("q1", { usd: 0.5, ok: true, outcome: "answered" });
   assert.equal(other.begin("q2").code, "usd");
-  assert.equal(budget(at("c.json"), { prompts: 2, usd: 99, usdPerCall: 0.5, retries: 0 }, clock).begin("r1").code, "prompts");
+  assert.equal(budget(at("c.json"), { prompts: 2, usd: 99, usdPerCall: 0.5, retries: 0, acceptOverrun: true }, clock).begin("r1").code, "prompts");
 });
 
 test("a call that never started is not counted", () => {
-  const path = join(folder(), "a.json"), ledger = budget(path, { prompts: 1, usd: 1, usdPerCall: 1, retries: 0 });
+  const path = join(folder(), "a.json"), ledger = budget(path, { prompts: 1, usd: 1, usdPerCall: 1, retries: 0, acceptOverrun: true });
   ledger.begin("p1");
-  ledger.undo("p1");
+  ledger.release("p1", "did not start");
   assert.equal(ledger.committed(), 0);
   assert.equal(ledger.begin("p2").ok, true);
 });
@@ -197,15 +198,15 @@ test("runs stored in the same second keep the order they were stored in", () => 
   }
   assert.deepEqual(listRuns(state), runs);
   assert.equal(loadRun(state, listRuns(state).at(-1)).run, runs.at(-1));
-  assert.deepEqual(prune(state, 3, { gate: [], answers: [] }), runs.slice(0, -3));
+  assert.deepEqual(retain(state, 3, { gate: [], answers: [] }).gone, runs.slice(0, -3));
   assert.deepEqual(listRuns(state), runs.slice(-3));
 });
 
-test("a run stored under the older name still loads and sorts by its second", () => {
+test("runs from before places were kept still load and sort by their second", () => {
   const state = folder(), old = "20261229T120000Z-ffffff";
   mkdirSync(join(state, "runs"));
   const before = newRunId("2026-12-29T11:59:59.999Z", "a"), after = newRunId("2026-12-29T12:00:01.000Z", "b");
-  for (const run of [after, old, before]) saveRun(state, { run });
+  for (const run of [after, old, before]) writeFileSync(join(state, "runs", `${run}.json.gz`), gzipSync(stable({ digest: digest({ run }), snapshot: { run } })));
   assert.deepEqual(listRuns(state), [before, old, after]);
   assert.equal(loadRun(state, old).run, old);
 });

@@ -1,0 +1,338 @@
+[
+  {
+    "id": "a-build-nobody-named",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "r.named && r.output == r.counted",
+    "replace": "r.output == r.counted",
+    "caughtBy": "PUB11_TheRecordIsOfOneBuild"
+  },
+  {
+    "id": "another-build",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "r.named && r.output == r.counted",
+    "replace": "r.named",
+    "caughtBy": "PUB11_TheRecordIsOfOneBuild"
+  },
+  {
+    "id": "an-unread-list",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "case AllRead => r.unread == 0",
+    "replace": "case AllRead => true",
+    "caughtBy": "PUB11_TheRecordIsOfOneBuild"
+  },
+  {
+    "id": "a-page-listed-twice",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "r.pages[i - 1].url < r.pages[i].url",
+    "replace": "r.pages[i - 1].url <= r.pages[i].url",
+    "caughtBy": "Sorted"
+  },
+  {
+    "id": "a-page-of-no-file",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": " && r.pages[i].file in r.files",
+    "replace": "",
+    "caughtBy": "PUB11_TheRecordIsOfOneBuild"
+  },
+  {
+    "id": "hidden-without-a-reason",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "r.pages[i].hidden <==> r.pages[i].url in p.hidden",
+    "replace": "r.pages[i].url in p.hidden ==> r.pages[i].hidden",
+    "caughtBy": "PUB01_HiddenPagesStayOutOfEveryList"
+  },
+  {
+    "id": "meant-to-be-hidden-and-open",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "r.pages[i].hidden <==> r.pages[i].url in p.hidden",
+    "replace": "r.pages[i].hidden ==> r.pages[i].url in p.hidden",
+    "caughtBy": "PUB01_APageMeantToBeHiddenIsHidden"
+  },
+  {
+    "id": "a-waiting-page-is-built",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "r.pages[i].url !in v.held",
+    "replace": "true",
+    "caughtBy": "PUB02_WaitingPagesAreNowhere"
+  },
+  {
+    "id": "a-released-page-is-missing",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "p.articles[i].released ==> 0 <=",
+    "replace": "p.articles[i].released && p.articles[i].at >= 0 ==> 0 <=",
+    "caughtBy": "PUB02_ReleasedPagesAreBuilt"
+  },
+  {
+    "id": "one-old-address-twice",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "p.moves[i - 1].from < m.from",
+    "replace": "p.moves[i - 1].from <= m.from",
+    "caughtBy": "PUB06_EachRetiredAddressHasOneAnswer"
+  },
+  {
+    "id": "a-chain-of-redirects",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "m.from !in v.built && m.from !in r.assets",
+    "replace": "m.from !in r.assets",
+    "caughtBy": "PUB06_ARetiredAddressTakesOneStep"
+  },
+  {
+    "id": "a-chain-through-a-file",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "m.from !in v.built && m.from !in r.assets",
+    "replace": "m.from !in v.built",
+    "caughtBy": "PUB06_ARetiredAddressTakesOneStep"
+  },
+  {
+    "id": "a-redirect-to-nowhere",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "m.end.to in v.public || m.end.to in r.assets",
+    "replace": "true",
+    "caughtBy": "PUB06_ARetiredAddressTakesOneStep"
+  },
+  {
+    "id": "a-redirect-to-a-hidden-page",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "m.end.to in v.public || m.end.to in r.assets",
+    "replace": "m.end.to in v.served",
+    "caughtBy": "PUB06_ARetiredAddressTakesOneStep"
+  },
+  {
+    "id": "a-published-address-is-lost",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "p.published[i] in v.answered || (p.published[i] in v.held && p.published[i] !in v.live)",
+    "replace": "true",
+    "caughtBy": "PUB06_NoPublishedAddressIsLost"
+  },
+  {
+    "id": "a-live-page-waits-again",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": " && p.published[i] !in v.live)",
+    "replace": ")",
+    "caughtBy": "PUB06_ALivePageNeverWaitsAgain"
+  },
+  {
+    "id": "a-page-is-live-a-day-late",
+    "file": "specifications/public-pages/View.dfy",
+    "find": "p.articles[i].recorded.n <= p.today",
+    "replace": "p.articles[i].recorded.n < p.today",
+    "caughtBy": "PUB06_ALivePageNeverWaitsAgain"
+  },
+  {
+    "id": "a-canonical-to-no-page",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": " || page.canonicals[k] in v.public",
+    "replace": " || true",
+    "caughtBy": "PUB04_ACanonicalNamesARealPage"
+  },
+  {
+    "id": "a-canonical-to-another-page",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "page.canonicals == [page.url]",
+    "replace": "|page.canonicals| == 1 && page.canonicals[0] in v.public",
+    "caughtBy": "PUB04_APublicPageNamesOnlyItself"
+  },
+  {
+    "id": "a-language-twice",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "alternates[k - 1].code < a.code",
+    "replace": "alternates[k - 1].code <= a.code",
+    "caughtBy": "CodesSorted"
+  },
+  {
+    "id": "a-link-to-a-hidden-page",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "    && IsPublic(r, a.at, a.target)",
+    "replace": "    && 0 <= a.at < |r.pages| && r.pages[a.at].url == a.target",
+    "caughtBy": "ListsHoldPublicPages"
+  },
+  {
+    "id": "a-link-to-the-wrong-language",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "(a.code == p.everyone || r.pages[a.at].code == a.code)",
+    "replace": "true",
+    "caughtBy": "PUB05_ALanguageLinkLeadsToThatLanguage"
+  },
+  {
+    "id": "a-page-that-leaves-itself-out",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "      Names(page.alternates, page.code, page.url)\n      && forall",
+    "replace": "      forall",
+    "caughtBy": "PUB05_TranslationsNameEachOther"
+  },
+  {
+    "id": "a-one-way-language-link",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "r.pages[at].alternates == page.alternates",
+    "replace": "true",
+    "caughtBy": "PUB05_TranslationsNameEachOther"
+  },
+  {
+    "id": "a-translation-of-another-article",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "alternates[k].target == a.url || alternates[k].target in a.translations.others",
+    "replace": "true",
+    "caughtBy": "PUB05_TranslationsAreOneArticle"
+  },
+  {
+    "id": "a-translation-nobody-links",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "\n      && (forall o :: o in a.translations.others && o in v.public ==> exists k :: 0 <= k < |alternates| && alternates[k].target == o)",
+    "replace": "",
+    "caughtBy": "PUB05_EveryDeclaredTranslationIsLinked"
+  },
+  {
+    "id": "a-blocked-page",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "r.pages[i].hidden || r.pages[i].blocked == 0",
+    "replace": "true",
+    "caughtBy": "PUB10_NoPublicPageIsBlocked"
+  },
+  {
+    "id": "a-page-twice-in-the-sitemap",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "r.sitemap[i - 1].target < e.target",
+    "replace": "r.sitemap[i - 1].target <= e.target",
+    "caughtBy": "SitemapSorted"
+  },
+  {
+    "id": "a-hidden-page-in-the-sitemap",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "e.target in v.public || e.target in r.assets",
+    "replace": "e.target in v.served",
+    "caughtBy": "ListsHoldPublicPages"
+  },
+  {
+    "id": "a-sitemap-without-dates",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "e.day.Dated? && e.day.n",
+    "replace": "e.day.Dated? ==> e.day.n",
+    "caughtBy": "PUB03_SitemapDatesAreReal"
+  },
+  {
+    "id": "a-date-ahead",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "e.day.n <= p.today + 1",
+    "replace": "true",
+    "caughtBy": "PUB03_SitemapDatesAreReal"
+  },
+  {
+    "id": "a-page-missing-from-the-sitemap",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "r.pages[i].hidden || r.pages[i].url in v.listed",
+    "replace": "true",
+    "caughtBy": "PUB03_EveryPublicPageIsInTheSitemapOnce"
+  },
+  {
+    "id": "a-story-twice-in-a-feed",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "f.entries[k - 1] < f.entries[k]",
+    "replace": "f.entries[k - 1] <= f.entries[k]",
+    "caughtBy": "PUB07_AFeedNamesEachArticleOnce"
+  },
+  {
+    "id": "a-hidden-page-in-a-feed",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": " && f.entries[k] in v.public",
+    "replace": "",
+    "caughtBy": "ListsHoldPublicPages"
+  },
+  {
+    "id": "a-feed-that-misses-a-story",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": ":: r.feeds[plan.at].entries[k]) ==",
+    "replace": ":: r.feeds[plan.at].entries[k]) <=",
+    "caughtBy": "PUB07_AFeedHoldsExactlyItsReleasedArticles"
+  },
+  {
+    "id": "a-feed-in-another-language",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": " && s.0 == plan.lang",
+    "replace": "",
+    "caughtBy": "PUB07_AFeedHoldsExactlyItsReleasedArticles"
+  },
+  {
+    "id": "a-feed-under-another-name",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": " && r.feeds[plan.at].path == plan.path",
+    "replace": "",
+    "caughtBy": "PUB07_AFeedHoldsExactlyItsReleasedArticles"
+  },
+  {
+    "id": "a-hidden-page-in-llms",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "r.llms[i] in v.public || r.llms[i] in r.assets",
+    "replace": "r.llms[i] in v.served",
+    "caughtBy": "ListsHoldPublicPages"
+  },
+  {
+    "id": "a-dead-internal-link",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "r.pages[i].hidden || r.pages[i].links <= v.answered",
+    "replace": "true",
+    "caughtBy": "PUB09_NoInternalLinkIsDead"
+  },
+  {
+    "id": "a-field-nobody-filled",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "p.required[page.nodes[k].kind] <= page.nodes[k].fields",
+    "replace": "true",
+    "caughtBy": "PUB08_StructuredDataIsWhole"
+  },
+  {
+    "id": "an-unread-block",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "page.unread == 0 && forall",
+    "replace": "forall",
+    "caughtBy": "PUB08_NoStructuredDataIsUnread"
+  },
+  {
+    "id": "a-claim-the-page-does-not-show",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "page.claims[k].says in page.claims[k].shows",
+    "replace": "true",
+    "caughtBy": "PUB08_StructuredDataSaysWhatThePageShows"
+  },
+  {
+    "id": "a-claim-about-a-missing-page",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": " && page.refs <= v.served",
+    "replace": "",
+    "caughtBy": "PUB08_StructuredDataSaysWhatThePageShows"
+  },
+  {
+    "id": "a-path-through-a-hidden-page",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": " && !r.pages[page.via].hidden",
+    "replace": "",
+    "caughtBy": "PUB09_EveryPublicPageIsReachedThroughPublicPages"
+  },
+  {
+    "id": "a-path-without-a-link",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "\n      && page.url in r.pages[page.via].links",
+    "replace": "",
+    "caughtBy": "PUB09_EveryPublicPageIsReachedThroughPublicPages"
+  },
+  {
+    "id": "a-path-in-a-circle",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "\n      && r.pages[page.via].depth < page.depth",
+    "replace": "",
+    "caughtBy": "PUB09_EveryPublicPageIsReachedThroughPublicPages"
+  },
+  {
+    "id": "translation-with-another-list",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": "r.pages[at].alternates == page.alternates",
+    "replace": "Names(r.pages[at].alternates, page.code, page.url)",
+    "caughtBy": "PUB05_TranslationsNameEachOther"
+  },
+  {
+    "id": "retired-address-still-has-a-file",
+    "file": "specifications/public-pages/Policy.dfy",
+    "find": " && m.from !in r.assets",
+    "replace": "",
+    "caughtBy": "PUB06_ARetiredAddressTakesOneStep"
+  }
+]

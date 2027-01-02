@@ -1,5 +1,5 @@
 import { CATEGORIES } from "./score.mjs";
-import { number, plural, redactText, round, signed } from "./util.mjs";
+import { daysBetween, number, plural, redactText, round, signed } from "./util.mjs";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const NAMES = { chatgpt: "ChatGPT", claude: "Claude", perplexity: "Perplexity", gemini: "Gemini", "google-ai-mode": "Google AI Mode", copilot: "Copilot" };
@@ -26,6 +26,24 @@ function searchLines(r) {
     else out.push(cols("Brand clicks", number(b.branded), `Other ${number(b.other)}`, `Unknown ${number(b.unknown)}`, r.brand.method === "native" ? "Google" : r.brand.method === "exports" ? "filtered exports" : "local aliases", b.coverage === null ? "coverage N/A" : `${pct(100 * b.coverage)} covered`));
   }
   return out;
+}
+const SIGNAL = { indexed: "indexed count", inspected: "inspected pages", clicks: "clicks", impressions: "impressions" };
+const WHY = { "no-reading": "not read", partial: "not read in full", unlike: "other dates or filters", "old-period": "too old", "too-small": "too few to compare", hidden: "new or removed pages could hide a loss", disagree: "counts do not agree" };
+function indexLines(r) {
+  if (!r.watch) return r.search && !r.policy.index ? [cols("Google index", "UNKNOWN", "this run is older than the check for pages that leave the index")] : [];
+  const { answer, earlier, gap } = r.watch, signals = Object.entries(answer.signals), lost = answer.pages.filter((p) => p.class === "lost").length, unread = answer.pages.filter((p) => p.class === "unread").length;
+  const falling = signals.filter(([, s]) => s.status === "falling").map(([name, s]) => `${SIGNAL[name]} ${number(s.before.low)} to ${number(s.now.high)}`);
+  const unknown = signals.filter(([, s]) => s.status === "UNKNOWN").map(([name, s]) => `${SIGNAL[name]} ${WHY[s.reason]}`);
+  const older = (r.tasks.find((t) => t.kind === "index-loss")?.members.length ?? 0) - lost;
+  const out = [cols("Google index", answer.verdict, lost ? `${plural(lost, "page")} left since ${day(earlier)}` : earlier ? `compared with ${day(earlier)}` : "no earlier inspection to compare with", older > 0 ? `${plural(older, "page")} that ${older === 1 ? "was" : "were"} read as indexed ${older === 1 ? "is" : "are"} out` : "", unread ? `${plural(unread, "followed page")} not read` : "", ...falling)];
+  if (unknown.length) out.push(cols("  not known", unknown.join(", ")));
+  if (!gap) out.push(cols("  not inspected", "UNKNOWN", "no build was tested, so the released pages are not known"));
+  else if (gap.pages) out.push(cols("  not inspected", `${number(gap.pages)} of ${number(gap.of)} released pages, UNKNOWN`, [gap.never ? `${number(gap.never)} never read` : "", gap.oldest ? `${gap.never ? "the others " : ""}not for up to ${plural(daysBetween(gap.oldest, r.clock), "day")}` : ""].filter(Boolean).join(", ")));
+  return out;
+}
+function lostLines(r) {
+  const task = r.tasks.find((t) => t.kind === "index-loss" && t.members.length);
+  return task ? ["Out of Google's index, and were in it (cause not known)", ...task.members.slice(0, 3).map((m) => `  ${m.slice(m.indexOf("|") + 1)}   now ${r.watch.read[m.slice(m.indexOf("|") + 1)]}`), ...(task.members.length > 3 ? [`  and ${task.members.length - 3} more`] : []), ""] : [];
 }
 const reasonOf = (r, source) => r.gaps.find((g) => g.source === source)?.reasons[0].text ?? "";
 
@@ -63,7 +81,7 @@ function changeLines(r) {
   if (b && b.branded.value !== null) out.push(`  Brand clicks: ${number(b.branded.previous)} to ${number(b.current.branded)}, brand share ${b.current.share === null ? "N/A" : pct(100 * b.current.share)}${b.share.value === null ? "" : ` (${signed(b.share.value)} pp)`}`);
   for (const name of CATEGORIES) { const c = r.categories[name]?.change; if (c && c.matched !== null) out.push(`  ${TITLE[name]}: repairs ${signed(c.repairs)}, regressions ${signed(c.regressions)}, raw ${signed(c.raw)} pp${c.entrants.length || c.departures.length ? `, ${plural(c.entrants.length, "page")} newly tested by a check and ${c.departures.length} no longer` : ""}`); }
   if (r.pageChanges && r.pageChanges.added.length + r.pageChanges.removed.length) out.push(`  Pages: ${r.pageChanges.added.length} added, ${r.pageChanges.removed.length} removed`);
-  for (const e of r.answers?.engines ?? []) if (e.comparison.reason === null) out.push(`  ${NAMES[e.engine] ?? e.engine} since ${e.comparison.since}: ` + Object.entries(e.comparison.measures).map(([m, c]) => `${m} +${c.gained.length} -${c.lost.length} of ${c.joint}`).join(", "));
+  for (const e of r.answers?.engines ?? []) if (e.comparison.reason === null) out.push(`  ${NAMES[e.engine] ?? e.engine} since ${e.comparison.since}${e.comparison.model === undefined ? "" : e.comparison.model ? `, model ${e.comparison.model}` : ", model not recorded, so the engine itself may have changed"}: ` + Object.entries(e.comparison.measures).map(([m, c]) => `${m} +${c.gained.length} -${c.lost.length} of ${c.joint}`).join(", "));
   return out.length ? ["", "Changes against the window or run before", ...out] : [];
 }
 
@@ -71,7 +89,7 @@ export function renderReport(r) {
   const g = r.gate, lines = [];
   lines.push([new URL(r.origin).host, g.verdict ? `${day(r.sources.find((s) => s.source === "gate").observedAt)} build` : "no build tested", `Gate ${g.verdict ?? "UNKNOWN"}`, `Report ${r.status}`].join("   "));
   for (const name of CATEGORIES) lines.push(scoreLine(r.categories[name]));
-  lines.push(...searchLines(r), ...linkLines(r), ...answerLines(r), "");
+  lines.push(...searchLines(r), ...indexLines(r), ...linkLines(r), ...answerLines(r), "", ...lostLines(r));
   if (r.tasks.length) {
     lines.push("Fix first", ...r.tasks.slice(0, 3).map(taskLine));
     const more = r.tasks.length - Math.min(3, r.tasks.length);
@@ -99,7 +117,7 @@ export function renderDetail(r, { task, unit } = {}) {
     out.push("");
   }
   const others = (task ? [] : r.gate.others ?? []).filter((u) => !unit || u.unit === unit);
-  if (others.length) out.push("Outside both scores", ...others.map((u) => `  ${(u.crashed ? "crashed" : !u.checked ? "not run" : u.failed ? `${u.failed} fail` : "pass").padEnd(10)} ${u.unit}   ${u.exclusion}   checked ${u.checked}   ${u.condition}`), "");
+  if (others.length) out.push("Outside both scores", ...others.map((u) => `  ${(u.crashed ? "crashed" : u.idle ? "idle" : !u.checked ? "not run" : u.failed ? `${u.failed} fail` : u.warned ? "warn" : "pass").padEnd(10)} ${u.unit}   ${u.exclusion}   checked ${u.checked}${u.idle ? `, ${u.idle}` : ""}   ${u.condition}`), "");
   if (!task) for (const x of (r.gate.external ?? []).filter((x) => !unit || unit === "external." + x.name)) out.push(`  ${x.outcome.padEnd(10)} external.${x.name}`);
   for (const t of tasks) {
     out.push(`${t.id}   ${taskLine(t)}`, `  owner ${t.owner}   evidence ${day(t.evidenceDate)}   edits ${t.edits ?? "unknown"} (${t.editsBasis ?? "not grouped"})   ${plural(t.routes.length, "page")}`);
@@ -116,7 +134,7 @@ export function renderDetail(r, { task, unit } = {}) {
 }
 
 function sampleLines(r) {
-  const out = [];
+  const out = (r.watch?.answer.pages ?? []).filter((p) => p.step !== "none").map((p) => `Google index: ${p.url} ${r.watch.read?.[p.url] ?? "not-read"}, ${p.class}, next ${p.step}`);
   for (const p of r.links?.providers ?? []) {
     out.push(`${p.provider}: review queue`, ...p.queue.map((q) => `  ${q.domain}   ${q.targets ?? "unknown"} targets   ${q.why}${q.last ? `, last ${q.last}` : ""}   fingerprint ${q.fingerprint}`));
     const c = p.changes;

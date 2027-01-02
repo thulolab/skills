@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fold } from "./content-text.ts";
+import { hides } from "./html-reader.ts";
 
 const VOID = new Set(["meta", "link", "img", "br", "hr", "input", "source", "area", "base", "col", "embed", "wbr"]);
 const SKIP = new Set(["script", "style", "svg", "noscript"]);
@@ -114,6 +115,7 @@ export class Doc {
   title = "";
   meta: Record<string, string> = {};
   canonical = "";
+  hiddenFromSearch = false;
   headings: { level: number; text: string; main: boolean; aside: boolean }[] = [];
   paragraphs: string[] = [];
   links: DocLink[] = [];
@@ -143,6 +145,7 @@ export class Doc {
     const val = (k: string) => (a[k] ?? "") as string;
     if (tag === "html") this.lang = val("lang");
     if (tag === "meta") {
+      if (hides(val("name"), val("content"))) this.hiddenFromSearch = true;
       const key = val("name") || val("property");
       if (key) this.meta[key] = val("content");
     }
@@ -222,7 +225,7 @@ export function htmlFile(builtRoot: string, url: string): string {
 }
 
 export function indexable(doc: Doc): boolean {
-  return doc.meta.robots !== "noindex" && doc.url !== "/404.html";
+  return !doc.hiddenFromSearch && doc.url !== "/404.html";
 }
 
 export function countWords(text: string): number {

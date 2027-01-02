@@ -16,10 +16,10 @@ Use the site's article source or generate a review copy at WORK/article.md. Pres
 
 ## Before every panel
 
-Run the project's build and verification, the draft rules, the search checker and [the link checks](LINKS.md). Use real project paths for the source, page list, archive and replaced article as applicable. Use the same options each time. Verify quotations and attributions at their original locations. For each search gap keep either the exact answer or a reader-specific reason to leave it out.
+Run the project's build and verification, the draft rules, the search checker and [the link checks](LINKS.md). Use real project paths for the source, page list, archive and replaced article as applicable. Use the same options each time. Set PAGES to the page list: the search checker looks up each page of ours that a skipped need is left to. Verify quotations and attributions at their original locations. For each search gap keep either the exact answer or a reader-specific reason to leave it out.
 
 ```sh
-node "$SEO/scripts/search-page.ts" "$WORK/article.md" --record "$WORK/search-page.json" --check
+node "$SEO/scripts/search-page.ts" "$WORK/article.md" --record "$WORK/search-page.json" --check --pages "$PAGES"
 node "$SEO/scripts/check-article.mjs" "$WORK/article.md" --hash
 ```
 
@@ -38,7 +38,7 @@ It treats curly and straight quotation marks, all dashes, the ellipsis character
 - **altered**: a word differs from the passage
 - **omission**: a marked cut, or a quotation that stops early, drops a word such as only, not or may. A person reads both and writes `decision` with `by`, `date` and `reason`
 - **attribution**: nothing beside the quotation says whose words they are
-- **source**: no record, address, day or passage
+- **source**: no record, address, day or passage. Quoted words of four or more count as a quotation, also in a block whose last line names the source
 - **copied**: nine words in a row from a source, or from a file given with `--against`, outside a verified quotation
 
 Only a verified, attributed quotation is exempt from the copied-text check. The prose around it is not. Take a disputed finding to the owner. The script cannot tell whether the passage was copied faithfully, so the fact reader opens the source. These results stay out of the site scorecard's Content score.
@@ -51,11 +51,11 @@ test ! -e "$WORK/rounds/$N.md" && cp "$WORK/article.md" "$WORK/rounds/$N.md"
 
 ## Conduct a round
 
-Use [VERIFY.md](../thulolab-seo/VERIFY.md) for exact prompts, thresholds and formats. Run every role in a clean session with a fresh context window, without the author conversation, thresholds, other reviews or proposed fixes. Preserve responses unchanged under readings. Give every person a unique identity. Keep one editor, one fact reader, one listener, one intended reader and at least two visitors per round. The initial questioner and writer cannot fill any of those roles. Number files in chronological order per role across the entire review, including rejected attempts. Never discard a low mark to improve an average.
+Use [VERIFY.md](../thulolab-seo/VERIFY.md) for exact prompts, thresholds and formats. Run every role in a clean session with a fresh context window, without the author conversation, thresholds, other reviews or proposed fixes. Preserve responses unchanged under readings. Give every person a unique identity. Keep one editor, one fact reader, one listener, one intended reader and at least two visitors per round. The initial questioner and writer cannot fill any of those roles. Number files in chronological order per role across the entire review, including rejected attempts. Never discard a low mark to improve an average: each file in `readings/`, whatever its name or folder, has to be the questions file or stand in a `panel`. No check can see a reading that somebody deleted or moved away.
 
 - **Visitors.** Give one the ordinary task and one a difficult exception. First ask what the opening promises and what they would do next. Let each choose a route. Record the first point they would stop, whether the task was already complete, what earned another minute and the exact words behind it. After the unprompted task, get a full reading in page order. Capture the opening, a turn in the middle and the payoff as exact visible excerpts. Ask for their own explanation and remaining uncertainty. Preserve those observations separately from the studio JSON.
 - **Editor.** Compare the title's promise to the actual ending. Mark the first paragraph that could disappear without cost. Test every critical question, the strongest objection and what another page cannot already give. Ask where a pattern or link interrupts the story.
-- **Fact reader.** Follow the isolated two-error test in VERIFY.md. Check primary material and the unaltered copy too. Destroy the deliberately false copy. Never build it. The facts hash belongs to that altered copy.
+- **Fact reader.** Follow the isolated two-error test in VERIFY.md, with one wrong context and one overstatement. Check primary material and the unaltered copy too. Destroy the deliberately false copy. Never build it. The facts hash belongs to that altered copy.
 - **Listener.** Give the spoken version once. Check both the retelling and where the listener lost the thread. If the qualification disappeared, repair the surrounding explanation.
 - **Intended reader.** Use the studio --ask prompt. Require them to point to the actual answer and the part they could apply. Do not infer connection from compliments.
 
@@ -117,6 +117,16 @@ Set BUILD to the actual HTML root and URL to the canonical URL. Include the same
 node "$ARTICLE/scripts/finish.mjs" "$WORK" "$BUILD" "$URL"
 ```
 
-Supported optional arguments are --source (repeatable), --pages, --archive, --replaces, --outside-links, --emergency, --links, --max-depth and --home. Use --links only for a documented site floor. With --outside-links it also reads the built page, to see the marks on each outside link ([SOURCES.md](../thulolab-seo/SOURCES.md)). The command checks the round history and current copy, reruns links.py with --review, checks the saved research and runs the studio article verifier. Read every result. Only exit zero plus the final article checks passed line clears these automated checks.
+Supported optional arguments are --source (repeatable), --pages, --archive, --replaces, --outside-links, --emergency, --links, --max-depth and --home. Use --links only for a documented site floor. With --outside-links it also reads the built page, to see the marks on each outside link ([SOURCES.md](../thulolab-seo/SOURCES.md)). The command checks the round history and current copy, reruns links.py with --review, checks the saved research at WORK/search-page.json, checks every quotation against WORK/quotes.json and runs the studio article verifier. Read every result. Only exit zero plus the final article checks passed line clears these automated checks.
+
+Before that line it writes WORK/verdict.json, with the address, the text, the marks of the last panel and its readers, and certifies it. Hand over WORK with both files. Anyone can check them later, and a changed draft, record, reading, search or quotation makes the certificate stale:
+
+```sh
+node "$SEO/scripts/certify.mjs" check --kind article --bundle "$WORK"
+```
+
+The same rules decide when somebody runs `certify.mjs issue` by hand. The last fact reader found every planted error, each claim has 12 characters or more or is a whole sentence, `quotes.json` holds every quotation of four words or more, and each ranking site in the record stands in `ranking` of `search-page.json`, which also holds five search results and a count, each read in the last 31 days or dated one day ahead, because those days are in UTC. The rules on links, style, evidence and the rest of the saved search run only in finish.mjs, so issue with that.
+
+The certificate says that the record is complete and that the verdict follows from it. The marks stay JUDGED and the sources EVIDENCED ([ASSURANCE.md](../thulolab-seo/ASSURANCE.md)). The links and the built page are TESTED on the day finish.mjs ran, so run it again after a new build.
 
 Require the project's own checks, browser journeys and source review separately. Follow the studio owner approval rule for readings that go on record. Keep the current status explicit. Verification cannot publish the page or establish that a real visitor finished it.

@@ -15,13 +15,13 @@ Run `check-article.mjs article.md --ask` and give the output to someone new in a
 
 ## Driving it with verify.py
 
-Run the helper. The log holds three public runs of one page: "accepted" ends with exit 0, "planted" claims help that is not on the page, and "unanswered" gives an answer the page does not hold. The last two end with exit 1 and name `person:`. `question.txt` in the proof folder is what a reader would get for the short workshop draft, which has no qualifying parts. The three record runs use the basil fixture.
+Run `verify.py person`. The log holds three public runs of one page: one that passes, one that claims help the page does not hold, and one with an answer that is not on it. The last two end with exit 1 and name `person:`. `question.txt` in the proof folder is what a reader would get for the short workshop draft, which has no qualifying parts. The three record runs use the basil fixture.
 
-Then check these tests in the log: "each part shows the reader's own life", "a part without a quotation gives the reader something to use" on the basil fixture, "a page answers what the reader came for", and "the question names every part". Between them they plant a story with no help, facts with no use, "nothing" as the result, two open decisions, a missing file, the writer as reader and another revision.
+Then check these tests in the log: "each part shows the reader's own life", "a part without a quotation gives the reader something to use" on the basil fixture, "a page answers what the reader came for", and "the question names every part". Between them they plant a story with no help, facts with no use, "nothing" as the result, two open decisions, a missing file, the writer as reader and another revision. "a sentence the reader could not decide after stands on the page" and "words that stand on the page and are too short are refused for their length" plant the other two.
 
 ## Gotchas
 
-The script proves that the words stand on the page. It cannot tell whether they help. Read the `now` answers yourself: the same sentence for every part means the reader was polite.
+The script proves that the words of `answer`, `use`, `mine`, `helps` and each `open` quote stand on the page, with 25 characters or more in the first four. Shorter words that do stand there are refused for their length, not as missing. It cannot tell whether the words help. Read the `now` answers yourself: the same sentence for every part means the reader was polite.
 
 A question such as "does this part help you?" gave the same marks to a page an owner had turned down and to its rewrite. Keep the demand for exact words.
 

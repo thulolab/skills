@@ -1,0 +1,26 @@
+---
+title: How to keep a room calm
+h1: How to keep a room calm
+lede: A room stays calm when everyone in it knows three small things before they sit down.
+description: Three small habits that keep a shared reading room calm, with the words to use when someone forgets one of them.
+path: /calm/
+lang: en
+published: PAST
+updated: PAST
+updated_text: PAST
+alternates: en=/calm/ es=/es/calma/
+---
+
+Say what the room is for at the door. A short sign does this better than a person who has to repeat it all day.
+
+## Put the loud things outside
+
+Move the kettle, the printer and the coat rack into the hall. Nobody minds the walk, and the sound goes with them. Read [who runs this site](/about/) to see which rooms do this.
+
+## Give people a place to talk
+
+A bench two doors away is enough. People who need to talk will use it when they can see it from their chair.
+
+## Close at the same time each day
+
+Turn the far lamps off ten minutes before the end. Readers finish their page, and nobody has to be asked to leave. The [first page](/) lists the hours.

@@ -1,0 +1,123 @@
+{
+  "kind": "seo.brief",
+  "owner": "seo",
+  "specification": {
+    "id": "SEO-BRF",
+    "version": 3
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/product-brief/Policy.dfy",
+  "checker": "specifications/product-brief/Checker.dfy",
+  "proofs": [
+    "proofs/product-brief/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "BriefPolicy.py",
+      "BriefChecker.py"
+    ],
+    "folder": "briefs"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/told.mjs",
+    "assurance/bundles.mjs",
+    "assurance/yeses.mjs",
+    "assurance/briefs.py",
+    "assurance/phrases.py",
+    "assurance/reading.py"
+  ],
+  "covered": [],
+  "mutations": "mutations/product-brief.json",
+  "assumptions": [
+    "json-adapter",
+    "calendar-ordinals",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256",
+    "nested-certificate",
+    "judged-facts",
+    "declared-comparison",
+    "lists-are-the-sites"
+  ],
+  "properties": [
+    {
+      "id": "SEO-BRF-001",
+      "promise": "Address, reader, takeaway, search, next step and measure are filled",
+      "lemmas": [
+        "BRF01_NothingIsLeftBlank"
+      ],
+      "mutation": "blank-next-step"
+    },
+    {
+      "id": "SEO-BRF-002",
+      "promise": "Every capability has evidence and is released when the page goes live",
+      "lemmas": [
+        "BRF02_EveryCapabilityIsShownAndOut",
+        "BRF02_APageNamesACapability"
+      ],
+      "mutation": "capability-without-evidence"
+    },
+    {
+      "id": "SEO-BRF-003",
+      "promise": "A page that is new, or that no built page, published list or ledger shows, follows a certified decision to make it for this search, market and address",
+      "lemmas": [
+        "BRF03_ANewPageWasDecided",
+        "BRF03_AnExistingPageStandsOnAListOrWasDecided"
+      ],
+      "mutation": "new-page-undecided"
+    },
+    {
+      "id": "SEO-BRF-004",
+      "promise": "Somebody other than the writer found the promise useful before the page goes live",
+      "lemmas": [
+        "BRF04_SomebodyElseFoundItUseful"
+      ],
+      "mutation": "writer-judges-alone"
+    },
+    {
+      "id": "SEO-BRF-005",
+      "promise": "The review comes after 28 whole days",
+      "lemmas": [
+        "BRF05_TheReviewFollowsFourWeeks"
+      ],
+      "mutation": "review-a-day-early"
+    },
+    {
+      "id": "SEO-BRF-006",
+      "promise": "A brief that keeps every rule is accepted",
+      "lemmas": [
+        "BRF06_ASoundBriefIsAccepted"
+      ],
+      "mutation": "sound-review-refused"
+    },
+    {
+      "id": "SEO-BRF-007",
+      "promise": "A comparison that includes us says so, gives its test, credits each rival from a page that was read, and puts us first only with evidence",
+      "lemmas": [
+        "BRF07_AComparisonSaysWhoWeAreAndHowWeTested",
+        "BRF07_EveryRivalIsReadAndCredited",
+        "BRF07_FirstPlaceNeedsEvidence"
+      ],
+      "mutation": "comparison-hides-us"
+    },
+    {
+      "id": "SEO-BRF-008",
+      "promise": "The address of the page lies on the site of the certificate",
+      "lemmas": [
+        "BRF08_ThePageLiesOnTheSite"
+      ],
+      "mutation": "page-of-another-site"
+    }
+  ],
+  "syncCommit": "7d3f5af53ee870cdeaa78fbbf13ee5359c76e144",
+  "sourceDigest": "56896044ed5a0530592a5c6540808fe33c9000e4ff216464d2134a7bd60c8920",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "A brief is typed by hand, so no producer is covered and the checker alone holds the rules. Since the recorded commit the specification gained the fair comparison with rivals, the site of the page, and a list or a decision behind a page that is called existing. The adapter was read against each rule and hands over every field that a rule needs. The promises grew from 6 to 8 and the broken variants from 12 to 23, none was dropped, the proof passes with 22 results and the brief tests pass."
+  }
+}

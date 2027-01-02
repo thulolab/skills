@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFile, execFileSync } from "node:child_process";
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,41 +71,6 @@ test("check-listing", async (t) => {
   });
 });
 
-test("check-answers", async (t) => {
-  const script = skill("growth/thulolab-seo/scripts/check-answers.mjs");
-  const answer = (id) => `Answer ${id}. ${"A whole answer with its reasons and sources. ".repeat(8)} https://example.com/${id}`;
-  const build = (dir) => {
-    write(join(dir, "prompts.md"), "| id | prompt | type | words | lang |\n|---|---|---|---|---|\n| p01 | best lamp app | best | category | en |\n| b01 | what is Lamp |  |  | en |\n");
-    for (const id of ["p01", "b01"]) write(join(dir, `answers/claude/${id}.md`), answer(id));
-    write(join(dir, "results.json"), { claude: {} });
-  };
-  const cases = [
-    ["accepts a whole run", () => {}, 0, /claude 2/],
-    ["catches a missing answer", (dir) => rmSync(join(dir, "answers/claude/p01.md")), 1, /p01: no answer file/],
-    ["accepts a missing answer with a reason", (dir) => { rmSync(join(dir, "answers/claude/p01.md")); write(join(dir, "answers/claude/not-run.md"), "- p01: signed out\n"); }, 0, /claude 1/],
-    ["catches a stub", (dir) => write(join(dir, "answers/claude/p01.md"), "error"), 1, /not a whole answer/],
-    ["catches one answer saved twice", (dir) => write(join(dir, "answers/claude/p01.md"), answer("b01")), 1, /same text as|is the same/],
-    ["catches a saved session token", (dir) => write(join(dir, "answers/claude/p01.md"), `${answer("p01")} Bearer ${"a".repeat(30)}`), 1, /session token/],
-    ["catches unscored answers", (dir) => rmSync(join(dir, "results.json")), 1, /score the answers first/],
-  ];
-  for (const [name, change, code, pattern] of cases) {
-    await t.test(name, async (t) => {
-      const dir = temp(t);
-      build(dir);
-      change(dir);
-      const result = await run(process.execPath, [script, dir]);
-      assert.equal(result.code, code, result.out);
-      assert.match(result.out, pattern);
-    });
-  }
-  await t.test("catches a prompt reworded since the last run", async (t) => {
-    const dir = temp(t);
-    build(dir);
-    write(join(dir, "before.md"), "| p01 | best lamp apps | best | category | en |\n");
-    assert.match((await run(process.execPath, [script, dir, "--since", join(dir, "before.md")])).out, /p01 was reworded/);
-  });
-});
-
 test("check-handback", async (t) => {
   const script = skill("engineering/thulolab-verify/scripts/check-handback.sh");
   const git = (dir, ...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { cwd: dir, encoding: "utf8", env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null" } }).trim();
@@ -165,11 +130,12 @@ test("check-skills", async (t) => {
     ["catches a page the router names that is gone", (dir) => edit(dir, router, "FLOWS.md", "NOFLOWS.md"), 1, /names NOFLOWS\.md/],
     ["catches a script no page tells the agent to run", (dir) => write(join(dir, "skills/growth/thulolab-seo/scripts/lonely.mjs"), "export {};\n"), 1, /lonely\.mjs: no page/],
     ["catches a call to a skill nobody ships", (dir) => edit(dir, "skills/engineering/thulolab-verify/SKILL.md", "Skill tool with `argent-create-e2e`", "Skill tool with `argent-create-flow`"), 1, /calls the skill argent-create-flow/],
+    ["catches a merge conflict nobody settled", (dir) => write(join(dir, "skills/growth/thulolab-seo/LEFT.md"), `One.\n${"<".repeat(7)} HEAD\nTwo.\n`), 1, /LEFT\.md: holds a merge conflict/],
     ["catches a skill missing from the README", (dir) => edit(dir, "README.md", "thulolab-sound", "sounds"), 1, /README does not list thulolab-sound/],
   ];
   await Promise.all(cases.map(([name, change, code, pattern]) => t.test(name, async (t) => {
     const dir = temp(t);
-    for (const entry of ["skills", "scripts", "hooks", "README.md", "AGENTS.md", "PLAN.md", "CHANGELOG.md"]) cpSync(join(root, entry), join(dir, entry), { recursive: true });
+    for (const entry of ["skills", "scripts", "hooks", "README.md", "AGENTS.md", "PLAN.md", ...readdirSync(root).filter((name) => /^CHANGELOG.*\.md$/.test(name))]) cpSync(join(root, entry), join(dir, entry), { recursive: true });
     change(dir);
     const result = await run(process.execPath, [join(dir, "scripts/check-skills.mjs")], { cwd: dir });
     assert.equal(result.code, code, result.out);

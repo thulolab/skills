@@ -9,6 +9,7 @@ import { buildKey } from "./lib/build-cache-key.mjs";
 import { pruneBuilds, touchBuild } from "./lib/build-cache-prune.mjs";
 import { restoreState, saveState, stateSidecar } from "./lib/build-cache-state.mjs";
 import { undeclaredInputs } from "./lib/build-undeclared.mjs";
+import { queuedFaults } from "./lib/queued.ts";
 import { cacheDir, CONFIG, siteEnv } from "../site/lib/site-config.ts";
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -44,6 +45,10 @@ function reuse() {
   touchBuild(cached);
   return true;
 }
+
+const queued = queuedFaults(web);
+for (const fault of queued) console.error("FAIL: " + fault);
+if (queued.length) process.exit(1);
 
 if (useCache) {
   try {

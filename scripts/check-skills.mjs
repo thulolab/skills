@@ -7,6 +7,7 @@ const fixturePattern = /\/tests\/(cases|expected)\//;
 const byteLimit = 20000;
 const descriptionLimit = 400;
 const dashPattern = /[\u2013\u2014]/;
+const conflictPattern = /^(?:<{7}|\|{7}|>{7}) /m;
 const scriptExtensions = new Set([".sh", ".py", ".mjs", ".js", ".ts", ".yml", ".yaml", ".swift", ""]);
 const failures = [];
 
@@ -53,6 +54,7 @@ for (const file of files) {
   if (binary) continue;
   if (fixturePattern.test(file)) continue;
   const text = readFileSync(file, "utf8");
+  if (conflictPattern.test(text)) fail(file, "holds a merge conflict that nobody settled");
   if (dashPattern.test(text)) fail(file, "contains an em or en dash. Use a comma, colon, or a new sentence.");
   if (isScript(file)) {
     const ext = extname(file);

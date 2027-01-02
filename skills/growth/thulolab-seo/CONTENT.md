@@ -2,7 +2,7 @@
 
 For an article follow [thulolab-article](../thulolab-article/SKILL.md). What a script or a reader can decide is in [VERIFY.md](VERIFY.md). Here stands what the writer has to judge.
 
-Would the people who already trust this site miss the page if search sent nobody? Write only that page.
+Would the people who already trust this site miss the page if search sent nobody? Write only that page. Judge a draft by this and by its facts, whoever or whatever wrote it. Google's rule is about many pages without value, not about the tool ([generative AI](https://developers.google.com/search/docs/fundamentals/using-gen-ai-content), read 2027-01-01).
 
 ## Before the draft
 
@@ -15,7 +15,44 @@ Choose [one measurable improvement](GUERRILLA.md#select-one-tactic). Finish two 
 
 Identify the unstated question when there is evidence for it. Do not assign an emotion to every reader. Read what ranks: what does each page get right, and what does its reader still have to guess? When only the author can supply what the page needs (a scene, a reason, a doubt), ask up to three questions and keep their phrasing.
 
-**Title.** Use the reader’s language. Check local results for intent, then make the narrowest true promise in your own words. For existing pages use the [title rule](COVERAGE.md#rules).
+**Title.** Use the reader’s language. Check local results for intent, then make the narrowest true promise in your own words. For existing pages use the [title rule](GUERRILLA.md#find-an-opening).
+
+**First screen.** A product page says at once what the product does and for whom. Use the reader's phrase where a sentence needs it. There is no number of places or repeats to reach.
+
+## Record the page
+
+For a landing, product, pricing or tool page, save the answers as `brief.json` in a folder of its own, before the draft. `search` is the phrase the page serves. `next` is the one step a reader takes from it.
+
+```json
+{ "page": "new", "url": "https://example.com/cost/", "reader": "a cook who sells plates and has to set a price",
+  "takeaway": "the cost of one plate, with the oil and salt counted",
+  "search": { "query": "recipe cost calculator", "country": "us", "language": "en" },
+  "capabilities": [{ "claim": "adds up a recipe from store prices", "evidence": "version 2.1 on the App Store, cost.png", "seen": "2026-12-30", "released": "2026-11-02" }],
+  "next": "open the store page", "measure": "store visits from this page", "live": "2027-01-10", "review": "2027-02-07",
+  "writer": "Agent A", "judge": { "by": "Agent B", "on": "2027-01-02", "useful": true }, "compares": null, "listed": null }
+```
+
+A `new` page also needs `keywords/` in that folder: the [certified keyword record](COVERAGE.md#certify-the-record) whose decision makes this page. An `existing` page does not, when `listed` names a file that holds its address, as a path from the brief: the `release.json` of the [built pages](PUBLISHING.md#certify-a-build), `seo/published-urls.txt` or `seo/released-pages.txt`. With `listed` null it needs the decision too. The judge is not the writer, and starts with a fresh context window when it is an agent. Ask it one question: does this promise matter to that reader?
+
+```sh
+node "$SKILL/scripts/certify.mjs" issue --kind brief --bundle "$BRIEF" --site example.com --run 2027-01
+```
+
+It refuses an empty field, a capability without evidence or not released when the page goes live, an address outside `--site`, a page nobody decided on that no list shows, and a review before 28 whole days. It cannot tell whether the promise is good.
+
+### A page that compares us with others
+
+When we judge a list we are on, the reader has to know it. Put this in `compares`, and say the same near the top of the page:
+
+```json
+{ "disclosure": "We make the second of these three", "method": "one week planned in each, on the same phone",
+  "rivals": [{ "name": "Rival", "source": "https://rival.example/app", "seen": "2026-12-30", "better": "two phones share one list" }],
+  "first": false, "evidence": "" }
+```
+
+`better` is what the rival does better than us. `first` is true when the page puts us on top, and then `evidence` holds results a reader can check. Google asks for first-hand evidence behind a "best" ([reviews](https://developers.google.com/search/docs/specialty/ecommerce/write-high-quality-reviews), read 2027-01-01).
+
+The certificate refuses a missing field, a rival read after the judgement and a first place without evidence. It cannot see a comparison the brief leaves out, or whether a claim about a rival is fair. Several software sites that ranked themselves first lost estimated visibility from late January 2026 ([one analyst's sample](https://lilyraynyc.substack.com/p/is-google-finally-cracking-down-on), dated 2026-02-03, read 2027-01-01). The cause is unknown, so give that as a risk and never as a penalty.
 
 ## Rewards on the way
 

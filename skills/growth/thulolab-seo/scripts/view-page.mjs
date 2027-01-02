@@ -1,20 +1,21 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { parseArgs } from "node:util";
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { article: { type: "boolean" }, out: { type: "string", default: ".logs/pages" }, widths: { type: "string", default: "390,1280" } } });
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { article: { type: "boolean" }, out: { type: "string", default: ".logs/pages" }, widths: { type: "string", default: "390,1280" }, record: { type: "string" }, check: { type: "string" } } });
 const [from, ...paths] = positionals;
-if (!from || !paths.length) {
-  console.error("usage: view-page.mjs dist/ /path/ [/path/ ...] | view-page.mjs http://localhost:8787 /path/ [--article] [--out folder] [--widths 390,1280]");
+if (!from || (!paths.length && !values.check)) {
+  console.error("usage: view-page.mjs dist/ /path/ [/path/ ...] | view-page.mjs http://localhost:8787 /path/ [--article] [--out folder] [--widths 390,1280] [--record look.json] | view-page.mjs dist/ --check look.json");
   process.exit(2);
 }
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const remote = /^https?:/.test(from);
-if (!existsSync(CHROME)) throw new Error(`no browser at ${CHROME}. Set CHROME`);
+if (!values.check && !existsSync(CHROME)) throw new Error(`no browser at ${CHROME}. Set CHROME`);
 if (!remote && !existsSync(from)) throw new Error(`no build at ${from}`);
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
@@ -22,6 +23,19 @@ const find = (path) => {
   const file = join(from, decodeURIComponent(path.split(/[?#]/)[0]));
   return [file, join(file, "index.html"), file + ".html"].find((one) => existsSync(one) && statSync(one).isFile());
 };
+const digest = (path) => (path ? createHash("sha256").update(readFileSync(path)).digest("hex") : null);
+if (values.check) {
+  const { ok, folder, pages, pictures, faults } = JSON.parse(readFileSync(values.check, "utf8"));
+  const wrong = [...(ok ? [] : ["the look itself failed: " + faults.join("; ")]), ...(pages.length && pictures.length ? [] : ["it names no page or no picture"])];
+  for (const { path, built } of pages) if (!built || built !== digest(find(path))) wrong.push(`${path} is not the page that was looked at`);
+  for (const { name, sha256 } of pictures) {
+    const file = join(folder, name), width = Number(/-(\d+)-(?:top|section(?:-\d+)?)\.png$/.exec(name)?.[1]);
+    if (!existsSync(file) || digest(file) !== sha256) wrong.push(`${file} is gone or was changed`);
+    else if (readFileSync(file).readUInt32BE(16) !== width) wrong.push(`${file} is not as wide as it says`);
+  }
+  console.log(wrong.length ? `${wrong.join("\n")}\nFAILED: ${wrong.length} faults. Run view-page.mjs with --record again and look at the new pictures` : `unchanged: ${pages.length} pages, ${pictures.length} pictures`);
+  process.exit(wrong.length ? 1 : 0);
+}
 const failures = [];
 const expect = (where, ok, message) => {
   if (!ok) failures.push(`${where}: ${message}`);
@@ -34,8 +48,18 @@ const server = createServer((request, response) => {
 });
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const base = remote ? from.replace(/\/$/, "") : `http://127.0.0.1:${server.address().port}`;
+const cleared = async (folder) => {
+  for (let left = 25; ; left -= 1) {
+    try {
+      return rmSync(folder, { recursive: true, force: true });
+    } catch (error) {
+      if (!left) return console.error(`${folder} could not be deleted (${error.code}). Delete it by hand.`);
+      await new Promise((done) => setTimeout(done, 200));
+    }
+  }
+};
 const profile = mkdtempSync(join(tmpdir(), "view-page-"));
-const browser = spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars", "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank"], { stdio: "ignore" });
+const browser = spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-first-run", "--use-mock-keychain", "--password-store=basic", "--hide-scrollbars", "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank"], { stdio: "ignore" });
 const evidence = join(values.out, new Date().toISOString().replace(/[:.]/g, "-"));
 mkdirSync(evidence, { recursive: true });
 let socket;
@@ -80,7 +104,7 @@ try {
       continue;
     }
     let timer;
-    const ready = new Promise((done, fail) => ((loaded = done), (timer = setTimeout(() => fail(new Error(where + " did not load in 20 seconds")), 20000))));
+    const ready = new Promise((done, fail) => ((loaded = done), (timer = setTimeout(() => fail(new Error(where + " did not load in 20 seconds. Open it in a browser: one of its files may never finish, or the browser at " + CHROME + " is stuck")), 20000))));
     await send("Page.navigate", { url: base + path });
     await ready.finally(() => clearTimeout(timer));
     const seen = await run(async () => {
@@ -176,7 +200,11 @@ try {
   server.closeAllConnections();
   server.close();
   if (browser.exitCode === null) await new Promise((done) => (browser.once("exit", done), browser.kill()));
-  rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  await cleared(profile);
+}
+if (values.record) {
+  const pictures = readdirSync(evidence).filter((name) => name.endsWith(".png")).sort().map((name) => ({ name, sha256: digest(join(evidence, name)) }));
+  writeFileSync(values.record, JSON.stringify({ version: 1, at: new Date().toISOString(), ok: !failures.length, folder: evidence, pages: paths.map((path) => ({ path, built: remote ? null : digest(find(path)) })), pictures, faults: failures }, null, 2) + "\n");
 }
 for (const line of failures) console.log(line);
 console.log(`${failures.length ? "FAILED" : "seen"}: ${paths.length} pages, ${failures.length} faults. Open the pictures in ${evidence}`);

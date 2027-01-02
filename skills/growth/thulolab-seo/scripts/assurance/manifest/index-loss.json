@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "kind": "seo.index-loss",
+  "specification": {
+    "id": "SEO-IL",
+    "version": 2,
+    "digest": "395adb6ef87430d3670baff994ea9874d209d3544288b4d5cca4a6b841e94e80"
+  },
+  "policyDigest": "f8e803b5d071d32c2a0dea81928510b1b33fa4f017e28e8602deeefb8f1f2448",
+  "checker": {
+    "version": "1.0.0",
+    "digest": "876710e093daf80f8784735edac2c8f4b0647a21aa8f675c8cbc3b54aa26dd16",
+    "files": {
+      "assurance/bundles.mjs": "849b1f48ce7dc6530034c1ab32a38d66fc24f0ba107711d4f6e27bf875fa5680",
+      "assurance/index_loss.py": "e27d333690fb3c4cf7d8b5eabf339eec253e8d888bbeaf0a3938a506ba31332c",
+      "assurance/kernel/index-loss/IndexLossAnswers.py": "d1e2f99cf9028b0f24b57ab0b64b5faf6edefe22b45804afe617b817ea6036cb",
+      "assurance/kernel/index-loss/IndexLossChecker.py": "eaf553260f862da16816981ceb756730cefa090d5ceffcc7113fb5b2b3965ea0",
+      "assurance/kernel/index-loss/IndexLossPolicy.py": "cfc2d28adb209aec57d99a552d8da764514a7ad68eaac4882666a8914955735a",
+      "assurance/kernel/index-loss/IndexLossReadings.py": "d50c585e423827ed54dff869580245884d0986313551eb43ad595427ef7e82df",
+      "assurance/kernel/index-loss/IndexLossSignals.py": "c0a1ef175588680226df615c0ae7e9c33750f84f1cb75bc446072c400e316974",
+      "assurance/kernel/index-loss/module_.py": "d5322ff1ee4c86d1fef70be71eb55b3af93189d7dd7cc6e5473673fae804d274",
+      "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+      "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+      "assurance/kinds.mjs": "7fa82a9fa9f8918b96a68eeffbd1500f5582c52d1d7f8df7d9f553d47ff077be",
+      "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
+      "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
+      "assurance/yeses.mjs": "67a76d3bc06c7f90f0e7e58340d6d2421ed660cdd1279af86771bb5c7ba169e5",
+      "certify.mjs": "41f4db58af3da1d439863f61dbde6b1247e613658c0299cd6dacba675df0ae02"
+    }
+  },
+  "properties": [
+    "SEO-IL-001",
+    "SEO-IL-002",
+    "SEO-IL-003",
+    "SEO-IL-004",
+    "SEO-IL-005",
+    "SEO-IL-006",
+    "SEO-IL-007",
+    "SEO-IL-008",
+    "SEO-IL-009",
+    "SEO-IL-010",
+    "SEO-IL-011",
+    "SEO-IL-012",
+    "SEO-IL-013"
+  ]
+}

@@ -5,16 +5,20 @@ import { copyFileSync, existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { lastWaiting, reviewNote } from "../site/lib/release.ts";
 import { CONFIG, envName } from "../site/lib/site-config.ts";
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const run = (args, env = {}) => spawnSync(process.execPath, args, { cwd: web, stdio: "inherit", env: { ...process.env, ...env } }).status === 0;
 
-const lastResult = spawnSync(process.execPath, ["scripts/last-release.ts"], { cwd: web, encoding: "utf8" });
-const last = (lastResult.stdout ?? "").trim();
-const today = new Date().toISOString().slice(0, 10);
-if (lastResult.status !== 0 || !/^\d{4}-\d{2}-\d{2}$/.test(last) || last <= today) {
-  console.log("No article is waiting for its date.");
+const asked = process.argv.slice(2), record = asked[0] === "--record";
+if (asked.length > (record ? 1 : 0)) {
+  console.error("usage: node scripts/verify-release.mjs [--record]");
+  process.exit(2);
+}
+const last = lastWaiting(web);
+if (last === null) {
+  console.log("No article is waiting for its date. " + reviewNote());
   process.exit(0);
 }
 console.log("Checking the site as it stands on " + last + ", when every scheduled article is out.");
@@ -25,6 +29,7 @@ if (existsSync(sourceState)) copyFileSync(sourceState, state);
 else writeFileSync(state, "{}\n");
 const pinned = { [envName("TODAY")]: last, [envName("STATE_FILE")]: state };
 const ok = run(["scripts/build.mjs"], pinned)
+  && (!record || run(["scripts/check-seo.ts", "--write-urls"], pinned))
   && run(["scripts/check-seo.ts", "--skip-manual", "--with-ext"], pinned);
 const restored = run(["scripts/build.mjs"]);
 if (!restored) {
@@ -33,6 +38,7 @@ if (!restored) {
 }
 if (!ok) {
   console.error("The site as it stands on " + last + " fails its checks: a page that is held today breaks a rule on its release day.");
+  if (!record) console.error("When site.urls-stable names a page that is not yet recorded, run node scripts/verify-release.mjs --record and commit seo/published-urls.txt and seo/released-pages.txt.");
   process.exit(1);
 }
-console.log("The site as it stands on " + last + " passes.");
+console.log("The site as it stands on " + last + " passes. " + reviewNote());

@@ -4,8 +4,11 @@ import { checkEvidence, vagueLinks } from "./article-evidence.mjs";
 import { toldFaults } from "./article-told.mjs";
 import { openingFaults, prefaceFaults } from "./article-opening.mjs";
 import { checkEditor, checkTask } from "./article-review.mjs";
+import { LINKS, tested, unchecked, verdict } from "./article-claim.mjs";
+import { checkFindings, checkReading, plantedCopy } from "./article-facts.mjs";
 import { checkPerson, question } from "./article-person.mjs";
 import { checkListener, checkVoice } from "./article-voice.mjs";
+import { personOf } from "./person.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
@@ -24,7 +27,7 @@ const { values, positionals } = parseArgs({
     emergency: { type: "boolean" },
     "outside-links": { type: "boolean" },
     page: { type: "string" },
-    links: { type: "string", default: "4" },
+    links: { type: "string", default: String(LINKS) },
     mark: { type: "string", default: "9.25" },
     replaces: { type: "string" },
   },
@@ -42,7 +45,7 @@ const split = (raw) => {
 };
 const fieldOf = (front, name) => new RegExp(`^${name}: *"?(.*?)"?$`, "m").exec(front)?.[1] ?? "";
 const hashOf = (raw) => {
-  const { front, body } = split(raw);
+  const { front, body } = split(raw.replace(/\r\n?/g, "\n"));
   return createHash("sha256").update(["title", "seo_title", "description"].map((name) => fieldOf(front, name)).join("\n") + "\n" + body.trim()).digest("hex").slice(0, 16);
 };
 const raw = readFileSync(file, "utf8");
@@ -79,17 +82,15 @@ if (values.source.length) {
   }
 } else if (quotes.length) fail("quote", `${quotes.length} quotations and no --source to compare them with`);
 
-const links = [...body.matchAll(/(?<!!)\]\(([^)#\s]+)[^)]*\)/g)].map((match) => match[1]);
+const links = [...body.matchAll(/(?<!!)\]\(([^)\s]+)[^)]*\)/g)].map((match) => match[1]);
 const outside = links.filter((link) => /^https?:/.test(link));
-const inside = links.filter((link) => !/^https?:/.test(link));
+const inside = links.filter((link) => !/^https?:/.test(link)).map((link) => link.split("#")[0]).filter(Boolean);
 if (outside.length && !values["outside-links"]) fail("links", `leaves the site: ${outside.join(", ")}`);
 for (const fault of vagueLinks(body)) fail("links", fault);
 if (new Set(inside).size < Number(values.links)) fail("links", `${new Set(inside).size} pages of the site linked, the floor is ${values.links}`);
 for (const link of new Set(inside.filter((one, index) => inside.indexOf(one) !== index))) fail("links", `${link} is linked twice`);
-if (values.pages) {
-  const known = new Set(readFileSync(values.pages, "utf8").split("\n").map((line) => line.split("\t")[0].trim()));
-  for (const link of new Set(inside)) if (!known.has(link)) fail("links", `${link} is not in ${values.pages}`);
-}
+const known = values.pages ? new Set(readFileSync(values.pages, "utf8").split("\n").map((line) => line.split("\t")[0].trim())) : undefined;
+for (const link of new Set(inside)) if (known && !known.has(link)) fail("links", `${link} is not in ${values.pages}`);
 
 const title = field("seo_title") || field("title");
 if (!title || title.length > 60) fail("title", `${title.length} characters, keep 1 to 60`);
@@ -145,6 +146,7 @@ const shape = (text) => {
   const said = own.replace(/^>.*$/gm, "").replace(/\{\{[^}]*\}\}/g, "").replace(/\]\([^)]*\)/g, "]");
   return { heads: [...own.matchAll(/^## (.+)$/gm)].map((match) => words(match[1])), list: words(said.replace(/^#.*$/gm, "")).split(" ") };
 };
+let compared = 0;
 if (values.archive) {
   const mine = shape(raw);
   const own = [file, values.replaces].filter(Boolean).map((path) => realpathSync(path));
@@ -152,6 +154,7 @@ if (values.archive) {
   for (const name of readdirSync(values.archive, { recursive: true }).map(String).filter((one) => one.endsWith(".md"))) {
     const path = join(values.archive, name);
     if (own.includes(realpathSync(path))) continue;
+    compared++;
     const text = readFileSync(path, "utf8");
     const other = shape(text);
     const copied = other.list.slice(0, -9).map((_, index) => other.list.slice(index, index + 10).join(" ")).find((run) => runs.has(run) && !/\d{3}/.test(run));
@@ -169,10 +172,12 @@ const checkable = /\b(?:1[0-9]|20)\d\d\b|\d+ ?(?:%|percent)|\b(?:stud(?:y|ies)|r
 const metadata = ["title", "seo_title", "description"].map(field);
 const sentences = [...metadata, ...plain.split("\n").flatMap((line) => line.replace(/^#+\s*/, "").split("|").map(part => part.trim()))].flatMap((line) => line.split(/(?<=[.!?]["”]?)\s+/)).filter((line) => checkable.test(line));
 
-if (values.record) {
-  const record = JSON.parse(readFileSync(values.record, "utf8"));
+const given = values.record ? JSON.parse(readFileSync(values.record, "utf8")) || {} : null;
+let readers = [];
+if (given) {
+  const record = given;
   const inText = (quote) => typeof quote === "string" && quote.trim().length > 11 && body.includes(quote);
-  checkSearch(record.search ?? {}, fail, inText, raw);
+  checkSearch(record.search ?? {}, fail, inText, { path: file, text: raw, pages: known });
   checkEvidence({ record, body, outside, page: values.page, fail });
   for (const fault of toldFaults({ evidence: record.evidence, parts: body.split(/^(?=## )/m) })) fail("evidence", fault);
   if (!inText(record.answer) || body.indexOf(record.answer) > 700) fail("answer", "the exact words that answer the search must stand near the top");
@@ -194,18 +199,12 @@ if (values.record) {
   for (const line of sentences) if (!claims.some((claim) => claimText(claim.quote) && bare(claim.quote) === line.trim())) fail("claims", `nobody checked: "${short(line)}"`);
   const readings = (kind) => (existsSync(values.readings) ? readdirSync(values.readings).filter((name) => name.startsWith(kind) && name.endsWith(".json")).sort((one, two) => one.localeCompare(two, "en", { numeric: true })).map((name) => JSON.parse(readFileSync(join(values.readings, name), "utf8"))) : []);
   const planted = record.planted ?? [];
-  const distinct = (key) => new Set(planted.map(row => words(String(row[key])))).size === planted.length;
-  if (!distinct("real") || !distinct("false") || planted.some(row => words(String(row.real)) === words(String(row.false)))) fail("facts", "plant distinct changes in separate passages");
-  let copy = raw;
-  for (const { real, false: wrong } of planted) {
-    if (!real || !wrong || !copy.includes(real)) fail("facts", `a planted mistake does not stand on real words: "${short(String(real))}"`);
-    else copy = copy.replace(real, () => wrong);
-  }
-  if (planted.length < 2) fail("facts", `${planted.length} mistakes planted, plant 2 to test the reader`);
-  const id = (name) => typeof name === "string" ? name.trim().toLowerCase() : "";
+  const copy = plantedCopy({ planted, raw, fail, words, short });
+  const id = personOf;
   const editor = readings("editor").at(-1);
   const facts = readings("facts").at(-1);
-  const staff = [record.writer, editor?.by, facts?.by].map(id);
+  const asker = readings("questions").at(-1)?.by;
+  const staff = [record.writer, editor?.by, facts?.by, asker].map(id);
   checkEditor({ editor, writer: record.writer, directory: values.readings, textHash, readings, inText, fail, words, short, id });
   const same = readings("visitor").filter((one) => one.text === textHash);
   for (const one of same) {
@@ -216,40 +215,24 @@ if (values.record) {
     if (!inText(one.remember)) fail("memory", `${one.by} could not name a line they would remember`);
     if (String(one.send ?? "").trim().length < 15) fail("memory", `${one.by} would send it to nobody`);
   }
-  checkListener({ listener: readings("listener").at(-1), staff: [...staff, ...same.map((one) => id(one.by))], textHash, heads: [...body.matchAll(/^## (.+)$/gm)].map((match) => match[1]), directory: values.readings, fail, id, words });
-  checkPerson({ person: readings("person").at(-1), staff: [...staff, ...same.map((one) => id(one.by))], textHash, body, directory: values.readings, fail, id, words });
+  const listener = readings("listener").at(-1);
+  const person = readings("person").at(-1);
+  readers = [asker, editor?.by, facts?.by, ...same.map((one) => one.by), listener?.by, person?.by].map(id).filter(Boolean);
+  checkListener({ listener, staff: [...staff, ...same.map((one) => id(one.by))], textHash, heads: [...body.matchAll(/^## (.+)$/gm)].map((match) => match[1]), directory: values.readings, fail, id, words });
+  checkPerson({ person, staff: [...staff, ...same.map((one) => id(one.by)), id(listener?.by)], textHash, body, directory: values.readings, fail, id, words });
   const names = new Set(same.map((one) => id(one.by)));
   if (names.size !== same.length) fail("visitor", "duplicate visitor on this text");
+  if (names.size > 1 && new Set(same.map((one) => id(one.task?.scenario))).size < 2) fail("visitor", "every visitor came with the same situation. Give each another one");
   if (names.size < 2) fail("visitor", `${names.size} visitors read this exact text, 2 are needed, so one kind reader cannot pass it`);
   const mean = same.reduce((sum, one) => sum + Number(one.mark), 0) / same.length;
   if (names.size > 1 && !(mean >= Number(values.mark))) fail("visitor", `${same.map((one) => one.mark).join(", ")} on this text, the bar for all of them together is ${values.mark}`);
   if (names.size > 1) console.log(`visitors: ${mean.toFixed(2)} (bar ${values.mark}, target ${TARGET})${mean >= Number(values.mark) && mean < TARGET ? ". Passes, but below the target: try the changes they named" : ""}`);
-  for (const [kind, text] of [["facts", hashOf(copy)], ["visitor", textHash]]) {
-    const reading = kind === "facts" ? facts : readings(kind).at(-1);
-    if (!reading) {
-      fail(kind, `no ${kind}*.json in ${values.readings}. The reader writes it`);
-      continue;
-    }
-    if (!id(reading.by) || !id(record.writer) || id(reading.by) === id(record.writer)) fail(kind, "the reader is the writer, or one of them has no name");
-    if (reading.text !== text) fail(kind, `read another text (${reading.text}); this one is ${text}. Read it again`);
-    if (kind === "facts") {
-      if (id(reading.by) === id(editor?.by)) fail(kind, "the fact reader is the editor");
-      const found = new Set();
-      for (const finding of reading.wrong ?? []) {
-        if (!id(finding.opened) || !id(finding.why)) fail(kind, "each finding needs its source and reason");
-        if (!id(finding.quote) || !copy.includes(finding.quote)) fail(kind, "quote the exact altered copy");
-        else found.add(finding.quote);
-      }
-      for (const { false: wrong } of planted) {
-        const hit = [...found].find(quote => quote.includes(wrong));
-        if (hit) found.delete(hit);
-        else fail(kind, `the reader missed a planted mistake, so the reading proves nothing: "${short(String(wrong))}"`);
-      }
-      for (const one of reading.wrong ?? []) if (String(one.quote ?? "").trim().length > 7 && body.includes(one.quote) && !(record.answered ?? []).some((answer) => answer.quote === one.quote && String(answer.why ?? "").trim().length > 20)) fail(kind, `still in the text: "${short(one.quote)}". Fix it, or say in "answered" why it is right`);
-    }
-  }
+  for (const [kind, reading, text] of [["facts", facts, hashOf(copy)], ["visitor", readings("visitor").at(-1), textHash]]) checkReading({ kind, reading, text, writer: record.writer, directory: values.readings, fail, id });
+  if (facts) checkFindings({ reading: facts, editor, asker, answered: record.answered, planted, copy, body, fail, id, short });
 } else console.log(`draft check: ${sentences.length} sentences need a source in the record`);
 
 for (const problem of problems) console.log(problem);
-console.log(problems.length ? `${problems.length} to fix. Not verified.` : values.record ? `verified: ${textHash}` : "text rules pass. Not verified without --record.");
+if (!problems.length) console.log(`TESTED: ${tested({ values, quotes, inside, outside, compared, record: given })}`);
+for (const gap of unchecked({ values, outside, compared, record: given })) console.log(`not checked: ${gap}`);
+console.log(verdict({ problems, record: given, textHash, readers }));
 process.exitCode = problems.length ? 1 : 0;

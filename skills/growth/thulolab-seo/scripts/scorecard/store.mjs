@@ -1,42 +1,70 @@
-import { chmodSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
-import { homedir, hostname } from "node:os";
+import { existsSync, mkdirSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
-import { gunzipSync, gzipSync } from "node:zlib";
-import { digest, InvalidData, readJsonOr, stable, UsageError, writeJson, writeWhole } from "./util.mjs";
+import { changedRuns, doomedRuns, freshDigests, keptDigests, latestRun as newestHere, loadRun, partsOf, removeRun, startFrom, stillExpected, storedRuns, tiedNewest, topOf } from "./runs.mjs";
+import { digest, InvalidData, readJson, UsageError, writeJson } from "./util.mjs";
 
-const HISTORY = { version: 1, gate: [], answers: [], links: null, ledger: null, jobs: {} };
-const RUN = /^\d{8}T\d{6}(\d{3})?Z-[0-9a-f]{6}$/;
+export { HELD, lock } from "./lock.mjs";
+export { listRuns, loadRun, newRunId, readRunFile, saveRun } from "./runs.mjs";
 
+export const HISTORY = { version: 1, gate: [], answers: [], links: null, ledger: null, index: null, seen: null, jobs: {}, done: {}, store: null };
+
+export const statePath = (site, env = process.env) => join(env.SCORECARD_HOME || join(env.XDG_STATE_HOME || join(homedir(), ".local/state"), "thulolab-scorecard"), site);
 export function stateFor(site, env = process.env) {
-  const root = env.SCORECARD_HOME || join(env.XDG_STATE_HOME || join(homedir(), ".local/state"), "thulolab-scorecard");
-  const path = join(root, site);
+  const path = statePath(site, env);
   mkdirSync(join(path, "runs"), { recursive: true, mode: 0o700 });
   return path;
 }
 
-export const newRunId = (now, seed) => `${now.replace(/[-:.]/g, "")}-${digest(seed, 6)}`;
-const runFile = (state, run) => join(state, "runs", `${run}.json.gz`);
-
-export function saveRun(state, snapshot) {
-  const path = runFile(state, snapshot.run);
-  if (existsSync(path)) throw new InvalidData(`run ${snapshot.run} is already stored, and a stored run never changes`);
-  writeWhole(path, gzipSync(stable({ digest: digest(snapshot), snapshot })), 0o400);
-  return path;
+const hostOf = (origin) => new URL(origin).hostname.replace(/^www\./, "");
+export const addressOf = (config) => hostOf(config.origins[0]);
+export function belongs(state, address, config) {
+  if (!address || config.origins.map(hostOf).includes(address)) return;
+  throw new InvalidData(`the id ${config.site} belongs to ${address}, whose runs are in ${state}. Give ${addressOf(config)} an id of its own: "site" in seo/scorecard.config.json. If ${address} moved to this address, keep the old one in "origins" after the new one`);
+}
+export function stateOf(config, env) {
+  const state = stateFor(config.site, env);
+  belongs(state, heldIn(join(state, "history.json")).held?.store?.address, config);
+  return state;
 }
 
-export function loadRun(state, run) {
-  if (!RUN.test(run)) throw new UsageError(`${JSON.stringify(run)} is not a run id. Runs here: ${listRuns(state).slice(-5).join(", ") || "none"}`);
-  const path = runFile(state, run);
-  if (!existsSync(path)) throw new UsageError(`no run ${run}. Runs here: ${listRuns(state).slice(-5).join(", ") || "none"}`);
-  let stored;
-  try { stored = JSON.parse(gunzipSync(readFileSync(path)).toString("utf8")); } catch { throw new InvalidData(`run ${run} is damaged and cannot be read`); }
-  if (digest(stored.snapshot) !== stored.digest) throw new InvalidData(`run ${run} was changed after it was stored`);
-  return stored.snapshot;
+function heldIn(path) {
+  if (!existsSync(path)) return { found: "Absent", why: "is missing" };
+  let value;
+  try { value = readJson(path); } catch (error) { if (!(error instanceof InvalidData)) throw error; return { found: "Unreadable", why: error.message.replace(`${path} `, "") }; }
+  const { seal, ...held } = Object(value);
+  if (seal !== undefined && seal === digest(held)) return { found: "Sealed", held };
+  return { found: seal === undefined && !held.store && held.version === 1 ? "Older" : "Edited", held, why: "was edited by hand" };
 }
-export const listRuns = (state) => readdirSync(join(state, "runs")).filter((f) => f.endsWith(".json.gz")).map((f) => f.slice(0, -8)).sort();
 
-export const readHistory = (state) => ({ ...HISTORY, ...readJsonOr(join(state, "history.json"), {}) });
-export const writeHistory = (state, history) => writeJson(join(state, "history.json"), history);
+export function findHistory(state) {
+  const path = join(state, "history.json"), list = storedRuns(state), { found, held, why } = heldIn(path);
+  const start = startFrom(found, { stored: list.length, placed: list.some((e) => e.sequence !== null), tied: tiedNewest(list).length > 1 });
+  const fault = {
+    Rebuild: `${path} ${why ?? "does not belong to the stored runs"}, so a run would forget the open work and the earlier builds. Bring it back from the ${list.length} stored runs with: scorecard.mjs rebuild --site <folder>`,
+    Migrate: `${path} was written by an older version of the skill. Look with: certify.mjs doctor --site <folder>, then bring it over with: certify.mjs migrate --site <folder>`,
+  }[start];
+  return { start, fault, history: { ...HISTORY, ...held } };
+}
+export function readHistory(state) {
+  const { fault, history } = findHistory(state);
+  if (fault) throw new InvalidData(fault);
+  return history;
+}
+export function writeHistory(state, history) {
+  const held = JSON.parse(JSON.stringify(history));
+  writeJson(join(state, "history.json"), { ...held, seal: digest(held) });
+}
+
+export function latestRun(state, read) {
+  for (let want = null; ; ) {
+    const list = storedRuns(state), found = list.length ? newestHere(state, read) : null, place = list.find((e) => e.run === found?.run)?.sequence ?? 0;
+    const there = (store) => !store?.latest || found?.run === store.latest || place > store.top;
+    if (want && !there(want)) throw new InvalidData(`the newest run ${want.latest} is not in ${join(state, "runs")}, so no run here is the latest. Put it back from a backup, or start a new run, which records it as missing`);
+    want = readHistory(state).store;
+    if (there(want)) return found ?? newestHere(state, read);
+  }
+}
 
 const observed = (e) => (e.source === "gate" && e.rows ? digest([e.rows.build.output, e.rows.build.inputs, e.rows.registry.digest, e.rows.findings.map((f) => [f.id, f.tolerated])]) : digest(e.rows));
 const earlier = (entries, e) => entries.filter((x) => (!e || x.digest !== observed(e)) && (!e?.observedAt || x.observedAt < e.observedAt)).at(-1) ?? null;
@@ -56,7 +84,7 @@ export function priorFor(state, history, sources) {
   };
   const gate = load("gate"), answers = load("answers");
   const { graph: _graph, external: _external, publication: _publication, ...slim } = gate?.rows ?? {};
-  return { gate: gate && { rows: slim, types: gate.types, run: gate.run }, answers: answers?.rows ?? null, links: history.links, ledger: history.ledger, ...(Object.keys(lost).length ? { lost } : {}) };
+  return { gate: gate && { rows: slim, types: gate.types, run: gate.run }, answers: answers?.rows ?? null, links: history.links, ledger: history.ledger, index: history.index, seen: history.seen, ...(Object.keys(lost).length ? { lost } : {}) };
 }
 
 export function advance(history, snapshot, report) {
@@ -69,40 +97,21 @@ export function advance(history, snapshot, report) {
   }
   next.links = report.next.links;
   next.ledger = report.next.ledger;
+  if (report.next.index) Object.assign(next, { index: report.next.index, seen: report.next.seen });
+  next.store = { ...history.store, site: snapshot.site, address: history.store?.address ?? addressOf(snapshot.config), since: history.store?.since ?? snapshot.clock };
   return next;
 }
 
-export function prune(state, keep, history) {
-  if (keep === null) return [];
-  const needed = new Set([...history.gate.slice(-2), ...history.answers.slice(-2)].map((e) => e.run));
-  const old = listRuns(state).slice(0, -keep).filter((run) => !needed.has(run));
-  for (const run of old) { chmodSync(runFile(state, run), 0o600); unlinkSync(runFile(state, run)); }
-  return old;
-}
-
-const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };
-const holderOf = (path) => { try { return JSON.parse(readFileSync(path, "utf8")); } catch { return null; } };
-const exclusive = (from, to) => { try { linkSync(from, to); return true; } catch (e) { if (e.code === "EEXIST") return false; throw e; } };
-const olderThan = (path, ms) => { try { return Date.now() - statSync(path).mtimeMs > ms; } catch { return false; } };
-const drop = (path) => { try { unlinkSync(path); } catch (e) { if (e.code !== "ENOENT") throw e; } };
-const isDead = (holder) => holder !== null && holder.host === hostname() && !alive(holder.pid);
-
-export function lock(state) {
-  const path = join(state, "lock"), mine = `${path}.${process.pid}`, guard = `${path}.takeover`;
-  writeFileSync(mine, JSON.stringify({ pid: process.pid, host: hostname(), since: new Date().toISOString() }), { mode: 0o600 });
-  try {
-    if (!exclusive(mine, path)) {
-      const holder = holderOf(path);
-      if (!isDead(holder)) return { ok: false, holder };
-      if (!exclusive(mine, guard)) {
-        if (olderThan(guard, 60000)) drop(guard);
-        return { ok: false, holder: null };
-      }
-      try {
-        if (isDead(holderOf(path))) drop(path);
-        if (!exclusive(mine, path)) return { ok: false, holder: holderOf(path) };
-      } finally { drop(guard); }
-    }
-  } finally { drop(mine); }
-  return { ok: true, release() { if (holderOf(path)?.pid === process.pid) drop(path); } };
+export function retain(state, keep, history, remove = (run) => removeRun(state, run)) {
+  const known = history.store?.digests ?? {}, limit = changedRuns(state, known).length ? null : keep;
+  const before = storedRuns(state), here = new Set(before.map((e) => e.run)), found = (e) => here.has(e.run);
+  const needed = new Set([...history.gate.filter(found).slice(-2), ...history.answers.filter(found).slice(-2)].map((e) => e.run));
+  const gone = doomedRuns(before, limit, needed).map((e) => e.run), stays = (e) => found(e) && !gone.includes(e.run);
+  const latest = before.findLast(stays)?.run ?? null, was = { before: [], removed: [], expected: [], missing: [], floor: 0, ...history.store };
+  const expected = stillExpected(was), missing = expected.filter((file) => !here.has(partsOf(file).run));
+  const digests = keptDigests(known, freshDigests(state, before, known), [...before.map((e) => e.file), ...missing]);
+  const kept = { ...history, gate: history.gate.filter(stays), answers: history.answers.filter(stays), store: { ...history.store, keep: limit, before: before.map((e) => e.file), removed: gone, latest, expected, missing, digests, floor: was.floor, top: topOf(was.floor, [...before, ...expected.map(partsOf)]) } };
+  writeHistory(state, kept);
+  gone.forEach(remove);
+  return { history: kept, gone };
 }

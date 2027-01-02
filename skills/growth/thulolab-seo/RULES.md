@@ -2,6 +2,14 @@
 
 What the gate asserts, by rule id. Numbers are house defaults; ids match the studio's sites, so a failure message leads here.
 
+Passing a rule is no promise of a better ranking. When somebody asks for the reason:
+
+- **One h1** gives readers and screen readers one clear title. Google says their order does not matter to it and names no right number.
+- **Short addresses** are for people. Google says words in the address have hardly any effect, so never move a live page to add a keyword.
+- **The Questions section** is for readers. Google shows no rich result for FAQ markup since 7 May 2026 and needs no markup for its AI answers. Other markup makes a page eligible for the rich results that remain, and promises nothing more.
+
+Read 2027-01-01: [starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide), [changes](https://developers.google.com/search/updates), [AI optimization](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
+
 ## Source text (runs on the staged file)
 
 | Rule | Holds |
@@ -19,7 +27,7 @@ What the gate asserts, by rule id. Numbers are house defaults; ids match the stu
 | `md.boilerplate` | no heading on more than 6 pages; under 10% of long paragraphs open like another page's |
 | `md.duplicate-text` | under 15% of a page's 7-word runs appear in another page |
 | `md.overlap` | two pages do not quote the same 2+ passages when that is half of the shorter page, unless the pair was reviewed |
-| `md.pace`, `md.pace-week` | at most 8 pages share a publish day, and at most 2 articles a week, translations counted as one |
+| `md.pace`, `md.pace-week` | at most 8 pages go live on one day, and at most 2 articles a week, translations counted as one. The recorded day counts, and today for a page that is out with no record |
 | `md.freshness` | updated within 365 days |
 | `md.editorial` | no em or en dash, no stock AI phrase, outside links only to allowed hosts, a link to another page |
 
@@ -52,12 +60,14 @@ What the gate asserts, by rule id. Numbers are house defaults; ids match the stu
 
 | Rule | Holds |
 |---|---|
-| `site.robots` | allows search and AI crawlers, declares the sitemap |
+| `site.robots` | allows search crawlers always, and AI crawlers unless the owner refused them in `crawlers` (`thulolab-website`, CONFIG.md); declares the sitemap |
 | `site.sitemap` | exactly the indexable pages and their images, canonical, unique, with a true date per page |
 | `site.release` | a page waiting for its date is not built, linked, listed or fed |
 | `site.feeds`, `site.discovery` | feeds parse and list only released pages; `llms.txt`, the IndexNow key file and Bing verification are present and agree |
 | `site.hidden-lists` | `llms.txt` and the feeds name no page that is hidden from search |
 | `site.redirects` | each address in `seo/retired-urls.json` goes in one step to a page that is built, live today and open to search; at most 3 go to the home page |
+| `site.page-groups` | a group of pages, translations included, never has more pages ever released than 10 or the size the owner approved on evidence, and every page is recorded. No baseline can excuse it ([PUBLISHING.md](PUBLISHING.md#a-new-group-of-pages)) |
+| `site.public-pages` | all lists of pages in one build agree: redirects, canonicals, language links, sitemaps, feeds, `llms.txt`, robots, links and structured data name only pages that are built and open, and every open page is reached from home. No baseline can excuse it ([PUBLISHING.md](PUBLISHING.md#certify-a-build)) |
 | `site.unique-meta` | no two indexable pages share a title or description |
 | `site.architecture` | every page within 3 clicks of home, with an inbound link |
 | `site.noindex` | only pages on the allow-list are noindex |

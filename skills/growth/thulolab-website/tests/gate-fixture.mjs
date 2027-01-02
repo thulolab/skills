@@ -5,6 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { install } from "../scripts/install.mjs";
 
 const SKILL = resolve(import.meta.dirname, "..");
+const SEO = resolve(SKILL, "../thulolab-seo");
 const example = JSON.parse(readFileSync(join(SKILL, "assets/site.config.example.json"), "utf8"));
 const ORIGIN = "https://example.test";
 
@@ -18,10 +19,10 @@ export const put = (root, path, text) => {
 
 export const urlFile = (url) => `dist${url === "/" ? "/index.html" : url.endsWith("/") ? url + "index.html" : url + ".html"}`;
 
-export function makeSite(pages, { external = [], baseline = {} } = {}) {
+export function makeSite(pages, { external = [], baseline = {}, config: own = {} } = {}) {
   const repo = mkdtempSync(join(tmpdir(), "kit-gate-"));
   const site = join(repo, "website");
-  const config = { ...example, languages: { en: "en" }, knownRoutes: ["/"], noindexPages: {}, gate: { external: external.map(([name]) => [name, `${name}.mjs`, []]) } };
+  const config = { ...example, languages: { en: "en" }, knownRoutes: ["/"], noindexPages: {}, gate: { external: external.map(([name]) => [name, `${name}.mjs`, []]) }, ...own };
   put(site, "site.config.json", JSON.stringify(config));
   put(site, "package.json", '{"name":"x","type":"module"}');
   put(site, "content/.keep", "");
@@ -39,7 +40,7 @@ export function makeSite(pages, { external = [], baseline = {} } = {}) {
 
 export function gate(site, ...args) {
   const out = join(site, "..", `gate-${process.hrtime.bigint()}.json`);
-  const env = { ...process.env, SITE_CACHE: join(site, "..", "cache") };
+  const env = { ...process.env, SITE_CACHE: join(site, "..", "cache"), THULOLAB_SEO_DIR: SEO };
   delete env.SITE_CONFIG_FILE;
   const run = spawnSync(process.execPath, ["scripts/check-seo.ts", "--json", out, "--run-id", "r1", ...args], { cwd: site, encoding: "utf8", env });
   return { ...run, json: existsSync(out) ? JSON.parse(readFileSync(out, "utf8")) : null };
@@ -49,7 +50,7 @@ export const unit = (json, id) => json.evidence.units.find((u) => u.id === id);
 export const routesOf = (json, list) => list.map((i) => json.evidence.routes[i].route);
 
 export function inside(site, code) {
-  const env = { ...process.env, SITE_CACHE: join(site, "..", "cache") };
+  const env = { ...process.env, SITE_CACHE: join(site, "..", "cache"), THULOLAB_SEO_DIR: SEO };
   delete env.SITE_CONFIG_FILE;
   const run = spawnSync(process.execPath, ["--input-type=module", "-e", code], { cwd: site, encoding: "utf8", env });
   if (run.status !== 0) throw new Error(run.stderr);

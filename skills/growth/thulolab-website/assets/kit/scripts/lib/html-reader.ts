@@ -113,6 +113,18 @@ export function* tokens(html: string): Generator<Token> {
   }
 }
 
+const MAY_HIDE = /<meta\b[^>]*\b(?:noindex|none)\b/i;
+
+export const closes = (rules: string): boolean => /(?:^|[\s,:])(?:noindex|none)(?=$|[\s,])/i.test(rules.replace(/max-image-preview\s*:\s*\w+/gi, ""));
+
+export const hides = (name: string, content: string): boolean => /^(?:robots|googlebot)$/i.test(name.trim()) && closes(content);
+
+export function hiddenFromSearch(html: string): boolean {
+  if (!MAY_HIDE.test(html)) return false;
+  for (const t of tokens(html)) if ("start" in t && t.start.name === "meta" && hides(t.start.attrs.get("name") ?? "", t.start.attrs.get("content") ?? "")) return true;
+  return false;
+}
+
 export function urlFor(rel: string): string {
   if (rel.endsWith("index.html")) return "/" + rel.slice(0, -"index.html".length);
   return "/" + rel.slice(0, -".html".length);
@@ -162,7 +174,7 @@ export class Page {
       else if (name === "script" && a.get("type") === "application/ld+json") { inside = "ld"; buffer = []; }
       else if (name === "meta") {
         if (a.get("name") === "description") this._description = get("content");
-        else if (a.get("name") === "robots" && get("content").includes("noindex")) this._noindex = true;
+        else if (hides(get("name"), get("content"))) this._noindex = true;
         else if (a.get("property") === "og:image") links.push(["og:image", get("content")]);
       } else if (name === "link") {
         const rel = get("rel");

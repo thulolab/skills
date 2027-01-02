@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmdirSync } from "node:fs";
+import { closeSync, mkdtempSync, rmdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { openInput } from "../input-file.mjs";
 import { redactText } from "./util.mjs";
 
 const SECONDS = 300;
@@ -30,22 +31,22 @@ export function readStream(text) {
   return { ok, text: ok ? result.result : null, usd: result?.total_cost_usd ?? null, model, trace: { complete: ok && [...uses.keys()].every((id) => done.has(id)), urls: [...new Set(urls)] }, outcome: ok ? "answered" : result?.subtype ?? "no result" };
 }
 
-export function askClaude(prompt, usd, command = process.env.SCORECARD_CLAUDE ?? "claude") {
-  const cwd = mkdtempSync(join(tmpdir(), "scorecard-ask-"));
+export function askClaude(prompt, usd, command = process.env.SCORECARD_CLAUDE ?? "claude", seconds = SECONDS) {
+  const cwd = mkdtempSync(join(tmpdir(), "scorecard-ask-")), stdin = openInput(prompt);
   const args = ["-p", "--output-format", "stream-json", "--verbose", "--max-budget-usd", String(usd), "--model", CLAUDE_SETTINGS.model, "--setting-sources", "local", "--strict-mcp-config", "--no-session-persistence", "--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch,WebFetch"];
   return new Promise((done) => {
-    const child = spawn(command, args, { cwd, stdio: ["pipe", "pipe", "pipe"] });
+    const child = spawn(command, args, { cwd, stdio: [stdin, "pipe", "pipe"] });
+    closeSync(stdin);
     const out = [], errors = [];
-    const timer = setTimeout(() => child.kill("SIGKILL"), SECONDS * 1000);
+    let late = "";
+    const timer = setTimeout(() => { late = `did not finish in ${seconds} seconds, `; child.kill("SIGKILL"); }, seconds * 1000);
     const settle = (value) => { clearTimeout(timer); try { rmdirSync(cwd); } catch { value.left = cwd; } done(value); };
     child.stdout.on("data", (c) => out.push(c));
     child.stderr.on("data", (c) => errors.push(c));
     child.on("error", (e) => settle({ ok: false, usd: 0, outcome: `did not start: ${e.code}` }));
     child.on("close", (code) => {
       const read = readStream(Buffer.concat(out).toString("utf8"));
-      settle(read.ok ? read : { ...read, outcome: `${read.outcome}, exit ${code}: ${redactText(Buffer.concat(errors).toString("utf8")).trim().slice(0, 200)}` });
+      settle(read.ok ? read : { ...read, outcome: `${late}${read.outcome}, exit ${code}: ${redactText(Buffer.concat(errors).toString("utf8")).trim().slice(0, 200)}` });
     });
-    child.stdin.on("error", () => {});
-    child.stdin.end(prompt);
   });
 }

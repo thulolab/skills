@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "kind": "seo.public-pages",
+  "specification": {
+    "id": "SEO-PUB",
+    "version": 2,
+    "digest": "ea7b987c65adcf388d66389567182bf990897aab88deba27461b8424cae471d1"
+  },
+  "policyDigest": "bd6f61d281ee5025d26f98a2374567bd1933d7a8682281dfe358842e87256adc",
+  "checker": {
+    "version": "1.0.0",
+    "digest": "bc5285bd43626722b579f30d7e97f1dcc4a237f7a5f1120c7d6311f9fcf76218",
+    "files": {
+      "assurance/bundles.mjs": "849b1f48ce7dc6530034c1ab32a38d66fc24f0ba107711d4f6e27bf875fa5680",
+      "assurance/kernel/public-pages/PublicChecker.py": "db1377c403499ea6ab8e79e071e5a76e80d138831b1affc27ccdd61bedb8d296",
+      "assurance/kernel/public-pages/PublicPolicy.py": "ad45ba9ef3a70563083f596cba864a428507ab1d1673923a757e9202ef249acc",
+      "assurance/kernel/public-pages/PublicSite.py": "a1ed1f3f3839c7afae78174f8f8931814d33e732c216ef2ef925722b97b19548",
+      "assurance/kernel/public-pages/PublicView.py": "84056534f820163cb294d3d138c58b62eaadb83528b84da0db8f7da4b84cfa27",
+      "assurance/kernel/public-pages/module_.py": "43a708483d5724209c92994239ac91588e3350774b0a1acd54da74cb2c5b4b75",
+      "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+      "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+      "assurance/kinds.mjs": "7fa82a9fa9f8918b96a68eeffbd1500f5582c52d1d7f8df7d9f553d47ff077be",
+      "assurance/public_pages.py": "deb54a5f41f27306c0e886e5a99adc25708ebb778b61c682e56a12a7b18256f5",
+      "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
+      "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
+      "assurance/yeses.mjs": "67a76d3bc06c7f90f0e7e58340d6d2421ed660cdd1279af86771bb5c7ba169e5",
+      "certify.mjs": "41f4db58af3da1d439863f61dbde6b1247e613658c0299cd6dacba675df0ae02"
+    }
+  },
+  "properties": [
+    "SEO-PUB-010",
+    "SEO-PUB-011",
+    "SEO-PUB-001",
+    "SEO-PUB-002",
+    "SEO-PUB-003",
+    "SEO-PUB-004",
+    "SEO-PUB-005",
+    "SEO-PUB-006",
+    "SEO-PUB-007",
+    "SEO-PUB-008",
+    "SEO-PUB-009"
+  ]
+}

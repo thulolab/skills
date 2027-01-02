@@ -54,16 +54,20 @@ const linked = (u) => { try { return ["http:", "https:"].includes(new URL(u).pro
 const tail = (text) => text.replace(/^"|"$/g, "").replace(/[.,]$/, "");
 const same = (a, b) => tail(a) === tail(b);
 
+const withoutMarks = (article) => article.replace(/^---\n[\s\S]*?\n---\n/, (front) => front.replace(/^(\w+:\s*)"(.*)"\s*$/gm, "$1$2") + "\n");
+
 function spansOf(raw, block) {
   if (/^\s*>/.test(raw)) {
-    const end = /\s-\s?[^-]{2,80}$/.exec(block)?.index ?? block.length;
+    const parts = raw.split(/\n\s*>[ \t]*\n/), last = plain(unmark(parts.at(-1)));
+    const credited = parts.length > 1 && last.length <= 80 && !/[.!?]["')]*$/.test(last);
+    const end = credited ? block.length - last.length - 1 : /\s-\s?[^-]{2,80}$/.exec(block)?.index ?? block.length;
     return [{ from: 0, to: end, text: block.slice(0, end) }];
   }
   return [...block.matchAll(/"([^"]+)"/g)].map((m) => ({ from: m.index, to: m.index + m[0].length, text: m[1] }));
 }
 
 export function checkQuotes(article, record, { against = [], today = new Date().toISOString().slice(0, 10) } = {}) {
-  const raws = article.split(/\n\s*\n/), blocks = raws.map((b) => plain(unmark(b))), findings = [];
+  const raws = withoutMarks(article).split(/\n\s*\n/), blocks = raws.map((b) => plain(unmark(b))), findings = [];
   const spans = blocks.flatMap((block, at) => spansOf(raws[at], block).map((s) => ({ ...s, at, ok: false, known: false })));
   const add = (kind, quote, text) => findings.push({ kind, quote, text });
   let verified = 0;

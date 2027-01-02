@@ -1,0 +1,163 @@
+[
+  {
+    "id": "blank-next-step",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && b.next != \"\"",
+    "replace": "",
+    "caughtBy": "BRF01_NothingIsLeftBlank"
+  },
+  {
+    "id": "capability-without-evidence",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && c.evidence != \"\"",
+    "replace": "",
+    "caughtBy": "BRF02_EveryCapabilityIsShownAndOut"
+  },
+  {
+    "id": "capability-not-released",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && c.released <= b.live",
+    "replace": "",
+    "caughtBy": "BRF02_EveryCapabilityIsShownAndOut"
+  },
+  {
+    "id": "no-capability",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "|b.capabilities| > 0 && ",
+    "replace": "",
+    "caughtBy": "BRF02_APageNamesACapability"
+  },
+  {
+    "id": "new-page-undecided",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "b.isNew || b.at !in q.pages ==> exists i :: 0 <= i < |q.decisions| && Allows(q.decisions[i], b)",
+    "replace": "true",
+    "caughtBy": "BRF03_ANewPageWasDecided"
+  },
+  {
+    "id": "any-decision-allows-it",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "d.creates && ",
+    "replace": "",
+    "caughtBy": "BRF03_ANewPageWasDecided"
+  },
+  {
+    "id": "another-search",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && b.query in d.phrases",
+    "replace": "",
+    "caughtBy": "BRF03_ANewPageWasDecided"
+  },
+  {
+    "id": "writer-judges-alone",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && b.judge != b.writer",
+    "replace": "",
+    "caughtBy": "BRF04_SomebodyElseFoundItUseful"
+  },
+  {
+    "id": "useless-page",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "b.useful && ",
+    "replace": "",
+    "caughtBy": "BRF04_SomebodyElseFoundItUseful"
+  },
+  {
+    "id": "review-a-day-early",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "b.review >= b.live + 28",
+    "replace": "b.review >= b.live + 27",
+    "caughtBy": "BRF05_TheReviewFollowsFourWeeks"
+  },
+  {
+    "id": "sound-review-refused",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "b.review >= b.live + 28",
+    "replace": "b.review > b.live + 28",
+    "caughtBy": "BRF06_ASoundBriefIsAccepted"
+  },
+  {
+    "id": "checker-skips-a-rule",
+    "file": "specifications/product-brief/Checker.dfy",
+    "find": "if !Holds(Order[i], q, b) {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "comparison-hides-us",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "c.disclosure != \"\" && ",
+    "replace": "",
+    "caughtBy": "BRF07_AComparisonSaysWhoWeAreAndHowWeTested"
+  },
+  {
+    "id": "comparison-without-a-test",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "c.test != \"\" && ",
+    "replace": "",
+    "caughtBy": "BRF07_AComparisonSaysWhoWeAreAndHowWeTested"
+  },
+  {
+    "id": "comparison-with-nobody",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "|c.rivals| > 0 && ",
+    "replace": "",
+    "caughtBy": "BRF07_AComparisonSaysWhoWeAreAndHowWeTested"
+  },
+  {
+    "id": "rival-without-a-source",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "r.source != \"\" && ",
+    "replace": "",
+    "caughtBy": "BRF07_EveryRivalIsReadAndCredited"
+  },
+  {
+    "id": "rival-never-better",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && r.better != \"\"",
+    "replace": "",
+    "caughtBy": "BRF07_EveryRivalIsReadAndCredited"
+  },
+  {
+    "id": "rival-read-after-the-judgement",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && r.seen <= b.judged",
+    "replace": "",
+    "caughtBy": "BRF07_EveryRivalIsReadAndCredited"
+  },
+  {
+    "id": "first-place-for-free",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && (c.first ==> c.evidence != \"\")",
+    "replace": "",
+    "caughtBy": "BRF07_FirstPlaceNeedsEvidence"
+  },
+  {
+    "id": "fair-second-place-refused",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "(c.first ==> c.evidence != \"\")",
+    "replace": "c.evidence != \"\"",
+    "caughtBy": "BRF06_ASoundBriefIsAccepted"
+  },
+  {
+    "id": "existing-without-a-list",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "b.isNew || b.at !in q.pages ==>",
+    "replace": "b.isNew ==>",
+    "caughtBy": "BRF03_ANewPageWasDecided"
+  },
+  {
+    "id": "page-of-another-site",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": " && b.at.host == q.site",
+    "replace": "",
+    "caughtBy": "BRF08_ThePageLiesOnTheSite"
+  },
+  {
+    "id": "address-without-a-site",
+    "file": "specifications/product-brief/Policy.dfy",
+    "find": "b.at.host != \"\" && ",
+    "replace": "",
+    "caughtBy": "BRF08_ThePageLiesOnTheSite"
+  }
+]

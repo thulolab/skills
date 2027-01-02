@@ -39,6 +39,31 @@ test("the editor cannot replace the brief or count a question twice", () => {
   caught({ readings: (all) => { all["editor-1.json"].ratings.economy = 3.5; } }, /rates economy/);
 });
 
+test("whoever wrote the questions judges nothing else", () => {
+  caught({ readings: (all) => { all["questions-1.json"].by = " Editor"; } }, /editor: the editor wrote the questions/);
+  caught({ readings: (all) => { all["facts-1.json"].by = all["questions-1.json"].by; } }, /facts: the fact reader wrote the questions/);
+  caught({ readings: (all) => { all["visitor-1.json"].by = all["questions-1.json"].by; } }, /independent visitor/);
+  caught({ readings: (all) => { all["person-1.json"].by = all["questions-1.json"].by; } }, /person: someone who has not worked on the page/);
+});
+
+test("one person cannot be both the listener and the intended reader", () => {
+  caught({ readings: (all) => { all["person-1.json"].by = ` ${all["listener-1.json"].by.toUpperCase()}`; } }, /person: someone who has not worked on the page/);
+});
+
+test("the fact reader meets one wrong context and one overstatement", () => {
+  caught({ record: (one) => { delete one.planted[0].kind; } }, /facts: plant one wrong context and one overstatement/);
+  caught({ record: (one) => { one.planted[1].kind = "context"; } }, /facts: plant one wrong context and one overstatement/);
+  caught({ record: (one) => { one.planted[0].kind = "typo"; } }, /facts: plant one wrong context and one overstatement/);
+});
+
+test("the visitors come with different situations", () => {
+  caught({ readings: (all) => { all["visitor-2.json"].task.scenario = " Dry topsoil"; } }, /visitor: every visitor came with the same situation/);
+});
+
+test("an editor who read another revision is refused", () => {
+  caught({ readings: (all) => { all["editor-1.json"].text = "0123456789abcdef"; } }, /editor: read another text \(0123456789abcdef\)/);
+});
+
 test("an editorial hold outweighs a high score", () => {
   caught({ readings: (all) => { all["editor-1.json"].verdict = "HOLD FOR VERIFICATION"; } }, /HOLD FOR VERIFICATION/);
   caught({ readings: (all) => { delete all["editor-1.json"].verdict; } }, /READY FOR EDITOR/);
@@ -46,6 +71,7 @@ test("an editorial hold outweighs a high score", () => {
 });
 
 test("each visitor must be independent and mark out of ten", () => {
+  caught({ readings: (all) => { all["editor-1.json"].by = "Sam Lee"; all["facts-1.json"].by = "sam  lee"; } }, /fact reader is the editor/);
   caught({ readings: (all) => { all["facts-1.json"].by = "Editor"; } }, /fact reader is the editor/);
   caught({ readings: (all) => { all["visitor-1.json"].by = " Writer "; } }, /independent visitor/);
   caught({ readings: (all) => { all["visitor-1.json"].mark = 90; } }, /0 to 10/);

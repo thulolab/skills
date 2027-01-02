@@ -33,7 +33,7 @@ Never fill a gap with a made-up person or a story "based on" several people. No 
 
 ## Link to them
 
-[Google](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) says to link out where it helps, that citing sources can help people trust the page, and to use `nofollow` only for a source you do not trust, not for every outside link. Its pages do not say that an ordinary link to a source costs the site its ranking, and they do not mention domain authority. That score belongs to SEO tools. Other sites linking to this one is what counts, and a page with something worth citing earns that.
+[Google](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) says to link out where it helps, that citing sources can help people trust the page, and to use `nofollow` only for a source you do not trust, not for every outside link. That page does not say that an ordinary link to a source costs the site its ranking, and it does not mention domain authority (read 1 January 2027). That score belongs to SEO tools. Other sites linking to this one is what counts, and a page with something worth citing earns that.
 
 | The link is | Relation | `rel` |
 |---|---|---|
@@ -42,9 +42,9 @@ Never fill a gap with a made-up person or a story "based on" several people. No 
 | written by a visitor | `visitor` | `ugc` |
 | to something we name and do not vouch for | `distrusted` | `nofollow` |
 
-There is no `dofollow`. A link without a mark is followed. `noopener` and `noreferrer` change nothing for search. [Reference](https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links).
+Google [describes `sponsored`, `ugc` and `nofollow`](https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links), and says an ordinary link needs no `rel` at all (read 1 January 2027). The page does not mention `dofollow`, `noopener` or `noreferrer`. Our reading: `dofollow` does not exist, and the other two change nothing for search.
 
-Link the words that name what is there: "a three-week test of using social media less", not "here" or "a study". Link the original and not a page about it, over https, without tracking parameters. The site's list of allowed hosts still decides which hosts may be linked. Add a host with the source that needs it.
+Link the words that name what is there: "a three-week test of using social media less", not "here" or "a study". Link the original and not a page about it, over https, without tracking parameters. A link may lead to one part of the page (`#results`). Write it the same way in the record. Two parts of one page are still one source. The site's list of allowed hosts still decides which hosts may be linked. Add a host with the source that needs it.
 
 ## Record them
 

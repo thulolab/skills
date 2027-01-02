@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "kind": "seo.experiment",
+  "specification": {
+    "id": "SEO-EXP",
+    "version": 2,
+    "digest": "da37afc5a3bbd3b7080d3f69ebd977c534d99f39f24fa2c23f5bc5bf37ce82e9"
+  },
+  "policyDigest": "ff2ca750c37da4cca79d5be548cfae55cbaaa3adceaadd0c1f6de0d67f4d56e3",
+  "checker": {
+    "version": "1.1.0",
+    "digest": "ec53cc3d3f77a1b86fa3e86947e4fc3dbeac29077411857b76612d0d9b10e53a",
+    "files": {
+      "assurance/addresses.py": "72ef7e4786cd58141e9759d51234e0be2dfe1de737dc753251b9f3bf993fbbbc",
+      "assurance/bundles.mjs": "849b1f48ce7dc6530034c1ab32a38d66fc24f0ba107711d4f6e27bf875fa5680",
+      "assurance/experiments.py": "b3a5d3d70229798deb8c226246b27dbf43938dff6ad258c924e04e879c9e1662",
+      "assurance/kernel/experiments/ExperimentChecker.py": "b6704a640e39d7a9f95fb6a0c0fefd18ff46c1a8b03a8534854f3baddb4a80f4",
+      "assurance/kernel/experiments/ExperimentPolicy.py": "03fc835cdc3ccc0fd58a69ac47fda8807984830918a0d2aee0c6d50c208ddce5",
+      "assurance/kernel/experiments/module_.py": "ab487b1942e2597a79fb1cb425d4c5210d457c5553d15cdf9f1971fc0392df82",
+      "assurance/kernel/opportunities/OpportunityChecker.py": "68dcd1df62766310c049c4469ba1e57addded509cfc92aad8a210bf629294e73",
+      "assurance/kernel/opportunities/OpportunityPages.py": "b8905cb68292d0e4f00eeb7dc73eafcef947c7f2f8ae73f75daa8c67663ee62f",
+      "assurance/kernel/opportunities/OpportunityPolicy.py": "9beb17cc7d2e3e3093af80eed7ffa1ce020afa95cd35146ef66d624a6dce2e13",
+      "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+      "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+      "assurance/kinds.mjs": "7fa82a9fa9f8918b96a68eeffbd1500f5582c52d1d7f8df7d9f553d47ff077be",
+      "assurance/opportunities.py": "f3c1446afdf7001d45ba924c34ce85389fd42bee95346d14e8df1224523ac8f9",
+      "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
+      "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
+      "assurance/yeses.mjs": "67a76d3bc06c7f90f0e7e58340d6d2421ed660cdd1279af86771bb5c7ba169e5",
+      "certify.mjs": "41f4db58af3da1d439863f61dbde6b1247e613658c0299cd6dacba675df0ae02"
+    }
+  },
+  "properties": [
+    "SEO-EXP-001",
+    "SEO-EXP-002",
+    "SEO-EXP-003",
+    "SEO-EXP-004",
+    "SEO-EXP-005",
+    "SEO-EXP-006",
+    "SEO-EXP-007",
+    "SEO-EXP-008"
+  ]
+}

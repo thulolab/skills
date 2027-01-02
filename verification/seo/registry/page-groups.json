@@ -1,0 +1,258 @@
+{
+  "kind": "seo.page-groups",
+  "owner": "website",
+  "specification": {
+    "id": "GRP",
+    "version": 6
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/page-groups/Policy.dfy",
+  "support": [
+    "specifications/page-groups/State.dfy",
+    "specifications/page-groups/Consent.dfy",
+    "specifications/page-groups/Index.dfy",
+    "specifications/page-groups/Journey.dfy"
+  ],
+  "checker": "specifications/page-groups/Checker.dfy",
+  "proofs": [
+    "proofs/page-groups/Sequences.dfy",
+    "proofs/page-groups/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "GroupState.py",
+      "GroupConsent.py",
+      "GroupPolicy.py",
+      "GroupIndex.py",
+      "GroupChecker.py"
+    ],
+    "folder": "page-groups"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/told.mjs",
+    "assurance/yeses.mjs",
+    "assurance/bundles.mjs",
+    "assurance/page_groups.py",
+    "assurance/reading.py"
+  ],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups.ts",
+      "symbols": [
+        "decide",
+        "candidates",
+        "authorized",
+        "approvalFaults",
+        "openingFault",
+        "outsideApproval",
+        "cohort"
+      ],
+      "confirmed": "0d8e15ac2e8bdff92229811ef0b42b6e2a99abe1b5ec6f987ce2b782bd53248d"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-record.ts",
+      "symbols": [
+        "loadRecord",
+        "requestOf",
+        "recordRelease",
+        "groupsAt"
+      ],
+      "confirmed": "2e0b29c8e9e66d93bed36911b95d2651ae2cf8b1351d5afc70dd5abc7389c83f"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-verdict.ts",
+      "symbols": [
+        "judge",
+        "lostRecords"
+      ],
+      "confirmed": "2d8961b75f4d7929b9e7931202c505d08f046bafbe9d3f76324d1f1feae27662"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-kept.ts",
+      "symbols": [
+        "lostSince"
+      ],
+      "confirmed": "ff7668e235686ce33c0f68c8221453c9a01f61e31dad44107385136eecd64571"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-start.ts",
+      "symbols": [
+        "startRecord"
+      ],
+      "confirmed": "99af46c00937678283ce4e892d99fffddc6427a504253a41a55633c8f170f799"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/rules-site-groups.ts",
+      "symbols": [
+        "GROUP_RULES"
+      ],
+      "confirmed": "ce391cb05a997f73bc470c31fcfe180546ccaa2515a6575d3098c1348c700b66"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts",
+      "symbols": [
+        "runChecks"
+      ],
+      "confirmed": "1444cc0b09f0017f48eddf49977085da03c015b44225a4b22fdd0223b4d5c820"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/page-groups.ts",
+      "symbols": [
+        "check",
+        "migrate",
+        "approve",
+        "open",
+        "certify"
+      ],
+      "confirmed": "b2db580c550501aff0ba1e3adfdb8dbbc0446956c77d678919c2547646ab39b1"
+    }
+  ],
+  "mutations": "mutations/page-groups.json",
+  "assumptions": [
+    "dafny-verifier",
+    "dafny-python-translation",
+    "kit-correspondence",
+    "build-adapter",
+    "state-adapter",
+    "owner-approval",
+    "git-history",
+    "live-list",
+    "recorded-days",
+    "json-adapter",
+    "calendar-ordinals",
+    "python-runtime",
+    "sha256"
+  ],
+  "properties": [
+    {
+      "id": "GRP-01",
+      "promise": "A new group with no approval never goes above the first limit",
+      "lemmas": [
+        "GRP01_NewGroupStopsAtTheLimit"
+      ],
+      "mutation": "empty-record-not-checked"
+    },
+    {
+      "id": "GRP-02",
+      "promise": "Recording addresses or rewriting the baseline never raises a limit",
+      "lemmas": [
+        "GRP02_WritingGrantsNothing"
+      ],
+      "mutation": "writing-freezes-again"
+    },
+    {
+      "id": "GRP-03",
+      "promise": "No sequence of small batches releases more pages than the group is allowed",
+      "lemmas": [
+        "GRP03_BatchesAddUp",
+        "GRP03_PublishingNeverRaisesTheLimit"
+      ],
+      "mutation": "only-new-pages-counted"
+    },
+    {
+      "id": "GRP-04",
+      "promise": "Every live page that search engines may read and that is no article counts, translations included, in the group of the page it translates",
+      "lemmas": [
+        "GRP04_EveryLivePageCounts",
+        "GRP04_TranslationsShareOneGroup"
+      ],
+      "mutation": "translation-in-another-group"
+    },
+    {
+      "id": "GRP-05",
+      "promise": "Only a new, later, named approval raises the limit of a group",
+      "lemmas": [
+        "GRP05_OnlyAFreshApprovalRaisesALimit"
+      ],
+      "mutation": "approval-without-an-owner"
+    },
+    {
+      "id": "GRP-06",
+      "promise": "Every approval holds evidence from a period that starts after the pages it speaks for were recorded, and each page keeps the day it was first recorded",
+      "lemmas": [
+        "GRP06_EveryApprovalHasEvidence",
+        "GRP06_EvidenceIsAboutTheEarlierPages",
+        "GRP06_ANewLineGetsTheDayItIsWritten",
+        "GRP06_NoLineIsFromTomorrow",
+        "GRP06_AKnownLineKeepsItsDay"
+      ],
+      "mutation": "approval-without-evidence"
+    },
+    {
+      "id": "GRP-07",
+      "promise": "An approval serves one group and only the folders it names: a page in a folder added later is refused unless it is a rename out of a named one",
+      "lemmas": [
+        "GRP07_AnApprovalServesOneGroup",
+        "GRP07_AnApprovalServesTheFoldersItNames",
+        "GRP07_ANewPageOutsideThemIsRefused"
+      ],
+      "mutation": "approval-of-another-group-counts"
+    },
+    {
+      "id": "GRP-08",
+      "promise": "A group never goes above the size in its last approval",
+      "lemmas": [
+        "GRP08_NeverAboveTheApprovedSize"
+      ],
+      "mutation": "approval-without-a-limit"
+    },
+    {
+      "id": "GRP-09",
+      "promise": "A missing, broken or shortened record refuses, and adoption happens once",
+      "lemmas": [
+        "GRP09_LostRecordsRefuse",
+        "GRP09_LostLinesRefuse",
+        "GRP09_AdoptionHappensOnce"
+      ],
+      "mutation": "missing-record-accepted"
+    },
+    {
+      "id": "GRP-10",
+      "promise": "A moved page or a folder written another way frees no room",
+      "lemmas": [
+        "GRP10_MovingNeverFreesRoom",
+        "GRP10_OneFolderOneGroup",
+        "GRP10_TheNearestFolderWins"
+      ],
+      "mutation": "one-folder-in-two-groups"
+    },
+    {
+      "id": "GRP-11",
+      "promise": "Recording and release follow the same rules, and release takes only recorded pages",
+      "lemmas": [
+        "GRP11_ReleaseAndRecordingAgree",
+        "GRP11_NothingUnrecordedIsReleased"
+      ],
+      "mutation": "unrecorded-pages-released"
+    },
+    {
+      "id": "GRP-12",
+      "promise": "A frozen size comes only from the adoption, a group opened later has none, and a frozen group gains no page without an approval",
+      "lemmas": [
+        "GRP12_FrozenGroupsStayFrozen",
+        "GRP12_ANewGroupHasNoFrozenSize",
+        "GRP12_PagesRecordedLaterAreNotFrozen"
+      ],
+      "mutation": "frozen-size-typed-by-hand"
+    },
+    {
+      "id": "GRP-13",
+      "promise": "A group opened after the adoption names the person who wanted it and the day, and only the adoption opens one without a person",
+      "lemmas": [
+        "GRP13_EveryGroupHasSomebodyBehindIt",
+        "GRP13_AfterAdoptionOnlyAPersonOpensAGroup"
+      ],
+      "mutation": "new-group-without-a-person"
+    }
+  ],
+  "syncCommit": "0b0e9c0dae64462091f509c111e33b60cdd8d1f1",
+  "sourceDigest": "a7fe20d18e58557d2b5b7daee90fb96906928fb7f936e48ace231a2857fb8477",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record the rules gained the named person who opens a group, folders named in an approval, dated entries in the ledger of pages, evidence that starts after the pages were recorded, and a certificate of its own. Every rule of the specification was compared line by line with the decision in the kit and with the reader of the shipped checker, and they ask the same questions in the same order. The proof run verified 177 items with no error, and the comparison passed with each of its 32 planted faults noticed. No property, case or limit was taken away, and opening a group became stricter. Read again after that: new lines, groups and approvals take the earlier of the local and the UTC day, and a lemma says that a recorded line keeps its day."
+  }
+}

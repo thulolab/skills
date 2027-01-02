@@ -1,0 +1,214 @@
+{
+  "kind": "seo.baseline",
+  "owner": "website",
+  "specification": {
+    "id": "BAS",
+    "version": 1
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/baseline/Policy.dfy",
+  "support": [
+    "specifications/baseline/Change.dfy"
+  ],
+  "checker": "specifications/baseline/Checker.dfy",
+  "proofs": [
+    "proofs/baseline/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "BaselinePolicy.py",
+      "BaselineChange.py",
+      "BaselineChecker.py"
+    ],
+    "folder": "baseline"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/told.mjs",
+    "assurance/yeses.mjs",
+    "assurance/bundles.mjs",
+    "assurance/baseline.py",
+    "assurance/reading.py"
+  ],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/baseline.ts",
+      "symbols": [
+        "tolerated",
+        "growth",
+        "unnamed",
+        "adopt",
+        "prune"
+      ],
+      "confirmed": "48ef128cd10990f8a64f7943b56dd62df8fb6f17493a1250857da4789bbfc70a"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/baseline-files.ts",
+      "symbols": [
+        "parseBook",
+        "filesAt",
+        "staged",
+        "compareBook",
+        "adoptBook",
+        "pruneBook"
+      ],
+      "confirmed": "b088fbf388113ca0f417eb4701cf943411e3bfd0da8e6e1138bd1317035e6165"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-baseline.ts",
+      "symbols": [
+        "ruleVersions",
+        "knownGaps",
+        "staleGaps",
+        "changeBaseline"
+      ],
+      "confirmed": "1bb22ed22e020c4258def1df2a82035349fd686fc404770949a33996cedd407c"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/kind.ts",
+      "symbols": [
+        "kindOf"
+      ],
+      "confirmed": "43dd512c2f5cfe0ba0f5b50092bd5d2a70b0f1ca5df8d3fb4884728640c66c59"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/content-state.ts",
+      "symbols": [
+        "judge"
+      ],
+      "confirmed": "8e82683db40bb6b3ae60eabcd01f824e31e091529f7544d234c857c6cc69de52"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/baseline-record.ts",
+      "symbols": [
+        "certifyChange"
+      ],
+      "confirmed": "bfba20239bd7e455ee50aad2886bf59f749cec147b2bf2582a74ed3d245398ad"
+    }
+  ],
+  "mutations": "mutations/baseline.json",
+  "assumptions": [
+    "dafny-verifier",
+    "dafny-python-translation",
+    "baseline-correspondence",
+    "baseline-adapter",
+    "baseline-run",
+    "fault-identity",
+    "owner-approval",
+    "git-history"
+  ],
+  "properties": [
+    {
+      "id": "BAS-01",
+      "promise": "A new page, a new fault or one more of the same is never excused by what is known, and a count excuses nothing",
+      "lemmas": [
+        "BAS01_ANewPageInheritsNothing",
+        "BAS01_ANewFaultOnAKnownPageFails",
+        "BAS01_ACountExcusesNothing"
+      ],
+      "mutation": "a-new-page-inherits-the-rule"
+    },
+    {
+      "id": "BAS-02",
+      "promise": "Swapping one known fault for a new one is refused at equal totals, and so is a file that holds a count in place of its faults",
+      "lemmas": [
+        "BAS02_ASwapIsRefused",
+        "BAS02_ACountIsNeverAccepted",
+        "BAS02_ADebtMovedToAnotherPageIsRefused"
+      ],
+      "mutation": "a-swap-at-equal-size"
+    },
+    {
+      "id": "BAS-03",
+      "promise": "Over any number of accepted changes the debt of an adopted rule only shrinks",
+      "lemmas": [
+        "BAS03_DebtOnlyShrinks"
+      ],
+      "mutation": "a-count-rises-by-one"
+    },
+    {
+      "id": "BAS-04",
+      "promise": "A rule takes new debt once for each version the kit has",
+      "lemmas": [
+        "BAS04_ARuleOpensOncePerVersion",
+        "BAS04_NoVersionTheKitLacks"
+      ],
+      "mutation": "a-version-adopted-twice"
+    },
+    {
+      "id": "BAS-05",
+      "promise": "A rule whose version changed excuses nothing until it is adopted again",
+      "lemmas": [
+        "BAS05_AChangedRuleStartsAgain"
+      ],
+      "mutation": "a-changed-rule-keeps-its-debt"
+    },
+    {
+      "id": "BAS-06",
+      "promise": "Pruning only removes, and keeps what still fails or was not looked at",
+      "lemmas": [
+        "BAS06_PruningOnlyRemoves",
+        "BAS06_PruningKeepsWhatItDidNotSee",
+        "BAS06_PruningKeepsWhatStillFails"
+      ],
+      "mutation": "pruning-records-a-new-fault"
+    },
+    {
+      "id": "BAS-07",
+      "promise": "A partial or crashed run never changes the baseline",
+      "lemmas": [
+        "BAS07_APartialOrCrashedRunWritesNothing"
+      ],
+      "mutation": "a-partial-run-prunes"
+    },
+    {
+      "id": "BAS-08",
+      "promise": "A baseline cannot be lost, emptied or started again to take new debt",
+      "lemmas": [
+        "BAS08_ALostBaselineIsRefused",
+        "BAS08_AnOlderFileCannotStartAgain"
+      ],
+      "mutation": "an-adoption-may-disappear"
+    },
+    {
+      "id": "BAS-09",
+      "promise": "An older entry for every page excuses nothing, and rewriting an older file adds nothing it did not allow",
+      "lemmas": [
+        "BAS09_AnEntryForEveryPageAllowsNothing",
+        "BAS09_OpenEntriesNeverSpread",
+        "BAS09_AnOlderFileGainsNothing",
+        "BAS09_RewritingTakesNoFaultTheOlderFileLacks",
+        "BAS09_RewritingAnOlderFileAddsNothing"
+      ],
+      "mutation": "an-entry-for-every-page-excuses"
+    },
+    {
+      "id": "BAS-10",
+      "promise": "What the write and prune commands produce is accepted",
+      "lemmas": [
+        "BAS10_AdoptingIsAccepted",
+        "BAS10_PruningIsAccepted"
+      ],
+      "mutation": "a-new-version-refused"
+    },
+    {
+      "id": "BAS-11",
+      "promise": "A certified baseline is what that day's full run and the file before it allow, with no fault typed in, and no change dated after the certificate passes",
+      "lemmas": [
+        "BAS11_ACertifiedFileHoldsOnlyFaultsTheRunFound",
+        "BAS11_ACertifiedPruneAddsNothing",
+        "BAS11_AnAdoptedFileLosesNothing"
+      ],
+      "mutation": "a-fault-typed-in-is-certified"
+    }
+  ],
+  "syncCommit": "ff423f068b7df57d280523008078b81591171dcb",
+  "sourceDigest": "99c8f9ef4948e5f5a8d6e8bba58cfdde48d0740915e2d7f99c414a0b2c79e046",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record a bare count of faults excuses nothing and no comparison accepts one, and every adoption or pruning of the baseline is certified as a change. The rules for tolerated, unnamed, adopted and pruned faults were compared case by case with the code of the kit and with the shipped reader. The proof run verified 71 items with no error, and the comparison passed with each of its 23 planted faults noticed. The lemma and the mutant about counts were replaced by stricter ones, and no property was taken away. Read again after that: the day of an adoption now comes from one shared function, the earlier of the local and the UTC day, and no rule changed."
+  }
+}

@@ -1,0 +1,162 @@
+name: seo-assurance
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  seo-inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ^22.18
+      - run: node scripts/check-seo-coverage.mjs --final
+      - run: node --test scripts/tests/seo-assurance-inventory.test.mjs scripts/tests/seo-shipped-imports.test.mjs scripts/tests/seo-coverage-match.test.mjs
+  seo-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/seo-proof-tools
+      - run: node scripts/prove-seo.mjs proofs
+  seo-models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/seo-proof-tools
+      - run: node scripts/prove-seo.mjs models
+  seo-areas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      areas: ${{ steps.list.outputs.areas }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ^22.18
+      - id: list
+        run: echo "areas=$(node scripts/prove-seo.mjs areas)" >> "$GITHUB_OUTPUT"
+  seo-mutations:
+    needs: seo-areas
+    strategy:
+      fail-fast: false
+      matrix:
+        area: ${{ fromJSON(needs.seo-areas.outputs.areas) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/seo-proof-tools
+      - run: node scripts/prove-seo.mjs mutate ${{ matrix.area }}
+  seo-correspondence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/seo-proof-tools
+      - run: node scripts/prove-seo.mjs correspondence
+      - run: node --test scripts/tests/seo-opportunities-correspondence.test.mjs scripts/tests/seo-page-groups-correspondence.test.mjs scripts/tests/seo-baseline-correspondence.test.mjs scripts/tests/seo-release-eligibility.test.mjs scripts/tests/seo-schedule-properties.test.mjs scripts/tests/seo-scorecard-properties.test.mjs scripts/tests/seo-forecast-properties.test.mjs scripts/tests/seo-public-artifacts.test.mjs
+  seo-certificates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ^22.18
+      - run: node --test scripts/tests/seo-opportunities-certificate.test.mjs scripts/tests/seo-experiments-certificate.test.mjs scripts/tests/seo-scorecard-certificate.test.mjs scripts/tests/seo-answer-certificates.test.mjs scripts/tests/seo-article-certificates.test.mjs scripts/tests/seo-keyword-decisions.test.mjs scripts/tests/seo-product-brief.test.mjs scripts/tests/seo-quote.test.mjs scripts/tests/seo-index-loss.test.mjs scripts/tests/seo-lifecycle.test.mjs scripts/tests/seo-owner-reports.test.mjs scripts/tests/seo-report-statements.test.mjs scripts/tests/seo-page-groups-certificate.test.mjs scripts/tests/seo-answer-gaps.test.mjs
+  seo-installed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ^22.18
+      - run: node --test scripts/tests/seo-installed-checker.test.mjs
+  seo-journeys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ^22.18
+      - run: node --test scripts/tests/seo-verification-harness.test.mjs
+  seo-live:
+    strategy:
+      fail-fast: false
+      matrix:
+        journeys: ["draft person editor readers", "sources search-page keywords", "coverage index-loss answers certificates reports upgrade"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ^22.18
+      - run: python3 -IB .agents/skills/thulolab-verify-seo/verify.py ${{ matrix.journeys }}
+  seo-migration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ^22.18
+      - run: node --test scripts/tests/seo-run-order.test.mjs scripts/tests/seo-retention.test.mjs scripts/tests/seo-budget-reservations.test.mjs scripts/tests/seo-page-groups.test.mjs scripts/tests/seo-page-groups-yes.test.mjs scripts/tests/seo-baseline-ratchet.test.mjs scripts/tests/seo-upgrade.test.mjs
+  seo-drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ^22.18
+      - run: node scripts/check-seo-drift.mjs
+      - run: node --test scripts/tests/seo-drift.test.mjs scripts/tests/seo-drift-refresh.test.mjs
+  seo-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ^22.18
+      - run: node scripts/test-without-skips.mjs scripts/tests/view-page.test.mjs
+        env:
+          CHROME: /usr/bin/google-chrome

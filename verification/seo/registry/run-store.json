@@ -1,0 +1,299 @@
+{
+  "kind": "seo.history",
+  "owner": "scorecard",
+  "specification": {
+    "id": "SEO-RUN",
+    "version": 4
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/run-store/Policy.dfy",
+  "checker": "specifications/run-store/Checker.dfy",
+  "proofs": [
+    "proofs/run-store/Properties.dfy",
+    "proofs/run-store/Store.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "RunPolicy.py",
+      "RunChecker.py"
+    ],
+    "folder": "run-store"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/told.mjs",
+    "assurance/bundles.mjs",
+    "assurance/yeses.mjs",
+    "assurance/history.py",
+    "assurance/reading.py"
+  ],
+  "models": [
+    {
+      "spec": "models/run-store/RunStore.tla",
+      "config": "models/run-store/RunStoreLoss.cfg",
+      "states": 377943,
+      "rules": [
+        "PlacesAreUnique",
+        "PlacesFollowCommits",
+        "PlacesAreNeverGivenAgain",
+        "VanishedRunsStayExpected",
+        "LatestIsLastStored",
+        "OnlyFinishedRunsAreListed",
+        "HistoryPointsAtStoredRuns",
+        "LastTwoReferencesStay",
+        "NewestRunsStay",
+        "ReaderGetsARecentRun",
+        "ReaderRefusesOnlyAfterALoss"
+      ]
+    },
+    {
+      "spec": "models/run-store/RunStore.tla",
+      "config": "models/run-store/RunStore.cfg",
+      "states": 937467,
+      "rules": [
+        "PlacesAreUnique",
+        "PlacesFollowCommits",
+        "PlacesAreNeverGivenAgain",
+        "VanishedRunsStayExpected",
+        "LatestIsLastStored",
+        "OnlyFinishedRunsAreListed",
+        "HistoryPointsAtStoredRuns",
+        "LastTwoReferencesStay",
+        "NewestRunsStay",
+        "ReaderGetsARecentRun",
+        "ReaderRefusesOnlyAfterALoss"
+      ]
+    }
+  ],
+  "correspondence": "correspondence/run-store.mjs",
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/runs.mjs",
+      "symbols": [
+        "inCommitOrder",
+        "nextPlace",
+        "topOf",
+        "stillExpected",
+        "recalled",
+        "untouched",
+        "keptDigests",
+        "freshDigests",
+        "changedRuns",
+        "setAside",
+        "runsAside",
+        "doomedRuns",
+        "startFrom",
+        "storedRuns",
+        "saveRun",
+        "latestRun",
+        "removeRun"
+      ],
+      "confirmed": "f0c8614cfe0ff7833b3cc077537149b168fde245a89d9c13daa8bac5af8f4e03"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/store.mjs",
+      "symbols": [
+        "retain",
+        "findHistory",
+        "readHistory",
+        "writeHistory",
+        "latestRun"
+      ],
+      "confirmed": "5076c9936437edafddbc431bddddd73e77f8f8b1e4166e76c64b6d0ab2510439"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/rebuild.mjs",
+      "symbols": [
+        "currentHistory",
+        "rebuildScorecard"
+      ],
+      "confirmed": "b402e0b8cf21cd5636b9cb0c7600965fdfbb04a47595f16765a343f2f8ca6c89"
+    }
+  ],
+  "syncCommit": "8d7c405761853c42835e92b9fcbbe35a29b19041",
+  "mutations": "mutations/run-store.json",
+  "assumptions": [
+    "one-writer-lock",
+    "atomic-rename",
+    "fsync-durable",
+    "tlc-explores-all",
+    "run-store-correspondence",
+    "history-left-to-read",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "json-adapter",
+    "sha256"
+  ],
+  "properties": [
+    {
+      "id": "SEO-RUN-01",
+      "promise": "Every stored run has its own place",
+      "rules": [
+        "PlacesAreUnique"
+      ],
+      "mutation": "two-writers-at-once"
+    },
+    {
+      "id": "SEO-RUN-02",
+      "promise": "Places rise in the order runs were stored",
+      "lemmas": [
+        "RUN02_NextPlaceIsAboveEveryPlace"
+      ],
+      "rules": [
+        "PlacesFollowCommits",
+        "PlacesAreNeverGivenAgain"
+      ],
+      "mutation": "place-can-repeat"
+    },
+    {
+      "id": "SEO-RUN-03",
+      "promise": "Latest is the last run stored",
+      "lemmas": [
+        "RUN03_LastStoredIsLastInOrder",
+        "RUN14_LatestIsTheLastStoredRun"
+      ],
+      "rules": [
+        "LatestIsLastStored"
+      ],
+      "mutation": "latest-by-file-name"
+    },
+    {
+      "id": "SEO-RUN-04",
+      "promise": "A half-written run is never listed",
+      "rules": [
+        "OnlyFinishedRunsAreListed"
+      ],
+      "mutation": "half-written-run-listed"
+    },
+    {
+      "id": "SEO-RUN-05",
+      "promise": "Asking for latest gives a run at least as new as the one that was latest when asked, or refuses because the newest recorded run is gone",
+      "rules": [
+        "ReaderGetsARecentRun",
+        "ReaderRefusesOnlyAfterALoss"
+      ],
+      "mutation": "reader-settles-for-any-run"
+    },
+    {
+      "id": "SEO-RUN-07",
+      "promise": "Pruning never removes a run the history still points to",
+      "lemmas": [
+        "RUN07_NeededRunsStay",
+        "RUN13_HistoryNamesOnlyStoredRuns"
+      ],
+      "rules": [
+        "HistoryPointsAtStoredRuns",
+        "LastTwoReferencesStay"
+      ],
+      "mutation": "a-removed-run-stays-in-the-history"
+    },
+    {
+      "id": "SEO-RUN-08",
+      "promise": "Pruning keeps the newest runs up to the limit, and never cuts between old runs of unknown order",
+      "lemmas": [
+        "RUN08_NewestRunsStay",
+        "RUN08_UnknownOrderIsNeverCut",
+        "RUN11_OnlyOldRunsWentAway"
+      ],
+      "rules": [
+        "NewestRunsStay"
+      ],
+      "mutation": "one-newest-run-too-few"
+    },
+    {
+      "id": "SEO-RUN-09",
+      "promise": "After a crash at any step the next run finds a consistent store",
+      "rules": [
+        "PlacesFollowCommits",
+        "HistoryPointsAtStoredRuns",
+        "NewestRunsStay",
+        "LastTwoReferencesStay"
+      ],
+      "mutation": "history-before-the-run"
+    },
+    {
+      "id": "SEO-RUN-10",
+      "promise": "Equal, rising or falling clocks do not change which run is latest",
+      "lemmas": [
+        "RUN10_ClockCannotChangeLatest"
+      ],
+      "rules": [
+        "LatestIsLastStored"
+      ],
+      "mutation": "latest-by-file-name"
+    },
+    {
+      "id": "SEO-RUN-11",
+      "promise": "No run leaves the folder without being recorded as removed",
+      "lemmas": [
+        "RUN12_NoRunIsMissingWithoutAReason"
+      ],
+      "mutation": "run-gone-without-a-record"
+    },
+    {
+      "id": "SEO-RUN-12",
+      "promise": "A weekly or monthly job counts as done only after a run that ended well at that time",
+      "lemmas": [
+        "RUN15_JobCountsOnlyAfterASuccessfulRun"
+      ],
+      "mutation": "job-done-after-a-failed-run"
+    },
+    {
+      "id": "SEO-RUN-13",
+      "promise": "A run that vanished is named as missing, by the next run and by every later one. After a rebuild this holds while the replaced history can still be read. When it was gone or damaged nobody can know which run vanished before",
+      "lemmas": [
+        "RUN17_AVanishedRunIsNamed",
+        "RUN17_AMissingRunIsNotStored",
+        "RUN19_ARebuildForgetsNothingItCouldRead",
+        "IdIsListed",
+        "LeftHolds"
+      ],
+      "rules": [
+        "VanishedRunsStayExpected"
+      ],
+      "mutation": "a-vanished-run-goes-unnamed"
+    },
+    {
+      "id": "SEO-RUN-14",
+      "promise": "A place is never given twice, also after the run that held it vanished. After a rebuild this holds while the replaced history can still be read. When it was gone or damaged nobody can know the place of a run that vanished before, so it can be given again",
+      "lemmas": [
+        "RUN16_APlaceIsNeverGivenAgain",
+        "RUN16_TheNextPlaceIsAboveEveryRunEverListed",
+        "RUN19_ARebuildForgetsNothingItCouldRead"
+      ],
+      "rules": [
+        "PlacesAreNeverGivenAgain"
+      ],
+      "mutation": "place-of-a-vanished-run-again"
+    },
+    {
+      "id": "SEO-RUN-15",
+      "promise": "No run starts from a missing or edited history while stored runs exist",
+      "lemmas": [
+        "RUN18_StoredRunsNeedTheirHistory"
+      ],
+      "mutation": "a-missing-history-starts-empty"
+    },
+    {
+      "id": "SEO-RUN-16",
+      "promise": "A stored run that changed after the history recorded it, or that cannot be read, is never certified again, also after the certificate was lost. After the history itself was lost, only a run that no longer opens is found",
+      "lemmas": [
+        "RUN20_AChangedRunIsNeverCertifiedAgain"
+      ],
+      "mutation": "a-changed-run-is-certified-again"
+    }
+  ],
+  "sourceDigest": "2b13dced59334411d717bed86b7d1286b1331dae8e7cc75aad5f71b018996d3c",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record places also count runs that vanished, history.json has a seal, the digest of each stored run is kept, and a rebuild command was added. The rebuild keeps the places and missing runs of the history it replaces, and a changed or unreadable run is never certified again. Every covered function was read against the rules for order, pruning, places, missing runs, digests and the start of a run. Two lemmas, new broken variants and the comparison cover the rebuild and the digests, and the model of writers, crashes and pruning still takes the same steps as the code.",
+    "states": {
+      "models/run-store/RunStoreLoss.cfg": 377943,
+      "models/run-store/RunStore.cfg": 937467
+    }
+  }
+}

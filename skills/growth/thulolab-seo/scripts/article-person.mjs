@@ -43,11 +43,19 @@ export const checkPerson = ({ person, staff, textHash, body, directory, fail, id
   if (!person) return fail("person", `no person*.json in ${directory}. Give the output of --ask to someone new`);
   if (!id(person.by) || staff.includes(id(person.by))) fail("person", "someone who has not worked on the page has to answer");
   if (person.text !== textHash) fail("person", `read another text (${person.text}); this one is ${textHash}`);
-  const stands = (text, where) => tidy(text).length >= QUOTE_MIN && tidy(text).split(/(?<=[.!?:]["']?) /).every((line) => where.includes(line));
+  const found = (quote, where) => tidy(quote) !== "" && tidy(quote).split(/(?<=[.!?:]["']?) /).every((line) => where.includes(line));
+  const quoted = (quote, where, otherwise) => {
+    const long = tidy(quote).length >= QUOTE_MIN;
+    if (!found(quote, where)) fail("person", otherwise);
+    else if (!long) fail("person", `"${tidy(quote)}" stands on the page in ${tidy(quote).length} characters, the least is ${QUOTE_MIN}. Ask someone new to copy the sentence beside it too`);
+    return long && found(quote, where);
+  };
+  const text = tidy(body.replace(/^(?:> ?|[-*] |\d+\. )/gm, ""));
   if (String(person.came ?? "").trim().length < 10) fail("person", "the question the reader came with is missing");
-  if (!stands(person.answer, tidy(body.replace(/^(?:> ?|[-*] |\d+\. )/gm, "")))) fail("person", `the page does not answer what the reader came for: "${person.came ?? ""}"`);
+  quoted(person.answer, text, `the page does not answer what the reader came for: "${person.came ?? ""}"`);
   if (!Array.isArray(person.open)) fail("person", "open must be a list, empty when nothing is left undecided");
   else if (person.open.length > OPEN_MAX) for (const one of person.open) fail("person", `the reader cannot decide "${one.decide}" after "${one.quote}". Answer it, or give a way to choose`);
+  for (const one of Array.isArray(person.open) ? person.open : []) if (!found(one?.quote, text)) fail("person", `"${tidy(one?.quote)}" is not on the page, so nobody can see what was left undecided`);
   const said = new Map((person.parts ?? []).map((one) => [words(String(one.part).replace(/\s*\[life\]\s*$/, "")), one]));
   for (const { part, own, all, life } of usefulParts(body)) {
     const one = said.get(words(part));
@@ -55,10 +63,10 @@ export const checkPerson = ({ person, staff, textHash, body, directory, fail, id
       fail("person", `nobody answered for "${part}"`);
       continue;
     }
-    if (life && !stands(one.mine, own)) fail("person", `"${part}" does not show the reader's own life. Open it with their day or their worry, in your own words`);
-    if (life && !stands(one.helps, own)) fail("person", `"${part}" does not say how it helps the reader. After the story, say what it changes for them`);
-    else if (life && tidy(one.helps) === tidy(one.mine)) fail("person", `"${part}" gives the same words for the reader's life and for the help`);
-    if (!life && !stands(one.use, all)) fail("person", `"${part}" gives the reader nothing to use. Say what they can now do, choose, say or stop worrying about, or cut the part`);
+    if (life) {
+      quoted(one.mine, own, `"${part}" does not show the reader's own life. Open it with their day or their worry, in your own words`);
+      if (quoted(one.helps, own, `"${part}" does not say how it helps the reader. After the story, say what it changes for them`) && tidy(one.helps) === tidy(one.mine)) fail("person", `"${part}" gives the same words for the reader's life and for the help`);
+    } else quoted(one.use, all, `"${part}" gives the reader nothing to use. Say what they can now do, choose, say or stop worrying about, or cut the part`);
     if (String(one.now ?? "").trim().length < 15 || /^nothing\b/i.test(one.now)) fail("person", `"${part}" left the reader with nothing`);
   }
 };

@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "kind": "seo.lifecycle",
+  "specification": {
+    "id": "SEO-LIF",
+    "version": 3,
+    "digest": "edd3d2c91c0dd800802deb7645562d0d7661b65a435d8e5a52bb3f732779f38c"
+  },
+  "policyDigest": "27578a38dcfccd81333422ec53724a9692eb4e14952c70cadb244fe89d58b547",
+  "checker": {
+    "version": "1.1.0",
+    "digest": "936a5d47e761907f212d2eae79f5950e64a052f0d1e7202171d07eebccb73943",
+    "files": {
+      "assurance/article_text.py": "b0d9c74bc5c927533d68cfacd228af9e19ae8b644c605544a4f02fad9848ec49",
+      "assurance/bundles.mjs": "849b1f48ce7dc6530034c1ab32a38d66fc24f0ba107711d4f6e27bf875fa5680",
+      "assurance/kernel/lifecycle/LifecycleChecker.py": "b1efedff67b6204827eaef4e9e03b05bd27dc7276420099335b3de98810ddb70",
+      "assurance/kernel/lifecycle/LifecycleDays.py": "19516f44e3922e322b6b681325a5ef7dd223d3c82d9ec28fbc508e64e336d5e9",
+      "assurance/kernel/lifecycle/LifecyclePolicy.py": "a1b7b833e8d8c823cce5c4707e0e5d2f204a4039ebd64e2ddc1183bf07b057da",
+      "assurance/kernel/lifecycle/LifecycleRecord.py": "530da1eb06d411c06697dba8e67f42d0a819b74fc0f1ebdf3d51c99dda2cc6a6",
+      "assurance/kernel/lifecycle/LifecycleTypes.py": "957c51dcb3673899b42a23b825b7c22221d278f53527c8821613a92525c67f38",
+      "assurance/kernel/lifecycle/module_.py": "69000bea567b3c5f056e2999b6a38b7f1823bbee922cb0e592735258dc33e042",
+      "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+      "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+      "assurance/kinds.mjs": "7fa82a9fa9f8918b96a68eeffbd1500f5582c52d1d7f8df7d9f553d47ff077be",
+      "assurance/lifecycle.py": "813e4a633dcdfd492bf2e2b5b61daface67228c37b45d186d73faf1fb0cde91e",
+      "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
+      "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
+      "assurance/yeses.mjs": "67a76d3bc06c7f90f0e7e58340d6d2421ed660cdd1279af86771bb5c7ba169e5",
+      "certify.mjs": "41f4db58af3da1d439863f61dbde6b1247e613658c0299cd6dacba675df0ae02"
+    }
+  },
+  "properties": [
+    "SEO-LIF-001",
+    "SEO-LIF-002",
+    "SEO-LIF-003",
+    "SEO-LIF-004",
+    "SEO-LIF-005",
+    "SEO-LIF-006",
+    "SEO-LIF-007",
+    "SEO-LIF-008",
+    "SEO-LIF-009",
+    "SEO-LIF-010",
+    "SEO-LIF-011",
+    "SEO-LIF-012",
+    "SEO-LIF-013",
+    "SEO-LIF-014",
+    "SEO-LIF-015",
+    "SEO-LIF-016",
+    "SEO-LIF-017",
+    "SEO-LIF-018"
+  ]
+}

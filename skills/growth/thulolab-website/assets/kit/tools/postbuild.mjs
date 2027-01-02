@@ -1,7 +1,6 @@
 import { copyFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { transformSync } from "esbuild";
 import { CONFIG } from "../site/lib/site-config.ts";
 
 const web = fileURLToPath(new URL("..", import.meta.url));
@@ -14,7 +13,9 @@ if (!existsSync(join(root, "index.html"))) {
 const plugins = await Promise.all(CONFIG.postbuild.map((p) => import(pathToFileURL(resolve(web, p)).href)));
 copyFileSync(resolve(web, "public/_headers"), join(dist, "_headers"));
 
-for (const name of readdirSync(root).filter((n) => n.endsWith(".js"))) {
+const code = readdirSync(root).filter((n) => n.endsWith(".js"));
+const { transformSync } = code.length ? await import("esbuild") : {};
+for (const name of code) {
   const path = join(root, name);
   writeFileSync(path, transformSync(readFileSync(path, "utf8"), { minify: true, target: "es2022", legalComments: "none" }).code);
 }

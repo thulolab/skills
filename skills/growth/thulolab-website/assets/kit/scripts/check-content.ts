@@ -3,20 +3,24 @@ import { execFileSync } from "node:child_process";
 import { readChecklist } from "./lib/seo/checklist.ts";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { parseArgs } from "node:util";
 import { Context } from "./lib/content-context.ts";
 import { checklistItems, coverageProblems } from "./lib/content-coverage.ts";
-import { loadDocs } from "./lib/content-doc.ts";
+import { indexable, loadDocs } from "./lib/content-doc.ts";
 import * as editorial from "./lib/content-editorial.ts";
 import * as pages from "./lib/content-pages.ts";
 import * as siteRules from "./lib/content-site.ts";
 import * as source from "./lib/content-source.ts";
-import { baselineGrowth, judge, manualFindings, pruneBaseline, readJson, writeBaseline, type Baseline } from "./lib/content-state.ts";
+import { empty, livePlaces, type Run, type Versions } from "./lib/baseline.ts";
+import { adoptBook, compareBook, filesAt, onDisk, pruneBook, readBook, Refusal, staged } from "./lib/baseline-files.ts";
+import { judge, tableOf, type Finding } from "./lib/content-state.ts";
+import { DASH_RULE, dashFindings } from "./lib/site-copy.ts";
+import { readTasks, TASKS_FILE } from "./lib/manual-tasks.ts";
 import { ROOT, loadSources, stagedTexts, todayIso } from "./lib/content-text.ts";
 import type { Ctx, Pair } from "./lib/content-types.ts";
 import { CONFIG, ruleOff, siteEnv } from "../site/lib/site-config.ts";
 import { heldUrls } from "../site/lib/release.ts";
 
-const REPO = resolve(ROOT, "..");
 const SEO = resolve(ROOT, "seo");
 
 export const BASELINE_FILE = "content-baseline.json";
@@ -24,6 +28,9 @@ export const SOURCE_RULES = [...source.SOURCE_RULES, ...editorial.EDITORIAL_RULE
 export const PAGE_RULES = pages.PAGE_RULES.filter((r) => !ruleOff(r.id));
 export const SITE_RULES = siteRules.SITE_RULES.filter((r) => !ruleOff(r.id));
 export const RULE_IDS = [...SOURCE_RULES, ...PAGE_RULES, ...SITE_RULES].map((r) => r.id);
+export const RULE_VERSIONS: Versions = Object.fromEntries(RULE_IDS.map((id) => [id, 1]));
+
+export const BOOK_VERSIONS: Versions = { ...RULE_VERSIONS, [DASH_RULE]: 1 };
 
 export interface ContentOptions {
   staged?: boolean;
@@ -31,6 +38,7 @@ export interface ContentOptions {
   rules?: string[];
   noBaseline?: boolean;
   writeBaseline?: boolean;
+  by?: string;
   pruneBaseline?: boolean;
   baselineVs?: string;
   coverage?: boolean;
@@ -60,7 +68,7 @@ export function runPageRules(ctx: Ctx, only?: Set<string> | null): [string, stri
     if (only && !only.has(rule.id)) continue;
     if (PAGE_RULES.includes(rule as any)) {
       for (const doc of Object.values(ctx.docs) as any[]) {
-        if (doc.meta.robots !== "noindex" && doc.url !== "/404.html") {
+        if (indexable(doc)) {
           for (const [where, message] of rule.check(doc, ctx)) found.push([rule.id, where, message]);
         }
       }
@@ -71,9 +79,8 @@ export function runPageRules(ctx: Ctx, only?: Set<string> | null): [string, stri
   return found;
 }
 
-function stagedScope(repo: string): { content: Set<string>; tooling: boolean } {
-  const names = execFileSync("git", ["diff", "--cached", "--name-only", "-z"], { cwd: repo, encoding: "utf8" }).split("\0");
-  const scoped = names.filter((n) => n.startsWith("website/")).map((n) => n.slice("website/".length));
+function stagedScope(): { content: Set<string>; tooling: boolean } {
+  const scoped = execFileSync("git", ["diff", "--cached", "--name-only", "--relative", "-z"], { cwd: ROOT, encoding: "utf8" }).split("\0");
   const content = new Set(scoped.filter((n) => n.startsWith(CONFIG.paths.content + "/") && n.endsWith(".md")));
   const tooling = scoped.some((n) => /^(scripts|site|seo|tests|tools|integrations|src|public)\//.test(n) || /^(astro\.config\.mjs|package\.json|bun\.lock)$/.test(n));
   return { content, tooling };
@@ -100,28 +107,33 @@ function coverageReport(): number {
   return problems.length ? 1 : 0;
 }
 
-function parseOptions(argv: string[], base: ContentOptions = {}): ContentOptions {
-  const opts: ContentOptions = { ...base };
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    if (arg === "--staged") opts.staged = true;
-    else if (arg === "--source-only") opts.sourceOnly = true;
-    else if (arg === "--rule") opts.rules = [...(opts.rules ?? []), argv[++i]];
-    else if (arg === "--no-baseline") opts.noBaseline = true;
-    else if (arg === "--write-baseline") opts.writeBaseline = true;
-    else if (arg === "--prune-baseline") opts.pruneBaseline = true;
-    else if (arg === "--baseline-vs") opts.baselineVs = argv[++i];
-    else if (arg === "--coverage") opts.coverage = true;
-    else if (arg === "--list-rules") opts.listRules = true;
-    else if (arg === "--stats") opts.stats = true;
-    else if (arg === "--verbose") opts.verbose = true;
-    else if (arg === "--skip-manual") opts.skipManual = true;
-    else if (arg === "--manual") opts.manual = true;
-  }
+const FLAGS = {
+  staged: { type: "boolean" }, "source-only": { type: "boolean" }, rule: { type: "string", multiple: true }, "no-baseline": { type: "boolean" }, "write-baseline": { type: "boolean" }, by: { type: "string" },
+  "prune-baseline": { type: "boolean" }, "baseline-vs": { type: "string" }, coverage: { type: "boolean" }, "list-rules": { type: "boolean" }, stats: { type: "boolean" }, verbose: { type: "boolean" }, "skip-manual": { type: "boolean" }, manual: { type: "boolean" },
+} as const;
+
+function parseOptions(args: string[], base: ContentOptions = {}): ContentOptions {
+  let found;
+  try { found = parseArgs({ args, options: FLAGS }).values; } catch (error) { throw new Refusal((error as Error).message); }
+  const { rule, ...rest } = found;
+  const named = Object.fromEntries(Object.entries(rest).map(([name, value]) => [name.replace(/-(\w)/g, (_, c: string) => c.toUpperCase()), value]));
+  const opts: ContentOptions = { ...base, ...named, ...(rule ? { rules: [...(base.rules ?? []), ...rule] } : {}) };
+  const unknown = (opts.rules ?? []).filter((id) => !RULE_IDS.includes(id));
+  if (unknown.length) throw new Refusal("no rule is called " + unknown.join(", ") + ", so nothing was checked. --list-rules prints them.");
   return opts;
 }
 
 export function checkContent(argv: string[] = process.argv.slice(2), base: ContentOptions = {}): number {
+  try {
+    return check(argv, base);
+  } catch (error) {
+    if (!(error instanceof Refusal)) throw error;
+    console.log("FAIL: " + error.message);
+    return 1;
+  }
+}
+
+function check(argv: string[], base: ContentOptions): number {
   const opts = parseOptions(argv, base);
   if (opts.listRules) {
     for (const rule of [...SOURCE_RULES, ...PAGE_RULES, ...SITE_RULES]) console.log(rule.id + ": " + rule.summary);
@@ -129,19 +141,15 @@ export function checkContent(argv: string[] = process.argv.slice(2), base: Conte
   }
   if (opts.coverage) return coverageReport();
   const baselineFile = resolve(SEO, BASELINE_FILE);
-  const baseline: Baseline = opts.noBaseline ? {} : readJson<Baseline>(baselineFile, {});
-  if (opts.baselineVs) {
-    const grown = baselineGrowth(REPO, opts.baselineVs, readJson<Baseline>(baselineFile, {}), "website/seo/" + BASELINE_FILE);
-    for (const line of grown) console.log("error: baseline gained " + line);
-    console.log(grown.length ? "FAIL: seo/" + BASELINE_FILE + " gained " + grown.length + " entries against " + opts.baselineVs + ". Fix the failure instead of recording it." : "PASS: seo/" + BASELINE_FILE + " gained nothing against " + opts.baselineVs + ".");
-    return grown.length ? 1 : 0;
-  }
+  const file = "seo/" + BASELINE_FILE;
+  if (opts.baselineVs !== undefined) return compareBook(file, opts.baselineVs, filesAt(opts.baselineVs), BOOK_VERSIONS, opts.staged ? staged : onDisk) ? 0 : 1;
+  const { debt } = opts.noBaseline ? { debt: empty() } : readBook(baselineFile, file);
   let scope: Set<string> | null = null;
   let texts: Record<string, string> | null = null;
   if (opts.staged) {
-    const { content, tooling } = stagedScope(REPO);
+    const { content, tooling } = stagedScope();
     if (!content.size && !tooling) return 0;
-    texts = stagedTexts(REPO);
+    texts = stagedTexts();
     scope = tooling ? null : content;
   }
   const root = opts.root ?? ROOT;
@@ -176,25 +184,18 @@ export function checkContent(argv: string[] = process.argv.slice(2), base: Conte
       console.log("FAIL: --write-baseline and --prune-baseline need a full run with a built site.");
       return 1;
     }
-    const elsewhere = Object.fromEntries(Object.entries(baseline).filter(([rule]) => !RULE_IDS.includes(rule)));
-    if (opts.writeBaseline) {
-      const n = writeBaseline(baselineFile, found, elsewhere);
-      console.log("wrote seo/" + BASELINE_FILE + ": " + n + " violations recorded");
-    } else {
-      const n = pruneBaseline(baselineFile, baseline, found, elsewhere, held);
-      console.log("pruned seo/" + BASELINE_FILE + ": " + n + " violations removed");
-    }
-    return 0;
+    const run = (all: Finding[]): Run => ({ complete: full, crashed: false, found: tableOf(all), held: [...held] });
+    const change = { path: baselineFile, file, versions: RULE_VERSIONS, run: run(found), by: opts.by };
+    if (opts.writeBaseline) return adoptBook({ ...change, versions: BOOK_VERSIONS, run: run([...found, ...dashFindings(ctx.docs, builtRoot)]) });
+    const { code, removed } = pruneBook(change);
+    if (!code) console.log("pruned " + file + ": " + removed + " violations removed");
+    return code;
   }
-  const { errors, stale, tolerated } = judge(found, baseline, ran, scope, held);
+  const { errors, stale, tolerated } = judge(found, livePlaces(debt, RULE_VERSIONS), ran, scope, held);
   const warnings: [string, string, string][] = [];
 
   if (opts.manual && !opts.staged && !only && !opts.skipManual) {
-    const attestations = readJson<Record<string, any>>(resolve(SEO, "attestations.json"), {});
-    for (const [severity, message] of manualFindings(attestations, ctx.today)) {
-      if (severity === "warn") warnings.push(["manual", "seo/attestations.json", message]);
-      else errors.push(["manual", "seo/attestations.json", message]);
-    }
+    for (const { severity, message } of readTasks(ctx.today)) (severity === "warn" ? warnings : errors).push(["manual", TASKS_FILE, message]);
   }
   if (opts.verbose) {
     const failing = new Set(errors.map((e) => e[0]));
@@ -203,7 +204,8 @@ export function checkContent(argv: string[] = process.argv.slice(2), base: Conte
   for (const [rule, , message] of [...errors, ...stale]) console.log("error: [" + rule + "] " + message);
   for (const [, , message] of warnings) console.log("warn: " + message);
   const total = errors.length + stale.length;
-  console.log("content check: " + sources.length + " pages, " + Object.keys(ctx.docs).length + " built pages, " + found.length + " findings, " + tolerated + " in the baseline, " + total + " errors");
+  const partial = [opts.staged && "staged files only", only && only.size + " of " + RULE_IDS.length + " rules", !checkPages && "no built pages"].filter(Boolean);
+  console.log("content check: " + sources.length + " pages, " + Object.keys(ctx.docs).length + " built pages, " + found.length + " findings, " + tolerated + " in the baseline, " + total + " errors" + (partial.length ? " (partial: " + partial.join(", ") + ")" : ""));
   return total ? 1 : 0;
 }
 

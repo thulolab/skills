@@ -1,0 +1,147 @@
+{
+  "kind": "seo.outlook",
+  "owner": "seo",
+  "specification": {
+    "id": "SEO-FC",
+    "version": 1
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/forecast/Policy.dfy",
+  "checker": "specifications/forecast/Checker.dfy",
+  "proofs": [
+    "proofs/forecast/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "ForecastPolicy.py",
+      "ForecastChecker.py"
+    ],
+    "folder": "forecast"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/told.mjs",
+    "assurance/bundles.mjs",
+    "assurance/yeses.mjs",
+    "assurance/forecast.py",
+    "assurance/reading.py"
+  ],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/next-month.py",
+      "symbols": [
+        "read_series",
+        "outlook"
+      ],
+      "confirmed": "bb79a4c7960f6bc7013038f6cd85298c1bf28c460dee1dac32cf5f42429a70ee"
+    }
+  ],
+  "mutations": "mutations/forecast.json",
+  "assumptions": [
+    "csv-adapter",
+    "json-adapter",
+    "calendar-ordinals",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256",
+    "trends-zero"
+  ],
+  "properties": [
+    {
+      "id": "SEO-FC-001",
+      "promise": "The target is the month after the as-of month, compared with the same month in each of three earlier years and the month before it",
+      "lemmas": [
+        "FC01_TargetIsTheNextMonth",
+        "FC01_SameMonthInThreeEarlierYears",
+        "FC01_CurrentAndLaterReadingsDoNotCount"
+      ],
+      "mutation": "this-month-instead-of-next"
+    },
+    {
+      "id": "SEO-FC-002",
+      "promise": "A rise is 5 points or more and 20 percent or more, in exact numbers",
+      "lemmas": [
+        "FC02_RiseIsFivePointsAndAFifth"
+      ],
+      "mutation": "four-points-enough"
+    },
+    {
+      "id": "SEO-FC-003",
+      "promise": "A series without enough readings in any compared month is insufficient, never a candidate",
+      "lemmas": [
+        "FC03_FourWeeksOrOneMonth",
+        "FC03_MissingHistoryIsNeverACandidate"
+      ],
+      "mutation": "three-weeks-make-a-month"
+    },
+    {
+      "id": "SEO-FC-004",
+      "promise": "A month of zeros as the base makes the series insufficient, never a candidate",
+      "lemmas": [
+        "ValuesAreCounted",
+        "FC04_ZeroBaselineIsNeverACandidate"
+      ],
+      "mutation": "zero-counts-as-a-reading"
+    },
+    {
+      "id": "SEO-FC-005",
+      "promise": "Every reported number is the exact median of the source readings",
+      "lemmas": [
+        "FC05_MedianIsTheMiddleOfTheSameValues",
+        "FC05_ReportedNumbersAreExact"
+      ],
+      "mutation": "month-compared-with-itself"
+    },
+    {
+      "id": "SEO-FC-006",
+      "promise": "Every history gets exactly one class, and a candidate rose in two of three full years",
+      "lemmas": [
+        "FC06_ExactlyOneClass",
+        "FC06_CandidateRoseInTwoOfThreeYears"
+      ],
+      "mutation": "two-years-enough"
+    },
+    {
+      "id": "SEO-FC-007",
+      "promise": "The outlook answers every series of the export exactly once",
+      "lemmas": [
+        "FC07_EverySeriesAnsweredOnce"
+      ],
+      "mutation": "dropped-series-allowed"
+    },
+    {
+      "id": "SEO-FC-008",
+      "promise": "Repeated dates or series, values outside 0 to 100 and weeks not seven days apart are refused",
+      "lemmas": [
+        "FC08_BadExportsRefused"
+      ],
+      "mutation": "values-above-100-allowed"
+    },
+    {
+      "id": "SEO-FC-009",
+      "promise": "Candidates come first, then more rises",
+      "lemmas": [
+        "FC09_CandidatesComeFirst"
+      ],
+      "mutation": "fewest-rises-first"
+    },
+    {
+      "id": "SEO-FC-010",
+      "promise": "The median lift is the exact middle of three lifts and is given only with full history",
+      "lemmas": [
+        "FC10_MiddleLiftIsExact"
+      ],
+      "mutation": "median-lift-doubled"
+    }
+  ],
+  "syncCommit": "9a6e60c0178803bf478b2f11abd68ed3825a7ff6",
+  "sourceDigest": "823683277cda79b5c4063262e92e13a0cd17cfd8ab25f601272641b4776a2308",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "The script that screens a Trends export is unchanged since the recorded commit, and the specification, the proof and the 21 broken variants were written after it, so all were compared from scratch. The three compared years, the month before each, the required readings, the median, the rise of 5 points and 20 percent, the classes and the order agree with the script. The script uses ordinary decimal numbers where the proof uses exact ones, and both give the same answer for each of the 40000 pairs of half points from 0.5 to 100. The proof passes with 82 results and the property tests pass. Read again after that: the lemmas now rule out a zero below a fraction and say that no reading of the month is left out, with broken variants."
+  }
+}

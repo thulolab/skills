@@ -27,7 +27,7 @@ export const toldFaults = ({ evidence, parts }) => {
     if (item.kind !== "story" && !/\d/.test(item.told.did)) faults.push(`${name} does not say how many took part. Put the number into the words of told.did`);
   }
   const surname = (item) => String(item?.named ?? "").trim().split(/\s+/).at(-1);
-  const names = [...new Set(evidence.map(surname))].filter((name) => name.length > 2);
+  const names = [...new Set(evidence.map(surname))].filter((name) => name.length > 2 || /^\p{Lu}\p{Ll}$/u.test(name));
   const held = (paragraph, name) => new RegExp(`(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "u").test(paragraph);
   for (const paragraph of parts.join("\n\n").split(/\n\s*\n/)) {
     const people = names.filter((name) => held(paragraph.replace(/\]\([^)]*\)/g, "]"), name));

@@ -1,0 +1,121 @@
+[
+  {
+    "id": "released-before-its-day",
+    "file": "specifications/release/Policy.dfy",
+    "find": "a.published.day <= now",
+    "replace": "a.published.day <= now + 1",
+    "caughtBy": "REL01_OutOnlyOnItsDayAndReviewed"
+  },
+  {
+    "id": "no-review-needed",
+    "file": "specifications/release/Policy.dfy",
+    "find": "Reviewed(gate, a) && a.published.On? && a.published.day <= now",
+    "replace": "a.published.On? && a.published.day <= now",
+    "caughtBy": "REL01_OutOnlyOnItsDayAndReviewed"
+  },
+  {
+    "id": "review-day-itself-is-free",
+    "file": "specifications/release/Policy.dfy",
+    "find": "a.published.day < gate.day",
+    "replace": "a.published.day <= gate.day",
+    "caughtBy": "REL01_OutOnlyOnItsDayAndReviewed"
+  },
+  {
+    "id": "released-a-day-late",
+    "file": "specifications/release/Policy.dfy",
+    "find": "a.published.day <= now",
+    "replace": "a.published.day < now",
+    "caughtBy": "REL02_AReadyArticleGoesOut"
+  },
+  {
+    "id": "out-for-one-day-only",
+    "file": "specifications/release/Policy.dfy",
+    "find": "a.published.day <= now",
+    "replace": "a.published.day == now",
+    "caughtBy": "REL03_OutStaysOut"
+  },
+  {
+    "id": "no-date-reads-as-out",
+    "file": "specifications/release/Policy.dfy",
+    "find": "Reviewed(gate, a) && a.published.On? && a.published.day <= now",
+    "replace": "Reviewed(gate, a) && (a.published.On? ==> a.published.day <= now)",
+    "caughtBy": "REL04_NoDateIsNeverOut"
+  },
+  {
+    "id": "first-day-instead-of-last",
+    "file": "specifications/release/Policy.dfy",
+    "find": "a.published.day <= day)",
+    "replace": "a.published.day >= day)",
+    "caughtBy": "REL05_TheLastDayReleasesEveryReadyArticle"
+  },
+  {
+    "id": "waiting-pages-forgotten",
+    "file": "specifications/release/Policy.dfy",
+    "find": "!Broken(a) && !Waits(gate, a, now)",
+    "replace": "!Broken(a)",
+    "caughtBy": "REL06_NothingWaitingMeansAllAreOut"
+  },
+  {
+    "id": "impossible-date-skipped",
+    "file": "specifications/release/Policy.dfy",
+    "find": "case Nothing => forall a :: a in s ==> !Broken(a) &&",
+    "replace": "case Nothing => forall a :: a in s ==>",
+    "caughtBy": "REL07_ABrokenDateIsNeverNothing"
+  },
+  {
+    "id": "reader-keeps-the-first-day",
+    "file": "specifications/release/Checker.dfy",
+    "find": "w.Nothing? || w.day < s[i].published.day",
+    "replace": "w.Nothing?",
+    "caughtBy": "Decide"
+  },
+  {
+    "id": "reader-skips-an-impossible-date",
+    "file": "specifications/release/Checker.dfy",
+    "find": "return out, Unreadable(i);",
+    "replace": "i := i + 1; continue;",
+    "caughtBy": "Decide"
+  },
+  {
+    "id": "typed-day-counts",
+    "file": "specifications/release/Policy.dfy",
+    "find": "else if kept && !a.draft && Out(gate, a, today) then Day(today)",
+    "replace": "else if kept && !a.draft && Out(gate, a, today) then Day(a.published.day)",
+    "caughtBy": "REL08_ANewPageCountsOnTheDayItGoesOut"
+  },
+  {
+    "id": "a-batch-is-not-counted",
+    "file": "specifications/release/Policy.dfy",
+    "find": "|InWeek(s, week)| > perWeek",
+    "replace": "|InWeek(s, week)| > perWeek + 1",
+    "caughtBy": "REL09_ABatchSharesTheLimits"
+  },
+  {
+    "id": "a-recorded-day-is-written-again",
+    "file": "specifications/release/Policy.dfy",
+    "find": "if a.line.Recorded? && a.line.day <= today then a.line",
+    "replace": "if a.line.Recorded? && a.line.day < today then a.line",
+    "caughtBy": "REL10_ADayThatCameStays"
+  },
+  {
+    "id": "the-typed-day-is-recorded",
+    "file": "specifications/release/Policy.dfy",
+    "find": "else Recorded(today)",
+    "replace": "else Recorded(a.published.day)",
+    "caughtBy": "REL11_RecordingMovesNoPage"
+  },
+  {
+    "id": "reader-forgets-the-first-page",
+    "file": "specifications/release/Checker.dfy",
+    "find": "Count(counts, p.place.day) + 1]",
+    "replace": "Count(counts, p.place.day)]",
+    "caughtBy": "Pace"
+  },
+  {
+    "id": "an-older-review-counts",
+    "file": "specifications/release/Policy.dfy",
+    "find": "a.review == Read(a.text)",
+    "replace": "a.review.Read?",
+    "caughtBy": "REL12_AChangedTextWaitsForANewReview"
+  }
+]

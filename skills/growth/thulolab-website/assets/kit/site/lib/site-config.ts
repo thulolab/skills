@@ -1,3 +1,4 @@
+import "../../scripts/lib/node-version.mjs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readFileSync } from "node:fs";
@@ -29,6 +30,7 @@ export type SiteConfig = {
   homeName: string;
   stopWords: string[];
   noindexPages: Record<string, string>;
+  crawlers: { training: string; blocked: string[] };
   shortPages: string[];
   hiddenLinks: string[];
   analytics: Record<string, string>;
@@ -54,7 +56,6 @@ export type Editorial = {
   from: Record<string, string>;
   perDay: number;
   perWeek: number;
-  newPages: number;
   faqHeadings: string[];
   sharedHeading: number;
   allowedHeadings: string[];

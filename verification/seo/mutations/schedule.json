@@ -1,0 +1,205 @@
+[
+  {
+    "id": "a-page-may-be-left-out",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": "|entries| == |Picked(m, q.articles)| &&",
+    "replace": "|entries| <= |Picked(m, q.articles)| &&",
+    "caughtBy": "SCH01_EveryQueuedPageOnce"
+  },
+  {
+    "id": "two-articles-share-a-file",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": "q.articles[i].file != q.articles[j].file && ",
+    "replace": "",
+    "caughtBy": "SCH01_EveryQueuedPageOnce"
+  },
+  {
+    "id": "any-article-is-dated",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": "case Fill(_) => a.slot.Queued?",
+    "replace": "case Fill(_) => true",
+    "caughtBy": "SCH01_NothingElseIsDated"
+  },
+  {
+    "id": "an-article-nobody-listed",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": " && entries[i].path == Picked(m, q.articles)[i].path",
+    "replace": "",
+    "caughtBy": "SCH01_NothingElseIsDated"
+  },
+  {
+    "id": "a-date-may-be-today",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": "First(m) > q.today",
+    "replace": "First(m) >= q.today",
+    "caughtBy": "SCH02_NoDateIsInThePast"
+  },
+  {
+    "id": "a-search-without-an-end",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": "from <= day < from + Horizon",
+    "replace": "from <= day",
+    "caughtBy": "SCH02_NoDateIsInThePast"
+  },
+  {
+    "id": "a-shift-back-into-the-past",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": "if m.Shift? && m.days < 0 then m.from + m.days else m.from",
+    "replace": "m.from",
+    "caughtBy": "SCH02_NoDateIsInThePast"
+  },
+  {
+    "id": "one-page-too-many-a-day",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": "day) <= q.perDay",
+    "replace": "day) <= q.perDay + 1",
+    "caughtBy": "SCH03_NoDayIsOverfull"
+  },
+  {
+    "id": "one-article-too-many-a-week",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": "week)| <= q.perWeek",
+    "replace": "week)| <= q.perWeek + 1",
+    "caughtBy": "SCH04_NoWeekIsOverfull"
+  },
+  {
+    "id": "weeks-start-on-sunday",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": "(day - 1) / 7",
+    "replace": "day / 7",
+    "caughtBy": "SCH04_NoWeekIsOverfull"
+  },
+  {
+    "id": "translations-may-part",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": "p.day >= m.from ==> p.day == l.day",
+    "replace": "p.day >= m.from ==> Week(p.day) == Week(l.day)",
+    "caughtBy": "SCH05_TranslationsShareADay"
+  },
+  {
+    "id": "a-waiting-translation-ignored",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": "p in After(q, m, entries) && l in Landing(",
+    "replace": "p in Landing(Picked(m, q.articles), entries) && l in Landing(",
+    "caughtBy": "SCH05_ATranslationJoinsItsWaitingArticle"
+  },
+  {
+    "id": "one-sided-translations",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": "b.path in Names(a) ==> Names(a) == Names(b)",
+    "replace": "b.path in Names(a) ==> b.path in Names(b)",
+    "caughtBy": "SCH06_TranslationsNameEachOther"
+  },
+  {
+    "id": "a-translation-that-does-not-exist",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": "name in Names(a) ==> name in q.routes || exists b :: b in q.articles && b.path == name",
+    "replace": "name in Names(a) ==> name in q.routes || exists b :: b in q.articles",
+    "caughtBy": "SCH06_EveryTranslationExists"
+  },
+  {
+    "id": "dates-already-set-forgotten",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": "then [Placed(Names(a), a.slot.day)] else []",
+    "replace": "then [] else []",
+    "caughtBy": "StandingKeepsEveryDate"
+  },
+  {
+    "id": "a-shift-changes-the-distance",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": "day == a.slot.day + days",
+    "replace": "day >= a.slot.day + days",
+    "caughtBy": "SCH08_AShiftKeepsOrderAndDistance"
+  },
+  {
+    "id": "a-moved-page-passes-one-that-stays",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": "==> p.day <= l.day)",
+    "replace": "==> true)",
+    "caughtBy": "SCH08_AShiftKeepsOrderAndDistance"
+  },
+  {
+    "id": "a-week-takes-one-article-fewer",
+    "file": "specifications/schedule/Planner.dfy",
+    "find": "Week(day))| < q.perWeek)",
+    "replace": "Week(day))| + 1 < q.perWeek)",
+    "caughtBy": "SCH09_RoomIsNeverFar"
+  },
+  {
+    "id": "a-day-takes-one-page-fewer",
+    "file": "specifications/schedule/Planner.dfy",
+    "find": "size <= q.perDay &&",
+    "replace": "size < q.perDay &&",
+    "caughtBy": "SCH09_RoomIsNeverFar"
+  },
+  {
+    "id": "no-week-is-ever-allowed",
+    "file": "specifications/schedule/Policy.dfy",
+    "find": "week)| <= q.perWeek",
+    "replace": "week)| < q.perWeek",
+    "caughtBy": "SCH10_ASoundShiftIsAccepted"
+  },
+  {
+    "id": "a-full-day-is-not-seen",
+    "file": "specifications/schedule/Checker.dfy",
+    "find": "day >= First(m) && days[day] > q.perDay {",
+    "replace": "day > First(m) && days[day] > q.perDay {",
+    "caughtBy": "CheckLimits"
+  },
+  {
+    "id": "the-search-never-moves-on",
+    "file": "specifications/schedule/Planner.dfy",
+    "find": "          day := day + 1;",
+    "replace": "          day := day;",
+    "caughtBy": "Propose"
+  },
+  {
+    "id": "the-plan-is-not-checked",
+    "file": "specifications/schedule/Planner.dfy",
+    "find": "    if v.Rejected? {\n      return Refused(v.rule);\n    }\n",
+    "replace": "",
+    "caughtBy": "Propose"
+  },
+  {
+    "id": "recovery-while-the-writer-runs",
+    "file": "models/schedule/WriteDates.tla",
+    "find": "journal # None /\\ step[journal] = \"ended\"",
+    "replace": "journal # None",
+    "caughtBy": "ChangesAreInTheJournal"
+  },
+  {
+    "id": "two-writers-at-once",
+    "file": "models/schedule/WriteDates.tla",
+    "find": "step[r] = \"planned\" /\\ journal = None",
+    "replace": "step[r] = \"planned\"",
+    "caughtBy": "ChangesAreInTheJournal"
+  },
+  {
+    "id": "recovered-before-every-file-is-back",
+    "file": "models/schedule/WriteDates.tla",
+    "find": "  /\\ recorded => \\A f \\in Files : text[f] = seen[journal][f]\n",
+    "replace": "",
+    "caughtBy": "AllOrNothing"
+  },
+  {
+    "id": "an-edited-article-is-overwritten",
+    "file": "models/schedule/WriteDates.tla",
+    "find": "  /\\ text[f] = seen[r][f]\n",
+    "replace": "",
+    "caughtBy": "HandEditsSurvive"
+  },
+  {
+    "id": "recovery-overwrites-an-edit",
+    "file": "models/schedule/WriteDates.tla",
+    "find": "  /\\ text[f] = journal\n",
+    "replace": "  /\\ text[f] # seen[journal][f]\n",
+    "caughtBy": "HandEditsSurvive"
+  },
+  {
+    "id": "older-text-is-recorded",
+    "file": "models/schedule/WriteDates.tla",
+    "find": "step[r] = \"holding\" /\\ text = seen[r]",
+    "replace": "step[r] = \"holding\"",
+    "caughtBy": "ADeadRunCanBePutBack"
+  }
+]

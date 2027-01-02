@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "kind": "seo.baseline",
+  "specification": {
+    "id": "BAS",
+    "version": 1,
+    "digest": "8ad9f4580fc1a415d30d16c9e758bd0e608d9dba09342709a94a174196e6770c"
+  },
+  "policyDigest": "3e6297aa0fb50fdb73dedd28568e9fcd9c85e4c2c92194eec109df78c5262699",
+  "checker": {
+    "version": "1.0.0",
+    "digest": "1a58b713778bcd5ce185cbca10dcb50d098461b7640763d40a192c5fe9c27808",
+    "files": {
+      "assurance/baseline.py": "00e717d8e83e4d18b92a6b3c463d1364d4550319ac11f71cbec5eafb325e6743",
+      "assurance/bundles.mjs": "849b1f48ce7dc6530034c1ab32a38d66fc24f0ba107711d4f6e27bf875fa5680",
+      "assurance/kernel/baseline/BaselineChange.py": "4991d7998a34ba79b8cc43d628d4229eb037fac1865036ba4e02f9fd4bcdd8be",
+      "assurance/kernel/baseline/BaselineChecker.py": "4b877776e17dd2310097689fee4ddb7f942627fbc9c5b3098917960e52be728e",
+      "assurance/kernel/baseline/BaselinePolicy.py": "55c306efc5ba18e8814a275f5e8a483a10399f65489cdfc5342b84ca8bdf9f08",
+      "assurance/kernel/baseline/module_.py": "fe065058b64db15db1cebad6f954eee42fa298d094e4a005411617582e5cab6c",
+      "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+      "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+      "assurance/kinds.mjs": "7fa82a9fa9f8918b96a68eeffbd1500f5582c52d1d7f8df7d9f553d47ff077be",
+      "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
+      "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
+      "assurance/yeses.mjs": "67a76d3bc06c7f90f0e7e58340d6d2421ed660cdd1279af86771bb5c7ba169e5",
+      "certify.mjs": "41f4db58af3da1d439863f61dbde6b1247e613658c0299cd6dacba675df0ae02"
+    }
+  },
+  "properties": [
+    "BAS-01",
+    "BAS-02",
+    "BAS-03",
+    "BAS-04",
+    "BAS-05",
+    "BAS-06",
+    "BAS-07",
+    "BAS-08",
+    "BAS-09",
+    "BAS-10",
+    "BAS-11"
+  ]
+}

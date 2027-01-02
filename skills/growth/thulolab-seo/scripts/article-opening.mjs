@@ -4,13 +4,13 @@ const MAKER = /\b(?:we|i)(?:[’']re|[’']m| are| am) (?:an? |the )?(?:[\w-]+ )
 const PREFACE_WORDS = 100;
 const OPENING_WORDS = 250;
 const said = (value, floor = 12) => typeof value === "string" && value.trim().length >= floor;
-const NOT_PROSE = /^\s*(?:#|>|\||!|\{\{|<|[-*] |\d+\. )/;
+const NOT_PROSE = /^\s*(?:>|\||!|\{\{|<|[-*] |\d+\. )/;
 
 const partsOf = (body) => {
   const parts = body.trim().split(/^(?=## )/m);
   return parts[0].startsWith("## ") ? ["", ...parts] : parts;
 };
-const proseWords = (text) => text.split(/\n\s*\n/).filter((block) => !NOT_PROSE.test(block)).join(" ").replace(/\]\([^)]*\)/g, "]").split(/\s+/).filter(Boolean).length;
+const proseWords = (text) => text.replace(/^#{1,6} .*$/gm, "\n").split(/\n\s*\n/).filter((block) => !NOT_PROSE.test(block)).join(" ").replace(/\]\([^)]*\)/g, "]").split(/\s+/).filter(Boolean).length;
 const missing = (field, parts, given, text, place) => parts.filter(([part]) => !said(given?.[part]) || !text.includes(given[part]))
   .map(([part, what]) => `nothing ${place} says ${what}. Write it there, and copy the words into ${field}.${part}`);
 const doubled = (field, parts, given) => (new Set(parts.map(([part]) => given[part])).size < parts.length ? [`one passage stands for two parts of the ${field}`] : []);

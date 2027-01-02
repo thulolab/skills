@@ -1,50 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { analyzeAnswers, compareAudits } from "../../skills/growth/thulolab-seo/scripts/scorecard/answers.mjs";
 import { askClaude, readStream } from "../../skills/growth/thulolab-seo/scripts/scorecard/answers-claude.mjs";
-import { refreshAnswers } from "../../skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs";
 import { collectAnswers } from "../../skills/growth/thulolab-seo/scripts/scorecard/answers-read.mjs";
 import { budget } from "../../skills/growth/thulolab-seo/scripts/scorecard/budget.mjs";
-import { answerRows, makeConfig, mark, NOW, prompts } from "./scorecard-fixture.mjs";
+import { CHECK, edit, filled, home, label, packOf, promptTable, refresh, WORDS } from "./answer-fixture.mjs";
+import { answerRows, mark, NOW, prompts } from "./scorecard-fixture.mjs";
 
-const CHECK = join(import.meta.dirname, "../../skills/growth/thulolab-seo/scripts/check-answers.mjs");
-const WORDS = "This answer compares several focus apps and says what each one does well, with prices and limits for each of them. ".repeat(3);
-const promptTable = (list) => "| id | prompt | type | words | lang |\n|---|---|---|---|---|\n" + list.map((p) => `| ${p.id} | ${p.prompt} | ${p.type} | ${p.words} | ${p.lang} |`).join("\n") + "\n";
-function home(more = {}, list = prompts(35, 5)) {
-  const root = mkdtempSync(join(tmpdir(), "scorecard-aeo-")), base = join(root, "website"), dir = join(root, "aeo");
-  mkdirSync(base, { recursive: true });
-  mkdirSync(dir);
-  writeFileSync(join(dir, "prompts.md"), promptTable(list));
-  const config = makeConfig();
-  return { root, base, dir, state: join(root, "state"), config: { ...config, answers: { ...config.answers, repeats: 0, ...more }, budgets: { ...config.budgets, ...more.budgets } } };
-}
-const refresh = (h, more = {}) => refreshAnswers({ config: h.config, base: h.base, state: h.state, audit: "2026-12-20", offline: false, say: () => {}, ...more });
-const packOf = (h) => join(h.base, "seo/scorecard/answers/2026-12-20/chatgpt/responses.json");
-const edit = (path, fn) => { const value = JSON.parse(readFileSync(path, "utf8")); fn(value); writeFileSync(path, JSON.stringify(value)); };
-async function filled(change = () => {}) {
-  const h = home();
-  await refresh(h);
-  edit(packOf(h), (pack) => {
-    pack.settings.signedIn = false;
-    pack.responses.forEach((r, i) => Object.assign(r, { text: WORDS + "See [ours](https://example.com/pricing).".repeat(i < 9 ? 1 : 0), capturedAt: "2026-12-20T10:00:00Z", trace: { complete: i < 22, urls: i < 14 ? ["https://example.com/"] : ["https://other.org/"] } }));
-    change(pack);
-  });
-  await refresh(h);
-  return h;
-}
 const read = (h) => collectAnswers({ config: h.config, base: h.base, now: NOW });
-const label = (h, change = () => {}) => {
-  const { captures } = JSON.parse(readFileSync(join(h.dir, "answers-2026-12-20/audit.json"), "utf8"));
-  const labels = Object.fromEntries(captures.map((c, i) => [c.id, { named: i < 11 ? "yes" : "no", recommended: i < 6 ? "yes" : "no", loss: i < 6 ? null : "not in the running" }]));
-  const review = { version: 1, reviewer: "ana", freshContext: true, date: "2026-12-21", labels, checks: [0, 1, 7, 12, 30].map((i) => ({ capture: captures[i].id, by: "ben", named: labels[captures[i].id].named, recommended: labels[captures[i].id].recommended })) };
-  change(review, captures);
-  writeFileSync(join(h.dir, "answers-2026-12-20/review.json"), JSON.stringify(review));
-  return captures;
-};
 
 test("retrieval counts observed traces only, and each measure keeps its own base", () => {
   const rows = answerRows((i) => mark(i < 14 ? "yes" : i < 22 ? "no" : "unknown", i < 9 ? "yes" : "no", i < 11 ? "yes" : "no", i < 6 ? "yes" : "no"));
@@ -101,16 +68,26 @@ test("paste packs come in, unread answers stay pending, and a checked review set
   assert.ok(read(done).reasons.some((x) => x.code === "conflicts"));
   const captures = label(done, (r) => { r.checks[0].named = "no"; r.resolutions = [{ capture: r.checks[0].capture, measure: "named", value: "yes", reason: "read again" }]; });
   assert.equal(read(done).status, "complete");
+  label(done, (r) => { r.checks[0].named = "no"; r.resolutions = [{ capture: r.checks[0].capture, measure: "named", value: "maybe", reason: "read again" }]; });
+  assert.match(read(done).reasons[0].text, /resolution of .* named must be yes, no or unknown/);
+  label(done, (r) => { r.checks[0].named = "maybe"; });
+  assert.match(read(done).reasons[0].text, /check of .* named must be yes, no or unknown/);
   label(done, (r) => { r.labels[captures[0].id].collision = true; });
   assert.match(read(done).reasons[0].text, /belongs to something else/);
 });
 
 test("identical answers from two captures are fine, a reused capture is not", async () => {
   const h = await filled((pack) => { pack.responses.forEach((r) => { r.text = WORDS; }); });
-  const results = join(h.dir, "results.json");
-  writeFileSync(results, '{"chatgpt":1}');
+  label(h);
   const check = () => spawnSync(process.execPath, [CHECK, h.dir, "--answers", "answers-2026-12-20"], { encoding: "utf8" });
-  assert.equal(check().status, 0, check().stderr);
+  const whole = check();
+  assert.equal(whole.status, 0, whole.stderr);
+  assert.match(whole.stdout, /chatgpt, 35 unbranded: named 11\/35, recommended 6\/35/);
+  label(h, (r) => { r.checks = []; });
+  assert.match(check().stderr, /0 of 5 labels were checked/);
+  label(h, (r) => { delete r.labels[Object.keys(r.labels)[39]]; });
+  assert.match(check().stderr, /b05: has no label in review.json/);
+  label(h);
   edit(join(h.dir, "answers-2026-12-20/audit.json"), (a) => { a.captures[1].id = a.captures[0].id; });
   assert.equal(check().status, 1);
   assert.match(check().stderr, /reuses the capture/);
@@ -158,7 +135,7 @@ test("the Claude stream gives the answer, its cost and a trace that is complete 
 });
 
 test("paid answers need caps, stop at them, and are never bought twice", async () => {
-  const paid = (budgets) => home({ engines: ["claude"], budgets: { prompts: 40, usd: 100, usdPerCall: 0.5, retries: 1, ...budgets } });
+  const paid = (budgets) => home({ engines: ["claude"], budgets: { prompts: 40, usd: 100, usdPerCall: 0.5, retries: 1, acceptOverrun: true, ...budgets } });
   let asked = 0;
   const ask = async () => { asked++; return { ok: true, text: WORDS, usd: 0.2, model: "m", trace: { complete: true, urls: [] }, outcome: "answered" }; };
   const free = await refresh(paid({ prompts: 0 }), { ask });
@@ -180,7 +157,7 @@ test("paid answers need caps, stop at them, and are never bought twice", async (
 });
 
 test("a crash after the reservation still counts against the cap", () => {
-  const path = join(mkdtempSync(join(tmpdir(), "scorecard-budget-")), "a.json"), caps = { prompts: 5, usd: 1, usdPerCall: 0.5, retries: 0 };
+  const path = join(mkdtempSync(join(tmpdir(), "scorecard-budget-")), "a.json"), caps = { prompts: 5, usd: 1, usdPerCall: 0.5, retries: 0, acceptOverrun: true };
   assert.equal(budget(path, caps).begin("claude/p01/1").ok, true);
   const later = budget(path, caps);
   assert.equal(later.committed(), 0.5);
@@ -191,11 +168,12 @@ test("a crash after the reservation still counts against the cap", () => {
 
 test("the prompt reaches claude on stdin from an empty folder, with a cost cap", async () => {
   const dir = mkdtempSync(join(tmpdir(), "scorecard-fake-")), fake = join(dir, "claude");
-  writeFileSync(fake, `#!/usr/bin/env node\nimport("node:fs").then((fs) => { fs.writeFileSync(${JSON.stringify(join(dir, "seen.json"))}, JSON.stringify({ args: process.argv.slice(2), input: fs.readFileSync(0, "utf8"), files: fs.readdirSync(".") })); console.log(${JSON.stringify(events("fine"))}); });\n`);
+  writeFileSync(fake, `#!/usr/bin/env node\nimport("node:fs").then((fs) => { fs.writeFileSync(${JSON.stringify(join(dir, "seen.json"))}, JSON.stringify({ args: process.argv.slice(2), input: fs.readFileSync(0, "utf8"), plain: fs.fstatSync(0).isFile(), files: fs.readdirSync(".") })); console.log(${JSON.stringify(events("fine"))}); });\n`);
   chmodSync(fake, 0o755);
   const got = await askClaude("--help; $(touch x)", 0.5, fake), seen = JSON.parse(readFileSync(join(dir, "seen.json"), "utf8"));
   assert.equal(got.text, "fine");
   assert.equal(seen.input, "--help; $(touch x)");
+  assert.equal(seen.plain, true, "the prompt comes from a file, so its end never depends on a busy parent");
   assert.deepEqual(seen.files, []);
   assert.equal(seen.args[seen.args.indexOf("--max-budget-usd") + 1], "0.5");
   assert.ok(!seen.args.some((a) => a.includes("touch")));
@@ -203,7 +181,16 @@ test("the prompt reaches claude on stdin from an empty folder, with a cost cap",
   assert.match((await askClaude("x", 1, join(dir, "none"))).outcome, /did not start/);
 });
 
-const PAID = { prompts: 99, usd: 99, usdPerCall: 0.5, retries: 0 };
+test("a claude that does not end is stopped and reported as not finished, with its bill unknown", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "scorecard-fake-")), fake = join(dir, "claude");
+  writeFileSync(fake, "#!/bin/sh\nexec sleep 600\n");
+  chmodSync(fake, 0o755);
+  const got = await askClaude("x", 0.5, fake, 1);
+  assert.deepEqual([got.ok, got.usd], [false, null]);
+  assert.match(got.outcome, /did not finish in 1 seconds/);
+});
+
+const PAID = { prompts: 99, usd: 99, usdPerCall: 0.5, retries: 0, acceptOverrun: true };
 const auditOf = (h) => JSON.parse(readFileSync(join(h.dir, "answers-2026-12-20/audit.json"), "utf8"));
 const said = (n) => ({ ok: true, text: `${WORDS} Password: choose-long-ones ${n}`, usd: 0.1, model: "m", outcome: "answered", trace: { complete: true, urls: [] } });
 

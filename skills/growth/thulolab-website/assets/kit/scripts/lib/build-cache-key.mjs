@@ -20,7 +20,7 @@ function collect(dir, out) {
 
 const releaseDay = () => siteEnv("TODAY") ?? new Date().toISOString().slice(0, 10) + "/" + new Date().toLocaleDateString("en-CA");
 
-const envInputs = () => [...new Set([...ENV_INPUTS, "NODE_ENV", "TZ", envName("STATE_READONLY"), ...Object.keys(process.env).filter((name) => name.startsWith("PUBLIC_"))])].sort();
+export const envInputs = () => [...new Set([...ENV_INPUTS, "NODE_ENV", "TZ", envName("STATE_READONLY"), ...Object.keys(process.env).filter((name) => name.startsWith("PUBLIC_"))])].sort();
 
 function installedPackages(modules, out = []) {
   if (!existsSync(modules)) return out;

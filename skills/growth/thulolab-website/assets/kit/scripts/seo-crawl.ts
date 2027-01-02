@@ -1,40 +1,60 @@
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
+import { parseArgs } from "node:util";
 import { pyCounts, pyJson, pyList, pyStr } from "./lib/py-format.ts";
+import { closes } from "./lib/html-reader.ts";
 import { split, urljoin, norm } from "./seo-crawl-urls.ts";
 import { Robots } from "./seo-crawl-robots.ts";
 import { CrawlPage, flat, jsonldProblems } from "./seo-crawl-page.ts";
 import { UA, REDIRECTS, fetchUrl, chain, parseSitemap, setRate } from "./seo-crawl-requests.ts";
+import { KNOWN, policyFaults, REFUSED, TRAINING, WELCOME } from "./lib/seo/crawlers.ts";
 import { CONFIG, HOST, OTHER_LANGS } from "../site/lib/site-config.ts";
 
 const MOBILE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1 ThuloLabSEOCrawl/1.0";
-const BOTS = ["Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot", "CCBot"];
-const HOSTS = [HOST];
 const SKIP_EXT = [".pdf", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".ico", ".css", ".js", ".woff2", ".txt", ".xml", ".json", ".mp4", ".zip"];
 const md5 = (text: string) => createHash("md5").update(text).digest("hex");
+
+const REFUSED_US = [403, 429], DOWN = [0, 502, 503, 504];
+const notRead = (status: number): boolean => [...REFUSED_US, ...DOWN].includes(status);
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 type Rec = Record<string, any>;
 type Fail = { host: string; check: string; detail: string };
 
+const USAGE = "Usage: node scripts/seo-crawl.ts [--rate 5] [--out seo-crawl.json] [--limit N] [--workers-dev <account>] [--scheme https] [--hosts <host>...] [--training declined] [--blocked <crawler>]...";
+
+function options(argv: string[]) {
+  const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, options: {
+    rate: { type: "string", default: "5" }, out: { type: "string", default: "seo-crawl.json" }, limit: { type: "string", default: "0" }, "workers-dev": { type: "string", default: "" },
+    scheme: { type: "string", default: "https" }, hosts: { type: "string", multiple: true }, training: { type: "string" }, blocked: { type: "string", multiple: true, default: [] },
+  } });
+  const rate = Number(values.rate), limit = Number(values.limit);
+  if (!(rate > 0 && Number.isFinite(rate))) throw new Error("--rate must be a number above 0");
+  if (!/^[0-9]+$/.test(values.limit)) throw new Error("--limit must be a whole number, and 0 means no limit");
+  if (!["http", "https"].includes(values.scheme)) throw new Error("--scheme must be http or https");
+  if (values.training !== undefined && values.training !== "declined") throw new Error("--training must be declined, or left out when training crawlers are welcome");
+  if (positionals.length && !values.hosts) throw new Error("unexpected " + positionals.join(" "));
+  const unknown = values.blocked.find((name) => !KNOWN.includes(name));
+  if (policyFaults.length) throw new Error("site.config.json: " + policyFaults.join(" "));
+  if (unknown !== undefined) throw new Error("--blocked " + unknown + " is not one of " + KNOWN.join(", "));
+  const refused = new Set([...REFUSED, ...values.blocked, ...(values.training ? TRAINING : [])]);
+  return { rate, limit, out: values.out, scheme: values.scheme, workersDev: values["workers-dev"], hosts: values.hosts ? [...values.hosts, ...positionals] : [HOST], refused };
+}
+
 async function main(argv: string[]): Promise<number> {
-  let rate = 5, out = "seo-crawl.json", limit = 0, workersDev = "sailesh-dahal", scheme = "https";
-  let hosts = HOSTS;
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === "--rate") rate = Number(argv[++i]);
-    else if (a === "--out") out = argv[++i];
-    else if (a === "--limit") limit = Number(argv[++i]);
-    else if (a === "--workers-dev") workersDev = argv[++i];
-    else if (a === "--scheme") scheme = argv[++i];
-    else if (a === "--hosts") { hosts = []; while (i + 1 < argv.length && !argv[i + 1].startsWith("--")) hosts.push(argv[++i]); }
-    else { console.error("seo-crawl.ts: error: unrecognized arguments: " + a); return 2; }
+  let chosen: ReturnType<typeof options>;
+  try {
+    chosen = options(argv);
+  } catch (error) {
+    console.error("seo-crawl.ts: " + (error as Error).message + "\n" + USAGE);
+    return 2;
   }
+  const { rate, limit, out, scheme, workersDev, hosts, refused } = chosen;
   setRate(rate);
   const now = new Date();
   const date = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
-  const res: { date: string; hosts: Record<string, Rec>; fails: Fail[]; preview_hosts?: Record<string, number> } = { date, hosts: {}, fails: [] };
+  const res: { date: string; hosts: Record<string, Rec>; fails: Fail[]; preview_hosts?: Record<string, number> | string } = { date, hosts: {}, fails: [] };
   const fail = (host: string, check: string, detail: string) => res.fails.push({ host, check, detail });
 
   for (const host of hosts) {
@@ -43,9 +63,13 @@ async function main(argv: string[]): Promise<number> {
 
     const [rs, , rt] = await fetchUrl(base + "/robots.txt");
     H.robots_status = rs;
+    if (rs !== 200) fail(host, "robots", "robots.txt answered " + rs + ", so no crawler rule was read");
     const robots = new Robots(rt.split(/\r\n|\n|\r/));
-    H.robots_allowed = Object.fromEntries(BOTS.map((b) => [b, robots.canFetch(b, base + "/")]));
-    for (const [b, ok] of Object.entries(H.robots_allowed)) if (!ok) fail(host, "robots", b + " is blocked");
+    H.robots_allowed = Object.fromEntries([...new Set([...WELCOME, ...refused])].map((b) => [b, robots.canFetch(b, base + "/")]));
+    for (const [b, ok] of Object.entries(H.robots_allowed)) {
+      if (!ok && !refused.has(b)) fail(host, "robots", b + " is blocked. When the owner refuses it, record that in crawlers in site.config.json, or pass --blocked " + b + (TRAINING.includes(b) ? " or --training declined" : ""));
+      if (ok && refused.has(b)) fail(host, "robots", b + " is allowed, and the owner's policy refuses it");
+    }
     if (!new RegExp("^sitemap:\\s*" + escapeRegex(base) + "/sitemap.xml", "im").test(rt)) fail(host, "robots", "no Sitemap line for this host");
 
     const probes: Rec = {};
@@ -70,10 +94,11 @@ async function main(argv: string[]): Promise<number> {
     }
     H.unknown_urls = nf;
 
-    let [ok, locs, ss] = await parseSitemap(base);
+    const { status: ss, urls: locs, unread } = await parseSitemap(base);
     H.sitemap_status = ss;
     H.sitemap_urls = locs.length;
-    if (!ok) { fail(host, "sitemap", "sitemap.xml status " + ss); locs = []; }
+    H.sitemap_unread = unread;
+    for (const part of unread) fail(host, "sitemap", part + ", so its pages are not in this crawl");
     const counted = new Map<string, number>();
     for (const u of locs) counted.set(u, (counted.get(u) ?? 0) + 1);
     const dupes = [...counted].filter(([, n]) => n > 1);
@@ -86,10 +111,10 @@ async function main(argv: string[]): Promise<number> {
     const inbound = new Map<string, Set<string>>();
     const linkStatus = new Map<string, null>();
     while (head < queue.length) {
+      if (limit && pages.size >= limit) break;
       const u = norm(queue[head++]);
       if (seen.has(u)) continue;
       seen.add(u);
-      if (limit && pages.size >= limit) break;
       const [s, h, t] = await fetchUrl(u);
       const rec: Rec = { status: s, ctype: h["content-type"] ?? "", xrobots: h["x-robots-tag"] ?? "" };
       if (REDIRECTS.includes(s)) {
@@ -106,7 +131,7 @@ async function main(argv: string[]): Promise<number> {
         words: vis ? vis.split(" ").length : 0, html_bytes: t.length, hreflang: p.hreflang, lang: p.lang,
       });
       rec.text_hash = md5(vis);
-      const noindex = p.robots.some((r) => r.toLowerCase().includes("noindex")) || rec.xrobots.toLowerCase().includes("noindex");
+      const noindex = [...p.robots, rec.xrobots].some(closes);
       rec.noindex = noindex;
       rec.problems = [];
       if (!noindex) {
@@ -134,8 +159,12 @@ async function main(argv: string[]): Promise<number> {
       }
     }
 
+    const left = new Set(queue.slice(head).map(norm).filter((u) => !seen.has(u)));
+    H.not_crawled = left.size;
+    if (left.size) fail(host, "partial", "stopped at --limit " + limit + " with " + left.size + " known addresses unread, so this is a sample and not a crawl");
+
     for (const full of [...inbound.keys()]) {
-      if (!pages.has(full)) {
+      if (!pages.has(full) && !left.has(full)) {
         const [s, h] = await fetchUrl(full, UA, false);
         pages.set(full, { status: s, ctype: h["content-type"] ?? "", xrobots: h["x-robots-tag"] ?? "", asset: true, ...(REDIRECTS.includes(s) ? { location: urljoin(full, h.location ?? "") } : {}) });
       }
@@ -144,7 +173,9 @@ async function main(argv: string[]): Promise<number> {
     for (const [u, rec] of pages) {
       for (const pr of rec.problems ?? []) fail(host, "page", u + ": " + pr);
       const from = [...(inbound.get(u) ?? [])].sort();
-      if ([404, 410, 500, 0].includes(rec.status) && from.length) fail(host, "broken-link", u + " is " + rec.status + ", linked from " + pyList(from.slice(0, 2)));
+      const linked = from.length ? ", linked from " + pyList(from.slice(0, 2)) : "";
+      if (notRead(rec.status)) fail(host, "not-read", u + (REFUSED_US.includes(rec.status) ? " refused this crawler with " + rec.status : rec.status ? " was down with " + rec.status : " gave no answer") + linked + ". It was not read, so this is not a whole crawl. Run it again later or at a lower --rate");
+      else if (rec.status !== 200 && !REDIRECTS.includes(rec.status) && linked) fail(host, "broken-link", u + " is " + rec.status + linked);
       if (REDIRECTS.includes(rec.status) && from.length) {
         const [hops, , last] = await chain(u);
         rec.internal_redirect_hops = hops.length;
@@ -154,12 +185,13 @@ async function main(argv: string[]): Promise<number> {
     const indexable = new Set([...pages].filter(([, r]) => r.status === 200 && r.ctype.includes("html") && !r.noindex && !r.canon_other).map(([u]) => u));
     for (const [u, r] of pages) if (r.canon_other) fail(host, "canonical", u + " canonical points elsewhere: " + r.canon_other);
     const sm = new Set(locs.map(norm));
-    for (const u of [...sm].filter((x) => !indexable.has(x)).sort()) {
+    for (const u of [...sm].filter((x) => !indexable.has(x) && !left.has(x)).sort()) {
       const r = pages.get(u) ?? {};
+      if (notRead(r.status)) continue;
       fail(host, "sitemap", "in sitemap but not indexable: " + u + " (status " + pyStr(r.status) + ", noindex " + pyStr(r.noindex) + ", canonical " + pyStr(r.canon_other) + ")");
     }
-    for (const u of [...indexable].filter((x) => !sm.has(x)).sort()) fail(host, "sitemap", "indexable but missing from sitemap: " + u);
-    for (const u of [...indexable].sort()) {
+    if (!unread.length) for (const u of [...indexable].filter((x) => !sm.has(x)).sort()) fail(host, "sitemap", "indexable but missing from sitemap: " + u);
+    if (!left.size && ![...pages.values()].some((r) => notRead(r.status))) for (const u of [...indexable].sort()) {
       const others = [...(inbound.get(u) ?? [])].filter((x) => x !== u);
       if (!others.length && u !== base + "/") fail(host, "orphan", "no internal link to " + u);
     }
@@ -187,12 +219,13 @@ async function main(argv: string[]): Promise<number> {
     pv[u] = s;
     if (s === 200) fail("workers.dev", "preview", u + " answers 200 (open to crawlers)");
   }
-  res.preview_hosts = pv;
+  res.preview_hosts = workersDev ? pv : "not checked: no --workers-dev <account> was given";
   writeFileSync(out, pyJson(res));
   const by = new Map<string, number>();
   for (const f of res.fails) by.set(f.check, (by.get(f.check) ?? 0) + 1);
   const summary = Object.fromEntries(Object.entries(res.hosts).map(([h, d]) => [h, Object.fromEntries(Object.entries(d).filter(([k]) => k !== "pages"))]));
   console.log(pyJson(summary).slice(0, 6000));
+  if (!workersDev) console.log("workers.dev NOT CHECKED: pass --workers-dev <account>, the name before .workers.dev in the Cloudflare dashboard");
   console.log("fails by check: " + pyCounts(by));
   for (const f of res.fails.slice(0, 80)) console.log("  [" + f.host + "] " + f.check + ": " + f.detail);
   if (res.fails.length > 80) console.log("  ... " + (res.fails.length - 80) + " more in " + out);

@@ -1,0 +1,198 @@
+{
+  "kind": "seo.keywords",
+  "owner": "seo",
+  "specification": {
+    "id": "SEO-KEY",
+    "version": 4
+  },
+  "checkerVersion": "1.3.0",
+  "policy": "specifications/keyword-decisions/Policy.dfy",
+  "support": [
+    "specifications/keyword-decisions/Evidence.dfy",
+    "specifications/keyword-decisions/Record.dfy",
+    "specifications/keyword-decisions/Lookups.dfy"
+  ],
+  "checker": "specifications/keyword-decisions/Checker.dfy",
+  "proofs": [
+    "proofs/keyword-decisions/Properties.dfy",
+    "proofs/keyword-decisions/Lookups.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "KeywordEvidence.py",
+      "KeywordRecord.py",
+      "KeywordLookups.py",
+      "KeywordPolicy.py",
+      "KeywordChecker.py"
+    ],
+    "folder": "keywords",
+    "reuses": [
+      "quotes"
+    ]
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/told.mjs",
+    "assurance/bundles.mjs",
+    "assurance/keywords.py",
+    "assurance/keyword_answers.py",
+    "assurance/quotes.py",
+    "assurance/yeses.mjs",
+    "assurance/yeses.py",
+    "assurance/phrases.py",
+    "assurance/reading.py"
+  ],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/coverage.py",
+      "symbols": [
+        "demand",
+        "match"
+      ],
+      "confirmed": "e1d75ae1cdf427cb8d4664bd9772043c57c9f1d42d528c3d0b27a314a0e009cc"
+    }
+  ],
+  "mutations": "mutations/keyword-decisions.json",
+  "assumptions": [
+    "csv-adapter",
+    "json-adapter",
+    "calendar-ordinals",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256",
+    "lookup-approval",
+    "build-matched",
+    "judged-facts"
+  ],
+  "properties": [
+    {
+      "id": "SEO-KEY-001",
+      "promise": "Every phrase has one line, in one group of its own market, and no phrase is decided twice",
+      "lemmas": [
+        "KEY01_EveryPhraseHasOneGroup",
+        "KEY01_NoPhraseIsDecidedTwice"
+      ],
+      "mutation": "line-in-another-market"
+    },
+    {
+      "id": "SEO-KEY-002",
+      "promise": "Every phrase names dated sources of its market, and each source's row count matches",
+      "lemmas": [
+        "KEY02_EveryReadingHasADatedSource",
+        "KEY02_NoPhraseComesFromNowhere",
+        "KEY02_ADroppedRowIsSeen"
+      ],
+      "mutation": "source-of-another-market"
+    },
+    {
+      "id": "SEO-KEY-003",
+      "promise": "Observed demand comes from Search Console only, an estimate is called one, and unknown is never zero",
+      "lemmas": [
+        "KEY03_ObservedComesFromSearchConsole",
+        "KEY03_AnEstimateIsSaidToBeOne",
+        "KEY03_UnknownIsNeverZero"
+      ],
+      "mutation": "zero-is-a-reading"
+    },
+    {
+      "id": "SEO-KEY-004",
+      "promise": "One rule gives every group exactly one decision, and the record follows it",
+      "lemmas": [
+        "KEY04_OneRuleOneDecision",
+        "KEY04_TheRecordFollowsTheRule"
+      ],
+      "mutation": "misfit-not-rejected"
+    },
+    {
+      "id": "SEO-KEY-005",
+      "promise": "A new page has a fit, demand, and a results page of the last 30 days with three sites and its kind of result, from a search for its own question or one of its own phrases",
+      "lemmas": [
+        "KEY05_ANewPageHasDemandAndAResultsPage",
+        "KEY05_TheResultsPageIsOfThisSearch"
+      ],
+      "mutation": "a-tracked-word-is-demand"
+    },
+    {
+      "id": "SEO-KEY-006",
+      "promise": "No page is claimed only after every built page was read, never from a cut, filtered or hidden export",
+      "lemmas": [
+        "KEY06_ACutExportNeverShowsAbsence",
+        "KEY06_NoPageMeansEveryPageWasRead",
+        "KEY06_ANamedPageExistsOnce"
+      ],
+      "mutation": "cut-export-shows-absence"
+    },
+    {
+      "id": "SEO-KEY-007",
+      "promise": "A page that already says the phrase is considered first, and no two groups share a need or a new address",
+      "lemmas": [
+        "KEY07_APageThatSaysItIsConsidered",
+        "KEY07_ANewPageHasAPurposeOfItsOwn"
+      ],
+      "mutation": "existing-page-not-considered"
+    },
+    {
+      "id": "SEO-KEY-008",
+      "promise": "Every decision has its question and reason, and a person judged it on or after the day every source, results page and list of our pages was read",
+      "lemmas": [
+        "KEY08_EveryDecisionHasAReason",
+        "KEY08_SomebodyJudgedAfterTheEvidence",
+        "KEY08_TheResultsAndThePagesWereReadBefore"
+      ],
+      "mutation": "no-reason"
+    },
+    {
+      "id": "SEO-KEY-009",
+      "promise": "Every source and results page states its bill. One that cost money names the provider and lookup of a quote approved first, and all bills on one yes stay inside it, those of other records under the site's seo folder too. A yes is known by what it says, so a copy under another id is the same yes",
+      "lemmas": [
+        "KEY09_APaidLookupHadAYes",
+        "KEY09_ACostIsPaidByAYes",
+        "KEY09_ABoughtResultsPageHadAYes",
+        "KEY09_ABoughtResultsPageCountsOnTheYes",
+        "KEY09_AYesStaysGoodForTheLookupItPaid",
+        "KEY09_AllBillsStayInsideTheYes",
+        "KEY09_AnUnknownBillCountsInFull",
+        "KEY09_ACopiedYesPaysOnce",
+        "KEY09_ABillInAnotherRecordCounts"
+      ],
+      "mutation": "cost-without-a-quote"
+    },
+    {
+      "id": "SEO-KEY-010",
+      "promise": "A Search Console window is 28 days or 1 to 12 whole months, and recurring means three separate comparable months",
+      "lemmas": [
+        "KEY10_AWindowIsClosedAndSized",
+        "KEY10_RecurringMeansThreeMonthsApart",
+        "KEY10_AMonthIsWholeAndMeasured",
+        "KEY10_ComparablePeriodsShareNoDay"
+      ],
+      "mutation": "open-window"
+    },
+    {
+      "id": "SEO-KEY-011",
+      "promise": "Work on a page has an action, a measure and a review after 28 days, and waiting has a next action and date",
+      "lemmas": [
+        "KEY11_AnActionIsMeasuredAndReviewed"
+      ],
+      "mutation": "review-next-day"
+    },
+    {
+      "id": "SEO-KEY-012",
+      "promise": "A record that keeps every rule is accepted",
+      "lemmas": [
+        "KEY12_ASoundRecordIsAccepted"
+      ],
+      "mutation": "sound-record-refused"
+    }
+  ],
+  "syncCommit": "3548d3e5148bd4b1e855c14c7b7b3b87b86413c1",
+  "sourceDigest": "1976207b4bd2e62313666dda9c357470290d412cea89be01a09403e544760894",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record every source and results page states its own bill, the results page behind a new page must come from a search for its own question or phrase, and one yes pays once across records. The specification, the lemmas and the broken variants follow these rules. I read the policy, the lemmas, every broken variant and the readers, and one lemma accepts a complete example, so the rules can be met. The two covered functions that count demand and match phrases did not change. Read again after that: a judgement must now be as late as every results page and the list of our pages, not only the sources. The rule, a lemma, two broken variants and the reader say the same."
+  }
+}

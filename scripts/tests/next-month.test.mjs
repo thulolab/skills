@@ -28,12 +28,27 @@ test("January uses prior Decembers, ignoring a one-off spike, current and future
 });
 
 test("weekly results need at least four usable observations per month", () => {
-  const csv = ["Week,Example", ...[2023, 2024, 2025].flatMap(year => ["05","06"].flatMap(month => ["01","08","15","22"].map(day => year + "-" + month + "-" + day + (month === "05" ? ",20" : ",35"))))].join("\n");
+  const sundays = Array.from({ length: 130 }, (_, week) => new Date(Date.UTC(2023, 4, 7 + 7 * week)).toISOString().slice(0, 10));
+  const csv = ["Week,Example", ...sundays.map(day => day + (day.slice(5, 7) === "05" ? ",20" : ",35"))].join("\n");
   const check = input => JSON.parse(run(input, "2026-05-08").stdout).results[0].status;
   assert.equal(check(csv), "candidate");
-  assert.equal(check(csv.replace("2024-05-08,20", "2024-05-08,0")), "insufficient");
+  assert.equal(check(csv.replace("2024-05-12,20", "2024-05-12,0")), "insufficient");
+});
+
+test("zero is no reading, so a year built on it is named as missing and never counts as a rise", () => {
+  const csv = "Month,Snow\n" + [2023, 2024, 2025, 2026].flatMap((year) => [year + "-01,0", year + "-02,90"]).join("\n");
+  const [row] = JSON.parse(run(csv, "2027-01-10").stdout).results;
+  assert.deepEqual([row.status, row.hits, row.history, row.missing_years], ["insufficient", 0, [], [2024, 2025, 2026]]);
+  assert.equal(JSON.parse(run(csv.replaceAll(",0", ",30"), "2027-01-10").stdout).results[0].status, "candidate");
+});
+
+test("four days in a row are not four weeks", () => {
+  const csv = ["Week,Example", ...[2023, 2024, 2025].flatMap((year) => ["05", "06"].flatMap((month) => ["01", "02", "03", "04"].map((day) => year + "-" + month + "-" + day + (month === "05" ? ",20" : ",35"))))].join("\n");
+  const result = run(csv, "2026-05-08");
+  assert.equal(result.status, 2, result.stdout);
+  assert.match(result.stderr, /seven days apart/);
 });
 
 test("bad exports and invalid comparison scales fail visibly", () => {
-  for (const csv of ["Day,a\n", "Month,a\n2024-01,120", "Month,a\n2024-01,20\n2024-01,30"]) assert.equal(run(csv).status, 2);
+  for (const csv of ["Day,a\n", "Month,a\n2024-01,120", "Month,a\n2024-01,20\n2024-01,30", "Month,a\n2024-01,1_0", "Month,a\n2099-01,many"]) assert.equal(run(csv).status, 2);
 });

@@ -78,7 +78,6 @@
     },
     "perDay": 8,
     "perWeek": 2,
-    "newPages": 10,
     "faqHeadings": [
       "questions",
       "preguntas frecuentes"
@@ -149,6 +148,10 @@
   ],
   "analytics": {
     "/ga.js": "GA4"
+  },
+  "crawlers": {
+    "training": "",
+    "blocked": []
   },
   "noindexPages": {
     "/waitlist/joined/": "the thank-you page after a sign-up: it has nothing to rank for"

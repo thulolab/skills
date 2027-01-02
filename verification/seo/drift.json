@@ -1,0 +1,210 @@
+{
+  "protects": [
+    {
+      "domain": "Opportunities",
+      "example": "Permit a clicked page into title review",
+      "area": "opportunities",
+      "mutant": "clicked-page-gets-a-title-test",
+      "property": "SEO-OPP-003"
+    },
+    {
+      "domain": "Run ordering",
+      "example": "Restore lexical sorting",
+      "area": "run-store",
+      "mutant": "latest-by-file-name",
+      "property": "SEO-RUN-03"
+    },
+    {
+      "domain": "Retention",
+      "example": "Delete a referenced run",
+      "area": "run-store",
+      "mutant": "referenced-run-deleted",
+      "property": "SEO-RUN-07"
+    },
+    {
+      "domain": "Lock",
+      "example": "Allow an obsolete owner to write",
+      "area": "lock",
+      "mutant": "lock-lets-anyone-in",
+      "property": "SEO-LOCK-01"
+    },
+    {
+      "domain": "Budget",
+      "example": "Release an uncertain charge",
+      "area": "budget",
+      "mutant": "unknown-bill-is-free",
+      "property": "SEO-BUD-01"
+    },
+    {
+      "domain": "Page groups",
+      "example": "Count only the latest batch",
+      "area": "page-groups",
+      "mutant": "only-new-pages-counted",
+      "property": "GRP-03"
+    },
+    {
+      "domain": "Baseline",
+      "example": "Allow a new page beneath a wildcard",
+      "area": "baseline",
+      "mutant": "an-entry-for-every-page-excuses",
+      "property": "BAS-09"
+    },
+    {
+      "domain": "Schedule",
+      "example": "Drop a queued translation",
+      "area": "schedule",
+      "mutant": "a-page-may-be-left-out",
+      "property": "SEO-SCH-001"
+    },
+    {
+      "domain": "Score",
+      "example": "Treat a crashed check as a pass",
+      "area": "scorecard",
+      "mutant": "crash-counts-as-tested",
+      "property": "SEO-SC-002"
+    },
+    {
+      "domain": "Redirects",
+      "example": "Allow a two-hop redirect",
+      "area": "public-pages",
+      "mutant": "a-chain-of-redirects",
+      "property": "SEO-PUB-006"
+    },
+    {
+      "domain": "Lifecycle",
+      "example": "Preserve evidence after source change",
+      "area": "lifecycle",
+      "mutant": "a-changed-source-keeps-its-staged-check",
+      "property": "SEO-LIF-003"
+    },
+    {
+      "domain": "Index loss",
+      "example": "Interpret missing samples as steady",
+      "area": "index-loss",
+      "mutant": "unread-pages-ignored",
+      "property": "SEO-IL-001"
+    },
+    {
+      "domain": "Reports",
+      "example": "Introduce an unsupported measurement",
+      "area": "reports",
+      "mutant": "a-template-word-counts-as-a-value",
+      "property": "SEO-RPT-001"
+    }
+  ],
+  "state": [
+    {
+      "state": "the stored runs and their history",
+      "area": "run-store",
+      "marks": "history\\.json|join\\(state, \"runs\"",
+      "calls": "saveRun|removeRun|writeHistory|retain",
+      "writers": [
+        "skills/growth/thulolab-seo/scripts/scorecard/commands.mjs",
+        "skills/growth/thulolab-seo/scripts/scorecard/rebuild.mjs",
+        "skills/growth/thulolab-seo/scripts/scorecard/runs.mjs",
+        "skills/growth/thulolab-seo/scripts/scorecard/store.mjs",
+        "skills/growth/thulolab-seo/scripts/assurance/upgrade-state.mjs"
+      ]
+    },
+    {
+      "state": "the lock",
+      "area": "lock",
+      "marks": "lock\\.sqlite",
+      "writers": [
+        "skills/growth/thulolab-seo/scripts/scorecard/lock.mjs"
+      ]
+    },
+    {
+      "state": "the spending ledgers",
+      "area": "budget",
+      "marks": "\"audits\"",
+      "calls": "budget",
+      "writers": [
+        "skills/growth/thulolab-seo/scripts/answers-report.mjs",
+        "skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs",
+        "skills/growth/thulolab-seo/scripts/scorecard/budget.mjs",
+        "skills/growth/thulolab-seo/scripts/scorecard/commands.mjs",
+        "skills/growth/thulolab-seo/scripts/scorecard/spending.mjs",
+        "skills/growth/thulolab-seo/scripts/assurance/upgrade-state.mjs",
+        "skills/growth/thulolab-seo/scripts/assurance/upgrade.mjs"
+      ]
+    },
+    {
+      "state": "the page groups and the released addresses",
+      "area": "page-groups",
+      "marks": "page-groups\\.json|published-urls\\.txt|released-pages\\.txt|GROUPS_FILE|PUBLISHED_FILE|LEDGER_FILE",
+      "writers": [
+        "skills/growth/thulolab-seo/scripts/scorecard/gate-collect.mjs",
+        "skills/growth/thulolab-website/scripts/install.mjs",
+        "skills/growth/thulolab-website/assets/kit/scripts/verify-release.mjs",
+        "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-evidence.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/page-groups-record.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/page-groups.ts",
+        "skills/growth/thulolab-seo/scripts/assurance/upgrade-kit.mjs"
+      ]
+    },
+    {
+      "state": "the baselines",
+      "area": "baseline",
+      "marks": "seo/baseline\\.json|content-baseline\\.json",
+      "calls": "adoptBook|pruneBook|changeBaseline|certifyChange",
+      "writers": [
+        "skills/growth/thulolab-seo/scripts/scorecard/gate-collect.mjs",
+        "skills/growth/thulolab-website/scripts/install.mjs",
+        "skills/growth/thulolab-website/assets/kit/scripts/check-content.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/check-site.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/lib/baseline-files.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-baseline.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/lib/seo/gate-run.ts",
+        "skills/growth/thulolab-seo/scripts/assurance/upgrade-kit.mjs"
+      ]
+    },
+    {
+      "state": "the dates of articles",
+      "area": "schedule",
+      "marks": "dates-in-progress",
+      "calls": "writeTogether|recover",
+      "writers": [
+        "skills/growth/thulolab-website/assets/kit/scripts/lib/release-dates.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/lib/release-write.ts",
+        "skills/growth/thulolab-website/assets/kit/scripts/schedule.ts"
+      ]
+    }
+  ],
+  "testedHereOnly": [
+    "scorecard.search-requests",
+    "scorecard.lock",
+    "scorecard.suffix-list",
+    "scorecard.make-wrapper",
+    "website.check-cache",
+    "website.hook-state",
+    "website.test-report",
+    "website.kit-check",
+    "website.install"
+  ],
+  "commands": [
+    "node scripts/check-skills.mjs",
+    "node --test --test-shard=${{ matrix.part }}/3 scripts/tests/*.test.mjs",
+    "node scripts/check-seo-coverage.mjs --final",
+    "node --test scripts/tests/seo-assurance-inventory.test.mjs scripts/tests/seo-shipped-imports.test.mjs scripts/tests/seo-coverage-match.test.mjs",
+    "node scripts/prove-seo.mjs setup",
+    "node scripts/prove-seo.mjs proofs",
+    "node scripts/prove-seo.mjs models",
+    "node scripts/prove-seo.mjs mutate ${{ matrix.area }}",
+    "node scripts/prove-seo.mjs correspondence",
+    "node --test scripts/tests/seo-opportunities-correspondence.test.mjs scripts/tests/seo-page-groups-correspondence.test.mjs scripts/tests/seo-baseline-correspondence.test.mjs scripts/tests/seo-release-eligibility.test.mjs scripts/tests/seo-schedule-properties.test.mjs scripts/tests/seo-scorecard-properties.test.mjs scripts/tests/seo-forecast-properties.test.mjs scripts/tests/seo-public-artifacts.test.mjs",
+    "node --test scripts/tests/seo-opportunities-certificate.test.mjs scripts/tests/seo-experiments-certificate.test.mjs scripts/tests/seo-scorecard-certificate.test.mjs scripts/tests/seo-answer-certificates.test.mjs scripts/tests/seo-article-certificates.test.mjs scripts/tests/seo-keyword-decisions.test.mjs scripts/tests/seo-product-brief.test.mjs scripts/tests/seo-quote.test.mjs scripts/tests/seo-index-loss.test.mjs scripts/tests/seo-lifecycle.test.mjs scripts/tests/seo-owner-reports.test.mjs scripts/tests/seo-report-statements.test.mjs scripts/tests/seo-page-groups-certificate.test.mjs scripts/tests/seo-answer-gaps.test.mjs",
+    "node --test scripts/tests/seo-installed-checker.test.mjs",
+    "node --test scripts/tests/seo-verification-harness.test.mjs",
+    "node --test scripts/tests/seo-run-order.test.mjs scripts/tests/seo-retention.test.mjs scripts/tests/seo-budget-reservations.test.mjs scripts/tests/seo-page-groups.test.mjs scripts/tests/seo-page-groups-yes.test.mjs scripts/tests/seo-baseline-ratchet.test.mjs scripts/tests/seo-upgrade.test.mjs",
+    "node scripts/check-seo-drift.mjs",
+    "node --test scripts/tests/seo-drift.test.mjs scripts/tests/seo-drift-refresh.test.mjs",
+    "node scripts/test-without-skips.mjs scripts/tests/view-page.test.mjs",
+    "python3 -IB .agents/skills/thulolab-verify-seo/verify.py ${{ matrix.journeys }}"
+  ],
+  "matrices": [
+    "part: [1, 2, 3]",
+    "journeys: [\"draft person editor readers\", \"sources search-page keywords\", \"coverage index-loss answers certificates reports upgrade\"]"
+  ]
+}

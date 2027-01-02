@@ -1,0 +1,165 @@
+{
+  "outputs": [
+    {
+      "id": "live.deploy-report",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/verify-live.mjs", "entry": "live ok"},
+      "writes": ["the live verdict on stdout, and live.json with --record"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/LIVE.md", "skills/growth/thulolab-seo/scripts/lifecycle.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "for the page of a lifecycle record, a production build of this commit ran, and the live page read afterwards is that build's page", "class": "CERTIFIED"},
+        {"promise": "the report names the sites and pages it read and none failed", "class": "TESTED"},
+        {"promise": "what the site answered", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the network", "the host", "who wrote down the deployment"],
+      "tests": ["scripts/tests/verify-live.test.mjs", "scripts/tests/seo-lifecycle-journey.test.mjs"],
+      "check": "node skills/growth/thulolab-seo/scripts/verify-live.mjs <origin> --path <path>",
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind lifecycle --bundle <folder>"}
+    },
+    {
+      "id": "live.crawl",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/seo-crawl.ts", "entry": "async function main"},
+      "writes": ["seo-crawl.json and a summary"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/LIVE.md"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "an unread sitemap, a page limit or an address that refused the crawler or was down is named and fails", "class": "TESTED"},
+        {"promise": "every linked address ends in 200, and a closed page in the sitemap fails", "class": "TESTED"},
+        {"promise": "what each page answered", "class": "EVIDENCED"},
+        {"promise": "nobody edited the saved seo-crawl.json: no command reads it again, so crawl again", "class": "UNKNOWN"}
+      ],
+      "trusted": ["the host"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/live-crawl.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-website/assets/kit/scripts/seo-crawl.ts"}
+    },
+    {
+      "id": "live.indexing-check",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/check-live-indexing.ts", "entry": "async function main"},
+      "writes": ["the live noindex check on stdout"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "no sampled page is closed to search in any of its tags and headers, every sitemap address is on the host that was asked, and an empty sample is refused", "class": "TESTED"},
+        {"promise": "what each page answered", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the host"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/live-crawl.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-website/assets/kit/scripts/check-live-indexing.ts"}
+    },
+    {
+      "id": "live.indexnow",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/indexnow.ts", "entry": "async function send"},
+      "writes": ["addresses sent to IndexNow, seo/indexnow.json and the log"],
+      "consumers": ["Bing and other IndexNow engines", "site owner", "skills/growth/thulolab-seo/scripts/lifecycle.mjs"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "for the page of a lifecycle record, this address was accepted after its text went live, with the owner's yes, and nothing waits", "class": "CERTIFIED"},
+        {"promise": "each changed address is sent once, a refusal fails the job and waits for the next run", "class": "TESTED"},
+        {"promise": "the endpoint accepted it", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the IndexNow endpoints"],
+      "tests": ["skills/growth/thulolab-website/assets/kit/tests/kit/indexnow.test.mjs", "scripts/tests/seo-lifecycle.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind lifecycle --bundle <folder>"}
+    },
+    {
+      "id": "live.indexing-sample",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/search-collect.mjs", "entry": "export async function inspectUrls"},
+      "writes": ["the index source inside the run"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs", "skills/growth/thulolab-seo/scripts/index-snapshot.mjs", "skills/growth/thulolab-seo/LIVE.md"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "the sample and its gaps are named", "class": "CERTIFIED"},
+        {"promise": "pages of the last reading are inspected first, and a quarter is left for new ones", "class": "TESTED"},
+        {"promise": "Google's state for each address", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the URL Inspection API"],
+      "tests": ["scripts/tests/scorecard-search.test.mjs", "scripts/tests/seo-scorecard-index-loss.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind scorecard --bundle <state>/reports/<run-id>"}
+    },
+    {
+      "id": "live.index-readings",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/index-snapshot.mjs", "entry": "const files = "},
+      "writes": ["baseline.json, current.json and changes.json in a new folder"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/index-loss.py", "skills/growth/thulolab-seo/scripts/certify.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "dates, order, scope and gaps are checked before the readings are compared", "class": "CERTIFIED"},
+        {"promise": "the readings hold what the stored runs hold", "class": "TESTED"},
+        {"promise": "Google showed these counts and states on these days", "class": "EVIDENCED"}
+      ],
+      "trusted": ["Search Console", "the stored scorecard runs", "the person who types the counts, removals and events"],
+      "tests": ["scripts/tests/seo-index-snapshot.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind index-loss --bundle <folder>"}
+    },
+    {
+      "id": "live.index-loss",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/index-loss.py", "entry": "Draft(request)"},
+      "writes": ["index-loss.json on stdout"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/scripts/certify.mjs", "skills/growth/thulolab-seo/INDEX-LOSS.md", "skills/growth/thulolab-seo/LIVE.md", "skills/growth/thulolab-seo/PUBLISHING.md"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "the alarm rule is the same for every pair of readings", "class": "PROVED"},
+        {"promise": "a page that left the index is told apart from a new one and from one removed on purpose", "class": "CERTIFIED"},
+        {"promise": "a recovery test is small, keeps pages to compare with and has a review date", "class": "CERTIFIED"},
+        {"promise": "the limits for an alarm suit this site", "class": "JUDGED"},
+        {"promise": "why the site fell and whether it comes back", "class": "UNKNOWN"}
+      ],
+      "trusted": ["the readings", "the list of pages removed on purpose", "the JSON adapter", "Python, Dafny and SHA-256"],
+      "tests": ["scripts/tests/seo-index-loss.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind index-loss --bundle <folder>"}
+    },
+    {
+      "id": "live.ladder",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/lifecycle.mjs", "entry": "const judge = "},
+      "writes": ["seo/lifecycle/<page>/ with one file for each rung, lifecycle.json and its certificate, and the certified build beside it"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/scripts/certify.mjs", "skills/growth/thulolab-seo/LIFECYCLE.md", "skills/growth/thulolab-seo/SKILL.md"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "no rung is done before every earlier one is done or out of scope, for every record", "class": "PROVED"},
+        {"promise": "each rung of this page is done only on its own record for this text and build, and a changed source takes them all down", "class": "CERTIFIED"},
+        {"promise": "a rung nobody can reach is out of scope with a reason and never counts as done", "class": "CERTIFIED"},
+        {"promise": "an answer whose links nobody could read is counted as unread, never as one without a link", "class": "CERTIFIED"},
+        {"promise": "each step records what its command did and refuses one it cannot record", "class": "TESTED"},
+        {"promise": "what the host, Google and the engines showed", "class": "EVIDENCED"},
+        {"promise": "the pictures look right", "class": "JUDGED"}
+      ],
+      "trusted": ["who writes down the deployment, the crawl and the owner's yes", "the list of source files", "the JSON adapter", "Python, Dafny and SHA-256"],
+      "tests": ["scripts/tests/seo-lifecycle.test.mjs", "scripts/tests/seo-lifecycle-journey.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind lifecycle --bundle <folder>"}
+    },
+    {
+      "id": "live.recommendations",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/owner-report.mjs", "entry": "const write = "},
+      "writes": ["the recommendations in owner-report.md"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/scripts/certify.mjs", "skills/growth/thulolab-seo/REPORTS.md"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "each recommendation in a certified report names evidence about its subject, a decision, and an action, a measure and a review day or the reason it was rejected", "class": "CERTIFIED"},
+        {"promise": "a decision is marked certified only when a certified rule about that subject made it", "class": "CERTIFIED"},
+        {"promise": "advice given outside such a report has evidence", "class": "UNKNOWN"},
+        {"promise": "the advice is worth following", "class": "JUDGED"}
+      ],
+      "trusted": ["the certified sources and what they take on trust", "the writer and the second reader", "the JSON adapter", "Python, Dafny and SHA-256"],
+      "tests": ["scripts/tests/seo-owner-reports.test.mjs", "scripts/tests/seo-report-statements.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind report --bundle <folder>"}
+    },
+    {
+      "id": "live.owner-report",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/owner-report.mjs", "entry": "const write = "},
+      "writes": ["seo/reports/<date>/owner-report.md and its certificate"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/scripts/certify.mjs", "skills/growth/thulolab-seo/REPORTS.md", "skills/growth/thulolab-seo/LIVE.md"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "for every record, a typed word holds no figure, day, address, listed promise or listed result", "class": "PROVED"},
+        {"promise": "each number, date, price and address is a value of a certified source, read again", "class": "CERTIFIED"},
+        {"promise": "every gap its sources name is printed, and facts, judgements and unknowns stand apart", "class": "CERTIFIED"},
+        {"promise": "an older page is listed as legacy and never changed", "class": "TESTED"},
+        {"promise": "the typed words hide no claim in another wording", "class": "JUDGED"},
+        {"promise": "what it means for the business", "class": "JUDGED"}
+      ],
+      "trusted": ["the certified sources and what they take on trust", "the fixed sentences around each value", "the writer and the second reader", "the JSON adapter", "Python, Dafny and SHA-256"],
+      "tests": ["scripts/tests/seo-owner-reports.test.mjs", "scripts/tests/seo-report-statements.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind report --bundle <folder>"}
+    }
+  ]
+}

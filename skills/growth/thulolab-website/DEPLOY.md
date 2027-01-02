@@ -10,6 +10,8 @@ Identify the production branch and any page holds from this site's release instr
 - **A fast-forward merge to a commit that already had a branch preview gets no production build**, and the studio merges by fast-forward. Prove a deploy from the commit's check runs: only one whose `details_url` lacks `/previews/` is a production build.
 - Wait for a deploy by reading those check runs. A GitHub Actions runner that sleeps until a deploy finishes bills every minute.
 
+- Before a deploy by hand, run `node scripts/public-pages.ts --check` in the site. It refuses a build that changed after `bun run verify` certified it. Workers Builds makes its own build, and `bun run build` ends with the same rules there, without a certificate.
+
 Done when `wrangler-previews.test.mjs` passes and the released commit has a check run whose `details_url` lacks `/previews/`.
 
 ## The shared cron

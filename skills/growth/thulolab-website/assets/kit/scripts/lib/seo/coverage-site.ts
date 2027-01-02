@@ -24,9 +24,9 @@ export const SITE_MAP: [string, string, Ref[]][] = [
   ["13.1", "13.2", [R("site.discovery"), M("search-console")]], ["13.3", "13.3", [M("search-console")]], ["13.4", "13.4", [R("site.sitemap")]], ["13.5", "13.14", [M("search-console")]],
   ["13.15", "13.16", [R("site.robots")]], ["13.17", "13.19", [M("search-console")]],
 
-  ["14.1", "14.1", [M("content-review")]], ["14.2", "14.3", [C("md.frontmatter"), C("md.pace"), C("md.pace-week"), C("site.release")]], ["14.4", "14.5", [C("md.freshness")]], ["14.6", "14.6", [X("check-site"), C("md.links")]],
+  ["14.1", "14.1", [M("content-review")]], ["14.2", "14.3", [C("md.frontmatter"), C("md.pace"), C("md.pace-week"), C("site.release"), R("site.page-groups")]], ["14.4", "14.5", [C("md.freshness")]], ["14.6", "14.6", [X("check-site"), C("md.links")]],
   ["14.7", "14.9", [M("content-review")]], ["14.10", "14.10", [R("site.architecture")]], ["14.11", "14.13", [X("check-content"), C("md.depth"), C("md.boilerplate")]], ["14.14", "14.14", [R("site.architecture"), C("md.overlap")]],
-  ["14.15", "14.16", [M("architecture-review")]], ["14.16", "14.16", [R("site.redirects")]], ["14.17", "14.17", [R("site.urls-stable")]], ["14.18", "14.18", [R("jsonld.article"), R("site.sitemap")]],
+  ["14.15", "14.16", [M("architecture-review")]], ["14.16", "14.16", [R("site.redirects"), R("site.public-pages")]], ["14.17", "14.17", [R("site.urls-stable")]], ["14.18", "14.18", [R("jsonld.article"), R("site.sitemap")]],
   ["14.19", "14.20", [NA("git history is the revision history, and a branch, a pull request and the pre-commit checks are the approval workflow")]],
 
   ["15.1", "15.1", [C("i18n.pages"), C("md.language"), R("i18n.pages")]], ["15.2", "15.3", [R("meta.hreflang")]], ["15.4", "15.4", [X("check-site")]], ["15.5", "15.6", [R("meta.hreflang")]], ["15.7", "15.7", [R("meta.canonical"), R("i18n.pages")]],
@@ -37,7 +37,7 @@ export const SITE_MAP: [string, string, Ref[]][] = [
   ["16.17", "16.17", [M("live-crawl")]], ["16.18", "16.19", [R("site.headers")]], ["16.19", "16.19", [R("security.policy")]],
 
   ["17.1", "17.6", [X("check-site"), R("site.sitemap")]], ["17.7", "17.9", [NA("no image or video sitemap is needed (images sit in page HTML, no hosted video) and the site is not a news publisher")]], ["17.10", "17.16", [R("site.robots")]],
-  ["17.17", "17.17", [R("site.discovery")]], ["17.17", "17.19", [R("site.hidden-lists")]], ["17.18", "17.19", [R("site.feeds")]], ["17.20", "17.21", [NA("optional in the checklist; no reader asks for JSON Feed or WebSub")]], ["17.22", "17.22", [R("site.discovery")]],
+  ["17.17", "17.17", [R("site.discovery")]], ["17.17", "17.19", [R("site.hidden-lists"), R("site.public-pages")]], ["17.18", "17.19", [R("site.feeds")]], ["17.20", "17.21", [NA("optional in the checklist; no reader asks for JSON Feed or WebSub")]], ["17.22", "17.22", [R("site.discovery")]],
   ["17.23", "17.24", [NA("no listing is paginated")]],
 
   ["18.1", "18.1", [X("check-content")]], ["18.2", "18.2", [M("content-review")]], ["18.3", "18.3", [R("a11y.headings")]], ["18.4", "18.4", [C("md.article-body")]], ["18.5", "18.5", [R("a11y.article-meta")]],

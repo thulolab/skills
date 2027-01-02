@@ -62,11 +62,26 @@ test("a part without a quotation gives the reader something to use", () => {
 });
 
 test("a page answers what the reader came for and leaves no two decisions open", () => {
-  const open = { quote: "Growers disagree about sun.", decide: "which window to use" };
+  const open = { quote: "Choose a bright sill.", decide: "which window to use" };
   caught({ readings: (all) => { all["person-1.json"].answer = ""; } }, /person: the page does not answer what the reader came for: "When do I water it\?"/);
   caught({ readings: (all) => { all["person-1.json"].came = ""; } }, /question the reader came with is missing/);
   assert.doesNotMatch(run({ readings: (all) => { all["person-1.json"].open = [open]; } }).out, /person:/);
   caught({ readings: (all) => { all["person-1.json"].open = [open, { ...open, decide: "how much sun" }]; } }, /person: the reader cannot decide "how much sun"/);
+});
+
+test("a sentence the reader could not decide after stands on the page", () => {
+  caught({ readings: (all) => { all["person-1.json"].open = [{ quote: "Growers disagree about the sun.", decide: "which window to use" }]; } }, /person: "Growers disagree about the sun\." is not on the page/);
+  caught({ readings: (all) => { all["person-1.json"].open = [{ decide: "which window to use" }]; } }, /person: "" is not on the page/);
+});
+
+test("words that stand on the page and are too short are refused for their length", () => {
+  const brief = run({ readings: (all) => { all["person-1.json"].answer = "Wet roots can rot."; } });
+  assert.equal(brief.code, 1, brief.out);
+  assert.match(brief.out, /person: "Wet roots can rot\." stands on the page in 18 characters, the least is 25/);
+  assert.doesNotMatch(brief.out, /does not answer/);
+  const part = run({ readings: (all) => { all["person-1.json"].parts[0].helps = "Wet roots can rot."; } });
+  assert.match(part.out, /18 characters, the least is 25/);
+  assert.doesNotMatch(part.out, /does not say how it helps/);
 });
 
 test("the question names every part that needs an answer", () => {

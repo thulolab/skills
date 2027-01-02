@@ -1,0 +1,134 @@
+{
+  "outputs": [
+    {
+      "id": "article.search-plan",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/article-search.mjs", "entry": "export const checkSearch"},
+      "writes": ["the search part of record.json"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/check-article.mjs"],
+      "owner": "thulolab-article",
+      "properties": [
+        {"promise": "query and country match the saved search page, which shows the three ranking sites or more of the record, five search results and a count, each read at most 31 days ago, or dated one day ahead because its day is in UTC", "class": "CERTIFIED"},
+        {"promise": "the trend export and the experiment agree with the plan", "class": "TESTED"}
+      ],
+      "trusted": ["the saved search page", "the Google Trends export"],
+      "tests": ["scripts/tests/check-article.test.mjs", "scripts/tests/seo-article-certificates.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind article --bundle <folder>"}
+    },
+    {
+      "id": "article.draft",
+      "producer": {"path": "skills/growth/thulolab-article/REVIEW.md", "entry": "## Prepare"},
+      "writes": ["article.md, rounds/N.md and the archive"],
+      "consumers": ["skills/growth/thulolab-article/scripts/finish.mjs", "skills/growth/thulolab-seo/scripts/check-article.mjs"],
+      "owner": "thulolab-article",
+      "properties": [
+        {"promise": "each reading belongs to the exact text it names, and the last panel read this one", "class": "CERTIFIED"},
+        {"promise": "the article helps its reader", "class": "JUDGED"}
+      ],
+      "trusted": ["the writer and readers"],
+      "tests": ["scripts/tests/check-article.test.mjs", "scripts/tests/article-flow.test.mjs", "scripts/tests/seo-article-certificates.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind article --bundle <folder>"}
+    },
+    {
+      "id": "article.sources",
+      "producer": {"path": "skills/growth/thulolab-article/scripts/check-quotes.mjs", "entry": "export function checkQuotes"},
+      "writes": ["quotes.json checks on stdout"],
+      "consumers": ["skills/growth/thulolab-article/SKILL.md", "skills/growth/thulolab-article/scripts/finish.mjs"],
+      "owner": "thulolab-article",
+      "properties": [
+        {"promise": "each recorded quotation stands in the article and in its saved passage, in order", "class": "CERTIFIED"},
+        {"promise": "a quotation of four words or more without a record fails", "class": "CERTIFIED"},
+        {"promise": "a changed meaning or copied wording fails", "class": "TESTED"},
+        {"promise": "the passage stands in the source", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the saved passage"],
+      "tests": ["scripts/tests/check-quotes.test.mjs", "scripts/tests/article-evidence.test.mjs", "scripts/tests/seo-article-certificates.test.mjs", "scripts/tests/article-flow.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind article --bundle <folder>"}
+    },
+    {
+      "id": "article.editor",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/article-review.mjs", "entry": "export const checkEditor"},
+      "writes": ["the editor's score line"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/check-article.mjs"],
+      "owner": "thulolab-article",
+      "properties": [
+        {"promise": "every frozen critical question is answered in the text, and the score is the weighted sum", "class": "CERTIFIED"},
+        {"promise": "the ratings", "class": "JUDGED"}
+      ],
+      "trusted": ["an editor with a fresh context"],
+      "tests": ["scripts/tests/article-readers.test.mjs", "scripts/tests/seo-article-certificates.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind article --bundle <folder>"}
+    },
+    {
+      "id": "article.readings",
+      "producer": {"path": "skills/growth/thulolab-article/REVIEW.md", "entry": "## Conduct a round"},
+      "writes": ["readings/*.json"],
+      "consumers": ["skills/growth/thulolab-article/scripts/finish.mjs", "skills/growth/thulolab-seo/scripts/check-article.mjs"],
+      "owner": "thulolab-article",
+      "properties": [
+        {"promise": "each reading has its own name and this text, none is left out and every finding was retested", "class": "CERTIFIED"},
+        {"promise": "what the reader understood, and that the readers are different people", "class": "JUDGED"}
+      ],
+      "trusted": ["fresh readers"],
+      "tests": ["scripts/tests/article-readers.test.mjs", "scripts/tests/article-voice.test.mjs", "scripts/tests/seo-article-certificates.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind article --bundle <folder>"}
+    },
+    {
+      "id": "article.check",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/check-article.mjs", "entry": "positionals"},
+      "writes": ["the article check on stdout, and its --hash and --ask texts"],
+      "consumers": ["skills/growth/thulolab-article/scripts/finish.mjs"],
+      "owner": "thulolab-article",
+      "properties": [
+        {"promise": "a listed fault in the text or record fails", "class": "TESTED"}
+      ],
+      "trusted": ["the record"],
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/check-article.test.mjs", "scripts/tests/article-flow.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/check-article.mjs <article.md> --record <record.json> --readings <readings> --source <source.tsv> --pages <pages.tsv>"}
+    },
+    {
+      "id": "article.verdict",
+      "producer": {"path": "skills/growth/thulolab-article/scripts/finish.mjs", "entry": "Article checks passed"},
+      "writes": ["verdict.json and certificate.json in the work folder, and the final verdict on stdout"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/PUBLISHING.md"],
+      "owner": "thulolab-article",
+      "properties": [
+        {"promise": "the verdict is for this text and address, and says what the last panel said", "class": "CERTIFIED"},
+        {"promise": "the build holds this address with the links that were reviewed", "class": "TESTED"},
+        {"promise": "the owner still reviews it", "class": "JUDGED"}
+      ],
+      "trusted": ["the readers", "the build"],
+      "tests": ["scripts/tests/article-flow.test.mjs", "scripts/tests/seo-article-certificates.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind article --bundle <folder>"}
+    },
+    {
+      "id": "article.links",
+      "producer": {"path": "skills/growth/thulolab-article/scripts/links.py", "entry": "argparse.ArgumentParser"},
+      "writes": ["the internal link audit as JSON"],
+      "consumers": ["skills/growth/thulolab-article/scripts/finish.mjs", "skills/growth/thulolab-article/LINKS.md"],
+      "owner": "thulolab-article",
+      "properties": [
+        {"promise": "every internal link and section exists in the build", "class": "TESTED"},
+        {"promise": "the link helps the reader", "class": "JUDGED"}
+      ],
+      "trusted": ["the build"],
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/article-flow.test.mjs"],
+      "acceptance": {"command": "python3 skills/growth/thulolab-article/scripts/links.py <build> <address>"}
+    },
+    {
+      "id": "article.screenshots",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/view-page.mjs", "entry": "positionals"},
+      "writes": ["PNG files under .logs/pages/<time>", "the record named by --record"],
+      "consumers": ["article reviewer", "site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "each picture has the width it names, and a page that is not there fails", "class": "TESTED"},
+        {"promise": "the pictures and the built page are still the ones of the recorded look", "class": "TESTED"},
+        {"promise": "contents links lead to their headings", "class": "TESTED"},
+        {"promise": "the page looks right", "class": "JUDGED"}
+      ],
+      "trusted": ["Chrome", "the local server"],
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/view-page.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/view-page.mjs <build> --check <look.json>"}
+    }
+  ]
+}

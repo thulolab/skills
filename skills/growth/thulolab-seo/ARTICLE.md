@@ -17,10 +17,10 @@ Leave out ads, social posts and the site's own page. `answer` is `[]` when there
 Then collect Google's suggestions, the queries the page is already shown for, and the headings of at least three pages that rank:
 
 ```bash
-node <skill>/scripts/search-page.ts article.md --record search-page.json --lang en --country us --query "main search" --results results.json --page https://ranking/page --seed "one search for each part" --volume "searched words=6600" --url https://own.site/page/ --property sc-domain:own.site --site https://own.site
+node <skill>/scripts/search-page.ts article.md --record search-page.json --lang en --country us --query "main search" --results results.json --page https://ranking/page --seed "one search for each part" --volume "searched words=6600" --url https://own.site/page/ --property sc-domain:own.site --site https://own.site --learned "how they word their headings, and what ours takes from that"
 ```
 
-A volume comes from a keyword tool you opened today.
+A volume comes from a keyword tool you opened today. Every ranking page, search result and count keeps the day it was read in `read`, and reading one page again changes only its own row. `--check` and the article certificate go by the oldest one they need: the results page, three ranking sites, five search results and one count, all from the last 30 days (31 in the certificate, which also takes a day one ahead of yours, because `read` is in UTC). When `--check` says that a row has no day, an older release wrote the file. Run the command above again with its `--page`, `--results` and `--volume`.
 
 Then read [what people say to each other](FORUMS.md) about it, in Google's Forums filter (`&udm=18`), and add that with `--forums forums.json`. Do it before choosing the parts.
 
@@ -42,14 +42,14 @@ One item under it means the singular: "A verse about waiting", not "Verses". Wit
 
 ### Get quoted under People also ask
 
-Nobody can mark a page for that box, and FAQ markup has not been shown since May 2026. Google writes or picks an answer and names pages that already rank for the search. Observed December 2026: under "Which verse to read at the turn of the year?" it named three pages from the first results page. So rank first, and make the answer easy to lift:
+Nobody can mark a page for that box. Google [stopped showing FAQ markup on 7 May 2026](https://developers.google.com/search/updates) (read 1 January 2027). Google writes or picks an answer and names pages that already rank for the search. Observed December 2026: under "Which verse to read at the turn of the year?" it named three pages from the first results page. A page that ranks is named more easily, and lower pages are cited too, so make the answer easy to lift:
 
 1. Each question that fits this reader gets a heading that asks it in their words. The cap on question H2s is three or a quarter of H2s rounded down, whichever is greater. Combine equivalent questions and avoid repeating answers just to fill an FAQ. With six question titles every judge called the page assembled for a search engine.
 2. The first paragraph below answers it, in 60 words at most, and makes sense to someone who sees nothing else. Name the thing: "Read Psalm 90, because", not "There are several". The moment and the story come after it.
-3. The same answer stands for near copies of the question. Never build a page, or a second answer, for a variation: Google counts that as spam.
+3. The same answer stands for near copies of the question. Never build a page, or a second answer, for a variation: Google lists pages made for each variation as spam ([spam policies](https://developers.google.com/search/docs/essentials/spam-policies), read 2027-01-01).
 4. Skip with a reason what belongs to another page.
 
-Check that nothing shuts you out: no `nosnippet`, `max-snippet:-1`, and in Search Console under Settings, Search generative AI, the site is included. Four weeks after the page is live, open the question again and note who is named.
+Check that nothing shuts you out: no `nosnippet`, `max-snippet:-1`, and the [Search generative AI control](https://developers.google.com/search/docs/fundamentals/gen-ai-controls) in the Search Console settings does not exclude the site (read 1 January 2027). On the [re-ask date](AEO.md#re-ask), open the question again and note who is named.
 
 ### Back it with what happened
 
@@ -67,10 +67,12 @@ Use [the article voice](../thulolab-article/VOICE.md) for wording and [source re
 
 ## 5. Close the gaps
 
-Run step 1's command again with only `article.md`, `--record` and `--lang`. It prints each heading with its search, then what Google shows and the article never mentions. Write in what helps, and point to it with `--covered "item=exact words"`. Say why for the rest with `--skipped "item=why"`. Skip what belongs to another reader, never what you found hard.
+Run step 1's command again with only `article.md`, `--record`, `--lang` and `--pages pages.tsv`, the list of our pages. It prints each heading with its search, then what Google shows and the article never mentions. Write in what helps, and point to it with `--covered "item=exact words"`. Say why for the rest with `--skipped "item=why"`. Skip what belongs to another reader, never what you found hard.
 
 **Done when** it prints `search page: complete`.
 
 ## 6. Let others judge
 
 Use [the article review](../thulolab-article/REVIEW.md) for revision history and the combined check. Use [VERIFY.md](VERIFY.md) for the independent roles and record formats. Compare [the voice](../thulolab-article/VOICE.md#ask-for-evidence-of-connection) separately from the scores.
+
+After the verdict is certified, record it with `lifecycle.mjs reviewed --article <work folder>` ([LIFECYCLE.md](LIFECYCLE.md)).

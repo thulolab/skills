@@ -1,0 +1,243 @@
+{
+  "outputs": [
+    {
+      "id": "scorecard.search-import",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/search-collect.mjs", "entry": "collectSearch"},
+      "writes": ["search, AI and brand sources inside the run"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "windows are two full 28-day blocks, and a complete source adds up and has no cut list", "class": "CERTIFIED"},
+        {"promise": "each reply and export is read into the source as it is", "class": "TESTED"},
+        {"promise": "Google returned these rows", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the Search Console API or export", "the Keychain credential"],
+      "tests": ["scripts/tests/scorecard-search.test.mjs", "scripts/tests/scorecard-imports.test.mjs", "scripts/tests/seo-scorecard-properties.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind scorecard --bundle <state>/reports/<run-id>"}
+    },
+    {
+      "id": "scorecard.search-requests",
+      "about": "tool",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/search-api.mjs", "entry": "export function client"},
+      "writes": ["read-only requests to Google"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/search-collect.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "a refused or cut reply is never read as zero", "class": "TESTED"}
+      ],
+      "trusted": ["Google's service"],
+      "tests": ["scripts/tests/scorecard-search.test.mjs"]
+    },
+    {
+      "id": "scorecard.link-import",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/links-import.mjs", "entry": "collectLinks"},
+      "writes": ["the links source inside the run"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/links.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "every imported domain is counted once and its rating holds for it", "class": "CERTIFIED"},
+        {"promise": "rows of the export become domains without loss", "class": "TESTED"},
+        {"promise": "the links were in a dated export", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the export", "the public suffix list"],
+      "tests": ["scripts/tests/scorecard-links.test.mjs", "scripts/tests/scorecard-imports.test.mjs", "scripts/tests/seo-scorecard-properties.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind scorecard --bundle <state>/reports/<run-id>"}
+    },
+    {
+      "id": "scorecard.link-review",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/commands.mjs", "entry": "link-review.json"},
+      "writes": ["seo/scorecard/link-review.json"],
+      "consumers": ["link reviewer", "skills/growth/thulolab-seo/SCORECARD.md"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "every domain due for review is listed and no typed rating is lost", "class": "TESTED"},
+        {"promise": "the rating itself", "class": "JUDGED"}
+      ],
+      "trusted": ["the reviewer's reading"],
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/seo-link-review.test.mjs", "scripts/tests/scorecard.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/scorecard.mjs refresh --offline --site <site>"}
+    },
+    {
+      "id": "scorecard.brand-demand",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/search.mjs", "entry": "analyzeBrand"},
+      "writes": ["branded and other figures in the report"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "parts add up to the total and omitted queries stay unknown", "class": "CERTIFIED"},
+        {"promise": "which names count as the brand", "class": "JUDGED"}
+      ],
+      "trusted": ["Google's branded filter"],
+      "tests": ["scripts/tests/scorecard-search.test.mjs", "scripts/tests/seo-scorecard-properties.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind scorecard --bundle <state>/reports/<run-id>"}
+    },
+    {
+      "id": "scorecard.scores",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/score.mjs", "entry": "export function category"},
+      "writes": ["Technical and Content scores"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "the score formula stays in range and hides untested work, for any pages and checks", "class": "PROVED"},
+        {"promise": "these scores follow from the gate evidence", "class": "CERTIFIED"}
+      ],
+      "trusted": ["the gate's findings"],
+      "tests": ["scripts/tests/scorecard-score.test.mjs", "scripts/tests/seo-scorecard-properties.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind scorecard --bundle <state>/reports/<run-id>"}
+    },
+    {
+      "id": "scorecard.gains",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/score.mjs", "entry": "export function gain"},
+      "writes": ["points each fix could return"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "a page counts only when all its faults are cleared", "class": "CERTIFIED"}
+      ],
+      "trusted": ["the gate's findings"],
+      "tests": ["scripts/tests/scorecard-score.test.mjs", "scripts/tests/seo-scorecard-properties.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind scorecard --bundle <state>/reports/<run-id>"}
+    },
+    {
+      "id": "scorecard.matched-change",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/score.mjs", "entry": "export function matched"},
+      "writes": ["change since the earlier run"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "only pages both builds tested are compared, and the parts add up to the raw change", "class": "CERTIFIED"}
+      ],
+      "trusted": ["the earlier run"],
+      "tests": ["scripts/tests/scorecard-score.test.mjs", "scripts/tests/seo-scorecard-properties.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind scorecard --bundle <state>/reports/<run-id>"}
+    },
+    {
+      "id": "scorecard.tasks",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/triage.mjs", "entry": "export function rank"},
+      "writes": ["the Fix first list and the task ledger"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/SCORECARD.md"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "tier, order and closure follow the rule, every open fault is in one task, and open work keeps its first date while it stays in its task", "class": "CERTIFIED"},
+        {"promise": "a page that left the index is a task until it is read as indexed or retired, with the verdict and the reason for UNKNOWN", "class": "CERTIFIED"},
+        {"promise": "the first task matters most to the owner", "class": "JUDGED"}
+      ],
+      "trusted": ["the gate's findings and search counts"],
+      "tests": ["scripts/tests/scorecard-score.test.mjs", "scripts/tests/scorecard-faults.test.mjs", "scripts/tests/seo-scorecard-properties.test.mjs", "scripts/tests/seo-scorecard-index-loss.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind scorecard --bundle <state>/reports/<run-id>"}
+    },
+    {
+      "id": "scorecard.report",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard.mjs", "entry": "process.stdout.write"},
+      "writes": ["the printed or JSON report", "reports/<run-id>/ in the private state folder"],
+      "consumers": ["site owner", "skills/growth/thulolab-website/assets/kit/scripts/scorecard.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "scores, gains, changes, tasks, search, brand and link figures follow from the stored run", "class": "CERTIFIED"},
+        {"promise": "partial, missing and old sources are named", "class": "CERTIFIED"},
+        {"promise": "a followed page that left the Google index is named even when clicks hold, and a missing or part inspection reads as UNKNOWN", "class": "CERTIFIED"},
+        {"promise": "every collected part is there, each page that lost clicks is in the drops, and nothing was changed after the run was sealed", "class": "CERTIFIED"},
+        {"promise": "navigation, the gate verdict, answer figures, which page had which count and the printed text are worked out right", "class": "TESTED"}
+      ],
+      "trusted": ["the analyser"],
+      "tests": ["scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-score.test.mjs", "scripts/tests/seo-scorecard-properties.test.mjs", "scripts/tests/seo-scorecard-certificate.test.mjs", "scripts/tests/seo-scorecard-index-loss.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind scorecard --bundle <state>/reports/<run-id>"}
+    },
+    {
+      "id": "scorecard.run-snapshot",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/runs.mjs", "entry": "export function saveRun"},
+      "writes": ["runs/<run-id>.json.gz in the private state folder", "damaged/<moment>/<run-id>.json.gz, where a rebuild puts a stored run that changed"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/commands.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "a stored run never changes and a changed file is found", "class": "CERTIFIED"},
+        {"promise": "the newest run is the one called latest", "class": "CERTIFIED"}
+      ],
+      "trusted": ["the file system", "SHA-256"],
+      "tests": ["scripts/tests/seo-history-damage.test.mjs", "scripts/tests/seo-run-order.test.mjs", "scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-faults.test.mjs", "scripts/tests/seo-scorecard-certificate.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind history --bundle <state>"}
+    },
+    {
+      "id": "scorecard.history",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/store.mjs", "entry": "export function writeHistory"},
+      "writes": ["history.json, and runs past the limit removed"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/commands.mjs", "skills/growth/thulolab-seo/scripts/scorecard/schedule.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "what was removed follows the limit, and never the newest run or one the history needs", "class": "CERTIFIED"},
+        {"promise": "a run never starts from a missing or edited history while runs are stored", "class": "CERTIFIED"},
+        {"promise": "the runs belong to one site's address, and another site with the same id is refused", "class": "TESTED"},
+        {"promise": "replay gives the stored report", "class": "TESTED"}
+      ],
+      "trusted": ["the file system"],
+      "tests": ["scripts/tests/seo-history-rebuild.test.mjs", "scripts/tests/seo-retention.test.mjs", "scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-faults.test.mjs", "scripts/tests/seo-scorecard-certificate.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind history --bundle <state>"}
+    },
+    {
+      "id": "scorecard.lock",
+      "about": "tool",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/lock.mjs", "entry": "export function lock"},
+      "writes": ["lock and lock.sqlite in the state folder"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/commands.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "two runs of one site never write together", "class": "TESTED"}
+      ],
+      "trusted": ["SQLite and the system free the lock when a process dies", "a local disk"],
+      "tests": ["scripts/tests/seo-lock-recovery.test.mjs", "scripts/tests/scorecard.test.mjs", "scripts/tests/scorecard-faults.test.mjs"]
+    },
+    {
+      "id": "scorecard.schedule",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/commands.mjs", "entry": "export async function scheduleScorecard"},
+      "writes": ["a launchd file, a cron line and the jobs that are done"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "a weekly or monthly job is done only after its run succeeded", "class": "CERTIFIED"},
+        {"promise": "a skipped or refused tick exits 1 and the job stays due", "class": "TESTED"}
+      ],
+      "trusted": ["launchd or cron", "the machine's clock"],
+      "tests": ["scripts/tests/scorecard-gate.test.mjs", "scripts/tests/scorecard.test.mjs", "scripts/tests/seo-scorecard-certificate.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind history --bundle <state>"}
+    },
+    {
+      "id": "scorecard.gate-evidence",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/gate-collect.mjs", "entry": "collectGate"},
+      "writes": ["the gate source inside the run"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "a failed or partial gate run is not read as a clean one", "class": "TESTED"}
+      ],
+      "trusted": ["the website kit"],
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/scorecard-gate.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind scorecard --bundle <state>/reports/<run-id>"}
+    },
+    {
+      "id": "scorecard.suffix-list",
+      "about": "tool",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/pin-suffixes.mjs", "entry": "writeFileSync"},
+      "writes": ["assets/public-suffix/suffixes-NN.txt and source.json"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/domains.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "domains are split by the pinned list", "class": "TESTED"}
+      ],
+      "trusted": ["publicsuffix.org"],
+      "tests": ["scripts/tests/scorecard-links.test.mjs"]
+    },
+    {
+      "id": "scorecard.make-wrapper",
+      "about": "tool",
+      "producer": {"path": "skills/growth/thulolab-website/assets/kit/scripts/scorecard.mjs", "entry": "FROM_MAKE"},
+      "writes": ["the skill's output, passed through"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-website",
+      "properties": [
+        {"promise": "typed values reach the skill unchanged and no shell reads them", "class": "TESTED"}
+      ],
+      "trusted": ["the installed skill"],
+      "tests": ["skills/growth/thulolab-website/tests/install-scorecard.test.mjs"]
+    }
+  ]
+}

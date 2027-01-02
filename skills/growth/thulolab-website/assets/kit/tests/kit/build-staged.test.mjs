@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { folder, WEB } from "./with-config.mjs";
 
 const BASE = JSON.parse(readFileSync(join(import.meta.dirname, "site.config.json"), "utf8"));
-const COPIED = ["scripts/build.mjs", "scripts/check-staged.ts", "scripts/lib/build-cache-key.mjs", "scripts/lib/build-cache-prune.mjs", "scripts/lib/build-cache-state.mjs", "scripts/lib/build-reads.mjs", "scripts/lib/build-undeclared.mjs", "site/lib/site-config.ts"];
+const COPIED = ["scripts/build.mjs", "scripts/check-staged.ts", "scripts/lib/build-cache-key.mjs", "scripts/lib/build-cache-prune.mjs", "scripts/lib/build-cache-state.mjs", "scripts/lib/build-reads.mjs", "scripts/lib/build-undeclared.mjs", "scripts/lib/node-version.mjs", "scripts/lib/queued.ts", "site/lib"];
 const ASTRO = 'if (process.env.BUILD_READS_FILE && !process.env.NO_BUNDLE) appendFileSync(process.env.BUILD_READS_FILE, "\\"bundle\\"\\n"); if (process.env.READ) await import("data:text/javascript," + encodeURIComponent(process.env.READ)); import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"; mkdirSync("dist", { recursive: true }); writeFileSync("dist/index.html", readFileSync("content/page.md")); appendFileSync(process.env.BUILDS, "x"); writeFileSync("tools/data/seen.json", process.env.REWRITE ? "new" : "old");';
 
 function site(config = {}, cache = join(folder({}), "cache")) {
@@ -32,7 +32,7 @@ function site(config = {}, cache = join(folder({}), "cache")) {
   const web = join(repo, "website");
   for (const path of COPIED) {
     mkdirSync(join(web, path, ".."), { recursive: true });
-    cpSync(join(WEB, path), join(web, path));
+    cpSync(join(WEB, path), join(web, path), { recursive: true });
   }
   for (const name of ["check-seo.ts", "check-content.ts", "check-schema.ts", "check-site.ts"]) writeFileSync(join(web, "scripts", name), "");
   const env = { ...process.env, BUILDS: join(repo, "builds.txt"), SITE_CACHE: cache, SITE_TODAY: "2026-12-22" };
@@ -58,6 +58,20 @@ test("the same content is built once, in another checkout and after its file tim
   assert.equal(readFileSync(join(second.web, "dist/index.html"), "utf8"), "one");
   utimesSync(join(first.web, "content/page.md"), 1, 1);
   assert.equal(built(first), 0);
+});
+
+test("an article that still waits in the queue stops the build before it starts, a saved build included", () => {
+  const it = site(INPUTS);
+  assert.equal(built(it), 1);
+  for (const key of ["published", "updated"]) {
+    writeFileSync(join(it.web, "content/waiting.md"), "---\npath: /waiting/\n" + key + ": queue\n---\nBody\n");
+    const out = it.run("build.mjs");
+    assert.equal(out.status, 1, out.stderr);
+    assert.match(out.stderr, /content\/waiting\.md still says queue.*schedule\.ts/);
+  }
+  assert.equal(it.builds(), 1);
+  writeFileSync(join(it.web, "content/waiting.md"), "---\npath: /waiting/\npublished: 2027-01-05\n---\npublished: queue\n");
+  assert.equal(built(it), 1);
 });
 
 for (const path of ["website/content/page.md", "website/public/pic.png", "website/site/page.astro", "website/scripts/lib/html-reader.ts", "website/tools/postbuild.mjs", "website/tools/data/sitemap-lastmod.json", "website/tools/data/seen.json", "website/site.config.json", "website/package.json", "website/node_modules/astro/package.json", "website/node_modules/vite/package.json", "website/node_modules/@scope/inner/node_modules/deep/package.json", "website/patches/inner.patch", "App/verses.json"]) {

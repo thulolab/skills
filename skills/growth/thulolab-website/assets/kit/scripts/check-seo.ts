@@ -1,75 +1,27 @@
 #!/usr/bin/env node
 
-import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { websiteRoot } from "./lib/data-files.ts";
-import { checklistFiles } from "./lib/seo/checklist.ts";
+import { readFileSync } from "node:fs";
 import { checklistItems, coverage } from "./lib/seo/coverage.ts";
 import { PAGE_RULES } from "./lib/seo/rules-page.ts";
 import { SITE_RULES } from "./lib/seo/rules-site.ts";
 import { SOURCE_RULES } from "./lib/seo/rules-source.ts";
-import { PAGE_RULES as CONTENT_PAGE_RULES, SITE_RULES as CONTENT_SITE_RULES, SOURCE_RULES as CONTENT_SOURCE_RULES } from "./check-content.ts";
-import { builtRoot } from "./lib/site-checks.ts";
-import { files as listFiles } from "./lib/html-reader.ts";
-import { codeFingerprint, contentFiles, readCached, statFiles, writeCached } from "./lib/check-cache.ts";
-import { baselineGrowth } from "./lib/content-state.ts";
+import { BASELINE_FILE as CONTENT_BASELINE, PAGE_RULES as CONTENT_PAGE_RULES, BOOK_VERSIONS as CONTENT_VERSIONS, SITE_RULES as CONTENT_SITE_RULES, SOURCE_RULES as CONTENT_SOURCE_RULES } from "./check-content.ts";
+import { readCached, writeCached } from "./lib/check-cache.ts";
+import { compareBook, filesAt, onDisk, Refusal, staged } from "./lib/baseline-files.ts";
 import { PDF_RULES } from "./lib/seo/rules-pdf.ts";
-import { web, SEO, type Baseline, readJson, entries, isLegacyBaseline, git } from "./lib/seo/gate-files.ts";
-import { coverageProblems } from "./lib/seo/gate-coverage.ts";
+import { ruleVersions, SEO_BASELINE } from "./lib/seo/gate-baseline.ts";
+import { coverageProblems, writeIds } from "./lib/seo/gate-coverage.ts";
 import { options } from "./lib/seo/gate-options.ts";
-import { CONFIG } from "../site/lib/site-config.ts";
+import { resultKey } from "./lib/seo/result-key.ts";
 import { runChecks } from "./lib/seo/gate-run.ts";
-
-const CONTENT_BASELINE = "content-baseline.json";
+import { lostSince } from "./lib/seo/page-groups-kept.ts";
 
 let stdinText: string | null = null;
-
-function seoCacheKey(o: Record<string, any>): string {
-  const site = websiteRoot();
-  const h = createHash("sha256").update("check-seo-v1\0").update(new Date().toISOString().slice(0, 10));
-  h.update("\0").update(JSON.stringify(o));
-  if (stdinText !== null) h.update("\0stdin\0").update(stdinText);
-  codeFingerprint(h, site, ["scripts/check-seo.ts", "scripts/lib/html-reader.ts", "scripts/lib/site-checks.ts", "scripts/lib/check-cache.ts", "scripts/lib/data-files.ts", "scripts/lib/content-text.ts", ...listFiles(resolve(site, "scripts/lib/seo"), ".ts").map((f) => f.slice(site.length + 1))]);
-  if (o.coverage) {
-    contentFiles(h, site, [...checklistFiles(), resolve(site, "seo/checklist-ids.txt")]);
-    contentFiles(h, site, ["site.config.json", "seo/coverage-overrides.json"].map((f) => resolve(site, f)));
-    return h.digest("hex");
-  }
-  contentFiles(h, site, [resolve(site, "site.config.json")]);
-  const root = builtRoot();
-  const rootFiles = listFiles(root, "");
-  for (const f of rootFiles) h.update(f.slice(root.length)).update("\0");
-  const only = o.rule?.length ? new Set<string>(o.rule) : null;
-  const want = (id: string) => !only || only.has(id);
-  const wanted = [...PAGE_RULES, ...SITE_RULES, ...PDF_RULES, ...SOURCE_RULES].filter((r) => want(r.id)).map((r) => r.id);
-  const fast = new Set(["html.structure", "meta.canonical", "site.robots", "site.sitemap"]);
-  const scoped = !!(o.staged || o.base || o["files-from-stdin"]);
-  if (wanted.length && wanted.every((id) => fast.has(id))) {
-    statFiles(h, root, rootFiles.filter((f) => f.endsWith(".html") || f.endsWith(".xml") || f.endsWith("robots.txt")));
-  } else if (wanted.length && wanted.every((id) => id.startsWith("md."))) {
-    statFiles(h, site, listFiles(resolve(site, "content"), ".md"));
-    if (scoped) statFiles(h, site, listFiles(resolve(site, "tools/data"), ""));
-  } else {
-    statFiles(h, root, rootFiles);
-    contentFiles(h, site, ["astro.config.mjs", "src/index.js", ...CONFIG.wrangler].map((f) => resolve(site, f)));
-    statFiles(h, site, listFiles(resolve(site, "site"), ""));
-    statFiles(h, site, listFiles(resolve(site, "content"), ".md"));
-    statFiles(h, site, listFiles(resolve(site, "src"), ""));
-    statFiles(h, site, listFiles(resolve(site, "tools/data"), ""));
-    statFiles(h, site, listFiles(resolve(site, "seo"), ""));
-  }
-  return h.digest("hex");
-}
 
 async function runMain(): Promise<number> {
   const o = options();
   if (o["list-rules"]) { for (const r of [...PAGE_RULES, ...SITE_RULES, ...PDF_RULES, ...SOURCE_RULES]) console.log(r.id.padEnd(24), r.summary); for (const r of [...CONTENT_SOURCE_RULES, ...CONTENT_PAGE_RULES, ...CONTENT_SITE_RULES]) console.log(("content:" + r.id).padEnd(24), r.summary); return 0; }
-  if (o["write-ids"]) {
-    writeFileSync(SEO("checklist-ids.txt"), checklistItems().map((i) => `${i.id}\t${i.text}`).join("\n") + "\n");
-    console.log(`wrote seo/checklist-ids.txt (${checklistItems().length} items)`);
-    return 0;
-  }
+  if (o["write-ids"]) return writeIds();
   if (o.coverage) {
     const problems = coverageProblems();
     const items = checklistItems(), cov = coverage();
@@ -80,20 +32,14 @@ async function runMain(): Promise<number> {
     console.log(problems.length ? `FAIL coverage: ${problems.length} problems` : "PASS coverage: every item is accounted for");
     return problems.length ? 1 : 0;
   }
-  if (o["baseline-vs"]) {
-    let before: Baseline = {};
-    try { before = JSON.parse(git("show", `${o["baseline-vs"]}:website/seo/baseline.json`)); } catch { /* the file is new on this branch: everything in it is an addition */ }
-
-    const legacy = isLegacyBaseline(before);
-    const old = entries(before);
-    const added = legacy ? [] : [...entries(readJson<Baseline>("baseline.json", {}))].filter((e) => !old.has(e));
-    for (const e of added.slice(0, 40)) console.log("error: baseline gained", e.split("\t").join(" | "));
-    console.log(added.length ? `FAIL: seo/baseline.json gained ${added.length} entries against ${o["baseline-vs"]}. Fix the failure instead of recording it.` : legacy ? `PASS: seo/baseline.json replaces the older page-count format of ${o["baseline-vs"]}; the file may only shrink from here.` : `PASS: seo/baseline.json gained nothing against ${o["baseline-vs"]}.`);
-    let grown: string[] = [];
-    try { grown = baselineGrowth(resolve(web, ".."), o["baseline-vs"], readJson<Record<string, Record<string, number>>>(CONTENT_BASELINE, {}), "website/seo/" + (legacy ? "baseline.json" : CONTENT_BASELINE)); } catch { /* no earlier file */ }
-    for (const g of grown.slice(0, 40)) console.log("error: content baseline gained", g);
-    if (grown.length) console.log(`FAIL: seo/${CONTENT_BASELINE} gained ${grown.length} entries against ${o["baseline-vs"]}. Fix the failure instead of recording it.`);
-    return added.length || grown.length ? 1 : 0;
+  const ref = o["baseline-vs"];
+  if (ref !== undefined) {
+    const then = filesAt(ref), now = o.staged ? staged : onDisk;
+    const kept = [compareBook(SEO_BASELINE, ref, then, ruleVersions(), now), compareBook("seo/" + CONTENT_BASELINE, ref, then, CONTENT_VERSIONS, now)];
+    const lost = lostSince(then, now);
+    for (const l of lost.slice(0, 40)) console.log("error:", l);
+    if (lost.length) console.log(`FAIL: the record of released pages differs in ${lost.length} entries from ${ref}. It only grows, and a person opens each new group: restore the rest from git.`);
+    return kept.includes(false) || lost.length ? 1 : 0;
   }
 
   return runChecks(o, stdinText);
@@ -102,11 +48,10 @@ async function runMain(): Promise<number> {
 async function main(): Promise<number> {
   const o = options();
   if (o["files-from-stdin"]) stdinText = readFileSync(0, "utf8");
-  const scoped = !!(o.staged || o.base || o["files-from-stdin"]);
-  const cacheable = !o["list-rules"] && !o["write-ids"] && !o["baseline-vs"] && !o["write-baseline"] && !o["prune-baseline"] && !o["write-urls"] && !o.timing && !o.verbose && !o.json && !o.staged && !o.base;
+  const cacheable = !o["list-rules"] && !o["write-ids"] && o["baseline-vs"] === undefined && !o["with-ext"] && !o["write-baseline"] && !o["prune-baseline"] && !o["write-urls"] && !o.timing && !o.verbose && !o.json && !o.staged && !o.base;
   let key: string | null = null;
   if (cacheable) {
-    key = seoCacheKey(o as Record<string, any>);
+    key = resultKey(o as Record<string, unknown>, stdinText);
     const hit = readCached("seo", key);
     if (hit) {
       process.stdout.write(hit.stdout);
@@ -119,6 +64,10 @@ async function main(): Promise<number> {
   let code = 0;
   try {
     code = await runMain();
+  } catch (error) {
+    if (!(error instanceof Refusal)) throw error;
+    lines.push("FAIL: " + error.message);
+    code = 1;
   } finally {
     console.log = original;
   }

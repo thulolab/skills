@@ -1,5 +1,7 @@
+import { existsSync, readFileSync } from "node:fs";
 import { unescapeHtml } from "../../site/lib/py-text.ts";
-import { type Doc } from "./content-doc.ts";
+import { htmlFile, type Doc } from "./content-doc.ts";
+import type { Finding } from "./content-state.ts";
 
 const LEGAL = new Set(["privacy", "terms"]);
 const DASHES = /[\u2013\u2014]/;
@@ -36,3 +38,12 @@ export function patternErrors(doc: Doc, raw: string, patterns: [RegExp, string][
 }
 
 export const dashErrors = (doc: Doc, raw: string): string[] => patternErrors(doc, raw, [[DASHES, DASH_ADVICE]]);
+
+export const DASH_RULE = "copy.dashes";
+
+export function dashFindings(docs: Record<string, Doc>, root: string): Finding[] {
+  return Object.entries(docs).flatMap(([url, doc]) => {
+    const file = htmlFile(root, url);
+    return dashErrors(doc, existsSync(file) ? readFileSync(file, "utf8") : "").map((message): Finding => [DASH_RULE, url, message]);
+  });
+}

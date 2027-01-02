@@ -1,0 +1,250 @@
+{
+  "kind": "seo.lifecycle",
+  "owner": "seo",
+  "specification": {
+    "id": "SEO-LIF",
+    "version": 3
+  },
+  "checkerVersion": "1.1.0",
+  "policy": "specifications/lifecycle/Policy.dfy",
+  "support": [
+    "specifications/lifecycle/Types.dfy",
+    "specifications/lifecycle/Record.dfy",
+    "specifications/lifecycle/Days.dfy"
+  ],
+  "checker": "specifications/lifecycle/Checker.dfy",
+  "proofs": [
+    "proofs/lifecycle/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "LifecycleTypes.py",
+      "LifecycleRecord.py",
+      "LifecycleDays.py",
+      "LifecyclePolicy.py",
+      "LifecycleChecker.py"
+    ],
+    "folder": "lifecycle"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/told.mjs",
+    "assurance/bundles.mjs",
+    "assurance/yeses.mjs",
+    "assurance/lifecycle.py",
+    "assurance/article_text.py",
+    "assurance/reading.py"
+  ],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/lifecycle.mjs",
+      "symbols": [
+        "steps",
+        "judge"
+      ],
+      "confirmed": "fd4d970c787d02cbfbce4a79cc3739d67ae632b8f62b72d494c8e7f91d27457e"
+    }
+  ],
+  "mutations": "mutations/lifecycle.json",
+  "assumptions": [
+    "json-adapter",
+    "calendar-ordinals",
+    "interned-names",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256",
+    "tlc-explores-all",
+    "ladder-recorder",
+    "outside-observations",
+    "owner-release-yes",
+    "no-older-build",
+    "page-sources"
+  ],
+  "properties": [
+    {
+      "id": "SEO-LIF-001",
+      "promise": "A rung is done only on its own passed record",
+      "lemmas": [
+        "LIF01_ADoneRungHasItsOwnRecord"
+      ],
+      "mutation": "a-failed-staged-check-passes"
+    },
+    {
+      "id": "SEO-LIF-002",
+      "promise": "Every earlier rung is done, or out of scope, and the highest rung named is the last one done",
+      "lemmas": [
+        "Standing",
+        "ClearBelow",
+        "TopIsLast",
+        "LIF02_EveryEarlierRungIsPassedOrLeftOut",
+        "LIF02_TheHighestRungIsTheLastOneDone"
+      ],
+      "mutation": "a-rung-stands-on-nothing"
+    },
+    {
+      "id": "SEO-LIF-003",
+      "promise": "A changed source takes every rung down",
+      "lemmas": [
+        "LIF03_AChangedSourceTakesEveryRungDown",
+        "LIF03_ARungAboveTheBuildRestsOnThisText"
+      ],
+      "mutation": "a-changed-source-keeps-its-staged-check"
+    },
+    {
+      "id": "SEO-LIF-004",
+      "promise": "From settled on, the build is the one verify made, from a commit without uncommitted changes",
+      "lemmas": [
+        "LIF04_TheBuildIsCommittedAndTheOneThatRan"
+      ],
+      "mutation": "the-run-made-another-build"
+    },
+    {
+      "id": "SEO-LIF-005",
+      "promise": "An article has a certified verdict on this exact text and address",
+      "lemmas": [
+        "LIF05_AnArticleHasAVerdictOnThisText"
+      ],
+      "mutation": "an-article-needs-no-verdict"
+    },
+    {
+      "id": "SEO-LIF-006",
+      "promise": "The pictures somebody judged are of this build",
+      "lemmas": [
+        "LIF06_ThePicturesAreOfThisBuild"
+      ],
+      "mutation": "pictures-of-another-build-pass"
+    },
+    {
+      "id": "SEO-LIF-007",
+      "promise": "A production build of this commit ran, and the live page read as this build's page after it",
+      "lemmas": [
+        "LIF07_TheLivePageIsThisBuild"
+      ],
+      "mutation": "a-preview-is-a-deployment"
+    },
+    {
+      "id": "SEO-LIF-008",
+      "promise": "A held page is never seen, deployed or later, and none goes live before its planned date",
+      "lemmas": [
+        "LIF08_AHeldPageIsNotOut"
+      ],
+      "mutation": "a-held-page-is-seen"
+    },
+    {
+      "id": "SEO-LIF-009",
+      "promise": "The owner said yes to this text before its release, and before its submission",
+      "lemmas": [
+        "LIF09_TheOwnerSaidYesFirst"
+      ],
+      "mutation": "released-without-a-yes"
+    },
+    {
+      "id": "SEO-LIF-010",
+      "promise": "This address was accepted after the text went live, and nothing waits",
+      "lemmas": [
+        "LIF10_ThisAddressWasSentAfterItWentLive"
+      ],
+      "mutation": "another-address-was-sent"
+    },
+    {
+      "id": "SEO-LIF-011",
+      "promise": "Google shows this address as indexed, as its own canonical, from a crawl after the text went live",
+      "lemmas": [
+        "LIF11_TheIndexHoldsThisTextAtThisAddress"
+      ],
+      "mutation": "google-chose-another-address"
+    },
+    {
+      "id": "SEO-LIF-012",
+      "promise": "Every prompt was asked again 14 days or more after the release, and the citations are counted apart from the answers. An answer whose links nobody could read counts as unread, never as one without a link",
+      "lemmas": [
+        "LIF12_EveryPromptWasAskedAgain",
+        "LIF12_AnAnswerIsNotACitation",
+        "LIF12_AnUnreadAnswerIsNotAMissingLink",
+        "CountsMarked"
+      ],
+      "mutation": "a-prompt-was-not-asked"
+    },
+    {
+      "id": "SEO-LIF-013",
+      "promise": "Only submitted, indexed and answered can be out of scope, with a reason, and never count as done",
+      "lemmas": [
+        "LIF13_ALeftOutRungHasAReasonAndIsNeverDone",
+        "LIF13_ThePageSaysWhetherAssistantsAreAsked"
+      ],
+      "mutation": "a-rung-is-left-out-without-a-reason"
+    },
+    {
+      "id": "SEO-LIF-014",
+      "promise": "The record is of this site and holds nothing from later than the end of the next UTC day after the day of the certificate. That one day is open because the day of a certificate is a local day and moments are counted in UTC",
+      "lemmas": [
+        "LIF14_TheRecordIsOfThisSiteAndNothingIsLaterThanTheNextDay"
+      ],
+      "mutation": "a-deployment-from-next-week"
+    },
+    {
+      "id": "SEO-LIF-015",
+      "promise": "An open index or answer rung names the day it is due",
+      "lemmas": [
+        "LIF15_AWaitingRungHasItsDay"
+      ],
+      "mutation": "the-index-is-read-too-soon"
+    },
+    {
+      "id": "SEO-LIF-016",
+      "promise": "One verdict follows from the records, and it is accepted",
+      "lemmas": [
+        "LIF16_OneVerdictFollowsAndItIsAccepted"
+      ],
+      "mutation": "any-verdict-is-accepted"
+    },
+    {
+      "id": "SEO-LIF-017",
+      "promise": "While no older build goes live again, a certificate that stands says deployed, submitted or indexed only when the host, the submission and the crawl had this text",
+      "rules": [
+        "DeployedIsTrue",
+        "SubmittedIsTrue",
+        "IndexedIsTrue"
+      ],
+      "mutation": "an-older-build-goes-live-again"
+    },
+    {
+      "id": "SEO-LIF-018",
+      "promise": "The record names the day of the reading that supports its highest rung, which an index reading that did not pass and a submission never do. For answers it is the oldest one to a prompt of this page. Issuing the certificate again does not move that day",
+      "lemmas": [
+        "LIF18_TheDayIsOfTheReadingBehindTheHighestRung",
+        "LIF18_IssuingAgainKeepsTheDay",
+        "OldestIsTheLeast",
+        "TheDayChangesNoState",
+        "TheDayChangesNoTop",
+        "SamePromptsAsked"
+      ],
+      "mutation": "an-old-page-reads-as-today"
+    }
+  ],
+  "syncCommit": "2736e1dd7e637e31a0fbfd05c61daed885d0e4a9",
+  "models": [
+    {
+      "spec": "models/lifecycle/Ladder.tla",
+      "config": "models/lifecycle/Ladder.cfg",
+      "states": 228754,
+      "rules": [
+        "DeployedIsTrue",
+        "SubmittedIsTrue",
+        "IndexedIsTrue"
+      ]
+    }
+  ],
+  "sourceDigest": "8f5a7bef3d230ef262d55620d057eb6c95e335ed3358555497c49a907a73cbc6",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record the report names the day of the reading behind its highest rung, an answer whose links nobody could read is counted apart, and a kept build is named by output, commit and uncommitted changes. Every rung was compared with the recorder and with the shipped reader, which take the same fields. The promise on days hid that a moment may lie up to the end of the next UTC day, so the promise, the lemma and eleven broken variants now cover every limited record. The rule, the model and its bounds did not change.",
+    "states": {
+      "models/lifecycle/Ladder.cfg": 228754
+    }
+  }
+}

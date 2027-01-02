@@ -1,0 +1,310 @@
+[
+  {
+    "id": "a-template-word-counts-as-a-value",
+    "file": "specifications/reports/Layout.dfy",
+    "find": "if bits[0].Word? then Fixed(bits[0].text) else Value(bits[0].text)",
+    "replace": "Value(bits[0].text)",
+    "caughtBy": "SpelledFromRecords"
+  },
+  {
+    "id": "the-review-date-is-made-up",
+    "file": "specifications/reports/Layout.dfy",
+    "find": "Value(review.text)",
+    "replace": "Value(\"2027-03-01\")",
+    "caughtBy": "AdviceLinesFromRecords"
+  },
+  {
+    "id": "a-fact-without-a-statement",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "&& forall i :: 0 <= i < |q.facts| ==> Found(q, q.facts[i]).Some?",
+    "replace": "",
+    "caughtBy": "RPT04_EveryFactIsShownWithItsClass"
+  },
+  {
+    "id": "a-promise-is-typed",
+    "file": "specifications/reports/Text.dfy",
+    "find": "NumberWords + DayWords + PromiseWords + ResultWords",
+    "replace": "NumberWords + DayWords + ResultWords",
+    "caughtBy": "PlainHoldsNone"
+  },
+  {
+    "id": "a-result-is-typed",
+    "file": "specifications/reports/Text.dfy",
+    "find": "NumberWords + DayWords + PromiseWords + ResultWords",
+    "replace": "NumberWords + DayWords + PromiseWords",
+    "caughtBy": "PlainHoldsNone"
+  },
+  {
+    "id": "a-number-is-spelled-out",
+    "file": "specifications/reports/Text.dfy",
+    "find": "NumberWords + DayWords + PromiseWords + ResultWords",
+    "replace": "DayWords + PromiseWords + ResultWords",
+    "caughtBy": "PlainHoldsNone"
+  },
+  {
+    "id": "a-digit-is-typed",
+    "file": "specifications/reports/Text.dfy",
+    "find": "predicate Writes(c: char) { Letter(c) ||",
+    "replace": "predicate Writes(c: char) { Letter(c) || '0' <= c <= '9' ||",
+    "caughtBy": "Letters"
+  },
+  {
+    "id": "an-address-is-typed",
+    "file": "specifications/reports/Text.dfy",
+    "find": "predicate Writes(c: char) { Letter(c) ||",
+    "replace": "predicate Writes(c: char) { Letter(c) || c == '/' ||",
+    "caughtBy": "PlainHoldsNone"
+  },
+  {
+    "id": "a-domain-is-typed",
+    "file": "specifications/reports/Text.dfy",
+    "find": "(s[i] == '.' || s[i] == ':' ==> Ends(s, i + 1))",
+    "replace": "true",
+    "caughtBy": "PlainHoldsNone"
+  },
+  {
+    "id": "the-action-is-not-read",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "Plain(a.decision) && Plain(a.action) && ",
+    "replace": "Plain(a.decision) && ",
+    "caughtBy": "AdviceLinesFromRecords"
+  },
+  {
+    "id": "a-template-makes-a-promise",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "if bits[i].Word? then Plain(bits[i].text) else",
+    "replace": "if bits[i].Word? then true else",
+    "caughtBy": "RPT03_ATemplateAddsNoFigureOrPromise"
+  },
+  {
+    "id": "a-judgement-stands-among-the-facts",
+    "file": "specifications/reports/Layout.dfy",
+    "find": "if o.Some? && o.value.basis.Judged? == judged then",
+    "replace": "if o.Some? then",
+    "caughtBy": "MarkedFacts"
+  },
+  {
+    "id": "no-measure",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "Filled(a.action) && Filled(a.measure)",
+    "replace": "Filled(a.action)",
+    "caughtBy": "RPT05_AdviceIsComplete"
+  },
+  {
+    "id": "evidence-about-another-page",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "&& (exists k :: 0 <= k < |a.evidence| && About(q, a, a.evidence[k]))\n",
+    "replace": "&& true\n",
+    "caughtBy": "RPT05_AdviceIsComplete"
+  },
+  {
+    "id": "a-judged-decision-reads-as-certified",
+    "file": "specifications/reports/Finding.dfy",
+    "find": " && Shown(q, a.evidence[i]).value.basis == Certified then Certified",
+    "replace": " then Certified",
+    "caughtBy": "RPT06_AdviceIsCertifiedOnlyWhenACertifiedRuleDecidedIt"
+  },
+  {
+    "id": "nobody-decided",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "(a.judgement.Some? || exists k :: 0 <= k < |a.evidence| && Backs(q, a, a.evidence[k]))",
+    "replace": "true",
+    "caughtBy": "RPT06_AdviceIsCertifiedOnlyWhenACertifiedRuleDecidedIt"
+  },
+  {
+    "id": "rejected-without-a-reason",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "Filled(a.reason) && a.action",
+    "replace": "a.action",
+    "caughtBy": "RPT07_ARejectionHasAReasonAndNoAction"
+  },
+  {
+    "id": "done-before-it-is-live",
+    "file": "specifications/reports/Policy.dfy",
+    "find": " && Shown(q, a.evidence[k]).value.live",
+    "replace": "",
+    "caughtBy": "RPT08_DoneMeansThePageIsLive"
+  },
+  {
+    "id": "the-latest-review-date",
+    "file": "specifications/reports/Finding.dfy",
+    "find": "due.value.at <= rest.value.at",
+    "replace": "due.value.at >= rest.value.at",
+    "caughtBy": "SoonestOfAll"
+  },
+  {
+    "id": "a-review-next-year",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "const ReviewDays: int := 28",
+    "replace": "const ReviewDays: int := 365",
+    "caughtBy": "RPT09_TheReviewDayIsWorkedOut"
+  },
+  {
+    "id": "advice-on-an-old-reading",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "const RecentDays: int := 35",
+    "replace": "const RecentDays: int := 350",
+    "caughtBy": "RPT10_AdviceRestsOnARecentReading"
+  },
+  {
+    "id": "a-source-from-tomorrow",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "q.sources[i].asOf.at <= q.today.at",
+    "replace": "true",
+    "caughtBy": "RPT10_NoSourceIsFromAfterTheReport"
+  },
+  {
+    "id": "a-share-without-its-whole",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "(Holding(bits, Part) ==> Holding(bits, Whole))",
+    "replace": "true",
+    "caughtBy": "RPT11_AShareHasItsWholeAndAChangeItsStart"
+  },
+  {
+    "id": "a-change-without-its-start",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "(Holding(bits, Now) ==> Holding(bits, Before))",
+    "replace": "true",
+    "caughtBy": "RPT11_AShareHasItsWholeAndAChangeItsStart"
+  },
+  {
+    "id": "the-gaps-of-a-source-are-dropped",
+    "file": "specifications/reports/Layout.dfy",
+    "find": "GapLines(sources[0].id, sources[0].gaps) + AllGaps(sources[1..])",
+    "replace": "AllGaps(sources[1..])",
+    "caughtBy": "SourceGapsStand"
+  },
+  {
+    "id": "a-source-of-another-site",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "q.sources != [] && forall i :: 0 <= i < |q.sources| ==> q.sources[i].site == q.site",
+    "replace": "q.sources != []",
+    "caughtBy": "RPT13_EverySourceIsNamedWithItsCertificate"
+  },
+  {
+    "id": "the-certificate-is-not-named",
+    "file": "specifications/reports/Layout.dfy",
+    "find": "Fixed(\", certificate \"), Value(s.digest)",
+    "replace": "Fixed(\", certificate \"), Value(s.kind)",
+    "caughtBy": "RPT13_EverySourceIsNamedWithItsCertificate"
+  },
+  {
+    "id": "the-writer-reads-alone",
+    "file": "specifications/reports/Policy.dfy",
+    "find": " && Lowered(q.writer) != Lowered(q.reader)",
+    "replace": "",
+    "caughtBy": "RPT14_TwoPeopleStandBehindAnOpinion"
+  },
+  {
+    "id": "any-text-is-accepted",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "case Followed => told == Printed(Written(q))",
+    "replace": "case Followed => |told| == |Written(q)|",
+    "caughtBy": "RPT15_OneTextFollowsFromTheRecords"
+  },
+  {
+    "id": "an-id-names-two-things",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "Once(IdsOf(q)) && ",
+    "replace": "",
+    "caughtBy": "RPT16_AnIdNamesOneThing"
+  },
+  {
+    "id": "an-id-holds-a-claim",
+    "file": "specifications/reports/Policy.dfy",
+    "find": " && forall i :: 0 <= i < |IdsOf(q)| ==> Tag(IdsOf(q)[i])",
+    "replace": "",
+    "caughtBy": "RPT16_AnIdNamesOneThing"
+  },
+  {
+    "id": "checker-skips-a-rule",
+    "file": "specifications/reports/Checker.dfy",
+    "find": "if !Holds(Order[i], q, told) {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "one-person-in-other-letters",
+    "file": "specifications/reports/Policy.dfy",
+    "find": " && q.hand != q.eye",
+    "replace": "",
+    "caughtBy": "RPT14_TwoPeopleStandBehindAnOpinion"
+  },
+  {
+    "id": "a-typed-label-beside-a-source",
+    "file": "specifications/reports/Layout.dfy",
+    "find": "Value(s.asOf.text), Fixed(\", certificate \")",
+    "replace": "Value(s.id), Fixed(\", certificate \")",
+    "caughtBy": "SourceLineFromRecords"
+  },
+  {
+    "id": "advice-on-a-source-without-a-reading-day",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "case None => false",
+    "replace": "case None => true",
+    "caughtBy": "RPT10_AdviceRestsOnARecentReading"
+  },
+  {
+    "id": "a-fact-as-new-as-its-source",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "day <= q.today.at && q.today.at <= day + RecentDays",
+    "replace": "SourceAt(q.sources, FactAt(q.facts, id).value.source).value.asOf.at + RecentDays >= q.today.at",
+    "caughtBy": "RPT10_AdviceRestsOnARecentReading"
+  },
+  {
+    "id": "a-fact-read-tomorrow",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "day <= q.today.at && ",
+    "replace": "",
+    "caughtBy": "RPT10_AdviceRestsOnARecentReading"
+  },
+  {
+    "id": "a-month-in-capitals-is-typed",
+    "file": "specifications/reports/Text.dfy",
+    "find": "w !in MonthNames && ",
+    "replace": "",
+    "caughtBy": "PlainHoldsNone"
+  },
+  {
+    "id": "a-gap-makes-a-promise",
+    "file": "specifications/reports/Policy.dfy",
+    "find": " && Plain(s.gaps[i].next))",
+    "replace": ")",
+    "caughtBy": "RPT03_AGapAddsNoFigureOrPromise"
+  },
+  {
+    "id": "a-rule-about-another-page-certifies",
+    "file": "specifications/reports/Finding.dfy",
+    "find": "About(q, a, id) && a.decision",
+    "replace": "Shown(q, id).Some? && a.decision",
+    "caughtBy": "RPT06_AdviceIsCertifiedOnlyWhenACertifiedRuleDecidedIt"
+  },
+  {
+    "id": "another-page-is-live",
+    "file": "specifications/reports/Policy.dfy",
+    "find": "About(q, a, a.evidence[k]) && Shown(q, a.evidence[k]).value.live",
+    "replace": "Shown(q, a.evidence[k]).Some? && Shown(q, a.evidence[k]).value.live",
+    "caughtBy": "RPT08_DoneMeansThePageIsLive"
+  },
+  {
+    "id": "the-day-of-a-source-is-not-named",
+    "file": "specifications/reports/Layout.dfy",
+    "find": "Value(s.asOf.text), Fixed(\", certificate \")",
+    "replace": "Value(s.kind), Fixed(\", certificate \")",
+    "caughtBy": "RPT13_EverySourceIsNamedWithItsCertificate"
+  },
+  {
+    "id": "the-day-of-a-certificate-reads-as-a-reading-day",
+    "file": "specifications/reports/Layout.dfy",
+    "find": "Fixed(if s.dated then \", as of \" else \", without a reading day, certified on \")",
+    "replace": "Fixed(\", as of \")",
+    "caughtBy": "RPT13_EverySourceIsNamedWithItsCertificate"
+  },
+  {
+    "id": "an-id-of-any-length",
+    "file": "specifications/reports/Text.dfy",
+    "find": "2 <= |s| <= 4 && ",
+    "replace": "2 <= |s| && ",
+    "caughtBy": "RPT16_AnIdNamesOneThing"
+  }
+]

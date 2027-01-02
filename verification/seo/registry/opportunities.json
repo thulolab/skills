@@ -1,0 +1,178 @@
+{
+  "kind": "seo.opportunities",
+  "owner": "seo",
+  "specification": {
+    "id": "SEO-OPP",
+    "version": 2
+  },
+  "checkerVersion": "1.1.0",
+  "policy": "specifications/opportunities/Policy.dfy",
+  "support": [
+    "specifications/opportunities/Pages.dfy"
+  ],
+  "checker": "specifications/opportunities/Checker.dfy",
+  "proofs": [
+    "proofs/opportunities/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "OpportunityPages.py",
+      "OpportunityPolicy.py",
+      "OpportunityChecker.py"
+    ],
+    "folder": "opportunities"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/told.mjs",
+    "assurance/bundles.mjs",
+    "assurance/yeses.mjs",
+    "assurance/opportunities.py",
+    "assurance/addresses.py",
+    "assurance/reading.py"
+  ],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/opportunities.py",
+      "symbols": [
+        "check_days",
+        "joined",
+        "classify"
+      ],
+      "confirmed": "14c68ba542c1fe116d130558ee54bcd899d4d98d925031227cd829dc34719444"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/assurance/addresses.py",
+      "symbols": [
+        "address",
+        "clash"
+      ],
+      "confirmed": "72ef7e4786cd58141e9759d51234e0be2dfe1de737dc753251b9f3bf993fbbbc"
+    }
+  ],
+  "mutations": "mutations/opportunities.json",
+  "assumptions": [
+    "csv-adapter",
+    "page-identity",
+    "split-impressions",
+    "json-adapter",
+    "calendar-ordinals",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256"
+  ],
+  "properties": [
+    {
+      "id": "SEO-OPP-001",
+      "promise": "A page gets the documented class for its sums and no other",
+      "lemmas": [
+        "OPP01_ExactlyTheDocumentedClass",
+        "OPP01_TheReportedClassIsTheDocumentedOne"
+      ],
+      "mutation": "impressions-above-50-only"
+    },
+    {
+      "id": "SEO-OPP-002",
+      "promise": "No two class rules hold for one row",
+      "lemmas": [
+        "OPP02_CasesNeverOverlap"
+      ],
+      "mutation": "one-page-fits-two-rules"
+    },
+    {
+      "id": "SEO-OPP-003",
+      "promise": "A title test has zero clicks, at least 50 impressions and position 20 or better",
+      "lemmas": [
+        "OPP03_TitleTestsAreEligible"
+      ],
+      "mutation": "clicked-page-gets-a-title-test"
+    },
+    {
+      "id": "SEO-OPP-004",
+      "promise": "A full report loses no page of the export and repeats none",
+      "lemmas": [
+        "OPP04_NothingLostOrRepeated"
+      ],
+      "mutation": "dropped-row-allowed"
+    },
+    {
+      "id": "SEO-OPP-005",
+      "promise": "Every reported row keeps the address, the numbers and the list of added addresses that follow from the export",
+      "lemmas": [
+        "OPP05_SourceValuesKept"
+      ],
+      "mutation": "source-values-unchecked"
+    },
+    {
+      "id": "SEO-OPP-006",
+      "promise": "Rows follow the documented class order, then impressions",
+      "lemmas": [
+        "OPP06_DocumentedOrder"
+      ],
+      "mutation": "classes-swapped"
+    },
+    {
+      "id": "SEO-OPP-007",
+      "promise": "A title query is answered exactly when that page is eligible",
+      "lemmas": [
+        "OPP07_TitleQueryNeedsEligiblePage",
+        "OPP07_EligiblePageIsAnswered"
+      ],
+      "mutation": "title-query-answers-another-page"
+    },
+    {
+      "id": "SEO-OPP-008",
+      "promise": "Broken periods, an address that is listed twice and impossible counts are refused",
+      "lemmas": [
+        "OPP08_EveryDayPresent",
+        "OPP08_BadExportsRefused"
+      ],
+      "mutation": "short-period-allowed"
+    },
+    {
+      "id": "SEO-OPP-009",
+      "promise": "The period is the 28 days in the export and ends before the recorded as-of date",
+      "lemmas": [
+        "OPP09_PeriodEndsBeforeAsOf"
+      ],
+      "mutation": "unfinished-day-allowed"
+    },
+    {
+      "id": "SEO-OPP-010",
+      "promise": "A title test sees every click of its page, under whichever address it came, no two reported rows are one page, and www never stands beside the bare host",
+      "lemmas": [
+        "OPP10_ATitleTestSeesEveryClickOfItsPage",
+        "OPP10_NoTwoReportedRowsAreOnePage",
+        "OPP10_OneHostForEachSite"
+      ],
+      "mutation": "judged-before-the-merge"
+    },
+    {
+      "id": "SEO-OPP-011",
+      "promise": "Every exported row is in exactly one page, and the clicks, impressions and addresses of the pages add up to those of the export",
+      "lemmas": [
+        "OPP11_EveryRowIsInExactlyOnePage",
+        "OPP11_TheSumsAreThoseOfTheExport"
+      ],
+      "mutation": "a-merged-row-is-dropped"
+    },
+    {
+      "id": "SEO-OPP-012",
+      "promise": "The position of a page is the exact mean of its rows, weighted by impressions. Without any impression it is that of its first row",
+      "lemmas": [
+        "OPP12_ThePositionIsTheExactWeightedMean"
+      ],
+      "mutation": "position-of-the-first-address"
+    }
+  ],
+  "syncCommit": "777cad13fecadf01f39fd48de5aa293311d0a936",
+  "sourceDigest": "30c6e706b49df90e939723c7bcaed54fa52b06436dd440be181597445a0aaaef",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record the list adds up the rows of one page before it gives a class, refuses one page under both www and the bare host, and compares a page name worked out by the shared address code. The class limits, the sums, the weighted mean, the order, the period and the title query in the specification were read against the producer and the adapter line by line and agree. The promises grew from 9 to 12 and the broken variants from 12 to 21, and none was dropped. The proof passes with 104 results, three chosen variants fail where they should, and the comparison of producer and checker passes."
+  }
+}

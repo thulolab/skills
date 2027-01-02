@@ -1,0 +1,207 @@
+{
+  "kind": "seo.schedule",
+  "owner": "website",
+  "specification": {
+    "id": "SEO-SCH",
+    "version": 1
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/schedule/Policy.dfy",
+  "support": [
+    "specifications/schedule/Planner.dfy"
+  ],
+  "checker": "specifications/schedule/Checker.dfy",
+  "proofs": [
+    "proofs/schedule/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "SchedulePolicy.py",
+      "ScheduleChecker.py"
+    ],
+    "folder": "schedule"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/told.mjs",
+    "assurance/bundles.mjs",
+    "assurance/yeses.mjs",
+    "assurance/schedule.py",
+    "assurance/reading.py"
+  ],
+  "compared": "specifications/schedule/Planner.dfy",
+  "correspondence": "correspondence/schedule.mjs",
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/release-plan.ts",
+      "symbols": [
+        "inputFault",
+        "judge",
+        "propose"
+      ],
+      "confirmed": "6bbc2223e7582bab7a07196ebe80856c22f34689d6ff1f6cd930d9efba7fbfbc"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/release-write.ts",
+      "symbols": [
+        "writeTogether",
+        "recover"
+      ],
+      "confirmed": "2f564adcd9ed300878e7f71a39cf8c89f0364a016cd90bb4a0d0fdb529e37bea"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/release-dates.ts",
+      "symbols": [
+        "planDates",
+        "articlesOf",
+        "refuseLive",
+        "writeDates",
+        "withDate",
+        "withShift"
+      ],
+      "confirmed": "9ea36549f7d474cfab3074a8ce533fcfb15acf97fb83a9516e1fdc97ad478b8d"
+    }
+  ],
+  "mutations": "mutations/schedule.json",
+  "assumptions": [
+    "json-adapter",
+    "calendar-ordinals",
+    "schedule-correspondence",
+    "article-adapter",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256",
+    "tlc-explores-all",
+    "atomic-rename",
+    "one-person-recovers"
+  ],
+  "properties": [
+    {
+      "id": "SEO-SCH-001",
+      "promise": "Every page that waits gets exactly one date, and no other page gets one",
+      "lemmas": [
+        "SCH01_EveryQueuedPageOnce",
+        "SCH01_NothingElseIsDated"
+      ],
+      "mutation": "a-page-may-be-left-out"
+    },
+    {
+      "id": "SEO-SCH-002",
+      "promise": "No date is before tomorrow, and a page that waited gets one on or after the first day asked for and less than ten years from it",
+      "lemmas": [
+        "SCH02_NoDateIsInThePast"
+      ],
+      "mutation": "a-date-may-be-today"
+    },
+    {
+      "id": "SEO-SCH-003",
+      "promise": "No day from the first new date on holds more pages than the daily limit, earlier dates included",
+      "lemmas": [
+        "SCH03_NoDayIsOverfull"
+      ],
+      "mutation": "one-page-too-many-a-day"
+    },
+    {
+      "id": "SEO-SCH-004",
+      "promise": "No week from the first new date on holds more articles than the weekly limit, with translations counted as one",
+      "lemmas": [
+        "SCH04_NoWeekIsOverfull"
+      ],
+      "mutation": "one-article-too-many-a-week"
+    },
+    {
+      "id": "SEO-SCH-005",
+      "promise": "Translations that wait together get one day, and a translation joins an article that already has a day ahead",
+      "lemmas": [
+        "SCH05_TranslationsShareADay",
+        "SCH05_ATranslationJoinsItsWaitingArticle"
+      ],
+      "mutation": "translations-may-part"
+    },
+    {
+      "id": "SEO-SCH-006",
+      "promise": "Translations name each other, and each names a page that exists",
+      "lemmas": [
+        "SCH06_TranslationsNameEachOther",
+        "SCH06_EveryTranslationExists"
+      ],
+      "mutation": "one-sided-translations"
+    },
+    {
+      "id": "SEO-SCH-007",
+      "promise": "A date that was set before stays and takes its place in the limits",
+      "lemmas": [
+        "SCH07_DatesAlreadySetCount"
+      ],
+      "mutation": "dates-already-set-forgotten"
+    },
+    {
+      "id": "SEO-SCH-008",
+      "promise": "A shift moves each page by the same days, keeps their distances and passes no page that stays",
+      "lemmas": [
+        "SCH08_AShiftKeepsOrderAndDistance"
+      ],
+      "mutation": "a-shift-changes-the-distance"
+    },
+    {
+      "id": "SEO-SCH-009",
+      "promise": "For a group within the daily limit there is room at the latest a week after the last date, so a search ends",
+      "lemmas": [
+        "SCH09_RoomIsNeverFar"
+      ],
+      "mutation": "a-week-takes-one-article-fewer"
+    },
+    {
+      "id": "SEO-SCH-010",
+      "promise": "A sound move is accepted",
+      "lemmas": [
+        "SCH10_ASoundShiftIsAccepted"
+      ],
+      "mutation": "no-week-is-ever-allowed"
+    },
+    {
+      "id": "SEO-SCH-011",
+      "promise": "A write that stops halfway leaves every article with its old date or every one with its new date once it is recovered",
+      "rules": [
+        "AllOrNothing",
+        "ChangesAreInTheJournal",
+        "ADeadRunCanBePutBack"
+      ],
+      "mutation": "recovery-while-the-writer-runs"
+    },
+    {
+      "id": "SEO-SCH-012",
+      "promise": "A write or a recovery never replaces an article that somebody edited in the meantime",
+      "rules": [
+        "HandEditsSurvive"
+      ],
+      "mutation": "an-edited-article-is-overwritten"
+    }
+  ],
+  "syncCommit": "224bbe690aae72b24545f40f27d94f91c4ba03d1",
+  "models": [
+    {
+      "spec": "models/schedule/WriteDates.tla",
+      "config": "models/schedule/WriteDates.cfg",
+      "states": 58806,
+      "rules": [
+        "AllOrNothing",
+        "HandEditsSurvive",
+        "ChangesAreInTheJournal",
+        "ADeadRunCanBePutBack"
+      ]
+    }
+  ],
+  "sourceDigest": "7b8516509f49910a6a349ed6e7ce736a73f9044ddeb3a561c434d0cf1b7757f7",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "The specification, the proofs and the model of writing dates were read whole, because the recorded commit does not hold them. Since then the code records the full list of changes only after it has checked every article, asks for a certificate before it writes, refuses to plan from a past day, and refuses a live article in the queue by name before it plans. The planner and the judge match the rules one by one, and the steps of writing, undoing and recovering match the steps of the model. No rule, case or bound was reduced.",
+    "states": {
+      "models/schedule/WriteDates.cfg": 58806
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "kind": "seo.quote",
+  "owner": "seo",
+  "specification": {
+    "id": "SEO-QTE",
+    "version": 3
+  },
+  "checkerVersion": "1.2.0",
+  "policy": "specifications/quotes/Policy.dfy",
+  "checker": "specifications/quotes/Checker.dfy",
+  "proofs": [
+    "proofs/quotes/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "QuotePolicy.py",
+      "QuoteChecker.py"
+    ],
+    "folder": "quotes"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/told.mjs",
+    "assurance/bundles.mjs",
+    "assurance/quotes.py",
+    "assurance/yeses.mjs",
+    "assurance/yeses.py",
+    "assurance/phrases.py",
+    "assurance/reading.py"
+  ],
+  "covered": [],
+  "mutations": "mutations/quotes.json",
+  "assumptions": [
+    "json-adapter",
+    "calendar-ordinals",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256",
+    "lookup-approval",
+    "lookup-runs-outside"
+  ],
+  "properties": [
+    {
+      "id": "SEO-QTE-001",
+      "promise": "No use inside the limits costs more than the owner approved, in whole millionths of a dollar",
+      "lemmas": [
+        "QTE01_NoUseInsideTheLimitsCostsMoreThanTheYes",
+        "QTE01_EveryRequestAndRowIsPaidFor"
+      ],
+      "mutation": "total-not-added"
+    },
+    {
+      "id": "SEO-QTE-002",
+      "promise": "A quote nobody approved is refused",
+      "lemmas": [
+        "QTE02_NoYesNoPaidLookup"
+      ],
+      "mutation": "nobody-said-yes"
+    },
+    {
+      "id": "SEO-QTE-003",
+      "promise": "The approval covers the provider, lookup, market, every target and both limits",
+      "lemmas": [
+        "QTE03_TheYesCoversTheWholeScope"
+      ],
+      "mutation": "another-target"
+    },
+    {
+      "id": "SEO-QTE-004",
+      "promise": "The approval follows the reading of the price by at most 30 days, and it is good for 30 days",
+      "lemmas": [
+        "QTE04_TheYesCameAfterAFreshPrice"
+      ],
+      "mutation": "old-price"
+    },
+    {
+      "id": "SEO-QTE-005",
+      "promise": "The scope is named, limited and priced above nothing in USD",
+      "lemmas": [
+        "QTE05_TheScopeIsNamedAndBounded"
+      ],
+      "mutation": "no-limits"
+    },
+    {
+      "id": "SEO-QTE-006",
+      "promise": "A quote with an exact approval is accepted",
+      "lemmas": [
+        "QTE06_AnExactYesIsAccepted"
+      ],
+      "mutation": "exact-yes-refused"
+    },
+    {
+      "id": "SEO-QTE-007",
+      "promise": "A yes that other records under the site's seo folder have used pays only for what they left of it",
+      "lemmas": [
+        "QTE07_ASpentYesDoesNotPayAgain",
+        "QTE07_AYesIsKnownByWhatItSays",
+        "SpentHoldsEach",
+        "QTE07_EveryBillOnAYesAddsUp"
+      ],
+      "mutation": "spent-yes-pays-again"
+    },
+    {
+      "id": "SEO-QTE-008",
+      "promise": "At the issue the yes is good on that day and every use the other records name counts, so an older --as-of never helps",
+      "lemmas": [
+        "QTE08_TheYesIsGoodOnTheDayOfIssue",
+        "QTE08_EveryUseKnownAtTheIssueCounts",
+        "QTE08_AnOlderDayNeverHelps",
+        "CountedHoldsEach"
+      ],
+      "mutation": "an-older-day-at-the-issue"
+    },
+    {
+      "id": "SEO-QTE-009",
+      "promise": "A use on or after the day of a certificate does not spoil it when it is checked again",
+      "lemmas": [
+        "QTE09_ALaterUseLeavesACertificateAlone",
+        "CountedLater"
+      ],
+      "mutation": "a-later-use-spoils-a-certificate"
+    }
+  ],
+  "syncCommit": "0289366f5af725abb6db5986ad8b8d20684a695b",
+  "sourceDigest": "44ed1242802eb74876a0f4ec8d5b87a233110f0858847eadd9f7bd358391231f",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record a yes is good for 30 days, is known by what it says and who said it, and pays once across all records under the folder of the site. The specification, the proof and the broken variants gained these rules, and the readers collect the bills of the other records for the checker. I read the rules, the lemmas, every broken variant and the readers against each other. No rule was dropped or weakened. Read again after that: when a certificate is issued the yes is judged on that day with every use known by then, so an older day helps nobody. Three properties of this were read against the collector of the uses, and each has a broken variant."
+  }
+}

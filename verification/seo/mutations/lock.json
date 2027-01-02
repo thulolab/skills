@@ -1,0 +1,37 @@
+[
+  {
+    "id": "lock-lets-anyone-in",
+    "file": "models/lock/Lock.tla",
+    "find": "CanTake(p) == held = Nobody",
+    "replace": "CanTake(p) == TRUE",
+    "caughtBy": "WriterHoldsLock"
+  },
+  {
+    "id": "lock-dropped-while-writing",
+    "file": "models/lock/Lock.tla",
+    "find": "step[p] = \"cleared\"",
+    "replace": "step[p] \\in {\"writing\", \"cleared\"}",
+    "caughtBy": "WriterHoldsLock"
+  },
+  {
+    "id": "writes-before-its-note",
+    "file": "models/lock/Lock.tla",
+    "find": "step[p] = \"ready\"",
+    "replace": "step[p] \\in {\"taken\", \"ready\"}",
+    "caughtBy": "NoteNamesTheWriter"
+  },
+  {
+    "id": "late-release-drops-the-next-note",
+    "file": "models/lock/Lock.tla",
+    "find": "step[p] = \"done\"",
+    "replace": "step[p] \\in {\"done\", \"finished\"}",
+    "caughtBy": "NoteNamesTheWriter"
+  },
+  {
+    "id": "crash-keeps-the-lock",
+    "file": "models/lock/Lock.tla",
+    "find": "held' = IF held = p THEN Nobody ELSE held",
+    "replace": "held' = held",
+    "caughtBy": "EveryoneGetsATurn"
+  }
+]

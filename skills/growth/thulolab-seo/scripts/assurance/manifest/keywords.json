@@ -1,0 +1,51 @@
+{
+  "schema": 2,
+  "kind": "seo.keywords",
+  "specification": {
+    "id": "SEO-KEY",
+    "version": 4,
+    "digest": "eb0bc75a71eb6f8fe478872ffaa0e99f9de0a4cb219b09e7adf40be9507e1bcd"
+  },
+  "policyDigest": "3ca14091621c7fef0ef023912b1fa4113cfa4cefe8c13062641433c2806e12db",
+  "checker": {
+    "version": "1.3.0",
+    "digest": "6dafadd14a8d780abd330433f611c4706e1601d64b6acd39a9e9daee1139fcc8",
+    "files": {
+      "assurance/bundles.mjs": "849b1f48ce7dc6530034c1ab32a38d66fc24f0ba107711d4f6e27bf875fa5680",
+      "assurance/kernel/keywords/KeywordChecker.py": "a7d3a0b01656ebf0f977daa1883d279cf1c68b0097b678ad78fb1cd1170c6689",
+      "assurance/kernel/keywords/KeywordEvidence.py": "46dafbda2f19c9089af3c6b7939fd42551447b5d613194d89f86c12d3eb287c0",
+      "assurance/kernel/keywords/KeywordLookups.py": "c20e8ba34c304d7d2128fae9d660750f708d557ca290f3a65f85488ce93f6b44",
+      "assurance/kernel/keywords/KeywordPolicy.py": "31db58aa0596d9a0fc6cf695d202d8872c95ad17987998876272eed4e69266c6",
+      "assurance/kernel/keywords/KeywordRecord.py": "92e20170a68bf245ff842db5213cf43b483ce6d17532e0da14f9c431de5d5149",
+      "assurance/kernel/keywords/module_.py": "486fc34caf209cfea017123a99adbf94da319d1f54858af5734a18918321dead",
+      "assurance/kernel/quotes/QuoteChecker.py": "c7e0ad83734055a99187b6a227732ed1b38c3cda2b7f44cccdf93d1b036dab2b",
+      "assurance/kernel/quotes/QuotePolicy.py": "3a61bb3cbc15af27215555c9a84c56513d73de8db3669e8deb45aa20ff06c94b",
+      "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+      "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+      "assurance/keyword_answers.py": "39f30615635dc3e06144594c92a28cde9b1011c0b33e49eb6ee2ed6ff6815ff5",
+      "assurance/keywords.py": "77912b4e850194967671fc9838520f7a6b594aafa63aec08e589ecbec2fd4d97",
+      "assurance/kinds.mjs": "7fa82a9fa9f8918b96a68eeffbd1500f5582c52d1d7f8df7d9f553d47ff077be",
+      "assurance/phrases.py": "3dd961a71bf9534e3246208d5f503dec13cde6607a18fb92085c3366f5029029",
+      "assurance/quotes.py": "5c27636349b6e9f2cb9eff706bd5c804af8e1b97f97271fd9f84192febb0617b",
+      "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
+      "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
+      "assurance/yeses.mjs": "67a76d3bc06c7f90f0e7e58340d6d2421ed660cdd1279af86771bb5c7ba169e5",
+      "assurance/yeses.py": "55b2c3b986606afc50f9d688fc7d6f9e6de41349e8588a00c64f1356a963deb8",
+      "certify.mjs": "41f4db58af3da1d439863f61dbde6b1247e613658c0299cd6dacba675df0ae02"
+    }
+  },
+  "properties": [
+    "SEO-KEY-001",
+    "SEO-KEY-002",
+    "SEO-KEY-003",
+    "SEO-KEY-004",
+    "SEO-KEY-005",
+    "SEO-KEY-006",
+    "SEO-KEY-007",
+    "SEO-KEY-008",
+    "SEO-KEY-009",
+    "SEO-KEY-010",
+    "SEO-KEY-011",
+    "SEO-KEY-012"
+  ]
+}

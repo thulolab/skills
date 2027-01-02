@@ -8,4 +8,4 @@ For drafting and revision use [the article voice](../thulolab-article/VOICE.md).
 - Try the ordinary case and the hardest exception. Let a reader seeking comfort finish with words they can use or a reason to put a worry down.
 - Hide the closing paragraph. What would the reader lose?
 
-Observed in a studio comparison, readers preferred the connected telling in all three pairs (18 votes to zero). A generous score alone also failed to distinguish a rejected piece from its rewrite. Ask for the words behind a preference.
+A generous score alone failed to tell a rejected piece from its rewrite (observed once, in a studio comparison). Ask for the words behind a preference.

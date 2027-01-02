@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "kind": "seo.release",
+  "specification": {
+    "id": "SEO-REL",
+    "version": 2,
+    "digest": "37b9afca73233d8a8150984033b12fbc2c42a2d0521da0770ce9f92233bd084f"
+  },
+  "policyDigest": "c137d7e89bf895a38c248c2805a3c5c7625af66dab05381b16e26d134c6a4e7a",
+  "checker": {
+    "version": "1.0.0",
+    "digest": "3333cc1bbf245b5817d13cb939c4f786e306437d87478f77be17495506c2293b",
+    "files": {
+      "assurance/bundles.mjs": "849b1f48ce7dc6530034c1ab32a38d66fc24f0ba107711d4f6e27bf875fa5680",
+      "assurance/kernel/release/ReleaseChecker.py": "0aa9fcfdd5e3bb5f3bf434f33c780cc94255ed257adb4a567e9eee0d9897f3d3",
+      "assurance/kernel/release/ReleasePolicy.py": "75c868fb5f70116cc5c6ef9f79a7ff9e3b8917a2ed4ffe75ae2c54378a2f0f5b",
+      "assurance/kernel/release/module_.py": "7789e89cff36b8a00292f09e834ca897153ce32e150523cefd0e88edec282fe2",
+      "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+      "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+      "assurance/kinds.mjs": "7fa82a9fa9f8918b96a68eeffbd1500f5582c52d1d7f8df7d9f553d47ff077be",
+      "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
+      "assurance/release.py": "b620a012215c70cd0521e88605f59cdde622da076729e0d1ed93d2a58719c3ee",
+      "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
+      "assurance/yeses.mjs": "67a76d3bc06c7f90f0e7e58340d6d2421ed660cdd1279af86771bb5c7ba169e5",
+      "certify.mjs": "41f4db58af3da1d439863f61dbde6b1247e613658c0299cd6dacba675df0ae02"
+    }
+  },
+  "properties": [
+    "SEO-REL-001",
+    "SEO-REL-002",
+    "SEO-REL-003",
+    "SEO-REL-004",
+    "SEO-REL-005",
+    "SEO-REL-006",
+    "SEO-REL-007",
+    "SEO-REL-008",
+    "SEO-REL-009",
+    "SEO-REL-010",
+    "SEO-REL-011",
+    "SEO-REL-012"
+  ]
+}

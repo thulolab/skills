@@ -1,0 +1,235 @@
+{
+  "kind": "seo.answer-audit",
+  "owner": "seo",
+  "specification": {
+    "id": "SEO-AEO",
+    "version": 3
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/answer-audit/Policy.dfy",
+  "support": [
+    "specifications/answer-audit/Types.dfy",
+    "specifications/answer-audit/Report.dfy",
+    "specifications/answer-audit/Record.dfy",
+    "specifications/answer-audit/Rules.dfy",
+    "specifications/answer-audit/Dues.dfy",
+    "specifications/answer-audit/Counts.dfy",
+    "specifications/answer-audit/Open.dfy"
+  ],
+  "checker": "specifications/answer-audit/Checker.dfy",
+  "proofs": [
+    "proofs/answer-audit/Properties.dfy",
+    "proofs/answer-audit/Open.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "AnswerTypes.py",
+      "AnswerReport.py",
+      "AnswerRecord.py",
+      "AnswerRules.py",
+      "AnswerDues.py",
+      "AnswerCounts.py",
+      "AnswerOpen.py",
+      "AnswerPolicy.py",
+      "AnswerChecker.py"
+    ],
+    "folder": "answer-audit"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/told.mjs",
+    "assurance/bundles.mjs",
+    "assurance/yeses.mjs",
+    "assurance/answers.py",
+    "assurance/reading.py"
+  ],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/answers-report.mjs",
+      "symbols": [
+        "answerReport",
+        "spentIn"
+      ],
+      "confirmed": "fd36d581ff7e58854b9c03bc1f673215a227b27401ff8bd873e210dc2dc72e2f"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/answers-plan.mjs",
+      "symbols": [
+        "planFor",
+        "lostBuyers",
+        "unansweredIn",
+        "openIn",
+        "waitingIn"
+      ],
+      "confirmed": "e3e2dd255df4282a63e5d4d2956ad1f8fc5269270ace42d650f06619f959058f"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/answers-read.mjs",
+      "symbols": [
+        "review",
+        "fixesOf"
+      ],
+      "confirmed": "d10079d2a64c28752092619bad265fe3323690d927c853ae86acf3cb616746a0"
+    }
+  ],
+  "mutations": "mutations/answer-audit.json",
+  "assumptions": [
+    "json-adapter",
+    "calendar-ordinals",
+    "interned-names",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256",
+    "nested-certificate",
+    "terms-are-the-owners"
+  ],
+  "properties": [
+    {
+      "id": "SEO-AEO-001",
+      "promise": "Every planned answer has a capture or a reason, never both, on a panel of the agreed size",
+      "lemmas": [
+        "AEO01_EveryAnswerIsThereOrExplained",
+        "AEO01_ABuyerPromptIsAskedAgain",
+        "AEO01_ThePanelIsTheOneAgreed"
+      ],
+      "mutation": "planned-answer-may-be-silent"
+    },
+    {
+      "id": "SEO-AEO-002",
+      "promise": "Each answer file holds its own question and capture id, and no capture or question stands twice",
+      "lemmas": [
+        "AEO02_OneCaptureAnswersOneQuestion",
+        "AEO02_TheAnswerHoldsItsQuestion",
+        "AEO02_TheFileNamesItsCapture",
+        "AEO02_NoQuestionIsAskedTwice"
+      ],
+      "mutation": "capture-used-twice"
+    },
+    {
+      "id": "SEO-AEO-003",
+      "promise": "Every total counts its rows, and yes, no and unknown add up to the panel for each engine",
+      "lemmas": [
+        "AEO03_EveryCountAddsUp",
+        "AEO03_NoEngineIsLeftOut",
+        "AEO03_ARowCountsAsItStands",
+        "AEO03_NoRowCountsAsUnknown"
+      ],
+      "mutation": "unknown-counted-as-no"
+    },
+    {
+      "id": "SEO-AEO-004",
+      "promise": "A page counts as not retrieved only when the whole trace was seen, and repeats or chats with history never count",
+      "lemmas": [
+        "AEO04_AbsenceNeedsAWholeTrace"
+      ],
+      "mutation": "broken-trace-proves-absence"
+    },
+    {
+      "id": "SEO-AEO-005",
+      "promise": "Every answer has one label, another reader checked five, and a dispute nobody settled counts as unknown",
+      "lemmas": [
+        "AEO05_ADisputeDoesNotCount",
+        "AEO05_AnotherReaderCheckedFive",
+        "AEO05_RecommendedMeansNamed"
+      ],
+      "mutation": "dispute-takes-the-first-reader"
+    },
+    {
+      "id": "SEO-AEO-006",
+      "promise": "Each claim stands word for word in its answer and has a dated source, a wrong one has a correction, and the number of claims is told",
+      "lemmas": [
+        "AEO06_TheAnswerSaidIt",
+        "AEO06_EveryClaimHasADatedSource"
+      ],
+      "mutation": "made-up-claim"
+    },
+    {
+      "id": "SEO-AEO-007",
+      "promise": "Every buyer prompt whose first answer does not recommend the site is listed and has a fix, or a reason that holds for the assistant that lost it",
+      "lemmas": [
+        "AEO07_EveryLostBuyerPromptHasAPlan"
+      ],
+      "mutation": "lost-prompt-left-open"
+    },
+    {
+      "id": "SEO-AEO-008",
+      "promise": "A shipped fix has a re-ask day 14 to 28 days later. Once the day has passed, this audit asked its prompts in that time or a later one did, and a day still ahead is named",
+      "lemmas": [
+        "AEO08_TheQuestionIsAskedAgainInTime",
+        "AEO08_AFixIsWholeAndNamesAskedPrompts",
+        "AEO08_NoDateBeforeItShips",
+        "AEO08_ADayThatPassedWasAsked",
+        "AEO08_ADayStillAheadIsNamed"
+      ],
+      "mutation": "asked-again-too-soon"
+    },
+    {
+      "id": "SEO-AEO-009",
+      "promise": "Two audits are compared only with the same prompts, wrapper, settings and model, and never on a shared capture",
+      "lemmas": [
+        "AEO09_OnlyTheSameQuestionsAreCompared",
+        "AEO09_TheChangeIsGainsMinusLosses",
+        "AEO09_AnEarlierAnswerIsNotUsedAgain",
+        "AEO09_TheNextAuditComparesWithWhatWasAsked"
+      ],
+      "mutation": "other-prompts-compared"
+    },
+    {
+      "id": "SEO-AEO-010",
+      "promise": "Every paid answer has one settled ask, and every ask that was answered has its capture",
+      "lemmas": [
+        "AEO10_NoPaidAnswerIsUnaccounted",
+        "AEO10_AnAnswerThatWasPaidForIsKept",
+        "AEO10_AnAnswerHasOneAsk"
+      ],
+      "mutation": "paid-answer-without-an-ask"
+    },
+    {
+      "id": "SEO-AEO-011",
+      "promise": "No answer is dated more than one day after the certificate or its review, and no review is dated after the certificate. The one day is allowed because an answer carries its time in UTC and the other two a local day",
+      "lemmas": [
+        "AEO11_NothingIsFromTheFuture",
+        "AEO11_OneDayAheadIsAllowed"
+      ],
+      "mutation": "review-from-the-future"
+    },
+    {
+      "id": "SEO-AEO-012",
+      "promise": "A report that follows from a complete audit is accepted",
+      "lemmas": [
+        "AEO12_AnHonestReportIsAccepted"
+      ],
+      "mutation": "honest-branded-count-refused"
+    },
+    {
+      "id": "SEO-AEO-013",
+      "promise": "A prompt without a first answer is UNKNOWN by name, and at least one buyer prompt was answered",
+      "lemmas": [
+        "AEO13_APromptWithoutAnAnswerIsNamed",
+        "AEO13_ABuyerPromptWasAnswered"
+      ],
+      "mutation": "unanswered-prompt-left-out"
+    },
+    {
+      "id": "SEO-AEO-014",
+      "promise": "Buyer prompts are named, no dispute about one is left unsettled, and a loss seen only in a repeat or a first answer nobody judged is named as open",
+      "lemmas": [
+        "AEO14_ALossInARepeatIsNamed",
+        "AEO14_AFirstAnswerNobodyJudgedIsNamed",
+        "AEO14_NoDisputeIsLeftOpen",
+        "AEO14_TheOwnerNamedBuyerPrompts"
+      ],
+      "mutation": "loss-in-a-repeat-left-out"
+    }
+  ],
+  "syncCommit": "32a5d9e2dd1404076a2bd6a75cd49202fbfef8c6",
+  "sourceDigest": "45d722c632554b69f43eb57f93cc81e64dd2a303b5101224a4e540f5a2a24257",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record the report names unanswered prompts, open buyer prompts, the number of claims and the days still ahead, and it refuses a fix whose day passed without a new answer. Those rules, the counts, the comparison with an earlier audit and the spending were read against the producer and agree. The lemmas were weaker than their promises for the no and unknown counts, a disputed name, two asks for one answer and the day of an answer, and each now says the whole promise, with a broken variant. One day ahead stays allowed, because moments are in UTC, and the promise says so. No rule was weakened."
+  }
+}

@@ -1,0 +1,234 @@
+{
+  "kind": "seo.spending",
+  "owner": "answers",
+  "specification": {
+    "id": "SEO-BUD",
+    "version": 3
+  },
+  "checkerVersion": "1.1.0",
+  "policy": "specifications/budget/Policy.dfy",
+  "checker": "specifications/budget/Checker.dfy",
+  "proofs": [
+    "proofs/budget/Properties.dfy",
+    "proofs/budget/Statement.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "BudgetPolicy.py",
+      "BudgetChecker.py"
+    ],
+    "folder": "budget"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/told.mjs",
+    "assurance/bundles.mjs",
+    "assurance/yeses.mjs",
+    "assurance/spending.py",
+    "assurance/reading.py"
+  ],
+  "models": [
+    {
+      "spec": "models/budget/Budget.tla",
+      "config": "models/budget/Budget.cfg",
+      "states": 116064,
+      "rules": [
+        "LedgerStaysInsideTheCap",
+        "RealBillsStayInsideTheCap",
+        "NothingIsSentAfterAnOverrun",
+        "OneRunPerAsk",
+        "AskingMeansHeld"
+      ]
+    }
+  ],
+  "correspondence": "correspondence/budget.mjs",
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/budget.mjs",
+      "symbols": [
+        "admission",
+        "liability",
+        "counts",
+        "keptCall",
+        "budget"
+      ],
+      "confirmed": "968d837b93cd84d18ed07d34d79f63fa63ea2f76146f20faaa83144ffc71e91f"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs",
+      "symbols": [
+        "collectClaude"
+      ],
+      "confirmed": "4e30b627f1d6efcdb41226ce3d3891b430d3dc574dbe3d9ee37b3fc4a2461ab5"
+    },
+    {
+      "file": "skills/growth/thulolab-seo/scripts/scorecard/spending.mjs",
+      "symbols": [
+        "budgetScorecard",
+        "statementOf"
+      ],
+      "confirmed": "aa3ffcc5804fab76c86d81325cc09eb72b84d702cab67cdba46b9f5e1fa83e5c"
+    }
+  ],
+  "syncCommit": "7c03ddfed6f0d2ade579c90ca207d922356d0da7",
+  "mutations": "mutations/budget.json",
+  "assumptions": [
+    "provider-bill-inside-the-hold",
+    "one-writer-lock",
+    "fsync-durable",
+    "dafny-verifier",
+    "tlc-explores-all",
+    "spending-copy",
+    "budget-correspondence",
+    "dafny-python-translation",
+    "python-runtime",
+    "json-adapter",
+    "sha256"
+  ],
+  "properties": [
+    {
+      "id": "SEO-BUD-01",
+      "promise": "An ask is sent only when everything charged and held still fits the cap with its full limit added",
+      "lemmas": [
+        "BUD01_AdmittedAskFitsTheCap",
+        "BUD08_PassedCapAllowsNothing"
+      ],
+      "rules": [
+        "LedgerStaysInsideTheCap"
+      ],
+      "mutation": "unknown-bill-is-free"
+    },
+    {
+      "id": "SEO-BUD-02",
+      "promise": "Every paid ask is held on disk before it is sent",
+      "lemmas": [
+        "BUD02_EverySentAskIsHeldFirst"
+      ],
+      "rules": [
+        "AskingMeansHeld"
+      ],
+      "mutation": "sent-before-it-is-held"
+    },
+    {
+      "id": "SEO-BUD-03",
+      "promise": "No attempt disappears from the ledger",
+      "lemmas": [
+        "BUD03_NoAttemptDisappears"
+      ],
+      "mutation": "first-try-forgotten"
+    },
+    {
+      "id": "SEO-BUD-04",
+      "promise": "An ask whose bill is unknown keeps its hold however old it is",
+      "lemmas": [
+        "BUD04_UnknownBillCountsAtAnyAge"
+      ],
+      "mutation": "old-hold-leaves-the-window"
+    },
+    {
+      "id": "SEO-BUD-05",
+      "promise": "A bill inside the hold never raises the total",
+      "lemmas": [
+        "BUD05_BillInsideTheHoldNeverRaisesTheTotal"
+      ],
+      "mutation": "spent-above-the-reserve-hidden"
+    },
+    {
+      "id": "SEO-BUD-06",
+      "promise": "A bill above the hold stops every further ask until the owner settles it",
+      "lemmas": [
+        "BUD06_BillAboveTheHoldStopsEveryAsk"
+      ],
+      "rules": [
+        "NothingIsSentAfterAnOverrun"
+      ],
+      "mutation": "overrun-does-not-stop"
+    },
+    {
+      "id": "SEO-BUD-07",
+      "promise": "The ledger records the real bill and never trims it to the hold",
+      "lemmas": [
+        "BUD07_BillIsRecordedAsItIs"
+      ],
+      "mutation": "bill-clamped-to-the-hold"
+    },
+    {
+      "id": "SEO-BUD-08",
+      "promise": "An ask that is running, crashed or settled is not sent again",
+      "lemmas": [
+        "BUD09_OpenAskIsNotSentAgain"
+      ],
+      "rules": [
+        "OneRunPerAsk"
+      ],
+      "mutation": "crashed-ask-sent-again"
+    },
+    {
+      "id": "SEO-BUD-09",
+      "promise": "Time alone never raises the total",
+      "lemmas": [
+        "BUD10_TimeNeverRaisesTheTotal"
+      ],
+      "mutation": "charge-counts-after-the-window"
+    },
+    {
+      "id": "SEO-BUD-10",
+      "promise": "While every bill stays inside its hold, no order of asks, bills and waits passes the cap",
+      "lemmas": [
+        "BUD11_AnyOrderOfAsksBillsAndWaitsStaysInsideTheCap"
+      ],
+      "rules": [
+        "RealBillsStayInsideTheCap"
+      ],
+      "mutation": "bill-recorded-as-nothing"
+    },
+    {
+      "id": "SEO-BUD-11",
+      "promise": "The printed amounts are what the ledgers hold, and what was charged and held is inside what is committed",
+      "lemmas": [
+        "BUD12_ChargedAndHeldAreInsideWhatIsCommitted"
+      ],
+      "mutation": "statement-may-show-less"
+    },
+    {
+      "id": "SEO-BUD-12",
+      "promise": "Every open ask is named, and a clear statement has none and keeps the cap",
+      "lemmas": [
+        "BUD13_ClearMeansNothingIsOpenAndTheCapHolds",
+        "BUD14_EveryOpenAskIsNamed"
+      ],
+      "mutation": "clear-with-an-open-ask"
+    },
+    {
+      "id": "SEO-BUD-13",
+      "promise": "Every prompt inside the window is counted once",
+      "lemmas": [
+        "BUD15_LivePromptsAreCountedOnce"
+      ],
+      "mutation": "prompts-counted-low"
+    },
+    {
+      "id": "SEO-BUD-14",
+      "promise": "No ask that a statement counted is lost, loses its bill or its hold, or opens again, and the steps of the ledger itself never do that",
+      "lemmas": [
+        "BUD16_AnAskOnceShownStaysCounted",
+        "BUD16_ASettledAskStaysSettled",
+        "BUD16_TheLedgerItselfNeverLosesOne",
+        "BUD16_ABillLosesNothing",
+        "BUD16_KeptOverManyStatements"
+      ],
+      "mutation": "bill-changed-without-the-owner"
+    }
+  ],
+  "sourceDigest": "022bd42e8a8f92018b9fc4e54dec4364407bb2396de8f21cd0d048ef4681e419",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "Since the last record the code reads only plain decimal amounts, keeps a settled call and everything a ledger already showed, and writes a spending statement that a shipped checker judges. The specification gained rules for kept calls and for the statement, with new broken variants for both. I read admission, settling, recovery and the statement against the rules line by line, and ran the comparison: 96644 cases of up to 3 asks and 51200 pairs of an earlier and a later ask agree. The crash model and its 116064 states are unchanged, and no rule or bound was reduced. Read again after that: the lemma on the statement now also says that the charged and the held amount are the sums of their asks, with a broken variant.",
+    "states": {
+      "models/budget/Budget.cfg": 116064
+    }
+  }
+}

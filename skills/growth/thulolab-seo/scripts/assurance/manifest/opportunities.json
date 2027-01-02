@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "kind": "seo.opportunities",
+  "specification": {
+    "id": "SEO-OPP",
+    "version": 2,
+    "digest": "774174d3de1e1770fcbe2f479b7a0d74c92ec0a726314bd6a84a271ece481544"
+  },
+  "policyDigest": "43091b050a3636ba64f7682465e08189af68bc1b3dd217d0de760a5954343cb0",
+  "checker": {
+    "version": "1.1.0",
+    "digest": "9e1dc3a801ce77e208c48ea1d7fc4d1ab85619e040e94f6ffc36a792fa9d276d",
+    "files": {
+      "assurance/addresses.py": "72ef7e4786cd58141e9759d51234e0be2dfe1de737dc753251b9f3bf993fbbbc",
+      "assurance/bundles.mjs": "849b1f48ce7dc6530034c1ab32a38d66fc24f0ba107711d4f6e27bf875fa5680",
+      "assurance/kernel/opportunities/OpportunityChecker.py": "68dcd1df62766310c049c4469ba1e57addded509cfc92aad8a210bf629294e73",
+      "assurance/kernel/opportunities/OpportunityPages.py": "b8905cb68292d0e4f00eeb7dc73eafcef947c7f2f8ae73f75daa8c67663ee62f",
+      "assurance/kernel/opportunities/OpportunityPolicy.py": "9beb17cc7d2e3e3093af80eed7ffa1ce020afa95cd35146ef66d624a6dce2e13",
+      "assurance/kernel/opportunities/module_.py": "ea3415d3f499f9c0f427b3caea28f6e7c9f2b5c51b64a2f6d629bca24760a0d1",
+      "assurance/kernel/runtime/System_/__init__.py": "252f68b101942d7193ebf2d04d6fcc97b73829b9e052dec2b692a26708f22508",
+      "assurance/kernel/runtime/_dafny/__init__.py": "ba9949e73c3b34ab3850b304257d1afb46171474d9d18cd2a8275319e197fc13",
+      "assurance/kinds.mjs": "7fa82a9fa9f8918b96a68eeffbd1500f5582c52d1d7f8df7d9f553d47ff077be",
+      "assurance/opportunities.py": "f3c1446afdf7001d45ba924c34ce85389fd42bee95346d14e8df1224523ac8f9",
+      "assurance/reading.py": "d3cacfcea3ae6952228d9d504687d26ef74175d11db6471fe7d53d5172694949",
+      "assurance/told.mjs": "665251b59783458330c32344187d0109418ef31373378ee2d78af26eaa687747",
+      "assurance/yeses.mjs": "67a76d3bc06c7f90f0e7e58340d6d2421ed660cdd1279af86771bb5c7ba169e5",
+      "certify.mjs": "41f4db58af3da1d439863f61dbde6b1247e613658c0299cd6dacba675df0ae02"
+    }
+  },
+  "properties": [
+    "SEO-OPP-001",
+    "SEO-OPP-002",
+    "SEO-OPP-003",
+    "SEO-OPP-004",
+    "SEO-OPP-005",
+    "SEO-OPP-006",
+    "SEO-OPP-007",
+    "SEO-OPP-008",
+    "SEO-OPP-009",
+    "SEO-OPP-010",
+    "SEO-OPP-011",
+    "SEO-OPP-012"
+  ]
+}

@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -18,13 +19,43 @@ const see = (html, ...args) => {
   }
   const result = spawnSync("node", [script, folder, "/basil/", "--out", join(folder, "proof"), ...args], { encoding: "utf8" });
   const run = readdirSync(join(folder, "proof"))[0];
-  return { code: result.status, out: result.stdout + result.stderr, pictures: readdirSync(join(folder, "proof", run)) };
+  return { code: result.status, out: result.stdout + result.stderr, pictures: readdirSync(join(folder, "proof", run)), widthOf: (name) => readFileSync(join(folder, "proof", run, name)).readUInt32BE(16) };
 };
 
 test("a sound page is seen at both widths and leaves its pictures", options, () => {
-  const { code, out, pictures } = see(good);
+  const { code, out, pictures, widthOf } = see(good);
   assert.equal(code, 0, out);
   assert.deepEqual(pictures.sort(), ["basil-1280-section.png", "basil-1280-top.png", "basil-390-section.png", "basil-390-top.png"]);
+  for (const name of pictures) assert.equal(widthOf(name), Number(name.split("-")[1]), name);
+});
+
+test("a home folder without a keychain does not stop the browser", options, () => {
+  const folder = mkdtempSync(join(tmpdir(), "site-")), home = mkdtempSync(join(tmpdir(), "home-"));
+  mkdirSync(join(folder, "basil"));
+  writeFileSync(join(folder, "basil/index.html"), good.replace("/pots/", "/basil/"));
+  const { status, stdout, stderr } = spawnSync("node", [script, folder, "/basil/", "--out", join(folder, "proof"), "--widths", "390"], { encoding: "utf8", env: { ...process.env, HOME: home } });
+  assert.equal(status, 0, stdout + stderr);
+});
+
+test("--record binds the pictures to the built file", options, () => {
+  const folder = mkdtempSync(join(tmpdir(), "site-")), record = join(folder, "look.json"), sha = (data) => createHash("sha256").update(data).digest("hex");
+  const look = (html) => {
+    for (const [path, text] of [["basil", html], ["pots", good]]) { mkdirSync(join(folder, path), { recursive: true }); writeFileSync(join(folder, path, "index.html"), text); }
+    spawnSync("node", [script, folder, "/basil/", "--out", join(folder, "proof"), "--widths", "390", "--record", record], { encoding: "utf8" });
+    return JSON.parse(readFileSync(record, "utf8"));
+  };
+  const seen = look(good);
+  assert.deepEqual([seen.ok, seen.faults, seen.pages], [true, [], [{ path: "/basil/", built: sha(good) }]]);
+  assert.deepEqual(seen.pictures, readdirSync(seen.folder).sort().map((name) => ({ name, sha256: sha(readFileSync(join(seen.folder, name))) })));
+  const check = () => { const { status, stdout, stderr } = spawnSync("node", [script, folder, "--check", record], { encoding: "utf8", env: { ...process.env, CHROME: "/no/browser" } }); return [status, stdout + stderr]; };
+  assert.match(check().join(), /^0,unchanged: 1 pages, 2 pictures/);
+  writeFileSync(join(folder, "basil/index.html"), good + " ");
+  assert.match(check().join(), /^1,\/basil\/ is not the page that was looked at/);
+  writeFileSync(join(folder, "basil/index.html"), good);
+  writeFileSync(join(seen.folder, seen.pictures[0].name), "another");
+  assert.match(check().join(), /^1,.*basil-390-section\.png is gone or was changed/);
+  assert.equal(look(good + "{{raw}}").ok, false);
+  assert.match(check().join(), /^1,the look itself failed: /);
 });
 
 test("every planted fault is named", options, () => {
@@ -94,4 +125,18 @@ test("a table that hides its text on a wide screen is named, and one that wraps 
   assert.match(out, /at 1280.*the table "If you use Then" hides \d+px behind a sideways scroll/);
   assert.doesNotMatch(out, /at 390.*hides/);
   assert.equal(see(good.replace("</h1>", "</h1>" + table(""))).code, 0);
+});
+
+test("a profile that cannot be deleted is named and does not replace the answer", { skip: options.skip || (process.getuid?.() === 0 && "root can delete anything") }, () => {
+  const folder = mkdtempSync(join(tmpdir(), "site-")), temporary = mkdtempSync(join(tmpdir(), "profiles-")), wrapper = join(folder, "chrome.sh");
+  mkdirSync(join(folder, "basil"));
+  writeFileSync(join(folder, "basil/index.html"), good.replace("/pots/", "/basil/"));
+  writeFileSync(wrapper, '#!/bin/sh\nfor one in "$@"; do case "$one" in --user-data-dir=*) held="${one#*=}/held"; mkdir "$held" && touch "$held/file" && chmod 500 "$held";; esac; done\nexec "$REAL_CHROME" "$@"\n');
+  chmodSync(wrapper, 0o755);
+  const { status, stdout, stderr } = spawnSync("node", [script, folder, "/basil/", "--out", join(folder, "proof"), "--widths", "390"], { encoding: "utf8", env: { ...process.env, TMPDIR: temporary, CHROME: wrapper, REAL_CHROME: chrome } });
+  const [profile] = readdirSync(temporary).filter((name) => name.startsWith("view-page-"));
+  chmodSync(join(temporary, profile, "held"), 0o700);
+  rmSync(temporary, { recursive: true, force: true });
+  assert.equal(status, 0, stdout + stderr);
+  assert.match(stderr, new RegExp(`${profile} could not be deleted \\(E[A-Z]+\\)`));
 });

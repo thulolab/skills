@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { InvalidData, isDate, readJson, UsageError } from "./util.mjs";
 import { phraseKey } from "./brand.mjs";
+import { isExact } from "./budget.mjs";
 import { cleanHost } from "./domains.mjs";
 
 export const CONFIG_VERSION = 1;
@@ -81,8 +82,10 @@ export function configProblems(c) {
     const [low, high] = c.answers.panel?.unbranded ?? [];
     need(isCount(low) && isCount(high) && low <= high && isCount(c.answers.panel?.branded), "answers.panel must be { unbranded: [low, high], branded }");
   }
-  known(c.budgets, ["prompts", "usd", "usdPerCall", "retries"], "budgets.");
+  known(c.budgets, ["prompts", "usd", "usdPerCall", "retries", "acceptOverrun"], "budgets.");
   need(isCount(c.budgets?.prompts) && isAmount(c.budgets?.usd) && isAmount(c.budgets?.usdPerCall) && isCount(c.budgets?.retries), "budgets needs prompts, usd, usdPerCall and retries, none below 0");
+  need(!isAmount(c.budgets?.usd) || !isAmount(c.budgets?.usdPerCall) || (isExact(c.budgets.usd) && isExact(c.budgets.usdPerCall)), "budgets.usd and budgets.usdPerCall take at most six decimals");
+  need([undefined, true, false].includes(c.budgets?.acceptOverrun), "budgets.acceptOverrun must be true or false");
   need(c.retention && (c.retention.runs === null || (isCount(c.retention.runs) && c.retention.runs >= 2)), "retention.runs must be null to keep every run, or 2 or more");
   known(c.freshness, Object.keys(DEFAULT_FRESHNESS), "freshness.");
   for (const key of Object.keys(DEFAULT_FRESHNESS)) need(Number.isInteger(c.freshness?.[key]) && c.freshness[key] > 0, `freshness.${key} must be a number of days`);

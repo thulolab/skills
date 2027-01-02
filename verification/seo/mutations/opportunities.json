@@ -1,0 +1,149 @@
+[
+  {
+    "id": "impressions-above-50-only",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "if p.impressions < 50 then LowData",
+    "replace": "if p.impressions <= 50 then LowData",
+    "caughtBy": "OPP01_ExactlyTheDocumentedClass"
+  },
+  {
+    "id": "position-20-excluded",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "p.clicks == 0 && p.num <= 20 * p.den then",
+    "replace": "p.clicks == 0 && p.num < 20 * p.den then",
+    "caughtBy": "OPP01_ExactlyTheDocumentedClass"
+  },
+  {
+    "id": "clicked-page-gets-a-title-test",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "else if p.clicks == 0 &&",
+    "replace": "else if p.clicks <= 1 &&",
+    "caughtBy": "OPP03_TitleTestsAreEligible"
+  },
+  {
+    "id": "one-page-fits-two-rules",
+    "file": "proofs/opportunities/Properties.dfy",
+    "find": "p.impressions >= 50 && p.clicks == 0 && p.num <= 20 * p.den",
+    "replace": "p.impressions >= 50 && p.num <= 20 * p.den",
+    "caughtBy": "OPP02_CasesNeverOverlap"
+  },
+  {
+    "id": "dropped-row-allowed",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": " && forall k :: 0 <= k < |Merge(q.rows)| ==> Told(Merge(q.rows)[k], r.entries)",
+    "replace": "",
+    "caughtBy": "OPP04_NothingLostOrRepeated"
+  },
+  {
+    "id": "repeated-row-allowed",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "EntriesApart(r.entries) && ",
+    "replace": "",
+    "caughtBy": "OPP04_NothingLostOrRepeated"
+  },
+  {
+    "id": "source-values-unchecked",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "==> Backed(r.entries[i], Merge(q.rows))",
+    "replace": "==> exists k :: 0 <= k < |Merge(q.rows)| && Shown(Merge(q.rows)[k]).url == r.entries[i].page.url",
+    "caughtBy": "OPP05_SourceValuesKept"
+  },
+  {
+    "id": "classes-swapped",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "case ImproveExisting => 1",
+    "replace": "case ImproveExisting => -1",
+    "caughtBy": "OPP06_DocumentedOrder"
+  },
+  {
+    "id": "title-query-answers-another-page",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "|r.entries| == 1 && r.entries[0].page.url == q.target.value &&",
+    "replace": "|r.entries| == 1 &&",
+    "caughtBy": "OPP07_TitleQueryNeedsEligiblePage"
+  },
+  {
+    "id": "short-period-allowed",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "|days| == 28",
+    "replace": "|days| >= 27",
+    "caughtBy": "OPP08_EveryDayPresent"
+  },
+  {
+    "id": "unfinished-day-allowed",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "r.end < q.asOf",
+    "replace": "r.end <= q.asOf",
+    "caughtBy": "OPP09_PeriodEndsBeforeAsOf"
+  },
+  {
+    "id": "checker-skips-classes",
+    "file": "specifications/opportunities/Checker.dfy",
+    "find": "at := WrongClass(sums, place, r.entries);",
+    "replace": "at := -1;",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "checker-skips-completeness",
+    "file": "specifications/opportunities/Checker.dfy",
+    "find": "if !held {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "www-beside-the-bare-host",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "      && OneHost(q.rows)\n",
+    "replace": "",
+    "caughtBy": "OPP10_OneHostForEachSite"
+  },
+  {
+    "id": "judged-before-the-merge",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "Classify(Shown(s))",
+    "replace": "Classify(Shown(Start(s.first)))",
+    "caughtBy": "OPP10_ATitleTestSeesEveryClickOfItsPage"
+  },
+  {
+    "id": "two-rows-for-one-page",
+    "file": "specifications/opportunities/Pages.dfy",
+    "find": "if at < |sums| then sums[at := Add(sums[at], r)] else sums + [Start(r)]",
+    "replace": "sums + [Start(r)]",
+    "caughtBy": "OPP11_EveryRowIsInExactlyOnePage"
+  },
+  {
+    "id": "a-merged-row-is-dropped",
+    "file": "specifications/opportunities/Pages.dfy",
+    "find": "then sums[at := Add(sums[at], r)] else",
+    "replace": "then sums else",
+    "caughtBy": "OPP11_TheSumsAreThoseOfTheExport"
+  },
+  {
+    "id": "position-of-the-first-address",
+    "file": "specifications/opportunities/Pages.dfy",
+    "find": "s.impressions, s.top, s.bottom * s.impressions)",
+    "replace": "s.impressions, s.first.num, s.first.den)",
+    "caughtBy": "OPP12_ThePositionIsTheExactWeightedMean"
+  },
+  {
+    "id": "position-not-weighted",
+    "file": "specifications/opportunities/Pages.dfy",
+    "find": "s.top * r.den + r.impressions * r.num * s.bottom",
+    "replace": "s.top * r.den + r.num * s.bottom",
+    "caughtBy": "AddHolds"
+  },
+  {
+    "id": "two-pages-under-one-address",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "      && SumsApart(Merge(q.rows))",
+    "replace": "",
+    "caughtBy": "OPP04_NothingLostOrRepeated"
+  },
+  {
+    "id": "checker-drops-a-merged-row",
+    "file": "specifications/opportunities/Checker.dfy",
+    "find": "sums := sums[at := Add(sums[at], r)];",
+    "replace": "",
+    "caughtBy": "Merged"
+  }
+]

@@ -29,7 +29,9 @@ Environment variables, each `<envPrefix>_<NAME>`: `TODAY` (pin the release clock
 | `feeds` | languages that have `rss.xml` and `atom.xml`; a page in any other language need not advertise a feed |
 | `analytics` | script to label, by path: each indexable page must load every one, `{"/ga.js": "GA4"}` |
 | `indexNowKey` | the key the site serves at `/<key>.txt` |
-| `noindexPages` | path to reason, for each page that is meant to be noindex |
+| `noindexPages` | path to reason, for each page that is meant to be noindex. A hidden page that is not here, or a page here that is not hidden, fails `site.public-pages` |
+| `crawlers.training` | `"declined"` when the owner refuses the crawlers that train AI, otherwise empty. The gate and `seo-crawl.ts` read it |
+| `crawlers.blocked` | other AI crawlers the owner refuses, by name. A refusal in `robots.txt` that is not here fails `site.robots`, and a search crawler (Googlebot, Bingbot, Applebot) can never be listed |
 | `shortPages` | pages the word floors skip, such as support and privacy |
 | `hiddenLinks` | outside links that are hidden on purpose, such as directory badges. Only these may be hidden or carry a tracking parameter |
 | `crawlProbe` | a folder of real pages; the live crawl asks it for a page that does not exist and expects a 404 |
@@ -43,7 +45,7 @@ Environment variables, each `<envPrefix>_<NAME>`: `TODAY` (pin the release clock
 | `paths.public` | the folder of served source files |
 | `paths.content` | the folder of articles |
 | `paths.article` | empty when front matter names each `path`; otherwise the URL shape, `"/blog/{slug}/"`, with other languages in `<content>/<lang>/` |
-| `release.reviews` | the file whose keys are the articles that passed a review, `"seo/article-reviews.json"`. An article that is not in it stays out of the build, the sitemap, links and feeds, and the rest of the site still deploys. Empty: the date alone decides |
+| `release.reviews` | the file whose keys are the articles that passed a review, `"seo/article-reviews.json"`. Each entry holds the digest of the text that was read, `{"content/sleep.md": {"by": "Ana", "text": "efd651e49ee2af03"}}`, which `check-article.mjs --hash` of `thulolab-seo` prints. An article that is not in it, or whose title, description or body changed since, stays out of the build, the sitemap, links and feeds, and the rest of the site still deploys. Empty: the date alone decides |
 | `release.reviewedFrom` | the first `published` day that needs a review, so pages already live stay. Set it to a day after the newest live article |
 | `frontMatter.fields` | the kit's field name to the site's, `{"title": "seo_title", "h1": "title"}` |
 | `frontMatter.required` | kit fields every article must fill |
@@ -58,10 +60,9 @@ Environment variables, each `<envPrefix>_<NAME>`: `TODAY` (pin the release clock
 | `editorial.referenceMatch` | front matter field to pattern; a page matching any is a reference page |
 | `editorial.referenceName` | how messages name a reference page |
 | `editorial.quoteShortcode` | the shortcode whose references the overlap rule compares |
-| `editorial.from` | rule id to date: the rule holds pages published from that day |
+| `editorial.from` | rule id to date: the rule holds pages published from that day. For `md.pace` and `md.pace-week` it is the day a page really went live |
 | `editorial.perDay` | most articles released on one day |
 | `editorial.perWeek` | most articles released from Monday to Sunday, translations counted as one. House default 2 |
-| `editorial.newPages` | most new pages one folder may gain at a time without a reason in `seo/page-groups.json`. House default 10 |
 | `editorial.faqHeadings` | headings that open a question section |
 | `editorial.sharedHeading`, `editorial.allowedHeadings` | most articles that may share a heading, and headings that are exempt |
 | `editorial.sharedOpenings`, `editorial.duplicateText` | largest share of openings, and of word runs, two articles may have in common |

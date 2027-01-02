@@ -1,50 +1,35 @@
-import { readFileSync, writeFileSync } from "node:fs";
-import { listArticles } from "../site/lib/release.ts";
+import { dayNumber, isDay } from "../site/lib/calendar.ts";
+import { MAX_PER_DAY, MAX_PER_WEEK } from "./lib/content-editorial.ts";
+import { certified } from "./lib/release-certificate.ts";
+import { calendarOf, planDates, planningDay, writeDates, type Accept } from "./lib/release-dates.ts";
 
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
+type Options = { dry?: boolean; now?: string; perDay?: number; perWeek?: number; accept: Accept };
 
-export function addDays(day: string, days: number): string {
-  if (!ISO.test(day)) throw new Error("not a date: " + day);
-  const d = new Date(day + "T00:00:00Z");
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
+export function shiftSchedule(root: string, from: string, days: number, { dry = false, now = planningDay(), perDay = MAX_PER_DAY, perWeek = MAX_PER_WEEK, accept }: Options): [path: string, day: string][] {
+  const planned = planDates(root, { action: "shift", from: dayNumber(from), days }, { perDay, perWeek }, now);
+  if (!dry) writeDates(root, planned, accept);
+  return calendarOf(planned.entries);
 }
 
-export function updatedText(day: string, lang: string): string {
-  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(day + "T00:00:00Z"));
-}
-
-export function shiftSchedule(root: string, from: string, days: number, dry = false): [file: string, published: string][] {
-  if (!ISO.test(from)) throw new Error("not a date: " + from);
-  const moved: [string, string][] = [];
-  for (const article of listArticles(root)) {
-    if (!ISO.test(article.published) || article.published < from) continue;
-    const text = readFileSync(article.file, "utf8");
-    let updatedChanged = false;
-    let next = text.replace(/^(published|updated): (\d{4}-\d{2}-\d{2})$/gm, (whole, key: string, day: string) => {
-      if (day < from) return whole;
-      if (key === "updated") updatedChanged = true;
-      return key + ": " + addDays(day, days);
-    });
-    if (updatedChanged) {
-      const updated = /^updated: (\d{4}-\d{2}-\d{2})$/m.exec(next)?.[1];
-      if (updated) next = next.replace(/^updated_text: .*$/m, "updated_text: " + updatedText(updated, article.lang));
-    }
-    if (next !== text) {
-      if (!dry) writeFileSync(article.file, next);
-      moved.push([article.file, addDays(article.published, days)]);
-    }
+function main(argv: string[]): number {
+  const dry = argv.includes("--dry-run"), rest = argv.filter((arg) => arg !== "--dry-run");
+  const given = Object.fromEntries([[rest[0], rest[1]], [rest[2], rest[3]]]);
+  const from = given["--from"] ?? "", days = /^-?[0-9]+$/.test(given["--days"] ?? "") ? Number(given["--days"]) : 0;
+  if (rest.length !== 4 || !isDay(from) || days === 0) {
+    console.error("Usage: node scripts/shift-release.ts --from YYYY-MM-DD --days N [--dry-run]\n--from must be a real day, and N a whole number that is not 0.");
+    return 2;
   }
-  return moved;
+  const moved = shiftSchedule(process.cwd(), from, days, { dry, accept: certified(process.cwd()) });
+  for (const [path, day] of moved) console.log(day + "  " + path);
+  console.log((dry ? "Would move " : "Moved ") + moved.length + " articles by " + days + " days.");
+  return 0;
 }
 
 if (import.meta.main) {
-  const arg = (name: string) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : undefined; };
-  const from = arg("--from"), days = Number(arg("--days"));
-  if (!from || !ISO.test(from) || !Number.isInteger(days) || days === 0) {
-    console.error("Usage: node scripts/shift-release.ts --from YYYY-MM-DD --days N [--dry-run]");
-    process.exit(2);
+  try {
+    process.exitCode = main(process.argv.slice(2));
+  } catch (error) {
+    console.error((error as Error).message);
+    process.exitCode = 1;
   }
-  const moved = shiftSchedule(process.cwd(), from, days, process.argv.includes("--dry-run"));
-  console.log((process.argv.includes("--dry-run") ? "Would move " : "Moved ") + moved.length + " articles by " + days + " days.");
 }

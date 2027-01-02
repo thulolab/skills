@@ -4,6 +4,10 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 ## Unreleased
 
+What changed in how `thulolab-seo` proves and refuses its outputs, with the steps for an existing project, is in [CHANGELOG-SEO.md](CHANGELOG-SEO.md) and, for the website kit, in [CHANGELOG-SEO-SITE.md](CHANGELOG-SEO-SITE.md).
+
+- **thulolab-seo**, **thulolab-article**: `check-article.mjs` no longer prints `verified`. It prints `record complete: <hash>, JUDGED by N readers`, what it tested, and a `not checked` line for each check that an option left out. Exit codes are as before. It now refuses a results page record made for another article, an undecided sentence that is not on the page, a question writer who also judges, visitors who all had one situation, link words such as "a study", and two people with two-letter names in one paragraph. It now accepts a paragraph right under its heading and a source link with a `#part`. Older records need `kind` (`context` or `overstatement`) on each planted mistake, and `readOn` and `date` on forum threads. `search-page.ts` writes only to the record of the article it was given.
+
 - **thulolab-website**: no PDF goes in a sitemap. With `sitemap.layout` `by-language` the kit listed every PDF, while each PDF names the page that offers it as its canonical, so a crawl of one site counted 1,540 sitemap errors. `site.sitemap` and `check-site` now refuse a PDF there. A site that upgrades rebuilds and loses its `sitemap-<lang>-pdf.xml` files.
 
 - **thulolab-seo**: `replay --run latest` shows the run stored last, and the retention limit removes the oldest first. Run names now carry milliseconds. Before, two runs in the same second were ordered by chance. Runs stored under the older name still load.
@@ -12,7 +16,7 @@ Each release adds a section here and gets a `vX.Y.Z` tag. Newest first.
 
 - **thulolab-website**, **thulolab-seo**: checks taken from a reading of eight open source Astro SEO kits. `site.hidden-lists` refuses a hidden page in `llms.txt` or a feed. `site.redirects` follows each retired address to a page that is built, live today and open to search. `security.policy` names code, styles and files that the site's own Content-Security-Policy blocks. Existing rules now also catch a translation link to a hidden page, a JSON-LD `@id` that nothing on the page describes, a cut-off description, an alt text such as "image" or `IMG_1234`, and vague link words in more languages. `retired-urls.json` may say `"merged into /page/"`. `verify-live.mjs` checks http and www redirects, the security headers really sent, `--also` addresses and `--moved` retired ones. A site that upgrades fixes what these find or adopts it into its baseline.
 
-- **thulolab-website**, **thulolab-seo**: a site grows at a pace people can take in. `md.pace-week` and the scheduler allow 2 articles a week, translations counted as one, and `--write-urls` refuses more than 10 new pages in one folder until `seo/page-groups.json` holds a reason. A site that upgrades adds `editorial.perWeek` and `editorial.newPages` to `site.config.json`. PUBLISHING.md says how to take pages out of search without deleting them, and `site.urls-stable` no longer calls a page on the noindex allow-list gone. Directory badges are never hidden.
+- **thulolab-website**, **thulolab-seo**: a site grows at a pace people can take in. `md.pace-week` and the scheduler allow 2 articles a week, translations counted as one, and a new group of pages starts with 10. A site that upgrades adds `editorial.perWeek` to `site.config.json`. PUBLISHING.md says how to take pages out of search without deleting them, and `site.urls-stable` no longer calls a page on the noindex allow-list gone. Directory badges are never hidden.
 
 - The scorecard research in `research/site-scorecard/` now fits the pack file limit. Its tools split large ledgers, CSV exports and report tables at record boundaries.
 

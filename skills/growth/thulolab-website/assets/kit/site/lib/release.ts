@@ -1,22 +1,27 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { isDay } from "./calendar.ts";
 import { ROOT } from "./paths.ts";
+import { textDigest } from "./text-digest.ts";
 import { CONFIG, envName, ORIGIN, OTHER_LANGS, siteEnv } from "./site-config.ts";
 
 export const LANGS = OTHER_LANGS;
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+export const realDay = (): string => new Date().toISOString().slice(0, 10);
+
+export const certificateDay = (day = realDay()): string => [day, new Date().toLocaleDateString("sv-SE")].sort()[0];
 
 export function today(): string {
   const pinned = siteEnv("TODAY");
   if (pinned !== undefined) {
-    if (!ISO.test(pinned)) throw new Error(envName("TODAY") + ' must be YYYY-MM-DD, got "' + pinned + '"');
+    if (!isDay(pinned)) throw new Error(envName("TODAY") + ' must be a real day written YYYY-MM-DD, got "' + pinned + '"');
     return pinned;
   }
-  return new Date().toISOString().slice(0, 10);
+  return realDay();
 }
 
 export function isReleased(published: string, now: string = today()): boolean {
-  return Boolean(ISO.test(published)) && published <= now;
+  return isDay(published) && published <= now;
 }
 
 export interface Listed {
@@ -28,6 +33,8 @@ export interface Listed {
   file: string;
   meta: Record<string, string>;
   reviewed: boolean;
+  text: string;
+  readText: string | null;
 }
 
 export function mondayOf(day: string): string {
@@ -41,14 +48,24 @@ export const groupOf = (article: { path: string; meta: Record<string, string> })
 
 export const isOut = (article: Listed, now: string = today()): boolean => article.reviewed && isReleased(article.published, now);
 
-function reviewGate(root: string): (rel: string, published: string) => boolean {
+export const reviewNote = (): string => CONFIG.release.reviews
+  ? "Articles dated from " + CONFIG.release.reviewedFrom + " on need a review of their text. Older ones need none."
+  : "This site asks for no review: release.reviews is empty in site.config.json, so an article goes out on its date with nobody having read it for this check.";
+
+type Review = { reviewed: boolean; readText: string | null };
+
+function reviewGate(root: string): (rel: string, published: string, text: string) => Review {
   const { reviews, reviewedFrom } = CONFIG.release;
-  if (!reviews) return () => true;
-  if (!ISO.test(reviewedFrom)) throw new Error("release.reviewedFrom in site.config.json must be YYYY-MM-DD: the day from which an article needs a review to go live.");
+  if (!reviews) return () => ({ reviewed: true, readText: null });
+  if (!isDay(reviewedFrom)) throw new Error("release.reviewedFrom in site.config.json must be YYYY-MM-DD: the day from which an article needs a review to go live.");
   const file = resolve(root, reviews);
   if (!existsSync(file)) throw new Error(reviews + " does not exist in " + root + ", so no review can be read. Set release.reviews in site.config.json to the file that records them.");
   const passed = JSON.parse(readFileSync(file, "utf8"));
-  return (rel, published) => (ISO.test(published) && published < reviewedFrom) || Object.hasOwn(passed, rel);
+  return (rel, published, text) => {
+    const readText = Object.hasOwn(passed, rel) ? passed[rel]?.text : null;
+    if (readText !== null && !/^[0-9a-f]{16}$/.test(readText ?? "")) throw new Error(reviews + ": the review of " + rel + ' does not say which text was read. A new review holds "text": "' + text + '" for the text as it is now. For reviews of an older kit run certify.mjs migrate of thulolab-seo with --by "<name>".');
+    return { reviewed: (isDay(published) && published < reviewedFrom) || readText === text, readText };
+  };
 }
 
 export function frontMatter(text: string): Record<string, string> {
@@ -96,9 +113,9 @@ export function articleMeta(raw: Record<string, string>, slug: string, folderLan
 }
 
 export function listArticles(root: string = ROOT): Listed[] {
-  const reviewed = reviewGate(root);
+  const reviewOf = reviewGate(root);
   return articleFiles(root).map(({ file, rel, slug, lang }) => {
-    const meta = articleMeta(frontMatter(readFileSync(file, "utf8")), slug, lang);
+    const raw = readFileSync(file, "utf8"), text = textDigest(raw), meta = articleMeta(frontMatter(raw), slug, lang);
     return {
       lang: meta.lang ?? "en",
       slug,
@@ -107,9 +124,17 @@ export function listArticles(root: string = ROOT): Listed[] {
       updated: meta.updated ?? meta.published ?? "",
       file,
       meta,
-      reviewed: reviewed(rel, meta.published ?? ""),
+      text,
+      ...reviewOf(rel, meta.published ?? "", text),
     };
   });
+}
+
+export function lastWaiting(root: string = ROOT, now: string = today()): string | null {
+  const articles = listArticles(root).filter((a) => a.meta.draft !== "yes");
+  const undated = articles.find((a) => a.published !== "" && a.published !== "queue" && !isDay(a.published));
+  if (undated) throw new Error(undated.file + ": published " + undated.published + " is not a real day, so the last release day cannot be read.");
+  return articles.filter((a) => isDay(a.published) && a.published > now && a.reviewed).map((a) => a.published).sort().at(-1) ?? null;
 }
 
 export function heldArticles(root: string = ROOT, now: string = today()): Listed[] {

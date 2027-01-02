@@ -1,0 +1,163 @@
+[
+  {
+    "id": "this-month-instead-of-next",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "r.asOf == q.asOf && r.target == q.asOfMonth + 1",
+    "replace": "r.asOf == q.asOf && r.target == q.asOfMonth",
+    "caughtBy": "FC01_TargetIsTheNextMonth"
+  },
+  {
+    "id": "another-month-two-years-ago",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "Kept(target - 24, RiseIn(s, target - 24, need))",
+    "replace": "Kept(target - 23, RiseIn(s, target - 23, need))",
+    "caughtBy": "FC01_SameMonthInThreeEarlierYears"
+  },
+  {
+    "id": "month-compared-with-itself",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "Values(s.readings, month - 1), Values(",
+    "replace": "Values(s.readings, month), Values(",
+    "caughtBy": "FC05_ReportedNumbersAreExact"
+  },
+  {
+    "id": "four-points-enough",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "r.after - r.before >= 10",
+    "replace": "r.after - r.before >= 8",
+    "caughtBy": "FC02_RiseIsFivePointsAndAFifth"
+  },
+  {
+    "id": "twenty-percent-left-out",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "5 * r.after >= 6 * r.before",
+    "replace": "5 * r.after > 6 * r.before",
+    "caughtBy": "FC02_RiseIsFivePointsAndAFifth"
+  },
+  {
+    "id": "three-weeks-make-a-month",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "if weekly then 4 else 1",
+    "replace": "if weekly then 3 else 1",
+    "caughtBy": "FC03_FourWeeksOrOneMonth"
+  },
+  {
+    "id": "target-month-may-lack-readings",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "|before| < need || |after| < need",
+    "replace": "|before| < need || |after| < 1",
+    "caughtBy": "LackLeavesAGap"
+  },
+  {
+    "id": "zero-counts-as-a-reading",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "last.value > 0",
+    "replace": "last.value >= 0",
+    "caughtBy": "ValuesAreCounted"
+  },
+  {
+    "id": "wrong-order-of-values",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "x <= s[0] then",
+    "replace": "x >= s[0] then",
+    "caughtBy": "InsertKeepsOrder"
+  },
+  {
+    "id": "upper-middle-only",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "t[(|t| - 1) / 2] + t[|t| / 2]",
+    "replace": "t[|t| / 2] + t[|t| / 2]",
+    "caughtBy": "FC05_MedianIsTheMiddleOfTheSameValues"
+  },
+  {
+    "id": "reported-peak-unchecked",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "    && Equals(line.after, rise.after, 2)\n",
+    "replace": "",
+    "caughtBy": "FC05_ReportedNumbersAreExact"
+  },
+  {
+    "id": "two-years-enough",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "if |rises| < 3 then Insufficient",
+    "replace": "if |rises| < 2 then Insufficient",
+    "caughtBy": "FC06_ExactlyOneClass"
+  },
+  {
+    "id": "one-rise-enough",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "Hits(rises) >= 2 then Candidate",
+    "replace": "Hits(rises) >= 1 then Candidate",
+    "caughtBy": "FC06_ExactlyOneClass"
+  },
+  {
+    "id": "status-unchecked",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "row.status == Classify(rises) && row.hits",
+    "replace": "row.hits",
+    "caughtBy": "RowFacts"
+  },
+  {
+    "id": "dropped-series-allowed",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "multiset(RowLabels(r.rows)) == multiset(Labels(q.series))",
+    "replace": "multiset(RowLabels(r.rows)) <= multiset(Labels(q.series))",
+    "caughtBy": "FC07_EverySeriesAnsweredOnce"
+  },
+  {
+    "id": "values-above-100-allowed",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "readings[i].value <= 100",
+    "replace": "readings[i].value <= 1000",
+    "caughtBy": "FC08_BadExportsRefused"
+  },
+  {
+    "id": "days-counted-as-weeks",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "(readings[i].day - readings[0].day) % 7 == 0",
+    "replace": "(readings[i].day - readings[0].day) % 1 == 0",
+    "caughtBy": "FC08_BadExportsRefused"
+  },
+  {
+    "id": "fewest-rises-first",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "a.hits >= b.hits",
+    "replace": "a.hits <= b.hits",
+    "caughtBy": "FC09_CandidatesComeFirst"
+  },
+  {
+    "id": "median-lift-doubled",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "rises[2].after - rises[2].before]), 4)",
+    "replace": "rises[2].after - rises[2].before]), 2)",
+    "caughtBy": "FC10_MiddleLiftIsExact"
+  },
+  {
+    "id": "checker-skips-rows",
+    "file": "specifications/forecast/Checker.dfy",
+    "find": "if broken.Some? {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "checker-skips-completeness",
+    "file": "specifications/forecast/Checker.dfy",
+    "find": "if multiset(RowLabels(r.rows)) != multiset(Labels(q.series)) {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "number-over-nothing",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "r.den > 0 && ",
+    "replace": "",
+    "caughtBy": "FC05_ReportedNumbersAreExact"
+  },
+  {
+    "id": "low-reading-is-left-out",
+    "file": "specifications/forecast/Policy.dfy",
+    "find": "last.value > 0",
+    "replace": "last.value > 1",
+    "caughtBy": "ValuesAreCounted"
+  }
+]

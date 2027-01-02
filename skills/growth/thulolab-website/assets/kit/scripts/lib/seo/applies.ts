@@ -1,13 +1,16 @@
 import { ldNodes, typesOf, type Doc, type El } from "./doc.ts";
 import { pathLang, sitePath, type SiteCtx } from "./context.ts";
+import { hides } from "../html-reader.ts";
 import { BARE, isArticle, wordCount, words } from "./rules-page-helpers.ts";
-import { OTHER_LANGS } from "../../../site/lib/site-config.ts";
+import { CONFIG, OTHER_LANGS } from "../../../site/lib/site-config.ts";
+
+export const NOINDEX_OK: Record<string, string> = { "/404": "the error page", ...CONFIG.noindexPages };
 
 export type Applies = { name: string; test(d: Doc, c: SiteCtx): boolean };
 
 const named = (name: string, test: Applies["test"]): Applies => ({ name, test });
 
-export const saysNoindex = (d: Doc): boolean => !!d.metaContent("name", "robots")?.includes("noindex");
+export const saysNoindex = (d: Doc): boolean => d.all("meta").some((m) => hides(m.attrs.get("name") ?? "", m.attrs.get("content") ?? ""));
 export const isHome = (d: Doc): boolean => ["/", ...OTHER_LANGS.map((l) => "/" + l + "/")].includes(d.url);
 export const isLongArticle = (d: Doc): boolean => isArticle(d) && wordCount(d) > 1500;
 export const longWords = (d: Doc): string[] => words(d.mainText).filter((w) => w.length >= 6);

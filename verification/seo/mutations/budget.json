@@ -1,0 +1,191 @@
+[
+  {
+    "id": "old-hold-leaves-the-window",
+    "file": "specifications/budget/Policy.dfy",
+    "find": "(!a.known || a.age < window)",
+    "replace": "a.age < window",
+    "caughtBy": "BUD04_UnknownBillCountsAtAnyAge"
+  },
+  {
+    "id": "overrun-does-not-stop",
+    "file": "specifications/budget/Policy.dfy",
+    "find": "if exists k | 0 <= k < |calls| :: Overrun(calls[k]) then Halt\n    else if i < |calls| && calls[i].settled",
+    "replace": "if i < |calls| && calls[i].settled",
+    "caughtBy": "BUD06_BillAboveTheHoldStopsEveryAsk"
+  },
+  {
+    "id": "retries-not-counted",
+    "file": "specifications/budget/Policy.dfy",
+    "find": "t.window) + Needed(calls, i, t) > t.cap",
+    "replace": "t.window) + t.perCall > t.cap",
+    "caughtBy": "BUD01_AdmittedAskFitsTheCap"
+  },
+  {
+    "id": "other-ledgers-forgotten",
+    "file": "specifications/budget/Policy.dfy",
+    "find": "Total(Others(calls, i), t.window) + Needed(calls, i, t) > t.cap",
+    "replace": "Needed(calls, i, t) > t.cap",
+    "caughtBy": "BUD08_PassedCapAllowsNothing"
+  },
+  {
+    "id": "bill-clamped-to-the-hold",
+    "file": "specifications/budget/Policy.dfy",
+    "find": "charge := charge, age",
+    "replace": "charge := if charge > c.attempts[j].hold then c.attempts[j].hold else charge, age",
+    "caughtBy": "BUD07_BillIsRecordedAsItIs"
+  },
+  {
+    "id": "crashed-ask-sent-again",
+    "file": "specifications/budget/Policy.dfy",
+    "find": "Open(calls[i]) then Unknown",
+    "replace": "false then Unknown",
+    "caughtBy": "BUD09_OpenAskIsNotSentAgain"
+  },
+  {
+    "id": "first-try-forgotten",
+    "file": "specifications/budget/Policy.dfy",
+    "find": "calls[i].attempts + [Sent(t)]",
+    "replace": "[Sent(t)]",
+    "caughtBy": "BUD03_NoAttemptDisappears"
+  },
+  {
+    "id": "sent-before-it-is-held",
+    "file": "specifications/budget/Policy.dfy",
+    "find": "Attempt(false, 0, t.perCall, 0",
+    "replace": "Attempt(false, 0, 0, 0",
+    "caughtBy": "BUD02_EverySentAskIsHeldFirst"
+  },
+  {
+    "id": "spent-above-the-reserve-hidden",
+    "file": "specifications/budget/Policy.dfy",
+    "find": "else Max(c.reserved, Spent(c.attempts))\n",
+    "replace": "else c.reserved\n",
+    "caughtBy": "BUD05_BillInsideTheHoldNeverRaisesTheTotal"
+  },
+  {
+    "id": "charge-counts-after-the-window",
+    "file": "specifications/budget/Policy.dfy",
+    "find": "a.age < window)",
+    "replace": "a.age >= window)",
+    "caughtBy": "LaterNeverCostsMore"
+  },
+  {
+    "id": "total-read-without-the-lock",
+    "file": "models/budget/Budget.tla",
+    "find": "step[s] = \"idle\" /\\ lock = Nobody",
+    "replace": "step[s] = \"idle\"",
+    "caughtBy": "LedgerStaysInsideTheCap"
+  },
+  {
+    "id": "unknown-bill-is-free",
+    "file": "models/budget/Budget.tla",
+    "find": "Counts(t) == ~Known(t) \\/ ~t.old",
+    "replace": "Counts(t) == Known(t) /\\ ~t.old",
+    "caughtBy": "LedgerStaysInsideTheCap"
+  },
+  {
+    "id": "bill-recorded-as-nothing",
+    "file": "models/budget/Budget.tla",
+    "find": "THEN t.real ELSE Hold",
+    "replace": "THEN 0 ELSE Hold",
+    "caughtBy": "RealBillsStayInsideTheCap"
+  },
+  {
+    "id": "asks-go-on-after-an-overrun",
+    "file": "models/budget/Budget.tla",
+    "find": "  /\\ ~Halted\n",
+    "replace": "",
+    "caughtBy": "NothingIsSentAfterAnOverrun"
+  },
+  {
+    "id": "running-ask-sent-twice",
+    "file": "models/budget/Budget.tla",
+    "find": "  /\\ ~Running(a)\n",
+    "replace": "",
+    "caughtBy": "OneRunPerAsk"
+  },
+  {
+    "id": "settled-while-it-runs",
+    "file": "models/budget/Budget.tla",
+    "find": "lock = Nobody /\\ \\A s \\in Sessions : ask[s] # a",
+    "replace": "lock = Nobody",
+    "caughtBy": "AskingMeansHeld"
+  },
+  {
+    "id": "statement-may-show-less",
+    "file": "specifications/budget/Checker.dfy",
+    "find": "s.committed == Total(l.calls, l.window)",
+    "replace": "s.committed <= Total(l.calls, l.window)",
+    "caughtBy": "BUD12_ChargedAndHeldAreInsideWhatIsCommitted"
+  },
+  {
+    "id": "clear-with-an-open-ask",
+    "file": "specifications/budget/Checker.dfy",
+    "find": " && |s.unsettled| == 0",
+    "replace": "",
+    "caughtBy": "BUD13_ClearMeansNothingIsOpenAndTheCapHolds"
+  },
+  {
+    "id": "open-ask-left-out",
+    "file": "specifications/budget/Checker.dfy",
+    "find": "multiset(s.unsettled) == multiset(",
+    "replace": "multiset(s.unsettled) <= multiset(",
+    "caughtBy": "BUD14_EveryOpenAskIsNamed"
+  },
+  {
+    "id": "prompts-counted-low",
+    "file": "specifications/budget/Checker.dfy",
+    "find": "s.live == LiveCalls(",
+    "replace": "s.live <= LiveCalls(",
+    "caughtBy": "BUD15_LivePromptsAreCountedOnce"
+  },
+  {
+    "id": "old-asks-still-charged",
+    "file": "specifications/budget/Checker.dfy",
+    "find": "if Counts(a, window) && a.known == known",
+    "replace": "if a.known == known",
+    "caughtBy": "IdleIsNothing"
+  },
+  {
+    "id": "first-ask-not-compared",
+    "file": "specifications/budget/Policy.dfy",
+    "find": "forall i | 0 <= i < |before.attempts| :: KeptAsk",
+    "replace": "forall i | 0 < i < |before.attempts| :: KeptAsk",
+    "caughtBy": "BUD16_AnAskOnceShownStaysCounted"
+  },
+  {
+    "id": "bill-changed-without-the-owner",
+    "file": "specifications/budget/Policy.dfy",
+    "find": " && (after.charge == before.charge || after.confirmed))",
+    "replace": ")",
+    "caughtBy": "BUD16_AnAskOnceShownStaysCounted"
+  },
+  {
+    "id": "known-bill-never-accepted",
+    "file": "specifications/budget/Policy.dfy",
+    "find": "(before.known ==> after.known && after.free == before.free",
+    "replace": "(before.known == after.known && after.free == before.free",
+    "caughtBy": "BUD16_ABillLosesNothing"
+  },
+  {
+    "id": "reservation-may-shrink",
+    "file": "specifications/budget/Policy.dfy",
+    "find": " && before.reserved <= after.reserved",
+    "replace": "",
+    "caughtBy": "BUD16_ASettledAskStaysSettled"
+  },
+  {
+    "id": "held-amount-is-too-low",
+    "file": "specifications/budget/Checker.dfy",
+    "find": "s.held == Sum(l.calls, false, l.window)",
+    "replace": "s.held <= Sum(l.calls, false, l.window)",
+    "caughtBy": "BUD12_ChargedAndHeldAreInsideWhatIsCommitted"
+  },
+  {
+    "id": "charged-amount-is-too-low",
+    "file": "specifications/budget/Checker.dfy",
+    "find": "s.charged == Sum(l.calls, true, l.window)",
+    "replace": "s.charged <= Sum(l.calls, true, l.window)",
+    "caughtBy": "BUD12_ChargedAndHeldAreInsideWhatIsCommitted"
+  }
+]

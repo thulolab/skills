@@ -4,14 +4,15 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { CONTENT, PUBLIC, ROOT, ORIGIN } from "../site/lib/paths.ts";
-import { listArticles, isOut, today } from "../site/lib/release.ts";
-import { unescapeHtml } from "../site/lib/py-text.ts";
+import { listArticles, isOut, today, type Listed } from "../site/lib/release.ts";
 import { htmlFile, loadDocs, indexable, type Doc } from "./lib/content-doc.ts";
 import { discoveryErrors, headErrors, headerErrors, idErrors, linkErrors, manifestErrors, srcsetErrors } from "./lib/site-rules.ts";
 import { definedClasses, htmlClasses, scriptClasses, scriptStyleErrors, sourceErrors, stylesheetErrors, unknownClasses, unsetDataVariantErrors } from "./lib/style-rules.ts";
+import { feedEntries } from "./lib/published-lists.ts";
 import { builtRoot } from "./lib/site-checks.ts";
-import { judge, pruneBaseline, readJson, type Baseline } from "./lib/content-state.ts";
-import { dashErrors } from "./lib/site-copy.ts";
+import { pruneBook, readBook } from "./lib/baseline-files.ts";
+import { judge, tableOf } from "./lib/content-state.ts";
+import { DASH_RULE, dashFindings } from "./lib/site-copy.ts";
 import { sitemapImages } from "../site/lib/sitemap-images.ts";
 import { pathToFileURL } from "node:url";
 import { CONFIG, ORIGIN_PATTERN } from "../site/lib/site-config.ts";
@@ -73,22 +74,6 @@ function parseSitemap(root: string): { locs: Set<string>; images: Map<string, Se
 
 const pageImages = (raw: string): Set<string> => new Set(sitemapImages(raw).map(pathOf));
 
-function feedLinks(xml: string, atom: boolean): string[] {
-  const out: string[] = [];
-  if (atom) {
-    for (const m of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
-      const link = /<link\b[^>]*href="([^"]+)"/.exec(m[1])?.[1] ?? /<id>([^<]+)<\/id>/.exec(m[1])?.[1];
-      if (link) out.push(link);
-    }
-  } else {
-    for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
-      const link = /<link>([^<]+)<\/link>/.exec(m[1])?.[1];
-      if (link) out.push(unescapeHtml(link));
-    }
-  }
-  return out;
-}
-
 function pathOf(url: string): string {
   try { return new URL(url).pathname; } catch { return url; }
 }
@@ -129,11 +114,10 @@ function styleErrors(root: string): string[] {
   return errors;
 }
 
-export function pruneSiteBaseline(path: string, dashes: [string, string, string][], held: Set<string>): number {
-  const baseline = readJson<Baseline>(path, {});
-  if (!baseline["copy.dashes"]) return 0;
-  const { "copy.dashes": _own, ...elsewhere } = baseline;
-  return pruneBaseline(path, baseline, dashes, elsewhere, held);
+const BOOK = "seo/content-baseline.json";
+
+export function pruneSiteBaseline(path: string, dashes: [string, string, string][], held: Set<string>): { code: number; removed: number } {
+  return pruneBook({ path, file: BOOK, versions: { [DASH_RULE]: 1 }, run: { complete: true, crashed: false, found: tableOf(dashes), held: [...held] } });
 }
 
 function main(): number {
@@ -152,14 +136,16 @@ function main(): number {
   const released = articles.filter((a) => a.meta.draft !== "yes" && isOut(a, day));
   const heldPaths = new Set(held.map((a) => a.path));
 
+  const unread = (a: Listed) => CONFIG.release.reviews + (a.readText === null ? " has no review of it." : " has a review of an older text. Read it again, then record \"text\": \"" + a.text + "\" for " + relative(ROOT, a.file) + ".");
   for (const a of held) {
-    if (existsSync(htmlFile(root, a.path))) problems.push(a.path + (a.reviewed ? ": held page (published " + a.published + ") was built before its date." : ": was built, and " + CONFIG.release.reviews + " has no review of it."));
+    if (existsSync(htmlFile(root, a.path))) problems.push(a.path + (a.reviewed ? ": held page (published " + a.published + ") was built before its date." : ": was built, and " + unread(a)));
+    else if (!a.reviewed && a.readText !== null) console.log("note: " + a.path + " stays out of the build: " + unread(a));
   }
   for (const a of released) {
     if (!existsSync(htmlFile(root, a.path))) problems.push(a.path + ": released page (published " + a.published + ") is not built.");
   }
 
-  const dashes: [string, string, string][] = [];
+  const dashes = dashFindings(docs, root);
   const sitemap = parseSitemap(root);
   problems.push(...sitemap.errors);
 
@@ -179,7 +165,6 @@ function main(): number {
     problems.push(...idErrors(url, raw));
     problems.push(...srcsetErrors(url, raw, root));
     problems.push(...headErrors(url, raw));
-    dashes.push(...dashErrors(doc, raw).map((message): [string, string, string] => ["copy.dashes", url, message]));
     for (const check of PAGE_CHECKS) problems.push(...check(doc, raw));
     for (const link of doc.links) {
       if (link.href.startsWith("/") && !link.href.startsWith("//")) {
@@ -222,18 +207,19 @@ function main(): number {
     if (sitemap.locs.has(url)) problems.push("sitemap lists held page " + url);
   }
 
-  for (const [lang, feed] of CONFIG.feeds.map((l) => [l, l === "en" ? ["/rss.xml", "/atom.xml"] : ["/" + l + "/rss.xml", "/" + l + "/atom.xml"]]) as [string, string[]][]) {
+  for (const [lang, names] of CONFIG.feeds.map((l) => [l, l === "en" ? ["/rss.xml", "/atom.xml"] : ["/" + l + "/rss.xml", "/" + l + "/atom.xml"]]) as [string, string[]][]) {
     const own = released.filter((a) => (a.lang ?? "en") === lang).map((a) => a.path);
     for (const kind of ["rss", "atom"]) {
-      const path = feed[kind === "rss" ? 0 : 1];
+      const path = names[kind === "rss" ? 0 : 1];
       const file = join(root, path.replace(/^\/+/, ""));
       if (!existsSync(file)) { problems.push(path + ": feed is missing."); continue; }
       const xml = readFileSync(file, "utf8");
       if (!xml.startsWith("<?xml")) problems.push(path + ": is not XML.");
       if (kind === "rss" && (!xml.includes("<rss") || !xml.includes("</rss>"))) problems.push(path + ": is not an RSS feed.");
       if (kind === "atom" && (!xml.includes("<feed") || !xml.includes("</feed>"))) problems.push(path + ": is not an Atom feed.");
-      const urls = feedLinks(xml, kind === "atom").map(pathOf);
-      const listed = new Set(urls);
+      const feed = feedEntries(path, xml);
+      problems.push(...feed.faults);
+      const listed = new Set(feed.paths);
       for (const heldPath of heldPaths) if (listed.has(heldPath)) problems.push(path + ": lists held page " + heldPath);
       problems.push(...feedMembers(path, listed, own, lang));
       for (const p of listed) if (own.includes(p) && !existsSync(htmlFile(root, p))) problems.push(path + ": lists " + p + ", which is not built.");
@@ -248,9 +234,13 @@ function main(): number {
     if (!/^Allow:\s*\/\s*$/m.test(robots)) problems.push("robots.txt does not allow crawling.");
     if (!robots.includes("Sitemap: " + ORIGIN + "/sitemap.xml")) problems.push("robots.txt does not point at the sitemap.");
   }
-  const baselineFile = join(ROOT, "seo/content-baseline.json");
-  if (values["prune-baseline"]) console.log("pruned seo/content-baseline.json: " + pruneSiteBaseline(baselineFile, dashes, new Set(heldPaths)) + " violations removed");
-  const recorded = judge(dashes, readJson<Baseline>(baselineFile, {}), new Set(["copy.dashes"]), null, new Set(heldPaths));
+  const baselineFile = join(ROOT, BOOK);
+  if (values["prune-baseline"]) {
+    const { code, removed } = pruneSiteBaseline(baselineFile, dashes, new Set(heldPaths));
+    if (code) return code;
+    console.log("pruned " + BOOK + ": " + removed + " violations removed");
+  }
+  const recorded = judge(dashes, readBook(baselineFile, BOOK).debt.places, new Set([DASH_RULE]), null, new Set(heldPaths));
   problems.push(...[...recorded.errors, ...recorded.stale].map(([, , message]) => message));
   problems.push(...styleErrors(root));
   problems.push(...headerErrors(root));

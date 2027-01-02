@@ -1,8 +1,7 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
-import { files } from "./html-reader.ts";
-import { cacheDir } from "../../site/lib/site-config.ts";
+import { cacheDir, envName } from "../../site/lib/site-config.ts";
 
 export interface CachedResult { stdout: string; code: number }
 
@@ -45,20 +44,24 @@ export function statFiles(hash: ReturnType<typeof createHash>, base: string, pat
   }
 }
 
-export function contentFiles(hash: ReturnType<typeof createHash>, base: string, paths: string[]): void {
-  for (const path of paths) {
-    try {
-      hash.update(relPath(base, path)).update("\0").update(readFileSync(path)).update("\0");
-    } catch {
-      hash.update(relPath(base, path)).update("\0missing\0");
-    }
-  }
+const LEFT_OUT = new Set(["node_modules", ".astro", ".git", ".wrangler", ".logs", ".DS_Store"]);
+
+export function filesIn(dir: string, above: string[] = []): string[] {
+  if (!existsSync(dir)) return [];
+  const real = realpathSync(dir);
+  if (above.includes(real)) return [];
+  return readdirSync(dir, { withFileTypes: true }).filter((e) => !LEFT_OUT.has(e.name)).sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap((e) => {
+    const path = resolve(dir, e.name);
+    const folder = e.isDirectory() || (e.isSymbolicLink() && existsSync(path) && statSync(path).isDirectory());
+    return folder ? filesIn(path, [...above, real]) : [path];
+  });
 }
 
-export function codeFingerprint(hash: ReturnType<typeof createHash>, site: string, scripts?: string[]): void {
-  const chosen = scripts ? scripts.map((p) => resolve(site, p)) : files(resolve(site, "scripts"), ".ts").sort();
-  const libs = files(resolve(site, "site/lib"), ".ts").sort();
-  statFiles(hash, site, [...chosen, ...libs]);
+export function siteState(hash: ReturnType<typeof createHash>, site: string): void {
+  for (const name of Object.keys(process.env).filter((n) => n.startsWith(envName("")) && n !== envName("CACHE")).sort()) hash.update("\0" + name + "=" + process.env[name]);
+  const own = process.env.SITE_CONFIG_FILE;
+  if (own) hash.update("\0config\0").update(readFileSync(own));
+  statFiles(hash, site, filesIn(site));
 }
 
 export function parseArgsEcho(original: typeof console.log): { lines: string[]; restore: () => string } {

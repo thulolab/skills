@@ -1,0 +1,261 @@
+[
+  {
+    "id": "part-count-compared",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": "!was.complete || !left.complete",
+    "replace": "false",
+    "caughtBy": "IL01_ASteadySignalHadWholeReadings"
+  },
+  {
+    "id": "part-period-compared",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": "!a.complete || !b.complete",
+    "replace": "false",
+    "caughtBy": "IL01_ASteadySignalHadWholeReadings"
+  },
+  {
+    "id": "unread-pages-ignored",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": "Unreads(f) != {}",
+    "replace": "false",
+    "caughtBy": "IL01_ASteadySampleReadEveryPage"
+  },
+  {
+    "id": "steady-without-clicks",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "Sampled(f).Unknown? || Clicks(f).Unknown?",
+    "replace": "Sampled(f).Unknown?",
+    "caughtBy": "IL01_ASteadySiteHasNoGap"
+  },
+  {
+    "id": "overlapping-periods",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": " && a.end < b.start",
+    "replace": "",
+    "caughtBy": "IL02_OnlyLikePeriodsCompare"
+  },
+  {
+    "id": "other-country-compared",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": "a.scope == b.scope && ",
+    "replace": "",
+    "caughtBy": "IL02_OnlyLikePeriodsCompare"
+  },
+  {
+    "id": "part-weeks-compared",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": " && (b.end - b.start + 1) % 7 == 0",
+    "replace": "",
+    "caughtBy": "IL02_OnlyLikePeriodsCompare"
+  },
+  {
+    "id": "longer-period-compared",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": "a.end - a.start == b.end - b.start && ",
+    "replace": "",
+    "caughtBy": "IL02_OnlyLikePeriodsCompare"
+  },
+  {
+    "id": "past-period-accepted",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": "f.now.day - b.end > 10",
+    "replace": "f.now.day - b.end > 60",
+    "caughtBy": "IL02_OnlyLikePeriodsCompare"
+  },
+  {
+    "id": "alarm-waits-for-the-index",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "if AnyFalls(f) then",
+    "replace": "if Coverage(f).Falling? then",
+    "caughtBy": "IL03_ClickLossAloneOpensTheSite"
+  },
+  {
+    "id": "views-ignored",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": " || Impressions(f).Falling?",
+    "replace": "",
+    "caughtBy": "IL03_ViewLossAloneOpensTheSite"
+  },
+  {
+    "id": "click-warning-at-40",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": "floor, 25, 50",
+    "replace": "floor, 40, 50",
+    "caughtBy": "IL04_TrafficThreshold"
+  },
+  {
+    "id": "click-severe-at-80",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": "floor, 25, 50",
+    "replace": "floor, 25, 80",
+    "caughtBy": "IL04_TrafficThreshold"
+  },
+  {
+    "id": "few-clicks-decide",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": "traffic.value.clicks, 100)",
+    "replace": "traffic.value.clicks, 10)",
+    "caughtBy": "IL04_SmallCountsDecideNothing"
+  },
+  {
+    "id": "count-warning-at-20",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": "1, 10, 25",
+    "replace": "1, 20, 25",
+    "caughtBy": "IL04_CoverageThreshold"
+  },
+  {
+    "id": "sample-warning-at-15",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": "20, 10, 25",
+    "replace": "20, 15, 25",
+    "caughtBy": "IL04_SampleThreshold"
+  },
+  {
+    "id": "new-pages-hide-a-loss",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": "GoneCount(f, was, left) + AddedCount(f, was, left), |",
+    "replace": "GoneCount(f, was, left), |",
+    "caughtBy": "IL05_UnreadPagesCountAgainstSteady"
+  },
+  {
+    "id": "unlisted-pages-unseen",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": "Max(|NewPages(f)|, left.eligible - was.eligible + |f.removed.Keys|)",
+    "replace": "|NewPages(f)|",
+    "caughtBy": "IL05_NewAndRemovedPagesCannotHideALoss"
+  },
+  {
+    "id": "lost-page-called-kept",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "then Kept else Lost)",
+    "replace": "then Kept else StillOut)",
+    "caughtBy": "IL06_LeavingTheIndexIsLost"
+  },
+  {
+    "id": "lost-page-waits",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "case Lost => Investigate",
+    "replace": "case Lost => Wait",
+    "caughtBy": "IL06_APageThatLeftIsInvestigated"
+  },
+  {
+    "id": "wait-in-a-falling-site",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "else if !calm then SiteFirst",
+    "replace": "else if false then SiteFirst",
+    "caughtBy": "IL07_OnlyAProvenNewPageWaits"
+  },
+  {
+    "id": "wait-on-an-unknown-count",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": "Coverage(f).Steady? && !AnyFalls(f)",
+    "replace": "!AnyFalls(f)",
+    "caughtBy": "IL07_CalmNeedsASteadyCount"
+  },
+  {
+    "id": "undated-page-called-new",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "(if IsNew(f, url) then New else NoHistory)",
+    "replace": "New",
+    "caughtBy": "IL07_NoHistoryIsNotNew"
+  },
+  {
+    "id": "unlisted-page-excused",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "if url in f.removed then Removed",
+    "replace": "if url in f.removed || StateAt(f.now, url) == Broken then Removed",
+    "caughtBy": "IL08_OnlyListedPagesAreExcused"
+  },
+  {
+    "id": "later-pages-left-out",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": "Pages(f.before).Keys + Pages(f.now).Keys",
+    "replace": "Pages(f.before).Keys",
+    "caughtBy": "IL08_EveryReadPageIsListed"
+  },
+  {
+    "id": "bulk-rewrite-allowed",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "PlanLimit := 10",
+    "replace": "PlanLimit := 100",
+    "caughtBy": "IL09_ARecoveryTestStaysSmall"
+  },
+  {
+    "id": "nothing-held-back",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "|p.hold| >= |p.change| && ",
+    "replace": "",
+    "caughtBy": "IL09_ARecoveryTestStaysSmall"
+  },
+  {
+    "id": "healthy-pages-tested",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "p.change + p.hold <= LostPages(q.facts)",
+    "replace": "true",
+    "caughtBy": "IL09_ARecoveryTestStaysSmall"
+  },
+  {
+    "id": "recovery-read-after-a-week",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "p.start + 28",
+    "replace": "p.start + 7",
+    "caughtBy": "IL09_ARecoveryTestStaysSmall"
+  },
+  {
+    "id": "readings-reversed",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "q.facts.before.day < q.facts.now.day <= q.asOf",
+    "replace": "q.facts.now.day <= q.asOf",
+    "caughtBy": "IL10_ReadingsAreInOrderAndCurrent"
+  },
+  {
+    "id": "reading-too-far-back",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "<= q.asOf <= q.facts.now.day + Fortnight",
+    "replace": "<= q.asOf",
+    "caughtBy": "IL10_ReadingsAreInOrderAndCurrent"
+  },
+  {
+    "id": "another-site-compared",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "q.facts.before.site == q.site && ",
+    "replace": "",
+    "caughtBy": "IL10_ReadingsAreInOrderAndCurrent"
+  },
+  {
+    "id": "cause-claimed",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "r.cause == \"UNKNOWN\" && ",
+    "replace": "",
+    "caughtBy": "IL11_NotesNeverChangeTheAnswer"
+  },
+  {
+    "id": "page-list-unchecked",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "case PagesRule => r.lines == Lines(q.facts)",
+    "replace": "case PagesRule => true",
+    "caughtBy": "IL12_OneAnswerForEveryPair"
+  },
+  {
+    "id": "checker-skips-the-rules",
+    "file": "specifications/index-loss/Checker.dfy",
+    "find": "if !Holds(rules[k], q, r) {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "a-small-fall-in-the-count-is-steady",
+    "file": "specifications/index-loss/Policy.dfy",
+    "find": "LostPages(f) != {} || CountFell(f)",
+    "replace": "LostPages(f) != {}",
+    "caughtBy": "IL13_AFallenCountIsNeverSteady"
+  },
+  {
+    "id": "alarm-for-views-starts-early",
+    "file": "specifications/index-loss/Signals.dfy",
+    "find": "f.now.traffic.value.impressions, 1000)",
+    "replace": "f.now.traffic.value.impressions * 9 / 10, 1000)",
+    "caughtBy": "IL04_TrafficThreshold"
+  }
+]

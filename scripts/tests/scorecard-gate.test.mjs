@@ -5,7 +5,9 @@ import { envelope, metric, validateEnvelope } from "../../skills/growth/thulolab
 import { configProblems, ownsUrl } from "../../skills/growth/thulolab-seo/scripts/scorecard/config.mjs";
 import { navigation } from "../../skills/growth/thulolab-seo/scripts/scorecard/navigation.mjs";
 import { due } from "../../skills/growth/thulolab-seo/scripts/scorecard/schedule.mjs";
-import { gateRows, gateSource, goldenGate, makeConfig, unitRow } from "./scorecard-fixture.mjs";
+import { analyze } from "../../skills/growth/thulolab-seo/scripts/scorecard/analyze.mjs";
+import { renderDetail } from "../../skills/growth/thulolab-seo/scripts/scorecard/render.mjs";
+import { fault, gateRows, gateSource, goldenGate, makeConfig, snapshot, unitRow } from "./scorecard-fixture.mjs";
 
 const evidence = () => ({ ...structuredClone(goldenGate()), run: "r1", startedAt: "2026-12-29T12:00:05Z", finishedAt: "2026-12-29T12:01:00Z" });
 const accept = (e) => validateEvidence(e, { config: makeConfig(), run: "r1", output: evidence().build.output, startedAt: "2026-12-29T12:00:00Z" });
@@ -48,4 +50,13 @@ test("jobs fall due by age, and a fresh link export quiets its reminder", () => 
   const jobs = { "weekly-run": "2026-12-25T00:00:00Z", "monthly-refresh": "2026-11-20T00:00:00Z" };
   const got = Object.fromEntries(due(jobs, "2026-12-29T00:00:00Z", "2026-12-20").map((j) => [j.id, j.due]));
   assert.deepEqual(got, { "weekly-run": false, "monthly-refresh": true, "link-export": false });
+});
+
+test("a check says idle, warn, fail, pass or not run in the detail as the gate does, and only what ran is completed", () => {
+  const task = { exclusion: "manual" };
+  const rows = gateRows([unitRow("pdf.files", null, [], { checked: 0, idle: "the build has no PDF" }), unitRow("old.kit", null, [], { checked: 0 }), unitRow("manual.a", null, [], task), unitRow("manual.b", null, [], task), unitRow("manual.c", null, [], task)], [fault("manual.b", null, { severity: "warn" }), fault("manual.c", null)]);
+  const report = analyze(snapshot([gateSource(rows)], { config: makeConfig({ search: null, links: null, answers: null, brand: null }) }));
+  const text = renderDetail(report);
+  for (const line of [/idle +pdf\.files .*checked 0, the build has no PDF/, /not run +old\.kit/, /pass +manual\.a/, /warn +manual\.b/, /1 fail +manual\.c/]) assert.match(text, line);
+  assert.equal(report.gate.completed, 3);
 });

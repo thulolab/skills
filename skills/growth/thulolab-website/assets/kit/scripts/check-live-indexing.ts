@@ -1,6 +1,9 @@
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
+import { parseArgs } from "node:util";
+import { closes, unescape } from "./lib/html-reader.ts";
 import { pyStr } from "./lib/py-format.ts";
+import { CrawlPage } from "./seo-crawl-page.ts";
 import { CONFIG, ORIGIN, OTHER_LANGS } from "../site/lib/site-config.ts";
 
 type Reply = { status: number; headers: { get(name: string): string | null }; body: string };
@@ -11,16 +14,12 @@ function fetchUrl(url: string): Promise<Reply> {
   return new Promise((resolve, reject) => {
     const open = url.startsWith("https:") ? httpsRequest : httpRequest;
     const req = open(url, { method: "GET", headers: { "User-Agent": CONFIG.name + "-index-check" }, timeout: 30000 }, (res) => {
-      const first = new Map<string, string>();
-      for (let i = 0; i < res.rawHeaders.length; i += 2) {
-        const key = res.rawHeaders[i].toLowerCase();
-        if (!first.has(key)) first.set(key, res.rawHeaders[i + 1]);
-      }
+      const get = (name: string) => res.headersDistinct[name.toLowerCase()]?.join(", ") ?? null;
       const status = res.statusCode ?? 0;
       const chunks: Buffer[] = [];
-      if (status !== 200) { res.resume(); res.on("end", () => resolve({ status, headers: { get: (n) => first.get(n.toLowerCase()) ?? null }, body: "" })); return; }
+      if (status !== 200) { res.resume(); res.on("end", () => resolve({ status, headers: { get }, body: "" })); return; }
       res.on("data", (c: Buffer) => chunks.push(c));
-      res.on("end", () => resolve({ status, headers: { get: (n) => first.get(n.toLowerCase()) ?? null }, body: new TextDecoder("utf-8").decode(Buffer.concat(chunks)) }));
+      res.on("end", () => resolve({ status, headers: { get }, body: new TextDecoder("utf-8").decode(Buffer.concat(chunks)) }));
       res.on("error", reject);
     });
     req.on("timeout", () => req.destroy(new Error("timed out")));
@@ -34,37 +33,53 @@ async function check(url: string): Promise<string[]> {
   const pdf = url.endsWith(".pdf");
   const { status, headers, body } = await fetchUrl(url);
   if (status !== 200) return [url + ": status " + status];
-  if ((headers.get("X-Robots-Tag") || "").toLowerCase().includes("noindex")) problems.push(url + ": X-Robots-Tag noindex");
+  const header = headers.get("X-Robots-Tag") || "";
+  if (closes(header)) problems.push(url + ": X-Robots-Tag " + header);
   if (pdf) {
     if (!(headers.get("Link") || "").includes('rel="canonical"')) problems.push(url + ": PDF has no canonical Link header");
     if (!/max-age=\d+/.test(headers.get("Cache-Control") || "")) problems.push(url + ": PDF has no max-age in Cache-Control");
   } else {
-    if (/<meta name="robots" content="[^"]*noindex/.test(body)) problems.push(url + ": meta noindex");
-    const canonical = /<link rel="canonical" href="([^"]+)"/.exec(body);
-    if (!canonical || canonical[1] !== url) problems.push(url + ": canonical is " + pyStr(canonical ? canonical[1] : null));
+    const page = new CrawlPage(body);
+    for (const value of page.robots.filter(closes)) problems.push(url + ": robots meta " + value);
+    if (page.canon.length !== 1 || page.canon[0] !== url) problems.push(url + ": canonical is " + (page.canon.length ? page.canon.map(pyStr).join(" and ") : pyStr(null)));
   }
   return problems;
 }
 
-const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => unescape(m[1].trim()));
+
+async function readSitemap(url: string, problems: string[]): Promise<{ urls: string[]; index: boolean }> {
+  const { status, body } = await fetchUrl(url);
+  const index = /<sitemapindex[\s>]/.test(body), urls = locs(body);
+  if (status !== 200) problems.push(url + ": status " + status + ", so its pages were not checked");
+  else if (!urls.length || !(index || /<urlset[\s>]/.test(body))) problems.push(url + ": lists no URLs");
+  return { urls, index };
+}
+
+function onHost(urls: string[], problems: string[]): string[] {
+  const here = (url: string) => URL.canParse(url) && new URL(url).origin === HOST, other = urls.filter((url) => !here(url));
+  if (other.length) problems.push(other.length + " sitemap addresses are not on " + HOST + ", so they were not checked: the first is " + other[0]);
+  return urls.filter(here);
+}
+
+const USAGE = "Usage: node scripts/check-live-indexing.ts [--every 15] [--host https://example.com]\n--every must be a whole number of 1 or more. 1 checks every URL.";
 
 async function main(argv: string[]): Promise<number> {
-  const everyAt = argv.indexOf("--every");
-  const every = everyAt >= 0 ? Number(argv[everyAt + 1]) : 15;
-  const hostAt = argv.indexOf("--host");
-  if (hostAt >= 0) HOST = argv[hostAt + 1].replace(/\/+$/, "");
-  const problems: string[] = [];
-  const index = await fetchUrl(HOST + "/sitemap.xml");
-
-  const isIndex = index.status === 200 && index.body.includes("<sitemapindex");
-  const children = index.status === 200 && isIndex ? locs(index.body) : [];
-  if (index.status !== 200 || !locs(index.body).length) problems.push(HOST + "/sitemap.xml: status " + index.status + ", no URLs");
-  let urls: string[] = index.status === 200 && !isIndex ? locs(index.body) : [];
-  for (const child of children) {
-    const reply = await fetchUrl(child);
-    if (reply.status !== 200) { problems.push(child + ": status " + reply.status); continue; }
-    urls = urls.concat(locs(reply.body));
+  let every: number;
+  try {
+    const { values } = parseArgs({ args: argv, options: { every: { type: "string", default: "15" }, host: { type: "string", default: ORIGIN } } });
+    if (!/^[1-9][0-9]*$/.test(values.every)) throw new Error("--every " + values.every + " takes no sample");
+    HOST = new URL(values.host).origin;
+    every = Number(values.every);
+  } catch (error) {
+    console.error((error as Error).message + "\n" + USAGE);
+    return 2;
   }
+  const problems: string[] = [];
+  const top = await readSitemap(HOST + "/sitemap.xml", problems);
+  const listed: string[] = top.index ? [] : top.urls;
+  if (top.index) for (const child of onHost(top.urls, problems)) listed.push(...(await readSitemap(child, problems)).urls);
+  const urls = onHost(listed, problems);
   const sample = urls.filter((_, i) => i % every === 0);
   for (const lang of OTHER_LANGS) {
     const { status, headers } = await fetchUrl(HOST + "/" + lang);
@@ -80,8 +95,15 @@ async function main(argv: string[]): Promise<number> {
   }));
   for (const found of results) problems.push(...found);
   for (const p of problems) console.log(p);
-  console.log(sample.length + " of " + urls.length + " sitemap URLs checked, " + problems.length + " problems");
+  console.log(sample.length + " of " + listed.length + " sitemap URLs checked, " + problems.length + " problems");
   return problems.length ? 1 : 0;
 }
 
-if (import.meta.main) process.exit(await main(process.argv.slice(2)));
+if (import.meta.main) {
+  try {
+    process.exitCode = await main(process.argv.slice(2));
+  } catch (error) {
+    console.error("The live check stopped before it finished: " + ((error as Error).message || (error as { code?: string }).code));
+    process.exitCode = 1;
+  }
+}

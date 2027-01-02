@@ -4,7 +4,7 @@ Use this part of [thulolab-seo](SKILL.md) for what an assistant actually said. F
 
 For a supplied answer, inspect the wording, citations and dated sources directly. Report what the sources support and what is wrong or unresolved, then stop. For a trend, read the last comparable [recorded audit](#recorded-audits-for-the-scorecard). For a new panel, call the Skill tool with `openaeo:openaeo` for the audit method. If unavailable, report that gap. Keep existing evidence usable.
 
-Work in `aeo/` in the site repo: `prompts.md`, `answers-<date>/<engine>/<id>.md`, `results.json`, `accuracy.md`, `competitors.md`, `searches.md`, `fixes/NN-<slug>.md`, `report.md`.
+Work in `aeo/` in the site repo: `prompts.md`, `answers-<date>/<engine>/<id>.md`, `results.json`, `accuracy.md`, `competitors.md`, `searches.md`, `fixes/NN-<slug>.md`, `report.md`. Copy every number in a report from the certified audit and name its gaps: nothing reads these pages for you. What the owner gets is a [certified report](REPORTS.md) with the audit as its source.
 
 For Google Search eligibility, grounding controls and citation disputes, use [SEARCH.md](SEARCH.md).
 
@@ -32,27 +32,36 @@ cd "$(mktemp -d)" && claude -p "<prompt> Answer as you would for a user asking t
 
 - Record engine, date, country and signed-in state with each answer. Country changes the result (observed: a non-US connection returned more Android apps, and one answer in the wrong language).
 - One sample per prompt shows a direction. Take 3 for the 10 prompts closest to buying.
-- After saving, open every answer file: it holds the prompt, a whole answer and its sources. Observed: some saved files were corrupt and had been scored.
+- After saving, open every answer file: it holds the prompt, a whole answer and its sources, or the line `Sources: none`. Observed: some saved files were corrupt and had been scored.
+- Write how each engine was asked in `answers-<date>/settings.json`: `{ "claude": { "date": "2027-01-05", "country": "US", "signedIn": false } }`. A recorded audit keeps this in `audit.json`.
 
 Done when this exits 0:
 
 ```bash
-node .agents/skills/thulolab-seo/scripts/check-answers.mjs aeo --answers answers-<date> --since <last run's prompts.md>
+node .agents/skills/thulolab-seo/scripts/check-answers.mjs aeo --answers answers-<date> --since <last run's prompts.md> --before-scoring
 ```
 
-It fails on a missing answer without a reason, a stub, one answer saved under two ids, raw response data, a session token, a reworded prompt, and answers nobody scored. Give the reason for a gap in `<engine>/not-run.md`, one `- p07: <reason>` line each.
+It fails on a missing answer without a reason, a stub, one answer saved under two ids, a file it did not read, raw response data, a session token, a missing setting, and a panel outside 35 to 90 prompts (`--panel <n>` when the owner chose another size). Against the last run it fails on a reworded, dropped or added prompt. Give the reason for a gap in `<engine>/not-run.md`, and for a dropped or added prompt in `prompts.md`, one `- p07: <reason>` line each. With `--config seo/scorecard.config.json` it also fails on a discovery prompt that names the brand.
 
 ### Recorded audits for the scorecard
 
-`make scorecard-refresh AUDIT=<date>` ([SCORECARD.md](SCORECARD.md)) freezes the prompts and the exact wrapper, and keeps `answers-<date>/audit.json` with one capture id, time, setting and search trace per answer. Run it again with the same date to resume. It never buys an answer twice.
+`make scorecard-refresh AUDIT=<date>` ([SCORECARD.md](SCORECARD.md)) freezes the prompts and the exact wrapper, and keeps `answers-<date>/audit.json` with one capture id, time, setting and search trace per answer. Run it again with the same date to resume. An ask that ended in a crash is not sent again until the owner settles it ([paid asks](SCORECARD.md#paid-asks)).
 
 1. Fill each paste pack it names. `trace.complete` is true only when you saw every page the search returned. Leave an answer you could not get empty, with the reason in `missing`. Keep follow-ups and chats with earlier context or attachments out of the pack.
-2. Start a reviewer with a fresh context window. It reads every answer file and writes `review.json`: `{ "version": 1, "reviewer", "freshContext": true, "date", "labels": { "<capture id>": { "named", "recommended", "loss", "competitors"?, "collision"? } }, "checks": [], "resolutions": [] }`. The values are yes, no or unknown.
-3. You check five labels across outcomes and engines, or all when there are fewer: `{ "capture", "by", "named", "recommended" }`. Settle each disagreement in `resolutions` with `{ "capture", "measure", "value", "reason" }`. Until then the measure is unknown.
-4. `facts.json` ties each checked claim to its `span` in the answer, its `citations` (`url`, `passage`, `date`, `support`) and the `truth` read from a dated primary source. A page can support a claim that is wrong today.
-5. `fixes.json` maps every lost buyer prompt to a fix (`id`, `type`, `prompts`, `action`, `evidence`, `confirmed`, `owner`, `ship`, `recheck`) or to an entry in `reasons`.
+2. Start a reviewer with a fresh context window. It reads every answer file and writes `review.json`: `{ "version": 1, "reviewer", "freshContext": true, "date", "labels": { "<capture id>": { "named", "recommended", "loss", "competitors"?, "collision"? } }, "checks": [], "resolutions": [] }`. The values are yes, no or unknown. `date` is your own day. `capturedAt` is in UTC, so an answer may be dated one day after the review, and no more.
+3. You check five labels across outcomes and engines, or all when there are fewer: `{ "capture", "by", "named", "recommended" }`. Settle each disagreement in `resolutions` with `{ "capture", "measure", "value", "reason" }`. Until then the measure is unknown, and a dispute over `recommended` on a buyer prompt refuses the audit. The first entry for an answer and measure counts, so correct that one. The checker is another person: the same name in other letters or spaces is not.
+4. `facts.json` is required, with an empty `assertions` list when you checked nothing. It ties each checked claim to its `span` in the answer, its `citations` (`url`, `passage`, `date`, `support`) and the `truth` read from a dated primary source. A page can support a claim that is wrong today. A claim without a dated source that somebody read is refused: check it, or leave it out.
+5. `fixes.json` maps every lost buyer prompt to a fix (`id`, `type`, `prompts`, `action`, `evidence`, `confirmed`, `owner`, `ship`, `recheck`, and later `asked`) or to an entry in `reasons`: `{ "prompt": "p09", "reason": "another kind of app" }`, one for each prompt. Add `"engine": "claude"` when it holds for one assistant only. A fix covers every assistant. The report lists the rest as a gap, and `STRICT=1` fails on it.
 
-Two audits are compared only with the same prompts, wrapper and settings, and only on prompts both could observe.
+`freshContext` is the reviewer's own word: no script can check it. Two audits are compared only with the same prompts, wrapper and settings, and only on prompts both could observe. They are not compared when the models their answers show differ, in any sample, or when only one of them recorded the model. When neither did, the report says so.
+
+Certify the audit before anyone acts on it or asks again:
+
+```bash
+node .agents/skills/thulolab-seo/scripts/check-answers.mjs aeo --answers answers-<date> --config seo/scorecard.config.json --certify example.com --earlier answers-<last date>
+```
+
+It writes `answer-audit.json` and its certificate into `answers-<date>/`, with a copy of the prompts and, for paid answers, of the ledger as `asks.json`. The report holds the rows, the totals of each engine, each prompt without a first answer as UNKNOWN, every buyer prompt lost in its first answer with its plan, each open one (lost only in a repeat, or a first answer nobody could judge), what was charged, and the change since the earlier audit. Leave `--earlier` out the first time. The earlier audit needs a certificate of its own. An audit in which no assistant answered any buyer prompt is refused: nobody can say how many it lost. An engine whose model, settings or questions changed is named and not compared. `--ledger <file>` names a ledger kept elsewhere. Commit the files, and read `certify.mjs explain` for what stays EVIDENCED or JUDGED ([ASSURANCE.md](ASSURANCE.md)). A run scored by hand in `results.json` is TESTED and cannot be certified.
 
 ## 3. Score
 
@@ -73,9 +82,11 @@ Label each lost answer once: not in the running, open ground (no app recommended
 
 Split every count by engine, language, prompt type, and category against buyer words.
 
-Engines differ, so read each one's sources (observed): ChatGPT returns aggregators, app sites, YouTube, Reddit and Google Play. Claude returns almost only App Store listings and weighs the name and first line, so its fix is often the listing, which belongs to `thulolab-aso`.
+Engines differ, so read each one's sources. Observed by 22 December 2026: ChatGPT returned aggregators, app sites, YouTube, Reddit and Google Play. Claude returned almost only App Store listings, so its fix was often the listing, which belongs to `thulolab-aso`.
 
-Done when `check-answers.mjs` exits 0 again after scoring and the report's totals equal the counts it prints.
+`check-answers.mjs` reads the scores row by row. For a recorded audit they are in `review.json`. Otherwise run openaeo's `score_answers.py aeo --answers aeo/answers-<date>`, read each answer, fill its `recommended` list, and run it again. Add `"retrieved": "yes"` or `"no"` to a row when you saw the search trace, after the last run of `score_answers.py`, which drops it. Without it the count is unknown. An answer to a branded prompt always counts as named, because its file holds the prompt.
+
+Done when `check-answers.mjs` exits 0 without `--before-scoring`, and the report's totals equal the counts it prints for each engine.
 
 ## 4. Wrong facts
 
@@ -85,6 +96,8 @@ Compare every claim about the app with the live listing and site. For each error
 - List the facts that go stale at the next release (prices, free limits, languages, availability) and update every place on release day.
 
 ## 5. One name
+
+A house rule. No source we opened says that one name raises visibility.
 
 Renames split the entity: engines keep old store slugs and cannot join the names (observed after five store names in six weeks).
 
@@ -100,18 +113,18 @@ Rank by buyer prompts each fix can move, those closest to buying first. Type eac
 Each fix gets `fixes/NN-<slug>.md`: the prompts it targets, the evidence, what to build, acceptance criteria, the ship date, the re-ask date, and later the result.
 
 Usual order (house default):
-1. The homepage states in text what the app does, who it is for, free limits, price terms and availability. `llms.txt` repeats it so that the two agree. It is not a fix for a lost answer: [Google Search does not use it](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
+1. The homepage states in text what the app does, who it is for, free limits, price terms and availability. `llms.txt` repeats it so that the two agree. It is not a fix for a lost answer: [Google Search does not use it](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), read 2027-01-01. Other engines do not say.
 2. Indexing of pages that already answer a lost prompt. When a page exists and no engine returns it, check Bing's crawl date first ([PUBLISHING.md](PUBLISHING.md#bing)).
 3. Group buyer prompts by the question they ask. Check [existing coverage](COVERAGE.md) first. Improve the page that already answers it. For a genuine gap, use [Article](../thulolab-article/SKILL.md) for a guide or [site pages](CONTENT.md) for a product page. Send layout and interaction faults to [Website](../thulolab-website/SKILL.md).
-4. Third-party pages the engines returned: directories, roundups, a video, a disclosed forum answer. Each one needs the owner's yes.
+4. Third-party pages the engines returned: directories, roundups, a video, a disclosed forum answer. Each one needs the owner's yes. A paid place is an advert: see [GUERRILLA.md](GUERRILLA.md).
 
 Informational articles that target no lost prompt wait until the next measurement.
 
-Done when every lost buyer prompt maps to a fix or to a stated reason for leaving it.
+Write each fix and each reason for leaving a prompt in `answers-<date>/fixes.json`. Done when `check-answers.mjs aeo --answers answers-<date> --config seo/scorecard.config.json` exits 0: it fails on a lost buyer prompt without one.
 
 ## Re-ask
 
-Two to four weeks after a fix ships, and right after each App Store launch, ask the same prompts the same way into a new dated folder. Keep the earlier results untouched. Write before and after into the fix file and `report.md`, retrieved first. Claim a gain only when the re-ask shows it, and name the sample size.
+Count from the day the page or listing is live. Ask again 14 to 28 days later, and right after each App Store launch: the same prompts, the same way, into a new dated folder, certified with `--earlier`. Then record it for each page it asked about with `lifecycle.mjs answered --audit <folder>` ([LIFECYCLE.md](LIFECYCLE.md)). In `fixes.json` `ship` is the day it went live and `recheck` that window. Both stay null until it ships. Once `recheck` has passed, an audit is refused until the prompts were asked again: run `make scorecard-refresh AUDIT=<date>` and set `"asked": "answers-<date>"` in the fix. An audit whose own answers fall in the window needs no `asked`. The certificate names each day still ahead. This is the one rule for every re-ask, of a fix or of a new page. Keep the earlier results untouched. Write before and after into the fix file and `report.md`, retrieved first. Claim a gain only when the re-ask shows it, and name the sample size.
 
 Between runs, watch:
 - A GA4 channel group "AI assistants", placed above Referral, with source matching `chatgpt\.com|chat\.openai\.com|perplexity\.ai|gemini\.google\.com|copilot\.microsoft\.com|claude\.ai|openai`.

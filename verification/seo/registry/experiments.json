@@ -1,0 +1,134 @@
+{
+  "kind": "seo.experiment",
+  "owner": "seo",
+  "specification": {
+    "id": "SEO-EXP",
+    "version": 2
+  },
+  "checkerVersion": "1.1.0",
+  "policy": "specifications/experiments/Policy.dfy",
+  "checker": "specifications/experiments/Checker.dfy",
+  "proofs": [
+    "proofs/experiments/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "ExperimentPolicy.py",
+      "ExperimentChecker.py"
+    ],
+    "folder": "experiments",
+    "reuses": [
+      "opportunities"
+    ]
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/told.mjs",
+    "assurance/bundles.mjs",
+    "assurance/yeses.mjs",
+    "assurance/experiments.py",
+    "assurance/opportunities.py",
+    "assurance/addresses.py",
+    "assurance/reading.py"
+  ],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/opportunities.py",
+      "symbols": [
+        "check_days",
+        "joined",
+        "classify"
+      ],
+      "confirmed": "14c68ba542c1fe116d130558ee54bcd899d4d98d925031227cd829dc34719444"
+    }
+  ],
+  "mutations": "mutations/experiments.json",
+  "assumptions": [
+    "csv-adapter",
+    "page-identity",
+    "split-impressions",
+    "json-adapter",
+    "calendar-ordinals",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256",
+    "nested-certificate"
+  ],
+  "properties": [
+    {
+      "id": "SEO-EXP-001",
+      "promise": "A title test opens only on a page whose addresses together have zero clicks, at least 50 impressions and position 20 or better",
+      "lemmas": [
+        "EXP01_OnlyAnEligiblePageOpens",
+        "EXP01_AnotherPageOfTheSameNameCannotHelp"
+      ],
+      "mutation": "any-class-opens"
+    },
+    {
+      "id": "SEO-EXP-002",
+      "promise": "A list that breaks any opportunity rule opens no title test",
+      "lemmas": [
+        "EXP02_ARefusedListOpensNothing"
+      ],
+      "mutation": "any-list-accepted"
+    },
+    {
+      "id": "SEO-EXP-003",
+      "promise": "The baseline is the list's own period and ends before the change",
+      "lemmas": [
+        "EXP03_BaselineEndsBeforeTheChange"
+      ],
+      "mutation": "baseline-end-unchecked"
+    },
+    {
+      "id": "SEO-EXP-004",
+      "promise": "The baseline ended at most 10 days before the change",
+      "lemmas": [
+        "EXP04_BaselineIsRecent"
+      ],
+      "mutation": "old-baseline-allowed"
+    },
+    {
+      "id": "SEO-EXP-005",
+      "promise": "The review comes after 28 whole days of the change",
+      "lemmas": [
+        "EXP05_ReviewFollowsTheMeasuredDays"
+      ],
+      "mutation": "review-a-day-early"
+    },
+    {
+      "id": "SEO-EXP-006",
+      "promise": "Both periods are 28 days, share no day and hold each weekday four times",
+      "lemmas": [
+        "EXP06_PeriodsAreComparable"
+      ],
+      "mutation": "short-baseline"
+    },
+    {
+      "id": "SEO-EXP-007",
+      "promise": "The measure is clicks and CTR on the same queries",
+      "lemmas": [
+        "EXP07_MeasureIsNamed"
+      ],
+      "mutation": "any-measure-accepted"
+    },
+    {
+      "id": "SEO-EXP-008",
+      "promise": "A plan that keeps every rule is accepted",
+      "lemmas": [
+        "EXP08_ASoundPlanIsAccepted"
+      ],
+      "mutation": "recent-baseline-refused"
+    }
+  ],
+  "syncCommit": "e88d218bc32c9ca8bd4d1287342c188336e6172f",
+  "sourceDigest": "a10f3c14c874e2a24628b73ce1bc6dd16c33c6f5f803ad843123d186c779b2e2",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "The title test now rests on the added up page of the list and not on one exported row, and the specification says so through the rules of the list itself. The eligible page, the kept period, the gap of ten days, the review after 28 whole days and the named measure were compared with the code that writes the plan and agree. All 8 promises and 13 broken variants of the first record are still there. The proof passes with 18 results, three chosen variants fail where they should, and the certificate tests pass."
+  }
+}

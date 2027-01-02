@@ -1,0 +1,185 @@
+{
+  "kind": "seo.index-loss",
+  "owner": "seo",
+  "specification": {
+    "id": "SEO-IL",
+    "version": 2
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/index-loss/Policy.dfy",
+  "support": [
+    "specifications/index-loss/Readings.dfy",
+    "specifications/index-loss/Signals.dfy",
+    "specifications/index-loss/Answers.dfy"
+  ],
+  "checker": "specifications/index-loss/Checker.dfy",
+  "proofs": [
+    "proofs/index-loss/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "IndexLossReadings.py",
+      "IndexLossSignals.py",
+      "IndexLossAnswers.py",
+      "IndexLossPolicy.py",
+      "IndexLossChecker.py"
+    ],
+    "folder": "index-loss"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/told.mjs",
+    "assurance/bundles.mjs",
+    "assurance/yeses.mjs",
+    "assurance/index_loss.py",
+    "assurance/reading.py"
+  ],
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-seo/scripts/index-loss.py",
+      "symbols": [
+        "render",
+        "signal"
+      ],
+      "confirmed": "00f13296f93c299f6998ecd6c4cb5a14412c9d6b023b3aba7e9afa50220a852f"
+    }
+  ],
+  "mutations": "mutations/index-loss.json",
+  "assumptions": [
+    "json-adapter",
+    "calendar-ordinals",
+    "dafny-verifier",
+    "dafny-python-translation",
+    "python-runtime",
+    "sha256",
+    "same-day-readings",
+    "removal-list"
+  ],
+  "properties": [
+    {
+      "id": "SEO-IL-001",
+      "promise": "A missing, part, unlike or unread reading never gives a steady answer",
+      "lemmas": [
+        "IL01_ASteadySignalHadWholeReadings",
+        "IL01_ASteadySampleReadEveryPage",
+        "IL01_ASteadySiteHasNoGap"
+      ],
+      "mutation": "unread-pages-ignored"
+    },
+    {
+      "id": "SEO-IL-002",
+      "promise": "Clicks and impressions are compared only over equal whole weeks, one after the other, in the same scope, ending at most 10 days before the reading",
+      "lemmas": [
+        "IL02_OnlyLikePeriodsCompare"
+      ],
+      "mutation": "overlapping-periods"
+    },
+    {
+      "id": "SEO-IL-003",
+      "promise": "A quarter of clicks or impressions lost opens the site investigation, whatever the index count says",
+      "lemmas": [
+        "IL03_ClickLossAloneOpensTheSite",
+        "IL03_ViewLossAloneOpensTheSite"
+      ],
+      "mutation": "alarm-waits-for-the-index"
+    },
+    {
+      "id": "SEO-IL-004",
+      "promise": "Each alarm starts exactly at its limit, and too few counts decide nothing",
+      "lemmas": [
+        "IL04_TrafficThreshold",
+        "IL04_SmallCountsDecideNothing",
+        "IL04_CoverageThreshold",
+        "IL04_SampleThreshold"
+      ],
+      "mutation": "click-warning-at-40"
+    },
+    {
+      "id": "SEO-IL-005",
+      "promise": "New pages and pages removed on purpose can neither hide nor cause a fall in the indexed count",
+      "lemmas": [
+        "IL05_UnreadPagesCountAgainstSteady",
+        "IL05_NewAndRemovedPagesCannotHideALoss"
+      ],
+      "mutation": "new-pages-hide-a-loss"
+    },
+    {
+      "id": "SEO-IL-006",
+      "promise": "A page read as indexed before and out of the index now is called lost and investigated",
+      "lemmas": [
+        "IL06_LeavingTheIndexIsLost",
+        "IL06_APageThatLeftIsInvestigated"
+      ],
+      "mutation": "lost-page-called-kept"
+    },
+    {
+      "id": "SEO-IL-007",
+      "promise": "Only a page published after the baseline may wait, and only while the indexed count holds and nothing falls",
+      "lemmas": [
+        "IL07_CalmNeedsASteadyCount",
+        "IL07_OnlyAProvenNewPageWaits",
+        "IL07_NoHistoryIsNotNew"
+      ],
+      "mutation": "wait-in-a-falling-site"
+    },
+    {
+      "id": "SEO-IL-008",
+      "promise": "Every page read is listed once, and only a page on the removal list is excused",
+      "lemmas": [
+        "IL08_OnlyListedPagesAreExcused",
+        "IL08_EveryReadPageIsListed"
+      ],
+      "mutation": "unlisted-page-excused"
+    },
+    {
+      "id": "SEO-IL-009",
+      "promise": "A recovery test changes at most 10 lost pages, leaves as many alone and is read after 28 days",
+      "lemmas": [
+        "IL09_ARecoveryTestStaysSmall"
+      ],
+      "mutation": "bulk-rewrite-allowed"
+    },
+    {
+      "id": "SEO-IL-010",
+      "promise": "Both readings are of this site, in order, and the newer one is at most 14 days old",
+      "lemmas": [
+        "IL10_ReadingsAreInOrderAndCurrent"
+      ],
+      "mutation": "readings-reversed"
+    },
+    {
+      "id": "SEO-IL-011",
+      "promise": "The cause stays UNKNOWN and recorded events never change the answer",
+      "lemmas": [
+        "IL11_NotesNeverChangeTheAnswer"
+      ],
+      "mutation": "cause-claimed"
+    },
+    {
+      "id": "SEO-IL-012",
+      "promise": "Every sound pair of readings has exactly one accepted answer",
+      "lemmas": [
+        "IL12_OneAnswerForEveryPair"
+      ],
+      "mutation": "page-list-unchecked"
+    },
+    {
+      "id": "SEO-IL-013",
+      "promise": "An indexed count that fell is never steady, also when it stays inside the limit and every inspected page looks fine",
+      "lemmas": [
+        "IL13_AFallenCountIsNeverSteady",
+        "IL13_OnePageLessInTheCountIsAFall"
+      ],
+      "mutation": "a-small-fall-in-the-count-is-steady"
+    }
+  ],
+  "syncCommit": "e426c8eb6f41d5dba7ca8f174c88a65f886edc54",
+  "sourceDigest": "ab87fce2d524ebbc7d669daf85640d0597bd5bd20d8a08e0ca45c5cd02676f40",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "This area had no usable record before. Its one new rule says that an indexed count that fell is never steady, also inside the limit, with two lemmas and a broken variant that removes it. I read every signal, class, step and verdict against the page that explains them, and the limits are the same in both. The script that writes the report calls the rules of the checker itself and only turns the answer into text, and that text uses the same names the reader accepts. Read again after that: the lemma on the limits now covers views as it covered clicks, with broken variants."
+  }
+}

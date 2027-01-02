@@ -1,6 +1,6 @@
 # What people say to each other
 
-People also ask shows a question after Google has tidied it. A forum shows the same person at midnight, with the part they are ashamed of still in it: "I've never fasted and I don't want to". That second half is what the pages that rank leave out. Read it before choosing the parts.
+People also ask shows a question after Google has tidied it. A forum shows the same person at midnight, with the part they are ashamed of still in it. Somebody asks how to begin and admits they would rather not. That second half is what the pages that rank leave out. Read it before choosing the parts.
 
 ## Search
 
@@ -8,7 +8,7 @@ Add `&udm=18` to a Google search and it shows only forums and discussions:
 
 `https://www.google.com/search?q=...&hl=<language>&gl=<country>&pws=0&udm=18`
 
-One search is not enough. Make at least five, each a different way of being in trouble. From [Google's own list](https://support.google.com/websearch/answer/2466433), read December 2026:
+One search is not enough. Make at least five, each a different way of being in trouble. From [Google's own list](https://support.google.com/websearch/answer/2466433), read 2027-01-01:
 
 | Type | To find | For example |
 |---|---|---|
@@ -33,16 +33,16 @@ Some will not open. A site that asks for a sign-in or proof of a person, or that
 
 ```json
 { "searches": ["the words as typed", "...", "..."],
-  "threads": [{ "title": "as Google shows it", "url": "https://...", "read": "thread", "posts": 13, "replies": "what the others answered, in your own words", "asks": "what this person needs, in your own words", "question": "the question somebody would type?" }] }
+  "threads": [{ "title": "as Google shows it", "url": "https://...", "read": "thread", "date": "2025-03", "readOn": "2026-12-20", "said": "6 to 15 words in a row, exactly as the person wrote them", "posts": 13, "replies": "what the others answered, in your own words", "asks": "what this person needs, in your own words", "question": "the question somebody would type?" }] }
 ```
 
-`asks` is a need and not a topic: "wants to join in and does not feel like it", not "motivation". Several threads with one need share the same `asks`. Ten threads from three sites are the least. `posts` and `replies` are for the threads you read to the end, and the check refuses one marked `thread` without them. Never write down a name, and never copy the thread's words into it.
+`asks` is a need and not a topic: "wants to join in and does not feel like it", not "motivation". Several threads with one need share the same `asks`. Ten threads from three sites are the least. `posts` and `replies` are for the threads you read to the end, and the check refuses one marked `thread` without them. `date` is when its first post was written, as far as the page shows it: a year, a month or a day. `said` is a short passage of the person's own words, so that the record shows what was really asked. A thread you read to the end and one that carries a `question` need both. `readOn` is the day you opened it, at most 30 days ago, and a listing needs it too. Never write down a name, and copy nothing else from the thread. No script compares the record with the thread. `said` never goes into the article: both checks refuse the article when it repeats eight words in a row of it, or the whole of a shorter one. `check-article.mjs` prints `look:` when the article repeats eight words in a row from the rest of the record.
 
 ```bash
 node <skill>/scripts/search-page.ts article.md --record search-page.json --lang en --forums forums.json
 ```
 
-Each `asks` then has to be answered, like a question from People also ask: `--covered "need=exact words from the article"`, or `--skipped "need=why it belongs elsewhere"`. A need that came up in more than one thread may only be skipped by naming the page of ours that answers it.
+Each `asks` then has to be answered, like a question from People also ask: `--covered "need=exact words from the article"`, or `--skipped "need=why it belongs elsewhere"`. A need that came up in more than one thread may only be skipped by naming the page of ours that answers it, such as `/basil-light/`. `search-page.ts` and `check-article.mjs` look that address up in `--pages`.
 
 When five distinct searches return no threads, give at least 40 trimmed characters explaining the result in `{ "searches": [...], "none": "what was tried and what came back" }`.
 
@@ -58,6 +58,7 @@ An answer to a real question is worth reading, and worth linking to. A list of q
 
 ## Use it
 
+- A question for a page we do not have yet goes into the [keyword record](COVERAGE.md#write-the-record) as a `forum` source, with the day the thread was posted and the day you read it. A thread alone is no demand, so it never starts a page by itself.
 - It decides what the page answers, in what order, and in which words. A need that comes up in several places gets a passage near the top.
 - It is not evidence. A few threads show what can happen, not how common it is. Never write "many people say" from them.
 - Nobody in a thread agreed to be in an article. No quotations, no names, no "one Reddit user". A story comes from [SOURCES.md](SOURCES.md), from somebody who published it.

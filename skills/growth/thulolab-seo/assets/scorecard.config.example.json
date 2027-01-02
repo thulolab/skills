@@ -9,7 +9,7 @@
   "exceptions": [],
   "types": {},
   "brand": { "aliases": [], "exclude": [] },
-  "search": { "type": "web", "country": null, "device": null, "lagDays": 3, "credentials": null, "imports": "seo/scorecard/search", "inspect": 20 },
+  "search": { "type": "web", "country": null, "device": null, "lagDays": 3, "credentials": null, "imports": "seo/scorecard/search", "inspect": 30 },
   "links": { "imports": "seo/scorecard/links", "ratings": "seo/scorecard/link-ratings.json", "sharedHosts": [] },
   "answers": { "dir": "../aeo", "engines": ["chatgpt", "claude"], "buyers": [], "repeats": 2, "locale": "en-US", "wrapper": "{prompt}", "panel": { "unbranded": [35, 90], "branded": 5 }, "competitors": [] },
   "budgets": { "prompts": 0, "usd": 0, "usdPerCall": 0.5, "retries": 0 },

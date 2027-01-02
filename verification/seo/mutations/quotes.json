@@ -1,0 +1,177 @@
+[
+  {
+    "id": "total-not-added",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "q.total == Cost(q.scope.requests, q.scope.rows, q.price)",
+    "replace": "q.total >= 0",
+    "caughtBy": "QTE01_NoUseInsideTheLimitsCostsMoreThanTheYes"
+  },
+  {
+    "id": "rows-are-free",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "requests * p.perRequest + requests * rows * p.perRow",
+    "replace": "requests * p.perRequest",
+    "caughtBy": "QTE01_EveryRequestAndRowIsPaidFor"
+  },
+  {
+    "id": "yes-below-the-total",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "q.total <= q.approval.total",
+    "replace": "true",
+    "caughtBy": "QTE01_NoUseInsideTheLimitsCostsMoreThanTheYes"
+  },
+  {
+    "id": "nobody-said-yes",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "q.approval.Approval? && q.approval.person != \"\"",
+    "replace": "true",
+    "caughtBy": "QTE02_NoYesNoPaidLookup"
+  },
+  {
+    "id": "another-target",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": " && forall i :: 0 <= i < |asked.targets| ==> asked.targets[i] in wide.targets",
+    "replace": "",
+    "caughtBy": "QTE03_TheYesCoversTheWholeScope"
+  },
+  {
+    "id": "more-rows-than-approved",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "asked.rows <= wide.rows",
+    "replace": "true",
+    "caughtBy": "QTE03_TheYesCoversTheWholeScope"
+  },
+  {
+    "id": "more-requests-than-approved",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "asked.requests <= wide.requests",
+    "replace": "true",
+    "caughtBy": "QTE03_TheYesCoversTheWholeScope"
+  },
+  {
+    "id": "another-country",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "wide.country == asked.country && ",
+    "replace": "",
+    "caughtBy": "QTE03_TheYesCoversTheWholeScope"
+  },
+  {
+    "id": "old-price",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "q.approval.on - q.price.read <= 30",
+    "replace": "q.approval.on - q.price.read <= 365",
+    "caughtBy": "QTE04_TheYesCameAfterAFreshPrice"
+  },
+  {
+    "id": "yes-from-tomorrow",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "yes.on <= day <= yes.on + 30",
+    "replace": "day <= yes.on + 30",
+    "caughtBy": "QTE04_TheYesCameAfterAFreshPrice"
+  },
+  {
+    "id": "old-yes",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "yes.on <= day <= yes.on + 30",
+    "replace": "yes.on <= day",
+    "caughtBy": "QTE04_TheYesCameAfterAFreshPrice"
+  },
+  {
+    "id": "no-limits",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "q.scope.requests >= 1 && q.scope.rows >= 1",
+    "replace": "true",
+    "caughtBy": "QTE05_TheScopeIsNamedAndBounded"
+  },
+  {
+    "id": "any-currency",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "q.price.currency == \"USD\" && ",
+    "replace": "",
+    "caughtBy": "QTE05_TheScopeIsNamedAndBounded"
+  },
+  {
+    "id": "exact-yes-refused",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "q.total <= q.approval.total",
+    "replace": "q.total < q.approval.total",
+    "caughtBy": "QTE06_AnExactYesIsAccepted"
+  },
+  {
+    "id": "spent-yes-pays-again",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "q.approval.Approval? && Spent(paid, q.approval) > 0 ==> q.total + Spent(paid, q.approval) <= q.approval.total",
+    "replace": "true",
+    "caughtBy": "QTE07_ASpentYesDoesNotPayAgain"
+  },
+  {
+    "id": "yes-known-by-its-letters",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "a.Approval? && b.Approval? && a.person == b.person",
+    "replace": "a.Approval? && b.Approval? && a != b && a.person == b.person",
+    "caughtBy": "QTE07_AYesIsKnownByWhatItSays"
+  },
+  {
+    "id": "bill-below-zero-frees-the-yes",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": " && one.amount > 0 then",
+    "replace": " then",
+    "caughtBy": "SpentHoldsEach"
+  },
+  {
+    "id": "checker-skips-a-rule",
+    "file": "specifications/quotes/Checker.dfy",
+    "find": "if !Holds(Order[i], q, asOf, paid) {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "an-older-day-at-the-issue",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": " && (at.Issue? ==> Acceptable(q, at.today, Counted(uses, asOf, at)))",
+    "replace": "",
+    "caughtBy": "QTE08_TheYesIsGoodOnTheDayOfIssue"
+  },
+  {
+    "id": "uses-since-the-older-day-are-dropped",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "at.Issue? || use.on < asOf",
+    "replace": "use.on < asOf",
+    "caughtBy": "QTE08_EveryUseKnownAtTheIssueCounts"
+  },
+  {
+    "id": "an-older-day-is-not-compared-with-today",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": " && (at.Issue? ==> Acceptable(q, at.today, Counted(uses, asOf, at)))",
+    "replace": " && (at.Issue? ==> asOf <= at.today)",
+    "caughtBy": "QTE08_AnOlderDayNeverHelps"
+  },
+  {
+    "id": "a-later-use-spoils-a-certificate",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "at.Issue? || use.on < asOf",
+    "replace": "true",
+    "caughtBy": "CountedLater"
+  },
+  {
+    "id": "checker-forgets-the-day-of-issue",
+    "file": "specifications/quotes/Checker.dfy",
+    "find": "    if at.Issue? {",
+    "replace": "    if false {",
+    "caughtBy": "Judge"
+  },
+  {
+    "id": "yes-in-another-currency",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "q.approval.currency == q.price.currency && ",
+    "replace": "",
+    "caughtBy": "QTE01_NoUseInsideTheLimitsCostsMoreThanTheYes"
+  },
+  {
+    "id": "third-bill-is-forgotten",
+    "file": "specifications/quotes/Policy.dfy",
+    "find": "else Spent(paid[..|paid| - 1], yes) + Share(paid[|paid| - 1], yes)\n",
+    "replace": "else if |paid| > 2 then Spent(paid[..|paid| - 1], yes) else Spent(paid[..|paid| - 1], yes) + Share(paid[|paid| - 1], yes)\n",
+    "caughtBy": "QTE07_EveryBillOnAYesAddsUp"
+  }
+]

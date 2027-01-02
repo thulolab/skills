@@ -1,3 +1,4 @@
+import "../assets/kit/scripts/lib/node-version.mjs";
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
@@ -11,23 +12,25 @@ const SEO_ASSETS = join(SKILL, "..", "thulolab-seo", "assets");
 const LOCK = "kit.lock.json";
 const CONFIG = "site.config.json";
 
+const NODE = "node scripts/lib/node-version.mjs && ";
 export const SCRIPTS = {
-  "build:site": "node scripts/build.mjs",
-  build: "node scripts/build.mjs && node scripts/check-site.ts && node scripts/check-schema.ts && node scripts/check-content.ts",
-  test: "node scripts/run-tests.mjs",
+  "build:site": NODE + "node scripts/build.mjs",
+  build: NODE + "node scripts/build.mjs && node scripts/check-site.ts && node scripts/check-schema.ts && node scripts/check-content.ts && node scripts/page-groups.ts check && node scripts/public-pages.ts",
+  test: NODE + "node scripts/run-tests.mjs",
   "check:kit": "node scripts/check-kit.mjs",
-  "check:pages": "node scripts/check-schema.ts && node scripts/check-site.ts && node scripts/check-content.ts",
-  "check:content": "node scripts/check-content.ts --verbose",
-  "check:seo": "node scripts/check-seo.ts --with-ext",
-  "check:seo:staged": "node scripts/check-seo.ts --staged",
-  "check:seo:coverage": "node scripts/check-seo.ts --coverage",
-  "check:seo:baseline": "node scripts/check-seo.ts --baseline-vs HEAD",
-  "verify:release": "node scripts/verify-release.mjs",
-  "seo:crawl": "node scripts/seo-crawl.ts",
-  "seo:live-indexing": "node scripts/check-live-indexing.ts",
-  scorecard: "node scripts/scorecard.mjs run",
-  schedule: "node scripts/schedule.ts",
-  verify: "bun run check:kit && bun run build && bun run check:seo:coverage && bun run check:seo && bun run test && bun run verify:release",
+  "check:pages": NODE + "node scripts/check-schema.ts && node scripts/check-site.ts && node scripts/check-content.ts",
+  "check:content": NODE + "node scripts/check-content.ts --verbose",
+  "check:seo": NODE + "node scripts/check-seo.ts --with-ext",
+  "check:seo:staged": NODE + "node scripts/check-seo.ts --staged",
+  "check:seo:coverage": NODE + "node scripts/check-seo.ts --coverage",
+  "check:seo:baseline": NODE + "node scripts/check-seo.ts --baseline-vs HEAD",
+  "verify:release": NODE + "node scripts/verify-release.mjs",
+  "seo:crawl": NODE + "node scripts/seo-crawl.ts",
+  "seo:live-indexing": NODE + "node scripts/check-live-indexing.ts",
+  scorecard: NODE + "node scripts/scorecard.mjs run",
+  schedule: NODE + "node scripts/schedule.ts",
+  "certify:pages": NODE + "node scripts/public-pages.ts --certify && node scripts/page-groups.ts check --certify",
+  verify: "bun run check:kit && bun run build && bun run check:seo:coverage && bun run check:seo && bun run test && bun run verify:release && bun run certify:pages",
 };
 
 const stepsOf = (cmd) => (cmd ?? "").split("&&").map((s) => s.trim()).filter(Boolean);
@@ -46,8 +49,19 @@ const SEEDS = {
   "tools/data/sitemap-lastmod.json": "{}\n",
 };
 
+const MERGE_HOOK = ".githooks/pre-merge-commit";
+const MERGE_HOOK_TEXT = '#!/bin/sh\nexec "$(dirname "$0")/pre-commit" "$@"\n';
+
+function seedMergeHook(repo) {
+  const path = join(repo, MERGE_HOOK);
+  if (existsSync(path) || !existsSync(join(repo, ".githooks/pre-commit"))) return [];
+  writeFileSync(path, MERGE_HOOK_TEXT);
+  chmodSync(path, 0o755);
+  return ["added " + MERGE_HOOK + ", which runs the commit hooks on a merge. Commit it."];
+}
+
 const MAKE_INCLUDE = "include scorecard.mk";
-const IGNORED = ["/seo/scorecard/", "/seo/scorecard.local.json"];
+const IGNORED = ["/seo/scorecard/", "/seo/scorecard.local.json", "/seo/public-pages/", "/seo/page-groups/", "/seo/release/"];
 const linesOf = (path) => (existsSync(path) ? readFileSync(path, "utf8").split("\n") : []);
 const targetsOf = (lines) => new Set(lines.flatMap((line) => /^([\w./ -]+?)\s*::?(?![=:])/.exec(line)?.[1].split(/\s+/) ?? []));
 const makefileOf = (site) => ["GNUmakefile", "makefile", "Makefile"].map((name) => join(site, name)).find((path) => existsSync(path) && readdirSync(site).includes(basename(path))) ?? join(site, "Makefile");
@@ -71,7 +85,7 @@ const appendLines = (path, wanted) => {
 
 function wireScorecard(site, config) {
   const log = [];
-  if (appendLines(join(site, ".gitignore"), IGNORED)) log.push("added the private scorecard folder to .gitignore");
+  if (appendLines(join(site, ".gitignore"), IGNORED)) log.push("added the private folders of seo/ to .gitignore");
   const own = join(site, "seo/scorecard.config.json");
   if (!existsSync(own)) {
     const starter = readJson(join(SEO_ASSETS, "scorecard.config.example.json"));
@@ -189,6 +203,7 @@ export function install(dir) {
     seeded.push("seo/checklist-ids.txt");
   }
   if (seeded.length) log.push("seeded " + seeded.join(", "));
+  if (!existsSync(join(site, "seo/released-pages.txt"))) log.push("the site has no count of its released pages yet, and its build stops without one. Build it with node scripts/build.mjs, run node scripts/page-groups.ts migrate, then commit what it writes.");
   const pkg = readJson(pkgPath);
   const scripts = scriptsFor(pkg.scripts ?? {});
   const kept = stepsOf(scripts.verify);
@@ -198,6 +213,7 @@ export function install(dir) {
   writeJson(join(site, LOCK), stale.length ? { files, hooks, stale } : { files, hooks });
   const perWorktree = spawnSync("git", ["config", "--type=bool", "--get", "extensions.worktreeConfig"], { cwd: repo, encoding: "utf8" }).stdout.trim() === "true";
   spawnSync("git", ["config", ...(perWorktree ? ["--worktree"] : []), "core.hooksPath", ".githooks"], { cwd: repo });
+  log.push(...seedMergeHook(repo));
   const scorecard = wireScorecard(site, readJson(configPath));
   log.push(...scorecard.log);
   const blocked = [...missingDispatchers(repo), ...scorecard.problems];

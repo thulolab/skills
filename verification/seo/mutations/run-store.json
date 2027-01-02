@@ -1,0 +1,212 @@
+[
+  {
+    "id": "place-can-repeat",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "if last + 1 > rest then last + 1 else rest",
+    "replace": "if last > rest then last else rest",
+    "caughtBy": "RUN02_NextPlaceIsAboveEveryPlace"
+  },
+  {
+    "id": "clock-decides-first",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "else a.place < b.place",
+    "replace": "else a.second < b.second || (a.second == b.second && a.place < b.place)",
+    "caughtBy": "RUN03_LastStoredIsLastInOrder"
+  },
+  {
+    "id": "needed-runs-removed",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "if last.id in needed || Unsure(last, first) then rest",
+    "replace": "if Unsure(last, first) then rest",
+    "caughtBy": "RemovedCameFromOld"
+  },
+  {
+    "id": "one-newest-run-too-few",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "else Remove(list[..|list| - keep], list[|list| - keep], needed)",
+    "replace": "else Remove(list[..|list| - keep + 1], list[|list| - keep], needed)",
+    "caughtBy": "RUN08_NewestRunsStay"
+  },
+  {
+    "id": "unknown-order-guessed",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "run.place == 0 && first.place == 0 && run.second == first.second",
+    "replace": "false",
+    "caughtBy": "RUN08_UnknownOrderIsNeverCut"
+  },
+  {
+    "id": "latest-by-file-name",
+    "file": "models/run-store/RunStore.tla",
+    "find": "Newer(f, g) == f.place > g.place",
+    "replace": "Newer(f, g) == NameRank(f.run) > NameRank(g.run)",
+    "caughtBy": "LatestIsLastStored"
+  },
+  {
+    "id": "half-written-run-listed",
+    "file": "models/run-store/RunStore.tla",
+    "find": "Listed == files",
+    "replace": "Listed == files \\cup half",
+    "caughtBy": "OnlyFinishedRunsAreListed"
+  },
+  {
+    "id": "referenced-run-deleted",
+    "file": "models/run-store/RunStore.tla",
+    "find": "{f \\in files \\ Newest(keep) : f.run \\notin UNION {LastTwo(h[s]) : s \\in Sources}}",
+    "replace": "files \\ Newest(keep)",
+    "caughtBy": "LastTwoReferencesStay"
+  },
+  {
+    "id": "history-before-the-run",
+    "file": "models/run-store/RunStore.tla",
+    "find": "/\\ step' = [step EXCEPT ![w] = \"write\"]",
+    "replace": "/\\ step' = [step EXCEPT ![w] = \"history\"]",
+    "caughtBy": "LastTwoReferencesStay"
+  },
+  {
+    "id": "place-from-a-count",
+    "file": "models/run-store/RunStore.tla",
+    "find": "NextPlace == 1 + Highest(files \\cup expects)",
+    "replace": "NextPlace == 1 + Cardinality(files)",
+    "caughtBy": "PlacesAreNeverGivenAgain"
+  },
+  {
+    "id": "two-writers-at-once",
+    "file": "models/run-store/RunStore.tla",
+    "find": "  /\\ lock = Nobody\n  /\\ lock' = w",
+    "replace": "  /\\ lock' = w",
+    "caughtBy": "PlacesAreUnique"
+  },
+  {
+    "id": "reader-settles-for-any-run",
+    "file": "models/run-store/RunStore.tla",
+    "find": "  /\\ seen' = Latest\n",
+    "replace": "  /\\ seen' \\in IF files = {} THEN {NoRun} ELSE files\n",
+    "caughtBy": "ReaderGetsARecentRun"
+  },
+  {
+    "id": "job-done-after-a-failed-run",
+    "file": "specifications/run-store/Checker.dfy",
+    "find": "j.done.value.code == 0 && ",
+    "replace": "",
+    "caughtBy": "RUN15_JobCountsOnlyAfterASuccessfulRun"
+  },
+  {
+    "id": "latest-is-the-first-run",
+    "file": "specifications/run-store/Checker.dfy",
+    "find": "Some(s.listing[|s.listing| - 1].id)",
+    "replace": "Some(s.listing[0].id)",
+    "caughtBy": "RUN14_LatestIsTheLastStoredRun"
+  },
+  {
+    "id": "history-may-name-a-removed-run",
+    "file": "specifications/run-store/Checker.dfy",
+    "find": "s.references[i] in ids)",
+    "replace": "s.references[i] in Ids(s.before))",
+    "caughtBy": "RUN13_HistoryNamesOnlyStoredRuns"
+  },
+  {
+    "id": "run-gone-without-a-record",
+    "file": "specifications/run-store/Checker.dfy",
+    "find": "s.listing == Left(s.before, Ids(s.removed))",
+    "replace": "|s.listing| <= |Left(s.before, Ids(s.removed))|",
+    "caughtBy": "RUN12_NoRunIsMissingWithoutAReason"
+  },
+  {
+    "id": "new-runs-removed",
+    "file": "specifications/run-store/Checker.dfy",
+    "find": "s.removed == Doomed(s.before, s.keep, s.needed)",
+    "replace": "|s.removed| == |Doomed(s.before, s.keep, s.needed)|",
+    "caughtBy": "RUN11_OnlyOldRunsWentAway"
+  },
+  {
+    "id": "place-of-a-vanished-run-again",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "if floor + 1 > NextPlace(list) then floor else NextPlace(list) - 1",
+    "replace": "NextPlace(list) - 1",
+    "caughtBy": "RUN16_APlaceIsNeverGivenAgain"
+  },
+  {
+    "id": "place-from-the-folder-alone",
+    "file": "models/run-store/RunStore.tla",
+    "find": "1 + Highest(files \\cup expects)",
+    "replace": "1 + Highest(files)",
+    "caughtBy": "PlacesAreNeverGivenAgain"
+  },
+  {
+    "id": "a-changed-run-is-certified-again",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "if id in was then was[id] else news[id]",
+    "replace": "if id in news then news[id] else was[id]",
+    "caughtBy": "RUN20_AChangedRunIsNeverCertifiedAgain"
+  },
+  {
+    "id": "a-run-without-its-bytes-passes",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "id in recorded && id in found && recorded[id] == found[id]",
+    "replace": "id in recorded && id in found",
+    "caughtBy": "RUN20_AChangedRunIsNeverCertifiedAgain"
+  },
+  {
+    "id": "a-rebuild-forgets-the-highest-place",
+    "file": "specifications/run-store/Checker.dfy",
+    "find": "floor <= top && ",
+    "replace": "",
+    "caughtBy": "RUN19_ARebuildForgetsNothingItCouldRead"
+  },
+  {
+    "id": "a-rebuild-forgets-the-missing-runs",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "missing + set run",
+    "replace": "set run",
+    "caughtBy": "RUN19_ARebuildForgetsNothingItCouldRead"
+  },
+  {
+    "id": "a-vanished-run-goes-unnamed",
+    "file": "specifications/run-store/Checker.dfy",
+    "find": "s.missing == Left(s.expected, Ids(s.before))",
+    "replace": "|s.missing| <= |s.expected|",
+    "caughtBy": "RUN17_AVanishedRunIsNamed"
+  },
+  {
+    "id": "the-highest-place-forgets-a-vanished-run",
+    "file": "specifications/run-store/Checker.dfy",
+    "find": "Highest(s.top, s.floor, s.before + s.expected)",
+    "replace": "Highest(s.top, s.floor, s.before)",
+    "caughtBy": "RUN16_TheNextPlaceIsAboveEveryRunEverListed"
+  },
+  {
+    "id": "the-next-run-forgets-a-vanished-one",
+    "file": "models/run-store/RunStore.tla",
+    "find": " \\cup (expects \\ files)",
+    "replace": "",
+    "caughtBy": "VanishedRunsStayExpected"
+  },
+  {
+    "id": "an-older-run-called-latest",
+    "file": "models/run-store/RunStore.tla",
+    "find": "seen.place >= want /\\ seen.place >= Top",
+    "replace": "seen.place >= want",
+    "caughtBy": "ReaderGetsARecentRun"
+  },
+  {
+    "id": "a-removed-run-stays-in-the-history",
+    "file": "models/run-store/RunStore.tla",
+    "find": "SelectSeq(next[s], stays)",
+    "replace": "next[s]",
+    "caughtBy": "HistoryPointsAtStoredRuns"
+  },
+  {
+    "id": "a-missing-history-starts-empty",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "case Absent => if stored == 0 then Go else Rebuild",
+    "replace": "case Absent => Go",
+    "caughtBy": "RUN18_StoredRunsNeedTheirHistory"
+  },
+  {
+    "id": "an-edited-history-is-used",
+    "file": "specifications/run-store/Policy.dfy",
+    "find": "case Edited => Rebuild",
+    "replace": "case Edited => Settle",
+    "caughtBy": "RUN18_StoredRunsNeedTheirHistory"
+  }
+]

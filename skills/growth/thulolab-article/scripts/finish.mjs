@@ -1,16 +1,18 @@
 #!/usr/bin/env node
-import { mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { checkQuotes } from "./check-quotes.mjs";
 
 const read = path => JSON.parse(readFileSync(path, "utf8"));
-const id = value => typeof value === "string" ? value.trim().toLowerCase() : "";
+const id = value => typeof value === "string" ? value.normalize("NFC").replace(/\s+/g," ").trim().toLowerCase() : "";
 const requireThat = (value, message) => { if (!value) throw Error(message); };
-const quote = (body, value) => id(value).length >= 12 && body.includes(value);
+const quote = (body, value) => typeof value === "string" && value.trim().length >= 12 && body.includes(value);
 const roles = ["editor", "facts", "person", "listener", "visitor"];
 const unique = (values, size) => values.every(Boolean) && new Set(values).size === size;
+const weights = { promise:15, coverage:20, evidence:20, explanation:10, payoff:15, limits:10, contribution:5, economy:5 };
 const here = fileURLToPath(new URL(".", import.meta.url));
 
 export function checkRounds(record, readings, drafts, current) {
@@ -81,8 +83,13 @@ export function checkRounds(record, readings, drafts, current) {
     }
   }
   for (const name of Object.keys(readings)) {
-    if (roles.some(role => name.startsWith(role))) requireThat(files.has(name),"Unassigned reading " + name);
+    requireThat(files.has(name) || name === questions[0],"Unassigned reading " + name);
   }
+}
+
+export function readingsIn(folder) {
+  const names = readdirSync(folder,{recursive:true,withFileTypes:true}).filter(one => !one.isDirectory() && one.name !== ".DS_Store").map(one => relative(folder,join(one.parentPath,one.name)));
+  return Object.fromEntries(names.map(name => [name,name.endsWith(".json") ? read(join(folder,name)) : null]));
 }
 
 function run(command, args, capture = false) {
@@ -104,6 +111,28 @@ export function joinParts(record, folder) {
   return record;
 }
 
+export function verdictOf(record, readings, quotations) {
+  const last = record.rounds.at(-1), panel = last.panel.map(file => [file,readings[file]]);
+  const editor = panel.find(([file]) => file.startsWith("editor-"))[1];
+  const asker = readings[Object.keys(readings).find(name => name.startsWith("questions"))];
+  return {
+    version:1, url:record.search.experiment.url, text:last.text, rounds:record.rounds.length,
+    editor:{by:editor.by,score:Object.entries(weights).reduce((sum,[part,weight]) => sum + weight * editor.ratings[part],0) / 4},
+    visitors:panel.filter(([file]) => file.startsWith("visitor-")).map(([,one]) => ({by:one.by,mark:one.mark})),
+    readBy:[asker.by,...panel.map(([,one]) => one.by)], quotations, decision:"ready for the owner",
+  };
+}
+
+function quotationsIn(folder, article) {
+  const path = join(folder,"quotes.json");
+  const saved = existsSync(path) ? read(path) : {version:1,quotes:[]};
+  const ids = Array.isArray(saved.quotes) ? saved.quotes.map(one => one?.id) : [];
+  requireThat(saved.version === 1 && Array.isArray(saved.quotes) && ids.every(Boolean) && new Set(ids).size === ids.length,"quotes.json needs version 1 and quotes that each have their own id");
+  const {findings} = checkQuotes(article,saved);
+  requireThat(!findings.length,findings.map(one => ["quotes.json",one.quote,one.kind].filter(Boolean).join(" ") + ": " + one.text).join("\n"));
+  return ids.length;
+}
+
 function finish() {
   const [folder, build, url, ...options] = process.argv.slice(2);
   requireThat(folder && build && url, "Usage: finish.mjs work-folder html-root full-url [SEO source options]");
@@ -117,7 +146,7 @@ function finish() {
   const dir = join(folder,"readings");
   const seo = process.env.THULOLAB_SEO_DIR || resolve(here,"../../thulolab-seo");
   const checker = join(seo,"scripts/check-article.mjs");
-  const readings = Object.fromEntries(readdirSync(dir).filter(f => f.endsWith(".json")).map(f => [f,read(join(dir,f))]));
+  const readings = readingsIn(dir);
   const drafts = record.rounds?.map((_,i) => {
     const file = join(folder,"rounds",String(i+1) + ".md");
     return {body:readFileSync(file,"utf8"),hash:run(process.execPath,[checker,file,"--hash"],true)};
@@ -125,7 +154,9 @@ function finish() {
   checkRounds(record,readings,drafts,readFileSync(draft,"utf8"));
   requireThat(record.search?.experiment?.url === url, "Experiment and build must refer to the same article");
   const research = read(record.search.page);
+  requireThat(realpathSync(record.search.page) === realpathSync(join(folder,"search-page.json")),"Keep the saved search at search-page.json in the work folder");
   requireThat(resolve(research.path) === resolve(draft) && research.country === record.search.country && research.query === record.search.query, "Research belongs to another draft, country or query");
+  const quotations = quotationsIn(folder,readFileSync(draft,"utf8"));
   const policy = [];
   const used = new Set();
   for (let i=0;i<options.length;i++) {
@@ -146,9 +177,11 @@ function finish() {
     i++;
   }
   run("python3",[join(here,"links.py"),build,url,"--review",recordPath,...policy]);
-  run(process.execPath,[join(seo,"scripts/search-page.ts"),draft,"--record",record.search.page,"--check"]);
+  run(process.execPath,[join(seo,"scripts/search-page.ts"),draft,"--record",record.search.page,"--check",...(used.has("--pages") ? ["--pages",options[options.indexOf("--pages")+1]] : [])]);
   const page = join(build,new URL(url).pathname,"index.html");
   run(process.execPath,[checker,draft,"--record",recordPath,"--readings",dir,...options,...(options.includes("--outside-links") ? ["--page",page] : [])]);
+  writeFileSync(join(folder,"verdict.json"),JSON.stringify(verdictOf(record,readings,quotations),null,2) + "\n");
+  run(process.execPath,[join(seo,"scripts/certify.mjs"),"issue","--kind","article","--bundle",folder,"--site",new URL(url).hostname,"--run",drafts.at(-1).hash]);
   console.log("Article checks passed for " + url + " after " + drafts.length + " rounds. Owner review remains separate.");
 }
 

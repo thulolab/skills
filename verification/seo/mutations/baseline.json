@@ -1,0 +1,212 @@
+[
+  {
+    "id": "a-new-page-inherits-the-rule",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "if !Live(d, v, p.rule) || p !in d.places then multiset{}",
+    "replace": "if !Live(d, v, p.rule) then multiset{} else if p !in d.places then (if exists q <- d.places :: q.rule == p.rule then multiset(texts) else multiset{})",
+    "caughtBy": "BAS01_ANewPageInheritsNothing"
+  },
+  {
+    "id": "only-the-number-of-faults-compared",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "case Named(known) => multiset(texts) * known",
+    "replace": "case Named(known) => if |texts| <= |known| then multiset(texts) else multiset{}",
+    "caughtBy": "BAS01_ANewFaultOnAKnownPageFails"
+  },
+  {
+    "id": "a-count-excuses",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "case Count(_) => multiset{}",
+    "replace": "case Count(n) => if |texts| <= n then multiset(texts) else multiset{}",
+    "caughtBy": "BAS01_ACountExcusesNothing"
+  },
+  {
+    "id": "a-count-passes",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "case FaultsNamed =>\n      AllNamed(after)",
+    "replace": "case FaultsNamed =>\n      AllNamed(before) ==> AllNamed(after)",
+    "caughtBy": "BAS02_ACountIsNeverAccepted"
+  },
+  {
+    "id": "a-swap-at-equal-size",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "a.Named? && a.texts <= known",
+    "replace": "a.Named? && |a.texts| <= |known|",
+    "caughtBy": "BAS02_ASwapIsRefused"
+  },
+  {
+    "id": "debt-moves-to-another-page",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "Older(d) && Opens(d, p, t)",
+    "replace": "Older(d) ==> Opens(d, p, t)",
+    "caughtBy": "BAS02_ADebtMovedToAnotherPageIsRefused"
+  },
+  {
+    "id": "a-count-rises-by-one",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "case Count(n) => Size(a) <= n\n",
+    "replace": "case Count(n) => Size(a) <= n + 1\n",
+    "caughtBy": "BAS03_DebtOnlyShrinks"
+  },
+  {
+    "id": "a-version-adopted-twice",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "then before.adopted[rule] < v[rule] else",
+    "replace": "then before.adopted[rule] <= v[rule] else",
+    "caughtBy": "BAS04_ARuleOpensOncePerVersion"
+  },
+  {
+    "id": "a-version-made-up",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "r in before.adopted || (r in v && after.adopted[r] == v[r])",
+    "replace": "true",
+    "caughtBy": "BAS04_NoVersionTheKitLacks"
+  },
+  {
+    "id": "a-changed-rule-keeps-its-debt",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "rule in v && (rule in d.adopted ==> d.adopted[rule] == v[rule])",
+    "replace": "rule in v",
+    "caughtBy": "BAS05_AChangedRuleStartsAgain"
+  },
+  {
+    "id": "pruning-records-a-new-fault",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "Named(multiset(Found(run, p)) * d.places[p].texts)",
+    "replace": "Named(multiset(Found(run, p)))",
+    "caughtBy": "BAS06_PruningOnlyRemoves"
+  },
+  {
+    "id": "pruning-forgets-a-waiting-page",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "if p.rule !in v || p.page in run.held then",
+    "replace": "if p.rule !in v then",
+    "caughtBy": "BAS06_PruningKeepsWhatItDidNotSee"
+  },
+  {
+    "id": "pruning-drops-what-still-fails",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "Named(multiset(Found(run, p)) * d.places[p].texts)",
+    "replace": "Named(multiset{})",
+    "caughtBy": "BAS06_PruningKeepsWhatStillFails"
+  },
+  {
+    "id": "a-partial-run-prunes",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "function Prune(d: Debt, v: Versions, run: Run): Answer\n  {\n    if !run.complete || run.crashed",
+    "replace": "function Prune(d: Debt, v: Versions, run: Run): Answer\n  {\n    if run.crashed",
+    "caughtBy": "BAS07_APartialOrCrashedRunWritesNothing"
+  },
+  {
+    "id": "a-crashed-run-adopts",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "function Adopt(d: Debt, v: Versions, run: Run): Answer\n  {\n    if !run.complete || run.crashed",
+    "replace": "function Adopt(d: Debt, v: Versions, run: Run): Answer\n  {\n    if !run.complete",
+    "caughtBy": "BAS07_APartialOrCrashedRunWritesNothing"
+  },
+  {
+    "id": "an-adoption-may-disappear",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "r in after.adopted\n        && (",
+    "replace": "r in after.adopted\n        ==> (",
+    "caughtBy": "BAS08_ALostBaselineIsRefused"
+  },
+  {
+    "id": "an-older-file-stays-open",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "forall r <- v :: r in after.adopted",
+    "replace": "true",
+    "caughtBy": "BAS08_AnOlderFileCannotStartAgain"
+  },
+  {
+    "id": "an-entry-for-every-page-excuses",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "if !Live(d, v, p.rule) || p !in d.places then multiset{}",
+    "replace": "if !Live(d, v, p.rule) then multiset{} else if p !in d.places then (if exists t <- texts :: Opens(d, p, t) then multiset(texts) else multiset{})",
+    "caughtBy": "BAS09_AnEntryForEveryPageAllowsNothing"
+  },
+  {
+    "id": "open-entries-spread",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "after.open <= before.open",
+    "replace": "true",
+    "caughtBy": "BAS09_OpenEntriesNeverSpread"
+  },
+  {
+    "id": "an-older-file-starts-again",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "else !Older(before)",
+    "replace": "else true",
+    "caughtBy": "BAS09_AnOlderFileGainsNothing"
+  },
+  {
+    "id": "rewriting-takes-every-fault",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "Named(multiset(Kept(d, p, Found(run, p))))",
+    "replace": "Named(multiset(Found(run, p)))",
+    "caughtBy": "BAS09_RewritingTakesNoFaultTheOlderFileLacks"
+  },
+  {
+    "id": "a-count-nobody-can-name-is-written",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "|| Unnamed(d, v, run) then Nothing",
+    "replace": "then Nothing",
+    "caughtBy": "BAS10_AdoptingIsAccepted"
+  },
+  {
+    "id": "a-new-version-refused",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": " || (r in v && after.adopted[r] == v[r] && before.adopted[r] < v[r])",
+    "replace": "",
+    "caughtBy": "BAS10_AdoptingIsAccepted"
+  },
+  {
+    "id": "pruning-refused",
+    "file": "specifications/baseline/Policy.dfy",
+    "find": "after.open <= before.open",
+    "replace": "after.open < before.open",
+    "caughtBy": "BAS10_PruningIsAccepted"
+  },
+  {
+    "id": "a-fault-typed-in-is-certified",
+    "file": "specifications/baseline/Change.dfy",
+    "find": "p in made.debt.places && after.places[p] == made.debt.places[p])",
+    "replace": "p in made.debt.places ==> after.places[p] == made.debt.places[p])",
+    "caughtBy": "BAS11_ACertifiedPruneAddsNothing"
+  },
+  {
+    "id": "a-fault-nobody-found-is-certified",
+    "file": "specifications/baseline/Change.dfy",
+    "find": "p in made.debt.places && after.places[p] == made.debt.places[p])",
+    "replace": "p in made.debt.places)",
+    "caughtBy": "BAS11_ACertifiedFileHoldsOnlyFaultsTheRunFound"
+  },
+  {
+    "id": "an-entry-of-another-checker-is-lost",
+    "file": "specifications/baseline/Change.dfy",
+    "find": "(c.act.Pruning? && p.rule !in c.versions)",
+    "replace": "p.rule !in c.versions",
+    "caughtBy": "BAS11_AnAdoptedFileLosesNothing"
+  },
+  {
+    "id": "a-later-day-is-certified",
+    "file": "specifications/baseline/Checker.dfy",
+    "find": "if c.on > asOf {",
+    "replace": "if false {",
+    "caughtBy": "Certify"
+  },
+  {
+    "id": "gains-not-checked",
+    "file": "specifications/baseline/Checker.dfy",
+    "find": "if !Holds(NothingGained, before.debt, after.debt, v) {",
+    "replace": "if false {",
+    "caughtBy": "Decide"
+  },
+  {
+    "id": "an-unreadable-reference-passes",
+    "file": "specifications/baseline/Checker.dfy",
+    "find": "if before.Unreadable? || after.Unreadable? {",
+    "replace": "if after.Unreadable? {",
+    "caughtBy": "Decide"
+  }
+]

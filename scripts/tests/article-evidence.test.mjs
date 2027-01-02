@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { caught, run, swap } from "./article-fixture.mjs";
+import { vagueLinks } from "../../skills/growth/thulolab-seo/scripts/article-evidence.mjs";
 
 const diary = "https://diary.example/basil";
 const trial = "https://trial.example/basil?year=2019&page=2";
@@ -44,6 +45,25 @@ test("a story or a study nobody can look up is refused", () => {
   caught(backed({ evidence: without("link") }), /do not stand in one part/);
   caught(backed({ evidence: (all) => (all[0].quote = "Ruth Stout never lost a pot", all) }), /do not stand in one part/);
   caught(backed({ evidence: (all) => (all[0].link = trial, all), links: [{ link: diary, relation: "cited" }] }), /one source stands in for two/);
+});
+
+test("a source may be one part of a page, and two parts of a page are one source", () => {
+  const part = trial + "#results";
+  const moved = (rest = {}) => backed({ text: (one) => one.replace(trial, part), page: html().replace("page=2", "page=2#results"), evidence: (all) => (all[1].link = part, all), ...rest });
+  const { code, out } = run(moved());
+  assert.equal(code, 0, out);
+  caught(moved({ page: html() }), /#results is not in/);
+  const both = (one) => one.replace(trial, part).replace(diary, trial + "#method");
+  caught(moved({ text: both, evidence: (all) => (all[0].link = trial + "#method", all[1].link = part, all) }), /one source stands in for two/);
+  caught(moved({ links: [{ link: trial, relation: "paid" }] }), /is evidence and paid/);
+  assert.equal(run(swap("[soil](/soil/)", "[soil](/soil/#size)")).code, 0);
+  caught(swap("[soil](/soil/)", "[soil](#size)"), /links: 3 pages of the site linked/);
+});
+
+test("link words that only say what kind of thing it is are refused", () => {
+  caught(backed({ text: (one) => one.replace("[bright sill trial]", "[a study]") }), /links: "a study" does not say what/);
+  for (const words of ["A study", "an article", "one report", "that page", "the survey"]) assert.equal(vagueLinks(`See [${words}](https://trial.example/).`).length, 1, words);
+  for (const words of ["a study of 40 pots", "the Wageningen report", "one article by Ruth Stout"]) assert.equal(vagueLinks(`See [${words}](https://trial.example/).`).length, 0, words);
 });
 
 test("a source far from the words it supports is refused", () => {

@@ -5,7 +5,7 @@ description: "Prove the evidence and outside link rules of the thulolab-seo arti
 
 # Prove the evidence and link rules
 
-Run from the worktree root with Node 22 or newer. It takes about 20 seconds, writes only to a temporary folder and removes it.
+Run from the worktree root with Node 22 or newer. It takes about a minute of processor time, writes only to a temporary folder and removes it.
 
 ```sh
 .agents/skills/thulolab-article-sources/prove.mjs
@@ -16,12 +16,14 @@ Run from the worktree root with Node 22 or newer. It takes about 20 seconds, wri
 | Property | Harm if it breaks | Code | Scope |
 |---|---|---|---|
 | Every outside link carries the mark its relation calls for | A source we trust is marked as one we do not trust, or a paid link passes as a free one, which Google treats as spam | `relFault`, `renderedRels` | 4 relations, every set of 8 `rel` words, 3 separators, both cases, both quote marks, both attribute orders |
-| Two evidence records need a story and a study or figures from distinct sources | A page of plain advice, or one with a source nobody read, is called verified | `evidenceFaults` | two records of 4 kinds with every set of 6 flaws, shared or separate sources, 5 relations for the first source, 5 states of one extra link |
+| Two evidence records need a story and a study or figures from distinct sources | A page of plain advice, or one with a source nobody read, passes as complete | `evidenceFaults` | two records of 4 kinds with every set of 6 flaws, shared or separate sources, 5 relations for the first source, 5 states of one extra link |
+| Two parts of one page are one source | One page cited as `#a` and `#b` stands in for two sources, or a paid page is evidence under another `#part` | `evidenceFaults` | no part or two parts on each of two sources, shared or separate pages, 5 relations for a listed link to any part |
+| Link words name more than the kind of thing | "a study" tells the reader nothing about what they will open | `vagueLinks` | 10 things with 7 openings, 3 set phrases, both cases, alone and followed by a name |
 | A reason for omitting both needs 20 trimmed characters and leaves link checks in force | A short excuse or an unexplained outside link passes | `evidenceFaults` | 0, 1, 19, 20 and 21 ASCII characters, with and without padding, one absent, cited or undeclared link |
 
-It runs the real functions on every case and compares them with rules written a second time in `prove.mjs`. No verifier for plain JavaScript was found worth its setup here, and the scope is small enough to try completely. Outside that scope it proves nothing: three or more records, other `rel` words, broken HTML, the words of a link (`vagueLinks`), reading the file (`checkEvidence`), and whether a story is true. Tests in `scripts/tests/article-evidence.test.mjs` cover the first command line path of those.
+It runs the real functions on every case and compares them with rules written a second time in `prove.mjs`. No verifier for plain JavaScript was found worth its setup here, and the scope is small enough to try completely. Outside that scope it proves nothing: three or more records, other `rel` words, broken HTML, other link words, reading the file (`checkEvidence`), and whether a story is true. Tests in `scripts/tests/article-evidence.test.mjs` cover the first command line path of those.
 
-Then it breaks the code in 16 ways and has to catch each one. A proof that cannot fail shows nothing.
+Then it breaks the code in 19 ways and has to catch each one. A proof that cannot fail shows nothing.
 
 ## Read the result
 
@@ -37,6 +39,6 @@ Then it breaks the code in 16 ways and has to catch each one. A proof that canno
 2. A new relation, flaw, kind or field goes into the lists in `prove.mjs`, with a break of its own.
 3. Run it. When only `CHANGED` is left and the lists describe the code, write the new value below. It is a hash of the content and not a commit, because pull requests here are squashed.
 
-Last checked at `29cb787`. The proof calls the predicates directly. The CLI maps `record.outside` to the local parameter `links`. The internal link audit, narrative checks in `article-told.mjs` and the adequacy of a reason are outside these bounds. Use [the article verifier](../thulolab-verify-seo/SKILL.md) for integration tests. Record the checked commit alongside the content hash after rerunning.
+Last checked at `405f4c0`. The proof calls the predicates directly. The CLI maps `record.outside` to the local parameter `links`. The internal link audit, narrative checks in `article-told.mjs` and the adequacy of a reason are outside these bounds. Use [the article verifier](../thulolab-verify-seo/SKILL.md) for integration tests. Record the checked commit alongside the content hash after rerunning.
 
-Confirmed content: `368a64f06f527158`
+Confirmed content: `4b704bdb324fbda9`

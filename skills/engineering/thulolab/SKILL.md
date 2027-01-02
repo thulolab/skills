@@ -64,7 +64,8 @@ Finished means a command exited 0 and you read its output. Pick the row for the 
 | A site's copy of the kit | `thulolab-website`: `scripts/install.mjs --check website` |
 | A site change, after deploy | `thulolab-seo`: `scripts/verify-live.mjs` |
 | Article copy, voice, headings, context, internal links and independent review | `thulolab-article` |
-| Changing this skill pack's article checker | `thulolab-verify-seo` in this repository only, with `thulolab-article-sources` for its evidence and link rules |
+| Changing an SEO command, the website kit or the article checker of this pack | `thulolab-verify-seo` in this repository only, with `thulolab-article-sources` for evidence and link rules |
+| Changing a rule behind a certified SEO output | `thulolab-verify-seo-formal` in this repository only |
 | A built page | `thulolab-seo`: `scripts/view-page.mjs` |
 | An AI answer audit | `thulolab-seo`: `scripts/check-answers.mjs` |
 | This pack | `node scripts/check-skills.mjs` and the suites in AGENTS.md |

@@ -1,7 +1,7 @@
 import { ageInDays, digest, InvalidData, isDate, isMoment, redact } from "./util.mjs";
 
 export const SCHEMA = 1;
-export const POLICY = { version: 1, scoring: 1, search: 2, classifier: 1, links: 1, answers: 1, triage: 1 };
+export const POLICY = { version: 1, scoring: 1, search: 2, classifier: 1, links: 1, answers: 3, triage: 1, index: 1 };
 export const SUPPORTED_POLICIES = new Set([1]);
 export const STATUSES = ["complete", "partial", "unavailable", "invalid", "stale"];
 export const SOURCES = ["gate", "search", "ai", "brand", "index", "links", "answers"];

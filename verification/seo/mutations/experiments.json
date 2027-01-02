@@ -1,0 +1,93 @@
+[
+  {
+    "id": "any-list-accepted",
+    "file": "specifications/experiments/Policy.dfy",
+    "find": "List.Acceptable(q.source, q.listed)",
+    "replace": "true",
+    "caughtBy": "EXP02_ARefusedListOpensNothing"
+  },
+  {
+    "id": "any-class-opens",
+    "file": "specifications/experiments/Policy.dfy",
+    "find": " && q.listed.entries[i].action == List.ReviewTitle",
+    "replace": "",
+    "caughtBy": "EXP01_OnlyAnEligiblePageOpens"
+  },
+  {
+    "id": "another-page-opens",
+    "file": "specifications/experiments/Policy.dfy",
+    "find": "q.listed.entries[i].page.url == e.url && ",
+    "replace": "",
+    "caughtBy": "EXP01_OnlyAnEligiblePageOpens"
+  },
+  {
+    "id": "baseline-end-unchecked",
+    "file": "specifications/experiments/Policy.dfy",
+    "find": " && e.baselineEnd == q.listed.end",
+    "replace": "",
+    "caughtBy": "EXP03_BaselineEndsBeforeTheChange"
+  },
+  {
+    "id": "baseline-overlaps-the-change",
+    "file": "specifications/experiments/Policy.dfy",
+    "find": "q.listed.end < e.start",
+    "replace": "q.listed.end <= e.start",
+    "caughtBy": "EXP03_BaselineEndsBeforeTheChange"
+  },
+  {
+    "id": "old-baseline-allowed",
+    "file": "specifications/experiments/Policy.dfy",
+    "find": "e.start - q.listed.end <= 10",
+    "replace": "e.start - q.listed.end <= 365",
+    "caughtBy": "EXP04_BaselineIsRecent"
+  },
+  {
+    "id": "review-a-day-early",
+    "file": "specifications/experiments/Policy.dfy",
+    "find": "e.review >= e.start + 28",
+    "replace": "e.review >= e.start + 27",
+    "caughtBy": "EXP05_ReviewFollowsTheMeasuredDays"
+  },
+  {
+    "id": "short-baseline",
+    "file": "specifications/opportunities/Policy.dfy",
+    "find": "r.end == r.start + 27",
+    "replace": "r.end <= r.start + 27",
+    "caughtBy": "EXP06_PeriodsAreComparable"
+  },
+  {
+    "id": "any-measure-accepted",
+    "file": "specifications/experiments/Policy.dfy",
+    "find": "e.metric == Measure",
+    "replace": "true",
+    "caughtBy": "EXP07_MeasureIsNamed"
+  },
+  {
+    "id": "recent-baseline-refused",
+    "file": "specifications/experiments/Policy.dfy",
+    "find": "e.start - q.listed.end <= 10",
+    "replace": "e.start - q.listed.end <= 9",
+    "caughtBy": "EXP08_ASoundPlanIsAccepted"
+  },
+  {
+    "id": "checker-skips-the-list",
+    "file": "specifications/experiments/Checker.dfy",
+    "find": "if !list.Accepted? {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "checker-skips-the-page",
+    "file": "specifications/experiments/Checker.dfy",
+    "find": "if !(exists i :: 0 <= i < |q.listed.entries| && q.listed.entries[i].page.url == e.url && q.listed.entries[i].action == List.ReviewTitle) {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  },
+  {
+    "id": "checker-skips-the-review",
+    "file": "specifications/experiments/Checker.dfy",
+    "find": "if e.review < e.start + 28 {",
+    "replace": "if false {",
+    "caughtBy": "Check"
+  }
+]

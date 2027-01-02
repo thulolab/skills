@@ -1,0 +1,184 @@
+{
+  "kind": "seo.release",
+  "owner": "website",
+  "specification": {
+    "id": "SEO-REL",
+    "version": 2
+  },
+  "checkerVersion": "1.0.0",
+  "policy": "specifications/release/Policy.dfy",
+  "checker": "specifications/release/Checker.dfy",
+  "proofs": [
+    "proofs/release/Properties.dfy"
+  ],
+  "kernel": {
+    "modules": [
+      "ReleasePolicy.py",
+      "ReleaseChecker.py"
+    ],
+    "folder": "release"
+  },
+  "shipped": [
+    "certify.mjs",
+    "assurance/kinds.mjs",
+    "assurance/told.mjs",
+    "assurance/yeses.mjs",
+    "assurance/bundles.mjs",
+    "assurance/release.py",
+    "assurance/reading.py"
+  ],
+  "compared": "specifications/release/Checker.dfy",
+  "correspondence": "correspondence/release.mjs",
+  "covered": [
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/site/lib/release.ts",
+      "symbols": [
+        "isReleased",
+        "isOut",
+        "reviewGate",
+        "lastWaiting"
+      ],
+      "confirmed": "0a5b2de7a4784a0106d301b0057d554b131ada39de2878307a8c4832b68ece3f"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/release-pace.ts",
+      "symbols": [
+        "liveDay",
+        "nextLine",
+        "fullDays",
+        "fullWeeks"
+      ],
+      "confirmed": "2408ac8e03b8299634a3fe22f4b8f37eb157f4273051da9e0292afaa5869e853"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/site/lib/text-digest.ts",
+      "symbols": [
+        "textDigest"
+      ],
+      "confirmed": "bc7ca966829e90560938b78d5c1c1b92c10f08f52602ac6eadfa1d333c4075ec"
+    },
+    {
+      "file": "skills/growth/thulolab-website/assets/kit/scripts/lib/release-record.ts",
+      "symbols": [
+        "releaseFiles"
+      ],
+      "confirmed": "3ac8ee6e229cf58d04b4cb77352b577852daefbb1b02933b0b6ca8fb0a4ddcdd"
+    }
+  ],
+  "mutations": "mutations/release.json",
+  "assumptions": [
+    "dafny-verifier",
+    "dafny-python-translation",
+    "release-correspondence",
+    "article-adapter",
+    "reviewed-text",
+    "recorded-days"
+  ],
+  "properties": [
+    {
+      "id": "SEO-REL-001",
+      "promise": "A page goes out only on a real day that has come. Where the site asks for reviews, a page dated from the review day on also needs its review. Where it asks for none, the day alone decides",
+      "lemmas": [
+        "REL01_OutOnlyOnItsDayAndReviewed",
+        "REL01_WithoutReviewsTheDayAloneDecides"
+      ],
+      "mutation": "released-before-its-day"
+    },
+    {
+      "id": "SEO-REL-002",
+      "promise": "A reviewed page is out from its day on",
+      "lemmas": [
+        "REL02_AReadyArticleGoesOut"
+      ],
+      "mutation": "released-a-day-late"
+    },
+    {
+      "id": "SEO-REL-003",
+      "promise": "A page that is out stays out on every later day",
+      "lemmas": [
+        "REL03_OutStaysOut"
+      ],
+      "mutation": "out-for-one-day-only"
+    },
+    {
+      "id": "SEO-REL-004",
+      "promise": "A page in the queue, with no date or with an impossible date is never out",
+      "lemmas": [
+        "REL04_NoDateIsNeverOut"
+      ],
+      "mutation": "no-date-reads-as-out"
+    },
+    {
+      "id": "SEO-REL-005",
+      "promise": "On the last release day every ready article is out",
+      "lemmas": [
+        "REL05_TheLastDayReleasesEveryReadyArticle"
+      ],
+      "mutation": "first-day-instead-of-last"
+    },
+    {
+      "id": "SEO-REL-006",
+      "promise": "Nothing is waiting only when every ready article is out",
+      "lemmas": [
+        "REL06_NothingWaitingMeansAllAreOut"
+      ],
+      "mutation": "waiting-pages-forgotten"
+    },
+    {
+      "id": "SEO-REL-007",
+      "promise": "An impossible date is never read as nothing waiting",
+      "lemmas": [
+        "REL07_ABrokenDateIsNeverNothing"
+      ],
+      "mutation": "impossible-date-skipped"
+    },
+    {
+      "id": "SEO-REL-008",
+      "promise": "An article that goes out and has no recorded day counts on today, whatever date is typed in it",
+      "lemmas": [
+        "REL08_ANewPageCountsOnTheDayItGoesOut"
+      ],
+      "mutation": "typed-day-counts"
+    },
+    {
+      "id": "SEO-REL-009",
+      "promise": "When neither today nor this week is over its limit, the newly out articles are within the daily and the weekly limit",
+      "lemmas": [
+        "REL09_ABatchSharesTheLimits"
+      ],
+      "mutation": "a-batch-is-not-counted"
+    },
+    {
+      "id": "SEO-REL-010",
+      "promise": "A recorded day that has come is never written again",
+      "lemmas": [
+        "REL10_ADayThatCameStays"
+      ],
+      "mutation": "a-recorded-day-is-written-again"
+    },
+    {
+      "id": "SEO-REL-011",
+      "promise": "Recording a new article writes today, and it counts on that day from then on",
+      "lemmas": [
+        "REL11_RecordingMovesNoPage"
+      ],
+      "mutation": "the-typed-day-is-recorded"
+    },
+    {
+      "id": "SEO-REL-012",
+      "promise": "From the review day on, a changed text is not out until that text has a review of its own",
+      "lemmas": [
+        "REL12_AChangedTextWaitsForANewReview"
+      ],
+      "mutation": "an-older-review-counts"
+    }
+  ],
+  "syncCommit": "e5fa02ec9ab1011981e656664422a5722609d496",
+  "sourceDigest": "c9b1f96a520d1d1b8a344d78d5228b07d0c791499a760ab75cfe6206531ccd89",
+  "review": {
+    "by": "Claude (maintenance pass)",
+    "on": "2027-01-01",
+    "outcome": "updated",
+    "reason": "The specification and the proofs were read whole, because the recorded commit does not hold them. Since then a review counts only for the exact text that was read, and five properties were added on the day a page really goes live, the recorded days and the daily and weekly limits. The decisions in the kit were compared with each rule, and the days, recorded lines and full weeks agree. The proof run verified 38 items with no error, and the comparison passed with each of its 19 planted faults noticed. Read again after that: the day of the certificate comes from one shared function that gives the same day as before, and no rule changed."
+  }
+}

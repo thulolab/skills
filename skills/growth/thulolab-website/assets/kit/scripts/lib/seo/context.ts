@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { readText, websiteRoot } from "../data-files.ts";
-import { files, urlFor, type Page } from "../html-reader.ts";
+import { files, hiddenFromSearch, urlFor, type Page } from "../html-reader.ts";
 import { relative, sep } from "node:path";
 import { builtRoot, isFile, SITE, sitePath } from "../site-checks.ts";
 import { Doc } from "./doc.ts";
@@ -25,15 +25,13 @@ export type SiteCtx = {
   serves(path: string): boolean;
 };
 
-const NOINDEX = /<meta\b(?=[^>]*\bname="robots")(?=[^>]*\bcontent="[^"]*noindex)[^>]*>/i;
-
 export function loadContext(only?: Set<string>): SiteCtx {
   const root = builtRoot();
   const web = websiteRoot();
   const all = files(root, ".html").map((path) => {
     const text = readText(path);
     const url = urlFor(relative(root, path).split(sep).join("/"));
-    return { url, path, text, indexable: !NOINDEX.test(text) } as unknown as Page;
+    return { url, path, text, indexable: !hiddenFromSearch(text) } as unknown as Page;
   });
   const docs = new Map<string, Doc>();
   for (const p of all) if (!only || only.has(p.url)) docs.set(p.url, new Doc(p.url, p.text));

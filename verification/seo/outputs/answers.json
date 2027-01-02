@@ -1,0 +1,216 @@
+{
+  "outputs": [
+    {
+      "id": "answers.paid-quote",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/commands.mjs", "entry": "Paid calls allowed by the config"},
+      "writes": ["the allowance printed by schedule"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "the allowance printed is the cap in the config", "class": "TESTED"},
+        {"promise": "what the provider then bills", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the provider's price, and its own limit for one call"],
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/check-answers-config.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/scorecard.mjs schedule --site <site>"}
+    },
+    {
+      "id": "answers.budget-ledger",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/budget.mjs", "entry": "export function budget"},
+      "writes": ["audits/<audit>.json in the state folder", "spending/ with the statement and its ledgers"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs", "skills/growth/thulolab-seo/scripts/scorecard/commands.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "the amounts shown are what the ledger holds, and an unfinished call keeps its hold", "class": "CERTIFIED"},
+        {"promise": "an ask that would pass the cap is not sent", "class": "TESTED"},
+        {"promise": "an ask that the last statement counted cannot disappear from the amounts or free the cap", "class": "TESTED"}
+      ],
+      "trusted": ["the cost the provider reports", "the file system", "nobody deletes the ledgers together with the copy beside the statement"],
+      "tests": ["scripts/tests/seo-paid-ledger-loss.test.mjs", "scripts/tests/seo-budget-reservations.test.mjs", "scripts/tests/scorecard-answers.test.mjs", "scripts/tests/seo-scorecard-certificate.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind spending --bundle <state>/spending"}
+    },
+    {
+      "id": "answers.paid-collection",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/answers-claude.mjs", "entry": "export function askClaude"},
+      "writes": ["paid claude calls and their stream"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "every paid answer has one settled ask, and every ask that was answered has its capture", "class": "CERTIFIED"},
+        {"promise": "the answer is what the engine returned", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the claude command and its budget limit", "the provider"],
+      "tests": ["scripts/tests/seo-paid-crashes.test.mjs", "scripts/tests/scorecard-answers.test.mjs", "scripts/tests/seo-answer-certificates.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind answer-audit --bundle <folder>"}
+    },
+    {
+      "id": "answers.frozen-panel",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/prompts.mjs", "entry": "export const panelDigest"},
+      "writes": ["the prompt and wrapper digest in audit.json"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs", "skills/growth/thulolab-seo/scripts/check-answers.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "every answer holds the frozen question, and only the same prompts and wrapper are compared", "class": "CERTIFIED"},
+        {"promise": "a changed prompt or wrapper stops a running audit", "class": "TESTED"}
+      ],
+      "trusted": ["SHA-256"],
+      "tests": ["scripts/tests/scorecard-answers.test.mjs", "scripts/tests/seo-answer-certificates.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind answer-audit --bundle <folder>"}
+    },
+    {
+      "id": "answers.captures",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs", "entry": "function store"},
+      "writes": ["answers-<date>/<engine>/<prompt>.md"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/check-answers.mjs", "skills/growth/thulolab-seo/scripts/scorecard/answers-read.mjs", "answer reviewer"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "each file holds one prompt and its own capture id, once", "class": "CERTIFIED"},
+        {"promise": "the text is what the engine said", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the person who pastes", "the engine"],
+      "tests": ["scripts/tests/scorecard-answers.test.mjs", "scripts/tests/seo-answer-certificates.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind answer-audit --bundle <folder>"}
+    },
+    {
+      "id": "answers.paste-pack",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs", "entry": "function writePack"},
+      "writes": ["pack.md and responses.json under seo/scorecard/answers"],
+      "consumers": ["the person who pastes"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "every planned prompt is there word for word and filled answers are kept", "class": "TESTED"},
+        {"promise": "a pasted answer that is short, reused or without its settings is refused", "class": "TESTED"},
+        {"promise": "the person pasted the words of pack.md unchanged", "class": "UNKNOWN"}
+      ],
+      "trusted": ["the person who pastes"],
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/scorecard-answers.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/scorecard.mjs refresh --offline --site <site>"}
+    },
+    {
+      "id": "answers.audit",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/scorecard/answers-collect.mjs", "entry": "audit.json"},
+      "writes": ["answers-<date>/audit.json"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/answers-read.mjs", "skills/growth/thulolab-seo/scripts/check-answers.mjs", "skills/growth/thulolab-seo/scripts/answers-report.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "every planned answer is captured or has a reason", "class": "CERTIFIED"}
+      ],
+      "trusted": ["the captures"],
+      "tests": ["scripts/tests/scorecard-answers.test.mjs", "scripts/tests/seo-answer-certificates.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind answer-audit --bundle <folder>"}
+    },
+    {
+      "id": "answers.results",
+      "producer": {"path": "skills/growth/thulolab-seo/AEO.md", "entry": "## 3. Score"},
+      "writes": ["results.json"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/check-answers.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "a score without an answer, twice or of another text fails, and the totals count the rows", "class": "TESTED"},
+        {"promise": "each label is right", "class": "JUDGED"}
+      ],
+      "trusted": ["the reviewer"],
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/check-answers.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/check-answers.mjs <aeo>"}
+    },
+    {
+      "id": "answers.verdict",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/check-answers.mjs", "entry": "answers ok"},
+      "writes": ["the answer check on stdout"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "a missing, short, repeated or leaking answer fails", "class": "TESTED"}
+      ],
+      "trusted": ["the answer files"],
+      "tests": ["scripts/tests/seo-acceptance-files.test.mjs", "scripts/tests/skill-scripts.test.mjs", "scripts/tests/scorecard-answers.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/check-answers.mjs <aeo>"}
+    },
+    {
+      "id": "answers.review",
+      "producer": {"path": "skills/growth/thulolab-seo/AEO.md", "entry": "review.json"},
+      "writes": ["answers-<date>/review.json"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/answers-read.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "every capture has one label, another reader checked five, and an open dispute counts as unknown", "class": "CERTIFIED"},
+        {"promise": "the label itself, and that the two readers are two people", "class": "JUDGED"}
+      ],
+      "trusted": ["a fresh reviewer and a second reader"],
+      "tests": ["scripts/tests/scorecard-answers.test.mjs", "scripts/tests/seo-answer-certificates.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind answer-audit --bundle <folder>"}
+    },
+    {
+      "id": "answers.facts",
+      "producer": {"path": "skills/growth/thulolab-seo/AEO.md", "entry": "facts.json"},
+      "writes": ["answers-<date>/facts.json"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/answers-read.mjs"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "each claim stands in its answer and has a dated source, and a wrong fact has a correction", "class": "CERTIFIED"},
+        {"promise": "the source says it", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the primary source"],
+      "tests": ["scripts/tests/scorecard-answers.test.mjs", "scripts/tests/seo-answer-certificates.test.mjs", "scripts/tests/seo-answer-gaps.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind answer-audit --bundle <folder>"}
+    },
+    {
+      "id": "answers.fixes",
+      "producer": {"path": "skills/growth/thulolab-seo/AEO.md", "entry": "fixes.json"},
+      "writes": ["fixes.json and fixes/NN-<slug>.md"],
+      "consumers": ["skills/growth/thulolab-seo/scripts/scorecard/answers.mjs", "site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "every lost buyer prompt has a fix or a reason, and the prompts of a shipped fix were asked again once its re-ask day has passed", "class": "CERTIFIED"},
+        {"promise": "the fix can work", "class": "JUDGED"}
+      ],
+      "trusted": ["the reviewer"],
+      "tests": ["scripts/tests/scorecard-answers.test.mjs", "scripts/tests/seo-answer-certificates.test.mjs", "scripts/tests/seo-answer-gaps.test.mjs", "scripts/tests/check-answers-config.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind answer-audit --bundle <folder>"}
+    },
+    {
+      "id": "answers.reports",
+      "producer": {"path": "skills/growth/thulolab-seo/AEO.md", "entry": "accuracy.md"},
+      "writes": ["accuracy.md, competitors.md, searches.md and report.md"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/COVERAGE.md"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "the numbers were copied from the certified audit, and its gaps are named", "class": "JUDGED"},
+        {"promise": "quoted answers were captured", "class": "EVIDENCED"},
+        {"promise": "what the numbers mean", "class": "JUDGED"}
+      ],
+      "trusted": ["the writer of the report. Nothing reads these pages, so compare them with certify.mjs explain"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind answer-audit --bundle <folder>"}
+    },
+    {
+      "id": "answers.re-ask",
+      "producer": {"path": "skills/growth/thulolab-seo/AEO.md", "entry": "## Re-ask"},
+      "writes": ["since and changes in answer-audit.json, copied to the fix file and report.md"],
+      "consumers": ["site owner"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "only the same prompts, wrapper, settings and model are compared, and a change is gains minus losses", "class": "CERTIFIED"},
+        {"promise": "the later answers were captured", "class": "EVIDENCED"}
+      ],
+      "trusted": ["the engines"],
+      "tests": ["scripts/tests/scorecard-answers.test.mjs", "scripts/tests/seo-answer-certificates.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind answer-audit --bundle <folder>"}
+    },
+    {
+      "id": "answers.certified-audit",
+      "producer": {"path": "skills/growth/thulolab-seo/scripts/answers-report.mjs", "entry": "export const answerReport"},
+      "writes": ["answer-audit.json, prompts.md and asks.json in answers-<date>, and its certificate"],
+      "consumers": ["site owner", "skills/growth/thulolab-seo/AEO.md", "the re-ask that names this audit"],
+      "owner": "thulolab-seo",
+      "properties": [
+        {"promise": "every row, total, lost prompt and comparison follows from the captures, traces and review", "class": "CERTIFIED"},
+        {"promise": "the first answers decide what is lost, and a loss seen only in a repeat, a first answer nobody judged and a dispute nobody settled are named or refused", "class": "CERTIFIED"},
+        {"promise": "a prompt without a first answer is named as UNKNOWN, and an audit without any answer to a buyer prompt is refused", "class": "CERTIFIED"},
+        {"promise": "an engine will answer the same way again", "class": "UNKNOWN"}
+      ],
+      "trusted": ["the captures", "the terms copied from seo/scorecard.config.json"],
+      "tests": ["scripts/tests/seo-answer-certificates.test.mjs", "scripts/tests/seo-answer-gaps.test.mjs"],
+      "acceptance": {"command": "node skills/growth/thulolab-seo/scripts/certify.mjs check --kind answer-audit --bundle <folder>"}
+    }
+  ]
+}
