@@ -89,6 +89,7 @@ function unsettled(job, path, calls, bill) {
 function ledger(job, path) {
   const { value: held, fault } = readable(() => readJson(path));
   if (fault) { job.say("open", path, `${fault}. Paid asks stay stopped`); return; }
+  if (held === null) { job.say("open", path, "it holds nothing. Put it back from a backup. Paid asks stay stopped"); return; }
   if (held.version === 2) { job.say("current", path, "amounts are whole millionths of a dollar"); unsettled(job, path, held.calls, "charge"); return; }
   if (held.version !== 1) { job.say("unsupported", path, `ledger version ${held.version}`); return; }
   const target = job.staged(path), folder = join(target, "..");

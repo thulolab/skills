@@ -40,11 +40,13 @@ const olderThan = (root, moment) => foldersIn(root).filter((dir) => dir !== join
 const RESTORE = { site: "Restore it from git or a backup, or take over the commit that holds it", state: "Restore it from a backup of that folder. Without one, move the folder away, and the next scorecard run starts a new one" };
 const ASKS = ` The paid asks go with it, so the budget would count from nothing: set no paid budget in the site until the newest of them is more than ${WINDOW} days old`;
 
-function recordsOf(site, state) {
+function recordsOf(site, state, work) {
   const at = { site: join(site, PLACES.site, RECORD), ...(state ? { state: join(state, PLACES.state, RECORD) } : {}) }, records = {};
   for (const [root, path] of Object.entries(at)) try { records[root] = readRecord(path); } catch (error) { throw new Stop(4, `${path} cannot be used: ${error.message}`); }
   const past = records.site ? null : spawnSync("git", ["log", "-1", "--format=%h", "--", join(PLACES.site, RECORD)], { cwd: site, encoding: "utf8" }).stdout?.trim();
   if (past) throw new Stop(1, `${at.site} existed at commit ${past}. It is written once, so that new work cannot be called legacy. Restore it from git.`);
+  const kept = stopped(work) ? null : Object.keys(at).find((root) => !records[root] && existsSync(join(dirname(at[root]), "originals")));
+  if (kept) throw new Stop(1, `${at[kept]} is gone. The folder originals/ beside it shows that an upgrade wrote it, and nobody can tell now what stood on it. ${RESTORE[kept]}.${kept === "state" && holdsAsks(state) ? `${ASKS}.` : ""}`);
   const first = records.site ?? records.state, [lost] = Object.keys(at).filter((root) => first && !records[root]);
   const older = lost && !(lost === "state" && neverUpgraded(state, foldersIn(state))) && olderThan({ site, state }[lost], Date.parse(first.at ?? `${first.started}T23:59:59.999`));
   if (older) throw new Stop(1, `${at[lost]} is gone. ${older} is older than the upgrade of ${first.started}, so that list was written, and nobody can tell now what stood on it. ${RESTORE[lost]}.${lost === "state" && holdsAsks(state) ? `${ASKS}.` : ""}`);
@@ -53,14 +55,14 @@ function recordsOf(site, state) {
 
 function jobOf(site, options) {
   const { config, domain, name, home, used, work } = namesOf(site, options.domain), state = used ? realpathSync(home) : null;
-  const { at, records } = recordsOf(site, state), stage = mkdtempSync(join(realpathSync(tmpdir()), "seo-upgrade-")), now = new Date().toISOString();
+  const { at, records } = recordsOf(site, state, work), stage = mkdtempSync(join(realpathSync(tmpdir()), "seo-upgrade-")), now = new Date().toISOString();
   const items = [], changes = new Map(), fresh = { site: [], state: [] }, rootOf = (path) => (state && (path + "/").startsWith(state + "/") ? "state" : "site"), baseOf = (root) => (root === "state" ? state : site);
   const staged = (path) => join(stage, "tree", relative("/", path));
-  const copyTo = (from, to) => { mkdirSync(dirname(to), { recursive: true }); cpSync(from, to, { recursive: true, mode: constants.COPYFILE_FICLONE, filter: (path) => ![".git", "node_modules"].includes(basename(path)) }); };
+  const copyTo = (from, to, wanted = () => true) => { mkdirSync(dirname(to), { recursive: true }); cpSync(from, to, { recursive: true, mode: constants.COPYFILE_FICLONE, filter: (path) => ![".git", "node_modules"].includes(basename(path)) && wanted(path) }); };
   const say = (status, path, why) => items.push({ status, path, why: why.replaceAll(join(stage, "tree"), "") });
   return {
     site, state, work, name, domain, config, records, stage, now, items, changes, fresh, at, baseOf, staged, copyTo, say, certify, run, by: options.by?.trim(), live: options.live && resolve(options.live), today: localDay(now), notes: { site: {}, state: {} },
-    copyIn: (path) => copyTo(path, staged(path)),
+    copyIn: (path) => copyTo(path, staged(path), (one) => !changes.has(one)),
     forget: (path) => { rmSync(staged(path), { force: true }); if (existsSync(path)) copyTo(path, staged(path)); },
     change: (...paths) => { for (const path of paths) changes.set(path, staged(path)); },
     legacy(dir, output, why) {

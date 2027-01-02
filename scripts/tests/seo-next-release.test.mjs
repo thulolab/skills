@@ -66,7 +66,7 @@ test("a run an older copy stored after the upgrade waits until the list of runs 
 test("one upgrade renews what a report and a page record rest on before the report and the page record", async (t) => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "seo-rests-"))), states = realpathSync(mkdtempSync(join(tmpdir(), "seo-rests-state-")));
   made.push(root, states);
-  const bundle = reportFolder(root), from = await certifiedSources(root, t);
+  const bundle = reportFolder(root, "2026/q4/december/for-the-owner"), from = await certifiedSources(root, t);
   save(join(bundle, "owner-report.json"), june(bundle, from));
   const written = tool("write", "--bundle", bundle, "--site", SITE, "--as-of", DAY);
   assert.equal(written.status, 0, written.stderr);
@@ -98,4 +98,30 @@ test("no run is lost when the older list of runs is put back beside the newer ce
   }
   const checked = spawnSync(process.execPath, [join(source, "certify.mjs"), "check", "--bundle", state], { encoding: "utf8" });
   assert.equal(checked.status, 0, checked.stderr);
+});
+
+test("a ledger an older copy left after the upgrade is converted once, an empty one waits, and originals without their list stop the upgrade", () => {
+  const top = realpathSync(mkdtempSync(join(tmpdir(), "seo-late-ledger-"))), site = join(top, "repo/website"), states = join(top, "state"), audits = join(states, "example/audits");
+  made.push(top);
+  cpSync(old.repo, join(top, "repo"), { recursive: true });
+  cpSync(old.home, states, { recursive: true });
+  const run = (...args) => spawnSync(process.execPath, [join(source, "certify.mjs"), ...args, "--site", site], { encoding: "utf8", env: { ...process.env, SCORECARD_HOME: states, SITE_CACHE: join(top, "cache") }, maxBuffer: 1 << 28 });
+  assert.equal(run("migrate").status, 3);
+  const [book] = readdirSync(join(old.home, "example/audits")).filter((name) => name.endsWith(".json")), late = join(audits, "2026-12-26.json");
+  cpSync(join(old.home, "example/audits", book), late);
+  assert.equal(json(late).version, 1);
+  assert.match(run("migrate").stdout, /amounts become whole millionths/);
+  assert.equal(json(late).version, 2);
+  assert.deepEqual(json(late).calls, json(join(audits, book)).calls);
+  assert.match(run("migrate").stdout, /Nothing to change\./);
+  put(late, null);
+  const empty = run("doctor");
+  assert.equal(empty.status, 3, empty.stderr);
+  assert.match(empty.stdout, /2026-12-26\.json\n +it holds nothing/);
+  rmSync(late);
+  for (const list of [join(site, "seo/assurance/upgrade.json"), join(states, "example/assurance/upgrade.json")]) rmSync(list);
+  const held = [site, states].flatMap(filesUnder), refused = run("migrate");
+  assert.equal(refused.status, 1, refused.stdout + refused.stderr);
+  assert.match(refused.stderr, /upgrade\.json is gone\. The folder originals\/ beside it shows that an upgrade wrote it/);
+  assert.deepEqual([site, states].flatMap(filesUnder), held);
 });

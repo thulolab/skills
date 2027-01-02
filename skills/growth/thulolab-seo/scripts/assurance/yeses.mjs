@@ -11,6 +11,35 @@ const certifiedOn = (dir) => {
   }
 };
 
+const sorted = (value) => Array.isArray(value) ? value.map(sorted) : value && typeof value === "object" ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, sorted(value[key])])) : value;
+const same = (value) => JSON.stringify(sorted(value));
+const read = (text) => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+};
+const LINES = ["sources", "results"];
+const paidWith = (found, quote) => {
+  if (![...LINES, "quotes"].every((key) => Array.isArray(found?.[key]))) return () => false;
+  const ids = found.quotes.filter((one) => one && same({ ...one, id: undefined }) === quote).map(({ id }) => id);
+  return (line) => ids.includes(line?.quote);
+};
+const withoutOwnUse = (bundle, records) => {
+  const quote = same({ ...read(readFileSync(join(bundle, "quote.json"), "utf8")), id: undefined }), books = records.map(({ text, on }) => (text === undefined || on ? null : read(text)));
+  const own = books.map((found) => LINES.flatMap((key) => (Array.isArray(found?.[key]) ? found[key] : []).filter(paidWith(found, quote))).map(same)).find((lines) => lines.length) ?? [];
+  return records.map((record, at) => {
+    const found = books[at], paid = paidWith(found, quote), others = (line) => !paid(line) || !own.includes(same(line));
+    return !found || LINES.every((key) => !Array.isArray(found[key]) || found[key].every(others)) ? record : { ...record, text: JSON.stringify({ ...found, ...Object.fromEntries(LINES.map((key) => [key, found[key].filter(others)])) }) };
+  });
+};
+
+export const yesesRenewed = (bundle, asOf) => {
+  const beside = yesesBeside(bundle, asOf);
+  return existsSync(join(bundle, "quote.json")) ? { ...beside, records: withoutOwnUse(bundle, beside.records) } : beside;
+};
+
 export const yesesBeside = (bundle, issuedOn = null) => {
   const own = realpathSync(bundle), home = seoFolder(resolve(bundle)) ?? seoFolder(own);
   if (!home) return { issuedOn, records: [] };

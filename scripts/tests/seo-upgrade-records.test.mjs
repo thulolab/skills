@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { exportsIn, filesUnder, json, put, remove } from "./seo-old-project.mjs";
 import { certifierOn, change, source } from "./seo-bundles.mjs";
-import { quote, save } from "./seo-keyword-bundles.mjs";
+import { decisions, evidence, quote, save, writeKeywords } from "./seo-keyword-bundles.mjs";
 
 const made = [];
 after(() => remove(...made));
@@ -158,20 +158,47 @@ test("a state with a file that holds nothing or with an assurance folder is neve
   }
 });
 
-test("two certified quotes on one yes wait for the owner, and neither is renewed", () => {
-  const p = project(), day = daysAgo(3), names = ["one", "two"], dirs = names.map((name) => join(p.site, "seo/quotes", name));
-  ok(p.certify("migrate"));
-  for (const [at, name] of names.entries()) {
-    const apart = join(p.site, "..", "apart", name, "seo/quote");
-    save(join(apart, "quote.json"), quote((one) => { one.price.readOn = one.approval.on = day; if (at) one.approval.by = one.approval.by.toUpperCase(); }));
-    ok(spawnSync(process.execPath, [join(source, "certify.mjs"), "issue", "--kind", "quote", "--bundle", apart, "--site", "example.test", "--run", "r", "--as-of", day], { encoding: "utf8" }));
-    for (const file of ["quote.json", "certificate.json"]) put(join(dirs[at], file), json(join(apart, file)));
-    change(join(dirs[at], "certificate.json"), (one) => { one.checker.digest = "0".repeat(64); });
-  }
-  const held = dirs.map((dir) => json(join(dir, "certificate.json")));
-  const told = p.certify("migrate");
-  ok(told, 3);
-  assert.equal(told.stdout.match(/one yes buys one lookup/g)?.length, 2, told.stdout);
-  assert.deepEqual(dirs.map((dir) => json(join(dir, "certificate.json"))), held);
-  ok(p.certify("check-all"), 3);
-});
+const twice = (one) => { one.approval.total = one.total * 2; for (const limit of ["calls", "requests"]) if (limit in one.approval.scope) one.approval.scope[limit] *= 2; };
+const keywordsOn = (dir, day, made) => {
+  const sources = evidence(), record = decisions();
+  sources.quotes[0] = { id: "q1", ...made };
+  for (const one of sources.sources) one.on = daysAgo(2);
+  Object.assign(sources.sources[0].window, { start: daysAgo(30), end: daysAgo(3) });
+  sources.sources[3].posted = daysAgo(40);
+  for (const one of sources.results) one.on = daysAgo(2);
+  record.judge.on = daysAgo(1);
+  for (const group of record.groups) if (group.review) group.review = daysAgo(-35);
+  writeKeywords(dir, { sources, record, on: daysAgo(1) });
+};
+const YESES = {
+  "the name in capitals": { second: (one) => { one.approval.by = one.approval.by.toUpperCase(); }, renewed: [false, false] },
+  "a target written twice": { second: (one) => { one.approval.scope.targets.push(one.approval.scope.targets[0]); }, renewed: [false, false] },
+  "a keyword record that paid with the first quote": { paid: true, renewed: [true] },
+  "a keyword record that paid with a quote that has no folder": { paid: true, first: (one) => { one.price.perCall = 32000; one.price.perRow = 100; }, renewed: [false] },
+  "one yes for both": { first: twice, second: twice, renewed: [true, true] },
+};
+for (const [name, { first = () => {}, second, paid, renewed }] of Object.entries(YESES)) {
+  test(`after an update a quote is renewed only inside its yes: ${name}`, () => {
+    const p = project(), day = daysAgo(3), dated = (edit) => quote((one) => { one.price.readOn = one.approval.on = day; edit(one); });
+    ok(p.certify("migrate"));
+    const dirs = [first, ...(second ? [second] : [])].map((edit, at) => {
+      const apart = join(p.site, "..", "apart", String(at), "seo/quote"), dir = join(p.site, "seo/quotes", String(at));
+      save(join(apart, "quote.json"), dated(edit));
+      ok(spawnSync(process.execPath, [join(source, "certify.mjs"), "issue", "--kind", "quote", "--bundle", apart, "--site", "site.example", "--run", "r", "--as-of", day], { encoding: "utf8" }));
+      for (const file of ["quote.json", "certificate.json"]) put(join(dir, file), json(join(apart, file)));
+      change(join(dir, "certificate.json"), (one) => { one.checker.digest = "0".repeat(64); });
+      return dir;
+    });
+    if (paid) {
+      const dir = join(p.site, "seo/keywords/one");
+      keywordsOn(dir, day, dated(() => {}));
+      ok(spawnSync(process.execPath, [join(source, "certify.mjs"), "issue", "--kind", "keywords", "--bundle", dir, "--site", "site.example", "--run", "r", "--as-of", daysAgo(0)], { encoding: "utf8" }));
+    }
+    const told = p.certify("migrate"), whole = renewed.every(Boolean);
+    ok(told, whole ? 0 : 3);
+    assert.equal(told.stdout.match(/FAIL SEO-QTE-007/g)?.length ?? 0, renewed.filter((one) => !one).length, told.stdout);
+    assert.deepEqual(dirs.map((dir) => json(join(dir, "certificate.json")).checker.digest !== "0".repeat(64)), renewed);
+    ok(p.certify("check-all"), whole ? 0 : 3);
+    assert.match(p.certify("migrate").stdout, /Nothing to change\./);
+  });
+}
