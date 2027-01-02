@@ -157,3 +157,21 @@ test("a state with a file that holds nothing or with an assurance folder is neve
     assert.match(refused.stderr, /upgrade\.json is gone\./, name);
   }
 });
+
+test("two certified quotes on one yes wait for the owner, and neither is renewed", () => {
+  const p = project(), day = daysAgo(3), names = ["one", "two"], dirs = names.map((name) => join(p.site, "seo/quotes", name));
+  ok(p.certify("migrate"));
+  for (const [at, name] of names.entries()) {
+    const apart = join(p.site, "..", "apart", name, "seo/quote");
+    save(join(apart, "quote.json"), quote((one) => { one.price.readOn = one.approval.on = day; if (at) one.approval.by = one.approval.by.toUpperCase(); }));
+    ok(spawnSync(process.execPath, [join(source, "certify.mjs"), "issue", "--kind", "quote", "--bundle", apart, "--site", "example.test", "--run", "r", "--as-of", day], { encoding: "utf8" }));
+    for (const file of ["quote.json", "certificate.json"]) put(join(dirs[at], file), json(join(apart, file)));
+    change(join(dirs[at], "certificate.json"), (one) => { one.checker.digest = "0".repeat(64); });
+  }
+  const held = dirs.map((dir) => json(join(dir, "certificate.json")));
+  const told = p.certify("migrate");
+  ok(told, 3);
+  assert.equal(told.stdout.match(/one yes buys one lookup/g)?.length, 2, told.stdout);
+  assert.deepEqual(dirs.map((dir) => json(join(dir, "certificate.json"))), held);
+  ok(p.certify("check-all"), 3);
+});

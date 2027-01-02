@@ -4,6 +4,7 @@ import { linksIn, walk } from "./bundles.mjs";
 import { KINDS } from "./kinds.mjs";
 import { OUTPUTS, PLACES, shaOf, unsealed } from "./legacy.mjs";
 import { Stop } from "./upgrade-apply.mjs";
+import { personOf } from "../person.mjs";
 
 const CERTIFICATE = "certificate.json";
 const CHECKS = join(import.meta.dirname, "../check-answers.mjs");
@@ -12,6 +13,16 @@ const byDepth = (a, b) => b.split("/").length - a.split("/").length || (a < b ? 
 const RESTS = { "seo.experiment": 1, "seo.brief": 1, "seo.answer-audit": 1, "seo.lifecycle": 2, "seo.report": 3 };
 const rankOf = ({ dir, sealed }) => (sealed && RESTS[parsed(join(dir, CERTIFICATE))?.kind]) || 0;
 const parsed = (path) => { try { return JSON.parse(readFileSync(path, "utf8")); } catch { return null; } };
+
+const yesOf = (dir) => {
+  const yes = parsed(join(dir, CERTIFICATE))?.kind === KINDS.quote.id ? parsed(join(dir, KINDS.quote.output))?.approval : null;
+  const { targets, ...scope } = yes?.scope ?? {};
+  return yes ? JSON.stringify([personOf(yes.by), yes.on, yes.currency, yes.total, [targets].flat().sort(), Object.entries(scope).sort()]) : null;
+};
+const sharingYes = (dirs) => {
+  const yeses = new Map(dirs.map((dir) => [dir, yesOf(dir)]));
+  return (dir) => dirs.filter((one) => one !== dir && yeses.get(dir) && yeses.get(one) === yeses.get(dir));
+};
 
 const lookAt = (root) => walk(root, (path) => Object.values(PLACES).some((place) => path.endsWith("/" + place)));
 export const foldersIn = (root) => lookAt(root).folders;
@@ -41,11 +52,12 @@ function reissue(job, dir, certificate, name, kind) {
   job.say("ready", path, `every input is still here and passes, so ${name} gets a new certificate`);
 }
 
-function certified(job, dir) {
+function certified(job, dir, shared) {
   const path = join(dir, CERTIFICATE), certificate = parsed(path), [name, kind] = kindOf(certificate?.kind) ?? [];
   if (!kind || certificate.schema !== 1 || !certificate.output) { job.say("unsupported", path, certificate ? `kind ${certificate.kind}, schema ${certificate.schema}` : "it is not JSON"); return; }
   const checked = job.certify("check", "--bundle", dir);
-  if (checked.code) reissue(job, dir, certificate, name, kind);
+  if (checked.code && shared.length) job.say("open", path, `one yes buys one lookup, and ${shared.join(", ")} holds the same yes. Keep the quote the owner was asked about, and take the other out or ask again for it`);
+  else if (checked.code) reissue(job, dir, certificate, name, kind);
   else job.say("current", path, name);
 }
 
@@ -70,9 +82,10 @@ export function surveyCertificates(job, folders) {
     .filter(({ dir, sealed, outputs: found }) => !job.changes.has(join(dir, CERTIFICATE)) && (sealed || (found.length && dir !== job.state))).map((one) => ({ ...one, rank: rankOf(one) })).sort((a, b) => a.rank - b.rank || byDepth(a.dir, b.dir));
   job.sealed ||= bundles.some(({ sealed }) => sealed);
   const bought = folders.filter((dir) => existsSync(join(dir, "sources.json")) && !bundles.some((one) => one.dir === dir));
+  const sharers = sharingYes(bundles.filter(({ sealed }) => sealed).map(({ dir }) => dir));
   for (const dir of [...bundles.map((one) => one.dir), ...bought]) job.copyIn(dir);
   for (const { dir, sealed, outputs: found } of bundles) {
-    if (sealed) certified(job, dir);
+    if (sealed) certified(job, dir, sharers(dir));
     else for (const output of found) bare(job, dir, output);
   }
 }
